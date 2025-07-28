@@ -2,6 +2,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import redirect,render
+from dal import autocomplete
 from django.views.generic import ListView
 from apl_euphoria.models import CategoriaProducto
 from django.http import JsonResponse
@@ -97,4 +98,6 @@ class CategoriaProductoDeleteView(DeleteView):
        context['titulo'] = 'Eliminar Categoria'
        
        return context
+   
+
     

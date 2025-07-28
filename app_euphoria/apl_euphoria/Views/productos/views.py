@@ -1,7 +1,9 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
-from apl_euphoria.models import Producto
+from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
+from dal import autocomplete
+from apl_euphoria.forms import ProductoForm
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -31,8 +33,8 @@ class ProductoListView(ListView):
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto
+    form_class = ProductoForm
     template_name = "Productos/crear.html"
-    fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     
     #formato del mensaje de swetalert2
@@ -51,6 +53,22 @@ class ProductoCreateView(CreateView):
        context['titulo'] = 'Crear Producto'
        
        return context
+   
+class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = CategoriaProducto.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
+
+# Vista para autocompletar marca
+class MarcaAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = MarcaCosmetico.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 #   
 class ProductoUpdateView(UpdateView):
     model = Producto

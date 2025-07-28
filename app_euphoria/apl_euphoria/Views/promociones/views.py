@@ -2,6 +2,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
 from apl_euphoria.models import Promocion
+from apl_euphoria.forms import PromocionForm
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -32,7 +33,7 @@ class PromocionListView(ListView):
 class PromocionCreateView(CreateView):
     model = Promocion
     template_name = "Promociones/crear.html"
-    fields = '__all__'
+    form_class = PromocionForm
     success_url = reverse_lazy('apl_euphoria:promocion_lista')
 
     #formato del mensaje de swetalert2
@@ -55,7 +56,7 @@ class PromocionCreateView(CreateView):
 class PromocionUpdateView(UpdateView):
     model = Promocion
     template_name = "Promociones/editar.html"
-    fields = '__all__'
+    form_class = PromocionForm
     success_url = reverse_lazy('apl_euphoria:promocion_lista')
 
     #formato del mensaje de swetalert2
