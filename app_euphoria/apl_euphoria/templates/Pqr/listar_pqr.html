@@ -21,17 +21,18 @@
           <th>Teléfono</th>
           <th>Descripcion</th>
           <th>Administrador</th>
+          <th> Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for pqr in object_list %}
         <tr>
           <td>{{pqr.id_pqr }}</td>
-          <td>{{pqr.cliente }}</td>
+          <td>{{pqr.id_cliente.nombre }}</td>
           <td>{{pqr.direccion_cliente }}</td>
           <td>{{pqr.telefono_cliente }}</td>
           <td>${{pqr.descripcion }}</td>
-          <td>{{compra.id_administrador}}</td>
+          <td>{{pqr.id_administrador}}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:pqr_editar' pqr.id_pqr %}" class="btn btn-info btn-sm" title="Editar">
               <i class='fas fa-edit'></i>
