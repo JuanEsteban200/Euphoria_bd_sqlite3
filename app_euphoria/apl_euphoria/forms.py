@@ -1,4 +1,6 @@
 from django import forms
+from dal import autocomplete
+from django.urls import reverse_lazy
 from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion
 
 class ClienteForm(forms.Form):
@@ -49,10 +51,12 @@ class CategoriaProductoForm(forms.ModelForm):
 class MarcaCosmeticoForm(forms.ModelForm):
     class Meta:
         model = MarcaCosmetico
-        fields = ['nombre', 'descripcion']
+        fields = ['nombre', 'detalles','precio','cantidades']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'precio': forms.NumberInput(attrs={'class': 'form-control'}),
+            'cantidades': forms.NumberInput(attrs={'class': 'form-control'}),
         }
     
     def clean_nombre(self):
@@ -65,15 +69,17 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca']
+        fields = '__all__'
+        
         widgets = {
+           
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control'}),
-            'categoria': forms.Select(attrs={'class': 'form-control'}),
-            'marca': forms.Select(attrs={'class': 'form-control'}),
+            'categoria': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:categoria-autocomplete')),
+            'marca': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:marca-autocomplete')),
         }
-    
+
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -84,9 +90,13 @@ class ProductoForm(forms.ModelForm):
 class PromocionForm(forms.ModelForm):
     class Meta:
         model = Promocion
-        fields = ['nombre', 'descripcion', 'fecha_inicio', 'fecha_fin', 'descuento', 'producto', 'requisitos', 'rendimiento']
+        # Ajuste del campo fecha para que sea un campo de fecha
+        fecha = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
+    )
+        fields = [ 'descripcion', 'fecha_inicio', 'fecha_fin', 'descuento', 'producto', 'requisitos', 'rendimiento']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+           
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'fecha_inicio': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'fecha_fin': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -101,4 +111,12 @@ class PromocionForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    
+    
+
+
+
+
+
+
     

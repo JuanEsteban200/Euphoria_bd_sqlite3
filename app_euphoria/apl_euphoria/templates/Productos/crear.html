@@ -1,6 +1,7 @@
 {% extends "body.html" %}
 {% load widget_tweaks %}
 
+
 {% block content %}
 
 <div class="form-container">
@@ -20,7 +21,7 @@
     {% for field in form %}
       <div class="mb-3">
         <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
+        {{ field|add_class:"form-control" }}
         {% if field.errors %}
           <div class="text-danger small">{{ field.errors }}</div>
         {% endif %}
@@ -34,6 +35,8 @@
   </form>
   
 </div>
+
+
 
 {% endblock %}
 

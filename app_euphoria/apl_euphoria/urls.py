@@ -1,5 +1,5 @@
 from django.urls import path
-from apl_euphoria.views import index, gestion
+from apl_euphoria.views import index
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView
 # from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
@@ -10,6 +10,7 @@ from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, C
 # from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
+from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
 from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
@@ -17,6 +18,7 @@ from apl_euphoria.Views.administrador.views import AdministradorListView, Admini
 
 
 app_name = 'apl_euphoria'
+
 
 urlpatterns = [
     #  Administrador URLs
@@ -47,8 +49,10 @@ urlpatterns = [
     path('productos/', ProductoListView.as_view(), name='producto_lista'), 
     path('productos/crear/', ProductoCreateView.as_view(), name='producto_crear'), 
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),  
-    path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'), 
-    
+    path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
+    # Autocomplete URLs
+    path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
+    path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
     # # Pedido URLs
     # path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),  
@@ -96,13 +100,15 @@ urlpatterns = [
     path('categorias/', CategoriaProductoListView.as_view(), name='categoria_lista'),  
     path('categorias/crear/', CategoriaProductoCreateView.as_view(), name='categoria_crear'),  
     path('categorias/<int:pk>/editar/', CategoriaProductoUpdateView.as_view(), name='categoria_editar'),  
-    path('categorias/<int:pk>/eliminar/', CategoriaProductoDeleteView.as_view(), name='categoria_eliminar'),  
+    path('categorias/<int:pk>/eliminar/', CategoriaProductoDeleteView.as_view(), name='categoria_eliminar'), 
+   
 
     #  Marca Cosmetico URLs
     path('marcas/', MarcaCosmeticoListView.as_view(), name='marca_lista'),  
     path('marcas/crear/', MarcaCosmeticoCreateView.as_view(), name='marca_crear'),  
     path('marcas/<int:pk>/editar/', MarcaCosmeticoUpdateView.as_view(), name='marca_editar'),  
-    path('marcas/<int:pk>/eliminar/', MarcaCosmeticoDeleteView.as_view(), name='marca_eliminar'),  
+    path('marcas/<int:pk>/eliminar/', MarcaCosmeticoDeleteView.as_view(), name='marca_eliminar'),
+    
 
     # PQR URLs
     path('pqrs/', PqrListView.as_view(), name='pqr_lista'),
