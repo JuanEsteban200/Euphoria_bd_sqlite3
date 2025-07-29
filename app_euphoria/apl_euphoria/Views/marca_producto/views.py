@@ -4,6 +4,7 @@ from django.shortcuts import redirect,render
 from django.views.generic import ListView
 from django.contrib import messages
 from apl_euphoria.models import MarcaCosmetico
+from apl_euphoria.forms import MarcaCosmeticoForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -33,7 +34,7 @@ class MarcaCosmeticoListView(ListView):
 class MarcaCosmeticoCreateView(CreateView):
     model = MarcaCosmetico
     template_name = "Marca_productos/crear.html"
-    fields = '__all__'
+    form_class = MarcaCosmeticoForm
     success_url = reverse_lazy('apl_euphoria:marca_lista')
     
     #formato del mensaje de swetalert2
@@ -57,7 +58,7 @@ class MarcaCosmeticoCreateView(CreateView):
 class MarcaCosmeticoUpdateView(UpdateView):
     model = MarcaCosmetico
     template_name = "Marca_productos/editar.html"
-    fields = '__all__'
+    form_class = MarcaCosmeticoForm
     success_url = reverse_lazy('apl_euphoria:marca_lista')
     
     
@@ -82,6 +83,7 @@ class MarcaCosmeticoUpdateView(UpdateView):
 class MarcaCosmeticoDeleteView(DeleteView):
     model = MarcaCosmetico
     template_name = "Marca_productos/eliminar.html"
+    form_class = MarcaCosmeticoForm
     success_url = reverse_lazy('apl_euphoria:marca_lista')
     
     #formato del mensaje de swetalert2

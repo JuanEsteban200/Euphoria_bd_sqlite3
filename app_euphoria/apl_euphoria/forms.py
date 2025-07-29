@@ -35,10 +35,10 @@ class ClienteForm(forms.Form):
 class CategoriaProductoForm(forms.ModelForm):
     class Meta:
         model = CategoriaProducto
-        fields = ['nombre', 'descripcion']
+        fields = '__all__'
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la categoría'}),
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Descripción de la categoría'})
         }
     
     def clean_nombre(self):
@@ -51,12 +51,12 @@ class CategoriaProductoForm(forms.ModelForm):
 class MarcaCosmeticoForm(forms.ModelForm):
     class Meta:
         model = MarcaCosmetico
-        fields = ['nombre', 'detalles','precio','cantidades']
+        fields = '__all__'
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'precio': forms.NumberInput(attrs={'class': 'form-control'}),
-            'cantidades': forms.NumberInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la marca'}),
+            'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles de la marca'}),
+            'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio de la marca'}),
+            'cantidades': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Cantidad de productos'}),
         }
     
     def clean_nombre(self):
@@ -73,9 +73,9 @@ class ProductoForm(forms.ModelForm):
         
         widgets = {
            
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'precio': forms.NumberInput(attrs={'class': 'form-control'}),
-            'stock': forms.NumberInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
+            'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
+            'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
             'categoria': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:categoria-autocomplete')),
             'marca': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:marca-autocomplete')),
         }
@@ -94,7 +94,7 @@ class PromocionForm(forms.ModelForm):
         fecha = forms.DateField(
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
     )
-        fields = [ 'descripcion', 'fecha_inicio', 'fecha_fin', 'descuento', 'producto', 'requisitos', 'rendimiento']
+        fields = '__all__'
         widgets = {
            
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
