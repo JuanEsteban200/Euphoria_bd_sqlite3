@@ -1,7 +1,11 @@
 from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
-from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion
+from django.core.exceptions import ValidationError
+from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido
+from django.utils import timezone
+from decimal import Decimal
+
 
 class ClienteForm(forms.Form):
     nombre = forms.CharField(label='Nombre', max_length=100, required=True)
@@ -76,10 +80,9 @@ class ProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
-            'categoria': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:categoria-autocomplete')),
-            'marca': autocomplete.ModelSelect2(url=reverse_lazy('apl_euphoria:marca-autocomplete')),
+            'categoria': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Categoría del producto'}),
+            'marca': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Marca del producto'})
         }
-
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -111,6 +114,41 @@ class PromocionForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    
+class PedidoForm(forms.ModelForm):
+    class Meta:
+        model = Pedido
+        fields = ['id_cliente', 'fecha']
+        widgets = {
+            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
+            
+            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        }
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data.get('fecha')
+
+        if not fecha:
+            raise forms.ValidationError("El campo Fecha es obligatorio.")
+
+       
+        today = timezone.localdate()  
+        if fecha < today:
+            raise forms.ValidationError("No puedes registrar un pedido en una fecha pasada.")
+
+        return fecha
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cliente = cleaned_data.get("id_cliente")
+        fecha = cleaned_data.get("fecha")
+
+      
+        if cliente and fecha:
+            if Pedido.objects.filter(id_cliente=cliente, fecha=fecha).exists():
+                raise forms.ValidationError("Ya existe un pedido para este cliente en esta fecha.")
+
+        return cleaned_data
     
     
 
