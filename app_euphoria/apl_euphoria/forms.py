@@ -1,7 +1,6 @@
 from django import forms
 from apl_euphoria.models import Cliente, CategoriaProducto, MarcaCosmetico, Producto, Pedido, Venta, Vendedor, Administrador, DetallePedido
 from django.utils import timezone
-
 from decimal import Decimal
 from django.core.exceptions import ValidationError
 class ClienteForm(forms.Form):
@@ -86,6 +85,37 @@ class ProductoForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 class PedidoForm(forms.ModelForm):
     class Meta:
         model = Pedido

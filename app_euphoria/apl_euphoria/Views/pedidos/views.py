@@ -7,6 +7,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from apl_euphoria.forms import PedidoForm 
+from django.contrib import messages
 
 class PedidoListView(ListView):
     model = Pedido
@@ -32,6 +33,9 @@ class PedidoCreateView(CreateView):
     form_class = PedidoForm  # <-- Aquí le decimos que use tu formulario
     template_name = "Pedidos/crear.html"
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
+    def form_valid(self, form):
+        messages.success(self.request, '¡Pedido creado con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -47,7 +51,9 @@ class PedidoUpdateView(UpdateView):
     template_name = "Pedidos/editar.html"
     fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
-    
+    def form_valid(self, form):
+        messages.success(self.request, '¡Pedido editado con éxito!')
+        return super().form_valid(form)
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
@@ -63,7 +69,9 @@ class PedidoDeleteView(DeleteView):
     model = Pedido
     template_name = "Pedidos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
-    
+    def form_valid(self, form):
+        messages.success(self.request, '¡Pedido eliminado con éxito!')
+        return super().form_valid(form)
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
