@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
+from apl_euphoria.forms import PedidoForm 
 
 class PedidoListView(ListView):
     model = Pedido
@@ -28,21 +29,19 @@ class PedidoListView(ListView):
        return context
 class PedidoCreateView(CreateView):
     model = Pedido
+    form_class = PedidoForm  # <-- Aquí le decimos que use tu formulario
     template_name = "Pedidos/crear.html"
-    fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
-    
+
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
+        print("Interceptando en dispatch")
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Crear Pedido'
-       
-       return context
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Crear Pedido'
+        return context
 class PedidoUpdateView(UpdateView):
     model = Pedido
     template_name = "Pedidos/editar.html"

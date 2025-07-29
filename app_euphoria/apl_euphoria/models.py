@@ -31,7 +31,6 @@ class Vendedor(models.Model):
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
-    detalles = models.TextField()
     total = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     fecha = models.DateField()
@@ -39,6 +38,7 @@ class Venta(models.Model):
     id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
     id_producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
+    detalles = models.TextField()
 
 class Producto(models.Model):
     id_producto = models.AutoField(primary_key=True)
