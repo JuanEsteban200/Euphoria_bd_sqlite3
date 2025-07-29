@@ -5,6 +5,7 @@ from django.shortcuts import redirect,render
 from dal import autocomplete
 from django.views.generic import ListView
 from apl_euphoria.models import CategoriaProducto
+from apl_euphoria.forms import CategoriaProductoForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -34,7 +35,7 @@ class CategoriaProductoListView(ListView):
 class CategoriaProductoCreateView(CreateView):
     model = CategoriaProducto
     template_name = "Categoria_productos/crear.html"
-    fields = '__all__'
+    form_class = CategoriaProductoForm
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     
     #formato del mensaje de swetalert2
@@ -57,7 +58,7 @@ class CategoriaProductoCreateView(CreateView):
 class CategoriaProductoUpdateView(UpdateView):
     model = CategoriaProducto
     template_name = "Categoria_productos/editar.html"
-    fields = '__all__'
+    form_class = CategoriaProductoForm
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     
     #formato del mensaje de swetalert2
@@ -79,6 +80,7 @@ class CategoriaProductoUpdateView(UpdateView):
 #eliminar categoria
 class CategoriaProductoDeleteView(DeleteView):
     model = CategoriaProducto
+    form_class = CategoriaProductoForm
     template_name = "Categoria_productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     

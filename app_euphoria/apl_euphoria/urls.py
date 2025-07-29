@@ -54,7 +54,7 @@ urlpatterns = [
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
-    # # Pedido URLs
+    #  Pedido URLs
     # path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),  
     # path('pedidos/crear/', PedidoCreateView.as_view(), name='pedido_crear'),  
     # path('pedidos/<int:pk>/editar/', PedidoUpdateView.as_view(), name='pedido_editar'),  
