@@ -12,7 +12,7 @@
         </li>
         <!--pedidos-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">
                 <i class="fas fa-shopping-cart fa-fw me-3"></i>
                 <span class="sidebar-text">Pedidos</span>
             </a>
