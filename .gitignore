@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
-_pycache_/
+pycache/
 *.py[cod]
+*.pyc
 *$py.class
 
 # Virtual environments
@@ -17,7 +18,7 @@ staticfiles/
 
 # Migrations
 **/migrations/
-!*/migrations/_init_.py
+!*/migrations/init.py
 
 # IDEs
 .vscode/
