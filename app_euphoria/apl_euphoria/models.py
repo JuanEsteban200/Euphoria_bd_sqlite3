@@ -16,7 +16,7 @@ class Cliente(models.Model):
     nombre = models.CharField(max_length=100)
     correo = models.CharField(max_length=100)
     numero_telefono = models.CharField(max_length=20)
-    Indexes = models.Index(fields=['id_cliente'])
+
     def __str__(self):
         return self.nombre
 
@@ -26,7 +26,9 @@ class Vendedor(models.Model):
     telefono = models.CharField(max_length=20)
     correo = models.CharField(max_length=20)
     direccion = models.CharField(max_length=255)
-    Indexes = models.Index(fields=['id_vendedor'])
+
+    def __str__(self):
+        return self.nombre
     
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
