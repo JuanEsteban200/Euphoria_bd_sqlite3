@@ -19,14 +19,14 @@
         </li>
         <!-- Detalles de pedidos -->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'detalle_pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'detalle_pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">
                 <i class="fas fa-receipt fa-fw me-3"></i>
                 <span class="sidebar-text">Detalles de Pedidos</span>
             </a>
         </li>
         <!--ventas-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'venta_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'venta_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">
                 <i class="fas fa-chart-line fa-fw me-3"></i>
                 <span class="sidebar-text">Ventas</span>
             </a>
