@@ -38,8 +38,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'dal',
+    'dal_select2',
+    'widget_tweaks', 
     'apl_euphoria',  # Your app name
-    'widget_tweaks',
+    
 ]
 
 MIDDLEWARE = [
