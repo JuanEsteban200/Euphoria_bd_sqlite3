@@ -15,15 +15,30 @@
         </li>
         <li class="nav-item">
             <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:cliente_lista' %}">
-                <i class="fas fa-users fa-fw me-3"></i>
+                <i class="fas fa-users me-3"></i>
                 <span class="sidebar-text">Clientes</span>
             </a>
         </li>
+
         <li class="nav-item">
             <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:lista_administrador' %}">
-                <i class="fas fa-users fa-fw me-3"></i>
+                <i class="fas fa-user-shield me-3"></i>
                 <span class="sidebar-text">Administrador</span>
             </a>
         </li>
+
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:vendedor_lista' %}">
+                <i class="	fas fa-store me-3"></i>
+                <span class="sidebar-text">Vendedor</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:proveedor_lista' %}">
+                <i class="fas fa-truck me-3"> </i>
+                <span class="sidebar-text">Proveedor</span>
+            </a>
+        </li>
+        
         </ul>
 </div>
