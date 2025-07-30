@@ -51,7 +51,7 @@ class Producto(models.Model):
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     
     def __str__(self):
-        return f"{self.nombre} - {self.precio} - {self.stock} - {self.categoria} - {self.marca}"
+        return self.nombre
 
 class Pedido(models.Model): 
     id_pedido = models.AutoField(primary_key=True)
@@ -104,9 +104,9 @@ class Promocion(models.Model):
     fecha_inicio = models.DateField()
     fecha_fin = models.DateField()
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    requisitos = models.TextField()
-    rendimiento = models.TextField()
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    requisitos = models.CharField(max_length=100)
+    rendimiento = models.CharField(max_length=100)
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
@@ -118,12 +118,13 @@ class CategoriaProducto(models.Model):
     
 class MarcaCosmetico(models.Model):
     id_marca = models.AutoField(primary_key=True)
+    nombre = models.CharField(max_length=100)
     detalles = models.TextField()
     precio = models.DecimalField(max_digits=10, decimal_places=2)
     cantidades = models.IntegerField()
     
     def __str__(self):
-        return self.detalles
+        return self.nombre
 
 
 class Pqr(models.Model):
