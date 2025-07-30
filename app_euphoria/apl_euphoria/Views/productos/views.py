@@ -73,7 +73,7 @@ class MarcaAutocomplete(autocomplete.Select2QuerySetView):
 class ProductoUpdateView(UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
-    fields = '__all__'
+    form_class = ProductoForm
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     
     #formato del mensaje de swetalert2
