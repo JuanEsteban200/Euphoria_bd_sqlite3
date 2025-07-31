@@ -2,7 +2,45 @@ from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
-from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta, Pago,Factura
+from apl_euphoria.models import *
+from django.utils import timezone
+from datetime import date
+from decimal import Decimal
+
+# Formulario para crear o editar un vendedor
+class VendedorForm(forms.ModelForm):
+    class Meta:
+        model = Vendedor
+        fields = ['nombre', 'telefono', 'correo', 'direccion']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
+            'correo': forms.EmailInput(attrs={'class': 'form-control'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
+
+    def clean_correo(self):
+        correo = self.cleaned_data.get('correo')
+        if not correo:
+            raise forms.ValidationError("El campo Correo es obligatorio.")
+        return correo
+from django import forms
+from dal import autocomplete
+from django.urls import reverse_lazy
+from django.core.exceptions import ValidationError
+from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
 from django.utils import timezone
 from django.forms import ModelForm, TextInput, NumberInput, Textarea
 from decimal import Decimal, InvalidOperation
@@ -474,4 +512,34 @@ class FacturaForm(forms.ModelForm):
 
 
 
+    
+class ProveedorForm(forms.ModelForm):
+    class Meta:
+        from apl_euphoria.models import Proveedor
+        model = Proveedor
+        fields = ['nombre', 'direccion', 'telefono', 'correo']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
+            'correo': forms.EmailInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
+
+    def clean_correo(self):
+        correo = self.cleaned_data.get('correo')
+        if not correo:
+            raise forms.ValidationError("El campo Correo es obligatorio.")
+        return correo
     
