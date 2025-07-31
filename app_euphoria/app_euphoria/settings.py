@@ -43,7 +43,6 @@ INSTALLED_APPS = [
     'widget_tweaks', 
     'apl_euphoria',  # Your app name
     
-   
 ]
 
 MIDDLEWARE = [
