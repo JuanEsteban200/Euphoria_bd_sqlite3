@@ -2,13 +2,18 @@
 {% block content %}
 
 <div class="eliminar-container">
-  <h1 class="titulo">🗑 ELIMINAR COMPRA</h1>
+  <h1 class="titulo">🗑Eliminar Compra</h1>
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar esta compra?</h2>
-    <p><strong>ID comprar:</strong> {{ object.id_compra }}</p>
-    <p><strong>Nombre de la compra:</strong> {{ object.nombre }}</p>
-    
+    <p><strong>ID de la compra:</strong> {{ object.id_compra }}</p>
+    <p><strong>Nombre de la compra:</strong> {{ object.nombre_producto }}</p>
+    <p><strong>cantidad:</strong> {{ object.cantidad }}</p>
+    <p><strong>Precio de la compra:</strong> {{ object.precio_unitario }}</p>
+    <p><strong>Fecha de la compra:</strong> {{ object.fecha_compra }}</p>
+
+
+
     <form method="post" class="eliminar-form">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">

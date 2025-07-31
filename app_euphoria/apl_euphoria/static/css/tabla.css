@@ -1,3 +1,12 @@
+/* Para el footer fijo (conservado) */
+.content-wrapper {
+  min-height: calc(100vh - 56px) !important;
+  color: #2a82bd;
+}
+
+.card-title {
+  color: #2a82bd;
+}
 /* Contenedor superior de la tabla (mostrar registros + buscador) */
 .dataTables_wrapper .dataTables_length,
 .dataTables_wrapper .dataTables_filter {
@@ -41,7 +50,16 @@
   margin-top: 18px;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button {
+.btn-editar {
+  background-color: #6fa7ca !important; /* azul Bootstrap */
+  border: NONE;
+  color: #fff !important;
+}
+
+.btn btn-primary btn-sm{
+   color : #d170f1 ;
+}
+
   border: 1.5px solid var(--color-principal);
   background: var(--color-blanco);
   color: var(--color-principal) !important;
@@ -51,6 +69,7 @@
   font-weight: 600;
   transition: all 0.2s ease;
   cursor: pointer;
+  text-decoration: none !important; /* ✅ Esto elimina la línea inferior */
 }
 
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover {

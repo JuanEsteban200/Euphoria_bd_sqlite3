@@ -2,14 +2,16 @@
 {% block content %}
 
 <div class="eliminar-container">
-  <h1 class="titulo">🗑ELIMINAR PQRS </h1>
+  <h1 class="titulo">🗑Eliminar PQR</h1>
 
   <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar a este PQR?</h2>
-    <p><strong>ID del pqr:</strong> {{ object.id_Pqr }}</p>
-    <p><strong>Nombre del pqr:</strong> {{ object.nombre }}</p>
-    <p><strong>Correo:</strong> {{ object.correo }}</p>
-    <p><strong>Teléfono:</strong> {{ object.numero_telefono }}</p>
+    <h2 class="text-danger mb-4">¿Deseas eliminar a este pqr?</h2>
+    <p><strong>ID del pqr:</strong> {{ object.id_pqr }}</p>
+    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
+    <p><strong>Direccion del cliente:</strong> {{ object.direccion_cliente }}</p>
+    <p><strong>Descripcion:</strong> {{ object.descripcion }}</p>
+    <p><strong>ID del administrador :</strong> {{ object.id_administrador }}</p>
+
 
     <form method="post" class="eliminar-form">
       {% csrf_token %}

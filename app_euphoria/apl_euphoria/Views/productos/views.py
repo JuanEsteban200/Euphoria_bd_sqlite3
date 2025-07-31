@@ -7,7 +7,6 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 
-
 class ProductoListView(ListView):
     model = Producto
     template_name = "Productos/lista_productos.html"
@@ -27,7 +26,6 @@ class ProductoListView(ListView):
        context['titulo'] = 'Lista de Productos'
        
        return context
-
 class ProductoCreateView(CreateView):
     model = Producto
     template_name = "Productos/crear.html"
