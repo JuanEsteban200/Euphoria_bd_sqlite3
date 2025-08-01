@@ -38,7 +38,7 @@ class Venta(models.Model):
     id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
     id_producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
-    detalles = models.TextField()
+    detalles = models.TextField()  
 
 class Producto(models.Model):
     id_producto = models.AutoField(primary_key=True)

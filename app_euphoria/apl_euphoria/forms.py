@@ -258,3 +258,52 @@ class DetallePedidoForm(forms.ModelForm):
 
         return cleaned_data
     
+class DetallePedidoForm(forms.ModelForm):
+    class Meta:
+        model = DetallePedido
+        fields = ['id_pedido', 'id_producto', 'cantidad', 'precio_unitario']
+        widgets = {
+            'id_pedido': forms.Select(attrs={'class': 'form-control'}),
+            'id_producto': forms.Select(attrs={'class': 'form-control'}),
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+        }
+
+    
+    def clean_cantidad(self):
+        cantidad = self.cleaned_data.get('cantidad')
+        if cantidad is None or cantidad <= 0:
+            raise ValidationError("La cantidad debe ser mayor que 0.")
+        return cantidad
+
+    
+    def clean_precio_unitario(self):
+        precio = self.cleaned_data.get('precio_unitario')
+        if precio is None or precio <= 0:
+            raise ValidationError("El precio unitario debe ser mayor que 0.")
+        return precio
+
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        pedido = cleaned_data.get("id_pedido")
+        producto = cleaned_data.get("id_producto")
+        cantidad = cleaned_data.get("cantidad")
+        precio_unitario = cleaned_data.get("precio_unitario")
+
+        
+        if pedido and producto:
+            if DetallePedido.objects.filter(id_pedido=pedido, id_producto=producto).exists():
+                raise ValidationError("Este producto ya está en el pedido.")
+
+        
+        if producto and cantidad:
+            if cantidad > producto.stock:
+                raise ValidationError(f"No hay suficiente stock. Solo hay {producto.stock} unidades disponibles.")
+
+      
+        if precio_unitario and cantidad:
+            if precio_unitario * Decimal(cantidad) <= 0:
+                raise ValidationError("El total del detalle debe ser mayor que 0.")
+
+        return cleaned_data
