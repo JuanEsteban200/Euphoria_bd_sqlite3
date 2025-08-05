@@ -54,6 +54,25 @@ class CategoriaProductoForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    # validacion para que no se pueda crear una categoria con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_categoria = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            categoria_existente = CategoriaProducto.objects.get(nombre__iexact=nombre_categoria)
+            if self.instance and self.instance.pk == categoria_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otra categoría
+                raise ValidationError(f'Ya existe una categoría con el nombre "{nombre_categoria}".')
+        except CategoriaProducto.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_categoria
+
     
 # formulario de marca  para crear o editar una marca de cosmético
 class MarcaCosmeticoForm(forms.ModelForm):
@@ -63,7 +82,6 @@ class MarcaCosmeticoForm(forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la marca'}),
             'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles de la marca'}),
-            'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio de la marca'}),
             'cantidades': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Cantidad de productos'}),
         }
     
@@ -80,6 +98,25 @@ class MarcaCosmeticoForm(forms.ModelForm):
             raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
         return cantidades
     
+    # validacion para evitar creacion de marca con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_marca = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            marca_existente = MarcaCosmetico.objects.get(nombre__iexact=nombre_marca)
+            if self.instance and self.instance.pk == marca_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otra marca
+                raise ValidationError(f'Ya existe una marca con el nombre "{nombre_marca}".')
+        except MarcaCosmetico.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_marca
+    
     
 # Formulario para crear o editar un producto  
 class ProductoForm(forms.ModelForm):
@@ -92,8 +129,23 @@ class ProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
-            'categoria': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Categoría del producto'}),
-            'marca': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Marca del producto'})
+            'categoria': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una categoria',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'marca': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:marca-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una marca',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+        
         }
      # validacion del nombre   
     def clean_nombre(self):
@@ -116,6 +168,24 @@ class ProductoForm(forms.ModelForm):
         if stock is not None and stock <= 0:
             raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
         return stock
+     # validacion para que no se pueda crear un producto con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_producto = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            producto_existente = Producto.objects.get(nombre__iexact=nombre_producto)
+            if self.instance and self.instance.pk == producto_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otro producto
+                raise ValidationError(f'Ya existe un producto con el nombre "{nombre_producto}".')
+        except Producto.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_producto
     
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
@@ -132,7 +202,14 @@ class PromocionForm(forms.ModelForm):
             'fecha_inicio': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'fecha_fin': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'descuento': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Descuento en porcentaje'}),
-            'producto': forms.Select(attrs={'class': 'form-control'}),
+            'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+                }
+            ),
             'requisitos': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Requisitos de la promoción'}),
             'rendimiento': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Rendimiento de la promoción'}),
         }
@@ -435,7 +512,7 @@ class FacturaForm(forms.ModelForm):
 
     class Meta:
         model = Factura
-        fields = ['id_factura', 'producto', 'fecha','cliente','correo','descripcion','metodo_pago','cantidad','precio_unitario','total']
+        fields = ['id_factura', 'producto', 'fecha','cliente','correo','descripcion','metodo_pago',     'cantidad','precio_unitario','total']
         widgets = {
             'precio_unitario': NumberInput(attrs={
                 'min': '100',

@@ -42,7 +42,18 @@
 </div>
 {% endblock %}
 
-<!-- bloque de script para SweetAlert2 -->
+{% block extra_scripts %}
+    {{ block.super }} {# ¡IMPORTANTE! Esto hereda los scripts de body.html, incluyendo {{ form.media.js }} #}
+
+    <script>
+        $(document).ready(function() {
+            // Aquí podrías poner scripts específicos para este formulario si los tuvieras
+            // Por ejemplo, lógica de validación extra, o efectos visuales
+        });
+    </script>
+{% endblock %}
+
+
 
 
 
