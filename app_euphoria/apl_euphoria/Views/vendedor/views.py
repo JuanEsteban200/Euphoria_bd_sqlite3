@@ -8,6 +8,7 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.forms import ModelForm
+from apl_euphoria.forms import VendedorForm
 
 
 
@@ -54,7 +55,7 @@ class VendedorListView(ListView):
 class VendedorCreateView(CreateView):
     model = Vendedor
     template_name = 'Vendedor/agregar.html'
-    fields = '__all__'  
+    form_class = VendedorForm
     success_url =  reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista al guardar
     
     # Mensaje de éxito que se mostrará con SweetAlert2
@@ -92,7 +93,7 @@ class VendedorCreateView(CreateView):
 class VendedorUpdateView(UpdateView):
     model = Vendedor
     template_name = 'Vendedor/editar.html'
-    fields = '__all__'  # Puedes especificar los campos que deseas incluir
+    form_class = VendedorForm
     success_url = reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista al guardar
     
     # Mensaje de éxito que se mostrará con SweetAlert2
@@ -127,6 +128,7 @@ class VendedorUpdateView(UpdateView):
 class VendedorDeleteView(DeleteView):
     model = Vendedor
     template_name = 'Vendedor/eliminar.html'
+    form_class = VendedorForm
     success_url = reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista de vendedores
     
     # Mensaje de éxito que se mostrará con SweetAlert2
