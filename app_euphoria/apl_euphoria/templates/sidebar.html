@@ -97,14 +97,14 @@
         </li>
         <!--administrador-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'administrador_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'administrador_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">
                 <i class="fas fa-user-shield fa-fw me-3"></i>
                 <span class="sidebar-text">Administrador</span>
             </a>
         </li>
         <!--vendedor-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'vendedor_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'vendedor_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">
                 <i class="fas fa-handshake fa-fw me-3"></i>
                 <span class="sidebar-text">Vendedores</span>
             </a>
