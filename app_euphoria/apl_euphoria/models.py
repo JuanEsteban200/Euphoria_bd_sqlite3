@@ -155,7 +155,6 @@ class MarcaCosmetico(models.Model):
     id_marca = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     detalles = models.TextField()
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
     cantidades = models.IntegerField()
     
     def __str__(self):
