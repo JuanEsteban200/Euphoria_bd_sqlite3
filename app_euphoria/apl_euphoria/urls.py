@@ -102,20 +102,17 @@ urlpatterns = [
     path('categorias/crear/', CategoriaProductoCreateView.as_view(), name='categoria_crear'),  
     path('categorias/<int:pk>/editar/', CategoriaProductoUpdateView.as_view(), name='categoria_editar'),  
     path('categorias/<int:pk>/eliminar/', CategoriaProductoDeleteView.as_view(), name='categoria_eliminar'), 
-   
 
     #  Marca Cosmetico URLs
     path('marcas/', MarcaCosmeticoListView.as_view(), name='marca_lista'),  
     path('marcas/crear/', MarcaCosmeticoCreateView.as_view(), name='marca_crear'),  
     path('marcas/<int:pk>/editar/', MarcaCosmeticoUpdateView.as_view(), name='marca_editar'),  
     path('marcas/<int:pk>/eliminar/', MarcaCosmeticoDeleteView.as_view(), name='marca_eliminar'),
-    
 
     # PQR URLs
-    #path('pqrs/', PqrListView.as_view(), name='pqr_lista'),
-    #path('pqrs/crear/', PqrCreateView.as_view(), name='pqr_crear'),
-    #path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
-    #path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
-  
+    # path('pqrs/', PqrListView.as_view(), name='pqr_lista'),
+    # path('pqrs/crear/', PqrCreateView.as_view(), name='pqr_crear'),
+    # path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
+    # path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
 
 ]

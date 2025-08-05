@@ -2,7 +2,7 @@ from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
-from apl_euphoria.models import Cliente, CategoriaProducto, MarcaCosmetico, Producto, Promocion, Pedido, DetallePedido, Venta, Vendedor
+from apl_euphoria.models import Cliente, CategoriaProducto, MarcaCosmetico, Producto, Promocion, Pedido, DetallePedido, Venta, Vendedor, Administrador
 from django.utils import timezone
 from datetime import date
 from decimal import Decimal
@@ -13,10 +13,10 @@ class VendedorForm(forms.ModelForm):
         model = Vendedor
         fields = ['nombre', 'telefono', 'correo', 'direccion']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control'}),
-            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor'}),
+            'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
+            'correo': forms.EmailInput(attrs={ 'placeholder':'Correo del vendedor'}),
+            'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
         }
 
     def clean_nombre(self):
@@ -46,33 +46,27 @@ from datetime import date
 from decimal import Decimal
 
 
-class ClienteForm(forms.Form):
-    nombre = forms.CharField(label='Nombre', max_length=100, required=True)
-    apellido = forms.CharField(label='Apellido', max_length=100, required=True)
-    email = forms.EmailField(label='Email', required=True)
-    telefono = forms.CharField(label='Teléfono', max_length=15, required=False)
-   
+class ClienteForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = ['nombre', 'correo', 'numero_telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
+            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
+            'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
+        }
 
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if not email:
-            raise forms.ValidationError("El campo Email es obligatorio.")
-        return email
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-        if telefono and not telefono.isdigit():
+    def clean_numero_telefono(self):
+        numero_telefono = self.cleaned_data.get('numero_telefono')
+        if numero_telefono and not numero_telefono.isdigit():
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return telefono
-    def save(self):
-        cliente = Cliente(
-            nombre=self.cleaned_data['nombre'],
-            apellido=self.cleaned_data['apellido'],
-            email=self.cleaned_data['email'],
-            telefono=self.cleaned_data.get('telefono', ''),
-            direccion=self.cleaned_data.get('direccion', '')
-        )
-        cliente.save()
-        return cliente
+        return numero_telefono
+    
+    def clean_correo(self):
+        correo = self.cleaned_data.get('correo')
+        if not correo:
+            raise forms.ValidationError("El campo Correo es obligatorio.")
+        return correo
     
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
@@ -351,17 +345,16 @@ class VentaForm(forms.ModelForm):
 
 
 
-    
+from apl_euphoria.models import Proveedor
 class ProveedorForm(forms.ModelForm):
     class Meta:
-        from apl_euphoria.models import Proveedor
         model = Proveedor
         fields = ['nombre', 'direccion', 'telefono', 'correo']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'direccion': forms.TextInput(attrs={'class': 'form-control'}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del proveedor'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del proveedor'}),
+            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del proveedor'}),
         }
 
     def clean_nombre(self):
@@ -381,4 +374,31 @@ class ProveedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
+
+class AdministradorForm(forms.ModelForm):
+    class Meta:
+        model = Administrador
+        fields = ['nombre', 'correo', 'telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
+            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del administrador'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_correo(self):
+        correo = self.cleaned_data.get('correo')
+        if not correo:
+            raise forms.ValidationError("El campo Correo es obligatorio.")
+        return correo
     
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
