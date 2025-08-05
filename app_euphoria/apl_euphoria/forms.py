@@ -2,13 +2,14 @@ from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
-from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta, Pago,Factura,Compra
+from apl_euphoria.models import Cliente, CategoriaProducto, MarcaCosmetico, Producto, Promocion, Pedido, DetallePedido, Venta, Pago, Factura, Compra, Pqr
 from django.utils import timezone
 from django.forms import ModelForm, TextInput, NumberInput, Textarea
 from decimal import Decimal, InvalidOperation
 from django.core.validators import validate_email
 from datetime import date
 from decimal import Decimal
+
 
 
 class ClienteForm(forms.Form):
@@ -506,8 +507,36 @@ class CompraForm(forms.ModelForm):
 
         return cleaned_data
 
+class PqrForm(forms.ModelForm):
+    class Meta:
+        model = Pqr
+        fields = ['id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
+        widgets = {
+            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
+            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
+            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
+            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+    def clean_telefono_cliente(self):
+        telefono = self.cleaned_data.get('telefono_cliente')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El teléfono debe contener solo números.")
+        return telefono
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        if not descripcion:
+            raise forms.ValidationError("La descripción es obligatoria.")
+        return descripcion
+
+    def clean(self):
+        cleaned_data = super().clean()
+        # Puedes agregar validaciones cruzadas aquí si lo necesitas
+        return cleaned_data
 
 
 
 
-    
+
