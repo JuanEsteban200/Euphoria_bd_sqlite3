@@ -83,14 +83,14 @@
 
         <!-- pagos-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'pago_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'pago_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">
                 <i class="fas fa-money-bill-wave fa-fw me-3"></i>
                 <span class="sidebar-text">Pagos</span>
             </a>
         </li>
         <!--facturas-->
         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'factura_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
+            <a class="nav-link d-flex align-items-center {% if 'factura_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">
                 <i class="fas fa-file-invoice-dollar fa-fw me-3"></i>
                 <span class="sidebar-text">Facturas</span>
             </a>
@@ -119,4 +119,4 @@
         
     </ul>
 </div>
-       
+

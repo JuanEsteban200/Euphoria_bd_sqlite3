@@ -2,7 +2,7 @@ from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
-from apl_euphoria.models import Cliente, CategoriaProducto, MarcaCosmetico, Producto, Promocion, Pedido, DetallePedido, Venta, Vendedor, Administrador
+from apl_euphoria.models import *
 from django.utils import timezone
 from datetime import date
 from decimal import Decimal
@@ -42,6 +42,9 @@ from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
 from django.utils import timezone
+from django.forms import ModelForm, TextInput, NumberInput, Textarea
+from decimal import Decimal, InvalidOperation
+from django.core.validators import validate_email
 from datetime import date
 from decimal import Decimal
 
@@ -83,6 +86,25 @@ class CategoriaProductoForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    # validacion para que no se pueda crear una categoria con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_categoria = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            categoria_existente = CategoriaProducto.objects.get(nombre__iexact=nombre_categoria)
+            if self.instance and self.instance.pk == categoria_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otra categoría
+                raise ValidationError(f'Ya existe una categoría con el nombre "{nombre_categoria}".')
+        except CategoriaProducto.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_categoria
+
     
 # formulario de marca  para crear o editar una marca de cosmético
 class MarcaCosmeticoForm(forms.ModelForm):
@@ -92,7 +114,6 @@ class MarcaCosmeticoForm(forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la marca'}),
             'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles de la marca'}),
-            'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio de la marca'}),
             'cantidades': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Cantidad de productos'}),
         }
     
@@ -101,6 +122,33 @@ class MarcaCosmeticoForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    
+    def clean_cantidades(self):
+        cantidades = self.cleaned_data.get('cantidades')
+
+        if cantidades is not None and cantidades <= 0:
+            raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
+        return cantidades
+    
+    # validacion para evitar creacion de marca con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_marca = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            marca_existente = MarcaCosmetico.objects.get(nombre__iexact=nombre_marca)
+            if self.instance and self.instance.pk == marca_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otra marca
+                raise ValidationError(f'Ya existe una marca con el nombre "{nombre_marca}".')
+        except MarcaCosmetico.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_marca
+    
     
 # Formulario para crear o editar un producto  
 class ProductoForm(forms.ModelForm):
@@ -113,8 +161,23 @@ class ProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
-            'categoria': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Categoría del producto'}),
-            'marca': forms.Select(attrs={'class': 'form-control', 'placeholder': 'Marca del producto'})
+            'categoria': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una categoria',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'marca': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:marca-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una marca',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+        
         }
      # validacion del nombre   
     def clean_nombre(self):
@@ -137,6 +200,24 @@ class ProductoForm(forms.ModelForm):
         if stock is not None and stock <= 0:
             raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
         return stock
+     # validacion para que no se pueda crear un producto con el mismo nombre
+    def clean_nombre(self):
+       
+        nombre_producto = self.cleaned_data['nombre'].strip()
+        
+        # Ignora la validación si se está editando la misma instancia
+        try:
+            producto_existente = Producto.objects.get(nombre__iexact=nombre_producto)
+            if self.instance and self.instance.pk == producto_existente.pk:
+                pass # Es la misma instancia, no hay conflicto
+            else:
+                # El nombre ya existe para otro producto
+                raise ValidationError(f'Ya existe un producto con el nombre "{nombre_producto}".')
+        except Producto.DoesNotExist:
+            # Si no existe, todo está bien
+            pass
+        
+        return nombre_producto
     
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
@@ -153,7 +234,14 @@ class PromocionForm(forms.ModelForm):
             'fecha_inicio': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'fecha_fin': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'descuento': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Descuento en porcentaje'}),
-            'producto': forms.Select(attrs={'class': 'form-control'}),
+            'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+                }
+            ),
             'requisitos': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Requisitos de la promoción'}),
             'rendimiento': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Rendimiento de la promoción'}),
         }
@@ -338,7 +426,157 @@ class VentaForm(forms.ModelForm):
 
         return cleaned_data
     
+# -------------------------------
+# Formulario de Pago
+# -------------------------------
+
+class PagoForm(forms.ModelForm):
+    class Meta:
+        model = Pago
+        fields = ['id_pago', 'cliente','metodo_pago','monto','fecha_pago','confirmacion_pago']
+        widgets = {
+            'fecha_pago': forms.DateInput(
+                attrs={
+                    'type': 'date',
+                    'class': 'form-control'
+                }
+            ),
+            'monto': NumberInput(
+                attrs={
+                    'min': '100',
+                    'step': '100',
+                    'placeholder': 'Ingrese el monto',
+                    'inputmode': 'decimal',
+                    'lang': 'en',
+                    'class': 'form-control'
+                }
+            ),
+           
+        }
+
+    def _init_(self, *args, **kwargs):
+        super(PagoForm, self)._init_(*args, **kwargs)
+        for field in self.fields.values():
+            if not isinstance(field.widget, forms.DateInput) and not 'class' in field.widget.attrs:
+                field.widget.attrs['class'] = 'form-control'
+
+    def clean_fecha_pago(self):
+        fecha_pago = self.cleaned_data.get('fecha_pago')
+
+        if not fecha_pago:
+            raise forms.ValidationError("El campo de fecha es obligatorio.")
+
+        hoy = timezone.localdate()
+        if fecha_pago < hoy:
+            raise forms.ValidationError("No se pueden ingresar fechas pasadas.")
+
+        return fecha_pago
     
+    
+    # -------------------------------
+# Formulario de Factura
+# -------------------------------
+
+class FacturaForm(forms.ModelForm):
+    def _init_(self, *args, **kwargs):
+        super()._init_(*args, **kwargs)
+        self.fields['fecha'].widget.attrs['autofocus'] = True
+
+        for field in self.visible_fields():
+            field.field.widget.attrs['class'] = 'form-control'
+            field.field.widget.attrs['autocomplete'] = 'off'
+
+        if 'total' in self.fields:
+            self.fields['total'].widget.attrs['readonly'] = True
+
+    def clean_precio_unitario(self):
+        data = self.data.get('precio_unitario')
+
+        if data:
+            data = data.replace('.', '.')
+            try:
+                precio = Decimal(data)
+            except InvalidOperation:
+                raise forms.ValidationError('Ingrese un número válido para el precio.')
+
+            if precio < 100:
+                raise forms.ValidationError('El precio unitario debe ser de al menos 100.')
+            return precio
+
+        raise forms.ValidationError('Este campo es obligatorio.')
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data.get('fecha')
+
+        if not fecha:
+            raise forms.ValidationError("El campo de fecha es obligatorio.")
+
+        hoy = timezone.localdate()
+        if fecha < hoy:
+            raise forms.ValidationError("La fecha no puede ser en el pasado.")
+
+        return fecha
+
+    def clean_correo(self):
+        correo = self.cleaned_data.get('correo')
+
+        if not correo:
+            raise forms.ValidationError("El campo de correo es obligatorio.")
+
+        try:
+            validate_email(correo)
+        except ValidationError:
+            raise forms.ValidationError("Ingrese un correo electrónico válido (por ejemplo: nombre@gmail.com).")
+
+        return correo
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cantidad = cleaned_data.get('cantidad')
+        precio_unitario = cleaned_data.get('precio_unitario')
+
+        if cantidad is not None and precio_unitario is not None:
+            total = cantidad * precio_unitario
+            cleaned_data['total'] = total
+            self.instance.total = total
+
+        return cleaned_data
+
+    class Meta:
+        model = Factura
+        fields = ['id_factura', 'producto', 'fecha','cliente','correo','descripcion','metodo_pago',     'cantidad','precio_unitario','total']
+        widgets = {
+            'precio_unitario': NumberInput(attrs={
+                'min': '100',
+                'step': '100',
+                'placeholder': 'Ingrese el precio unitario',
+                'inputmode': 'decimal',
+                'lang': 'en'
+            }),
+
+            'correo': TextInput(attrs={
+                'placeholder': 'Ingrese su correo',
+            }),
+
+            'descripcion': TextInput(attrs={
+                'placeholder': 'Descripcion: ',
+            }),
+
+            'cantidad': NumberInput(attrs={
+                'min': '1',
+                'step': '1',
+                'placeholder': 'Ingrese la cantidad',
+            }),
+
+            'fecha': TextInput(attrs={
+                'placeholder': 'Seleccione la fecha',
+                'type': 'date'
+            }),
+
+            'total': NumberInput(attrs={
+                'placeholder': 'TOTAL',
+            }),
+        }
 
 
 

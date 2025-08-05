@@ -46,11 +46,7 @@ body {
 .app-sidebar {
     background-color: var(--color-blanco);
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
-<<<<<<< HEAD
-    height: calc(100vh - 71px); /* Ajustado a la altura del nuevo navbar */
-=======
     height: calc(115vh - 71px); /* Ajustado a la altura del nuevo navbar */
->>>>>>> 140554926c772ed50fb5fc35ce1ab54eab18ab65
     position: sticky;
     top: 71px; /* Ajustado para que no se solape con el header */
 }
@@ -61,4 +57,20 @@ body {
     margin: 20px 0;
 }
 
-.sidebar
+
+/* Ajusta el ancho y alto del contenedor de Select2 */
+.form-container .select2-container .select2-selection {
+    width: 100%; /* O tu ancho deseado */
+    height: 38px; /* Altura deseada */
+    
+}
+
+/* Ajusta la altura de la línea para centrar el texto seleccionado */
+.form-container .select2-container .select2-selection__rendered {
+    line-height: 28px; /* Ajusta este valor */
+}
+
+/* Ajusta la altura de la flecha del desplegable */
+.form-container .select2-container .select2-selection__arrow {
+    height: 100%;
+}

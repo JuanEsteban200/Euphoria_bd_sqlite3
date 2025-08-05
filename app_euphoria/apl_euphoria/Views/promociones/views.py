@@ -1,8 +1,9 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
-from apl_euphoria.models import Promocion
+from apl_euphoria.models import Promocion,Producto
 from apl_euphoria.forms import PromocionForm
+from dal import autocomplete
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -52,6 +53,16 @@ class PromocionCreateView(CreateView):
        context['titulo'] = 'Crear Producto'
        
        return context
+   
+  
+
+# Vista para autocompletar producto
+class ProductoAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Producto.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 #   
 class PromocionUpdateView(UpdateView):
     model = Promocion

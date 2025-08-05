@@ -93,8 +93,6 @@ class ProductoUpdateView(UpdateView):
        
        return context
     
-    
-    
 class ProductoDeleteView(DeleteView):
     model = Producto
     template_name = "Productos/eliminar.html"
