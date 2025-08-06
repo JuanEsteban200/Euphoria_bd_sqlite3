@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
 from django.views.generic import ListView
 from apl_euphoria.models import Pqr
+from apl_euphoria.forms import PqrForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -30,7 +31,7 @@ class PqrListView(ListView):
 class PqrCreateView(CreateView):
     model = Pqr
     template_name = "Pqr/crear.html"
-    fields = '__all__'
+    form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
 
     @method_decorator(csrf_exempt)
@@ -45,7 +46,7 @@ class PqrCreateView(CreateView):
 class PqrUpdateView(UpdateView):
     model = Pqr
     template_name = "Pqr/editar.html"
-    fields = '__all__'
+    form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
 
     @method_decorator(csrf_exempt)
