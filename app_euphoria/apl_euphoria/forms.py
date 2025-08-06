@@ -619,4 +619,75 @@ class ProveedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
+class PqrForm(forms.ModelForm):
+    class Meta:
+        model = Pqr
+        fields = ['id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
+        widgets = {
+            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
+            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
+            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
+            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+    def clean_telefono_cliente(self):
+        telefono = self.cleaned_data.get('telefono_cliente')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El teléfono debe contener solo números.")
+        return telefono
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        if not descripcion:
+            raise forms.ValidationError("La descripción es obligatoria.")
+        return descripcion
+
+    def clean(self):
+        cleaned_data = super().clean()
+        # Puedes agregar validaciones cruzadas aquí si lo necesitas
+        return cleaned_data
+    
+class CompraForm(forms.ModelForm):
+    class Meta:
+        model = Compra
+        fields = ['id_proveedor', 'id_producto', 'nombre_producto', 'cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']
+        widgets = {
+            'id_proveedor': forms.Select(attrs={'class': 'form-control'}),
+            'id_producto': forms.Select(attrs={'class': 'form-control'}),
+            'nombre_producto': forms.TextInput(attrs={'class': 'form-control'}),
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+        }
+
+    def clean_fecha_compra(self):
+        fecha = self.cleaned_data.get('fecha_compra')
+
+        if not fecha:
+            raise forms.ValidationError("El campo fecha de compra es obligatorio.")
+
+        today = timezone.localdate()
+        if fecha < today:
+            raise forms.ValidationError("No puedes registrar una compra en una fecha pasada.")
+
+        return fecha
+
+    def clean(self):
+        cleaned_data = super().clean()
+        proveedor = cleaned_data.get('id_proveedor')
+        producto = cleaned_data.get('id_producto')
+        fecha = cleaned_data.get('fecha_compra')
+
+        if proveedor and producto and fecha:
+            if Compra.objects.filter(id_proveedor=proveedor, id_producto=producto, fecha_compra=fecha).exists():
+                raise forms.ValidationError("Ya existe una compra registrada con este proveedor, producto y fecha.")
+
+        return cleaned_data
+
+
+
+
+
     
