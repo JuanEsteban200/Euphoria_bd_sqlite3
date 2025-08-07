@@ -1,10 +1,10 @@
 {% extends 'body.html' %}
-{% block content %}
 {% load static %}
 
+{% block content %}
 <style>
 .btn-success.btn-sm {     
-  background-color: #d170f1 !important; /* verde Bootstrap */
+  background-color: #d170f1 !important;
   border: NONE;
   color: #fff !important;
 }       
@@ -14,7 +14,7 @@
   color: #fff !important;
 }
 .btn-editar {
-  background-color: #6fa7ca !important; /* azul Bootstrap */
+  background-color: #6fa7ca !important;
   border: NONE;
   color: #fff !important;
 }
@@ -45,15 +45,7 @@
                 </a>
               </div>
             </div>
-<<<<<<< HEAD
-<<<<<<< HEAD
- <!-- Tabla de Categorias -->
-=======
 
->>>>>>> bafcb17cf7b4e7b1b645f2b8e34bd24f4723947b
-=======
-
->>>>>>> bd933b429cd743a53e09f09a0f78746947615135
             <div class="card-body">
               <table id="tabla-categoria" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
                 <thead>
@@ -71,10 +63,10 @@
                     <td>{{ categoria.nombre }}</td>
                     <td>{{ categoria.descripcion }}</td>
                     <td>
-                      <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
+                      <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}" class="btn btn-info btn-sm btn-editar">
                         <i class='fas fa-edit'></i>
                       </a>
-                      <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
+                      <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-sm btn-eliminar" data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
                         <i class='far fa-trash-alt'></i>
                       </a> 
                     </td>
@@ -83,24 +75,25 @@
                 </tbody>
               </table>
             </div>
-
           </div>
         </div>
       </div>
     </div>
   </section>
 </div>
+{% endblock %}
 
-<!-- Estilos DataTables -->
+{% block extra_scripts %}
+<!-- DataTables -->
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-
-<!-- Scripts DataTables -->
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- Script SweetAlert + DataTables Init -->
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
   $(document).ready(function () {
     $('#tabla-categoria').DataTable({
@@ -109,30 +102,30 @@
       dom: '<"top"lf>rt<"bottom"ip><"clear">',
       lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
       language: {
-        sProcessing:     "Procesando...",
-        sLengthMenu:     "Mostrar MENU registros",
-        sZeroRecords:    "No se encontraron resultados",
-        sEmptyTable:     "Ningún dato disponible en esta tabla",
-        sInfo:           "Mostrando START a END de TOTAL registros",
-        sInfoEmpty:      "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered:   "(filtrado de MAX registros totales)",
-        sSearch:         "Buscar:",
+        sProcessing: "Procesando...",
+        sLengthMenu: "Mostrar _MENU_ registros",
+        sZeroRecords: "No se encontraron resultados",
+        sEmptyTable: "Ningún dato disponible en esta tabla",
+        sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+        sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+        sSearch: "Buscar:",
         oPaginate: {
-          sFirst:    "Primero",
-          sLast:     "Último",
-          sNext:     "Siguiente",
+          sFirst: "Primero",
+          sLast: "Último",
+          sNext: "Siguiente",
           sPrevious: "Anterior"
-        },
+        }
       }
     });
 
-    // Botón editar
+    // Confirmaciones para editar
     $(document).on('click', '.btn-editar', function(e) {
       e.preventDefault();
-      var url = $(this).data('url');
+      var url = $(this).attr('href');
       Swal.fire({
-        title: 'Editar Categoria',
-        text: '¿Deseas editar esta categoria?',
+        title: 'Editar categoría',
+        text: '¿Deseas editar esta categoría?',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Sí, editar',
@@ -144,13 +137,13 @@
       });
     });
 
-    // Botón eliminar
+    // Confirmaciones para eliminar
     $(document).on('click', '.btn-eliminar', function(e) {
       e.preventDefault();
-      var url = $(this).data('url');
+      var url = $(this).attr('href');
       Swal.fire({
-        title: 'Eliminar Categoria',
-        text: '¿Deseas eliminar esta categoria?',
+        title: 'Eliminar Categoría',
+        text: '¿Está seguro de que deseas eliminar esta categoría?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
@@ -163,13 +156,24 @@
         }
       });
     });
+
+    // Mostrar mensajes
+    {% if messages %}
+      {% for message in messages %}
+        Swal.fire({
+          icon: '{{ message.tags }}',
+          title: '{{ message|escapejs }}',
+          showConfirmButton: false,
+          timer: 2000
+        });
+      {% endfor %}
+    {% endif %}
   });
 </script>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Estilo personalizado (opcional) -->
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
+<style>
+  .btn-eliminar {
+    margin-left: 5px;
+  }
+</style>
 {% endblock %}

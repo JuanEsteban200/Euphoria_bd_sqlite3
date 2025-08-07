@@ -38,8 +38,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'dal',
+    'dal_select2',
+    'widget_tweaks', 
     'apl_euphoria',  # Your app name
-    'widget_tweaks',
+    
 ]
 
 MIDDLEWARE = [
@@ -104,10 +107,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
+DAL_SELECT2_LANGUAGE = 'es'
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'es'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Bogota' 
 
 USE_I18N = True
 

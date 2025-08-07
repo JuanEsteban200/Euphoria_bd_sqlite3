@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.core.validators import MinValueValidator
 # Create your models here.
 
 class Administrador(models.Model):
@@ -16,7 +16,7 @@ class Cliente(models.Model):
     nombre = models.CharField(max_length=100)
     correo = models.CharField(max_length=100)
     numero_telefono = models.CharField(max_length=20)
-    Indexes = models.Index(fields=['id_cliente'])
+
     def __str__(self):
         return self.nombre
 
@@ -26,7 +26,9 @@ class Vendedor(models.Model):
     telefono = models.CharField(max_length=20)
     correo = models.CharField(max_length=20)
     direccion = models.CharField(max_length=255)
-    Indexes = models.Index(fields=['id_vendedor'])
+
+    def __str__(self):
+        return self.nombre
     
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
@@ -49,35 +51,80 @@ class Producto(models.Model):
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     
     def __str__(self):
-        return f"{self.nombre} - {self.precio} - {self.stock} - {self.categoria} - {self.marca}"
+        return self.nombre
 
-class Pedido(models.Model): 
+class Pedido(models.Model):
+    ESTADO_CHOICES = [
+        ('P', 'Pendiente'),
+        ('E', 'En proceso'),
+        ('C', 'Completado'),
+        ('X', 'Cancelado'),
+    ]
+    METODO_PAGO_CHOICES = [
+        ('EF', 'Efectivo'),
+        ('TC', 'Tarjeta de crédito'),
+        ('TR', 'Transferencia'),
+    ]
+    
     id_pedido = models.AutoField(primary_key=True)
     id_cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
     fecha = models.DateField()
+    estado = models.CharField(
+        max_length=1,
+        choices=ESTADO_CHOICES,
+        default='P'
+    )
+    activo = models.BooleanField(default=False)
+    metodo_pago = models.CharField(max_length=2, choices=METODO_PAGO_CHOICES, default='EF')
+    observaciones = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"Pedido #{self.id_pedido} "
-
+        return f"Pedido #{self.id_pedido} - Cliente: {self.id_cliente} - {self.fecha}"
 
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
     id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE)
     id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    cantidad = models.IntegerField()
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    cantidad = models.IntegerField(validators=[MinValueValidator(1)])
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
+    fecha_entrega = models.DateField(blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        self.subtotal = self.cantidad * self.precio_unitario
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Detalle {self.id_detalle} - Pedido {self.id_pedido.id_pedido} - Producto {self.id_producto.nombre}"
+        return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.id_producto.nombre}"
 
-
+class metodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+class ConfirmacionPago(models.TextChoices):
+    PAGADO = 'pagado', 'Pagado'
+    PENDIENTE = 'pendiente', 'Pendiente'
+    NOPAGADO = 'no pago', 'No pago'
+    
+    
 class Pago(models.Model):
     id_pago = models.AutoField(primary_key=True)
-    id_cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-    metodo_pago = models.CharField(max_length=100)
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    metodo_pago = models.CharField(
+    max_length=20,
+    choices=metodoPago.choices,
+    default=metodoPago.EFECTIVO
+    )
     monto = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_pago = models.DateField()
-    confirmacion_pago = models.TextField()
+    confirmacion_pago = models.CharField(
+        max_length=20,
+        choices=ConfirmacionPago.choices,
+        default=ConfirmacionPago.PAGADO
+    )
 
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
@@ -96,23 +143,39 @@ class Compra(models.Model):
     fecha_compra = models.DateField()
     id_administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
 
+class MetodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+    
+    
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
-    id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE)
-    numero = models.CharField(max_length=100)
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     fecha = models.DateField()
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    correo = models.CharField(max_length=100)
+    descripcion = models.TextField()
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=MetodoPago.choices,
+        default=MetodoPago.EFECTIVO
+    )
+    cantidad = models.IntegerField()
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     total = models.DecimalField(max_digits=10, decimal_places=2)
-    id_cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
     descripcion = models.TextField()
     fecha_inicio = models.DateField()
     fecha_fin = models.DateField()
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    requisitos = models.TextField()
-    rendimiento = models.TextField()
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    requisitos = models.CharField(max_length=100)
+    rendimiento = models.CharField(max_length=100)
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
@@ -126,11 +189,10 @@ class MarcaCosmetico(models.Model):
     id_marca = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     detalles = models.TextField()
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
     cantidades = models.IntegerField()
     
     def __str__(self):
-        return self.detalles
+        return self.nombre
 
 
 class Pqr(models.Model):

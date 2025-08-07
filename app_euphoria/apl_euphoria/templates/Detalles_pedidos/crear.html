@@ -24,12 +24,86 @@
         {% endif %}
       </div>
     {% endfor %}
+    <!-- Campo subtotal de solo lectura -->
+    <div class="mb-3">
+      <label for="id_subtotal" class="form-label"><strong>Subtotal</strong></label>
+      <input type="text" id="id_subtotal" name="subtotal" class="form-control" readonly>
+    </div>
     <div class="botones-container">
       <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
       <a href="{% url 'apl_euphoria:detalle_pedido_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
     </div>
   </form>
 </div>
+{% endblock %}
 
+{% block extra_scripts %}
+<!-- Bootstrap Datepicker como fallback -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 
+<!-- Estilo forzado para asegurar que el calendario nativo sea visible -->
+<style>
+  .date-input[type="date"] {
+    display: block !important;
+    -webkit-appearance: auto !important;
+    width: 100%;
+    height: auto;
+  }
+  .date-input[type="date"]:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+  }
+  /* Evitar que Select2 interfiera con date */
+  .select2-container .form-control {
+    appearance: none !important;
+  }
+  /* Corregir posibles conflictos de Bootstrap duplicado */
+  .form-control {
+    appearance: auto !important;
+  }
+</style>
+
+<!-- JavaScript para cálculo automático de subtotal, validación de fecha y calendario -->
+<script>
+  $(document).ready(function () {
+    // Intentar usar el calendario nativo primero
+    var dateInput = $('.date-input[type="date"]');
+    if (dateInput.length && dateInput[0].type === 'date' && typeof dateInput[0].showPicker === 'function') {
+      // Validación adicional del lado del cliente para fechas pasadas
+      dateInput.on('change', function() {
+        var today = new Date().toISOString().split('T')[0];
+        if (this.value < today) {
+          this.value = today; // Fuerza la fecha mínima a hoy
+          alert('No se pueden seleccionar fechas pasadas.');
+        }
+      });
+    } else {
+      // Fallback a Bootstrap Datepicker si el nativo no se muestra
+      $('.date-input').datepicker({
+        autoclose: true,
+        todayHighlight: true,
+        format: 'yyyy-mm-dd',
+        startDate: new Date(),
+        endDate: '+60d' // Límite de 60 días al futuro
+      });
+    }
+
+    function calcularSubtotal() {
+      var cantidad = parseInt($('#id_cantidad').val()) || 0;
+      var precioUnitario = parseFloat($('#id_precio_unitario').val()) || 0.00;
+      var subtotal = cantidad * precioUnitario;
+      $('#id_subtotal').val(subtotal.toFixed(2));
+    }
+
+    // Escuchar cambios en cantidad y precio unitario
+    $('#id_cantidad, #id_precio_unitario').on('input', function() {
+      calcularSubtotal();
+    });
+
+    // Calcular subtotal al cargar la página si hay valores
+    calcularSubtotal();
+  });
+</script>
 {% endblock %}
