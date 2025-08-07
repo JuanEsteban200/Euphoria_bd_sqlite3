@@ -6,6 +6,7 @@ from apl_euphoria.models import Pqr
 from apl_euphoria.forms import PqrForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 
@@ -33,6 +34,11 @@ class PqrCreateView(CreateView):
     template_name = "Pqr/crear.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡PQR agregado con exito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -48,6 +54,11 @@ class PqrUpdateView(UpdateView):
     template_name = "Pqr/editar.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡PQR editado con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -62,6 +73,11 @@ class PqrDeleteView(DeleteView):
     model = Pqr
     template_name = "Pqr/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡PQR eliminado con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):

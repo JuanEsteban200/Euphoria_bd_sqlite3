@@ -1,9 +1,16 @@
+
 from django import forms
+from django.urls import reverse_lazy
+from apl_euphoria.models import *
+from django.utils import timezone
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
-from apl_euphoria.models import *
+from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
 from django.utils import timezone
+from django.forms import ModelForm, TextInput, NumberInput, Textarea
+from decimal import Decimal, InvalidOperation
+from django.core.validators import validate_email
 from datetime import date
 from decimal import Decimal
 
@@ -36,19 +43,6 @@ class VendedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
-from django import forms
-from dal import autocomplete
-from django.urls import reverse_lazy
-from django.core.exceptions import ValidationError
-from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
-from django.utils import timezone
-from django.forms import ModelForm, TextInput, NumberInput, Textarea
-from decimal import Decimal, InvalidOperation
-from django.core.validators import validate_email
-from datetime import date
-from decimal import Decimal
-
-
 class ClienteForm(forms.Form):
     nombre = forms.CharField(label='Nombre', max_length=100, required=True)
     apellido = forms.CharField(label='Apellido', max_length=100, required=True)
@@ -619,11 +613,13 @@ class ProveedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
+    
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = ['id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
+        fields = ['id_pqr','id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
         widgets = {
+            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
             'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
             'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
@@ -645,17 +641,15 @@ class PqrForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        # Puedes agregar validaciones cruzadas aquí si lo necesitas
         return cleaned_data
     
 class CompraForm(forms.ModelForm):
     class Meta:
         model = Compra
-        fields = ['id_proveedor', 'id_producto', 'nombre_producto', 'cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']
+        fields = ['id_proveedor', 'id_producto','cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']
         widgets = {
             'id_proveedor': forms.Select(attrs={'class': 'form-control'}),
             'id_producto': forms.Select(attrs={'class': 'form-control'}),
-            'nombre_producto': forms.TextInput(attrs={'class': 'form-control'}),
             'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),
             'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),

@@ -6,12 +6,12 @@
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h3 class="card-title mb-0">Tabla de Compras</h3>
-    <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-success btn-sm">
+    <h3 class="card-title mb-0">Tabla de compras</h3>
+    <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-primary btn-sm">
       <i class="fas fa-plus me-1"></i> Agregar compra
     </a>
   </div>
-  <div class="card-body">
+   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
@@ -29,12 +29,12 @@
         {% for compra in object_list %}
         <tr>
           <td>{{ compra.id_compra }}</td>
-          <td>{{ compra.id_proveedor.nombre }}</td>
+          <td>{{ compra.id_proveedor }}</td>
           <td>{{ compra.cantidad }}</td>
-          <td>{{ compra.producto.nombre }}</td>
+          <td>{{ compra.id_producto}}</td>
           <td>{{ compra.precio_unitario }}</td>
           <td>{{ compra.fecha_compra }}</td>
-          <td>{{ compra.id_administrador.nombre }}</td>
+          <td>{{ compra.id_administrador }}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
                class="btn btn-info btn-sm btn-editar" 
@@ -55,37 +55,34 @@
     </table>
   </div>
 </div>
-
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables CSS -->
+<!-- DataTables -->
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-
-<!-- DataTables JS -->
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Inicialización de tabla y botones -->
 <script>
   $(document).ready(function () {
-    // Inicializar DataTable
-    $('#tabla-generica').DataTable({
+    $('#tabla-promocion¿').DataTable({
       responsive: true,
       autoWidth: false,
       dom: '<"top"lf>rt<"bottom"ip><"clear">',
       lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
       language: {
         sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar  registros",
+        sLengthMenu: "Mostrar MENU registros",
         sZeroRecords: "No se encontraron resultados",
         sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+        sInfo: "Mostrando START a END de TOTAL registros",
+        sInfoEmpty: "Mostrando 0 de 0 registros",
         sInfoFiltered: "(filtrado de MAX registros totales)",
         sSearch: "Buscar:",
         oPaginate: {
@@ -97,12 +94,12 @@
       }
     });
 
-    // Confirmación al editar
+    // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
       e.preventDefault();
       var url = $(this).data('url');
       Swal.fire({
-        title: 'Editar Compra',
+        title: 'Editar compra',
         text: '¿Deseas editar esta compra?',
         icon: 'question',
         showCancelButton: true,
@@ -115,27 +112,9 @@
       });
     });
 
-    // Confirmación al eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Eliminar Compra',
-        text: '¿Deseas eliminar esta compra?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
+   
 
-    // Mensajes de éxito con SweetAlert
+    // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
         Swal.fire({
@@ -149,6 +128,17 @@
   });
 </script>
 
-<!-- Estilo personalizado -->
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
+<script>
+$(document).ready(function() {
+    $('#tabla-generica').DataTable({
+        responsive: true,
+        autoWidth: false,
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+        },
+    });
+});
+</script>
 {% endblock %}
