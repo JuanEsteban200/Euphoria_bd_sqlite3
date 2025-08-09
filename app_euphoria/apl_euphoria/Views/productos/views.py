@@ -53,7 +53,7 @@ class ProductoCreateView(CreateView):
        context['titulo'] = 'Crear Producto'
        
        return context
-   
+# vista de autocompletar Categoria 
 class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = CategoriaProducto.objects.all()
