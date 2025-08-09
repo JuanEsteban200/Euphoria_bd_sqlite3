@@ -10,6 +10,23 @@ class Administrador(models.Model):
     
     def __str__(self):
         return self.nombre
+class MetodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+class Producto(models.Model):
+    id_producto = models.AutoField(primary_key=True)
+    nombre = models.CharField(max_length=100)
+    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    stock = models.IntegerField()
+    categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
+    marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    
+    def __str__(self):
+        return self.nombre
 
 class Cliente(models.Model):
     id_cliente = models.AutoField(primary_key=True)
@@ -33,25 +50,38 @@ class Vendedor(models.Model):
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
+    id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
+    id_factura = models.ForeignKey(
+        'Factura',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ventas'
+    )
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=MetodoPago.choices,
+        null=True,
+        blank=True
+    )
     total = models.DecimalField(max_digits=10, decimal_places=2)
-    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     fecha = models.DateField()
     cantidad = models.IntegerField()
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
-    id_producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
-    detalles = models.TextField()  
+    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    detalles = models.TextField()
 
-class Producto(models.Model):
-    id_producto = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
-    precio = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.IntegerField()
-    categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
-    marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
-    
     def __str__(self):
-        return self.nombre
+        return f"Venta {self.id_venta}"
+
+    def save(self, *args, **kwargs):
+        if self.cantidad and self.precio_unitario:
+            self.total = self.cantidad * self.precio_unitario
+        super().save(*args, **kwargs)
+
+
 
 class Pedido(models.Model):
     ESTADO_CHOICES = [
@@ -143,13 +173,7 @@ class Compra(models.Model):
     fecha_compra = models.DateField()
     id_administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
 
-class MetodoPago(models.TextChoices):
-    EFECTIVO = 'efectivo', 'Efectivo'
-    TARJETA = 'tarjeta', 'Tarjeta'
-    TRANSFERENCIA = 'transferencia', 'Transferencia'
-    NEQUI = 'nequi', 'Nequi'
-    DAVIPLATA = 'daviplata', 'Daviplata'
-    
+
     
     
 class Factura(models.Model):
@@ -167,6 +191,10 @@ class Factura(models.Model):
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     total = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def __str__(self):
+        return f"Factura {self.id_factura}"
+
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
     descripcion = models.TextField()

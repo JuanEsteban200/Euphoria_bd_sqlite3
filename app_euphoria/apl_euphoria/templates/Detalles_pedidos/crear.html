@@ -55,38 +55,31 @@
     border-color: #80bdff;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
   }
-  /* Evitar que Select2 interfiera con date */
-  .select2-container .form-control {
-    appearance: none !important;
-  }
-  /* Corregir posibles conflictos de Bootstrap duplicado */
   .form-control {
     appearance: auto !important;
   }
 </style>
 
-<!-- JavaScript para cálculo automático de subtotal, validación de fecha y calendario -->
+<!-- JavaScript para cálculo automático de subtotal y calendario -->
 <script>
   $(document).ready(function () {
     // Intentar usar el calendario nativo primero
     var dateInput = $('.date-input[type="date"]');
     if (dateInput.length && dateInput[0].type === 'date' && typeof dateInput[0].showPicker === 'function') {
-      // Validación adicional del lado del cliente para fechas pasadas
       dateInput.on('change', function() {
         var today = new Date().toISOString().split('T')[0];
         if (this.value < today) {
-          this.value = today; // Fuerza la fecha mínima a hoy
+          this.value = today;
           alert('No se pueden seleccionar fechas pasadas.');
         }
       });
     } else {
-      // Fallback a Bootstrap Datepicker si el nativo no se muestra
       $('.date-input').datepicker({
         autoclose: true,
         todayHighlight: true,
         format: 'yyyy-mm-dd',
         startDate: new Date(),
-        endDate: '+60d' // Límite de 60 días al futuro
+        endDate: '+60d'
       });
     }
 
@@ -97,12 +90,10 @@
       $('#id_subtotal').val(subtotal.toFixed(2));
     }
 
-    // Escuchar cambios en cantidad y precio unitario
     $('#id_cantidad, #id_precio_unitario').on('input', function() {
       calcularSubtotal();
     });
 
-    // Calcular subtotal al cargar la página si hay valores
     calcularSubtotal();
   });
 </script>

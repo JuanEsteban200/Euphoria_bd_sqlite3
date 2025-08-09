@@ -25,12 +25,56 @@
       </div>
     {% endfor %}
     <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
+      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
       <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
     </div>
   </form>
 </div>
 
+<!-- JavaScript para validaciones y cálculos -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).ready(function() {
+    // Cálculo automático de Total
+    function updateTotal() {
+      var cantidad = parseFloat($('#id_cantidad').val()) || 0;
+      var precio_unitario = parseFloat($('#id_precio_unitario').val()) || 0;
+      var total = cantidad * precio_unitario;
+      var roundedTotal = Math.round(total / 100) * 100; // Redondear a múltiplos de 100
+      $('#id_total').val(roundedTotal > 0 ? roundedTotal : 0);
+    }
 
+    // Actualizar total al cambiar cantidad o precio_unitario
+    $('#id_cantidad, #id_precio_unitario').on('input', function() {
+      updateTotal();
+    });
+
+    // Validación de Total en incrementos de 100 (mantener como estaba)
+    $('#id_total').on('input', function() {
+      var total = parseFloat($(this).val()) || 0;
+      var rounded = Math.round(total / 100) * 100;
+      if (total !== rounded) {
+        $(this).val(rounded > 0 ? rounded : 0);
+      }
+      if ($(this).val() < 0) $(this).val(0);
+    });
+
+    // Validación en tiempo real
+    $('#VentaForm').on('submit', function(e) {
+      var total = parseFloat($('#id_total').val()) || 0;
+      if (total <= 0) {
+        e.preventDefault();
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'El total debe ser mayor que 0.',
+        });
+        return false;
+      }
+    });
+  });
+</script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 {% endblock %}
-

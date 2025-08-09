@@ -81,8 +81,8 @@
           <th>Fecha</th>
           <th>Método de pago</th>
           <th>Observaciones</th>
-          <th>Estado</th> <!-- Penúltima columna -->
-          <th>Acciones</th> <!-- Última columna -->
+          <th>Estado</th>
+          <th>Acciones</th>
       </tr>
       </thead>
       <tbody>
@@ -160,23 +160,10 @@ $(document).ready(function() {
             }
         });
     });
+    // Eliminamos la validación del botón eliminar
     $(document).on('click', '.btn-eliminar', function(e) {
-        e.preventDefault();
         var url = $(this).data('url');
-        Swal.fire({
-            title: 'Eliminar Pedido',
-            text: '¿Está seguro de que deseas eliminar este pedido?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = url;
-            }
-        });
+        window.location.href = url; // Redirección directa sin alerta
     });
     {% if messages %}
         {% for message in messages %}
