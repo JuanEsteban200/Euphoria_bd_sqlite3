@@ -80,7 +80,6 @@ class CategoriaProductoUpdateView(UpdateView):
 #eliminar categoria
 class CategoriaProductoDeleteView(DeleteView):
     model = CategoriaProducto
-    form_class = CategoriaProductoForm
     template_name = "Categoria_productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     
