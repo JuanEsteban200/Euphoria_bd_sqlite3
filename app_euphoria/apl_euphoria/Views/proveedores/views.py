@@ -2,6 +2,7 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import render, redirect
 from apl_euphoria.models import Proveedor
+from apl_euphoria.forms import ProveedorForm
 from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse_lazy
@@ -54,7 +55,7 @@ class ProveedorListView(ListView):
 class ProveedorCreateView(CreateView):
     model = Proveedor
     template_name = 'Proveedores/crear.html'
-    fields = ['nombre', 'direccion', 'telefono', 'correo']
+    form_class = ProveedorForm
     success_url =  reverse_lazy('apl_euphoria:proveedor_lista')  # Redirige a la lista al guardar
     
     # Mensaje de éxito que se mostrará con SweetAlert2
@@ -92,7 +93,7 @@ class ProveedorCreateView(CreateView):
 class ProveedorUpdateView(UpdateView):
     model = Proveedor
     template_name = 'Proveedores/editar.html'
-    fields = ['nombre', 'direccion', 'telefono', 'correo']
+    form_class = ProveedorForm
     success_url = reverse_lazy('apl_euphoria:proveedor_lista')  # Redirige a la lista al guardar
     
     # Mensaje de éxito que se mostrará con SweetAlert2

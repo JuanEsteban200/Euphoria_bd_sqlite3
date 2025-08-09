@@ -128,22 +128,7 @@ class VendedorUpdateView(UpdateView):
 class VendedorDeleteView(DeleteView):
     model = Vendedor
     template_name = 'Vendedor/eliminar.html'
-    form_class = VendedorForm
-    success_url = reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista de vendedores
-    
-    # Mensaje de éxito que se mostrará con SweetAlert2
-    def form_valid(self, form):
-        messages.success(self.request, '¡Vendedor eliminado exitosamente!')
-        return super().form_valid(form)
-  
-    # Método decorado para interceptar peticiones
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        
-        return super().dispatch(request, *args, **kwargs)
-    
-    # Agrega contexto adicional al template  
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Eliminar Vendedor'
-        return context
+
+    def get_success_url(self):
+        messages.success(self.request, "Vendedor eliminado exitosamente.")
+        return reverse_lazy('apl_euphoria:vendedor_lista')
