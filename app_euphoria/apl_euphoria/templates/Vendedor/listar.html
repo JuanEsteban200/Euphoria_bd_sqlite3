@@ -20,8 +20,7 @@
                     <th>Telefono</th>
                     <th>Correo</th>
                     <th>Direccion</th>
-                    <th>Acciones</th>
-                  </tr>
+                    <th class="text-center">Acciones</th>
                 </thead>
                 <tbody>
                   {% for vendedor in object_list %}
@@ -31,7 +30,7 @@
                     <td>{{ vendedor.telefono }}</td>
                     <td>{{ vendedor.correo }}</td>
                     <td>{{ vendedor.direccion }}</td>
-                    <td>
+                    <td class="text-center">
                      <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}">
                         <i class='fas fa-edit'></i></a>
                      <a href="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}">
@@ -57,6 +56,8 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
 
 <script>
   $(document).ready(function () {
