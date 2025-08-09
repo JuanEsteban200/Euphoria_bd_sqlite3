@@ -39,7 +39,6 @@ class AdministradorUpdateView(UpdateView):
 class AdministradorDeleteView(DeleteView):
     model = Administrador
     template_name = "Administrador/eliminar.html"
-    form_class = AdministradorForm
 
     
     def get_success_url(self):

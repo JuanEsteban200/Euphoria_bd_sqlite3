@@ -20,7 +20,7 @@
           <th>Dirección</th>
           <th>Teléfono</th>
           <th>Correo</th>
-          <th class="text-center">Acciones</th>
+          <th>Acciones</th>
         
       </thead>
       <tbody>
@@ -103,25 +103,6 @@
       });
     });
 
-    // Confirmaciones con SweetAlert2 para eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Eliminar Proveedor',
-        text: '¿Está seguro de que deseas eliminar este proveedor?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
