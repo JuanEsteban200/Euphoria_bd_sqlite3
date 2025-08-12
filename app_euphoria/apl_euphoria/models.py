@@ -1,5 +1,7 @@
 from django.db import models
 
+
+
 # Create your models here.
 
 class Administrador(models.Model):
@@ -49,7 +51,7 @@ class Producto(models.Model):
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     
     def __str__(self):
-        return f"{self.nombre} - {self.precio} - {self.stock} - {self.categoria} - {self.marca}"
+        return f"{self.nombre}"
 
 class Pedido(models.Model): 
     id_pedido = models.AutoField(primary_key=True)
@@ -63,13 +65,35 @@ class DetallePedido(models.Model):
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
 
+
+class metodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+class ConfirmacionPago(models.TextChoices):
+    PAGADO = 'pagado', 'Pagado'
+    PENDIENTE = 'pendiente', 'Pendiente'
+    NOPAGADO = 'no_pago', 'No pagado'
+    
+    
 class Pago(models.Model):
     id_pago = models.AutoField(primary_key=True)
-    id_cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-    metodo_pago = models.CharField(max_length=100)
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    metodo_pago = models.CharField(
+    max_length=20,
+    choices=metodoPago.choices,
+    default=metodoPago.EFECTIVO
+    )
     monto = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_pago = models.DateField()
-    confirmacion_pago = models.TextField()
+    confirmacion_pago = models.CharField(
+        max_length=20,
+        choices=ConfirmacionPago.choices,
+        default=ConfirmacionPago.PAGADO
+    )
 
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
@@ -88,16 +112,33 @@ class Compra(models.Model):
     fecha_compra = models.DateField()
     id_administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
 
+
+class MetodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+    
+    
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     fecha = models.DateField()
-    nombre_cliente = models.CharField(max_length=100)
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    correo = models.CharField(max_length=100)
     descripcion = models.TextField()
-    metodo_pago = models.CharField(max_length=100)
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=MetodoPago.choices,
+        default=MetodoPago.EFECTIVO
+    )
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     total = models.DecimalField(max_digits=10, decimal_places=2)
+    
+   
  
 
 class Promocion(models.Model):

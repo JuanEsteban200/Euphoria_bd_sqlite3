@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Euphoria Tienda de Belleza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css">
+<link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}">
+
+</head>
+
+<body>
+ 
+<div class="contenedor">
+    <div class="contenedor-formulario">
+      <div class="logo">
+       <img src="{% static 'img-pagina/ChatGPT Image 2 abr 2025, 04_49_53 p.m..png' %}" alt="Logo Euphoria">
+        <p>Tienda de belleza y cuidado personal</p>
+      </div>
+
+      <!-- FORMULARIO INICIO -->
+      <form id="loginForm" class="formulario active">
+        <div class="texto-formulario">
+          <h2 style="font-size: 1.5rem;">Bienvenido</h2>
+        </div>
+        <div class="input">
+          <label for="email">Digite su <span id='userLabel'>usuario</span></label>
+          <input placeholder="Ingresa tu usuario" type="text" id="email" required>
+        </div>
+        <div class="input">
+          <label for="contraseña">Contraseña</label>
+          <input placeholder="Ingresa tu contraseña" type="password" id="contraseña" required>
+        </div>
+        <div class="opciones">
+          <a href="#" class="olvido-contraseña">¿Olvidaste tu contraseña?</a>
+          <a href="#" class="crear-cuenta" onclick="mostrarRegistro()">Crear cuenta</a>
+        </div>
+        <div class="selector-usuario">
+          <label for="userType">Tipo de usuario:</label>
+          <select id='userType'>
+            <option value='admin'>Administrador</option>
+            <option value='empleado'>Empleado</option>
+          </select>
+        </div>
+        <button type="submit">Iniciar sesión</button>
+        <!---Boton regreso pagina principal-->
+        <a href="/index/" class="btn-regresar">
+           Regresar a inicio
+        </a>
+      </form>
+
+      <!-- FORMULARIO REGISTRO -->
+      <form id="registroForm" class="formulario">
+        <h2>Crear cuenta</h2>
+        <div class="input">
+          <label for="nuevoUsuario">Usuario</label>
+          <input placeholder="Crea tu usuario" type="text" id="nuevoUsuario">
+        </div>
+        <div class="input">
+          <label for="nuevoCorreo">Correo electrónico</label>
+          <input placeholder="Ingresa tu correo" type="email" id="nuevoCorreo">
+        </div>
+        <div class="input">
+          <label for="nuevaContraseña">Contraseña</label>
+          <input placeholder="Crea una contraseña" type="password" id="nuevaContraseña">
+        </div>
+        <div class="opciones">
+          <a href="#" onclick="mostrarLogin()">← Volver a iniciar sesión</a>
+        </div>
+        <button type="submit">Registrarse</button>
+      </form>
+    </div>
+  </div>
+  
+  
+    <script>
+      document.getElementById('userType').addEventListener('change', function () {
+      const label = document.getElementById('userLabel');
+      label.textContent = this.value === 'admin' ? 'nombre de administrador' : 'usuario';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const username = document.getElementById('email').value;
+      const password = document.getElementById('contraseña').value;
+      const userType = document.getElementById('userType').value;
+
+      const adminUsers = ['juan', 'carlos', 'felipe'];
+      const adminPassword = 'admin123';
+
+      if (userType === 'admin') {
+        if (!adminUsers.includes(username)) {
+          alert('Usuario administrador incorrecto');
+          return;
+        }
+        if (password !== adminPassword) {
+          alert('Contraseña incorrecta');
+          return;
+        }
+      } else {
+        if (username !== 'empleadox' || password !== 'empleado123') {
+          alert('Nombre de usuario o contraseña incorrecta');
+          return;
+        }
+      }
+      window.location.href = 'gestionClientes.html';
+    });
+
+    function mostrarRegistro() {
+      document.getElementById('loginForm').classList.remove('active');
+      document.getElementById('registroForm').classList.add('active');
+    }
+
+    function mostrarLogin() {
+      document.getElementById('registroForm').classList.remove('active');
+      document.getElementById('loginForm').classList.add('active');
+    }
+    </script>
+</body>
+
+</html> 
