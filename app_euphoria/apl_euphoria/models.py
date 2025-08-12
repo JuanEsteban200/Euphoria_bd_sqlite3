@@ -151,7 +151,7 @@ class Promocion(models.Model):
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     requisitos = models.CharField(max_length=100)
-    rendimiento = models.CharField(max_length=100)
+    
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)

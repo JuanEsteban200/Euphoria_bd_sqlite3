@@ -250,7 +250,6 @@ class PromocionForm(forms.ModelForm):
                 }
             ),
             'requisitos': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Requisitos de la promoción'}),
-            'rendimiento': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Rendimiento de la promoción'}),
         }
     # validacion para que no se pueda rellenar el formulario con una fecha anterior    
     def clean_nombre(self):
