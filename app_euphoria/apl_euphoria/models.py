@@ -56,6 +56,7 @@ class Venta(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
+    
         related_name='ventas'
     )
     metodo_pago = models.CharField(
