@@ -65,7 +65,7 @@ urlpatterns = [
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'), 
     path('detalles-pedido/crear/', Detalle_PedidoCreateView.as_view(), name='detalle_pedido_crear'),  
     path('detalles-pedido/<int:pk>/editar/', Detalle_PedidoUpdateView.as_view(), name='detalle_pedido_editar'),  
-    path('detalles-pedido/<int:pk>/eliminar/', Detalle_PedidoListView.as_view(), name='detalle_pedido_eliminar'),  
+    path('detalles-pedido/<int:pk>/eliminar/', Detalle_PedidoDeleteView.as_view(), name='detalle_pedido_eliminar'),  
 
     #  Pago URLs
     path('pagos/', PagoListView.as_view(), name='pago_lista'),  
@@ -79,7 +79,7 @@ urlpatterns = [
     path('proveedores/<int:pk>/editar/', ProveedorUpdateView.as_view(), name='proveedor_editar'),  
     path('proveedores/<int:pk>/eliminar/', ProveedorDeleteView.as_view(), name='proveedor_eliminar'),  
 
-    # Compra URLs
+    # # Compra URLs
     path('compras/', CompraListView.as_view(), name='compra_lista'),
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),

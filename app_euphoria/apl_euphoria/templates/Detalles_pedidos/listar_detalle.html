@@ -20,6 +20,8 @@
           <th>Id Producto</th>
           <th>Cantidad</th>
           <th>Precio Unitario</th>
+          <th>Subtotal</th>
+          <th>Fecha Entrega</th>
           <th>Acciones</th>
         </tr>
       </thead>
@@ -31,17 +33,13 @@
           <td>{{ detalle_pedido.id_producto }}</td>
           <td>{{ detalle_pedido.cantidad }}</td>
           <td>{{ detalle_pedido.precio_unitario }}</td>
+          <td>{{ detalle_pedido.subtotal }}</td>
+          <td>{{ detalle_pedido.fecha_entrega|date:"Y-m-d"|default:"-" }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" 
-               class="btn btn-info btn-sm btn-editar" 
-               data-url="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" 
-               title="Editar">
+            <a href="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" class="btn btn-info btn-sm btn-editar" data-url="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" title="Editar">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:detalle_pedido_eliminar' detalle_pedido.id_detalle %}" 
-               class="btn btn-danger btn-sm btn-eliminar" 
-               data-url="{% url 'apl_euphoria:detalle_pedido_eliminar' detalle_pedido.id_detalle %}" 
-               title="Eliminar">
+            <a href="{% url 'apl_euphoria:detalle_pedido_eliminar' detalle_pedido.id_detalle %}" class="btn btn-danger btn-sm" title="Eliminar">
               <i class='far fa-trash-alt'></i>
             </a> 
           </td>
@@ -63,13 +61,20 @@
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- SweetAlert2 -->
+<!-- Libreria de SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Inicialización de tabla + mensajes + confirmaciones -->
+<!-- Estilos ajustados para evitar conflictos -->
+<style>
+.swal2-center-popup {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+</style>
+
+<!-- JavaScript para DataTable, edición y mensajes de éxito -->
 <script>
-  $(document).ready(function () {
-    // Inicializar DataTable
+  document.addEventListener('DOMContentLoaded', function () {
+    // Inicialización de la tabla DataTable
     $('#tabla-generica').DataTable({
       responsive: true,
       autoWidth: false,
@@ -77,12 +82,12 @@
       lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
       language: {
         sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
+        sLengthMenu: "Mostrar _MENU_ registros",
         sZeroRecords: "No se encontraron resultados",
         sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
+        sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
         sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
+        sInfoFiltered: "(filtrado de _MAX_ registros totales)",
         sSearch: "Buscar:",
         oPaginate: {
           sFirst: "Primero",
@@ -94,41 +99,11 @@
     });
 
     // Confirmación al editar
-    $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Editar Detalle',
-        text: '¿Deseas editar este detalle?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
-
-    // Confirmación al eliminar (redirige al formulario de confirmación, no borra todavía)
-    $(document).on('click', '.btn-eliminar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Eliminar Detalle',
-        text: '¿Deseas continuar para eliminar este detalle?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, continuar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          // Redirige a la vista DeleteView que muestra eliminar.html
-          window.location.href = url;
-        }
+    document.querySelectorAll('.btn-editar').forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        var url = this.getAttribute('data-url');
+        window.location.href = url;
       });
     });
 
@@ -136,15 +111,37 @@
     {% if messages %}
       {% for message in messages %}
         Swal.fire({
-          icon: 'success',
           title: '{{ message|escapejs }}',
+          icon: 'success',
           showConfirmButton: false,
-          timer: 2000
+          timer: 2000,
+          customClass: {
+            popup: 'swal2-center-popup'
+          },
         });
       {% endfor %}
     {% endif %}
   });
 </script>
 
+<!-- JavaScript para cálculo automático de subtotal en el formulario -->
+<script>
+  $(document).ready(function () {
+    function calcularSubtotal() {
+      var cantidad = parseInt($('#id_cantidad').val()) || 0;
+      var precioUnitario = parseFloat($('#id_precio_unitario').val()) || 0.00;
+      var subtotal = cantidad * precioUnitario;
+      $('#id_subtotal').val(subtotal.toFixed(2));
+    }
+
+    // Escuchar cambios en cantidad y precio unitario
+    $('#id_cantidad, #id_precio_unitario').on('input', function() {
+      calcularSubtotal();
+    });
+
+    // Calcular subtotal al cargar la página si hay valores
+    calcularSubtotal();
+  });
+</script>
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
