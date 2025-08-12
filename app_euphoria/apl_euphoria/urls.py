@@ -1,5 +1,6 @@
 from django.urls import path
 from apl_euphoria.views import index, gestion
+from apl_euphoria import views 
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView
 # from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
@@ -7,9 +8,11 @@ from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateV
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView
 # from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView
-# from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView
+from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView
 # from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
+from apl_euphoria.Views.pagos.views import ClienteAutocomplete
+from apl_euphoria.Views.facturas.views import ClienteAutocomplete,ProductoAutocomplete
 from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
@@ -66,6 +69,11 @@ urlpatterns = [
     path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),  
     path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),  
     path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),  
+    
+    #Pago Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    
+    
 
     # # Proveedor URLs
     # path('proveedores/', ProveedorListView.as_view(), name='proveedor_lista'),  
@@ -83,7 +91,14 @@ urlpatterns = [
     path('facturas/', FacturaListView.as_view(), name='factura_lista'),  
     path('facturas/crear/', FacturaCreateView.as_view(), name='factura_crear'),  
     path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),  
-    path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),  
+    path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
+    
+     #Factura Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    
+  
+    
 
     # # Promocion URLs
     # path('promociones/', PromocionListView.as_view(), name='promocion_lista'),  
@@ -108,20 +123,11 @@ urlpatterns = [
     path('pqrs/crear/', PqrCreateView.as_view(), name='pqr_crear'),
     path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
     path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
+    
+    path('login/', views.login, name='login'),
+    path('productos_pag/', views.productos, name='productos-pagina'),
+    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+   
 
 
 

@@ -1,13 +1,14 @@
 # Importación de módulos necesarios de Django
 from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import render, redirect
-from apl_euphoria.models import Pago
+from apl_euphoria.models import Pago, Cliente
+from dal import autocomplete
 from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
-from django.forms import ModelForm
+from apl_euphoria.forms import PagoForm 
 
 
 
@@ -51,17 +52,18 @@ class PagoListView(ListView):
         
     
 # Vista para crear nuevos pagos  
+
+
 class PagoCreateView(CreateView):
     model = Pago
+ 
     template_name = 'Pagos/crear.html'
-    fields = '__all__'  
-    success_url =  reverse_lazy('apl_euphoria:pago_lista')  # Redirige a la lista al guardar
+    form_class = PagoForm  # ✅ Aquí usas tu formulario personalizado
+    success_url = reverse_lazy('apl_euphoria:pago_lista')
     
-    # Mensaje de éxito que se mostrará con SweetAlert2
     def form_valid(self, form):
-        messages.success(self.request, '¡Producto creado con éxito!')
+        messages.success(self.request, '¡Pago creado con éxito!')
         return super().form_valid(form)
-    
 
     # Método decorado para interceptar peticiones
     @method_decorator(csrf_exempt)
@@ -86,18 +88,25 @@ class PagoCreateView(CreateView):
         context["mensaje"] = 'Ingrese los datos del formulario'
         return context
     
+#Autocompletado de cliente  
+class ClienteAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Cliente.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+    
 
 
 # Vista para editar pagos existentes
 class PagoUpdateView(UpdateView):
     model = Pago
     template_name = 'Pagos/editar.html'
-    fields = '__all__'  # Puedes especificar los campos que deseas incluir
-    success_url = reverse_lazy('apl_euphoria:pago_lista')  # Redirige a la lista al guardar
+    form_class = PagoForm  # ✅ Aquí también
+    success_url = reverse_lazy('apl_euphoria:pago_lista')
     
-    # Mensaje de éxito que se mostrará con SweetAlert2
     def form_valid(self, form):
-        messages.success(self.request, '¡Producto editado exitosamente!')
+        messages.success(self.request, '¡Pago editado exitosamente!')
         return super().form_valid(form)
     
     # Método decorado para interceptar peticiones
@@ -131,7 +140,7 @@ class PagoDeleteView(DeleteView):
     
     # Mensaje de éxito que se mostrará con SweetAlert2
     def form_valid(self, form):
-        messages.success(self.request, '¡Producto Eliminado exitosamente!')
+        messages.success(self.request, '¡Pago Eliminado exitosamente!')
         return super().form_valid(form)
   
     # Método decorado para interceptar peticiones

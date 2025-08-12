@@ -38,8 +38,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'dal',
+    'dal_select2',
+    'widget_tweaks', 
     'apl_euphoria',  # Your app name
-    'widget_tweaks',
+    
 ]
 
 MIDDLEWARE = [
@@ -117,7 +120,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+
+STATIC_URL = '/static/'
 os.path.join(BASE_DIR / 'static')
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),

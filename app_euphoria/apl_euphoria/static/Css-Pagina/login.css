@@ -1,0 +1,304 @@
+/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Fondo degradado */
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e1e2f, #4b0b3d);
+  display: flex;
+  align-items: center; /* Cambié de flex-start a center para centrar verticalmente */
+  justify-content: center;
+ 
+}
+
+/* Contenedor principal */
+
+.contenedor {
+  width: 100%;
+  max-width: 400px;
+  padding: 1.5rem; /* Aumenté el padding para más espacio */
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  text-align: center;
+  margin: 1rem auto; /* Aumenté el margen superior e inferior */
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  
+}
+
+.logo img {
+  width: 130px; /* Aumenté el tamaño del logo */
+  height: 130px; /* Aumenté el tamaño del logo */
+  object-fit: contain;
+  margin-bottom: 0.5rem; /* Aumenté el margen inferior */
+}
+
+.logo p {
+  font-size: 1rem;
+  color: #ccc;
+  margin-bottom: 1rem;
+}
+
+/* Título */
+.texto-formulario h2 {
+  margin-bottom: 1rem;
+  font-weight: 400;
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+/* Inputs */
+.input {
+  text-align: left;
+  margin: 0.7rem 0;
+}
+
+.input label {
+  font-size: 0.9rem;
+  color: #bbb;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.input input {
+  width: 100%;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.input input::placeholder {
+  color: #ccc;
+}
+
+.input input:focus {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Enlaces */
+.opciones {
+  display: flex;
+  justify-content: space-between;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+.opciones a {
+  color: #bbb;
+  font-size: 0.8rem;
+  text-decoration: none;
+  margin: 0.2rem 0;
+}
+
+.opciones a:hover {
+  text-decoration: underline;
+  color: #fff;
+}
+
+/* Selector */
+.selector-usuario {
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.selector-usuario label {
+  font-size: 0.9rem;
+  color: #bbb;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.selector-usuario select {
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  background-color: rgba(254, 250, 250, 0.1);
+  border: none;
+  color: #4b0b3d;
+  font-size: 1rem;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+}
+
+.selector-usuario select:focus {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Botón */
+button {
+  width: 100%;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 0.7rem;
+  background: linear-gradient(90deg, #d6249f, #285AEB);
+  color: white;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 0.5rem;
+}
+
+button:hover {
+  background: linear-gradient(90deg, #285AEB, #d6249f);
+  transform: translateY(-2px);
+}
+
+.contenedor-formulario {
+  width: 100%;
+  padding: 1.5rem; /* Aumenté el padding */
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: visible;
+  margin-top: 0; /* Eliminé cualquier margen superior adicional */
+}
+
+.formulario {
+  display: none;
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.formulario.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* estilos boton regresar */
+.btn-regresar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 15px;
+  padding: 0.7rem;
+  background: linear-gradient(90deg, #285AEB, #d6249f);
+  color: #fff;
+  border-radius: 0.7rem;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: all 0.3s;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.btn-regresar:hover {
+  background: linear-gradient(90deg, #d6249f, #285AEB);
+  transform: translateY(-2px);
+}
+
+.icono-volver {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+/* Media Queries para dispositivos móviles */
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+    display: block;
+    min-height: 100vh;
+  }
+  
+  .contenedor {
+    padding: 1rem;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  
+  .logo img {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .texto-formulario h2 {
+    font-size: 1.5rem;
+  }
+  
+  .contenedor-formulario {
+    padding: 1rem;
+    max-height: none;
+    overflow-y: visible;
+  }
+  
+  .opciones {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .opciones a {
+    font-size: 0.85rem;
+  }
+  
+  button, .btn-regresar {
+    padding: 0.7rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .logo img {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .texto-formulario h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.8rem;
+  }
+  
+  .input {
+    margin: 0.5rem 0;
+  }
+  
+  .input input, .selector-usuario select {
+    padding: 0.7rem;
+  }
+  
+  button, .btn-regresar {
+    padding: 0.7rem;
+  }
+}
+
+/* Añade esto al final de tu CSS */
+@media (max-height: 500px) {
+  body {
+    padding-top: 5px;
+    padding-bottom: 10px;
+  }
+  
+  .contenedor {
+    margin-top: 5px;
+    margin-bottom: 10px;
+  }
+}

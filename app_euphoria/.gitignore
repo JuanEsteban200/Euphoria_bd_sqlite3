@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 _pycache_/
 *.py[cod]
+*.pyc
 *$py.class
 
 # Virtual environments
