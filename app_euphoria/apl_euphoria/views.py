@@ -8,6 +8,7 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from apl_euphoria.forms import PedidoForm 
 from django.contrib import messages
+from dal import autocomplete
 
 # Create your views here.
 # productos
