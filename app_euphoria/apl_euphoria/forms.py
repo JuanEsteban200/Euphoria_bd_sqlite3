@@ -160,13 +160,14 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca']
+        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
         
         widgets = {
            
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
+            
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
                 attrs={
@@ -183,7 +184,7 @@ class ProductoForm(forms.ModelForm):
                     'data-minimum-input-length': 0,
                 }
             ),
-        
+            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
         }
      # validacion del nombre   
     def clean_nombre(self):
