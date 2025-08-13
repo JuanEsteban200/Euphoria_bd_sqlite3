@@ -67,6 +67,11 @@
   border: NONE;
   color: #fff !important;
 }
+.btn-eliminar {
+  background-color: #dc3545 !important; /* rojo Bootstrap */
+  border: NONE;
+  color: #fff !important;
+}
 
 .btn btn-primary btn-sm{
    color : #d170f1 ;

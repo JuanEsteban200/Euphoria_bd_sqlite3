@@ -49,6 +49,7 @@ class Producto(models.Model):
     stock = models.IntegerField()
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     
     def __str__(self):
         return self.nombre
@@ -143,7 +144,7 @@ class Promocion(models.Model):
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     requisitos = models.CharField(max_length=100)
-    rendimiento = models.CharField(max_length=100)
+    
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
