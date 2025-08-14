@@ -7,12 +7,14 @@
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar a este producto?</h2>
     <p><strong>ID del producto:</strong> {{ object.id_producto }}</p>
-    <p><strong>Detalles del producto:</strong> {{ object.detalles }}</p>
+    <p><strong>Nombre del producto:</strong> {{ object.nombre }}</p>
+    <p><strong>Stock:</strong> {{ object.stock }}</p>
     <p><strong>Precio del producto:</strong> {{ object.precio }}</p>
-    <p><strong>Cantidad del producto:</strong> {{ object.cantidad }}</p>
+    <p><strong>Categoría:</strong> {{ object.categoria }}</p>
+    <p><strong>Marca:</strong> {{ object.marca }}</p>
 
 
-    <form method="post" class="eliminar-form">
+    <form method="post" class="eliminar-form" id="formEliminar">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
@@ -54,6 +56,37 @@
   font-family: sans-serif;
 }
 </style>
+
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Script de confirmación -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEliminar');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>
+
 
 
 {% endblock %}
