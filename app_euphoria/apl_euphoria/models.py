@@ -1,11 +1,5 @@
 from django.db import models
-<<<<<<< HEAD
-
-
-
-=======
 from django.core.validators import MinValueValidator
->>>>>>> uni
 # Create your models here.
 
 class Administrador(models.Model):
@@ -32,11 +26,7 @@ class Producto(models.Model):
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     
     def __str__(self):
-<<<<<<< HEAD
-        return f"{self.nombre}"
-=======
         return self.nombre
->>>>>>> uni
 
 class Cliente(models.Model):
     id_cliente = models.AutoField(primary_key=True)
@@ -131,15 +121,12 @@ class DetallePedido(models.Model):
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
     fecha_entrega = models.DateField(blank=True, null=True)
 
-<<<<<<< HEAD
-=======
     def save(self, *args, **kwargs):
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.id_producto.nombre}"
->>>>>>> uni
 
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
@@ -151,11 +138,7 @@ class metodoPago(models.TextChoices):
 class ConfirmacionPago(models.TextChoices):
     PAGADO = 'pagado', 'Pagado'
     PENDIENTE = 'pendiente', 'Pendiente'
-<<<<<<< HEAD
     NOPAGADO = 'no_pago', 'No pagado'
-=======
-    NOPAGADO = 'no pago', 'No pago'
->>>>>>> uni
     
     
 class Pago(models.Model):
@@ -200,7 +183,6 @@ class Compra(models.Model):
     
 
 
-<<<<<<< HEAD
 class MetodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -208,8 +190,6 @@ class MetodoPago(models.TextChoices):
     NEQUI = 'nequi', 'Nequi'
     DAVIPLATA = 'daviplata', 'Daviplata'
     
-=======
->>>>>>> uni
     
     
 class Factura(models.Model):
@@ -227,15 +207,9 @@ class Factura(models.Model):
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     total = models.DecimalField(max_digits=10, decimal_places=2)
-<<<<<<< HEAD
-    
-   
- 
-=======
 
     def __str__(self):
         return f"Factura {self.id_factura}"
->>>>>>> uni
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)

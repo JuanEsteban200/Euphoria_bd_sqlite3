@@ -1,13 +1,8 @@
 # Importación de módulos necesarios de Django
 from django.views.decorators.csrf import csrf_exempt  
 from django.shortcuts import render, redirect  
-<<<<<<< HEAD
 from apl_euphoria.models import Factura, Cliente,Producto 
 from dal import autocomplete
-=======
-from apl_euphoria.models import Factura 
-
->>>>>>> uni
 from django.contrib import messages  
 from django.http import JsonResponse 
 from django.urls import reverse_lazy  
@@ -82,7 +77,6 @@ class FacturaCreateView(CreateView):
         context["titulo"] = 'Crear nueva Factura'  
         context["mensaje"] = 'Ingrese los datos del formulario'  
         return context
-<<<<<<< HEAD
     
     #Autocompletado de cliente  
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
@@ -98,8 +92,6 @@ class ProductoAutocomplete(autocomplete.Select2QuerySetView):
         if self.q:
             qs = qs.filter(nombre__icontains=self.q)
         return qs
-=======
->>>>>>> uni
 
 
 # Vista para editar facturas existentes

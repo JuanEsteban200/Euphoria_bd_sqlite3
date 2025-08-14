@@ -2,33 +2,20 @@
 {%load static %}
 {% block content %}
 
-<<<<<<< HEAD
-<div class="eliminar-container">
-  <h1 class="titulo">🗑️Eliminar Pago</h1>
-=======
 
 <div class="eliminar-container">
   <h1 class="titulo">🗑Eliminar Pago</h1>
->>>>>>> uni
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar este Pago?</h2>
     <p><strong>ID del pago:</strong> {{ object.id_pago }}</p>
-<<<<<<< HEAD
     <p><strong>Nombre cliente:</strong> {{ object.cliente }}</p>
-=======
-    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
->>>>>>> uni
     <p><strong>Metodo de pago:</strong> {{ object.metodo_pago }}</p>
     <p><strong>Monto:</strong> {{ object.monto }}</p>
     <p><strong>Fecha:</strong> {{ object.fecha_pago }}</p>
     <p><strong>Confirmación del pago:</strong> {{ object.confirmacion_pago }}</p>
 
-<<<<<<< HEAD
     <form method="post" class="eliminar-form" id="formEliminar">
-=======
-    <form method="post" class="eliminar-form">
->>>>>>> uni
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
@@ -40,7 +27,6 @@
   </div>
 </div>
 
-<<<<<<< HEAD
 <!--Libreria de sweetAlert2-->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -102,12 +88,5 @@
 </style>
 
 <!-- Estilos CSS -->
-=======
-
-
-
-<!-- Estilos CSS -->
- 
->>>>>>> uni
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
 {%endblock %}

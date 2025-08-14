@@ -74,36 +74,21 @@
       {% if form.precio_unitario.errors %}<div class="text-danger small">{{ form.precio_unitario.errors }}</div>{% endif %}
     </div>
 
-<<<<<<< HEAD
     <!-- Campo oculto TOTAL -->
     <input type="hidden" id="id_total" name="total" value="0">
-=======
-    <!-- Campo oculto TOTAL real (lo que se guarda en base de datos) -->
-    <input type="hidden" id="id_total" name="total">
->>>>>>> uni
 
     <!-- Campo visible para mostrar total formateado -->
     <div class="mb-3">
       <label class="form-label"><strong>Total</strong></label>
-<<<<<<< HEAD
       <input type="text" id="total_mostrado" class="form-control" readonly value="$ 0">
     </div>
     
     <div class="botones-container">
       <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
-=======
-      <input type="text" id="total_mostrado" class="form-control" readonly>
-    </div>
-    
-
-    <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
->>>>>>> uni
       <a href="{% url 'apl_euphoria:factura_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
     </div>
   </form>
 </div>
-<<<<<<< HEAD
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -140,71 +125,4 @@ document.addEventListener('DOMContentLoaded', function() {
   calculateTotal();
 });
 </script>
-=======
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const visibleInput = document.getElementById('precio_unitario_mostrado');
-    const hiddenInput = document.getElementById('id_precio_unitario');
-
-    // Si ya tiene un valor, mostrarlo formateado (en edición)
-    if (hiddenInput.value) {
-        const valor = parseFloat(hiddenInput.value);
-        visibleInput.value = valor.toLocaleString('es-CO'. {
-            style: 'currency',
-            currency: 'COP',
-            minimumFractionDigits: 0
-        });
-    }
-
-    visibleInput.addEventListener('input', function () {
-        // Quitar cualquier cosa que no sea número
-        const valorLimpio = visibleInput.value.replace(/\D/g, '.');
-        
-        if (valorLimpio) {
-            const numero = parseInt(valorLimpio, 0);
-            visibleInput.value = numero.toLocaleString('es-CO', {
-                style: 'currency',
-                currency: 'COP',
-                minimumFractionDigits: 0
-            });
-            hiddenInput.value = numero;  // lo que se envía al servidor
-        } else {
-            hiddenInput.value = '.';
-            visibleInput.value = '.';
-        }
-    });
-});
-</script>
-
-
-<!-- SCRIPT para calcular y mostrar el total con formato colombiano -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const cantidadInput = document.getElementById('id_cantidad');
-    const precioInput = document.getElementById('id_precio_unitario');
-    const totalReal = document.getElementById('id_total');         // valor enviado a Django
-    const totalMostrado = document.getElementById('total_mostrado'); // visual
-
-    function formatCOP(number) {
-      return new Intl.NumberFormat('es-CO', {
-        style: 'currency',
-        currency: 'COP',
-        minimumFractionDigits: 0
-      }).format(number);
-    }
-
-    function calcularTotal() {
-      let cantidad = parseFloat(cantidadInput.value.replace(',', '.')) || 0;
-      let precio = parseFloat(precioInput.value.replace(',', '.')) || 0;
-      let total = cantidad * precio;
-
-      totalReal.value = total.toFixed(0);               // valor sin formato para BD
-      totalMostrado.value = formatCOP(total);           // formato $10.000 COP
-    }
-
-    cantidadInput.addEventListener('input', calcularTotal);
-    precioInput.addEventListener('input', calcularTotal);
-  });
-</script>
->>>>>>> uni
 {% endblock %}
