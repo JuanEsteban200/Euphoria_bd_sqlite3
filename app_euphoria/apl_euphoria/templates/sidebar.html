@@ -17,13 +17,13 @@
                 <span class="sidebar-text">Pedidos</span>
             </a>
         </li>
-        <!-- Detalles de pedidos -->
+        <!-- Detalles de pedidos 
         <li class="nav-item">
             <a class="nav-link d-flex align-items-center {% if 'detalle_pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">
                 <i class="fas fa-receipt fa-fw me-3"></i>
                 <span class="sidebar-text">Detalles de Pedidos</span>
             </a>
-        </li>
+        </li> -->
         <!--ventas-->
         <li class="nav-item">
             <a class="nav-link d-flex align-items-center {% if 'venta_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">
@@ -102,24 +102,6 @@
                 <span class="sidebar-text">Administrador</span>
             </a>
         </li>
-<<<<<<< HEAD
-
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:pago_lista' %}">
-                 <i class="fas fa-money-bill-wave me-3"> </i>
-                <span class="sidebar-text">Pagos</span>
-            </a>
-        </li>
-
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" href="{% url 'apl_euphoria:factura_lista' %}">
-                 <i class='fas fa-file-alt me-3'></i>
-                <span class="sidebar-text">Facturacion</span>
-            </a>
-        </li>
-        </ul>
-</div>
-=======
         <!--vendedor-->
         <li class="nav-item">
             <a class="nav-link d-flex align-items-center {% if 'vendedor_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">
@@ -138,5 +120,3 @@
         
     </ul>
 </div>
-
->>>>>>> uni
