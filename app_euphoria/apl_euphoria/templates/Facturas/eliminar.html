@@ -2,8 +2,14 @@
 {%load static %}
 {% block content %}
 
+<<<<<<< HEAD
 <div class="eliminar-container">
   <h1 class="titulo">🗑️Eliminar Factura</h1>
+=======
+
+<div class="eliminar-container">
+  <h1 class="titulo">🗑Eliminar Factura</h1>
+>>>>>>> uni
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar esta factura?</h2>
@@ -17,7 +23,11 @@
       <p><strong>Fecha:</strong> {{ object.precio_unitario }}</p>
     <p><strong>Total:</strong> {{ object.total }}</p>
 
+<<<<<<< HEAD
     <form method="post" class="eliminar-form" id="formEliminar">
+=======
+    <form method="post" class="eliminar-form">
+>>>>>>> uni
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
@@ -30,6 +40,7 @@
 </div>
 
 
+<<<<<<< HEAD
 <!--Libreria de sweetAlert2-->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -91,5 +102,11 @@
 </style>
 
 <!-- Estilos CSS -->
+=======
+
+
+<!-- Estilos CSS -->
+ 
+>>>>>>> uni
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
 {%endblock %}

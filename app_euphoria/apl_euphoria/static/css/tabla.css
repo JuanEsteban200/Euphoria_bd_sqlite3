@@ -8,7 +8,10 @@
 .card-title {
   color: #2a82bd;
 }
+<<<<<<< HEAD
 
+=======
+>>>>>>> uni
 /* Contenedor superior de la tabla (mostrar registros + buscador) */
 .dataTables_wrapper .dataTables_length,
 .dataTables_wrapper .dataTables_filter {
