@@ -135,6 +135,25 @@ $(document).ready(function() {
         });
     });
 
+    // Confirmación para eliminar
+    $(document).on('click', '.btn-eliminar', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        Swal.fire({
+            title: 'Eliminar Factura',
+            text: '¿Estás seguro de que deseas eliminar esta factura?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
 
     // Configuración del modal
     var facturaModal = new bootstrap.Modal(document.getElementById('facturaModal'), {
