@@ -121,7 +121,32 @@
       document.getElementById('registroForm').classList.remove('active');
       document.getElementById('loginForm').classList.add('active');
     }
+    
+
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+    event.preventDefault();  // Previene envío por ahora (lo manejaremos)
+
+    // Validación básica de reCAPTCHA client-side
+    var recaptchaResponse = grecaptcha.getResponse();
+    if (recaptchaResponse.length === 0) {
+        alert('Por favor, verifica que no eres un robot.');
+        return;
+    }
+
+    // Tu validación existente de usuario/contraseña (mueve a server-side idealmente)
+    const username = document.getElementById('email').value;
+    const password = document.getElementById('contraseña').value;
+    const userType = document.getElementById('userType').value;
+
+    // ... Tu lógica de validación hard-coded ...
+
+    // Si todo OK, envía el form al server (para verificación real)
+    // Quita event.preventDefault() y deja que se envíe naturalmente, o usa fetch/AJAX
+    this.submit();  // Envía el form si usas action POST
+
+    });
     </script>
+
 </body>
 
 </html> 

@@ -19,6 +19,7 @@ from apl_euphoria.Views.administrador.views import AdministradorListView, Admini
 # from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 
 
+
 app_name = 'apl_euphoria'
 
 urlpatterns = [
