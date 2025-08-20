@@ -4,6 +4,9 @@ _pycache_/
 *.pyc
 *$py.class
 
+# Archivos de media (subidos por usuarios)
+productos/
+
 # Virtual environments
 .venv/
 venv/
