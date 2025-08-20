@@ -1,122 +1,101 @@
-<!-- Sidebar/Navegacion -->
-<!-- templates/sidebar.html -->
 {% load static %}
-<div class="sidebar-sticky pt-3">
-    <ul class="nav flex-column sidebar-menu">
-        <!--dashboard-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" href="#"> 
-                <i class="fas fa-home fa-fw me-3"></i>
-                <span class="sidebar-text">Dashboard</span>
-            </a>
-        </li>
-        <!--pedidos-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">
-                <i class="fas fa-shopping-cart fa-fw me-3"></i>
-                <span class="sidebar-text">Pedidos</span>
-            </a>
-        </li>
-        <!-- Detalles de pedidos -->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'detalle_pedido_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">
-                <i class="fas fa-receipt fa-fw me-3"></i>
-                <span class="sidebar-text">Detalles de Pedidos</span>
-            </a>
-        </li>
-        <!--ventas-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'venta_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">
-                <i class="fas fa-chart-line fa-fw me-3"></i>
-                <span class="sidebar-text">Ventas</span>
-            </a>
-        </li>
-        <!--clientes-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'cliente_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">
-                <i class="fas fa-users fa-fw me-3"></i>
-                <span class="sidebar-text">Clientes</span>
-            </a>
-        </li>
-        <!--productos-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'producto_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">
-                <i class="fas fa-box fa-fw me-3"></i>
-                <span class="sidebar-text">Productos</span>
-            </a>
-        </li>
-        <!--categorias de productos-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'categoria_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">
-                <i class="fas fa-tags fa-fw me-3"></i>
-                <span class="sidebar-text">Categorías de Productos</span>
-            </a>
-        </li>
-        <!--marcas de productos-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'marca_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">
-                <i class="fas fa-stamp me-3"></i>
-                <span class="sidebar-text">Marcas de Cosméticos</span>
-            </a>
-        </li>
-        <!--proveedores-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'proveedor_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">
-                <i class="fas fa-truck-moving fa-fw me-3"></i>
-                <span class="sidebar-text">Proveedores</span>
-            </a>
-        </li>
-        <!--compras-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'compra_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
-                <i class="fas fa-shopping-basket fa-fw me-3"></i>
-                <span class="sidebar-text">Compras</span>
-            </a>
-        </li>
-        <!--promociones-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'promocion_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:promocion_lista' %}">
-                <i class="fas fa-percent me-3"></i>
-                <span class="sidebar-text">Promociones</span>
-            </a>
-        </li>
 
-        <!-- pagos-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'pago_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">
-                <i class="fas fa-money-bill-wave fa-fw me-3"></i>
-                <span class="sidebar-text">Pagos</span>
-            </a>
-        </li>
-        <!--facturas-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'factura_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">
-                <i class="fas fa-file-invoice-dollar fa-fw me-3"></i>
-                <span class="sidebar-text">Facturas</span>
-            </a>
-        </li>
-        <!--administrador-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'administrador_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">
-                <i class="fas fa-user-shield fa-fw me-3"></i>
-                <span class="sidebar-text">Administrador</span>
-            </a>
-        </li>
-        <!--vendedor-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'vendedor_lista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">
-                <i class="fas fa-handshake fa-fw me-3"></i>
-                <span class="sidebar-text">Vendedores</span>
-            </a>
-        </li>
-        <!--pqr-->
-        <li class="nav-item">
-            <a class="nav-link d-flex align-items-center {% if 'pqr_lista' in request.resolver_match.url_name %}active{% endif %}" href="#">
-                <i class="fas fa-question-circle fa-fw me-3"></i>
-                <span class="sidebar-text">PQR</span>
-            </a>
-        </li>
+    <!-- Sidebar/Navegacion -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <img src="{% static 'img/icons/euphoria_icon_512x512.png'%}" alt="Euphoria">
+                </div>
+                <div class="logo-text">
+                    <h4>Euphoria</h4>
+                    <p>Beauty Store</p>
+                </div>
+            </div>
+        </div>
         
-    </ul>
-</div>
-       
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" class="sidebar-search-input" placeholder="Search...">
+        </div>
+        
+<ul class="sidebar-menu">
+    <!-- Dashboard -->
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="#">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            <span class="sidebar-text">Dashboard</span>
+        </a>
+    </li>
+
+    <!-- Gestión de Ventas -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#ventasSubmenu" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
+            <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
+            <span class="sidebar-text">Ventas</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="ventasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'detalle_pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">Detalles de Pedidos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Productos -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#productosSubmenu" role="button" aria-expanded="false" aria-controls="productosSubmenu">
+            <span class="nav-icon"><i class="fas fa-box"></i></span>
+            <span class="sidebar-text">Inventario</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="productosSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'promocion_lista' %}active{% endif %}" href="{% url 'apl_euphoria:promocion_lista' %}">Promociones</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Compras y Proveedores -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
+            <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
+            <span class="sidebar-text">Compras</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="comprasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'compra_lista' %}active{% endif %}" href="{% url 'apl_euphoria:compra_lista' %}">Compras</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Personas -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#personasSubmenu" role="button" aria-expanded="false" aria-controls="personasSubmenu">
+            <span class="nav-icon"><i class="fas fa-users"></i></span>
+            <span class="sidebar-text">Personas</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="personasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
+        </ul>
+    </li>
+
+    <!-- Otros -->
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">
+            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="sidebar-text">PQR</span>
+        </a>
+    </li>
+</ul>
+        
+        
+    </div>
+   
+    

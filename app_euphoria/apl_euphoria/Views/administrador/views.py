@@ -4,6 +4,7 @@ from apl_euphoria.models import Administrador
 from django.urls import reverse_lazy   
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib import messages
+from apl_euphoria.forms import AdministradorForm
 
 
 class AdministradorListView(ListView):
@@ -18,7 +19,7 @@ class AdministradorListView(ListView):
 class AdministradorCreateView(CreateView):
     model = Administrador
     template_name = "Administrador/agregar.html"
-    fields = '__all__'
+    form_class = AdministradorForm
         
     def get_success_url(self):
         messages.success(self.request, "Administrador creado exitosamente.")
@@ -28,7 +29,8 @@ class AdministradorCreateView(CreateView):
 class AdministradorUpdateView(UpdateView):
     model = Administrador
     template_name = "Administrador/editar.html"
-    fields = '__all__'
+    form_class = AdministradorForm
+
     
     def get_success_url(self):
         messages.success(self.request, "Administrador editado exitosamente.")
@@ -37,6 +39,7 @@ class AdministradorUpdateView(UpdateView):
 class AdministradorDeleteView(DeleteView):
     model = Administrador
     template_name = "Administrador/eliminar.html"
+
     
     def get_success_url(self):
         messages.success(self.request, "Administrador eliminado exitosamente.")
