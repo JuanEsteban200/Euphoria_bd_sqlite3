@@ -91,7 +91,7 @@ class PromocionUpdateView(UpdateView):
 
 class PromocionDeleteView(DeleteView):
     model = Promocion
-    template_name = "Promocion/eliminar.html"
+    template_name = "Promociones/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:promocion_lista')
 
     #formato del mensaje de swetalert2

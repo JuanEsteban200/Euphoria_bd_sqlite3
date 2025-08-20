@@ -20,7 +20,7 @@
           <th>telefono</th>
           <th>correo</th>
           <th class="text-center">Acciones</th>
-        
+        </tr>
       </thead>
       <tbody>
         {% for Administrador in object_list %}
@@ -57,6 +57,7 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 <script>
   $(document).ready(function () {
