@@ -60,7 +60,7 @@ body {
 
 /* Ajusta el ancho y alto del contenedor de Select2 */
 .form-container .select2-container .select2-selection {
-    width: 100%; /* O tu ancho deseado */
+    width: 100%; /* O 3ancho deseado */
     height: 38px; /* Altura deseada */
     
 }
@@ -79,7 +79,7 @@ body {
     width: 100% !important;
 }
 .btn-ver-imagen {
-    padding: 0.25rem 0.5rem; /* Padding más pequeño */
+    padding: 0.25rem 0.5rem; /* Padding pequeño */
     font-size: 0.875rem; /* Tamaño de fuente para el ícono */
     line-height: 1.5;
     border-radius: 0.2rem; /* Bordes redondeados */
