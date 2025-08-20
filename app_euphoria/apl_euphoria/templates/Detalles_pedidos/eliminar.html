@@ -6,18 +6,15 @@
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar a este pedido?</h2>
-     <p><strong>ID del detalle:</strong> {{ object.id_detalle }}</p>
+    <p><strong>ID del detalle:</strong> {{ object.id_detalle }}</p>
     <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
     <p><strong>ID del producto:</strong> {{ object.id_producto }}</p>
     <p><strong>Cantidad:</strong> {{ object.cantidad }}</p>
-     <p><strong>Precio Unitario:</strong> {{ object.precio_unitario }}</p>
+    <p><strong>Precio Unitario:</strong> {{ object.precio_unitario }}</p>
 
-   
-
-
-
-    <form method="post" class="eliminar-form">
+    <form method="post" class="eliminar-form" id="formEliminar">
       {% csrf_token %}
+      <input type="hidden" name="confirm_delete" value="1">
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
       </button>
@@ -28,11 +25,8 @@
   </div>
 </div>
 
-
-
-
 <!-- Estilos CSS -->
- <style>
+<style>
 .eliminar-container {
   display: flex;
   flex-direction: column;
@@ -57,7 +51,85 @@
   max-width: 520px;
   font-family: sans-serif;
 }
+
+/* Estilos ajustados para SweetAlert2 */
+.swal2-center-popup {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
 </style>
 
+<!-- Libreria de SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- JavaScript para confirmación de eliminación con mensaje de éxito -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEliminar');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        customClass: {
+          popup: 'swal2-center-popup'
+        },
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Enviar el formulario de manera asíncrona
+          const formData = new FormData(form);
+          fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+          })
+          .then(response => {
+            if (response.ok) {
+              // Mostrar alerta de éxito y redirigir
+              Swal.fire({
+                title: 'Detalle del pedido eliminado con éxito',
+                icon: 'success',
+                showConfirmButton: false,
+                timer: 2000,
+                customClass: {
+                  popup: 'swal2-center-popup'
+                },
+              }).then(() => {
+                window.location.href = "{% url 'apl_euphoria:detalle_pedido_lista' %}";
+              });
+            } else {
+              Swal.fire({
+                title: 'Error',
+                text: 'No se pudo eliminar el detalle del pedido.',
+                icon: 'error',
+                customClass: {
+                  popup: 'swal2-center-popup'
+                },
+              });
+            }
+          })
+          .catch(error => {
+            Swal.fire({
+              title: 'Error',
+              text: 'Ocurrió un problema al procesar la solicitud.',
+              icon: 'error',
+              customClass: {
+                popup: 'swal2-center-popup'
+              },
+            });
+          });
+        }
+      });
+    });
+  });
+</script>
 {% endblock %}

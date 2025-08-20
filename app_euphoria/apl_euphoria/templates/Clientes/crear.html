@@ -15,9 +15,8 @@
   <form method="post" id="clienteForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <div class="row">
     {% for field in form %}
-      <div class="col-md-6 mb-4">
+      <div class="mb-3">
         <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
         {{ field|add_class:'form-control' }}
         {% if field.errors %}
@@ -25,7 +24,6 @@
         {% endif %}
       </div>
     {% endfor %}
-    </div>
     <div class="botones-container">
       <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
       <a href="{% url 'apl_euphoria:cliente_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
