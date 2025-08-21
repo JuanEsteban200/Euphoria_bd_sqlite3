@@ -7,7 +7,7 @@
     <title>{% block title %}Euphoria - Sistema de Gestión{% endblock %}</title>
     
     <!-- Favicons -->
-    <link rel="icon" type="image/png" href="{% static 'img/icons/euphoria_icon.png' %}">
+      <link rel="icon" type="image/png" href="{% static 'img/icons/euphoria_icon.png' %}">
     <link rel="icon" type="image/x-icon" href="{% static 'img/icons/favicon.ico' %}">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/icons/euphoria_icon_180x180.png' %}">
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/icons/euphoria_icon_32x32.png' %}">
@@ -19,15 +19,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/customs.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-    {#link para el select bostrap5#}
     
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+    <!-- Select2 CSS -->
+    <link href="{% static 'lib/css/select2.min.css' %}" rel="stylesheet">
+    <link href="{% static 'lib/css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
     
-    {# Bloque para CSS adicionales específicos de la página (ej. Select2, DataTables de listar.html) #}
+    <!-- Bloque para CSS adicionales -->
     {% block extra_head %}
-    {{ form.media.css }} {# ESTO INYECTA LOS CSS DE SELECT2 #}
+    {{ form.media.css }}
     {% endblock %}
 
 </head>
