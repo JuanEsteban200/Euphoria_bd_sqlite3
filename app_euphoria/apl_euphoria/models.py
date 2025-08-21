@@ -51,14 +51,6 @@ class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
-    id_factura = models.ForeignKey(
-        'Factura',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-    
-        related_name='ventas'
-    )
     metodo_pago = models.CharField(
         max_length=20,
         choices=MetodoPago.choices,
@@ -69,7 +61,6 @@ class Venta(models.Model):
     fecha = models.DateField()
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
     id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     detalles = models.TextField()

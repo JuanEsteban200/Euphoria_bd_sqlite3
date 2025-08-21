@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Euphoria - Sistema de Gestión{% endblock %}</title>
+    
+    <!-- Favicons -->
     <link rel="icon" type="image/png" href="{% static 'img/icons/euphoria_icon.png' %}">
     <link rel="icon" type="image/x-icon" href="{% static 'img/icons/favicon.ico' %}">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/icons/euphoria_icon_180x180.png' %}">
@@ -17,8 +19,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="{% static 'css/customs.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
     {#link para el select bostrap5#}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
     
@@ -27,76 +30,229 @@
     {{ form.media.css }} {# ESTO INYECTA LOS CSS DE SELECT2 #}
     {% endblock %}
 
-    <style>
-        /* Tus estilos personalizados para el sidebar */
-        :root {
-            --sidebar-width: 250px;
-            --sidebar-width-collapsed: 80px;
-        }
-        .app-sidebar, main {
-            transition: all 0.3s ease-in-out;
-        }
-        .sidebar-text {
-            transition: opacity 0.2s ease-in-out;
-        }
-        body.sidebar-collapsed .app-sidebar {
-            width: var(--sidebar-width-collapsed) !important;
-        }
-        body.sidebar-collapsed main.col-lg-10 {
-            width: calc(100% - var(--sidebar-width-collapsed)) !important;
-        }
-        body.sidebar-collapsed .sidebar-text {
-            display: none;
-            opacity: 0;
-        }
-        body.sidebar-collapsed .app-sidebar .nav-link {
-            justify-content: center;
-        }
-        body.sidebar-collapsed .app-sidebar .nav-link i {
-            margin-right: 0 !important;
-            font-size: 1.3rem; 
-        }q
-    </style>
 </head>
-<body class=""> 
-    {% include 'header.html' %}
+{% include 'header.html' %}
+<body class="preload">
+    
+    {% include 'sidebar.html' %}
 
-    <div class="container-fluid">
-        <div class="row">
-            <nav class="col-md-3 col-lg-2 d-none d-md-block app-sidebar">
-                {% include 'sidebar.html' %}
-            </nav>
-
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-                <div class="main-content-wrapper pt-3">
-                    {% block content %}{% endblock %}
-                </div>
-            </main>
-        </div>
+<main class="main-content">
+    <div class="content-wrapper">
+        {% block content %}
+        {% endblock %}
     </div>
+</main>
 
- 
-    {# 1. jQuery (CRÍTICO: Primera dependencia JS) #}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Scripts -->
+    <script src="{% static 'lib/js/jquery-3.6.0.min.js'%}"></script>
+    <script src="{% static 'lib/js/bootstrap.bundle.min.js' %}"></script>
 
-    {# ¡ESTE BLOQUE DEBE IR AQUÍ! Después de jQuery y ANTES de otros JS dependientes #}
     {% block extra_scripts %}
-    {{ form.media.js }} {# ESTO INYECTA LOS SCRIPTS DE SELECT2 Y DAL #}
+    {{ form.media.js }}
     {% endblock %}
 
-    {# 3. Scripts generales que no dependen de DAL/Select2 (como Bootstrap) #}
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'lib/js/select2.min.js' %}"></script>
     
-    {# 4. Tu propio $(document).ready() para scripts comunes (como el toggle del sidebar) #}
-    <script>
-        $(document).ready(function() {
-            $('#sidebarToggle').on('click', function() {
-                $('body').toggleClass('sidebar-collapsed');
-            });
+<script src="{% static 'lib/js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'lib/js/dataTables.bootstrap5.min.js' %}"></script>
+<script src="{% static 'lib/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/js/responsive.bootstrap5.min.js' %}"></script>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+  const sidebar = document.querySelector(".sidebar");
+  const sidebarToggle = document.getElementById("sidebarToggle");
+  const mqMobile = window.matchMedia("(max-width: 767px)");
+
+  // Estado inicial: restaurar colapsado en escritorio
+  const saved = localStorage.getItem("sidebarCollapsed");
+  if (saved === "true" && !mqMobile.matches) {
+    document.body.classList.add("sidebar-collapsed");
+    closeAllSubmenus();
+  }
+
+  // Funciones utilitarias
+  function closeAllSubmenus() {
+    document
+      .querySelectorAll(".sidebar .collapse.show")
+      .forEach(function (submenu) {
+        submenu.classList.remove("show");
+      });
+  }
+
+  function isSidebarCollapsed() {
+    return document.body.classList.contains("sidebar-collapsed");
+  }
+
+  function expandSidebar() {
+    document.body.classList.remove("sidebar-collapsed");
+    localStorage.setItem("sidebarCollapsed", "false");
+  }
+
+  function collapseSidebar() {
+    document.body.classList.add("sidebar-collapsed");
+    localStorage.setItem("sidebarCollapsed", "true");
+    closeAllSubmenus();
+  }
+
+  function openSidebarMobile() {
+    sidebar.classList.add("sidebar-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSidebarMobile() {
+    sidebar.classList.remove("sidebar-open");
+    document.body.style.overflow = "";
+  }
+
+  // Toggle sidebar (desktop y móvil)
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener("click", function (e) {
+      if (mqMobile.matches) {
+        e.preventDefault();
+        if (!sidebar.classList.contains("sidebar-open")) {
+          openSidebarMobile();
+        } else {
+          closeSidebarMobile();
+        }
+      } else {
+        document.body.classList.toggle("sidebar-collapsed");
+        const isCollapsed = isSidebarCollapsed();
+        localStorage.setItem(
+          "sidebarCollapsed",
+          isCollapsed ? "true" : "false"
+        );
+        if (isCollapsed) closeAllSubmenus();
+      }
+    });
+  }
+
+  // Cerrar sidebar móvil al hacer click fuera
+  document.addEventListener("click", function (e) {
+    if (mqMobile.matches) {
+      if (
+        sidebar.classList.contains("sidebar-open") &&
+        !sidebar.contains(e.target) &&
+        e.target !== sidebarToggle
+      ) {
+        closeSidebarMobile();
+      }
+    }
+  });
+
+  // Cerrar sidebar móvil al cambiar tamaño
+  window.addEventListener("resize", function () {
+    if (!mqMobile.matches) {
+      closeSidebarMobile();
+    }
+  });
+
+  // Manejo de enlaces del sidebar
+  document
+    .querySelectorAll(".sidebar .nav-link")
+    .forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        // Si es móvil, no aplicar lógica de expansión automática
+        if (mqMobile.matches) {
+          // Solo manejar submenús en móvil
+          if (link.hasAttribute("data-bs-toggle")) {
+            var target = link.getAttribute("href");
+            if (target && target.startsWith("#")) {
+              var submenu = document.querySelector(target);
+              if (submenu) {
+                submenu.classList.toggle("show");
+                e.preventDefault();
+              }
+            }
+          }
+          return;
+        }
+
+        // Lógica para escritorio
+        if (isSidebarCollapsed()) {
+          expandSidebar();
+          
+          // Si es un enlace con submenú, expandirlo después del sidebar
+          if (link.hasAttribute("data-bs-toggle")) {
+            e.preventDefault();
+            
+            setTimeout(function() {
+              var target = link.getAttribute("href");
+              if (target && target.startsWith("#")) {
+                var submenu = document.querySelector(target);
+                if (submenu) {
+                  closeAllSubmenus();
+                  submenu.classList.add("show");
+                }
+              }
+            }, 150);
+          }
+        } else {
+          // Sidebar expandido: comportamiento normal para submenús
+          if (link.hasAttribute("data-bs-toggle")) {
+            var target = link.getAttribute("href");
+            if (target && target.startsWith("#")) {
+              var submenu = document.querySelector(target);
+              if (submenu) {
+                // Cerrar otros submenús
+                document
+                  .querySelectorAll(".sidebar .collapse.show")
+                  .forEach(function (openMenu) {
+                    if (openMenu !== submenu)
+                      openMenu.classList.remove("show");
+                  });
+                // Toggle del submenú actual
+                submenu.classList.toggle("show");
+                e.preventDefault();
+              }
+            }
+          }
+        }
+      });
+    });
+
+  // Auto-colapsar en móviles después de seleccionar una opción
+  if (mqMobile.matches) {
+    document
+      .querySelectorAll(".sidebar .nav-link:not([data-bs-toggle])")
+      .forEach(function (link) {
+        link.addEventListener("click", function () {
+          setTimeout(function () {
+            closeSidebarMobile();
+          }, 300);
         });
-    </script>
-    
-    
-</body>
+      });
+  }
+
+  // Mantener abierto el submenú si una opción está activa al cargar la página
+  document
+    .querySelectorAll(".sidebar .collapse")
+    .forEach(function (submenu) {
+      if (submenu.querySelector(".nav-link.active")) {
+        if (!mqMobile.matches) {
+          // Solo en escritorio
+          if (isSidebarCollapsed()) {
+            expandSidebar();
+            setTimeout(function () {
+              submenu.classList.add("show");
+            }, 150);
+          } else {
+            submenu.classList.add("show");
+          }
+        }
+      }
+    });
+
+  // Remover preload al cargar
+  window.addEventListener("load", function () {
+    document.body.classList.remove("preload");
+  });
+});
+
+
+
+</script>
 {% include 'footer.html' %}
 </html>

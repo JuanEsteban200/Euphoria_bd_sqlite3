@@ -9,12 +9,10 @@
     <p><strong>Id de la venta:</strong> {{ object.id_venta }}</p>
     <p><strong>Id del vendedor:</strong> {{ object.id_vendedor }}</p>
     <p><strong>Id del cliente:</strong> {{ object.id_cliente|default:"-" }}</p>
-    <p><strong>Id de la factura:</strong> {{ object.id_factura|default:"-" }}</p>
     <p><strong>Método de pago:</strong> {{ object.metodo_pago|default:"-" }}</p>
     <p><strong>Total:</strong> ${{ object.total|floatformat:2 }}</p>
     <p><strong>Fecha:</strong> {{ object.fecha|date:"Y-m-d" }}</p>
     <p><strong>Cantidad:</strong> {{ object.cantidad }}</p>
-    <p><strong>Id del administrador:</strong> {{ object.id_administrador }}</p>
     <p><strong>Id del pedido:</strong> {{ object.id_pedido }}</p>
     <p><strong>Id del producto:</strong> {{ object.id_producto }}</p>
     <p><strong>Detalles:</strong> {{ object.detalles }}</p>

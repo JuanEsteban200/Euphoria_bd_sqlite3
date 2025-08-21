@@ -467,24 +467,21 @@ class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
         fields = [
-            'id_vendedor', 'id_cliente', 'id_factura', 'metodo_pago', 'fecha',
-            'cantidad', 'precio_unitario', 'id_administrador', 'id_pedido', 'id_producto', 'total', 'detalles'
+            'id_vendedor', 'id_cliente', 'metodo_pago', 'fecha',
+            'cantidad', 'precio_unitario', 'id_pedido', 'id_producto', 'total', 'detalles'
         ]
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'id_factura': forms.ModelChoiceField(queryset=Factura.objects.all(), empty_label="Seleccione una factura"),
             'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
             'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '100', 'min': '0'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
             'id_producto': forms.Select(attrs={'class': 'form-control'}),
             'total': forms.NumberInput(attrs={'class': 'form-control', 'step': '100', 'readonly': 'readonly'}),
             'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': '2'}),
         }
-        widgets['id_factura'] = forms.Select(attrs={'class': 'form-control'})
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -515,10 +512,9 @@ class VentaForm(forms.ModelForm):
 
         if cantidad and precio_unitario:
             expected_total = cantidad * precio_unitario
-            # Redondear al múltiplo de 100 más cercano
             rounded_total = Decimal(str(round(expected_total / 100) * 100))
             if total != rounded_total:
-                self.instance.total = rounded_total  # Actualizar total automáticamente
+                self.instance.total = rounded_total
                 cleaned_data['total'] = rounded_total
 
         if total is not None:
@@ -527,49 +523,6 @@ class VentaForm(forms.ModelForm):
 
         return cleaned_data
 
-
-# Formulario básico para Factura (ajusta según necesites)
-    class Meta:
-        model = Factura
-        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']
-        widgets = {
-            'producto': forms.Select(attrs={'class': 'form-control'}),
-            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'cliente': forms.Select(attrs={'class': 'form-control'}),
-            'correo': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': '2'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'total': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-        }
-
-    def clean_fecha(self):
-        fecha = self.cleaned_data.get('fecha')
-        if not fecha:
-            raise forms.ValidationError("La fecha es obligatoria.")
-        hoy = timezone.localtime(timezone.now()).date()
-        if fecha < hoy:
-            raise forms.ValidationError("La fecha de la factura no puede ser en el pasado.")
-        return fecha
-
-    def clean_cantidad(self):
-        cantidad = self.cleaned_data.get('cantidad')
-        if cantidad is None or cantidad <= 0:
-            raise forms.ValidationError("La cantidad debe ser mayor que 0.")
-        return cantidad
-
-    def clean_total(self):
-        total = self.cleaned_data.get('total')
-        cantidad = self.cleaned_data.get('cantidad')
-        precio_unitario = self.cleaned_data.get('precio_unitario')
-        if total is not None and cantidad and precio_unitario:
-            expected_total = cantidad * precio_unitario
-            if total != expected_total:
-                self.add_error('total', f"El total debe ser {expected_total} (cantidad * precio unitario).")
-        if total is not None and total <= 0:
-            raise forms.ValidationError("El total debe ser mayor que 0.")
-        return total
 # -------------------------------
 # Formulario de Pago
 # -------------------------------
@@ -596,8 +549,8 @@ class PagoForm(forms.ModelForm):
             ),
             'monto': NumberInput(
                 attrs={
-                    'min': '100',
-                    'step': '100',
+                    'min': '50',
+                    'step': '50',
                     'placeholder': 'Ingrese el monto',
                     'inputmode': 'decimal',
                     'lang': 'en',
@@ -607,27 +560,7 @@ class PagoForm(forms.ModelForm):
             'confirmacion_pago': forms.Select(attrs={'class': 'form-control'}),
         }
         
-        
-
-    def _init_(self, *args, **kwargs):
-        super(PagoForm, self)._init_(*args, **kwargs)
-        for field in self.fields.values():
-            if not isinstance(field.widget, forms.DateInput) and not 'class' in field.widget.attrs:
-                field.widget.attrs['class'] = 'form-control'
-
-    def clean_fecha_pago(self):
-        fecha_pago = self.cleaned_data.get('fecha_pago')
-
-        if not fecha_pago:
-            raise forms.ValidationError("El campo de fecha es obligatorio.")
-
-        hoy = timezone.localdate()
-        if fecha_pago < hoy:
-            raise forms.ValidationError("No se pueden ingresar fechas pasadas.")
-
-        return fecha_pago
-
-
+    
 # -------------------------------
 # Formulario de Factura
 # -------------------------------
@@ -721,8 +654,8 @@ class FacturaForm(forms.ModelForm):
                 }
             ),
             'precio_unitario': NumberInput(attrs={
-                'min': '100',
-                'step': '100',
+                'min': '50',
+                'step': '50',
                 'placeholder': 'Ingrese el precio unitario',
                 'inputmode': 'decimal',
                 'lang': 'en'
@@ -762,10 +695,6 @@ class FacturaForm(forms.ModelForm):
             }),
         }
         
-
-
-
-
 
 from apl_euphoria.models import Proveedor
 class ProveedorForm(forms.ModelForm):

@@ -25,7 +25,7 @@
       </div>
 
       <!-- FORMULARIO INICIO -->
-      <form id="loginForm" class="formulario active">
+      <form id="loginForm" class="formulario active" method="post">
         <div class="texto-formulario">
           <h2 style="font-size: 1.5rem;">Bienvenido</h2>
         </div>
@@ -48,12 +48,20 @@
             <option value='empleado'>Empleado</option>
           </select>
         </div>
-        <button type="submit">Iniciar sesión</button>
-        <!---Boton regreso pagina principal-->
-        <a href="/index/" class="btn-regresar">
-           Regresar a inicio
-        </a>
+        
+        <!-- Google reCAPTCHA -->
+        <div class="g-recaptcha" data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+          <button type="submit">Iniciar sesión</button>
+          <a href="/index/" class="btn-regresar">
+             <svg class="icono-volver" viewBox="0 0 24 24" fill="white">
+                                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                            </svg>
+                            Regresar a inicio
+                        </a>
+        </div>
       </form>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
       <!-- FORMULARIO REGISTRO -->
       <form id="registroForm" class="formulario">
@@ -79,73 +87,44 @@
   </div>
   
   
-    <script>
-      document.getElementById('userType').addEventListener('change', function () {
-      const label = document.getElementById('userLabel');
-      label.textContent = this.value === 'admin' ? 'nombre de administrador' : 'usuario';
-    });
-
-    document.getElementById('loginForm').addEventListener('submit', function (event) {
-      event.preventDefault();
-      const username = document.getElementById('email').value;
-      const password = document.getElementById('contraseña').value;
-      const userType = document.getElementById('userType').value;
-
-      const adminUsers = ['juan', 'carlos', 'felipe'];
-      const adminPassword = 'admin123';
-
-      if (userType === 'admin') {
-        if (!adminUsers.includes(username)) {
-          alert('Usuario administrador incorrecto');
-          return;
+  <script>
+    // Función para optimizar la calidad del reCAPTCHA
+    function optimizarCalidadRecaptcha() {
+        const iframe = document.querySelector('.g-recaptcha iframe');
+        
+        if (!iframe) {
+            // Reintentar si el iframe no está cargado aún
+            setTimeout(optimizarCalidadRecaptcha, 100);
+            return;
         }
-        if (password !== adminPassword) {
-          alert('Contraseña incorrecta');
-          return;
-        }
-      } else {
-        if (username !== 'empleadox' || password !== 'empleado123') {
-          alert('Nombre de usuario o contraseña incorrecta');
-          return;
-        }
-      }
-      window.location.href = 'gestionClientes.html';
-    });
-
-    function mostrarRegistro() {
-      document.getElementById('loginForm').classList.remove('active');
-      document.getElementById('registroForm').classList.add('active');
-    }
-
-    function mostrarLogin() {
-      document.getElementById('registroForm').classList.remove('active');
-      document.getElementById('loginForm').classList.add('active');
+        
+        // Técnica 1: Forzar repintado de alta calidad
+        iframe.style.opacity = '0.99';
+        setTimeout(() => {
+            iframe.style.opacity = '1';
+        }, 10);
+        
+        // Técnica 2: Aplicar filtros de mejora visual
+        iframe.style.filter = 'contrast(1.05) brightness(1.05)';
+        
+        // Técnica 3: Forzar renderizado GPU
+        iframe.style.transform = 'translateZ(0)';
+        
+        console.log('Calidad de reCAPTCHA optimizada');
     }
     
-
-    document.getElementById('loginForm').addEventListener('submit', function (event) {
-    event.preventDefault();  // Previene envío por ahora (lo manejaremos)
-
-    // Validación básica de reCAPTCHA client-side
-    var recaptchaResponse = grecaptcha.getResponse();
-    if (recaptchaResponse.length === 0) {
-        alert('Por favor, verifica que no eres un robot.');
-        return;
-    }
-
-    // Tu validación existente de usuario/contraseña (mueve a server-side idealmente)
-    const username = document.getElementById('email').value;
-    const password = document.getElementById('contraseña').value;
-    const userType = document.getElementById('userType').value;
-
-    // ... Tu lógica de validación hard-coded ...
-
-    // Si todo OK, envía el form al server (para verificación real)
-    // Quita event.preventDefault() y deja que se envíe naturalmente, o usa fetch/AJAX
-    this.submit();  // Envía el form si usas action POST
-
+    // Iniciar cuando se cargue la página
+    window.addEventListener('load', function() {
+        optimizarCalidadRecaptcha();
+        
+        // Reintentar después de que se cargue el reCAPTCHA
+        setTimeout(optimizarCalidadRecaptcha, 1000);
+        setTimeout(optimizarCalidadRecaptcha, 2500);
     });
-    </script>
+    
+    // También mejorar al redimensionar
+    window.addEventListener('resize', optimizarCalidadRecaptcha);
+</script>
 
 </body>
 

@@ -14,48 +14,44 @@
   <div class="card-body">
     <table id="tabla-venta" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
-        <tr>
-          <th>Id Venta</th>
-          <th>Id Vendedor</th>
-          <th>Id Cliente</th>
-          <th>Id Factura</th>
-          <th>Método de Pago</th>
-          <th>Total</th>
-          <th>Fecha</th>
-          <th>Cantidad</th>
-          <th>Id Administrador</th>
-          <th>Id Pedido</th>
-          <th>Id Producto</th>
-          <th>Detalles</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for venta in ventas %}
-        <tr>
-          <td>{{ venta.id_venta }}</td>
-          <td>{{ venta.id_vendedor }}</td>
-          <td>{{ venta.id_cliente|default:"-" }}</td>
-          <td>{{ venta.id_factura|default:"-" }}</td>
-          <td>{{ venta.metodo_pago|default:"-" }}</td>
-          <td>${{ venta.total|floatformat:2 }}</td>
-          <td>{{ venta.fecha|date:"Y-m-d" }}</td>
-          <td>{{ venta.cantidad }}</td>
-          <td>{{ venta.id_administrador }}</td>
-          <td>{{ venta.id_pedido }}</td>
-          <td>{{ venta.id_producto }}</td>
-          <td>{{ venta.detalles }}</td>
-          <td class="text-center">
-            <a href="{% url 'apl_euphoria:venta_editar' venta.id_venta %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:venta_editar' venta.id_venta %}">
-              <i class='fas fa-edit'></i>
-            </a>
-            <a href="{% url 'apl_euphoria:venta_eliminar' venta.id_venta %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:venta_eliminar' venta.id_venta %}">
-              <i class='far fa-trash-alt'></i>
-            </a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
+  <tr>
+    <th>Id Venta</th>
+    <th>Id Vendedor</th>
+    <th>Id Cliente</th>
+    <th>Método de Pago</th>
+    <th>Total</th>
+    <th>Fecha</th>
+    <th>Cantidad</th>
+    <th>Id Pedido</th>
+    <th>Id Producto</th>
+    <th>Detalles</th>
+    <th>Acciones</th>
+  </tr>
+</thead>
+<tbody>
+  {% for venta in ventas %}
+  <tr>
+    <td>{{ venta.id_venta }}</td>
+    <td>{{ venta.id_vendedor }}</td>
+    <td>{{ venta.id_cliente|default:"-" }}</td>
+    <td>{{ venta.metodo_pago|default:"-" }}</td>
+    <td>${{ venta.total|floatformat:2 }}</td>
+    <td>{{ venta.fecha|date:"Y-m-d" }}</td>
+    <td>{{ venta.cantidad }}</td>
+    <td>{{ venta.id_pedido }}</td>
+    <td>{{ venta.id_producto }}</td>
+    <td>{{ venta.detalles }}</td>
+    <td class="text-center">
+      <a href="{% url 'apl_euphoria:venta_editar' venta.id_venta %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:venta_editar' venta.id_venta %}">
+        <i class='fas fa-edit'></i>
+      </a>
+      <a href="{% url 'apl_euphoria:venta_eliminar' venta.id_venta %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:venta_eliminar' venta.id_venta %}">
+        <i class='far fa-trash-alt'></i>
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+</tbody>
     </table>
   </div>
 </div>
