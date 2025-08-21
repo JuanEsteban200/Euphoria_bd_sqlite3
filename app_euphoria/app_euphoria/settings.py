@@ -123,9 +123,8 @@ USE_TZ = True
 
 
 STATIC_URL = '/static/'
-os.path.join(BASE_DIR / 'static')
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),
+    os.path.join(BASE_DIR, 'static'),
 ]
 
 # Default primary key field type

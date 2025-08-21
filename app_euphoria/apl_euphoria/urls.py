@@ -134,7 +134,9 @@ urlpatterns = [
     path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
     path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
     
-   
+    path('login/', views.login, name='login'),
+    path('productos_pag/', views.productos, name='productos-pagina'),
+    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
    
 
 

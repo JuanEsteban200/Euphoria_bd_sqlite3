@@ -101,7 +101,7 @@
         </div>
     </div>
 
-    <!--Productos destacados-->
+        <!--Productos destacados-->
     <section id="productos" class="product-section">
         <h2 class="section-title">Nuestros Productos Destacados</h2>
         <p class="section-subtitle">Descubre lo mejor en cuidado de la piel y maquillaje</p>
@@ -109,14 +109,14 @@
             <div class="product-card">
                 <div class="product-badge">Nuevo</div>
                 <img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Cremas" class="product-img">
-                <h3 class="product-name">Cremas aclarantes e hidratantes ponds</h3>
+                <h3 class="product-name">Cremas ponds</h3>
                 <p class="product-desc">Hidratacion y protección para piel con estándares de calidad, Gracias a sus ingredientes con estándares de alta calidad, ideales para una rutina diaria.</p>
                 <div class="product-price">$45.000 COP</div>
                 <div class="product-actions">
                     <button class="add-to-cart" onclick="addToCart(1)">
                         <i class="fas fa-shopping-cart"></i> Añadir
                     </button>
-                    <button class="view-details">Ver detalles</button>
+                    <button class="view-details" onclick="openProductModal(1)">Ver detalles</button>
                 </div>
             </div>
             <div class="product-card">
@@ -133,7 +133,7 @@
                     <button class="add-to-cart" onclick="addToCart(2)">
                         <i class="fas fa-shopping-cart"></i> Añadir
                     </button>
-                    <button class="view-details">Ver detalles</button>
+                    <button class="view-details" onclick="openProductModal(2)">Ver detalles</button>
                 </div>
             </div>
             <div class="product-card">
@@ -145,15 +145,204 @@
                     <button class="add-to-cart" onclick="addToCart(3)">
                         <i class="fas fa-shopping-cart"></i> Añadir
                     </button>
-                    <button class="view-details">Ver detalles</button>
+                    <button class="view-details" onclick="openProductModal(3)">Ver detalles</button>
                 </div>
             </div>
         </div>
+
         <div class="view-all-container">
             <a href="{% url 'apl_euphoria:productos-pagina' %}" class="view-all-btn">Ver todos los productos →</a>
-        </div>
+        </div>   
     </section>
 
+     <!-- Modal de Detalles del Producto -->
+    <div id="productModal" class="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalles del Producto</h3>
+                <button class="close-modal" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-img-container">
+                    <img id="modalProductImg" src="" alt="Producto" class="modal-img">
+                </div>
+                <div class="modal-info">
+                    <h3 id="modalProductName"></h3>
+                    <div id="modalProductBadge" class="recommended-badge"></div>
+                    <div class="modal-price" id="modalProductPrice"></div>
+                    <p class="modal-description" id="modalProductDesc"></p>
+                    <div class="modal-features">
+                        <h4>Beneficios:</h4>
+                        <ul class="feature-list" id="modalProductFeatures">
+                            <!-- Las características se llenarán con JavaScript -->
+                        </ul>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn minus" onclick="decreaseModalQuantity()">-</button>
+                        <input type="number" class="quantity-input" id="modalQuantity" value="1" min="1" max="10">
+                        <button class="quantity-btn plus" onclick="increaseModalQuantity()">+</button>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="addToCartFromModal()">
+                            <i class="fas fa-shopping-cart"></i> Añadir al carrito
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeProductModal()">
+                            <i class="fas fa-arrow-left"></i> Seguir viendo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de los productos (simulados)
+        const products = {
+            1: {
+                name: "Cremas Ponds",
+                description: "Diseñadas para ofrecer protección y cuidado de la piel con estándares de alta calidad, ideales para una rutina diaria.",
+                price: "$45.000 COP",
+                image: "{% static 'img-pagina/cremas_ponds.jpg' %}",
+                features: [
+                    "Hidratación intensa",
+                    "Protección contra rayos UV",
+                    "Textura ligera",
+                    "Apto para pieles mixtas",
+                    "Sin fragancias artificiales"
+                ],
+                badge: 'Recomendado'
+            },
+            2: {
+                name: "Lápiz delineador líquido Bardot",
+                description: "El Lápiz Delineador líquido Bardot transforma tu mirada con un acabado intenso y definido. Su fórmula vegana de secado rápido ofrece alta cobertura y resistencia durante el día.",
+                price: "$67.000 COP",
+                oldPrice: "$89.000 COP",
+               image: "{% static 'img-pagina/bardot.jpg' %}",
+                features: [
+                    "Fórmula vegana",
+                    "Secado rápido",
+                    "Alta cobertura",
+                    "Resistente al agua",
+                    "Duración prolongada"
+                ],
+                badge: ''
+            },
+            3: {
+                name: "Gel Para Rizos PROKPILL",
+                description: "Con el gel para rizos de PROKIL podrás moldear y tener una mejor definición en tu cabello controlando al máximo el volumen y el frizz del cabello.",
+                price: "$38.000 COP",
+                image: "{% static 'img-pagina/rizos.jpg' %}",
+                features: [
+                    "Definición de rizos",
+                    "Control de volumen",
+                    "Elimina el frizz",
+                    "Fórmula no pegajosa",
+                    "Aporta brillo natural"
+                ],
+                badge: ''
+            }
+        };
+
+        // Función para abrir el modal con los detalles del producto
+        function openProductModal(productId) {
+            const product = products[productId];
+            if (!product) return;
+            
+            // Llenar la información del modal con los datos del producto
+            document.getElementById('modalProductImg').src = product.image;
+            document.getElementById('modalProductName').textContent = product.name;
+            
+            // Mostrar badge si existe
+            const badgeElement = document.getElementById('modalProductBadge');
+            if (product.badge) {
+                badgeElement.textContent = product.badge;
+                badgeElement.style.display = 'inline-block';
+            } else {
+                badgeElement.style.display = 'none';
+            }
+            
+            // Mostrar precio (y precio anterior si existe)
+            let priceHtml = product.price;
+            if (product.oldPrice) {
+                priceHtml = `<span style="text-decoration: line-through; color: #999; margin-right: 10px;">${product.oldPrice}</span> ${product.price}`;
+            }
+            document.getElementById('modalProductPrice').innerHTML = priceHtml;
+            
+            document.getElementById('modalProductDesc').textContent = product.description;
+            
+            // Llenar características/beneficios
+            const featuresList = document.getElementById('modalProductFeatures');
+            featuresList.innerHTML = '';
+            product.features.forEach(feature => {
+                const li = document.createElement('li');
+                li.textContent = feature;
+                featuresList.appendChild(li);
+            });
+            
+            // Reiniciar la cantidad
+            document.getElementById('modalQuantity').value = 1;
+            
+            // Mostrar el modal
+            document.getElementById('productModal').style.display = 'flex';
+            
+            // Prevenir el scroll del body cuando el modal está abierto
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Función para cerrar el modal
+        function closeProductModal() {
+            document.getElementById('productModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Función para aumentar la cantidad en el modal
+        function increaseModalQuantity() {
+            const quantityInput = document.getElementById('modalQuantity');
+            if (parseInt(quantityInput.value) < 10) {
+                quantityInput.value = parseInt(quantityInput.value) + 1;
+            }
+        }
+
+        // Función para disminuir la cantidad en el modal
+        function decreaseModalQuantity() {
+            const quantityInput = document.getElementById('modalQuantity');
+            if (parseInt(quantityInput.value) > 1) {
+                quantityInput.value = parseInt(quantityInput.value) - 1;
+            }
+        }
+
+        // Función para añadir al carrito desde el modal
+        function addToCartFromModal() {
+            const quantity = parseInt(document.getElementById('modalQuantity').value);
+            // Aquí deberías obtener el ID del producto actual mostrado en el modal
+            // Por simplicidad, asumimos que es el producto 1
+            addToCart(1, quantity);
+            closeProductModal();
+        }
+
+        // Función para añadir al carrito (simulada)
+        function addToCart(productId, quantity = 1) {
+            console.log(`Añadiendo producto ${productId} al carrito, cantidad: ${quantity}`);
+            // Aquí iría la lógica real para añadir al carrito
+            alert(`Producto añadido al carrito: ${products[productId].name} (Cantidad: ${quantity})`);
+        }
+
+        // Cerrar el modal si se hace clic fuera del contenido
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeProductModal();
+            }
+        });
+
+        // Cerrar el modal con la tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeProductModal();
+            }
+        });
+    </script>
+
+    
     <!--Deja tu comentario-->
     <div id="comentarios" class="section">
         <h2>Deja tu comentario</h2>
