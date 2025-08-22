@@ -19,19 +19,24 @@ from django_select2.forms import Select2Widget
 class VendedorForm(forms.ModelForm):
     class Meta:
         model = Vendedor
-        fields = ['nombre', 'telefono', 'correo', 'direccion']
+        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'correo', 'direccion', 'estado']
         widgets = {
-            'nombre': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor'}),
+            
+            'nombre_completo': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor', 'required': False}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
             'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
             'correo': forms.EmailInput(attrs={ 'placeholder':'Correo del vendedor'}),
             'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
-        }
+            'estado': forms.Select(attrs={'class': 'form-control'}),
+
+            }
 
     def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
+        nombre_completo = self.cleaned_data.get('nombre_completo')
+        if not nombre_completo:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
+        return nombre_completo
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -43,6 +48,12 @@ class VendedorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+        
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+        
         return correo
 from django import forms
 from dal import autocomplete
@@ -63,9 +74,11 @@ from django.core.validators import validate_email
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nombre', 'correo', 'numero_telefono']
+        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','correo', 'numero_telefono']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
+            'nombre_completo': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
+            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
             'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
             'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
         }
@@ -80,6 +93,12 @@ class ClienteForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+        
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+        
         return correo
     
 #  Formulario para crear o editar una categoría de producto
@@ -725,24 +744,35 @@ class FacturaForm(forms.ModelForm):
 
 
 
-
+import re
 from apl_euphoria.models import Proveedor
 class ProveedorForm(forms.ModelForm):
     class Meta:
         model = Proveedor
-        fields = ['nombre', 'direccion', 'telefono', 'correo']
+        fields = ['nombre_Empresa', 'Nit', 'representante', 'direccion', 'telefono', 'correo', 'ciudad', 'productos_servicios']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor'}),
+            'nombre_Empresa': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor'}),
+            'Nit': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'NIT del proveedor'}),
+            'representante': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Representante de la Empresa'}),
             'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del proveedor'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del proveedor'}),
             'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del proveedor'}),
+            'ciudad': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ciudad del proveedor'}),
+            'productos_servicios': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una categoria',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
+    def clean_nombre_Empresa(self):
+        nombre_Empresa = self.cleaned_data.get('nombre_Empresa')
+        if not nombre_Empresa:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
+        return nombre_Empresa
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -754,6 +784,12 @@ class ProveedorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+        
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+        
         return correo
 
 class AdministradorForm(forms.ModelForm):
@@ -776,6 +812,12 @@ class AdministradorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+        
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+        
         return correo
     
     def clean_telefono(self):
