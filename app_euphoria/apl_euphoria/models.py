@@ -24,6 +24,7 @@ class Producto(models.Model):
     stock = models.IntegerField()
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     
     def __str__(self):
         return self.nombre
@@ -64,16 +65,6 @@ class Venta(models.Model):
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
     id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     detalles = models.TextField()
-
-    def __str__(self):
-        return f"Venta {self.id_venta}"
-
-    def save(self, *args, **kwargs):
-        if self.cantidad and self.precio_unitario:
-            self.total = self.cantidad * self.precio_unitario
-        super().save(*args, **kwargs)
-
-
 
 class Pedido(models.Model):
     ESTADO_CHOICES = [
