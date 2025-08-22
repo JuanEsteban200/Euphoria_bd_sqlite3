@@ -144,7 +144,7 @@ body.preload * {
     display: flex;
     align-items: center;
     padding: 12px 20px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     text-decoration: none;
     border-left: 4px solid transparent;
     transition: var(--transition);
@@ -233,7 +233,7 @@ body.preload * {
 
 /* =================== HEADER =================== */
 .navbar-custom {
-  background: linear-gradient(145deg, #364F6B, #A66DD4);
+     background: linear-gradient(145deg, #364F6B, #A66DD4);
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
     padding: 12px 0;
     min-height: 64px;

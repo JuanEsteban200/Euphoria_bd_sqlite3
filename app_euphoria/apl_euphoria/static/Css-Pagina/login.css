@@ -10,7 +10,10 @@
         /* Fondo degradado */
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #717070 0%, #808081 100%);
+            background: linear-gradient(135deg, #b68f8f 0%, #cbadad 100%);
+
+
+
             display: flex;
             align-items: center;
             justify-content: center;
