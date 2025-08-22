@@ -1,13 +1,36 @@
 {% load static %}
 <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
     <div class="container-fluid">
-        <button class="btn btn-outline-light me-3" id="sidebarToggle">
-            <i class="fas fa-bars"></i>
-        </button>
-
-        <a class="navbar-brand logo-container" href="#">
-            <img src="{% static 'img/logo index.png' %}" alt="Euphoria" class="logo-img">
-        </a>
-        
+        <div class="header">
+            <div class="page-title">
+                <button class="btn btn-outline-light me-3" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <i class="fas fa-gauge-high"></i>
+                <h1>Gestión</h1>
+            </div>
+            <div class="user-menu">
+                <div class="user-profile">
+                    <div class="navbar-nav align-items-center">
+                        {% if user.is_authenticated %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link-header dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user me-2"></i>{{ user.username }}
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/admin/">Admin</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item-sesion" href="{% url 'admin:logout' %}">Cerrar Sesión</a></li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/">Iniciar Sesión</a>
+                            </li>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
 </nav>
