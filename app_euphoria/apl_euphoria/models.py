@@ -1,7 +1,17 @@
 from django.db import models
 from django.core.validators import MinValueValidator
 # Create your models here.
+# =========================
+# Choices universales
+# =========================
 
+TIPO_DOCUMENTO_CHOICES = [
+    ('', 'Seleccione un tipo de documento'), 
+    ('CC', 'Cédula de ciudadanía'),
+    ('CE', 'Cédula de extranjería'),
+    ('NIT', 'NIT'),
+    ('PA', 'Pasaporte'),
+]
 class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
@@ -30,23 +40,43 @@ class Producto(models.Model):
 
 class Cliente(models.Model):
     id_cliente = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
+    nombre_completo = models.CharField(max_length=200, unique=True)
+    Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=20, unique=True)
     correo = models.CharField(max_length=100)
     numero_telefono = models.CharField(max_length=20)
+    fecha_registro = models.DateField(auto_now_add=True)
 
     def __str__(self):
-        return self.nombre
+        return self.nombre_completo
 
 class Vendedor(models.Model):
+    ESTADOV_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+        ('S', 'Suspendido'),   # opcional: útil si luego quieres bloquear sin borrar
+    ]
     id_vendedor = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
+    nombre_completo = models.CharField(max_length=100)
+    tipo_documento = models.CharField(
+        max_length=3,
+        choices=TIPO_DOCUMENTO_CHOICES,
+    )
+    numero_documento = models.CharField(max_length=20, unique=True)
     telefono = models.CharField(max_length=20)
-    correo = models.CharField(max_length=20)
+    correo = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
-
-    def __str__(self):
-        return self.nombre
+    estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
     
+      
+    def __str__(self):
+        return self.nombre_completo
+
+    @property
+    def estado_display(self):
+        """Para acceder al nombre del estado en templates: vendedor.estado_display"""
+        return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
+
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
@@ -159,13 +189,17 @@ class Pago(models.Model):
 
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
+    nombre_Empresa = models.CharField(max_length=100)
+    Nit = models.CharField(max_length=20, unique=True)
+    representante = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
     correo = models.CharField(max_length=100)
+    ciudad = models.CharField(max_length=100)
+    productos_servicios = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     
     def __str__(self):
-        return self.nombre
+        return self.nombre_Empresa
     
 
 class Compra(models.Model):
