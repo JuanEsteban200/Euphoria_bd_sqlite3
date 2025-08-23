@@ -15,7 +15,7 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th>Id</th>
+          <th></th> <th>Id</th>
           <th>Nombre</th>
           <th>Precio</th>
           <th>Stock</th>
@@ -28,13 +28,12 @@
       <tbody>
         {% for producto in productos %}
         <tr>
-          <td>{{ producto.id_producto }}</td>
+          <td></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
           <td>{{ producto.stock }}</td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
-          {#seccion de imagenes en la tabla#}
           <td class="text-center">
             {% if producto.imagen %}
               <button class="btn btn-outline-info btn-xs btn-ver-imagen" 
@@ -66,7 +65,6 @@
   </div>
 </div>
 
-<!-- Modal para ver la imagen -->
 <div class="modal fade" id="imagenModal" tabindex="-1" aria-labelledby="imagenModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-custom-size">
     <div class="modal-content">
@@ -86,28 +84,67 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables -->
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 $(document).ready(function () {
+    // Inicialización de la DataTable
     $('#tabla-generica').DataTable({
-        responsive: true,
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // Id
+            },
+            {
+                responsivePriority: 2,
+                targets: 2 // Nombre
+            },
+            {
+                responsivePriority: 3,
+                targets: 1 // Acciones
+            },
+            {
+                orderable: false,
+                searchable: false,
+                targets: [7, 8] // Imagen (índice 7) y Acciones (índice 8)
+            }
+        ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[ 10, 25, 50, -1], [ 10, 25, 50, "Todos"]],
-        language: { url: '../../static/json/es-ES.json' },
-        columnDefs: [
-            { orderable: false, targets: [6, 7] },
-            { searchable: false, targets: [6, 7] }
-        ]
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
     });
 
     // Modal de imagen
@@ -117,7 +154,7 @@ $(document).ready(function () {
         new bootstrap.Modal(document.getElementById('imagenModal')).show();
     });
 
-    // Confirmar edición
+    // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
         e.preventDefault();
         var url = $(this).data('url');
@@ -133,7 +170,7 @@ $(document).ready(function () {
         });
     });
 
-    // Confirmar eliminación
+    // Confirmaciones con SweetAlert2 para eliminar
     $(document).on('click', '.btn-eliminar', function(e) {
         e.preventDefault();
         var url = $(this).data('url');
@@ -164,6 +201,10 @@ $(document).ready(function () {
     {% endif %}
 });
 </script>
-
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 {% endblock %}
