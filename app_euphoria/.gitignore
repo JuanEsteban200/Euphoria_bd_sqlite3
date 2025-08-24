@@ -1,5 +1,6 @@
 <<<<<<< HEAD
 <<<<<<<< HEAD:app_euphoria/.gitignore
+<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -31,6 +32,10 @@ pycache/
 # Byte-compiled / optimized / DLL files
 _pycache_/
 >>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
+=======
+# Byte-compiled / optimized / DLL files
+__pycache__/
+>>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d
 *.py[cod]
 *.pyc
 *$py.class
@@ -50,6 +55,38 @@ staticfiles/
 # Migrations
 **/migrations/
 <<<<<<< HEAD
+=======
+!*/migrations/init.py
+
+# IDEs
+.vscode/
+========
+# Byte-compiled / optimized / DLL files
+pycache/
+=======
+# Byte-compiled / optimized / DLL files
+_pycache_/
+>>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
+*.py[cod]
+*.pyc
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Django stuff:
+*.log
+db.sqlite3
+media/
+staticfiles/
+.env
+*.sqlite3
+
+# Migrations
+**/migrations/
+>>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d
+<<<<<<< HEAD
 !*/migrations/init.py
 
 # IDEs
@@ -61,4 +98,10 @@ staticfiles/
 # IDEs
 .vscode/
 >>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
+<<<<<<< HEAD
 .idea/
+=======
+.idea/
+
+et --hard HEAD@{11}
+>>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d

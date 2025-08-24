@@ -14,6 +14,9 @@ from django.core.validators import validate_email
 from datetime import date
 from decimal import Decimal
 from django_select2.forms import Select2Widget
+from django.forms import inlineformset_factory
+import random
+import string
 
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
@@ -360,13 +363,41 @@ class PedidoForm(forms.ModelForm):
         pedido.activo = (pedido.estado == 'C')  # 'C' (Completado) como Activo
         pedido.save()
         return pedido
+
+
+# Asumimos que Select2Widget está disponible, si no, reemplázalo por forms.Select
+try:
+    from django_select2.forms import Select2Widget
+except ImportError:
+    Select2Widget = forms.Select  # Fallback si no está instalado django-select2
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+from decimal import Decimal, InvalidOperation
+from django_select2.forms import Select2Widget
+from apl_euphoria.models import (
+    Venta, DetalleVenta, Producto, Pedido, DetallePedido, Cliente, 
+    Vendedor, MetodoPago
+)
+
+class DetalleVentaForm(forms.ModelForm):
+    class Meta:
+        model = DetalleVenta
+        fields = ['producto', 'cantidad', 'precio_unitario']
+        widgets = {
+            'producto': forms.Select(attrs={'class': 'form-control'}),
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+        }
+
 class DetallePedidoForm(forms.ModelForm):
     class Meta:
         model = DetallePedido
-        fields = ['id_pedido', 'id_producto', 'cantidad', 'precio_unitario', 'fecha_entrega']
+        fields = ['id_pedido', 'producto', 'cantidad', 'precio_unitario', 'fecha_entrega']
         widgets = {
             'id_pedido': Select2Widget(attrs={'class': 'form-control'}),
-            'id_producto': Select2Widget(attrs={'class': 'form-control'}),
+            'producto': Select2Widget(attrs={'class': 'form-control'}),
             'cantidad': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'min': '1',
@@ -400,19 +431,19 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El campo Id Pedido es obligatorio.")
         return id_pedido
 
-    def clean_id_producto(self):
-        id_producto = self.cleaned_data.get('id_producto')
-        if not id_producto:
-            raise ValidationError("El campo Id Producto es obligatorio.")
-        return id_producto
+    def clean_producto(self):  # Cambiado de clean_id_producto a clean_producto
+        producto = self.cleaned_data.get('producto')
+        if not producto:
+            raise ValidationError("El campo Producto es obligatorio.")
+        return producto
 
     def clean_cantidad(self):
         cantidad = self.cleaned_data.get('cantidad')
         if cantidad is None or cantidad <= 0:
             raise ValidationError("La cantidad debe ser mayor que 0.")
-        if 'id_producto' in self.cleaned_data and self.cleaned_data['id_producto']:
-            if cantidad > self.cleaned_data['id_producto'].stock:
-                raise ValidationError(f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['id_producto'].stock}).")
+        if 'producto' in self.cleaned_data and self.cleaned_data['producto']:
+            if cantidad > self.cleaned_data['producto'].stock:
+                raise ValidationError(f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
         return cantidad
 
     def clean_precio_unitario(self):
@@ -451,9 +482,9 @@ class DetallePedidoForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         id_pedido = cleaned_data.get('id_pedido')
-        id_producto = cleaned_data.get('id_producto')
-        if id_pedido and id_producto:
-            if DetallePedido.objects.filter(id_pedido=id_pedido, id_producto=id_producto).exclude(id_detalle=self.instance.id_detalle if self.instance.pk else None).exists():
+        producto = cleaned_data.get('producto')
+        if id_pedido and producto:
+            if DetallePedido.objects.filter(id_pedido=id_pedido, producto=producto).exclude(id_detalle=self.instance.id_detalle if self.instance.pk else None).exists():
                 raise ValidationError("Este producto ya está asociado a este pedido.")
 
         cantidad = cleaned_data.get('cantidad')
@@ -462,28 +493,40 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El subtotal debe ser mayor que 0.")
 
         return cleaned_data
+
 class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
-        fields = [
-            'id_vendedor', 'id_cliente', 'id_factura', 'metodo_pago', 'fecha',
-            'cantidad', 'precio_unitario', 'id_administrador', 'id_pedido', 'id_producto', 'total', 'detalles'
-        ]
+        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'id_factura': forms.ModelChoiceField(queryset=Factura.objects.all(), empty_label="Seleccione una factura"),
             'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '100', 'min': '0'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
-            'id_producto': forms.Select(attrs={'class': 'form-control'}),
-            'total': forms.NumberInput(attrs={'class': 'form-control', 'step': '100', 'readonly': 'readonly'}),
-            'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': '2'}),
         }
-        widgets['id_factura'] = forms.Select(attrs={'class': 'form-control'})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['id_cliente'].required = False
+        self.fields['id_pedido'].required = False
+        
+        # CORREGIDO: Filtrar pedidos disponibles usando códigos de una letra
+        pedidos_disponibles = Pedido.objects.filter(
+            estado__in=['P', 'C'],  # P=Pendiente, C=Completado (usar códigos de una letra)
+            activo=True  # Solo pedidos activos
+        ).exclude(
+            id_pedido__in=Venta.objects.filter(
+                id_pedido__isnull=False
+            ).exclude(
+                id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
+            ).values_list('id_pedido', flat=True)
+        ).order_by('-fecha')
+        
+        self.fields['id_pedido'].queryset = pedidos_disponibles
+        self.fields['id_pedido'].empty_label = "Seleccione un pedido"
+        self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
+        self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -494,39 +537,44 @@ class VentaForm(forms.ModelForm):
             raise forms.ValidationError("La fecha de la venta no puede ser en el pasado.")
         return fecha
 
-    def clean_cantidad(self):
-        cantidad = self.cleaned_data.get('cantidad')
-        if cantidad is None or cantidad <= 0:
-            raise forms.ValidationError("La cantidad debe ser mayor que 0.")
-        return cantidad
-
-    def clean_precio_unitario(self):
-        precio_unitario = self.cleaned_data.get('precio_unitario')
-        if precio_unitario is not None and precio_unitario < 0:
-            raise forms.ValidationError("El precio unitario no puede ser negativo.")
-        return precio_unitario
-
     def clean(self):
         cleaned_data = super().clean()
-        cantidad = cleaned_data.get('cantidad')
-        precio_unitario = cleaned_data.get('precio_unitario')
-        total = cleaned_data.get('total')
-
-        if cantidad and precio_unitario:
-            expected_total = cantidad * precio_unitario
-            # Redondear al múltiplo de 100 más cercano
-            rounded_total = Decimal(str(round(expected_total / 100) * 100))
-            if total != rounded_total:
-                self.instance.total = rounded_total  # Actualizar total automáticamente
-                cleaned_data['total'] = rounded_total
-
-        if total is not None:
-            if total <= 0:
-                self.add_error('total', "El total debe ser mayor que 0.")
-
+        id_cliente = cleaned_data.get('id_cliente')
+        id_pedido = cleaned_data.get('id_pedido')
+        
+        # Determinar tipo de venta desde el formulario
+        if hasattr(self, 'data'):
+            tipo_venta = self.data.get('tipo_venta_hidden', 'presencial')
+        else:
+            tipo_venta = 'pedido' if id_pedido else 'presencial'
+        
+        if tipo_venta == 'pedido':
+            if not id_pedido:
+                self.add_error('id_pedido', 'Debe seleccionar un pedido para este tipo de venta.')
+            if not id_cliente:
+                self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
+            
+            # CORREGIDO: Validar estado del pedido usando códigos de una letra
+            if id_pedido and id_pedido.estado not in ['P', 'C']:
+                self.add_error('id_pedido', f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
+            
+            # CORREGIDO: Validar que el pedido no esté ya procesado
+            if id_pedido:
+                venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(
+                    id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
+                ).first()
+                if venta_existente:
+                    self.add_error('id_pedido', f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
+        
+        elif tipo_venta == 'presencial':
+            if id_pedido:
+                self.add_error('id_pedido', 'Las ventas presenciales no deben tener pedido asociado.')
+        
         return cleaned_data
 
-
+# Formsets
+DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)
+DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)
 # Formulario básico para Factura (ajusta según necesites)
 class FacturaForm(forms.ModelForm):
     class Meta:
