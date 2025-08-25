@@ -299,6 +299,12 @@ class PedidoForm(forms.ModelForm):
             'estado': forms.Select(attrs={'class': 'form-control'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Configurar queryset para clientes ordenados por nombre
+        self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
+        self.fields['id_cliente'].empty_label = "Seleccione un cliente"
+
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
         if not fecha:
@@ -353,14 +359,18 @@ class PedidoForm(forms.ModelForm):
         cleaned_data = super().clean()
         cliente = cleaned_data.get("id_cliente")
         fecha = cleaned_data.get("fecha")
-        if cliente and fecha:
+        
+        # Validar que no exista otro pedido para el mismo cliente en la misma fecha (solo en creación)
+        if cliente and fecha and not self.instance.pk:
             if Pedido.objects.filter(id_cliente=cliente, fecha=fecha).exists():
                 raise forms.ValidationError("Ya existe un pedido para este cliente en esta fecha.")
+        
         return cleaned_data
 
     def save(self, *args, **kwargs):
         pedido = super().save(commit=False)
-        pedido.activo = (pedido.estado == 'C')  # 'C' (Completado) como Activo
+        # Configurar activo basado en el estado
+        pedido.activo = (pedido.estado in ['P', 'C'])  # Activo si está Pendiente o Completado
         pedido.save()
         return pedido
 
