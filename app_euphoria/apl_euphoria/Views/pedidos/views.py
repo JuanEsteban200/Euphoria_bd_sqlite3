@@ -26,7 +26,7 @@ DetallePedidoFormSet = inlineformset_factory(Pedido, DetallePedido, form=Detalle
 class PedidoListView(ListView):
     model = Pedido
     template_name = "Pedidos/listar_pedidos.html"
-    context_object_name = 'pedidos'   
+    context_object_name = 'pedidos'
     
     def get_queryset(self):
         return self.model.objects.select_related('id_cliente').prefetch_related('detalles__producto').all()
@@ -40,28 +40,19 @@ class PedidoListView(ListView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Lista de Pedidos'
         
-        # Serializar detalles de cada pedido en JSON con total calculado
         pedidos_con_detalles = []
         for pedido in context['pedidos']:
-            # Calcular total del pedido
-            total_pedido = sum(
-                float(detalle.cantidad * detalle.precio_unitario) 
-                for detalle in pedido.detalles.all()
-            )
-            
+            total_pedido = sum(float(detalle.cantidad * detalle.precio_unitario) for detalle in pedido.detalles.all())
             pedidos_con_detalles.append({
                 'pedido': pedido,
                 'total': total_pedido,
                 'detalles_json': json.dumps([
                     {
                         'id': detalle.id_detalle,
-                        'producto': {
-                            'nombre': detalle.producto.nombre
-                        },
+                        'producto': {'nombre': detalle.producto.nombre},
                         'cantidad': float(detalle.cantidad),
                         'precio_unitario': float(detalle.precio_unitario),
-                        'subtotal': float(detalle.subtotal),
-                        'fecha_entrega': detalle.fecha_entrega.strftime('%d/%m/%Y') if detalle.fecha_entrega else 'Sin fecha'
+                        'subtotal': float(detalle.subtotal)
                     } for detalle in pedido.detalles.all()
                 ], cls=DecimalEncoder)
             })
@@ -84,7 +75,6 @@ class PedidoCreateView(CreateView):
         else:
             context['detalle_formset'] = DetallePedidoFormSet()
         
-        # Productos para JavaScript
         try:
             productos = Producto.objects.all().values('id_producto', 'nombre', 'precio', 'stock')
             productos_list = []
@@ -126,11 +116,11 @@ class PedidoCreateView(CreateView):
             with transaction.atomic():
                 pedido = form.save(commit=False)
                 pedido.save()
+                fecha_entrega = form.cleaned_data['fecha_entrega']  # Obtener fecha de entrega del formulario
                 
                 for detalle_data in detalles_data:
                     producto = Producto.objects.get(id_producto=detalle_data['producto'])
                     
-                    # Validar stock
                     if detalle_data['cantidad'] > producto.stock:
                         messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
                         return self.form_invalid(form)
@@ -139,8 +129,7 @@ class PedidoCreateView(CreateView):
                         id_pedido=pedido,
                         producto=producto,
                         cantidad=detalle_data['cantidad'],
-                        precio_unitario=detalle_data['precio_unitario'],
-                        fecha_entrega=detalle_data.get('fecha_entrega', None)
+                        precio_unitario=detalle_data['precio_unitario']
                     )
                     detalle.save()
                 
@@ -159,8 +148,6 @@ class PedidoCreateView(CreateView):
         print(f"DEBUG: Errores del formulario: {form.errors}")
         
         context = self.get_context_data(form=form)
-        
-        # Preservar datos de detalles
         detalles_data_json = self.request.POST.get('detalles_data', '')
         if detalles_data_json:
             context['detalles_preservados'] = detalles_data_json
@@ -202,19 +189,16 @@ class PedidoUpdateView(UpdateView):
         else:
             context['detalle_formset'] = DetallePedidoFormSet(instance=self.object)
         
-        # Productos para JavaScript
         productos = Producto.objects.all().values('id_producto', 'nombre', 'precio', 'stock')
         context['productos'] = json.dumps([{k: float(v) if k in ['precio'] else v for k, v in p.items()} for p in productos], cls=DecimalEncoder)
         
-        # Detalles existentes
         if self.object.pk:
             context['detalles_existentes'] = json.dumps([{
                 'id': d.id_detalle,
                 'producto': d.producto.id_producto,
                 'nombre': d.producto.nombre,
                 'cantidad': float(d.cantidad),
-                'precio_unitario': float(d.precio_unitario),
-                'fecha_entrega': d.fecha_entrega.strftime('%Y-%m-%d') if d.fecha_entrega else ''
+                'precio_unitario': float(d.precio_unitario)
             } for d in self.object.detalles.all()], cls=DecimalEncoder)
         
         return context
@@ -233,14 +217,13 @@ class PedidoUpdateView(UpdateView):
         
         with transaction.atomic():
             pedido = form.save()
+            fecha_entrega = form.cleaned_data['fecha_entrega']
             
-            # Eliminar detalles existentes
             pedido.detalles.all().delete()
             
             for detalle_data in detalles_data:
                 producto = get_object_or_404(Producto, id_producto=detalle_data['producto'])
                 
-                # Validar stock
                 if detalle_data['cantidad'] > producto.stock:
                     messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
                     return self.form_invalid(form)
@@ -249,8 +232,7 @@ class PedidoUpdateView(UpdateView):
                     id_pedido=pedido,
                     producto=producto,
                     cantidad=detalle_data['cantidad'],
-                    precio_unitario=detalle_data['precio_unitario'],
-                    fecha_entrega=detalle_data.get('fecha_entrega', None)
+                    precio_unitario=detalle_data['precio_unitario']
                 )
                 detalle.save()
             

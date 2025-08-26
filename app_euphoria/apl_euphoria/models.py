@@ -122,6 +122,11 @@ class Pedido(models.Model):
     activo = models.BooleanField(default=False)
     metodo_pago = models.CharField(max_length=2, choices=METODO_PAGO_CHOICES, default='EF')
     observaciones = models.TextField(blank=True, null=True)
+    fecha_entrega = models.DateField(
+        blank=True,
+        null=True,
+        help_text="Fecha estimada de entrega del pedido."
+    )
 
     def __str__(self):
         return f"Pedido #{self.id_pedido} - Cliente: {self.id_cliente} - {self.fecha}"

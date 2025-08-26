@@ -290,18 +290,18 @@ class PromocionForm(forms.ModelForm):
 class PedidoForm(forms.ModelForm):
     class Meta:
         model = Pedido
-        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones']
+        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']
         widgets = {
-            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
+            'id_cliente': Select2Widget(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'metodo_pago': forms.Select(attrs={'class': 'form-control'}),
+            'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'estado': forms.Select(attrs={'class': 'form-control'}),
+            'estado': Select2Widget(attrs={'class': 'form-control'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Configurar queryset para clientes ordenados por nombre
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
         self.fields['id_cliente'].empty_label = "Seleccione un cliente"
 
@@ -312,7 +312,6 @@ class PedidoForm(forms.ModelForm):
         today = timezone.localdate()
         if fecha < today:
             raise forms.ValidationError("No puedes registrar un pedido en una fecha pasada.")
-        # Nueva validación: Máximo 60 días hacia el futuro
         if fecha > today + timezone.timedelta(days=60):
             raise forms.ValidationError("No puedes registrar un pedido a más de 60 días en el futuro.")
         return fecha
@@ -321,8 +320,7 @@ class PedidoForm(forms.ModelForm):
         id_cliente = self.cleaned_data.get('id_cliente')
         if not id_cliente:
             raise forms.ValidationError("El campo Id Cliente es obligatorio.")
-        # Validación: Asegura que el cliente exista (asumiendo que id_cliente es un ForeignKey)
-        if not id_cliente.pk:  # Verifica si el objeto es válido
+        if not id_cliente.pk:
             raise forms.ValidationError("El cliente seleccionado no es válido.")
         return id_cliente
 
@@ -330,7 +328,6 @@ class PedidoForm(forms.ModelForm):
         estado = self.cleaned_data.get('estado')
         if not estado:
             raise forms.ValidationError("El campo Estado es obligatorio.")
-        # Validación: Asegura que el estado sea uno de los valores permitidos
         if estado not in dict(Pedido.ESTADO_CHOICES).keys():
             raise forms.ValidationError("Estado no válido. Debe ser Pendiente, En proceso, Completado o Cancelado.")
         return estado
@@ -339,7 +336,6 @@ class PedidoForm(forms.ModelForm):
         metodo_pago = self.cleaned_data.get('metodo_pago')
         if not metodo_pago:
             raise forms.ValidationError("El campo Método de pago es obligatorio.")
-        # Validación: Asegura que el método de pago sea uno de los valores permitidos
         if metodo_pago not in dict(Pedido.METODO_PAGO_CHOICES).keys():
             raise forms.ValidationError("Método de pago no válido. Debe ser Efectivo, Tarjeta de crédito o Transferencia.")
         return metodo_pago
@@ -347,64 +343,49 @@ class PedidoForm(forms.ModelForm):
     def clean_observaciones(self):
         observaciones = self.cleaned_data.get('observaciones')
         if observaciones:
-            # Validación: Límite de 500 caracteres para observaciones
             if len(observaciones) > 500:
                 raise forms.ValidationError("Las observaciones no pueden exceder los 500 caracteres.")
-            # Validación: Solo permite texto alfanumérico y algunos caracteres especiales comunes
             if not all(char.isalnum() or char in ' ,.-!?()' for char in observaciones):
                 raise forms.ValidationError("Las observaciones solo pueden contener letras, números y caracteres básicos como ,.-!?().")
         return observaciones
+
+    def clean_fecha_entrega(self):
+        fecha_entrega = self.cleaned_data.get('fecha_entrega')
+        if not fecha_entrega:
+            raise forms.ValidationError("La fecha de entrega es obligatoria.")
+        today = timezone.localdate()
+        if fecha_entrega < today:
+            raise forms.ValidationError("La fecha de entrega no puede ser anterior a hoy (%s)." % today.strftime('%d/%m/%Y'))
+        if fecha_entrega > today + timezone.timedelta(days=60):
+            raise forms.ValidationError("La fecha de entrega no puede ser mayor a 60 días desde hoy.")
+        return fecha_entrega
 
     def clean(self):
         cleaned_data = super().clean()
         cliente = cleaned_data.get("id_cliente")
         fecha = cleaned_data.get("fecha")
+        fecha_entrega = cleaned_data.get("fecha_entrega")
         
-        # Validar que no exista otro pedido para el mismo cliente en la misma fecha (solo en creación)
         if cliente and fecha and not self.instance.pk:
             if Pedido.objects.filter(id_cliente=cliente, fecha=fecha).exists():
                 raise forms.ValidationError("Ya existe un pedido para este cliente en esta fecha.")
+        
+        if fecha_entrega and fecha:
+            if fecha_entrega < fecha:
+                raise forms.ValidationError("La fecha de entrega no puede ser anterior a la fecha del pedido.")
         
         return cleaned_data
 
     def save(self, *args, **kwargs):
         pedido = super().save(commit=False)
-        # Configurar activo basado en el estado
-        pedido.activo = (pedido.estado in ['P', 'C'])  # Activo si está Pendiente o Completado
+        pedido.activo = (pedido.estado in ['P', 'C'])
         pedido.save()
         return pedido
-
-
-# Asumimos que Select2Widget está disponible, si no, reemplázalo por forms.Select
-try:
-    from django_select2.forms import Select2Widget
-except ImportError:
-    Select2Widget = forms.Select  # Fallback si no está instalado django-select2
-
-from django import forms
-from django.core.exceptions import ValidationError
-from django.utils import timezone
-from decimal import Decimal, InvalidOperation
-from django_select2.forms import Select2Widget
-from apl_euphoria.models import (
-    Venta, DetalleVenta, Producto, Pedido, DetallePedido, Cliente, 
-    Vendedor, MetodoPago
-)
-
-class DetalleVentaForm(forms.ModelForm):
-    class Meta:
-        model = DetalleVenta
-        fields = ['producto', 'cantidad', 'precio_unitario']
-        widgets = {
-            'producto': forms.Select(attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-        }
 
 class DetallePedidoForm(forms.ModelForm):
     class Meta:
         model = DetallePedido
-        fields = ['id_pedido', 'producto', 'cantidad', 'precio_unitario', 'fecha_entrega']
+        fields = ['id_pedido', 'producto', 'cantidad', 'precio_unitario']
         widgets = {
             'id_pedido': Select2Widget(attrs={'class': 'form-control'}),
             'producto': Select2Widget(attrs={'class': 'form-control'}),
@@ -415,14 +396,9 @@ class DetallePedidoForm(forms.ModelForm):
             }),
             'precio_unitario': forms.NumberInput(attrs={
                 'class': 'form-control',
-                'step': '100',  # Incremento de 100 en 100
-                'min': '100',   # Mínimo de 100
-                'oninput': "let value = parseFloat(this.value); if (value < 100 || value % 100 !== 0) this.value = Math.max(100, Math.floor(value / 100) * 100 || 100);"  # Forzar múltiplos de 100
-            }),
-            'fecha_entrega': forms.DateInput(attrs={
-                'class': 'form-control date-input',
-                'type': 'date',
-                'min': timezone.now().date().strftime('%Y-%m-%d')
+                'step': '100',
+                'min': '100',
+                'oninput': "let value = parseFloat(this.value); if (value < 100 || value % 100 !== 0) this.value = Math.max(100, Math.floor(value / 100) * 100 || 100);"
             }),
         }
         labels = {
@@ -432,8 +408,8 @@ class DetallePedidoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['fecha_entrega'].widget.attrs['min'] = timezone.now().date().strftime('%Y-%m-%d')
-        if self.instance and self.instance.pk:  # Si es una instancia existente (edición)
-            self.fields['fecha_entrega'].initial = self.instance.fecha_entrega  # Poblar con el valor existente
+        if self.instance and self.instance.pk:
+            self.fields['fecha_entrega'].initial = self.instance.fecha_entrega
 
     def clean_id_pedido(self):
         id_pedido = self.cleaned_data.get('id_pedido')
@@ -441,7 +417,7 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El campo Id Pedido es obligatorio.")
         return id_pedido
 
-    def clean_producto(self):  # Cambiado de clean_id_producto a clean_producto
+    def clean_producto(self):
         producto = self.cleaned_data.get('producto')
         if not producto:
             raise ValidationError("El campo Producto es obligatorio.")
@@ -461,33 +437,17 @@ class DetallePedidoForm(forms.ModelForm):
         if precio is None:
             raise ValidationError("El precio unitario es obligatorio.")
         
-        # Convertir a Decimal para precisión
         try:
-            precio = Decimal(str(precio))  # Asegura que se convierta correctamente
+            precio = Decimal(str(precio))
         except (InvalidOperation, ValueError):
             raise ValidationError("Ingrese un número válido para el precio.")
 
-        # Validar que sea al menos 100 y múltiplo de 100
         if precio < 100:
             raise ValidationError("El precio unitario debe ser de al menos 100.")
         if precio % 100 != 0:
             raise ValidationError("El precio unitario debe ser un múltiplo de 100 (ej. 100, 200, 300, etc.).")
 
         return precio
-
-    def clean_fecha_entrega(self):
-        fecha_entrega = self.cleaned_data.get('fecha_entrega')
-        if not fecha_entrega:
-            raise ValidationError("La fecha de entrega es obligatoria.")
-        
-        today = timezone.localdate()
-        if fecha_entrega < today:
-            raise ValidationError(
-                "La fecha de entrega no puede ser anterior a hoy (%s)." % today.strftime('%d/%m/%Y')
-            )
-        if fecha_entrega > today + timezone.timedelta(days=60):
-            raise ValidationError("La fecha de entrega no puede ser mayor a 60 días desde hoy.")
-        return fecha_entrega
 
     def clean(self):
         cleaned_data = super().clean()
@@ -503,6 +463,15 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El subtotal debe ser mayor que 0.")
 
         return cleaned_data
+class DetalleVentaForm(forms.ModelForm):
+    class Meta:
+        model = DetalleVenta
+        fields = ['producto', 'cantidad', 'precio_unitario']
+        widgets = {
+            'producto': forms.Select(attrs={'class': 'form-control'}),
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+        }
 
 class VentaForm(forms.ModelForm):
     class Meta:

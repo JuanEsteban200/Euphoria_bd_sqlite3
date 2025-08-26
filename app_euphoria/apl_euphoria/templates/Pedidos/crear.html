@@ -25,14 +25,12 @@
     border: 1px solid #dee2e6;
     border-radius: 5px;
     padding: 15px;
-    margin-bottom: 10px;
+    margin-bottom: 15px; /* Aumentamos el margen inferior para separar mejor los ítems */
     position: relative;
 }
 
-.btn-remove-product {
-    position: absolute;
-    top: 10px;
-    right: 10px;
+.btn-actions {
+    margin-right: 10px; /* Espacio entre los botones */
 }
 
 .modal-header {
@@ -71,7 +69,7 @@
                     </div>
                 {% endfor %}
                 
-                <!-- Total del pedido movido aquí -->
+                <!-- Total del pedido -->
                 <div class="mb-3">
                     <label class="form-label"><strong>Total del Pedido</strong></label>
                     <div class="form-control bg-light">
@@ -91,7 +89,6 @@
             </div>
         </div>
         
-        <!-- Campo oculto para enviar los datos de los detalles -->
         <input type="hidden" id="detalles_data" name="detalles_data" value="">
         
         <div class="botones-container mt-4">
@@ -99,7 +96,7 @@
                 <i class="fas fa-save"></i> Guardar
             </button>
             <button type="button" class="btn btn-success me-2" id="btn-agregar-detalle">
-                <i class="fas fa-plus"></i> Agregar Detalle
+                <i class="fas fa-plus"></i> Agregar Producto
             </button>
             <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">
                 <i class="fas fa-times"></i> Cancelar
@@ -140,11 +137,6 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label for="fecha-entrega-input" class="form-label">Fecha de Entrega </label>
-                        <input type="date" class="form-control" id="fecha-entrega-input">
-                    </div>
-                    
-                    <div class="mb-3">
                         <label class="form-label">Subtotal</label>
                         <div class="form-control" id="subtotal-display">$0.00</div>
                     </div>
@@ -168,7 +160,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let productosData = [];
     let contadorProductos = 0;
     
-    // Cargar productos desde el servidor
     try {
         productos = {{ productos|safe }};
         console.log('Productos cargados:', productos);
@@ -177,7 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
         productos = [];
     }
     
-    // Preservar datos si hay errores en el formulario
     {% if detalles_preservados %}
         try {
             productosData = JSON.parse('{{ detalles_preservados|escapejs }}');
@@ -189,7 +179,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     {% endif %}
     
-    // Llenar select de productos en el modal
     function llenarSelectProductos() {
         const select = document.getElementById('producto-select');
         select.innerHTML = '<option value="">Seleccione un producto</option>';
@@ -204,29 +193,22 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Mostrar modal para agregar producto
     function mostrarModalProducto(editIndex = null) {
         console.log('Mostrando modal para producto, editIndex:', editIndex);
         llenarSelectProductos();
         
         if (editIndex !== null) {
-            // Modo edición
             const item = productosData[editIndex];
             document.getElementById('producto-select').value = item.producto;
             document.getElementById('cantidad-input').value = item.cantidad;
             document.getElementById('precio-input').value = item.precio_unitario;
-            document.getElementById('fecha-entrega-input').value = item.fecha_entrega || '';
-            
-            // Actualizar stock y subtotal
             actualizarInfoProducto();
             calcularSubtotal();
-            
             document.getElementById('modalAgregarProductoLabel').innerHTML = '<i class="fas fa-edit"></i> Editar Producto del Pedido';
             const btnConfirmar = document.getElementById('btn-confirmar-producto');
             btnConfirmar.textContent = 'Actualizar Producto';
             btnConfirmar.setAttribute('data-edit-index', editIndex);
         } else {
-            // Modo creación
             document.getElementById('form-producto').reset();
             document.getElementById('stock-disponible').textContent = '0';
             document.getElementById('subtotal-display').textContent = '$0.00';
@@ -236,47 +218,39 @@ document.addEventListener('DOMContentLoaded', function() {
             btnConfirmar.removeAttribute('data-edit-index');
         }
         
-        // Mostrar el modal usando Bootstrap
         const modal = new bootstrap.Modal(document.getElementById('modalAgregarProducto'));
         modal.show();
     }
     
-    // Actualizar información del producto seleccionado
     function actualizarInfoProducto() {
-        const selectedOption = $('#producto-select option:selected');
-        const stock = selectedOption.data('stock') || 0;
-        const precio = selectedOption.data('precio') || 0;
+        const selectedOption = document.querySelector('#producto-select option:checked');
+        const stock = selectedOption ? selectedOption.getAttribute('data-stock') || 0 : 0;
+        const precio = selectedOption ? selectedOption.getAttribute('data-precio') || 0 : 0;
         
-        $('#stock-disponible').text(stock);
-        $('#precio-input').val(precio >= 100 ? precio : 100);
-        $('#cantidad-input').attr('max', stock);
+        document.getElementById('stock-disponible').textContent = stock;
+        document.getElementById('precio-input').value = precio >= 100 ? precio : 100;
+        document.getElementById('cantidad-input').max = stock;
         
         calcularSubtotal();
     }
     
-    // Calcular subtotal en el modal
     function calcularSubtotal() {
-        const cantidad = parseFloat($('#cantidad-input').val()) || 0;
-        const precio = parseFloat($('#precio-input').val()) || 0;
+        const cantidad = parseFloat(document.getElementById('cantidad-input').value) || 0;
+        const precio = parseFloat(document.getElementById('precio-input').value) || 0;
         const subtotal = cantidad * precio;
-        
-        $('#subtotal-display').text('$' + subtotal.toFixed(2));
+        document.getElementById('subtotal-display').textContent = '$' + subtotal.toFixed(2);
     }
     
-    // Validar precio múltiplo de 100
     function validarPrecio(precio) {
         return precio >= 100 && precio % 100 === 0;
     }
     
-    // Agregar o actualizar producto
     function confirmarProducto() {
-        const productoId = $('#producto-select').val();
-        const cantidad = parseInt($('#cantidad-input').val());
-        const precio = parseFloat($('#precio-input').val());
-        const fechaEntrega = $('#fecha-entrega-input').val();
-        const editIndex = $('#btn-confirmar-producto').data('edit-index');
+        const productoId = document.getElementById('producto-select').value;
+        const cantidad = parseInt(document.getElementById('cantidad-input').value);
+        const precio = parseFloat(document.getElementById('precio-input').value);
+        const editIndex = document.getElementById('btn-confirmar-producto').getAttribute('data-edit-index');
         
-        // Validaciones
         if (!productoId) {
             alert('Debe seleccionar un producto');
             return;
@@ -292,18 +266,16 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Verificar stock
-        const selectedOption = $('#producto-select option:selected');
-        const stockDisponible = selectedOption.data('stock') || 0;
+        const selectedOption = document.querySelector('#producto-select option:checked');
+        const stockDisponible = selectedOption ? selectedOption.getAttribute('data-stock') || 0 : 0;
         
         if (cantidad > stockDisponible) {
             alert(`No hay suficiente stock. Disponible: ${stockDisponible}`);
             return;
         }
         
-        // Verificar que el producto no esté duplicado (excepto si estamos editando)
         const productoExistente = productosData.findIndex((item, index) => 
-            item.producto == productoId && index !== editIndex
+            item.producto == productoId && index !== (editIndex ? parseInt(editIndex) : -1)
         );
         
         if (productoExistente !== -1) {
@@ -313,17 +285,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const productoInfo = productos.find(p => p.id_producto == productoId);
         const nuevoItem = {
-            id: editIndex !== null ? productosData[editIndex].id : ++contadorProductos,
+            id: editIndex !== null ? productosData[parseInt(editIndex)].id : ++contadorProductos,
             producto: parseInt(productoId),
             nombre: productoInfo.nombre,
             cantidad: cantidad,
             precio_unitario: precio,
-            fecha_entrega: fechaEntrega,
             subtotal: cantidad * precio
         };
         
         if (editIndex !== null) {
-            productosData[editIndex] = nuevoItem;
+            productosData[parseInt(editIndex)] = nuevoItem;
         } else {
             productosData.push(nuevoItem);
         }
@@ -333,12 +304,11 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#modalAgregarProducto').modal('hide');
     }
     
-    // Actualizar vista de productos
     function actualizarVistaProductos() {
-        const container = $('#productos-lista');
+        const container = document.getElementById('productos-lista');
         
         if (productosData.length === 0) {
-            container.html('<p class="text-muted text-center" id="no-productos">No hay productos agregados</p>');
+            container.innerHTML = '<p class="text-muted text-center" id="no-productos">No hay productos agregados</p>';
             return;
         }
         
@@ -346,9 +316,6 @@ document.addEventListener('DOMContentLoaded', function() {
         productosData.forEach(function(item, index) {
             html += `
                 <div class="producto-item" data-index="${index}">
-                    <button type="button" class="btn btn-danger btn-sm btn-remove-product" onclick="eliminarProducto(${index})">
-                        <i class="fas fa-times"></i>
-                    </button>
                     <div class="row">
                         <div class="col-md-4">
                             <strong>${item.nombre}</strong>
@@ -362,30 +329,30 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="col-md-2">
                             <strong>$${item.subtotal.toFixed(2)}</strong>
                         </div>
-                        <div class="col-md-2">
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarProducto(${index})">
-                                <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-12 text-end">
+                            <button type="button" class="btn btn-danger btn-sm btn-actions" onclick="eliminarProducto(${index})">
+                                <i class="fas fa-times"></i> Eliminar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-actions" onclick="editarProducto(${index})">
+                                <i class="fas fa-edit"></i> Editar
                             </button>
                         </div>
                     </div>
-                    ${item.fecha_entrega ? `<div class="row mt-1"><div class="col-12"><small class="text-muted"><i class="fas fa-calendar"></i> Entrega: ${item.fecha_entrega}</small></div></div>` : ''}
                 </div>
             `;
         });
         
-        container.html(html);
+        container.innerHTML = html;
     }
     
-    // Calcular total
     function calcularTotal() {
         const total = productosData.reduce((sum, item) => sum + item.subtotal, 0);
-        $('#total-pedido').text('$' + total.toFixed(2));
-        
-        // Actualizar campo hidden para envío
-        $('#detalles_data').val(JSON.stringify(productosData));
+        document.getElementById('total-pedido').textContent = '$' + total.toFixed(2);
+        document.getElementById('detalles_data').value = JSON.stringify(productosData);
     }
     
-    // Eliminar producto
     window.eliminarProducto = function(index) {
         if (confirm('¿Está seguro de eliminar este producto?')) {
             productosData.splice(index, 1);
@@ -394,22 +361,18 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Editar producto
     window.editarProducto = function(index) {
         mostrarModalProducto(index);
     }
     
-    // Event Listeners - Solo un botón ahora
-    $('#btn-agregar-detalle').click(function() {
+    document.getElementById('btn-agregar-detalle').addEventListener('click', function() {
         console.log('Botón agregar detalle clickeado');
         mostrarModalProducto();
     });
     
-    $('#producto-select').change(actualizarInfoProducto);
-    $('#cantidad-input, #precio-input').on('input', calcularSubtotal);
-    
-    // Validar precio en tiempo real
-    $('#precio-input').on('input', function() {
+    document.getElementById('producto-select').addEventListener('change', actualizarInfoProducto);
+    document.getElementById('cantidad-input').addEventListener('input', calcularSubtotal);
+    document.getElementById('precio-input').addEventListener('input', function() {
         let value = parseFloat(this.value);
         if (value < 100 || value % 100 !== 0) {
             this.value = Math.max(100, Math.floor(value / 100) * 100) || 100;
@@ -417,24 +380,20 @@ document.addEventListener('DOMContentLoaded', function() {
         calcularSubtotal();
     });
     
-    $('#btn-confirmar-producto').click(confirmarProducto);
+    document.getElementById('btn-confirmar-producto').addEventListener('click', confirmarProducto);
     
-    // Validar formulario antes de enviar
-    $('#PedidoForm').submit(function(e) {
+    document.getElementById('PedidoForm').addEventListener('submit', function(e) {
         if (productosData.length === 0) {
             e.preventDefault();
             alert('Debe agregar al menos un producto al pedido');
             return false;
         }
-        
-        // Actualizar campo hidden con los datos actuales
-        $('#detalles_data').val(JSON.stringify(productosData));
+        document.getElementById('detalles_data').value = JSON.stringify(productosData);
         console.log('Enviando datos:', JSON.stringify(productosData));
     });
     
-    // Configurar fecha mínima para fecha de entrega
     const today = new Date().toISOString().split('T')[0];
-    $('#fecha-entrega-input').attr('min', today);
+    document.getElementById('id_fecha_entrega').min = today;
     
     console.log('JavaScript inicializado correctamente');
 });

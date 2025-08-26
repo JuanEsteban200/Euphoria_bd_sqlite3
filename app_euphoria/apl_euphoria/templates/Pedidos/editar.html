@@ -108,7 +108,7 @@
         <input type="hidden" id="detalles_data" name="detalles_data" value="">
         
         <div class="botones-container mt-4">
-            <button type="submit" class="btn btn-primary btn-agregar">
+            <button type="submit" class="btn btn-primary">
                 <i class="fas fa-save"></i> Actualizar
             </button>
             <button type="button" class="btn btn-success me-2" id="btn-agregar-detalle-2">
@@ -150,11 +150,6 @@
                         <label for="precio-input" class="form-label">Precio Unitario</label>
                         <input type="number" class="form-control" id="precio-input" step="100" min="100" required>
                         <small class="text-muted">Mínimo $100, debe ser múltiplo de 100</small>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="fecha-entrega-input" class="form-label">Fecha de Entrega (Opcional)</label>
-                        <input type="date" class="form-control" id="fecha-entrega-input">
                     </div>
                     
                     <div class="mb-3">
@@ -202,7 +197,6 @@ $(document).ready(function() {
                 nombre: detalle.nombre,
                 cantidad: detalle.cantidad,
                 precio_unitario: detalle.precio_unitario,
-                fecha_entrega: detalle.fecha_entrega,
                 subtotal: detalle.cantidad * detalle.precio_unitario
             }));
             
@@ -237,7 +231,6 @@ $(document).ready(function() {
             $('#producto-select').val(item.producto);
             $('#cantidad-input').val(item.cantidad);
             $('#precio-input').val(item.precio_unitario);
-            $('#fecha-entrega-input').val(item.fecha_entrega || '');
             
             // Actualizar stock y subtotal
             actualizarInfoProducto();
@@ -289,7 +282,6 @@ $(document).ready(function() {
         const productoId = $('#producto-select').val();
         const cantidad = parseInt($('#cantidad-input').val());
         const precio = parseFloat($('#precio-input').val());
-        const fechaEntrega = $('#fecha-entrega-input').val();
         const editIndex = $('#btn-confirmar-producto').data('edit-index');
         
         // Validaciones
@@ -334,7 +326,6 @@ $(document).ready(function() {
             nombre: productoInfo.nombre,
             cantidad: cantidad,
             precio_unitario: precio,
-            fecha_entrega: fechaEntrega,
             subtotal: cantidad * precio
         };
         
@@ -384,7 +375,6 @@ $(document).ready(function() {
                             </button>
                         </div>
                     </div>
-                    ${item.fecha_entrega ? `<div class="row mt-1"><div class="col-12"><small class="text-muted"><i class="fas fa-calendar"></i> Entrega: ${item.fecha_entrega}</small></div></div>` : ''}
                 </div>
             `;
         });
@@ -447,9 +437,9 @@ $(document).ready(function() {
         console.log('Enviando datos:', JSON.stringify(productosData));
     });
     
-    // Configurar fecha mínima para fecha de entrega
+    // Configurar fecha mínima para el formulario principal (no en el modal)
     const today = new Date().toISOString().split('T')[0];
-    $('#fecha-entrega-input').attr('min', today);
+    $('#id_fecha_entrega').attr('min', today);
 });
 </script>
 {% endblock %}
