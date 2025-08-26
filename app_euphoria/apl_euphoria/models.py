@@ -161,12 +161,12 @@ class Proveedor(models.Model):
 
 class Compra(models.Model):
     id_compra = models.AutoField(primary_key=True)
-    id_proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
-    id_administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
+    administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
     
     def __str__(self):
         return self.nombre
@@ -225,9 +225,9 @@ class MarcaCosmetico(models.Model):
 
 class Pqr(models.Model):
     id_pqr = models.AutoField(primary_key=True)
-    id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
+    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
     direccion_cliente = models.CharField(max_length=255)
     telefono_cliente = models.CharField(max_length=20)
     descripcion = models.TextField()
-    id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     
