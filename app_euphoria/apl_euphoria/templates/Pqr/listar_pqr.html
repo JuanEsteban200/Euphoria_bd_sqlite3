@@ -28,11 +28,11 @@
         {% for pqr in pqr_list %}
         <tr>
           <td>{{ pqr.id_pqr }}</td>
-          <td>{{ pqr.id_cliente }}</td>
+          <td>{{ pqr.cliente }}</td>
           <td>{{ pqr.direccion_cliente }}</td>
           <td>{{ pqr.telefono_cliente }}</td>
           <td>{{ pqr.descripcion }}</td>
-          <td>{{ pqr.id_administrador }}</td>
+          <td>{{ pqr.administrador }}</td>
           
           <td class="text-center">
             <a href="{% url 'apl_euphoria:pqr_editar' pqr.id_pqr %}" 

@@ -769,14 +769,29 @@ class AdministradorForm(forms.ModelForm):
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = ['id_pqr','id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
+        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']
         widgets = {
             'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
-            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
             'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
             'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+            'administrador': forms.Select(attrs={'class': 'form-control'}),
+            'cliente': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un cliente',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+            'administrador': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un administrador',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
     def clean_telefono_cliente(self):
@@ -798,14 +813,36 @@ class PqrForm(forms.ModelForm):
 class CompraForm(forms.ModelForm):
     class Meta:
         model = Compra
-        fields = ['id_proveedor', 'id_producto','cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']
+        fields = ['proveedor', 'producto','cantidad', 'precio_unitario', 'fecha_compra', 'administrador']
         widgets = {
-            'id_proveedor': forms.Select(attrs={'class': 'form-control'}),
-            'id_producto': forms.Select(attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese la cantidad'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese el precio unitario'}),
             'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+            'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'proveedor': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:proveedor-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un proveedor',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'administrador': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un administrador',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
     def clean_fecha_compra(self):
