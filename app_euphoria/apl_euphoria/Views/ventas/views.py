@@ -255,7 +255,7 @@ class VentaCreateView(CreateView):
                 venta.save()
                 self.object = venta
             
-            messages.success(self.request, f'Venta presencial creada con éxito. Cliente: {venta.id_cliente.nombre}')
+            messages.success(self.request, f'Venta  creada con éxito')
             return redirect(self.success_url)
             
         except Exception as e:
@@ -372,8 +372,6 @@ class VentaUpdateView(UpdateView):
         context['titulo'] = 'Editar Venta'
         
         # Determinar tipo de venta actual
-        tipo_venta_actual = 'pedido' if self.object.id_pedido else 'presencial'
-        context['tipo_venta_actual'] = tipo_venta_actual
         context['es_venta_pedido'] = bool(self.object.id_pedido)
         
         if self.request.POST:
@@ -381,19 +379,18 @@ class VentaUpdateView(UpdateView):
         else:
             context['detalle_formset'] = DetalleVentaFormSet(instance=self.object)
         
-        # Productos para JavaScript (solo para ventas presenciales)
+        # Productos para JavaScript
         productos = Producto.objects.all().values('id_producto', 'nombre', 'precio')
         context['productos'] = json.dumps([{k: float(v) if k == 'precio' else v for k, v in p.items()} for p in productos], cls=DecimalEncoder)
         
-        # Pedidos disponibles (CORREGIDO: usar códigos de una letra)
+        # Pedidos disponibles
         pedidos = Pedido.objects.select_related('id_cliente').prefetch_related('detalles__producto').filter(
-            estado__in=['P', 'C'],  # CORREGIDO
+            estado__in=['P', 'C'],
             activo=True
         ).exclude(
             id_pedido__in=Venta.objects.filter(id_pedido__isnull=False).exclude(id_venta=self.object.id_venta).values_list('id_pedido', flat=True)
         )
         
-        # Agregar el pedido actual si existe
         if self.object.id_pedido:
             pedidos = pedidos | Pedido.objects.filter(id_pedido=self.object.id_pedido.id_pedido)
         
@@ -411,7 +408,7 @@ class VentaUpdateView(UpdateView):
         
         context['pedidos'] = json.dumps(pedidos_list, cls=DecimalEncoder)
         
-        # Detalles existentes (solo para ventas presenciales)
+        # Detalles existentes
         if self.object.pk and not self.object.id_pedido:
             context['detalles_existentes'] = json.dumps([{
                 'id': d.pk, 'producto': d.producto.id_producto, 'nombre': d.producto.nombre,
@@ -420,9 +417,24 @@ class VentaUpdateView(UpdateView):
         
         return context
 
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        es_venta_pedido = request.POST.get('es_venta_pedido') == 'true'
+        form = VentaForm(request.POST, instance=self.object, es_venta_pedido=es_venta_pedido)
+        
+        print(f"DEBUG: POST - es_venta_pedido={es_venta_pedido}, id_pedido={request.POST.get('id_pedido')}")
+        
+        if form.is_valid():
+            return self.form_valid(form)
+        else:
+            print(f"DEBUG: Form errors: {form.errors}")
+            return self.form_invalid(form)
+
     def form_valid(self, form):
-        # Para editar, mantener el tipo de venta original
-        if self.object.id_pedido:
+        es_venta_pedido = self.request.POST.get('es_venta_pedido') == 'true'
+        print(f"DEBUG: form_valid - es_venta_pedido={es_venta_pedido}")
+        
+        if es_venta_pedido:
             return self._actualizar_venta_pedido(form)
         else:
             return self._actualizar_venta_presencial(form)
@@ -441,11 +453,10 @@ class VentaUpdateView(UpdateView):
         
         with transaction.atomic():
             venta = form.save(commit=False)
-            venta.id_pedido = None  # Mantener como venta presencial
+            venta.id_pedido = None
             venta.total = Decimal('0.00')
             venta.save()
             
-            # Eliminar detalles existentes
             venta.detalles.all().delete()
             
             total_calculado = Decimal('0.00')
@@ -464,7 +475,7 @@ class VentaUpdateView(UpdateView):
             venta.save()
             self.object = venta
         
-        messages.success(self.request, f'Venta presencial actualizada con éxito.')
+        messages.success(self.request, f'Venta  actualizada con éxito.')
         return redirect(self.success_url)
 
     def _actualizar_venta_pedido(self, form):
@@ -474,7 +485,6 @@ class VentaUpdateView(UpdateView):
                 messages.error(self.request, 'Debe mantener el pedido y cliente seleccionados.')
                 return self.form_invalid(form)
             
-            # Verificar que el pedido no haya sido procesado por otra venta
             if Venta.objects.filter(id_pedido=venta.id_pedido).exclude(id_venta=venta.id_venta).exists():
                 messages.error(self.request, 'Este pedido ya ha sido procesado en otra venta.')
                 return self.form_invalid(form)
@@ -482,7 +492,6 @@ class VentaUpdateView(UpdateView):
             venta.total = Decimal('0.00')
             venta.save()
             
-            # Eliminar detalles existentes
             venta.detalles.all().delete()
             
             total_calculado = Decimal('0.00')
@@ -499,7 +508,6 @@ class VentaUpdateView(UpdateView):
             venta.total = total_calculado
             venta.save()
             
-            # Mantener estado del pedido como Completado
             venta.id_pedido.estado = 'C'
             venta.id_pedido.save()
             self.object = venta

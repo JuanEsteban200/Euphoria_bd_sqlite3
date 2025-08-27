@@ -481,19 +481,19 @@ class VentaForm(forms.ModelForm):
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
             'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
-            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
+        self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
         super().__init__(*args, **kwargs)
-        self.fields['id_cliente'].required = False
-        self.fields['id_pedido'].required = False
-        
-        # CORREGIDO: Filtrar pedidos disponibles usando códigos de una letra
+        self.fields['id_cliente'].required = self.es_venta_pedido
+        self.fields['id_pedido'].required = self.es_venta_pedido
+
         pedidos_disponibles = Pedido.objects.filter(
-            estado__in=['P', 'C'],  # P=Pendiente, C=Completado (usar códigos de una letra)
-            activo=True  # Solo pedidos activos
+            estado__in=['P', 'C'],
+            activo=True
         ).exclude(
             id_pedido__in=Venta.objects.filter(
                 id_pedido__isnull=False
@@ -501,11 +501,17 @@ class VentaForm(forms.ModelForm):
                 id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
             ).values_list('id_pedido', flat=True)
         ).order_by('-fecha')
-        
+
         self.fields['id_pedido'].queryset = pedidos_disponibles
         self.fields['id_pedido'].empty_label = "Seleccione un pedido"
         self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
+
+        if self.es_venta_pedido and self.instance and self.instance.id_pedido:
+            self.initial['id_pedido'] = self.instance.id_pedido
+
+        if self.instance and self.instance.fecha:
+            self.initial['fecha'] = self.instance.fecha.strftime('%Y-%m-%d')
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -520,35 +526,27 @@ class VentaForm(forms.ModelForm):
         cleaned_data = super().clean()
         id_cliente = cleaned_data.get('id_cliente')
         id_pedido = cleaned_data.get('id_pedido')
-        
-        # Determinar tipo de venta desde el formulario
-        if hasattr(self, 'data'):
-            tipo_venta = self.data.get('tipo_venta_hidden', 'presencial')
-        else:
-            tipo_venta = 'pedido' if id_pedido else 'presencial'
-        
-        if tipo_venta == 'pedido':
+        es_venta_pedido = self.data.get('es_venta_pedido') == 'true'
+
+        print(f"DEBUG: VentaForm.clean - es_venta_pedido={es_venta_pedido}, id_pedido={id_pedido}, id_cliente={id_cliente}")
+
+        if es_venta_pedido:
             if not id_pedido:
                 self.add_error('id_pedido', 'Debe seleccionar un pedido para este tipo de venta.')
             if not id_cliente:
                 self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
-            
-            # CORREGIDO: Validar estado del pedido usando códigos de una letra
             if id_pedido and id_pedido.estado not in ['P', 'C']:
                 self.add_error('id_pedido', f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
-            
-            # CORREGIDO: Validar que el pedido no esté ya procesado
             if id_pedido:
                 venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(
                     id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
                 ).first()
                 if venta_existente:
                     self.add_error('id_pedido', f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
-        
-        elif tipo_venta == 'presencial':
+        else:
             if id_pedido:
                 self.add_error('id_pedido', 'Las ventas presenciales no deben tener pedido asociado.')
-        
+
         return cleaned_data
 
 # Formsets
