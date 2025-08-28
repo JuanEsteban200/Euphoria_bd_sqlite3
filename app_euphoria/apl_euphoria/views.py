@@ -1,14 +1,6 @@
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect,render
-from apl_euphoria.models import Pedido
-from django.http import JsonResponse
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
-from django.urls import reverse_lazy
-from apl_euphoria.forms import PedidoForm 
-from django.contrib import messages
-from dal import autocomplete
+from django.shortcuts import render
+from django.http import HttpResponse
+from apl_euphoria.models import *
 
 # Create your views here.
 # productos

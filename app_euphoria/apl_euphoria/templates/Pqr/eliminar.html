@@ -5,15 +5,13 @@
   <h1 class="titulo">🗑Eliminar PQR</h1>
 
   <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar a este pqr?</h2>
+    <h2 class="text-danger mb-4">¿Deseas eliminar a este PQR?</h2>
     <p><strong>ID del pqr:</strong> {{ object.id_pqr }}</p>
-    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
-    <p><strong>Direccion del cliente:</strong> {{ object.direccion_cliente }}</p>
-    <p><strong>Descripcion:</strong> {{ object.descripcion }}</p>
-    <p><strong>ID del administrador :</strong> {{ object.id_administrador }}</p>
+    <p><strong>Cliente:</strong> {{ object.id_cliente }}</p>
+    <p><strong>Dirreccion:</strong> {{ object.direccion_cliente }}</p>
+    <p><strong>Administrador:</strong> {{ object.id_administrador }}</p>
 
-
-    <form method="post" class="eliminar-form">
+    <form method="post" class="eliminar-form" id="formEliminar">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
@@ -55,6 +53,37 @@
   font-family: sans-serif;
 }
 </style>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Script de confirmación -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEliminar');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>
+
+
 
 
 {% endblock %}

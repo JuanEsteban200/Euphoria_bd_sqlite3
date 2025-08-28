@@ -1,8 +1,11 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
+from django.contrib import messages
 from django.views.generic import ListView
-from apl_euphoria.models import Compra
+from apl_euphoria.models import Compra,Producto,Proveedor,Administrador
+from dal import autocomplete
+from apl_euphoria.forms import CompraForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -30,8 +33,13 @@ class CompraListView(ListView):
 class CompraCreateView(CreateView):
     model = Compra
     template_name = "Compras/crear.html"
-    fields = '__all__'
+    form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡Compra creada con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -42,11 +50,38 @@ class CompraCreateView(CreateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear compra'
         return context
+    
+    # Vista para autocompletar producto
+class ProductoAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Producto.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+    # Vista para autocompletar proveedor
+class ProveedorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Proveedor.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
+class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Administrador.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 class CompraUpdateView(UpdateView):
     model = Compra
     template_name = "Compras/editar.html"
-    fields = '__all__'
+    form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡Compra editada con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -61,6 +96,11 @@ class CompraDeleteView(DeleteView):
     model = Compra
     template_name = "Compras/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    
+    #formato del mensaje de swetalert2
+    def form_valid(self, form):
+        messages.success(self.request, '¡Compra eliminada con éxito!')
+        return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):

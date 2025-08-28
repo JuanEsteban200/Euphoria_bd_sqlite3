@@ -1,7 +1,10 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect,render
-from apl_euphoria.models import Producto
+from django.shortcuts import redirect,render, get_object_or_404
+from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
+from dal import autocomplete
+from apl_euphoria.forms import ProductoForm
+from django.contrib import messages
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -43,6 +46,35 @@ class ProductoCreateView(CreateView):
        context['titulo'] = 'Crear Producto'
        
        return context
+   
+    def crear_producto(request):
+      if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES) # <-- AÑADE request.FILES AQUÍ
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Producto creado exitosamente.')
+            return redirect('apl_euphoria:producto_lista')
+      else:
+        form = ProductoForm()
+    
+      return render(request, 'apl_euphoria/crear.html', {'form': form})
+   
+class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = CategoriaProducto.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
+
+# Vista para autocompletar marca
+class MarcaAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = MarcaCosmetico.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+#   
 class ProductoUpdateView(UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
@@ -60,6 +92,20 @@ class ProductoUpdateView(UpdateView):
        context['titulo'] = 'Editar Producto'
        
        return context
+    def editar_producto(request, id_producto):
+       producto = get_object_or_404(Producto, id_producto=id_producto)
+       if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES, instance=producto) # <-- AÑADE request.FILES AQUÍ
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Producto actualizado exitosamente.')
+            return redirect('apl_euphoria:producto_lista')
+       else:
+        form = ProductoForm(instance=producto)
+    
+        return render(request, 'apl_euphoria/editar.html', {'form': form})
+
+    
 class ProductoDeleteView(DeleteView):
     model = Producto
     template_name = "Productos/eliminar.html"

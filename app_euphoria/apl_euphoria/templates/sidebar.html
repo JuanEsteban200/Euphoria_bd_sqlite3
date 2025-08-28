@@ -1,72 +1,101 @@
-<!-- templates/sidebar.html -->
 {% load static %}
-<div class="Sidebar-container">
-    <ul class="sidebar-menu nav flex-column">
-        <li class="nav-item">
-            <a href="/" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
-                <i class="fas fa-home me-2"></i> Dashboard
-            </a>
-        </li>
-        <!--categorias de productos-->
-        <li class="nav-item">
-            <a href="{% url 'apl_euphoria:cliente_lista' %}" class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}">
-                <i class="fas fa-users me-2"></i> Clientes
-            </a>
-        </li>
-        <!--marcas de productos-->
-        <li class="nav-item">
-            <a href="{% url 'apl_euphoria:lista_administrador' %}" class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}">
-                <i class="fas fa-box me-2"></i> Administradores
-            </a>
-        </li>
-        <!--proveedores-->
-        <li class="nav-item">
-            <a href="#" class="nav-link">
-                <i class="fas fa-shopping-cart me-2"></i> Ventas
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="#" class="nav-link">
-                <i class="fas fa-file-invoice me-2"></i> Facturación
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="#" class="nav-link">
-                <i class="fas fa-chart-bar me-2"></i> Reportes
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="#" class="nav-link">
-                <i class="fas fa-cog me-2"></i> Configuración
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="{% url 'apl_euphoria:categoria_lista' %}" class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}">
-                <i class="fas fa-tags me-2"></i> Categorías
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="{% url 'apl_euphoria:marca_lista' %}" class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}">
-                <i class="far fa-copyright"></i> Marcas
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="{% url 'apl_euphoria:producto_lista' %}" class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}">
-                <i class="fas fa-spray-can"></i> Productos
-            </a>
-        </li>
-        <li class="nav-item">
-            <a href="#" class="nav-link">
-                <i class="fas fa-headset me-2"></i> Soporte
-            </a>
-        </li>
-    </ul>
-</div>
-<style>
-.app-sidebar { background-color: #fff; box-shadow: 0 0 15px rgba(0, 0, 0, 0.05); height: calc(100vh - 60px); position: sticky; top: 60px; margin-top: 10px; margin-bottom: 25px;}
-.sidebar-menu { list-style: none; padding: 0; margin: 20px 0; }
-.sidebar-menu li { margin-bottom: 5px; }
-.sidebar-menu a { display: flex; align-items: center; padding: 12px 20px; color: #444; text-decoration: none; border-radius: 5px; transition: all 0.2s; }
-.sidebar-menu a:hover, .sidebar-menu a.active { background-color: rgba(10, 46, 153, 0.1); color: #364f6b; font-weight: 600; }
-.sidebar-menu a i { margin-right: 10px; width: 20px; text-align: center; }
-</style>
+
+    <!-- Sidebar/Navegacion -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <img src="{% static 'img/icons/euphoria_icon_512x512.png'%}" alt="Euphoria">
+                </div>
+                <div class="logo-text">
+                    <h4>Euphoria</h4>
+                    <p>Beauty Store</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" class="sidebar-search-input" placeholder="Search...">
+        </div>
+        
+<ul class="sidebar-menu">
+    <!-- Dashboard -->
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="#">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            <span class="sidebar-text">Dashboard</span>
+        </a>
+    </li>
+
+    <!-- Gestión de Ventas -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#ventasSubmenu" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
+            <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
+            <span class="sidebar-text">Ventas</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="ventasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'detalle_pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">Detalles de Pedidos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Productos -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#productosSubmenu" role="button" aria-expanded="false" aria-controls="productosSubmenu">
+            <span class="nav-icon"><i class="fas fa-box"></i></span>
+            <span class="sidebar-text">Inventario</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="productosSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'promocion_lista' %}active{% endif %}" href="{% url 'apl_euphoria:promocion_lista' %}">Promociones</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Compras y Proveedores -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
+            <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
+            <span class="sidebar-text">Compras</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="comprasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'compra_lista' %}active{% endif %}" href="{% url 'apl_euphoria:compra_lista' %}">Compras</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
+        </ul>
+    </li>
+
+    <!-- Gestión de Personas -->
+    <li class="nav-item">
+        <a class="nav-link collapsed" data-bs-toggle="collapse" href="#personasSubmenu" role="button" aria-expanded="false" aria-controls="personasSubmenu">
+            <span class="nav-icon"><i class="fas fa-users"></i></span>
+            <span class="sidebar-text">Personas</span>
+            <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <ul class="collapse" id="personasSubmenu">
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
+        </ul>
+    </li>
+
+    <!-- Otros -->
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">
+            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="sidebar-text">PQR</span>
+        </a>
+    </li>
+</ul>
+        
+        
+    </div>
+   
+    

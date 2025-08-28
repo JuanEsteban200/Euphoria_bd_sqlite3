@@ -49,7 +49,7 @@ class PedidoCreateView(CreateView):
 class PedidoUpdateView(UpdateView):
     model = Pedido
     template_name = "Pedidos/editar.html"
-    fields = '_all_'
+    fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
     def form_valid(self, form):
         messages.success(self.request, '¡Pedido editado con éxito!')
