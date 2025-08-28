@@ -2,7 +2,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
 from django.views.generic import ListView
-from apl_euphoria.models import Pqr
+from apl_euphoria.models import Pqr,Cliente,Administrador
+from dal import autocomplete
 from apl_euphoria.forms import PqrForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -49,6 +50,21 @@ class PqrCreateView(CreateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear PQR'
         return context
+    # Vista para autocompletar cliente
+class ClienteAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Cliente.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
+class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Administrador.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
 class PqrUpdateView(UpdateView):
     model = Pqr
     template_name = "Pqr/editar.html"

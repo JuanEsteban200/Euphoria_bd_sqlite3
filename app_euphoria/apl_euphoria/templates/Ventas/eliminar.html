@@ -1,72 +1,46 @@
 {% extends "body.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+{% endblock %}
+
 {% block content %}
-
-<div class="eliminar-container">
-  <h1 class="titulo">🗑Eliminar Venta</h1>
-
-  <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar esta venta?</h2>
-    <p><strong>Id de la venta:</strong> {{ object.id_venta }}</p>
-    <p><strong>Id del vendedor:</strong> {{ object.id_vendedor }}</p>
-    <p><strong>Id del cliente:</strong> {{ object.id_cliente|default:"-" }}</p>
-    <p><strong>Método de pago:</strong> {{ object.metodo_pago|default:"-" }}</p>
-    <p><strong>Total:</strong> ${{ object.total|floatformat:2 }}</p>
-    <p><strong>Fecha:</strong> {{ object.fecha|date:"Y-m-d" }}</p>
-    <p><strong>Cantidad:</strong> {{ object.cantidad }}</p>
-    <p><strong>Id del pedido:</strong> {{ object.id_pedido }}</p>
-    <p><strong>Id del producto:</strong> {{ object.id_producto }}</p>
-    <p><strong>Detalles:</strong> {{ object.detalles }}</p>
-
-    <form method="post" class="eliminar-form" id="formEliminar">
-      {% csrf_token %}
-      <input type="hidden" name="confirm_delete" value="1">
-      <button type="submit" class="btn btn-danger">
-        <i class='far fa-trash-alt'></i> Sí, eliminar
-      </button>
-      <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary">
-        <i class='fas fa-times'></i> Cancelar
-      </a>
-    </form>
+<div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+  <div class="modal-delete-header">
+    <i class="fas fa-trash-alt"></i> Eliminar Venta #{{ object.id_venta }}
+  </div>
+  <div class="modal-delete-body">
+    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta venta?</div>
+    <div style="margin-bottom: 10px;"><strong>ID de la venta:</strong> {{ object.id_venta }}</div>
+    <div style="margin-bottom: 10px;"><strong>Vendedor:</strong> {{ object.id_vendedor.nombre }}</div>
+    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.id_cliente.nombre|default:'Sin cliente' }}</div>
+    <div style="margin-bottom: 10px;"><strong>Método de pago:</strong> {{ object.get_metodo_pago_display|default:'Sin método' }}</div>
+    <div style="margin-bottom: 10px;"><strong>Tipo de venta:</strong> {% if object.id_pedido %}Venta por Pedido{% else %}Venta Presencial{% endif %}</div>
+    <div style="margin-bottom: 10px;"><strong>Fecha:</strong> {{ object.fecha|date:'d/m/Y' }}</div>
+    <div style="margin-bottom: 10px;"><strong>Total:</strong> ${{ object.total|floatformat:2 }}</div>
+    <div class="modal-delete-footer">
+      <form method="post" class="form-eliminar-clean" id="formEliminar">
+        {% csrf_token %}
+        <div class="botones-centrados">
+          <button type="submit" class="btn btn-danger">
+            <i class="far fa-trash-alt"></i> Sí, eliminar
+          </button>
+          <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
-<!-- Estilos CSS -->
-<style>
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
 
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
 
-.eliminar-box {
-  background-color: #fff0ff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-
-/* Estilos ajustados para SweetAlert2 */
-.swal2-center-popup {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-</style>
-
-<!-- Libreria de SweetAlert2 -->
+<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- JavaScript para confirmación de eliminación con mensaje de éxito -->
+<!-- Script de confirmación -->
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('formEliminar');
@@ -82,54 +56,10 @@
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
         confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar',
-        customClass: {
-          popup: 'swal2-center-popup'
-        },
+        cancelButtonText: 'Cancelar'
       }).then((result) => {
         if (result.isConfirmed) {
-          const formData = new FormData(form);
-          fetch(window.location.href, {
-            method: 'POST',
-            body: formData,
-            headers: {
-              'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
-            }
-          })
-          .then(response => {
-            if (response.ok) {
-              Swal.fire({
-                title: 'Venta eliminada con éxito',
-                icon: 'success',
-                showConfirmButton: false,
-                timer: 2000,
-                customClass: {
-                  popup: 'swal2-center-popup'
-                },
-              }).then(() => {
-                window.location.href = "{% url 'apl_euphoria:venta_lista' %}";
-              });
-            } else {
-              Swal.fire({
-                title: 'Error',
-                text: 'No se pudo eliminar la venta.',
-                icon: 'error',
-                customClass: {
-                  popup: 'swal2-center-popup'
-                },
-              });
-            }
-          })
-          .catch(error => {
-            Swal.fire({
-              title: 'Error',
-              text: 'Ocurrió un problema al procesar la solicitud.',
-              icon: 'error',
-              customClass: {
-                popup: 'swal2-center-popup'
-              },
-            });
-          });
+          form.submit();
         }
       });
     });

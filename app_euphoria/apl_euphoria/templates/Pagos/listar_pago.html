@@ -117,11 +117,11 @@
     $('#tabla-pago').DataTable({
       responsive: true,
       autoWidth: false,
-      dom: ' <"top"lf>rt<"bottom"ip><"clear"> ',
-      lengthMenu: [[ 5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+      dom: '<"top"lf>rt<"bottom"ip><"clear">',
+      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
       language: {
         sProcessing: "Procesando...",
-        sLengthMenu: " Mostrar MENU registros ",
+        sLengthMenu: "Mostrar MENU registros",
         sZeroRecords: "No se encontraron resultados",
         sEmptyTable: "Ningún dato disponible en esta tabla",
         sInfo: "Mostrando START a END de TOTAL registros",
@@ -133,6 +133,7 @@
           sLast: "Último",
           sNext: "Siguiente",
           sPrevious: "Anterior"
+          
         },
       }
     });
@@ -155,6 +156,7 @@
       });
     });
 
+    
 
     // Mostrar mensajes
     {% if messages %}
@@ -178,7 +180,8 @@ $(document).ready(function() {
         responsive: true,
         autoWidth: false,
         language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+           url: '../../static/json/es-ES.json',
+            
         },
     });
 });
