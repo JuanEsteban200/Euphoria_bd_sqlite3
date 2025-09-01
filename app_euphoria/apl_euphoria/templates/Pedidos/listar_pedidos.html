@@ -102,6 +102,7 @@
           <th>Id Pedido</th>
           <th>Cliente</th>
           <th>Fecha</th>
+          <th>Fecha de entrega</th>
           <th>Método de pago</th>
           <th>Observaciones</th>
           <th>Estado</th>
@@ -115,6 +116,7 @@
         <td>{{ item.pedido.id_pedido }}</td>
         <td>{{ item.pedido.id_cliente }}</td>
         <td>{{ item.pedido.fecha|date:"Y-m-d" }}</td>
+        <td>{{ item.pedido.fecha_entrega|date:"Y-m-d"|default:"No definida" }}</td>
         <td>{{ item.pedido.get_metodo_pago_display }}</td>
         <td>{{ item.pedido.observaciones|default:"-" }}</td>
         <td>
@@ -137,13 +139,13 @@
                   data-detalles='{{ item.detalles_json|safe }}'
                   data-total="{{ item.total|floatformat:2 }}"
                   title="Ver productos">
-            <i class='fas fa-eye'></i>
+            <i class="fas fa-eye"></i>
           </button>
           <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id_pedido %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pedido_editar' item.pedido.id_pedido %}">
-            <i class='fas fa-edit'></i>
+            <i class="fas fa-edit"></i>
           </a>
           <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id_pedido %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id_pedido %}">
-            <i class='far fa-trash-alt'></i>
+            <i class="far fa-trash-alt"></i>
           </a>
         </td>
       </tr>
@@ -240,7 +242,6 @@ $(document).ready(function() {
                             <div class="col-md-2 text-center">
                                 <strong>$${parseFloat(detalle.subtotal).toFixed(2)}</strong>
                             </div>
-                            
                         </div>
                     </div>
                 `;

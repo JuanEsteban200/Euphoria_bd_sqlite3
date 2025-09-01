@@ -65,29 +65,13 @@ class VentaCreateView(CreateView):
     success_url = reverse_lazy('apl_euphoria:venta_lista')
     
     def dispatch(self, request, *args, **kwargs):
-        # Debug temporal para verificar pedidos en BD
-        print("=== DEBUG PEDIDOS ===")
-        
-        # Verificar pedidos en BD
+        # Debug para verificar pedidos en BD
+        print("=== DEBUG PEDIDOS EN DISPATCH ===")
         todos_pedidos = Pedido.objects.all()
         print(f"Total pedidos en BD: {todos_pedidos.count()}")
-        
         for pedido in todos_pedidos:
-            print(f"Pedido {pedido.id_pedido}: Estado='{pedido.estado}' ({pedido.get_estado_display()}), Cliente={pedido.id_cliente}")
-        
-        # Verificar pedidos disponibles (CORREGIDO: usar códigos de una letra)
-        pedidos_disponibles = Pedido.objects.filter(estado__in=['P', 'C'])  # P=Pendiente, C=Completado (que puede ser procesable)
-        print(f"Pedidos con estado P/C: {pedidos_disponibles.count()}")
-        
-        # Verificar ventas existentes con pedidos
-        ventas_con_pedido = Venta.objects.filter(id_pedido__isnull=False)
-        print(f"Ventas que ya tienen pedido asignado: {ventas_con_pedido.count()}")
-        
-        for venta in ventas_con_pedido:
-            print(f"Venta {venta.id_venta} usa pedido {venta.id_pedido.id_pedido}")
-        
-        print("=== FIN DEBUG ===")
-        
+            print(f"Pedido {pedido.id_pedido}: Estado='{pedido.estado}'")
+        print("=== FIN DEBUG DISPATCH ===")
         return super().dispatch(request, *args, **kwargs)
     
     def get_context_data(self, **kwargs):
@@ -116,33 +100,31 @@ class VentaCreateView(CreateView):
             print(f"ERROR cargando productos: {e}")
             context['productos'] = json.dumps([])
         
-        # PEDIDOS - CORREGIDO para usar códigos de una letra del modelo
+        # PEDIDOS - CORREGIDO: Eliminar referencia al campo 'activo'
         try:
-            # Obtener pedidos procesables: P=Pendiente, C=Completado (pero no entregado aún)
+            print("=== CARGANDO PEDIDOS PARA CONTEXT ===")
+            
+            # Obtener pedidos ya procesados (que tienen venta asociada)
+            pedidos_ya_procesados = list(Venta.objects.filter(
+                id_pedido__isnull=False
+            ).values_list('id_pedido', flat=True))
+            
+            print(f"Pedidos ya procesados: {pedidos_ya_procesados}")
+            
+            # Query CORREGIDO: Sin campo 'activo'
             pedidos_queryset = Pedido.objects.select_related('id_cliente').prefetch_related(
                 'detalles__producto'
             ).filter(
-                estado__in=['P', 'C'],  # CORREGIDO: usar códigos de una letra
-                activo=True  # Solo pedidos activos
-            )
+                estado__in=['P', 'C']  # Solo estados Pendiente y Completado
+            ).exclude(
+                id_pedido__in=pedidos_ya_procesados
+            ).order_by('-fecha')
             
-            print(f"DEBUG: Total pedidos en BD con estado P/C y activos: {pedidos_queryset.count()}")
-            
-            # Obtener IDs de pedidos ya procesados (que ya tienen venta)
-            pedidos_procesados = Venta.objects.filter(
-                id_pedido__isnull=False
-            ).values_list('id_pedido', flat=True)
-            
-            print(f"DEBUG: Pedidos ya procesados: {list(pedidos_procesados)}")
-            
-            # Filtrar pedidos disponibles
-            pedidos_disponibles = pedidos_queryset.exclude(id_pedido__in=pedidos_procesados)
-            
-            print(f"DEBUG: Pedidos disponibles después del filtro: {pedidos_disponibles.count()}")
+            print(f"Pedidos disponibles después del filtro: {pedidos_queryset.count()}")
             
             pedidos_list = []
             
-            for pedido in pedidos_disponibles:
+            for pedido in pedidos_queryset:
                 try:
                     # Calcular total del pedido
                     total_pedido = sum(
@@ -152,10 +134,10 @@ class VentaCreateView(CreateView):
                     
                     pedido_dict = {
                         'id_pedido': pedido.id_pedido,
-                        'cliente_id': pedido.id_cliente.id_cliente if pedido.id_cliente else None,  # AGREGADO
+                        'cliente_id': pedido.id_cliente.id_cliente if pedido.id_cliente else None,
                         'cliente_nombre': pedido.id_cliente.nombre if pedido.id_cliente else 'Sin cliente',
                         'fecha': pedido.fecha.strftime('%d/%m/%Y') if pedido.fecha else '',
-                        'estado': pedido.get_estado_display(),  # Usar método get_estado_display()
+                        'estado': pedido.get_estado_display(),
                         'total': total_pedido,
                         'detalles': []
                     }
@@ -171,25 +153,25 @@ class VentaCreateView(CreateView):
                         pedido_dict['detalles'].append(detalle_dict)
                     
                     pedidos_list.append(pedido_dict)
-                    print(f"DEBUG: Pedido procesado: {pedido.id_pedido} - {pedido_dict['cliente_nombre']} - Total: ${total_pedido}")
+                    print(f"✓ Pedido {pedido.id_pedido} agregado: {pedido_dict['cliente_nombre']} - Total: ${total_pedido}")
                     
                 except Exception as e:
-                    print(f"ERROR procesando pedido {pedido.id_pedido}: {e}")
+                    print(f"✗ ERROR procesando pedido {pedido.id_pedido}: {e}")
                     continue
             
             context['pedidos'] = json.dumps(pedidos_list, cls=DecimalEncoder)
-            print(f"DEBUG: Pedidos finales enviados al template: {len(pedidos_list)}")
+            print(f"PEDIDOS FINALES ENVIADOS AL TEMPLATE: {len(pedidos_list)}")
             
-            # Debug adicional - mostrar el JSON generado
             if pedidos_list:
-                print("DEBUG: Primer pedido del JSON:", pedidos_list[0])
+                print("Primer pedido del JSON:", pedidos_list[0])
             else:
-                print("DEBUG: Lista de pedidos vacía - verificar BD")
+                print("⚠️ LISTA DE PEDIDOS VACÍA")
                 
         except Exception as e:
             print(f"ERROR CRÍTICO cargando pedidos: {e}")
             context['pedidos'] = json.dumps([])
         
+        print("=== FIN CARGA PEDIDOS ===")
         return context
 
     def form_valid(self, form):
@@ -255,7 +237,7 @@ class VentaCreateView(CreateView):
                 venta.save()
                 self.object = venta
             
-            messages.success(self.request, f'Venta  creada con éxito')
+            messages.success(self.request, f'Venta creada con éxito')
             return redirect(self.success_url)
             
         except Exception as e:
@@ -273,7 +255,7 @@ class VentaCreateView(CreateView):
                     return self.form_invalid(form)
                 
                 # Verificar que el pedido esté en estado procesable
-                if venta.id_pedido.estado not in ['P', 'C']:  # CORREGIDO: usar códigos de una letra
+                if venta.id_pedido.estado not in ['P', 'C']:
                     messages.error(self.request, f'El pedido está en estado "{venta.id_pedido.get_estado_display()}" y no se puede procesar.')
                     return self.form_invalid(form)
                 
@@ -299,8 +281,7 @@ class VentaCreateView(CreateView):
                 venta.total = total_calculado
                 venta.save()
                 
-                # Cambiar estado del pedido a Entregado (agregar esta opción si no existe)
-                # Por ahora lo dejamos en 'C' (Completado)
+                # Cambiar estado del pedido a Completado
                 venta.id_pedido.estado = 'C'
                 venta.id_pedido.save()
                 self.object = venta
@@ -317,7 +298,6 @@ class VentaCreateView(CreateView):
         print("DEBUG: Ejecutando form_invalid")
         print(f"DEBUG: Errores del formulario: {form.errors}")
         
-        # PRESERVAR DATOS DEL FORMULARIO PARA VENTAS POR PEDIDO
         context = self.get_context_data(form=form)
         
         # Preservar datos de detalles para ventas presenciales
@@ -326,24 +306,28 @@ class VentaCreateView(CreateView):
             context['detalles_preservados'] = detalles_data_json
             print(f"DEBUG: Preservando detalles de venta presencial: {len(detalles_data_json)} caracteres")
         
-        # NUEVO: Preservar datos para ventas por pedido
+        # Preservar datos para ventas por pedido
         tipo_venta = self.request.POST.get('tipo_venta_hidden', 'presencial')
         pedido_id = self.request.POST.get('id_pedido', '')
         cliente_id = self.request.POST.get('id_cliente', '')
         
         print(f"DEBUG: Preservando datos - Tipo: {tipo_venta}, Pedido: {pedido_id}, Cliente: {cliente_id}")
         
-        # Asegurar que los valores se mantengan en el formulario
+        # Forzar valores en el formulario
         if pedido_id:
             form.fields['id_pedido'].initial = pedido_id
             form.initial['id_pedido'] = pedido_id
             
         if cliente_id:
-            form.fields['id_cliente'].initial = cliente_id
+            form.fields['id_cliente'].initial = cliente_id  
             form.initial['id_cliente'] = cliente_id
+        
+        # AGREGAR: Preservar tipo de venta en el context
+        context['tipo_venta_preservado'] = tipo_venta
+        context['pedido_id_preservado'] = pedido_id
+        context['cliente_id_preservado'] = cliente_id
             
         context['form'] = form
-        
         return self.render_to_response(context)
 
     def post(self, request, *args, **kwargs):
@@ -375,7 +359,11 @@ class VentaUpdateView(UpdateView):
         context['es_venta_pedido'] = bool(self.object.id_pedido)
         
         if self.request.POST:
-            context['detalle_formset'] = DetalleVentaFormSet(self.request.POST, instance=self.object)
+            es_venta_pedido_post = self.request.POST.get('es_venta_pedido') == 'true'
+            context['detalle_formset'] = DetalleVentaFormSet(
+                self.request.POST, 
+                instance=self.object,
+            )
         else:
             context['detalle_formset'] = DetalleVentaFormSet(instance=self.object)
         
@@ -383,10 +371,9 @@ class VentaUpdateView(UpdateView):
         productos = Producto.objects.all().values('id_producto', 'nombre', 'precio')
         context['productos'] = json.dumps([{k: float(v) if k == 'precio' else v for k, v in p.items()} for p in productos], cls=DecimalEncoder)
         
-        # Pedidos disponibles
+        # Pedidos disponibles - CORREGIDO: Sin campo 'activo'
         pedidos = Pedido.objects.select_related('id_cliente').prefetch_related('detalles__producto').filter(
-            estado__in=['P', 'C'],
-            activo=True
+            estado__in=['P', 'C']
         ).exclude(
             id_pedido__in=Venta.objects.filter(id_pedido__isnull=False).exclude(id_venta=self.object.id_venta).values_list('id_pedido', flat=True)
         )
@@ -399,6 +386,7 @@ class VentaUpdateView(UpdateView):
             total_pedido = sum(float(d.cantidad * d.precio_unitario) for d in p.detalles.all())
             pedidos_list.append({
                 'id_pedido': p.id_pedido,
+                'cliente_id': p.id_cliente.id_cliente if p.id_cliente else None,
                 'cliente_nombre': p.id_cliente.nombre if p.id_cliente else 'Sin cliente',
                 'fecha': p.fecha.strftime('%d/%m/%Y'),
                 'estado': p.get_estado_display(),
@@ -408,7 +396,7 @@ class VentaUpdateView(UpdateView):
         
         context['pedidos'] = json.dumps(pedidos_list, cls=DecimalEncoder)
         
-        # Detalles existentes
+        # Detalles existentes para ventas presenciales
         if self.object.pk and not self.object.id_pedido:
             context['detalles_existentes'] = json.dumps([{
                 'id': d.pk, 'producto': d.producto.id_producto, 'nombre': d.producto.nombre,
@@ -419,10 +407,18 @@ class VentaUpdateView(UpdateView):
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
-        es_venta_pedido = request.POST.get('es_venta_pedido') == 'true'
-        form = VentaForm(request.POST, instance=self.object, es_venta_pedido=es_venta_pedido)
         
-        print(f"DEBUG: POST - es_venta_pedido={es_venta_pedido}, id_pedido={request.POST.get('id_pedido')}")
+        es_venta_pedido_post = request.POST.get('es_venta_pedido') == 'true'
+        
+        print(f"DEBUG: POST - es_venta_pedido={es_venta_pedido_post}")
+        print(f"DEBUG: POST - id_pedido={request.POST.get('id_pedido')}")
+        print(f"DEBUG: POST - id_cliente={request.POST.get('id_cliente')}")
+        
+        form = VentaForm(
+            request.POST, 
+            instance=self.object, 
+            es_venta_pedido=es_venta_pedido_post
+        )
         
         if form.is_valid():
             return self.form_valid(form)
@@ -438,6 +434,19 @@ class VentaUpdateView(UpdateView):
             return self._actualizar_venta_pedido(form)
         else:
             return self._actualizar_venta_presencial(form)
+
+    def form_invalid(self, form):
+        print("DEBUG: form_invalid ejecutado")
+        print(f"DEBUG: Form errors: {form.errors}")
+        
+        context = self.get_context_data(form=form)
+        
+        detalles_data_json = self.request.POST.get('detalles_data', '')
+        if detalles_data_json:
+            context['detalles_preservados'] = detalles_data_json
+            print(f"DEBUG: Preservando detalles: {len(detalles_data_json)} caracteres")
+        
+        return self.render_to_response(context)
 
     def _actualizar_venta_presencial(self, form):
         detalles_data_json = self.request.POST.get('detalles_data')
@@ -475,7 +484,7 @@ class VentaUpdateView(UpdateView):
             venta.save()
             self.object = venta
         
-        messages.success(self.request, f'Venta  actualizada con éxito.')
+        messages.success(self.request, f'Venta actualizada con éxito.')
         return redirect(self.success_url)
 
     def _actualizar_venta_pedido(self, form):
@@ -525,7 +534,7 @@ class VentaDeleteView(DeleteView):
         
         # Si la venta tiene pedido asociado, revertir su estado
         if self.object.id_pedido:
-            self.object.id_pedido.estado = 'P'  # CORREGIDO: revertir a Pendiente
+            self.object.id_pedido.estado = 'P'  # Revertir a Pendiente
             self.object.id_pedido.save()
         
         self.object.delete()

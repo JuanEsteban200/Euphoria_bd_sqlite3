@@ -174,6 +174,37 @@ class PedidoCreateView(CreateView):
             print(f"DEBUG: Formulario inválido. Errores: {form.errors}")
             return self.form_invalid(form)
 
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render, get_object_or_404
+from apl_euphoria.models import Pedido, DetallePedido, Producto, Cliente
+from django.http import JsonResponse
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
+from django.utils.decorators import method_decorator
+from django.urls import reverse_lazy
+from apl_euphoria.forms import PedidoForm, DetallePedidoForm
+from django.contrib import messages
+from django.forms import inlineformset_factory
+from django.core.serializers.json import DjangoJSONEncoder
+from decimal import Decimal
+import json
+from django.db import transaction
+from datetime import date
+from django.utils import timezone
+
+class DecimalEncoder(DjangoJSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, Decimal):
+            return float(obj)
+        if isinstance(obj, date):
+            return obj.strftime('%Y-%m-%d')
+        return super().default(obj)
+
+# Formsets
+DetallePedidoFormSet = inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=0, can_delete=True)
+
+# ... (otras vistas sin cambios: PedidoListView, PedidoCreateView, PedidoDeleteView)
+
 class PedidoUpdateView(UpdateView):
     model = Pedido
     form_class = PedidoForm
@@ -200,6 +231,24 @@ class PedidoUpdateView(UpdateView):
                 'cantidad': float(d.cantidad),
                 'precio_unitario': float(d.precio_unitario)
             } for d in self.object.detalles.all()], cls=DecimalEncoder)
+            
+            # Depuración: Verificar el valor de fecha_entrega
+            print(f"DEBUG: Pedido ID: {self.object.id_pedido}, fecha: {self.object.fecha}, fecha_entrega: {self.object.fecha_entrega}")
+            print(f"DEBUG: Tipo de fecha_entrega: {type(self.object.fecha_entrega)}")
+            
+            # Asegurar que el formulario se inicialice con los datos del pedido
+            if not self.request.POST:
+                initial_data = {
+                    'id_cliente': self.object.id_cliente.pk,
+                    'fecha': self.object.fecha.strftime('%Y-%m-%d') if self.object.fecha else timezone.localdate().strftime('%Y-%m-%d'),
+                    'estado': self.object.estado,
+                    'metodo_pago': self.object.metodo_pago,
+                    'observaciones': self.object.observaciones,
+                    'fecha_entrega': self.object.fecha_entrega.strftime('%Y-%m-%d') if self.object.fecha_entrega else timezone.localdate().strftime('%Y-%m-%d')
+                }
+                print(f"DEBUG: Initial data para el formulario: {initial_data}")
+                context['form'] = self.form_class(instance=self.object, initial=initial_data)
+                print(f"DEBUG: Formulario inicial: {context['form'].initial}")
         
         return context
 
@@ -218,6 +267,7 @@ class PedidoUpdateView(UpdateView):
         with transaction.atomic():
             pedido = form.save()
             fecha_entrega = form.cleaned_data['fecha_entrega']
+            print(f"DEBUG: Fecha entrega guardada: {fecha_entrega}")
             
             pedido.detalles.all().delete()
             

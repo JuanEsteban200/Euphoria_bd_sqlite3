@@ -144,7 +144,7 @@ body.preload * {
     display: flex;
     align-items: center;
     padding: 12px 20px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
     text-decoration: none;
     border-left: 4px solid transparent;
     transition: var(--transition);
@@ -233,7 +233,7 @@ body.preload * {
 
 /* =================== HEADER =================== */
 .navbar-custom {
-    background-color: #ffffff;
+background: linear-gradient(145deg, #9a5ccd, #334e6d);
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
     padding: 12px 0;
     min-height: 64px;
@@ -381,8 +381,8 @@ body.preload * {
 
 /* =================== FOOTER =================== */
 .footer-custom {
-    background-color: var(--color-fondo);
-    color: var(--color-texto);
+   background: linear-gradient(145deg, #A66DD4, #364F6B);
+    color: var(--color-blanco);
     padding: 20px 24px;
     font-size: 14px;
     margin-top: auto;
@@ -405,7 +405,7 @@ body.preload * {
 }
 
 .footer-links a {
-    color: var(--color-texto);
+    color: var(--color-blanco);
     text-decoration: none;
     transition: color 0.2s ease;
     font-size: 14px;
@@ -492,7 +492,7 @@ body.preload * {
         margin-left: var(--sidebar-w-collapsed);
         transition: margin-left 0.3s;
     }
-}
+
 /* Ajuste para móviles: sidebar sobre el contenido */
 @media (max-width: 767.98px) {
     .sidebar {
@@ -570,27 +570,150 @@ body.preload * {
 }
 
 /* =================== CUSTOM formularios =================== */
-form {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 4px 14px rgb(66, 66, 66);
-    padding: 2.5rem 2rem;
-    margin: 2rem auto;
-    transition: box-shadow 0.2s;
-}
-.form-target:hover {
-    box-shadow: 0 8px 32px rgba(54,79,107,0.15);
-}
-.form-label {
-    font-weight: 600;
-    color: #000000;
-}
-.form-control {
-    border: 1px solid #E0E0E0;
-    border-radius: 8px;
-    padding: 10px 15px;
-    font-size: 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+/* ========================================
+   ESTILOS PARA LA PÁGINA DE ELIMINAR PEDIDOS
+   ======================================== */
+
+/* Contenedor principal */
+.eliminar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  min-height: 100vh;
 }
 
+/* Tarjeta principal */
+.card {
+  width: 100%;
+  max-width: 520px;
+}
 
+/* ========================================
+   SOLUCIÓN ESPECÍFICA PARA ELIMINAR EL CUADRO BLANCO
+   ======================================== */
+
+.form-eliminar-clean {
+  all: unset !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+}
+
+.form-eliminar-clean * {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Contenedor de botones centrados */
+.botones-centrados {
+  display: flex !important;
+  gap: 0.5rem !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin-top: 1.5rem !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* Override de cualquier estilo global del body que pueda afectar */
+.eliminar-container form,
+.eliminar-container .form-eliminar-clean,
+.eliminar-container .botones-centrados {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin-bottom: 0 !important;
+}
+
+/* ========================================
+   ESTILOS PARA LOS BADGES DE ESTADO
+   ======================================== */
+
+.badge-completado {
+  background-color: #4CAF50 !important;
+  color: white;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 0.375rem;
+  display: inline-block;
+}
+
+.badge-pendiente {
+  background-color: #FF9800 !important;
+  color: white;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 0.375rem;
+  display: inline-block;
+}
+
+.badge-proceso {
+  background-color: #2196F3 !important;
+  color: white;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 0.375rem;
+  display: inline-block;
+}
+
+.badge-cancelado {
+  background-color: #F44336 !important;
+  color: white;
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 700;
+  border-radius: 0.375rem;
+  display: inline-block;
+}
+
+/* ========================================
+   RESPONSIVE - DISEÑO MÓVIL
+   ======================================== */
+
+@media (max-width: 576px) {
+  .eliminar-container {
+    padding: 20px 10px;
+  }
+  
+  .card {
+    max-width: 100%;
+  }
+  
+  .botones-centrados {
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+  }
+  
+  .botones-centrados .btn {
+    width: 100% !important;
+  }
+}
+
+/* ========================================
+   ESTILOS ADICIONALES PARA SWEETALERT2
+   ======================================== */
+
+.swal2-center-popup {
+  font-family: inherit !important;
+}
+
+.swal2-center-popup .swal2-title {
+  font-size: 1.5rem !important;
+}
+
+.swal2-center-popup .swal2-content {
+  font-size: 1rem !important;
+}
+}

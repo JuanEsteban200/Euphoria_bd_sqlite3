@@ -128,6 +128,10 @@ class Pedido(models.Model):
         help_text="Fecha estimada de entrega del pedido."
     )
 
+    def get_total_pedido(self):
+        
+        return sum(detalle.subtotal for detalle in self.detalles.all())
+
     def __str__(self):
         return f"Pedido #{self.id_pedido} - Cliente: {self.id_cliente} - {self.fecha}"
 

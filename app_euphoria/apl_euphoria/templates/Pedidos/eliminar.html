@@ -5,19 +5,34 @@
   <h1 class="titulo">🗑Eliminar Pedido</h1>
 
   <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar a este pedido?</h2>
+    <h2 class="text-danger mb-4">¿Deseas eliminar este pedido?</h2>
     <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
-    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
+    <p><strong>Cliente:</strong> {{ object.id_cliente }}</p>
     <p><strong>Fecha:</strong> {{ object.fecha|date:"Y-m-d" }}</p>
+    <p><strong>Estado:</strong>
+      {% if object.estado == 'C' %}
+        Completado
+      {% elif object.estado == 'P' %}
+        Pendiente
+      {% elif object.estado == 'E' %}
+        En proceso
+      {% elif object.estado == 'X' %}
+        Cancelado
+      {% endif %}
+    </p>
+    <p><strong>Método de pago:</strong> {{ object.get_metodo_pago_display }}</p>
+    <p><strong>Fecha de entrega:</strong> {{ object.fecha_entrega|date:"Y-m-d"|default:"No definida" }}</p>
+    <p><strong>Observaciones:</strong> {{ object.observaciones|default:"-" }}</p>
+    <p><strong>Total:</strong> ${{ object.get_total_pedido|floatformat:2|default:"0.00" }}</p>
 
     <form method="post" class="eliminar-form" id="formEliminar">
       {% csrf_token %}
       <input type="hidden" name="confirm_delete" value="1">
       <button type="submit" class="btn btn-danger">
-        <i class='far fa-trash-alt'></i> Sí, eliminar
+        <i class="far fa-trash-alt"></i> Sí, eliminar
       </button>
       <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">
-        <i class='fas fa-times'></i> Cancelar
+        <i class="fas fa-times"></i> Cancelar
       </a>
     </form>
   </div>
@@ -56,7 +71,7 @@
 }
 </style>
 
-<!-- Libreria de SweetAlert2 -->
+<!-- Librería de SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- JavaScript para confirmación de eliminación con mensaje de éxito -->

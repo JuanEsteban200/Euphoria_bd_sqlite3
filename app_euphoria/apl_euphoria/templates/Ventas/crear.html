@@ -21,7 +21,7 @@
         <div class="col-md-6">
           <div class="form-check">
             <input class="form-check-input" type="radio" name="tipo_venta" id="venta_presencial" value="presencial" 
-                   {% if not form.id_pedido.value %}checked{% endif %}>
+                   {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
             <label class="form-check-label" for="venta_presencial">
               <i class="fas fa-store me-2"></i><strong>Venta Presencial</strong>
               <small class="d-block text-muted">Agregar productos manualmente</small>
@@ -31,7 +31,7 @@
         <div class="col-md-6">
           <div class="form-check">
             <input class="form-check-input" type="radio" name="tipo_venta" id="venta_pedido" value="pedido"
-                   {% if form.id_pedido.value %}checked{% endif %}>
+                   {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
             <label class="form-check-label" for="venta_pedido">
               <i class="fas fa-clipboard-list me-2"></i><strong>Venta por Pedido</strong>
               <small class="d-block text-muted">Seleccionar un pedido existente</small>
@@ -48,21 +48,21 @@
     
     <!-- Campo oculto para enviar datos de detalles -->
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
-    <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="{% if form.id_pedido.value %}pedido{% else %}presencial{% endif %}">
+    <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}">
     
     <!-- Campos de la Venta Principal -->
     <div class="row">
       {% for field in form %}
         <div class="col-md-4 mb-4 campo-formulario" 
-             {% if field.name == 'id_pedido' %}id="campo_pedido" style="{% if not form.id_pedido.value %}display: none;{% endif %}"{% endif %}>
+             {% if field.name == 'id_pedido' %}id="campo_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}"{% endif %}>
           <label for="{{ field.id_for_label }}" class="form-label">
             <strong>{{ field.label }}</strong>
-            {% if field.name == 'id_cliente' %}<span class="cliente-requerido text-danger" style="{% if not form.id_pedido.value %}display: none;{% endif %}">*</span>{% endif %}
-            {% if field.name == 'id_pedido' %}<span class="pedido-requerido text-danger" style="{% if not form.id_pedido.value %}display: none;{% endif %}">*</span>{% endif %}
+            {% if field.name == 'id_cliente' %}<span class="cliente-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
+            {% if field.name == 'id_pedido' %}<span class="pedido-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
           </label>
           {% if field.name == 'id_cliente' %}
             {{ field|add_class:'form-control cliente-field' }}
-            <small class="text-muted cliente-opcional" style="{% if form.id_pedido.value %}display: none;{% endif %}">Opcional para ventas presenciales</small>
+            <small class="text-muted cliente-opcional" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">Opcional para ventas presenciales</small>
           {% elif field.name == 'id_pedido' %}
             {{ field|add_class:'form-control pedido-field' }}
             <small class="text-muted">Seleccionar pedido para procesar</small>
@@ -79,7 +79,7 @@
     <hr>
     
     <!-- Sección para venta presencial -->
-    <div id="seccion_presencial" style="{% if form.id_pedido.value %}display: none;{% endif %}">
+    <div id="seccion_presencial" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">
       <h4>Detalles de Productos</h4>
       <div id="detalle-list">
         <!-- Los detalles se añadirán aquí dinámicamente -->
@@ -95,7 +95,7 @@
     </div>
     
     <!-- Sección para venta por pedido -->
-    <div id="seccion_pedido" style="{% if not form.id_pedido.value %}display: none;{% endif %}">
+    <div id="seccion_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">
       <h4>Información del Pedido</h4>
       <div id="info_pedido_seleccionado">
         <p class="text-muted">Selecciona un pedido para ver sus detalles</p>
@@ -120,7 +120,7 @@
       <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
       <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
       <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal" id="btn_agregar_producto"
-              style="{% if form.id_pedido.value %}display: none;{% endif %}">
+              style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">
         <i class="fas fa-plus"></i> Agregar Producto
       </button>
     </div>
@@ -179,9 +179,16 @@ $(document).ready(function() {
     let detallesVenta = [];
     let productos = [];
     let pedidos = [];
-    let tipoVentaActual = '{% if form.id_pedido.value %}pedido{% else %}presencial{% endif %}';
-    let pedidoSeleccionadoId = '{{ form.id_pedido.value|default:"" }}';
-    let clienteSeleccionadoId = '{{ form.id_cliente.value|default:"" }}';
+    
+    // CORREGIDO: Determinar tipo inicial desde el template
+    let tipoVentaActual = '{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}';
+    let pedidoSeleccionadoId = '{{ pedido_id_preservado|default:"" }}{% if not pedido_id_preservado %}{{ form.id_pedido.value|default:"" }}{% endif %}';
+    let clienteSeleccionadoId = '{{ cliente_id_preservado|default:"" }}{% if not cliente_id_preservado %}{{ form.id_cliente.value|default:"" }}{% endif %}';
+
+    console.log('=== VALORES INICIALES ===');
+    console.log('Tipo de venta inicial:', tipoVentaActual);
+    console.log('Pedido inicial:', pedidoSeleccionadoId);
+    console.log('Cliente inicial:', clienteSeleccionadoId);
 
     // Cargar productos desde Django
     try {
@@ -201,7 +208,7 @@ $(document).ready(function() {
         pedidos = [];
     }
 
-    // Función para preservar valores del formulario
+    // CORREGIDO: Función para preservar estado del formulario
     function preservarEstadoFormulario() {
         console.log('=== PRESERVANDO ESTADO DEL FORMULARIO ===');
         console.log('Tipo de venta actual:', tipoVentaActual);
@@ -212,35 +219,41 @@ $(document).ready(function() {
         $(`input[name="tipo_venta"][value="${tipoVentaActual}"]`).prop('checked', true);
         
         if (tipoVentaActual === 'pedido') {
-            $('.cliente-field').val(clienteSeleccionadoId);
-            $('.pedido-field').val(pedidoSeleccionadoId);
+            if (clienteSeleccionadoId) {
+                $('.cliente-field').val(clienteSeleccionadoId);
+            }
             if (pedidoSeleccionadoId) {
+                $('.pedido-field').val(pedidoSeleccionadoId);
                 cargarInfoPedido(pedidoSeleccionadoId);
             }
         }
     }
 
-    // Función para poblar select de pedidos
+    // CORREGIDO: Función para poblar select de pedidos
     function poblarSelectPedidos() {
-        console.log('Poblando select de pedidos...');
+        console.log('Poblando select de pedidos...', pedidos.length, 'disponibles');
         const $pedidoField = $('.pedido-field');
-        const valorActual = $pedidoField.val();
+        const valorActual = pedidoSeleccionadoId || $pedidoField.val();
         
         $pedidoField.empty();
         $pedidoField.append('<option value="">Seleccione un pedido</option>');
         
         if (pedidos.length > 0) {
             pedidos.forEach(function(pedido) {
-                $pedidoField.append($('<option>', {
+                const option = $('<option>', {
                     value: pedido.id_pedido,
                     text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre || 'Sin cliente'} - ${pedido.estado}`
-                }));
+                });
+                $pedidoField.append(option);
             });
+            
             if (valorActual) {
                 $pedidoField.val(valorActual);
+                console.log('Valor del pedido restaurado:', valorActual);
             }
         } else {
             $pedidoField.append('<option value="" disabled>No hay pedidos disponibles</option>');
+            console.warn('No hay pedidos disponibles para mostrar');
         }
     }
 
@@ -276,11 +289,12 @@ $(document).ready(function() {
             $('.pedido-field').attr('required', true);
             poblarSelectPedidos();
             limpiarProductosAgregados();
+            
             if (pedidos.length === 0) {
                 Swal.fire({
-                    icon: 'info',
+                    icon: 'warning',
                     title: 'Sin pedidos disponibles',
-                    text: 'No hay pedidos pendientes o confirmados para procesar.',
+                    text: 'No hay pedidos pendientes o confirmados para procesar. Verifique que existan pedidos en estado "Pendiente" o "Completado" que no hayan sido procesados.',
                     confirmButtonText: 'Entendido'
                 });
             }
@@ -521,13 +535,12 @@ $(document).ready(function() {
             timer: 1500,
             showConfirmButton: false,
             didClose: () => {
-                // Asegurarse de que el overlay se limpie
                 $('.modal-backdrop').remove();
                 $('body').removeClass('modal-open');
                 $('body').css('overflow', 'auto');
             }
         }).then(() => {
-            llenarSelectProductos(); // Actualizar select después de cerrar
+            llenarSelectProductos();
         });
     });
 
@@ -554,7 +567,7 @@ $(document).ready(function() {
                 });
                 actualizarTotal();
                 Swal.fire('Eliminado', 'El producto fue eliminado', 'success');
-                llenarSelectProductos(); // Actualizar select después de eliminar
+                llenarSelectProductos();
             }
         });
     });
@@ -619,13 +632,23 @@ $(document).ready(function() {
     console.log('Pedido inicial:', pedidoSeleccionadoId);
     console.log('Cliente inicial:', clienteSeleccionadoId);
     
-    if (tipoVentaActual === 'pedido') poblarSelectPedidos();
+    // CORREGIDO: Inicialización según tipo de venta
+    if (tipoVentaActual === 'pedido') {
+        poblarSelectPedidos();
+        if (pedidoSeleccionadoId) {
+            cargarInfoPedido(pedidoSeleccionadoId);
+        }
+    }
+    
+    // Siempre restaurar datos y preservar estado
     restaurarDatosFromPost();
     preservarEstadoFormulario();
+    
     if (tipoVentaActual === 'presencial') {
         llenarSelectProductos();
         actualizarTotal();
     }
+    
     console.log('=== APLICACIÓN INICIALIZADA ===');
 });
 </script>
