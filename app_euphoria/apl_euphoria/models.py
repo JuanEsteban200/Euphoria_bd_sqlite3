@@ -1,6 +1,5 @@
 from django.db import models
 from django.core.validators import MinValueValidator
-# Create your models here.
 
 class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
@@ -10,13 +9,14 @@ class Administrador(models.Model):
     
     def __str__(self):
         return self.nombre
+
 class MetodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
     TRANSFERENCIA = 'transferencia', 'Transferencia'
     NEQUI = 'nequi', 'Nequi'
     DAVIPLATA = 'daviplata', 'Daviplata'
-    
+
 class Producto(models.Model):
     id_producto = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
@@ -36,6 +36,7 @@ class Cliente(models.Model):
     numero_telefono = models.CharField(max_length=20)
 
     def __str__(self):
+        
         return self.nombre
 
 class Vendedor(models.Model):
@@ -47,33 +48,56 @@ class Vendedor(models.Model):
 
     def __str__(self):
         return self.nombre
-    
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
-    id_factura = models.ForeignKey(
-        'Factura',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-    
-        related_name='ventas'
-    )
-    metodo_pago = models.CharField(
-        max_length=20,
-        choices=MetodoPago.choices,
-        null=True,
-        blank=True
-    )
-    total = models.DecimalField(max_digits=10, decimal_places=2)
+    metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
+    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     fecha = models.DateField()
-    cantidad = models.IntegerField()
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    detalles = models.TextField()
+    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)  # Permitir nulos
+
+    def __str__(self):
+        return f"Venta {self.id_venta}"
+
+    def save(self, *args, **kwargs):
+        # CORRECCIÓN: No calcular total automáticamente en save()
+        # El total se calculará manualmente en las views
+        super().save(*args, **kwargs)
+    
+    def calcular_total(self):
+        """Método separado para calcular el total"""
+        if self.pk:  # Solo si ya tiene ID
+            return sum(detalle.subtotal for detalle in self.detalles.all())
+        return 0
+
+class DetalleVenta(models.Model):
+    venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
+    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
+    cantidad = models.IntegerField(default=1)
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+
+    def save(self, *args, **kwargs):
+        # Calcular subtotal antes de guardar
+        self.subtotal = self.cantidad * self.precio_unitario
+        super().save(*args, **kwargs)
+        
+        # CORRECCIÓN: Actualizar el total de la venta DESPUÉS de guardar el detalle
+        if self.venta_id:
+            self.actualizar_total_venta()
+
+    def actualizar_total_venta(self):
+        """Actualiza el total de la venta asociada"""
+        if self.venta and self.venta.pk:
+            total = sum(detalle.subtotal for detalle in self.venta.detalles.all())
+            # Usar update() para evitar llamar save() recursivo
+            Venta.objects.filter(pk=self.venta.pk).update(total=total)
+
+    def __str__(self):
+        return f"{self.producto} (x{self.cantidad}) - ${self.subtotal}"
+
+
 
 class Pedido(models.Model):
     ESTADO_CHOICES = [
@@ -99,14 +123,19 @@ class Pedido(models.Model):
     activo = models.BooleanField(default=False)
     metodo_pago = models.CharField(max_length=2, choices=METODO_PAGO_CHOICES, default='EF')
     observaciones = models.TextField(blank=True, null=True)
+    fecha_entrega = models.DateField(
+        blank=True,
+        null=True,
+        help_text="Fecha estimada de entrega del pedido."
+    )
 
     def __str__(self):
         return f"Pedido #{self.id_pedido} - Cliente: {self.id_cliente} - {self.fecha}"
 
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
-    id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE)
-    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')
     cantidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
@@ -117,8 +146,7 @@ class DetallePedido(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.id_producto.nombre}"
-
+        return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'

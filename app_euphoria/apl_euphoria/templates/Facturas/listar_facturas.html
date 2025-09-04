@@ -29,7 +29,7 @@
         </tr>
       </thead>
       <tbody>
-        {% for factura in object_list %}
+        {% for factura in facturas %}
         <tr>
           <td>{{ factura.id_factura }}</td>
           <td>{{ factura.fecha|date:"d/m/Y" }}</td>
@@ -39,7 +39,7 @@
           <td>{{ factura.descripcion }}</td>
           <td>{{ factura.metodo_pago }}</td>
           <td>{{ factura.cantidad }}</td>
-          <td>{{ factura.precio_unitario }}<step="100" min="100" name="precio_unitario" ...>
+          <td>{{ factura.precio_unitario }}
 </td>
           <td>{{ factura.total }}</td>
           <td class="text-center">
@@ -112,9 +112,7 @@ $(document).ready(function() {
     $('#tabla-generica').DataTable({
         responsive: true,
         autoWidth: false,
-        language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
-        },
+        language: {url: '../../static/json/es-ES.json'},
     });
 
     // Confirmación para editar
@@ -135,25 +133,7 @@ $(document).ready(function() {
         });
     });
 
-    // Confirmación para eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
-        e.preventDefault();
-        var url = $(this).attr('href');
-        Swal.fire({
-            title: 'Eliminar Factura',
-            text: '¿Estás seguro de que deseas eliminar esta factura?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = url;
-            }
-        });
-    });
+
 
     // Configuración del modal
     var facturaModal = new bootstrap.Modal(document.getElementById('facturaModal'), {
@@ -342,12 +322,12 @@ $(document).ready(function() {
               <span>${row.find('td:nth-child(10)').text()}</span>
             </div>
             <div class="factura-totals-row">
-              <span>IVA (1%):</span>
-              <span>${(parseFloat(row.find('td:nth-child(10)').text().replace('.', '').replace(',', '.')) * 0.01).toFixed(2)}</span>
+              <span>IVA (2%):</span>
+              <span>${(parseFloat(row.find('td:nth-child(10)').text().replace('.', '').replace(',', '.')) * 001).toFixed(2)}</span>
             </div>
             <div class="factura-totals-row" style="font-weight: bold;">
               <span>Total:</span>
-              <span>${(parseFloat(row.find('td:nth-child(10)').text().replace('.', '').replace(',', '.')) * 0.010).toFixed(2)}</span>
+              <span>${(parseFloat(row.find('td:nth-child(10)').text().replace('.', '').replace(',', '.')) * 001).toFixed(2)}</span>
             </div>
           </div>
 

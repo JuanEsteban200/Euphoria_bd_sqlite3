@@ -114,19 +114,20 @@ $(document).ready(function () {
     });
   });
 
-  
-  // Mostrar mensajes con SweetAlert2
-  {% if messages %}
-    {% for message in messages %}
-      Swal.fire({
-        icon: 'success',
-        title: '{{ message|escapejs }}',
-        showConfirmButton: false,
-        timer: 2000
-      });
-    {% endfor %}
-  {% endif %}
-});
+    
+
+    // Mostrar mensajes
+    {% if messages %}
+      {% for message in messages %}
+        Swal.fire({
+          icon: 'success',
+          title: '{{ message|escapejs }}',
+          showConfirmButton: false,
+          timer: 2000
+        });
+      {% endfor %}
+    {% endif %}
+  });
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
