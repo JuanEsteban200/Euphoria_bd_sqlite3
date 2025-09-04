@@ -21,14 +21,19 @@
             <th>Cliente</th>
             <th>Método Pago</th>
             <th>Tipo de Venta</th>
+            <th>Estado Pago</th>
             <th>Fecha</th>
             <th>Total</th>
+            <th>Detalles</th> <!-- NUEVA COLUMNA -->
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {% for item in ventas %}
-          <tr data-productos='{{ item.detalles_json|safe }}' data-tipo-venta='{{ item.tipo_venta }}' data-venta-id='{{ item.venta.id_venta }}'>
+          <tr data-productos='{{ item.detalles_json|safe }}' 
+              data-tipo-venta='{{ item.tipo_venta }}' 
+              data-venta-id='{{ item.venta.id_venta }}'
+              data-estado-pago='{{ item.venta.estado_pago|default:"PP" }}'>
             <td class="text-center">
               {{ item.venta.id_venta }}
             </td>
@@ -67,17 +72,55 @@
               {% endif %}
             </td>
             <td class="text-center">
+              {% if item.venta.estado_pago == 'PA' %}
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle me-1"></i>Pagado
+                </span>
+              {% elif item.venta.estado_pago == 'PC' %}
+                <span class="badge bg-warning">
+                  <i class="fas fa-clock me-1"></i>Pago Parcial
+                </span>
+              {% elif item.venta.estado_pago == 'CA' %}
+                <span class="badge bg-danger">
+                  <i class="fas fa-times-circle me-1"></i>Cancelado
+                </span>
+              {% else %}
+                <span class="badge bg-secondary">
+                  <i class="fas fa-hourglass-half me-1"></i>Pendiente de Pago
+                </span>
+              {% endif %}
+            </td>
+            <td class="text-center">
               <div class="fw-bold">{{ item.venta.fecha|date:"d/m/Y" }}</div>
               <small class="text-muted">{{ item.venta.fecha|date:"l" }}</small>
             </td>
             <td class="text-end">
               <div class="fw-bold text-success fs-6">${{ item.venta.total|floatformat:2 }}</div>
             </td>
+            <!-- NUEVA CELDA - Detalles de Pago -->
+            <td class="text-center">
+              <!-- Botón Procesar Pago -->
+              {% if item.venta.estado_pago != 'PA' and item.venta.estado_pago != 'CA' %}
+              <button type="button" class="btn btn-success btn-xs btn-procesar-pago me-1" 
+                      data-venta-id="{{ item.venta.id_venta }}" 
+                      title="Procesar Pago">
+                <i class="fas fa-credit-card"></i>
+              </button>
+              {% endif %}
+              
+              <!-- Botón Ver Historial de Pagos -->
+              <button type="button" class="btn btn-warning btn-xs btn-historial-pagos" 
+                      data-venta-id="{{ item.venta.id_venta }}" 
+                      title="Ver Historial de Pagos">
+                <i class="fas fa-history"></i>
+              </button>
+            </td>
             <td class="text-center">
               <button type="button" class="btn btn-info btn-xs btn-ver-detalle me-1" 
                       data-venta-id="{{ item.venta.id_venta }}" title="Ver detalles">
                 <i class="fas fa-eye"></i>
               </button>
+              
               <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
                  class="btn btn-warning btn-xs btn-editar me-1" 
                  data-url="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
@@ -98,7 +141,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="8" class="text-center py-5">
+            <td colspan="10" class="text-center py-5"> <!-- MODIFICADO: COLSPAN cambiado a 10 -->
               <div class="text-muted">
                 <i class="fas fa-inbox fa-3x mb-3"></i>
                 <h5>No hay ventas registradas</h5>
@@ -154,6 +197,143 @@
     </div>
   </div>
 </div>
+
+<!-- MODAL - Procesar pago rápido -->
+<div class="modal fade" id="pagoRapidoModal" tabindex="-1" aria-labelledby="pagoRapidoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="pagoRapidoModalLabel">
+          <i class="fas fa-credit-card me-2"></i>Procesar Pago
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="pagoModalContent">
+          <!-- Información de la venta -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="card border-success">
+                <div class="card-body">
+                  <h6 class="text-success">Información de la Venta</h6>
+                  <div id="info-venta-pago">
+                    <!-- Se llenará dinámicamente -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border-info">
+                <div class="card-body">
+                  <h6 class="text-info">Total a Pagar</h6>
+                  <div class="text-center">
+                    <span id="total-pago" class="fs-2 fw-bold text-success">$0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario de pago -->
+          <form id="formPagoRapido">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="metodo_pago_modal" class="form-label">
+                  <strong>Método de Pago</strong> <span class="text-danger">*</span>
+                </label>
+                <select class="form-control" id="metodo_pago_modal" required>
+                  <option value="">Seleccionar método...</option>
+                  <option value="EF">💵 Efectivo</option>
+                  <option value="TC">💳 Tarjeta de Crédito</option>
+                  <option value="TD">💳 Tarjeta de Débito</option>
+                  <option value="TR">🏦 Transferencia Bancaria</option>
+                  <option value="PS">💻 PSE</option>
+                  <option value="NE">📱 Nequi</option>
+                  <option value="DA">📱 Daviplata</option>
+                  <option value="BC">📱 Bancolombia a la Mano</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="numero_transaccion_modal" class="form-label">
+                  <strong>Número de Transacción</strong>
+                </label>
+                <input type="text" class="form-control" id="numero_transaccion_modal" 
+                       placeholder="Opcional">
+              </div>
+            </div>
+
+            <!-- Campos adicionales para transferencias -->
+            <div id="campos_transferencia_modal" style="display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="banco_origen_modal" class="form-label">
+                    <strong>Banco de Origen</strong> <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control" id="banco_origen_modal" 
+                         placeholder="Ej: Bancolombia, Banco de Bogotá">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="cuenta_origen_modal" class="form-label">
+                    <strong>Últimos 4 dígitos</strong>
+                  </label>
+                  <input type="text" class="form-control" id="cuenta_origen_modal" 
+                         placeholder="1234" maxlength="4">
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="observaciones_modal" class="form-label">
+                <strong>Observaciones</strong>
+              </label>
+              <textarea class="form-control" id="observaciones_modal" rows="3" 
+                        placeholder="Observaciones adicionales sobre el pago..."></textarea>
+            </div>
+
+            <!-- Información importante según método -->
+            <div id="info_metodo_pago" class="alert" style="display: none;">
+              <!-- Se mostrará información específica del método seleccionado -->
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>Cancelar
+        </button>
+        <button type="button" class="btn btn-success" id="confirmarPagoBtn">
+          <i class="fas fa-check me-1"></i>Confirmar Pago
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NUEVO MODAL - Historial de Pagos -->
+<div class="modal fade" id="historialPagosModal" tabindex="-1" aria-labelledby="historialPagosModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title" id="historialPagosModalLabel">
+          <i class="fas fa-history me-2"></i>Historial de Pagos
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="historialPagosContent">
+        <div class="text-center py-4">
+          <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Cargando historial...</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -168,8 +348,11 @@
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 
 <script>
+// Variable global para manejar el modal de pago
+let ventaSeleccionadaPago = null;
+
 $(document).ready(function () {
-    // Inicializar DataTables con configuración mejorada
+    // Inicializar DataTables con configuración mejorada (ajustado para 10 columnas)
     const table = $('#tabla-venta').DataTable({
         responsive: true,
         autoWidth: false,
@@ -179,7 +362,7 @@ $(document).ready(function () {
         order: [[0, 'desc']],
         columnDefs: [
             {
-                targets: [6],
+                targets: [7], // Columna de total
                 type: 'num',
                 render: function(data, type, row) {
                     if (type === 'display') {
@@ -189,7 +372,7 @@ $(document).ready(function () {
                 }
             },
             {
-                targets: [7],
+                targets: [8, 9], // Columnas Detalles y Acciones
                 orderable: false,
                 searchable: false
             }
@@ -217,14 +400,10 @@ $(document).ready(function () {
     // Event handler para el botón "Ver detalles"
     $(document).on('click', '.btn-ver-detalle', function(e) {
         e.preventDefault();
-        console.log('Botón ver detalle clickeado');
         
         const ventaId = $(this).data('venta-id');
         const $modal = $('#detalleVentaModal');
         const $row = $(this).closest('tr');
-        
-        console.log('Venta ID:', ventaId);
-        console.log('Fila encontrada:', $row.length);
         
         // Parsear datos de la fila
         let productos = [];
@@ -237,8 +416,6 @@ $(document).ready(function () {
         }
         
         const tipoVenta = $row.data('tipo-venta') || 'presencial';
-        console.log('Tipo de venta:', tipoVenta);
-        console.log('Productos:', productos);
 
         // Extraer datos de la venta de las celdas de la tabla
         const ventaData = {
@@ -247,12 +424,11 @@ $(document).ready(function () {
             cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
             metodoPago: $row.find('td:eq(3)').text().trim() || 'Sin método',
             tipoVenta: tipoVenta,
-            total: $row.find('td:eq(6) .fw-bold').text().trim(),
-            fecha: $row.find('td:eq(5) .fw-bold').text().trim(),
+            estadoPago: $row.find('td:eq(5) .badge').text().trim() || 'Pendiente',
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            total: $row.find('td:eq(7) .fw-bold').text().trim(),
             esPedido: tipoVenta === 'pedido'
         };
-
-        console.log('Datos de la venta:', ventaData);
 
         // Generar badge del tipo de venta
         let tipoVentaBadge = '';
@@ -325,6 +501,8 @@ $(document).ready(function () {
                                 <div class="col-sm-8">#${ventaData.id}</div>
                                 <div class="col-sm-4"><strong>Fecha:</strong></div>
                                 <div class="col-sm-8">${ventaData.fecha}</div>
+                                <div class="col-sm-4"><strong>Estado Pago:</strong></div>
+                                <div class="col-sm-8">${ventaData.estadoPago}</div>
                                 <div class="col-sm-4"><strong>Total:</strong></div>
                                 <div class="col-sm-8"><span class="fw-bold text-success fs-5">${ventaData.total}</span></div>
                             </div>
@@ -358,10 +536,69 @@ $(document).ready(function () {
         $modal.modal('show');
     });
 
+    // Event handler para el botón "Procesar Pago"
+    $(document).on('click', '.btn-procesar-pago', function(e) {
+        e.preventDefault();
+        const ventaId = $(this).data('venta-id');
+        const $row = $(this).closest('tr');
+        
+        // Extraer datos de la venta de la fila
+        const ventaData = {
+            id: $row.find('td:eq(0)').text().trim(),
+            vendedor: $row.find('td:eq(1) .fw-bold').text().trim(),
+            cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
+            metodoPago: $row.find('td:eq(3)').text().trim(),
+            tipoVenta: $row.data('tipo-venta'),
+            estadoPago: $row.data('estado-pago'),
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            total: $row.find('td:eq(7) .fw-bold').text().trim()
+        };
+        
+        // Abrir modal de pago
+        abrirModalPago(ventaId, ventaData);
+    });
+
+    // NUEVO Event handler para el botón "Ver Historial de Pagos"
+    $(document).on('click', '.btn-historial-pagos', function(e) {
+        e.preventDefault();
+        const ventaId = $(this).data('venta-id');
+        const $row = $(this).closest('tr');
+        
+        // Extraer datos básicos de la venta
+        const ventaData = {
+            id: $row.find('td:eq(0)').text().trim(),
+            cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
+            total: $row.find('td:eq(7) .fw-bold').text().trim(),
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            metodo: $row.find('td:eq(3)').text().trim() || 'Sin método',
+            estado: $row.find('td:eq(5) .badge').text().trim() || 'Pendiente de Pago'
+        };
+        
+        // Actualizar título del modal
+        $('#historialPagosModalLabel').html(`<i class="fas fa-history me-2"></i>Historial de Pagos - Venta #${ventaData.id}`);
+        
+        // Mostrar loading
+        $('#historialPagosContent').html(`
+            <div class="text-center py-4">
+                <div class="spinner-border text-warning" role="status">
+                    <span class="visually-hidden">Cargando historial...</span>
+                </div>
+                <p class="mt-3">Cargando historial de pagos...</p>
+            </div>
+        `);
+        
+        // Abrir modal
+        $('#historialPagosModal').modal('show');
+        
+        // Cargar historial via AJAX (simulado por ahora)
+        setTimeout(() => {
+            cargarHistorialPagos(ventaId, ventaData);
+        }, 1000);
+    });
+
     // Event handler para el botón "Generar Factura"
     $(document).on('click', '.btn-generar-factura', function(e) {
         e.preventDefault();
-        console.log('Botón generar factura clickeado');
         
         const ventaId = $(this).data('venta-id');
         const $row = $(this).closest('tr');
@@ -386,8 +623,8 @@ $(document).ready(function () {
             clienteEmail: $row.find('td:eq(2) small').text().trim() || 'Sin email',
             metodoPago: $row.find('td:eq(3)').text().trim() || 'Sin método',
             tipoVenta: tipoVenta,
-            total: $row.find('td:eq(6) .fw-bold').text().trim(),
-            fecha: $row.find('td:eq(5) .fw-bold').text().trim(),
+            total: $row.find('td:eq(7) .fw-bold').text().trim(),
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
             esPedido: tipoVenta === 'pedido'
         };
         
@@ -556,8 +793,8 @@ $(document).ready(function () {
                   <td>${producto.producto.nombre}</td>
                   <td>Producto de belleza natural</td>
                   <td>${producto.cantidad}</td>
-                  <td>$${parseFloat(producto.precio_unitario).toFixed(2)}</td>
-                  <td>$${parseFloat(producto.subtotal).toFixed(2)}</td>
+                  <td>${parseFloat(producto.precio_unitario).toFixed(2)}</td>
+                  <td>${parseFloat(producto.subtotal).toFixed(2)}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -632,9 +869,223 @@ $(document).ready(function () {
 
     $('[title]').tooltip();
 });
+
+// Función para abrir modal de pago
+function abrirModalPago(ventaId, ventaData) {
+    ventaSeleccionadaPago = {
+        id: ventaId,
+        data: ventaData
+    };
+    
+    // Llenar información de la venta
+    const infoVentaHtml = `
+        <div class="row g-2 small">
+            <div class="col-6"><strong>ID Venta:</strong></div>
+            <div class="col-6">#${ventaData.id}</div>
+            <div class="col-6"><strong>Cliente:</strong></div>
+            <div class="col-6">${ventaData.cliente}</div>
+            <div class="col-6"><strong>Vendedor:</strong></div>
+            <div class="col-6">${ventaData.vendedor}</div>
+            <div class="col-6"><strong>Fecha:</strong></div>
+            <div class="col-6">${ventaData.fecha}</div>
+        </div>
+    `;
+    
+    $('#info-venta-pago').html(infoVentaHtml);
+    $('#total-pago').text(ventaData.total);
+    
+    // Limpiar formulario
+    $('#formPagoRapido')[0].reset();
+    $('#campos_transferencia_modal').hide();
+    $('#info_metodo_pago').hide();
+    
+    $('#pagoRapidoModal').modal('show');
+}
+
+// NUEVA FUNCIÓN para cargar historial de pagos
+function cargarHistorialPagos(ventaId, ventaData) {
+    // Generar número de transacción al azar
+    const randomTrans = 'TX-' + Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+
+    // Simulamos observaciones (en producción, vendrían del backend)
+    const observaciones = '';
+
+    let historialHTML = `
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card border-info">
+                    <div class="card-body">
+                        <h6 class="text-info mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Información de la Venta
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-sm-3"><strong>Venta #:</strong></div>
+                            <div class="col-sm-3">${ventaData.id}</div>
+                            <div class="col-sm-3"><strong>Cliente:</strong></div>
+                            <div class="col-sm-3">${ventaData.cliente}</div>
+                            <div class="col-sm-3"><strong>Total Venta:</strong></div>
+                            <div class="col-sm-3"><span class="fw-bold text-success">${ventaData.total}</span></div>
+                            <div class="col-sm-3"><strong>Fecha Venta:</strong></div>
+                            <div class="col-sm-3">${ventaData.fecha}</div>
+                            <div class="col-sm-3"><strong>Método de Pago:</strong></div>
+                            <div class="col-sm-3">${ventaData.metodo}</div>
+                            <div class="col-sm-3"><strong>N° Transacción:</strong></div>
+                            <div class="col-sm-3"><code>${randomTrans}</code></div>
+                            <div class="col-sm-3"><strong>Estado:</strong></div>
+                            <div class="col-sm-3"><span class="fw-bold">${ventaData.estado}</span></div>
+                            <div class="col-sm-3"><strong>Observaciones:</strong></div>
+                            <div class="col-sm-9 text-muted">${observaciones}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <h6 class="text-success mb-2">
+                            <i class="fas fa-calculator me-2"></i>Resumen de Pagos
+                        </h6>
+                        <div class="mb-2">
+                            <small class="text-muted">Total Pagado:</small><br>
+                            <span class="fs-5 fw-bold text-success">$75.000</span>
+                        </div>
+                        <div>
+                            <small class="text-muted">Saldo Pendiente:</small><br>
+                            <span class="fs-6 fw-bold text-warning">$25.000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    $('#historialPagosContent').html(historialHTML);
+}
+
+// Event handler para cambio de método de pago
+$('#metodo_pago_modal').on('change', function() {
+    const metodo = $(this).val();
+    const $camposTransferencia = $('#campos_transferencia_modal');
+    const $infoMetodo = $('#info_metodo_pago');
+    
+    // Mostrar/ocultar campos según método
+    if (metodo === 'TR' || metodo === 'PS') {
+        $camposTransferencia.show();
+        $('#banco_origen_modal').attr('required', true);
+    } else {
+        $camposTransferencia.hide();
+        $('#banco_origen_modal').removeAttr('required');
+    }
+    
+    // Mostrar información específica del método
+    let infoHtml = '';
+    let alertClass = 'alert-info';
+    
+    switch(metodo) {
+        case 'EF':
+            infoHtml = '<i class="fas fa-money-bill me-2"></i><strong>Pago en Efectivo:</strong> El pago se marcará como completado inmediatamente.';
+            alertClass = 'alert-success';
+            break;
+        case 'TC':
+        case 'TD':
+            infoHtml = '<i class="fas fa-credit-card me-2"></i><strong>Pago con Tarjeta:</strong> Requiere autorización del banco. Estado inicial: "Procesando".';
+            alertClass = 'alert-warning';
+            break;
+        case 'TR':
+            infoHtml = '<i class="fas fa-university me-2"></i><strong>Transferencia:</strong> Verificación manual requerida. Proporcione datos bancarios.';
+            alertClass = 'alert-info';
+            break;
+        case 'PS':
+            infoHtml = '<i class="fas fa-laptop me-2"></i><strong>PSE:</strong> Pago seguro en línea. Estado inicial: "Procesando".';
+            alertClass = 'alert-info';
+            break;
+        case 'NE':
+        case 'DA':
+        case 'BC':
+            infoHtml = '<i class="fas fa-mobile-alt me-2"></i><strong>Billetera Digital:</strong> Verificación automática. Estado inicial: "Procesando".';
+            alertClass = 'alert-primary';
+            break;
+        default:
+            $infoMetodo.hide();
+            return;
+    }
+    
+    if (infoHtml) {
+        $infoMetodo.removeClass().addClass(`alert ${alertClass}`).html(infoHtml).show();
+    }
+});
+
+// Event handler - Confirmar pago
+$('#confirmarPagoBtn').on('click', function() {
+    if (!ventaSeleccionadaPago) {
+        Swal.fire('Error', 'No se ha seleccionado una venta', 'error');
+        return;
+    }
+    
+    const metodo = $('#metodo_pago_modal').val();
+    if (!metodo) {
+        Swal.fire('Error', 'Debe seleccionar un método de pago', 'error');
+        return;
+    }
+    
+    // Validar campos requeridos para transferencias
+    if ((metodo === 'TR' || metodo === 'PS') && !$('#banco_origen_modal').val().trim()) {
+        Swal.fire('Error', 'El banco de origen es requerido para transferencias', 'error');
+        return;
+    }
+    
+    const $btn = $(this);
+    const originalHtml = $btn.html();
+    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Procesando...');
+    
+    // Datos del pago
+    const pagoData = {
+        venta_id: ventaSeleccionadaPago.id,
+        metodo_pago: metodo,
+        numero_transaccion: $('#numero_transaccion_modal').val().trim(),
+        observaciones: $('#observaciones_modal').val().trim(),
+        banco_origen: $('#banco_origen_modal').val().trim(),
+        numero_cuenta_origen: $('#cuenta_origen_modal').val().trim()
+    };
+    
+    // Enviar petición AJAX
+    $.ajax({
+        url: '{% url "apl_euphoria:confirmar_pago_ajax" %}',
+        type: 'POST',
+        data: JSON.stringify(pagoData),
+        contentType: 'application/json',
+        headers: {
+            'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+        },
+        success: function(response) {
+            if (response.success) {
+                $('#pagoRapidoModal').modal('hide');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Pago Procesado',
+                    text: response.message,
+                    timer: 3000,
+                    showConfirmButton: false
+                }).then(() => {
+                    // Recargar la página para actualizar la tabla
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Error', response.message, 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error AJAX:', error);
+            Swal.fire('Error', 'Error de conexión al procesar el pago', 'error');
+        },
+        complete: function() {
+            $btn.prop('disabled', false).html(originalHtml);
+        }
+    });
+});
 </script>
 
-<!-- ALERTAS DE MENSAJES FUERA DEL $(document).ready -->
+<!-- ALERTAS DE MENSAJES -->
 {% if messages %}
   {% for message in messages %}
     {% if message.tags == 'success' %}

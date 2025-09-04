@@ -1,148 +1,245 @@
-# Importación de módulos necesarios de Django
-from django.views.decorators.csrf import csrf_exempt
-from django.shortcuts import render, redirect
-from apl_euphoria.models import Pago
+# views.py - Vistas de Pago Corregidas
+import json
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
-from apl_euphoria.forms import PagoForm 
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from django.db import transaction
+from django.utils import timezone
+from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, EstadoVentaPago
+from apl_euphoria.forms import PagoForm, PagoRapidoForm, ActualizarEstadoPagoForm
 
-
-
-# Vista basada en clase para listar Pagos
+# Vista para listar pagos
 class PagoListView(ListView):
-    model = Pago
+    model = PagoNuevo
     template_name = 'Pagos/listar_pago.html'
     context_object_name = 'pagos'
-    # paginate_by = 10  # Número de clientes por página
+    paginate_by = 10
 
-# Método para agregar contexto adicional al template
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Lista de Pagos'
-        context['Pago'] = 'Pago'
         return context
 
-    # dispatch método para interceptar las peticiones
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-    
-     # Maneja las peticiones GET con posibilidad de búsqueda
-    def get(self, request, *args, **kwargs):
-        search = request.GET.get('b', '')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_queryset(self):
+        queryset = PagoNuevo.objects.select_related('venta', 'cliente').all()
+        search = self.request.GET.get('b', '')
         if search:
-            self.object_list = Pago.objects.filter(nombre__icontains=search)
-        else:
-            self.object_list = Pago.objects.all()
-        context = self.get_context_data(object_list=self.object_list)
-        return self.render_to_response(context)
-    
+            queryset = queryset.filter(
+                cliente__nombre__icontains=search
+            )
+        return queryset.order_by('-fecha_creacion')
 
-    #def get_queryset(self):
-        #query = self.request.GET.get('q')  # recibe lo que se escribe en el buscador
-       # if query:
-         #   return Cliente.objects.filter(nombre__icontains=query)
-        #return Cliente.objects.all()
-        
-    
-# Vista para crear nuevos pagos  
-
-
+# Vista para crear pagos
 class PagoCreateView(CreateView):
-    model = Pago
- 
+    model = PagoNuevo
     template_name = 'Pagos/crear.html'
-    form_class = PagoForm  # ✅ Aquí usas tu formulario personalizado
+    form_class = PagoForm
     success_url = reverse_lazy('apl_euphoria:pago_lista')
-    
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        venta_id = self.kwargs.get('venta_id') or self.request.GET.get('venta_id')
+        if venta_id:
+            kwargs['venta_id'] = venta_id
+        return kwargs
+
     def form_valid(self, form):
-        messages.success(self.request, '¡Pago creado con éxito!')
+        try:
+            with transaction.atomic():
+                pago = form.save(commit=False)
+                
+                # Si el método es efectivo, marcar como completado automáticamente
+                if pago.metodo_pago == 'efectivo':
+                    pago.estado = EstadoPago.COMPLETADO
+                    pago.fecha_completado = timezone.now()
+                    pago.monto_pagado = pago.monto_total
+                else:
+                    pago.estado = EstadoPago.PROCESANDO
+                
+                pago.save()
+                
+                messages.success(
+                    self.request, 
+                    f'Pago #{pago.id_pago} creado exitosamente. '
+                    f'Estado: {pago.get_estado_display()}'
+                )
+                
+                # Redireccionar según el contexto
+                if 'venta_id' in self.kwargs:
+                    return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
+                
+        except Exception as e:
+            messages.error(self.request, f'Error al crear el pago: {str(e)}')
+            return self.form_invalid(form)
+            
         return super().form_valid(form)
 
-    # Método decorado para interceptar peticiones
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
-     # Maneja peticiones GET (mostrar formulario vacío)
-    def get(self, request, *args, **kwargs):
-        print("Entrando al GET")
-        return super().get(request, *args, **kwargs)
-    
-    # Maneja peticiones POST (procesar formulario)
-    def post(self, request, *args, **kwargs):
-        print("Entrando al POST")
-        return super().post(request, *args, **kwargs)
-    
-     # Agrega contexto adicional al template
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["titulo"] = 'Crear nuevo pago'
-        context["mensaje"] = 'Ingrese los datos del formulario'
+        context['titulo'] = 'Procesar Pago'
+        
+        venta_id = self.kwargs.get('venta_id')
+        if venta_id:
+            try:
+                venta = Venta.objects.get(id_venta=venta_id)
+                context['venta'] = venta
+                context['mensaje'] = f'Procesando pago para Venta #{venta.id_venta}'
+            except Venta.DoesNotExist:
+                context['mensaje'] = 'Venta no encontrada'
+        else:
+            context['mensaje'] = 'Seleccione una venta para procesar el pago'
+            
         return context
-    
 
-
-# Vista para editar pagos existentes
+# Vista para editar pagos
 class PagoUpdateView(UpdateView):
-    model = Pago
+    model = PagoNuevo
     template_name = 'Pagos/editar.html'
-    form_class = PagoForm  # ✅ Aquí también
+    form_class = ActualizarEstadoPagoForm
     success_url = reverse_lazy('apl_euphoria:pago_lista')
-    
+
     def form_valid(self, form):
-        messages.success(self.request, '¡Pago editado exitosamente!')
+        messages.success(self.request, 'Estado del pago actualizado exitosamente')
         return super().form_valid(form)
-    
-    # Método decorado para interceptar peticiones
+
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Entrando al método dispatch")
         return super().dispatch(request, *args, **kwargs)
-    
-     # Maneja peticiones GET (mostrar formulario vacío)
-    def get(self, request, *args, **kwargs):
-        print("Método GET ejecutado - mostrar formulario con datos")
-        return super().get(request, *args, **kwargs)
-    
-        # Maneja peticiones POST (procesar formulario)
-    def post(self, request, *args, **kwargs):
-        print("Método POST ejecutado - procesar formulario")
-        return super().post(request, *args, **kwargs)
- 
-    # Agrega contexto adicional al template
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Editar Pago'
-        context['mensaje'] = 'Actualiza la información del Pago'
+        context['titulo'] = 'Actualizar Estado de Pago'
+        context['mensaje'] = 'Modifique el estado y observaciones del pago'
         return context
-    
-# Vista para eliminar pagos 
+
+# Vista para eliminar pagos (solo si están pendientes)
 class PagoDeleteView(DeleteView):
-    model = Pago
+    model = PagoNuevo
     template_name = 'Pagos/eliminar.html'
-    success_url = reverse_lazy('apl_euphoria:pago_lista')  # Redirige a la lista de clientes
-    
-    # Mensaje de éxito que se mostrará con SweetAlert2
-    def form_valid(self, form):
-        messages.success(self.request, '¡Producto Eliminado exitosamente!')
-        return super().form_valid(form)
-  
-    # Método decorado para interceptar peticiones
+    success_url = reverse_lazy('apl_euphoria:pago_lista')
+
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        
+        obj = self.get_object()
+        if not obj.puede_ser_cancelado:
+            messages.error(
+                request, 
+                'No se puede eliminar un pago que ya ha sido procesado'
+            )
+            return redirect('apl_euphoria:pago_lista')
         return super().dispatch(request, *args, **kwargs)
-    
-    # Agrega contexto adicional al template  
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Pago eliminado exitosamente')
+        return super().form_valid(form)
+
     def get_context_data(self, **kwargs):
-        contex = super().get_context_data(**kwargs)
-        contex ['titulo'] = 'Eliminar Pago'
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Eliminar Pago'
+        return context
+
+# Vista AJAX para confirmar pagos rápidos
+@csrf_exempt
+@require_http_methods(["POST"])
+def confirmar_pago_ajax(request):
+    try:
+        data = json.loads(request.body)
+        venta_id = data.get('venta_id')
+        metodo_pago = data.get('metodo_pago')
         
-        return contex
+        if not venta_id or not metodo_pago:
+            return JsonResponse({
+                'success': False,
+                'message': 'Datos incompletos'
+            })
+
+        with transaction.atomic():
+            venta = get_object_or_404(Venta, id_venta=venta_id)
+            
+            # Crear el pago
+            pago = PagoNuevo.objects.create(
+                venta=venta,
+                cliente=venta.id_cliente,
+                metodo_pago=metodo_pago,
+                monto_total=venta.total,
+                fecha_pago=timezone.now().date(),
+                numero_transaccion=data.get('numero_transaccion', ''),
+                banco_origen=data.get('banco_origen', ''),
+                numero_cuenta_origen=data.get('numero_cuenta_origen', ''),
+                observaciones=data.get('observaciones', ''),
+                estado=EstadoPago.COMPLETADO if metodo_pago == 'efectivo' else EstadoPago.PROCESANDO
+            )
+
+            return JsonResponse({
+                'success': True,
+                'message': f'Pago #{pago.id_pago} procesado exitosamente',
+                'pago_id': pago.id_pago,
+                'estado': pago.get_estado_display()
+            })
+
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': f'Error al procesar el pago: {str(e)}'
+        })
+
+# Vista para actualizar estado de pago
+def actualizar_estado_pago(request, pago_id):
+    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
+    
+    if request.method == 'POST':
+        form = ActualizarEstadoPagoForm(request.POST, instance=pago)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Estado del pago actualizado correctamente')
+            return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
+    else:
+        form = ActualizarEstadoPagoForm(instance=pago)
+    
+    return render(request, 'Pagos/actualizar_estado.html', {
+        'form': form,
+        'pago': pago,
+        'titulo': 'Actualizar Estado de Pago'
+    })
+
+# Vista para mostrar detalle de un pago
+def detalle_pago(request, pago_id):
+    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
+    
+    return render(request, 'Pagos/detalle_pago.html', {
+        'pago': pago,
+        'titulo': f'Detalle del Pago #{pago.id_pago}'
+    })
+
+# Vista para mostrar historial de pagos de una venta
+def lista_pagos(request, venta_id=None):
+    if venta_id:
+        venta = get_object_or_404(Venta, id_venta=venta_id)
+        pagos = PagoNuevo.objects.filter(venta=venta).order_by('-fecha_creacion')
+        template = 'Pagos/historial_pagos.html'
+        context = {
+            'venta': venta,
+            'pagos': pagos,
+            'titulo': f'Historial de Pagos - Venta #{venta.id_venta}'
+        }
+    else:
+        pagos = PagoNuevo.objects.all().order_by('-fecha_creacion')
+        template = 'Pagos/listar_pago.html'
+        context = {
+            'pagos': pagos,
+            'titulo': 'Todos los Pagos'
+        }
+    
+    return render(request, template, context)

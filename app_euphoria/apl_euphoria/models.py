@@ -1,5 +1,8 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.utils import timezone
+from decimal import Decimal
+import uuid
 
 class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
@@ -150,34 +153,8 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
-class metodoPago(models.TextChoices):
-    EFECTIVO = 'efectivo', 'Efectivo'
-    TARJETA = 'tarjeta', 'Tarjeta'
-    TRANSFERENCIA = 'transferencia', 'Transferencia'
-    NEQUI = 'nequi', 'Nequi'
-    DAVIPLATA = 'daviplata', 'Daviplata'
-    
-class ConfirmacionPago(models.TextChoices):
-    PAGADO = 'pagado', 'Pagado'
-    PENDIENTE = 'pendiente', 'Pendiente'
-    NOPAGADO = 'no pago', 'No pago'
-    
-    
-class Pago(models.Model):
-    id_pago = models.AutoField(primary_key=True)
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-    metodo_pago = models.CharField(
-    max_length=20,
-    choices=metodoPago.choices,
-    default=metodoPago.EFECTIVO
-    )
-    monto = models.DecimalField(max_digits=10, decimal_places=2)
-    fecha_pago = models.DateField()
-    confirmacion_pago = models.CharField(
-        max_length=20,
-        choices=ConfirmacionPago.choices,
-        default=ConfirmacionPago.PAGADO
-    )
+
+
 
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
@@ -261,4 +238,114 @@ class Pqr(models.Model):
     telefono_cliente = models.CharField(max_length=20)
     descripcion = models.TextField()
     id_administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+    
+class metodoPago(models.TextChoices):
+    EFECTIVO = 'efectivo', 'Efectivo'
+    TARJETA = 'tarjeta', 'Tarjeta'
+    TRANSFERENCIA = 'transferencia', 'Transferencia'
+    NEQUI = 'nequi', 'Nequi'
+    DAVIPLATA = 'daviplata', 'Daviplata'
+    
+class ConfirmacionPago(models.TextChoices):
+    PAGADO = 'pagado', 'Pagado'
+    PENDIENTE = 'pendiente', 'Pendiente'
+    NOPAGADO = 'no pago', 'No pago'
+class EstadoPago(models.TextChoices):
+    PENDIENTE = 'PE', 'Pendiente'
+    PROCESANDO = 'PR', 'Procesando' 
+    COMPLETADO = 'CO', 'Completado'
+    FALLIDO = 'FA', 'Fallido'
+    CANCELADO = 'CA', 'Cancelado'
+class EstadoVentaPago(models.TextChoices):
+    PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
+    PAGADO = 'PA', 'Pagado'
+    PAGO_PARCIAL = 'PC', 'Pago Parcial'
+    CANCELADO = 'CA', 'Cancelado'
+    
+    
+
+class PagoNuevo(models.Model):
+    id_pago = models.AutoField(primary_key=True)
+    venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='pagos')
+    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
+    
+  
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=metodoPago.choices,
+        default=metodoPago.EFECTIVO
+    )
+    
+    monto_total = models.DecimalField(max_digits=10, decimal_places=2)
+    monto_pagado = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
+    
+    estado = models.CharField(
+        max_length=2, 
+        choices=EstadoPago.choices, 
+        default=EstadoPago.PENDIENTE
+    )
+    
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_pago = models.DateField()
+    fecha_completado = models.DateTimeField(null=True, blank=True)
+    
+    referencia_pago = models.CharField(max_length=100, unique=True, blank=True)
+    numero_transaccion = models.CharField(max_length=50, blank=True)
+    observaciones = models.TextField(blank=True)
+    
+    banco_origen = models.CharField(max_length=100, blank=True)
+    numero_cuenta_origen = models.CharField(max_length=20, blank=True)
+    
+   
+    confirmacion_pago = models.CharField(
+        max_length=20,
+        choices=ConfirmacionPago.choices,  
+        default=ConfirmacionPago.PENDIENTE
+    )
+
+    def save(self, *args, **kwargs):
+       
+        if not self.referencia_pago:
+            self.referencia_pago = f"PAG-{uuid.uuid4().hex[:8].upper()}"
+        
+      
+        if self.estado == EstadoPago.COMPLETADO and not self.fecha_completado:
+            self.fecha_completado = timezone.now()
+            self.monto_pagado = self.monto_total
+            self.confirmacion_pago = ConfirmacionPago.PAGADO
+        
+        super().save(*args, **kwargs)
+        
+       
+        self.actualizar_estado_venta()
+    
+    def actualizar_estado_venta(self):
+        """Actualiza el estado de pago de la venta asociada"""
+        if self.venta:
+            pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
+            total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
+            
+            if total_pagado >= self.venta.total:
+                self.venta.estado_pago = EstadoVentaPago.PAGADO
+            elif total_pagado > 0:
+                self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
+            else:
+                self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
+            
+            self.venta.save()
+
+    @property
+    def esta_pendiente(self):
+        return self.estado == EstadoPago.PENDIENTE
+
+    @property
+    def esta_completado(self):
+        return self.estado == EstadoPago.COMPLETADO
+
+    @property
+    def puede_ser_cancelado(self):
+        return self.estado in [EstadoPago.PENDIENTE, EstadoPago.PROCESANDO]
+
+    def __str__(self):
+        return f"Pago #{self.id_pago} - Venta #{self.venta.id_venta} - {self.get_estado_display()}"
     

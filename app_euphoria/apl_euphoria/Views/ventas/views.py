@@ -534,7 +534,7 @@ class VentaDeleteView(DeleteView):
         
         # Si la venta tiene pedido asociado, revertir su estado
         if self.object.id_pedido:
-            self.object.id_pedido.estado = 'P'  # Revertir a Pendiente
+            self.object.id_pedido.estado = 'P'  
             self.object.id_pedido.save()
         
         self.object.delete()
