@@ -1,10 +1,14 @@
 from django import forms
 from django.urls import reverse_lazy
-from django.core.exceptions import ValidationError
+from apl_euphoria.models import *
 from django.utils import timezone
-from django.forms import ModelForm, TextInput, NumberInput, Textarea, EmailInput, Select, DateInput, CheckboxInput
 from dal import autocomplete
-from django_select2.forms import Select2Widget
+from django.urls import reverse_lazy
+from django.core.exceptions import ValidationError
+from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
+from django.utils import timezone
+from django.forms import ModelForm, TextInput, NumberInput, Textarea
+from decimal import Decimal, InvalidOperation
 from django.core.validators import validate_email
 from datetime import date
 from decimal import Decimal
@@ -42,6 +46,21 @@ class VendedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
+from django import forms
+from dal import autocomplete
+from django.urls import reverse_lazy
+from django.core.exceptions import ValidationError
+from django.forms import (
+    
+    TextInput,
+    NumberInput,
+    EmailInput,
+    Select,
+    DateInput,
+    Textarea,
+    CheckboxInput )
+from django.urls import reverse_lazy
+from django.core.validators import validate_email
 
 class ClienteForm(forms.ModelForm):
     class Meta:
@@ -772,6 +791,7 @@ class FacturaForm(forms.ModelForm):
 
 
 
+from apl_euphoria.models import Proveedor
 class ProveedorForm(forms.ModelForm):
     class Meta:
         model = Proveedor
