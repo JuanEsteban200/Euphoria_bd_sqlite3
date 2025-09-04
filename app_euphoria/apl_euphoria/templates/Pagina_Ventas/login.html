@@ -1,131 +1,131 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <title>Euphoria Tienda de Belleza</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css">
-<link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}">
-
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css" />
+    <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}" />
 </head>
-
 <body>
- 
-<div class="contenedor">
-    <div class="contenedor-formulario">
-      <div class="logo">
-       <img src="{% static 'img-pagina/ChatGPT Image 2 abr 2025, 04_49_53 p.m..png' %}" alt="Logo Euphoria">
-        <p>Tienda de belleza y cuidado personal</p>
-      </div>
-
-      <!-- FORMULARIO INICIO -->
-      <form id="loginForm" class="formulario active" method="post">
-        <div class="texto-formulario">
-          <h2 style="font-size: 1.5rem;">Bienvenido</h2>
+    <div class="container">
+        <div class="card" id="card">
+            <!-- Front of the card - Login -->
+            <div class="card-face">
+                <div class="form-content">
+                    <div>
+                        <div class="logo">
+                                <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logoLogin">
+                            <h1 class="titulo-login">Bienvenido</h1>
+                        </div>
+                        <form>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="input" placeholder=" " required />
+                                <span class="placeholder">Usuario o Email</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Contraseña</span>
+                            </div>
+                            <div class="g-recaptcha" data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"></div>
+                            <button type="button" class="btn">Login</button>
+                            <div class="links">
+                                <a id="switch-to-register" href="#">Registrarse</a>
+                                <a href="#">¿Olvidaste la contraseña?</a>
+                            </div>
+                        </form>
+                    </div>
+                    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                </div>
+            </div>
+            <!-- Back of the card - Register -->
+            <div class="card-face card-back">
+                <div class="form-content">
+                    <div>
+                        <div class="logo">
+                            <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logo">
+                            <h1>Únete a Euphoria</h1>
+                        </div>
+                        <form>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="input" placeholder=" " required />
+                                <span class="placeholder">Nombre de usuario</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" class="input" placeholder=" " required />
+                                <span class="placeholder">Correo</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Contraseña</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Confirma la contraseña</span>
+                            </div>
+                            <button type="button" class="btn">Register</button>
+                            <div class="links">
+                                <a id="switch-to-login" href="#">Volver al login</a>
+                            </div>
+                        </form>
+                    </div>
+                    <div>
+                        <div class="divider"><span>O inicia sesion con</span></div>
+                        <div class="social-login">
+                            <div class="social-btn google">
+                                <i class="fab fa-google"></i>
+                            </div>
+                        </div>
+                        <div class="footer">
+                            <p>designed by Euphoria</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="input">
-          <label for="email">Digite su <span id='userLabel'>usuario</span></label>
-          <input placeholder="Ingresa tu usuario" type="text" id="email" required>
-        </div>
-        <div class="input">
-          <label for="contraseña">Contraseña</label>
-          <input placeholder="Ingresa tu contraseña" type="password" id="contraseña" required>
-        </div>
-        <div class="opciones">
-          <a href="#" class="olvido-contraseña">¿Olvidaste tu contraseña?</a>
-          <a href="#" class="crear-cuenta" onclick="mostrarRegistro()">Crear cuenta</a>
-        </div>
-        <div class="selector-usuario">
-          <label for="userType">Tipo de usuario:</label>
-          <select id='userType'>
-            <option value='admin'>Administrador</option>
-            <option value='empleado'>Empleado</option>
-          </select>
-        </div>
-        
-        <!-- Google reCAPTCHA -->
-        <div class="g-recaptcha" data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"></div>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
-          <button type="submit">Iniciar sesión</button>
-          <a href="/index/" class="btn-regresar">
-             <svg class="icono-volver" viewBox="0 0 24 24" fill="white">
-                                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
-                            </svg>
-                            Regresar a inicio
-                        </a>
-        </div>
-      </form>
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-      <!-- FORMULARIO REGISTRO -->
-      <form id="registroForm" class="formulario">
-        <h2>Crear cuenta</h2>
-        <div class="input">
-          <label for="nuevoUsuario">Usuario</label>
-          <input placeholder="Crea tu usuario" type="text" id="nuevoUsuario">
-        </div>
-        <div class="input">
-          <label for="nuevoCorreo">Correo electrónico</label>
-          <input placeholder="Ingresa tu correo" type="email" id="nuevoCorreo">
-        </div>
-        <div class="input">
-          <label for="nuevaContraseña">Contraseña</label>
-          <input placeholder="Crea una contraseña" type="password" id="nuevaContraseña">
-        </div>
-        <div class="opciones">
-          <a href="#" onclick="mostrarLogin()">← Volver a iniciar sesión</a>
-        </div>
-        <button type="submit">Registrarse</button>
-      </form>
     </div>
-  </div>
-  
-  
-  <script>
-    // Función para optimizar la calidad del reCAPTCHA
-    function optimizarCalidadRecaptcha() {
-        const iframe = document.querySelector('.g-recaptcha iframe');
-        
-        if (!iframe) {
-            // Reintentar si el iframe no está cargado aún
-            setTimeout(optimizarCalidadRecaptcha, 100);
-            return;
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const card = document.getElementById("card");
+        const switchToRegister = document.getElementById("switch-to-register");
+        const switchToLogin = document.getElementById("switch-to-login");
+
+        switchToRegister.addEventListener("click", function (e) {
+            e.preventDefault();
+            card.classList.add("flipped");
+        });
+
+        switchToLogin.addEventListener("click", function (e) {
+            e.preventDefault();
+            card.classList.remove("flipped");
+        });
+
+        // Ajustar altura de la tarjeta según el contenido y la pantalla
+        function adjustCardHeight() {
+            const card = document.getElementById("card");
+            // Calcula el alto máximo disponible
+            let vh = window.innerHeight;
+            // Deja un margen superior e inferior
+            let cardHeight = Math.min(580, vh - 40);
+            card.style.height = cardHeight + "px";
         }
-        
-        // Técnica 1: Forzar repintado de alta calidad
-        iframe.style.opacity = '0.99';
-        setTimeout(() => {
-            iframe.style.opacity = '1';
-        }, 10);
-        
-        // Técnica 2: Aplicar filtros de mejora visual
-        iframe.style.filter = 'contrast(1.05) brightness(1.05)';
-        
-        // Técnica 3: Forzar renderizado GPU
-        iframe.style.transform = 'translateZ(0)';
-        
-        console.log('Calidad de reCAPTCHA optimizada');
-    }
-    
-    // Iniciar cuando se cargue la página
-    window.addEventListener('load', function() {
-        optimizarCalidadRecaptcha();
-        
-        // Reintentar después de que se cargue el reCAPTCHA
-        setTimeout(optimizarCalidadRecaptcha, 1000);
-        setTimeout(optimizarCalidadRecaptcha, 2500);
+
+        adjustCardHeight();
+        window.addEventListener("resize", adjustCardHeight);
     });
-    
-    // También mejorar al redimensionar
-    window.addEventListener('resize', optimizarCalidadRecaptcha);
-</script>
-
+    </script>
 </body>
-
-</html> 
+</html>
