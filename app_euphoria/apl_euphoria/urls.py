@@ -1,5 +1,6 @@
 from django.urls import path
 from apl_euphoria.views import index
+from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView
 from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
@@ -11,11 +12,13 @@ from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView,ProductoAutocomplete
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
 from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
+from apl_euphoria.Views.pagos.views import ClienteAutocomplete
+from apl_euphoria.Views.facturas.views import ClienteAutocomplete,ProductoAutocomplete
 from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView,ClienteAutocomplete
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
-from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
+from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, VendedorAutocomplete
 
 
 app_name = 'apl_euphoria'
@@ -34,11 +37,15 @@ urlpatterns = [
     path('vendedores/<int:pk>/editar/', VendedorUpdateView.as_view(), name='vendedor_editar'),
     path('vendedores/<int:pk>/eliminar/', VendedorDeleteView.as_view(), name='vendedor_eliminar'),
     
+    
     # Venta URLs
     path('ventas/', VentaListView.as_view(), name='venta_lista'),
     path('ventas/crear/', VentaCreateView.as_view(), name='venta_crear'),
     path('ventas/<int:pk>/editar/', VentaUpdateView.as_view(), name='venta_editar'),
     path('ventas/<int:pk>/eliminar/', VentaDeleteView.as_view(), name='venta_eliminar'),
+    
+    #Ventas Autocomplete
+    path('vendedor-autocomplete/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
     
     # Cliente URLs
     path('clientes/', ClienteListView.as_view(), name='cliente_lista'),  
@@ -66,12 +73,18 @@ urlpatterns = [
     path('detalles-pedido/crear/', Detalle_PedidoCreateView.as_view(), name='detalle_pedido_crear'),  
     path('detalles-pedido/<int:pk>/editar/', Detalle_PedidoUpdateView.as_view(), name='detalle_pedido_editar'),  
     path('detalles-pedido/<int:pk>/eliminar/', Detalle_PedidoDeleteView.as_view(), name='detalle_pedido_eliminar'),  
+     
 
-    #  Pago URLs
+    # Pago URLs
     path('pagos/', PagoListView.as_view(), name='pago_lista'),  
     path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),  
     path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),  
     path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),  
+    
+    #Pago Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    
+    
 
     # Proveedor URLs
     path('proveedores/', ProveedorListView.as_view(), name='proveedor_lista'),  
@@ -84,6 +97,10 @@ urlpatterns = [
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
     path('compras/eliminar/<int:pk>/', CompraDeleteView.as_view(), name='compra_eliminar'), 
+    
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
+    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
@@ -93,7 +110,14 @@ urlpatterns = [
     path('facturas/', FacturaListView.as_view(), name='factura_lista'),  
     path('facturas/crear/', FacturaCreateView.as_view(), name='factura_crear'),  
     path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),  
-    path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),  
+    path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
+    
+     #Factura Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    
+  
+    
 
     #  Promocion URLs
     path('promociones/', PromocionListView.as_view(), name='promocion_lista'),  
@@ -121,9 +145,16 @@ urlpatterns = [
     path('pqrs/crear/', PqrCreateView.as_view(), name='pqr_crear'),
     path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
     path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
-
-   # Autocomplete URLs
+    
+    # Autocomplete URLs
    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+    
+    path('login/', views.login, name='login'),
+    path('productos_pag/', views.productos, name='productos-pagina'),
+    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+   
+
+
 
 ]

@@ -1,28 +1,43 @@
 {% extends "body.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+<style>
+    /* Estilo adicional para quitar el subrayado del enlace Cancelar */
+    .btn-delete-cancel {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-
-<div class="eliminar-container">
-  <h1 class="titulo">🗑 ELIMINAR COMPRA</h1>
-
-  <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar esta compra?</h2>
-    <p><strong>ID comprar:</strong> {{ object.id_compra }}</p>
-    <p><strong>Nombre de la compra:</strong> {{ object.id_proveedor }}</p>
-    <p><strong>Cantidad:</strong> {{ object.cantidad }}</p>
-    <p><strong>Producto:</strong> {{ object.id_producto }}</p>
-    <p><strong>Precio unitario:</strong> {{ object.precio_unitario }}</p>
-    <p><strong>Fecha de compra:</strong> {{ object.fecha_compra }}</p>
-    <p><strong>Administrador:</strong> {{ object.id_administrador }}</p>
-    
-    <form method="post" class="eliminar-form" id="formEliminar">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-danger">
-        <i class='far fa-trash-alt'></i> Sí, eliminar
-      </button>
-      <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary">
-        <i class='fas fa-times'></i> Cancelar
-      </a>
-    </form>
+<div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+  <div class="modal-delete-header">
+    <i class="fas fa-trash-alt"></i> Eliminar Compra #{{ object.id_compra }}
+  </div>
+  <div class="modal-delete-body">
+    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta compra?</div>
+    <div style="margin-bottom: 10px;"><strong>ID compra:</strong> {{ object.id_compra }}</div>
+    <div style="margin-bottom: 10px;"><strong>Proveedor:</strong> {{ object.id_proveedor }}</div>
+    <div style="margin-bottom: 10px;"><strong>Cantidad:</strong> {{ object.cantidad }}</div>
+    <div style="margin-bottom: 10px;"><strong>Producto:</strong> {{ object.id_producto }}</div>
+    <div style="margin-bottom: 10px;"><strong>Precio unitario:</strong> {{ object.precio_unitario }}</div>
+    <div style="margin-bottom: 10px;"><strong>Fecha de compra:</strong> {{ object.fecha_compra }}</div>
+    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.id_administrador }}</div>
+    <div class="modal-delete-footer">
+      <form method="post" class="form-eliminar-clean" id="formEliminar">
+        {% csrf_token %}
+        <div class="botones-centrados">
+          <button type="submit" class="btn-delete-confirm">
+            <i class="far fa-trash-alt"></i> Sí, eliminar
+          </button>
+          <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn-delete-cancel" style="text-decoration: none;">
+            <i class="fas fa-times"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 

@@ -1,7 +1,8 @@
 # Importación de módulos necesarios de Django
 from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import render, redirect
-from apl_euphoria.models import Pago
+from apl_euphoria.models import Pago, Cliente
+from dal import autocomplete
 from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse_lazy
@@ -87,6 +88,14 @@ class PagoCreateView(CreateView):
         context["mensaje"] = 'Ingrese los datos del formulario'
         return context
     
+#Autocompletado de cliente  
+class ClienteAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Cliente.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+    
 
 
 # Vista para editar pagos existentes
@@ -131,7 +140,7 @@ class PagoDeleteView(DeleteView):
     
     # Mensaje de éxito que se mostrará con SweetAlert2
     def form_valid(self, form):
-        messages.success(self.request, '¡Producto Eliminado exitosamente!')
+        messages.success(self.request, '¡Pago Eliminado exitosamente!')
         return super().form_valid(form)
   
     # Método decorado para interceptar peticiones
@@ -146,3 +155,24 @@ class PagoDeleteView(DeleteView):
         contex ['titulo'] = 'Eliminar Pago'
         
         return contex
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
