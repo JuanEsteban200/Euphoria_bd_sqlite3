@@ -1,60 +1,41 @@
-<<<<<<< HEAD
 {% extends "body.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+<style>
+    /* Estilo adicional para quitar el subrayado del enlace Cancelar */
+    .btn-delete-cancel {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-
-<div class="eliminar-container">
-  <h1 class="titulo">🗑Eliminar Marca</h1>
-
-  <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar a esta marca?</h2>
-    <p><strong>ID de la marca:</strong> {{ object.id_categoria }}</p>
-    <p><strong>Detalles de la marca:</strong> {{ object.detalles }}</p>
-    <p><strong>Precio de la marca:</strong> {{ object.precio }}</p>
-     <p><strong>Cantidad de la marca:</strong> {{ object.cantidad }}</p>
-
-
-    <form method="post" class="eliminar-form" id="formEliminar">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-danger">
-        <i class='far fa-trash-alt'></i> Sí, eliminar
-      </button>
-      <a href="{% url 'apl_euphoria:marca_lista' %}" class="btn btn-secondary">
-        <i class='fas fa-times'></i> Cancelar
-      </a>
-    </form>
+<div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+  <div class="modal-delete-header">
+    <i class="fas fa-trash-alt"></i> Eliminar Marca #{{ object.id_marca }}
+  </div>
+  <div class="modal-delete-body">
+    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta marca?</div>
+    <div style="margin-bottom: 10px;"><strong>ID de la marca:</strong> {{ object.id_marca }}</div>
+    <div style="margin-bottom: 10px;"><strong>Detalles de la marca:</strong> {{ object.detalles }}</div>
+    <div style="margin-bottom: 10px;"><strong>Cantidad de la marca:</strong> {{ object.cantidades }}</div>
+    <div class="modal-delete-footer">
+      <form method="post" class="form-eliminar-clean" id="formEliminar">
+        {% csrf_token %}
+        <div class="botones-centrados">
+          <button type="submit" class="btn-delete-confirm">
+            <i class="far fa-trash-alt"></i> Sí, eliminar
+          </button>
+          <a href="{% url 'apl_euphoria:marca_lista' %}" class="btn-delete-cancel" style="text-decoration: none;">
+            <i class="fas fa-times"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
-
-
-
-
-<!-- Estilos CSS -->
- <style>
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
-
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
-
-.eliminar-box {
-  background-color: #fff0ff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-</style>
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -84,68 +65,4 @@
     });
   });
 </script>
-
-
-
-
-=======
-{% extends "body.html" %}
-{% block content %}
-
-<div class="eliminar-container">
-  <h1 class="titulo">🗑Eliminar Marca</h1>
-
-  <div class="eliminar-box">
-    <h2 class="text-danger mb-4">¿Deseas eliminar a esta marca?</h2>
-    <p><strong>ID de la marca:</strong> {{ object.id_categoria }}</p>
-    <p><strong>Detalles de la marca:</strong> {{ object.detalles }}</p>
-    <p><strong>Precio de la marca:</strong> {{ object.precio }}</p>
-     <p><strong>Cantidad de la marca:</strong> {{ object.cantidad }}</p>
-
-
-    <form method="post" class="eliminar-form">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-danger">
-        <i class='far fa-trash-alt'></i> Sí, eliminar
-      </button>
-      <a href="{% url 'apl_euphoria:marca_lista' %}" class="btn btn-secondary">
-        <i class='fas fa-times'></i> Cancelar
-      </a>
-    </form>
-  </div>
-</div>
-
-
-
-
-<!-- Estilos CSS -->
- <style>
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
-
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
-
-.eliminar-box {
-  background-color: #fff0ff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-</style>
-
-
->>>>>>> Jose
 {% endblock %}
