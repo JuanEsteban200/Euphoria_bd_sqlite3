@@ -3,7 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect,render
 from django.contrib import messages
 from django.views.generic import ListView
-from apl_euphoria.models import Compra
+from apl_euphoria.models import Compra,Producto,Proveedor,Administrador
+from dal import autocomplete
 from apl_euphoria.forms import CompraForm
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -49,6 +50,28 @@ class CompraCreateView(CreateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear compra'
         return context
+    
+    # Vista para autocompletar producto
+class ProductoAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Producto.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+    # Vista para autocompletar proveedor
+class ProveedorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Proveedor.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
+
+class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Administrador.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 class CompraUpdateView(UpdateView):
     model = Compra
     template_name = "Compras/editar.html"

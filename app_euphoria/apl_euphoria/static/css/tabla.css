@@ -1,0 +1,20 @@
+/* Para el footer fijo (conservado) */
+.card-title {
+  color: #2a82bd;
+}
+
+.btn-editar {
+  background-color: #6fa7ca !important; /* azul Bootstrap */
+  border: NONE;
+  color: #fff !important;
+}
+
+.btn btn-primary btn-sm{
+   color : #d170f1 ;
+}
+
+
+
+
+
+

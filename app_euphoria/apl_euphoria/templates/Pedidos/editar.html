@@ -1,34 +1,445 @@
 {% extends "body.html" %}
-
 {% load widget_tweaks %}
+{% load static %}
+
+{% block title %}Editar Pedido - Euphoria{% endblock %}
+
+{% block extra_head %}
+<style>
+.form-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.productos-section {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    border: 2px dashed #dee2e6;
+}
+
+.producto-item {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.btn-remove-product {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.total-section {
+    background-color: #e9ecef;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 15px;
+}
+
+.modal-header {
+    background-color: #007bff;
+    color: white;
+}
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> Editar Pedido </h2>
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
-  <form method="post" id="PedidoForm">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    {% for field in form %}
-      <div class="mb-3">
-        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
-        {% if field.errors %}
-          <div class="text-danger small">{{ field.errors }}</div>
-        {% endif %}
-      </div>
-    {% endfor %}
-    <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
-      <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
-    </div>
-  </form>
+    <h2><i class="fas fa-edit"></i> Editar Pedido #{{ object.id_pedido }}</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post" id="PedidoForm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        
+        <div class="row">
+            <div class="col-md-6">
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
+                        {{ field|add_class:'form-control' }}
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-md-6">
+                <div class="productos-section">
+                    <h4><i class="fas fa-shopping-cart"></i> Productos del Pedido</h4>
+                    <button type="button" class="btn btn-success btn-sm mb-3" id="btn-agregar-detalle">
+                        <i class="fas fa-plus"></i> Agregar Detalle
+                    </button>
+                    
+                    <div id="productos-lista">
+                        <p class="text-muted text-center" id="no-productos">No hay productos agregados</p>
+                    </div>
+                    
+                    <div class="total-section">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Total del Pedido:</strong>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h4 id="total-pedido">$0.00</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Campo oculto para enviar los datos de los detalles -->
+        <input type="hidden" id="detalles_data" name="detalles_data" value="">
+        
+        <div class="botones-container mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Actualizar
+            </button>
+            <button type="button" class="btn btn-success me-2" id="btn-agregar-detalle-2">
+                <i class="fas fa-plus"></i> Agregar Detalle
+            </button>
+            <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
 </div>
+
+<!-- Modal para agregar productos -->
+<div class="modal fade" id="modalAgregarProducto" tabindex="-1" aria-labelledby="modalAgregarProductoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAgregarProductoLabel">
+                    <i class="fas fa-plus-circle"></i> Agregar Producto al Pedido
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-producto">
+                    <div class="mb-3">
+                        <label for="producto-select" class="form-label">Producto</label>
+                        <select class="form-control" id="producto-select" required>
+                            <option value="">Seleccione un producto</option>
+                        </select>
+                        <small class="text-muted">Stock disponible: <span id="stock-disponible">0</span></small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="cantidad-input" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="cantidad-input" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="precio-input" class="form-label">Precio Unitario</label>
+                        <input type="number" class="form-control" id="precio-input" step="100" min="100" required>
+                        <small class="text-muted">Mínimo $100, debe ser múltiplo de 100</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Subtotal</label>
+                        <div class="form-control" id="subtotal-display">$0.00</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-confirmar-producto">
+                    <i class="fas fa-check"></i> Agregar Producto
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+$(document).ready(function() {
+    let productos = [];
+    let productosData = [];
+    let contadorProductos = 0;
+    
+    // Cargar productos desde el servidor
+    try {
+        productos = {{ productos|safe }};
+        console.log('Productos cargados:', productos);
+    } catch (e) {
+        console.error('Error cargando productos:', e);
+        productos = [];
+    }
+    
+    // Cargar detalles existentes
+    {% if detalles_existentes %}
+        try {
+            const detallesExistentes = {{ detalles_existentes|safe }};
+            console.log('Detalles existentes cargados:', detallesExistentes);
+            
+            productosData = detallesExistentes.map(detalle => ({
+                id: detalle.id,
+                producto: detalle.producto,
+                nombre: detalle.nombre,
+                cantidad: detalle.cantidad,
+                precio_unitario: detalle.precio_unitario,
+                subtotal: detalle.cantidad * detalle.precio_unitario
+            }));
+            
+            contadorProductos = Math.max(...productosData.map(p => p.id), 0);
+            
+            actualizarVistaProductos();
+            calcularTotal();
+        } catch (e) {
+            console.error('Error cargando detalles existentes:', e);
+        }
+    {% endif %}
+    
+    // Llenar select de productos en el modal
+    function llenarSelectProductos() {
+        const select = $('#producto-select');
+        select.empty().append('<option value="">Seleccione un producto</option>');
+        
+        productos.forEach(function(producto) {
+            select.append(`<option value="${producto.id_producto}" data-precio="${producto.precio}" data-stock="${producto.stock}">
+                ${producto.nombre} - Stock: ${producto.stock}
+            </option>`);
+        });
+    }
+    
+    // Mostrar modal para agregar producto
+    function mostrarModalProducto(editIndex = null) {
+        llenarSelectProductos();
+        
+        if (editIndex !== null) {
+            // Modo edición
+            const item = productosData[editIndex];
+            $('#producto-select').val(item.producto);
+            $('#cantidad-input').val(item.cantidad);
+            $('#precio-input').val(item.precio_unitario);
+            
+            // Actualizar stock y subtotal
+            actualizarInfoProducto();
+            calcularSubtotal();
+            
+            $('#modalAgregarProductoLabel').html('<i class="fas fa-edit"></i> Editar Producto del Pedido');
+            $('#btn-confirmar-producto').text('Actualizar Producto').data('edit-index', editIndex);
+        } else {
+            // Modo creación
+            $('#form-producto')[0].reset();
+            $('#stock-disponible').text('0');
+            $('#subtotal-display').text('$0.00');
+            $('#modalAgregarProductoLabel').html('<i class="fas fa-plus-circle"></i> Agregar Producto al Pedido');
+            $('#btn-confirmar-producto').text('Agregar Producto').removeData('edit-index');
+        }
+        
+        $('#modalAgregarProducto').modal('show');
+    }
+    
+    // Actualizar información del producto seleccionado
+    function actualizarInfoProducto() {
+        const selectedOption = $('#producto-select option:selected');
+        const stock = selectedOption.data('stock') || 0;
+        const precio = selectedOption.data('precio') || 0;
+        
+        $('#stock-disponible').text(stock);
+        $('#precio-input').val(precio >= 100 ? precio : 100);
+        $('#cantidad-input').attr('max', stock);
+        
+        calcularSubtotal();
+    }
+    
+    // Calcular subtotal en el modal
+    function calcularSubtotal() {
+        const cantidad = parseFloat($('#cantidad-input').val()) || 0;
+        const precio = parseFloat($('#precio-input').val()) || 0;
+        const subtotal = cantidad * precio;
+        
+        $('#subtotal-display').text('$' + subtotal.toFixed(2));
+    }
+    
+    // Validar precio múltiplo de 100
+    function validarPrecio(precio) {
+        return precio >= 100 && precio % 100 === 0;
+    }
+    
+    // Agregar o actualizar producto
+    function confirmarProducto() {
+        const productoId = $('#producto-select').val();
+        const cantidad = parseInt($('#cantidad-input').val());
+        const precio = parseFloat($('#precio-input').val());
+        const editIndex = $('#btn-confirmar-producto').data('edit-index');
+        
+        // Validaciones
+        if (!productoId) {
+            alert('Debe seleccionar un producto');
+            return;
+        }
+        
+        if (!cantidad || cantidad <= 0) {
+            alert('La cantidad debe ser mayor a 0');
+            return;
+        }
+        
+        if (!validarPrecio(precio)) {
+            alert('El precio debe ser mínimo $100 y múltiplo de 100');
+            return;
+        }
+        
+        // Verificar stock
+        const selectedOption = $('#producto-select option:selected');
+        const stockDisponible = selectedOption.data('stock') || 0;
+        
+        if (cantidad > stockDisponible) {
+            alert(`No hay suficiente stock. Disponible: ${stockDisponible}`);
+            return;
+        }
+        
+        // Verificar que el producto no esté duplicado (excepto si estamos editando)
+        const productoExistente = productosData.findIndex((item, index) => 
+            item.producto == productoId && index !== editIndex
+        );
+        
+        if (productoExistente !== -1) {
+            alert('Este producto ya está en el pedido');
+            return;
+        }
+        
+        const productoInfo = productos.find(p => p.id_producto == productoId);
+        const nuevoItem = {
+            id: editIndex !== null ? productosData[editIndex].id : ++contadorProductos,
+            producto: parseInt(productoId),
+            nombre: productoInfo.nombre,
+            cantidad: cantidad,
+            precio_unitario: precio,
+            subtotal: cantidad * precio
+        };
+        
+        if (editIndex !== null) {
+            productosData[editIndex] = nuevoItem;
+        } else {
+            productosData.push(nuevoItem);
+        }
+        
+        actualizarVistaProductos();
+        calcularTotal();
+        $('#modalAgregarProducto').modal('hide');
+    }
+    
+    // Actualizar vista de productos
+    function actualizarVistaProductos() {
+        const container = $('#productos-lista');
+        
+        if (productosData.length === 0) {
+            container.html('<p class="text-muted text-center" id="no-productos">No hay productos agregados</p>');
+            return;
+        }
+        
+        let html = '';
+        productosData.forEach(function(item, index) {
+            html += `
+                <div class="producto-item" data-index="${index}">
+                    <button type="button" class="btn btn-danger btn-sm btn-remove-product" onclick="eliminarProducto(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>${item.nombre}</strong>
+                        </div>
+                        <div class="col-md-2">
+                            Cantidad: <span class="badge bg-primary">${item.cantidad}</span>
+                        </div>
+                        <div class="col-md-2">
+                            $${item.precio_unitario.toFixed(2)}
+                        </div>
+                        <div class="col-md-2">
+                            <strong>$${item.subtotal.toFixed(2)}</strong>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarProducto(${index})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.html(html);
+    }
+    
+    // Calcular total
+    function calcularTotal() {
+        const total = productosData.reduce((sum, item) => sum + item.subtotal, 0);
+        $('#total-pedido').text('$' + total.toFixed(2));
+        
+        // Actualizar campo hidden para envío
+        $('#detalles_data').val(JSON.stringify(productosData));
+    }
+    
+    // Eliminar producto
+    window.eliminarProducto = function(index) {
+        if (confirm('¿Está seguro de eliminar este producto?')) {
+            productosData.splice(index, 1);
+            actualizarVistaProductos();
+            calcularTotal();
+        }
+    }
+    
+    // Editar producto
+    window.editarProducto = function(index) {
+        mostrarModalProducto(index);
+    }
+    
+    // Event Listeners
+    $('#btn-agregar-detalle, #btn-agregar-detalle-2').click(function() {
+        mostrarModalProducto();
+    });
+    
+    $('#producto-select').change(actualizarInfoProducto);
+    $('#cantidad-input, #precio-input').on('input', calcularSubtotal);
+    
+    // Validar precio en tiempo real
+    $('#precio-input').on('input', function() {
+        let value = parseFloat(this.value);
+        if (value < 100 || value % 100 !== 0) {
+            this.value = Math.max(100, Math.floor(value / 100) * 100) || 100;
+        }
+        calcularSubtotal();
+    });
+    
+    $('#btn-confirmar-producto').click(confirmarProducto);
+    
+    // Validar formulario antes de enviar
+    $('#PedidoForm').submit(function(e) {
+        if (productosData.length === 0) {
+            e.preventDefault();
+            alert('Debe agregar al menos un producto al pedido');
+            return false;
+        }
+        
+        // Actualizar campo hidden con los datos actuales
+        $('#detalles_data').val(JSON.stringify(productosData));
+        console.log('Enviando datos:', JSON.stringify(productosData));
+    });
+    
+    // Configurar fecha mínima para el formulario principal (no en el modal)
+    const today = new Date().toISOString().split('T')[0];
+    $('#id_fecha_entrega').attr('min', today);
+});
+</script>
 {% endblock %}

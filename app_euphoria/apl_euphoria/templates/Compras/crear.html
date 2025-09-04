@@ -24,10 +24,6 @@
         {% endif %}
       </div>
     {% endfor %}
-    <div class="form-group">
-  <label for="fecha_compra">Fecha de compra</label>
-  <input type="date" class="form-control" name="fecha_compra" id="fecha_compra" required>
-</div>
     <div class="botones-container">
       <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
       <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
@@ -38,4 +34,10 @@
 
 
 {% endblock %}
+{% block extra_scripts %}
+    {{ block.super }} {# ¡IMPORTANTE! Esto hereda los scripts de body.html, incluyendo {{ form.media.js }} #}
 
+    <script>
+       
+    </script>
+{% endblock %}

@@ -70,7 +70,18 @@ from apl_euphoria.models import *
 #     return render(request,'Categoria.html')
 
 def index(request):
-    return render(request, 'index.html')
+    return render(request, 'Pagina_Ventas/Pagina-Ventas.html')
 
 def gestion(request):
-    return render(request, 'home.html')
+    return render(request, 'pagina_ventas/home.html')
+
+#--------------------------------------------------------
+def login(request):
+    return render(request, 'Pagina_ventas/login.html')
+
+
+def productos(request):
+    return render(request,'Pagina_ventas/productos.html')
+
+def ubicacion(request):
+    return render(request,'Pagina_ventas/ubicacion.html')

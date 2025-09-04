@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Euphoria Tienda de Belleza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css" />
+    <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}" />
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="card">
+            <!-- Front of the card - Login -->
+            <div class="card-face">
+                <div class="form-content">
+                    <div>
+                        <div class="logo">
+                                <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logoLogin">
+                            <h1 class="titulo-login">Bienvenido</h1>
+                        </div>
+                        <form>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="input" placeholder=" " required />
+                                <span class="placeholder">Usuario o Email</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Contraseña</span>
+                            </div>
+                            <div class="g-recaptcha" data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"></div>
+                            <button type="button" class="btn">Login</button>
+                            <div class="links">
+                                <a id="switch-to-register" href="#">Registrarse</a>
+                                <a href="#">¿Olvidaste la contraseña?</a>
+                            </div>
+                        </form>
+                    </div>
+                    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+                </div>
+            </div>
+            <!-- Back of the card - Register -->
+            <div class="card-face card-back">
+                <div class="form-content">
+                    <div>
+                        <div class="logo">
+                            <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logo">
+                            <h1>Únete a Euphoria</h1>
+                        </div>
+                        <form>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" class="input" placeholder=" " required />
+                                <span class="placeholder">Nombre de usuario</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" class="input" placeholder=" " required />
+                                <span class="placeholder">Correo</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Contraseña</span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="input" placeholder=" " required />
+                                <span class="placeholder">Confirma la contraseña</span>
+                            </div>
+                            <button type="button" class="btn">Register</button>
+                            <div class="links">
+                                <a id="switch-to-login" href="#">Volver al login</a>
+                            </div>
+                        </form>
+                    </div>
+                    <div>
+                        <div class="divider"><span>O inicia sesion con</span></div>
+                        <div class="social-login">
+                            <div class="social-btn google">
+                                <i class="fab fa-google"></i>
+                            </div>
+                        </div>
+                        <div class="footer">
+                            <p>designed by Euphoria</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const card = document.getElementById("card");
+        const switchToRegister = document.getElementById("switch-to-register");
+        const switchToLogin = document.getElementById("switch-to-login");
+
+        switchToRegister.addEventListener("click", function (e) {
+            e.preventDefault();
+            card.classList.add("flipped");
+        });
+
+        switchToLogin.addEventListener("click", function (e) {
+            e.preventDefault();
+            card.classList.remove("flipped");
+        });
+
+        // Ajustar altura de la tarjeta según el contenido y la pantalla
+        function adjustCardHeight() {
+            const card = document.getElementById("card");
+            // Calcula el alto máximo disponible
+            let vh = window.innerHeight;
+            // Deja un margen superior e inferior
+            let cardHeight = Math.min(580, vh - 40);
+            card.style.height = cardHeight + "px";
+        }
+
+        adjustCardHeight();
+        window.addEventListener("resize", adjustCardHeight);
+    });
+    </script>
+</body>
+</html>
