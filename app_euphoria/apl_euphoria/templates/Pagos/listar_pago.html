@@ -23,7 +23,7 @@
 /* Estado Pagado - Verde vibrante */
 .estado-pagado {
     background-color: #E8F5E9; /* Fondo verde muy claro */
-      background-color: #47d54cff !important;
+    background-color: #47d54cff !important;
     border-color: #C8E6C9;
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
@@ -31,7 +31,7 @@
 /* Estado Pendiente - Amarillo/naranja */
 .estado-pendiente {
     background-color: #FFF8E1; /* Fondo amarillo claro */
-     background-color: #FF9800 !important;
+    background-color: #FF9800 !important;
     border-color: #FFECB3;
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
@@ -44,11 +44,13 @@
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
 
-
-
-
-
-
+/* Estilo para la columna Observaciones */
+td:nth-child(7) {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 </style>
 
 <div class="card">
@@ -61,39 +63,41 @@
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
-      <tr>
-         <th>Id pago</th>
-                    <th>Cliente</th>
-                    <th>Método de pago</th>
-                    <th>Monto</th>
-                    <th>Fecha de pago</th>
-                    <th>Confirmación</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for pago in pagos %}
-                  <tr>
-                    <td>{{ pago.id_pago }}</td>
-                    <td>{{ pago.cliente}}</td>
-                    <td>{{ pago.metodo_pago }}</td>
-                    <td>{{ pago.monto }}</td>
-                    <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
-        <td>
-            <span class="estado estado-{{ pago.confirmacion_pago }}">
+        <tr>
+          <th>Id pago</th>
+          <th>Cliente</th>
+          <th>Método de pago</th>
+          <th>Monto</th>
+          <th>Fecha de pago</th>
+          <th>Confirmación</th>
+          <th>Observaciones</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pago in pagos %}
+        <tr>
+          <td>{{ pago.id_pago }}</td>
+          <td>{{ pago.cliente }}</td>
+          <td>{{ pago.get_metodo_pago_display }}</td>
+          <td>{{ pago.monto_total|floatformat:2 }}</td> <!-- Mostrar monto_total directamente -->
+          <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+          <td>
+            <span class="estado estado-{{ pago.confirmacion_pago|lower }}">
               {{ pago.get_confirmacion_pago_display }}
             </span>
           </td>
-     <td class= "text-center">
-                      <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
-                        <i class='fas fa-edit'></i>
-                      </a>
-                      <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
-                        <i class='far fa-trash-alt'></i>
-                      </a>
-                    </td>
-                  </tr>
-      {% endfor %}
+          <td title="{{ pago.observaciones|default:'Sin observaciones' }}">{{ pago.observaciones|default:"Sin observaciones" }}</td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
+              <i class='fas fa-edit'></i>
+            </a>
+            <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
+              <i class='far fa-trash-alt'></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>
@@ -105,85 +109,94 @@
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.3.3/js/responsive.bootstrap4.min.js' %}"></script>
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Bootstrap Tooltip -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-  $(document).ready(function () {
-    $('#tabla-pago').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
-        sZeroRecords: "No se encontraron resultados",
-        sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
-        sSearch: "Buscar:",
-        oPaginate: {
-          sFirst: "Primero",
-          sLast: "Último",
-          sNext: "Siguiente",
-          sPrevious: "Anterior"
-          
+$(document).ready(function () {
+    // Inicializar tooltips
+    $('[title]').tooltip();
+
+    $('#tabla-generica').DataTable({
+        responsive: true,
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+        language: {
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            },
         },
-      }
+        columnDefs: [
+            {
+                targets: [3], // Columna Monto
+                render: function(data, type, row) {
+                    if (type === 'display') {
+                        // Verificar si el dato es válido
+                        if (data === null || data === '' || isNaN(parseFloat(data))) {
+                            return '$0.00'; // Valor por defecto si es inválido
+                        }
+                        return '$' + parseFloat(data).toFixed(2);
+                    }
+                    return data;
+                }
+            },
+            {
+                targets: [6, 7], // Columnas Observaciones y Acciones
+                orderable: false,
+                searchable: false
+            }
+        ]
     });
 
     // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Editar Pago',
-        text: '¿Deseas editar este pago?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Editar Pago',
+            text: '¿Deseas editar este pago?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, editar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
     });
-
-    
 
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
         Swal.fire({
-          icon: 'success',
-          title: '{{ message|escapejs }}',
-          showConfirmButton: false,
-          timer: 2000
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
         });
       {% endfor %}
     {% endif %}
-  });
+});
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-           url: '../../static/json/es-ES.json',
-            
-        },
-    });
-});
-</script>
 {% endblock %}

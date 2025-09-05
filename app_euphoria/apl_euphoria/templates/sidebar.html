@@ -37,7 +37,6 @@
         </a>
         <ul class="collapse" id="ventasSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
-            <li><a class="nav-link {% if request.resolver_match.url_name == 'detalle_pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">Detalles de Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>

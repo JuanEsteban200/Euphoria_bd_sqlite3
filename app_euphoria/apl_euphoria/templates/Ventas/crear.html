@@ -3,42 +3,33 @@
 
 {% block content %}
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> Crear nueva venta</h2>
+  <h2><i class="fas fa-edit"></i> Editar Venta</h2>
   {% if messages %}
     {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" id="django-message-{{ forloop.counter }}" style="display: none;">
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" id="django-message-{{ forloop.counter }}">
         {{ message }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
       </div>
     {% endfor %}
   {% endif %}
   
-  <!-- Selector de tipo de venta -->
+  <!-- Mostrar tipo de venta actual (solo informativo) -->
   <div class="card mb-4">
     <div class="card-body">
       <h5 class="card-title">Tipo de Venta</h5>
-      <div class="row">
-        <div class="col-md-6">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="tipo_venta" id="venta_presencial" value="presencial" 
-                   {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
-            <label class="form-check-label" for="venta_presencial">
-              <i class="fas fa-store me-2"></i><strong>Venta Presencial</strong>
-              <small class="d-block text-muted">Agregar productos manualmente</small>
-            </label>
-          </div>
+      {% if es_venta_pedido %}
+        <div class="alert alert-info">
+          <i class="fas fa-clipboard-list me-2"></i>
+          <strong>Venta por Pedido</strong> - Esta venta está basada en el pedido #{{ object.id_pedido.id_pedido }}
+          <br><small class="text-muted">No se pueden agregar/quitar productos manualmente. Los productos provienen del pedido.</small>
         </div>
-        <div class="col-md-6">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="tipo_venta" id="venta_pedido" value="pedido"
-                   {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
-            <label class="form-check-label" for="venta_pedido">
-              <i class="fas fa-clipboard-list me-2"></i><strong>Venta por Pedido</strong>
-              <small class="d-block text-muted">Seleccionar un pedido existente</small>
-            </label>
-          </div>
+      {% else %}
+        <div class="alert alert-success">
+          <i class="fas fa-store me-2"></i>
+          <strong>Venta Presencial</strong> - Productos agregados manualmente
+          <br><small class="text-muted">Puede agregar, quitar o modificar productos.</small>
         </div>
-      </div>
+      {% endif %}
     </div>
   </div>
   
@@ -46,61 +37,113 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
     
-    <!-- Campo oculto para enviar datos de detalles -->
+    <!-- Hidden inputs for sale type and details -->
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
-    <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}">
-    
-    <!-- Campos de la Venta Principal -->
+    <input type="hidden" id="es_venta_pedido" name="es_venta_pedido" value="{{ es_venta_pedido|yesno:'true,false' }}">
+
     <div class="row">
       {% for field in form %}
-        <div class="col-md-4 mb-4 campo-formulario" 
-             {% if field.name == 'id_pedido' %}id="campo_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}"{% endif %}>
-          <label for="{{ field.id_for_label }}" class="form-label">
-            <strong>{{ field.label }}</strong>
-            {% if field.name == 'id_cliente' %}<span class="cliente-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
-            {% if field.name == 'id_pedido' %}<span class="pedido-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
-          </label>
-          {% if field.name == 'id_cliente' %}
-            {{ field|add_class:'form-control cliente-field' }}
-            <small class="text-muted cliente-opcional" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">Opcional para ventas presenciales</small>
-          {% elif field.name == 'id_pedido' %}
-            {{ field|add_class:'form-control pedido-field' }}
-            <small class="text-muted">Seleccionar pedido para procesar</small>
-          {% else %}
-            {{ field|add_class:'form-control' }}
-          {% endif %}
-          {% if field.errors %}
-            <div class="text-danger small">{{ field.errors }}</div>
-          {% endif %}
-        </div>
+        {% if field.name != 'id_pedido' or es_venta_pedido %}
+          <div class="col-md-4 mb-4 campo-formulario">
+            <label for="{{ field.id_for_label }}" class="form-label">
+              <strong>{{ field.label }}</strong>
+              {% if field.name == 'id_cliente' and es_venta_pedido %}<span class="text-danger">*</span>{% endif %}
+              {% if field.name == 'id_pedido' and es_venta_pedido %}<span class="text-danger">*</span>{% endif %}
+            </label>
+            {% if field.name == 'id_cliente' %}
+              {{ field|add_class:'form-control cliente-field' }}
+              {% if es_venta_pedido %}
+                <small class="text-muted">Cliente requerido para ventas por pedido</small>
+              {% else %}
+                <small class="text-muted">Opcional para ventas presenciales</small>
+              {% endif %}
+            {% elif field.name == 'id_pedido' and es_venta_pedido %}
+              {{ field|add_class:'form-control pedido-field' }}
+              <small class="text-muted">Pedido asociado a esta venta</small>
+            {% else %}
+              {{ field|add_class:'form-control' }}
+            {% endif %}
+            {% if field.errors %}
+              <div class="text-danger small">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
       {% endfor %}
     </div>
 
     <hr>
     
     <!-- Sección para venta presencial -->
-    <div id="seccion_presencial" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">
+    {% if not es_venta_pedido %}
+    <div id="seccion_presencial">
       <h4>Detalles de Productos</h4>
       <div id="detalle-list">
         <!-- Los detalles se añadirán aquí dinámicamente -->
       </div>
       
-      <!-- Campo Total (solo lectura) -->
       <div class="row">
         <div class="col-md-4 mb-4">
           <label for="id_total_display" class="form-label"><strong>Total</strong></label>
-          <input type="text" class="form-control" id="id_total_display" readonly value="$0.00">
+          <input type="text" class="form-control" id="id_total_display" readonly value="${{ object.total|floatformat:2 }}">
         </div>
       </div>
     </div>
+    {% endif %}
     
     <!-- Sección para venta por pedido -->
-    <div id="seccion_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">
+    {% if es_venta_pedido %}
+    <div id="seccion_pedido">
       <h4>Información del Pedido</h4>
       <div id="info_pedido_seleccionado">
-        <p class="text-muted">Selecciona un pedido para ver sus detalles</p>
+        <div class="card">
+          <div class="card-body">
+            <h6 class="card-title">Pedido #{{ object.id_pedido.id_pedido }}</h6>
+            <div class="row">
+              <div class="col-md-6">
+                <p><strong>Cliente:</strong> {{ object.id_pedido.id_cliente.nombre|default:"No especificado" }}</p>
+                <p><strong>Fecha:</strong> {{ object.id_pedido.fecha|date:"d/m/Y" }}</p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Estado:</strong> {{ object.id_pedido.get_estado_display }}</p>
+                <p><strong>Total:</strong> ${{ object.id_pedido.total|floatformat:2 }}</p>
+              </div>
+            </div>
+            
+            <h6 class="mt-3">Productos del Pedido:</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for detalle in object.detalles.all %}
+                  <tr>
+                    <td>{{ detalle.producto.nombre }}</td>
+                    <td class="text-center">{{ detalle.cantidad }}</td>
+                    <td class="text-end">${{ detalle.precio_unitario|floatformat:2 }}</td>
+                    <td class="text-end">${{ detalle.subtotal|floatformat:2 }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <label for="id_total_display" class="form-label"><strong>Total</strong></label>
+          <input type="text" class="form-control" id="id_total_display" readonly value="${{ object.total|floatformat:2 }}">
+        </div>
       </div>
     </div>
+    {% endif %}
 
     <!-- Formset management form (oculto) -->
     {% if detalle_formset %}
@@ -117,17 +160,18 @@
     {% endif %}
 
     <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
-      <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
-      <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal" id="btn_agregar_producto"
-              style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">
+      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar Cambios</button>
+<a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>      {% if not es_venta_pedido %}
+      <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal">
         <i class="fas fa-plus"></i> Agregar Producto
       </button>
+      {% endif %}
     </div>
   </form>
 </div>
 
-<!-- Modal para agregar producto -->
+<!-- Modal para agregar producto (solo para Lyle para ventas presenciales) -->
+{% if not es_venta_pedido %}
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -166,252 +210,83 @@
     </div>
   </div>
 </div>
+{% endif %}
 
-<!-- Scripts -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 $(document).ready(function() {
-    // Variables globales
     let productosAgregados = [];
     let detallesVenta = [];
     let productos = [];
-    let pedidos = [];
-    
-    // CORREGIDO: Determinar tipo inicial desde el template
-    let tipoVentaActual = '{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}';
-    let pedidoSeleccionadoId = '{{ pedido_id_preservado|default:"" }}{% if not pedido_id_preservado %}{{ form.id_pedido.value|default:"" }}{% endif %}';
-    let clienteSeleccionadoId = '{{ cliente_id_preservado|default:"" }}{% if not cliente_id_preservado %}{{ form.id_cliente.value|default:"" }}{% endif %}';
+    const esVentaPedido = $('#es_venta_pedido').val() === 'true';
 
-    console.log('=== VALORES INICIALES ===');
-    console.log('Tipo de venta inicial:', tipoVentaActual);
-    console.log('Pedido inicial:', pedidoSeleccionadoId);
-    console.log('Cliente inicial:', clienteSeleccionadoId);
+    console.log('DEBUG: esVentaPedido =', esVentaPedido);
 
-    // Cargar productos desde Django
     try {
         productos = {{ productos|safe }};
-        console.log('Productos cargados:', productos.length);
     } catch (e) {
         console.error('Error cargando productos:', e);
         productos = [];
     }
 
-    // Cargar pedidos desde Django
-    try {
-        pedidos = {{ pedidos|safe }};
-        console.log('Pedidos cargados:', pedidos.length);
-    } catch (e) {
-        console.error('Error cargando pedidos:', e);
-        pedidos = [];
-    }
-
-    // CORREGIDO: Función para preservar estado del formulario
-    function preservarEstadoFormulario() {
-        console.log('=== PRESERVANDO ESTADO DEL FORMULARIO ===');
-        console.log('Tipo de venta actual:', tipoVentaActual);
-        console.log('Pedido seleccionado:', pedidoSeleccionadoId);
-        console.log('Cliente seleccionado:', clienteSeleccionadoId);
-        
-        $('#tipo_venta_hidden').val(tipoVentaActual);
-        $(`input[name="tipo_venta"][value="${tipoVentaActual}"]`).prop('checked', true);
-        
-        if (tipoVentaActual === 'pedido') {
-            if (clienteSeleccionadoId) {
-                $('.cliente-field').val(clienteSeleccionadoId);
+    // Solo cargar lógica para ventas presenciales
+    if (!esVentaPedido) {
+        try {
+            const detallesExistentes = {{ detalles_existentes|default:'[]'|safe }};
+            if (detallesExistentes.length > 0) {
+                detallesVenta = detallesExistentes.map(d => ({
+                    producto: d.producto,
+                    nombre: productos.find(p => p.id_producto === d.producto)?.nombre || 'Producto desconocido',
+                    cantidad: d.cantidad,
+                    precio_unitario: d.precio_unitario
+                }));
+                detallesVenta.forEach(d => productosAgregados.push(d.producto));
+                renderDetalles();
             }
-            if (pedidoSeleccionadoId) {
-                $('.pedido-field').val(pedidoSeleccionadoId);
-                cargarInfoPedido(pedidoSeleccionadoId);
-            }
+        } catch (e) {
+            console.error('Error cargando detalles existentes:', e);
         }
-    }
-
-    // CORREGIDO: Función para poblar select de pedidos
-    function poblarSelectPedidos() {
-        console.log('Poblando select de pedidos...', pedidos.length, 'disponibles');
-        const $pedidoField = $('.pedido-field');
-        const valorActual = pedidoSeleccionadoId || $pedidoField.val();
-        
-        $pedidoField.empty();
-        $pedidoField.append('<option value="">Seleccione un pedido</option>');
-        
-        if (pedidos.length > 0) {
-            pedidos.forEach(function(pedido) {
-                const option = $('<option>', {
-                    value: pedido.id_pedido,
-                    text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre || 'Sin cliente'} - ${pedido.estado}`
-                });
-                $pedidoField.append(option);
-            });
-            
-            if (valorActual) {
-                $pedidoField.val(valorActual);
-                console.log('Valor del pedido restaurado:', valorActual);
-            }
-        } else {
-            $pedidoField.append('<option value="" disabled>No hay pedidos disponibles</option>');
-            console.warn('No hay pedidos disponibles para mostrar');
-        }
-    }
-
-    // Manejar cambio de tipo de venta
-    $('input[name="tipo_venta"]').on('change', function() {
-        const nuevoTipo = $(this).val();
-        console.log('Cambiando tipo de venta de', tipoVentaActual, 'a', nuevoTipo);
-        
-        tipoVentaActual = nuevoTipo;
-        $('#tipo_venta_hidden').val(tipoVentaActual);
-        
-        if (tipoVentaActual === 'presencial') {
-            $('#seccion_presencial').show();
-            $('#seccion_pedido').hide();
-            $('#campo_pedido').hide();
-            $('#btn_agregar_producto').show();
-            $('.cliente-requerido').hide();
-            $('.cliente-opcional').show();
-            $('.cliente-field').removeAttr('required');
-            $('.pedido-field').removeAttr('required');
-            $('.pedido-field').val('');
-            pedidoSeleccionadoId = '';
-            $('#info_pedido_seleccionado').html('<p class="text-muted">Selecciona un pedido para ver sus detalles</p>');
-            limpiarProductosAgregados();
-        } else if (tipoVentaActual === 'pedido') {
-            $('#seccion_presencial').hide();
-            $('#seccion_pedido').show();
-            $('#campo_pedido').show();
-            $('#btn_agregar_producto').hide();
-            $('.cliente-requerido').show();
-            $('.cliente-opcional').hide();
-            $('.cliente-field').attr('required', true);
-            $('.pedido-field').attr('required', true);
-            poblarSelectPedidos();
-            limpiarProductosAgregados();
-            
-            if (pedidos.length === 0) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Sin pedidos disponibles',
-                    text: 'No hay pedidos pendientes o confirmados para procesar. Verifique que existan pedidos en estado "Pendiente" o "Completado" que no hayan sido procesados.',
-                    confirmButtonText: 'Entendido'
-                });
-            }
-        }
-    });
-
-    // Manejar selección de pedido
-    $('.pedido-field').on('change', function() {
-        pedidoSeleccionadoId = $(this).val();
-        console.log('Pedido seleccionado:', pedidoSeleccionadoId);
-        if (pedidoSeleccionadoId && tipoVentaActual === 'pedido') {
-            cargarInfoPedido(pedidoSeleccionadoId);
-            const pedido = pedidos.find(p => p.id_pedido == pedidoSeleccionadoId);
-            if (pedido && pedido.cliente_id) {
-                $('.cliente-field').val(pedido.cliente_id);
-                clienteSeleccionadoId = pedido.cliente_id;
-            }
-        } else {
-            $('#info_pedido_seleccionado').html('<p class="text-muted">Selecciona un pedido para ver sus detalles</p>');
-            $('#id_total_display').val('$0.00');
-        }
-    });
-
-    // Manejar selección de cliente
-    $('.cliente-field').on('change', function() {
-        clienteSeleccionadoId = $(this).val();
-        console.log('Cliente seleccionado:', clienteSeleccionadoId);
-    });
-
-    function cargarInfoPedido(pedidoId) {
-        console.log('Cargando info para pedido:', pedidoId);
-        const pedido = pedidos.find(p => p.id_pedido == pedidoId);
-        if (pedido) {
-            let infoHtml = `
-                <div class="card">
-                    <div class="card-body">
-                        <h6 class="card-title">Pedido #${pedido.id_pedido}</h6>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p><strong>Cliente:</strong> ${pedido.cliente_nombre || 'No especificado'}</p>
-                                <p><strong>Fecha:</strong> ${pedido.fecha}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Estado:</strong> ${pedido.estado}</p>
-                                <p><strong>Total:</strong> $${parseFloat(pedido.total || 0).toFixed(2)}</p>
-                            </div>
-                        </div>
-            `;
-            if (pedido.detalles && pedido.detalles.length > 0) {
-                infoHtml += `
-                    <h6 class="mt-3">Productos del Pedido:</h6>
-                    <div class="table-responsive">
-                        <table class="table table-sm">
-                            <thead><tr><th>Producto</th><th class="text-center">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
-                            <tbody>
-                `;
-                pedido.detalles.forEach(detalle => {
-                    const subtotal = detalle.cantidad * detalle.precio_unitario;
-                    infoHtml += `
-                        <tr><td>${detalle.producto_nombre}</td><td class="text-center">${detalle.cantidad}</td><td class="text-end">$${parseFloat(detalle.precio_unitario).toFixed(2)}</td><td class="text-end">$${subtotal.toFixed(2)}</td></tr>
-                    `;
-                });
-                infoHtml += '</tbody></table></div>';
-            }
-            infoHtml += '</div></div>';
-            $('#info_pedido_seleccionado').html(infoHtml);
-            $('#id_total_display').val('$' + parseFloat(pedido.total || 0).toFixed(2));
-        }
-    }
-
-    function limpiarProductosAgregados() {
-        detallesVenta = [];
-        productosAgregados = [];
-        $('#detalle-list').empty();
-        actualizarTotal();
-    }
-
-    function generarNombreClienteAleatorio() {
-        const nombres = ['Cliente', 'Comprador', 'Usuario'];
-        const apellidos = ['Ocasional', 'Presencial', 'Anónimo'];
-        const numero = Math.floor(Math.random() * 1000) + 1;
-        return `${nombres[Math.floor(Math.random() * nombres.length)]} ${apellidos[Math.floor(Math.random() * apellidos.length)]} ${numero}`;
     }
 
     function restaurarDatosFromPost() {
+        if (esVentaPedido) return; // No aplicar para ventas por pedido
+        
         const detallesDataInput = $('#detalles_data').val();
-        console.log('Restaurando datos POST:', detallesDataInput ? 'SÍ' : 'NO');
         if (detallesDataInput && detallesDataInput.trim() !== '') {
             try {
                 const detallesFromPost = JSON.parse(detallesDataInput);
-                if (detallesFromPost && detallesFromPost.length > 0) {
-                    console.log('Restaurando detalles:', detallesFromPost.length);
+                if (detallesFromPost.length > 0) {
                     detallesVenta = [];
                     productosAgregados = [];
                     $('#detalle-list').empty();
-                    detallesFromPost.forEach(function(detalle, index) {
+                    
+                    detallesFromPost.forEach((detalle, index) => {
                         let productoNombre = detalle.nombre || productos.find(p => p.id_producto == detalle.producto)?.nombre || 'Producto desconocido';
-                        const detalleRestaurado = {
-                            producto: parseInt(detalle.producto),
-                            nombre: productoNombre,
-                            cantidad: parseFloat(detalle.cantidad),
-                            precio_unitario: parseFloat(detalle.precio_unitario)
+                        const detalleRestaurado = { 
+                            producto: parseInt(detalle.producto), 
+                            nombre: productoNombre, 
+                            cantidad: parseFloat(detalle.cantidad), 
+                            precio_unitario: parseFloat(detalle.precio_unitario) 
                         };
                         detallesVenta.push(detalleRestaurado);
-                        productosAgregados.push(parseInt(detalle.producto));
-                        const subtotal = detalleRestaurado.cantidad * detalleRestaurado.precio_unitario;
-                        $('#detalle-list').append(`
-                            <div class="detalle-item mb-2 p-3 border rounded" data-index="${index}">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div><strong>${productoNombre}</strong><br><small>Cantidad: ${detalleRestaurado.cantidad} | Precio: ${detalleRestaurado.precio_unitario.toFixed(2)} | Subtotal: ${subtotal.toFixed(2)}</small></div>
-                                    <button type="button" class="btn btn-danger btn-sm remove-item"><i class="fas fa-trash"></i> Eliminar</button>
-                                </div>
-                            </div>
-                        `);
+                        productosAgregados.push(detalleRestaurado.producto);
                     });
-                    actualizarTotal();
-                    console.log('Datos restaurados correctamente');
+                    
+                    renderDetalles();
+                    if (detallesVenta.length > 0) {
+                        Swal.fire({ 
+                            icon: 'info', 
+                            title: 'Datos restaurados', 
+                            text: `Se restauraron ${detallesVenta.length} producto(s) agregado(s) previamente`, 
+                            timer: 2000, 
+                            showConfirmButton: false, 
+                            position: 'top-end', 
+                            toast: true 
+                        });
+                    }
                 }
             } catch (e) {
                 console.error('Error restaurando datos:', e);
@@ -420,236 +295,181 @@ $(document).ready(function() {
     }
 
     function llenarSelectProductos() {
+        if (esVentaPedido) return; // No aplicar para ventas por pedido
+        
         const $select = $('#modal_product');
-        $select.empty();
-        $select.append('<option value="">Seleccionar producto...</option>');
-        productos.forEach(function(producto) {
-            if (productosAgregados.indexOf(producto.id_producto) === -1) {
-                $select.append($('<option>', {
-                    value: producto.id_producto,
-                    text: producto.nombre,
-                    'data-precio': producto.precio || 0
+        $select.empty().append('<option value="">Seleccionar producto...</option>');
+        productos.forEach(p => {
+            if (productosAgregados.indexOf(p.id_producto) === -1) {
+                $select.append($('<option>', { 
+                    value: p.id_producto, 
+                    text: p.nombre, 
+                    'data-precio': p.precio || 0 
                 }));
             }
         });
     }
 
+    function renderDetalles() {
+        if (esVentaPedido) return; // No aplicar para ventas por pedido
+        
+        $('#detalle-list').empty();
+        detallesVenta.forEach((d, i) => {
+            const subtotal = d.cantidad * d.precio_unitario;
+            $('#detalle-list').append(`
+                <div class="detalle-item mb-2 p-3 border rounded bg-light" data-index="${i}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${d.nombre}</strong><br>
+                            <small class="text-muted">Cantidad: ${d.cantidad} | Precio: ${d.precio_unitario.toFixed(2)} | Subtotal: ${subtotal.toFixed(2)}</small>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm remove-item">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            `);
+        });
+        actualizarTotal();
+    }
+
     function actualizarSubtotalModal() {
+        if (esVentaPedido) return; // No aplicar para ventas por pedido
+        
         const cantidad = parseFloat($('#modal_cantidad').val()) || 0;
         const precio = parseFloat($('#modal_precio').val()) || 0;
-        const subtotal = cantidad * precio;
-        $('#modal_subtotal').text('$' + subtotal.toFixed(2));
+        $('#modal_subtotal').text('$' + (cantidad * precio).toFixed(2));
     }
 
     function actualizarTotal() {
-        let total = 0;
-        detallesVenta.forEach(function(detalle) {
-            total += detalle.cantidad * detalle.precio_unitario;
-        });
+        if (esVentaPedido) return; // No aplicar para ventas por pedido
+        
+        let total = detallesVenta.reduce((sum, d) => sum + (d.cantidad * d.precio_unitario), 0);
         $('#id_total_display').val('$' + total.toFixed(2));
         $('#detalles_data').val(JSON.stringify(detallesVenta));
-        console.log('Total actualizado:', total);
     }
 
-    // Event handlers para modal
-    $('#modal_product').on('change', function() {
-        const precio = $(this).find('option:selected').data('precio') || 0;
-        $('#modal_precio').val(precio.toFixed(2));
-        actualizarSubtotalModal();
-    });
+    // Event handlers solo para ventas presenciales
+    if (!esVentaPedido) {
+        $('#modal_product').on('change', function() {
+            $('#modal_precio').val($(this).find('option:selected').data('precio') || 0);
+            actualizarSubtotalModal();
+        });
 
-    $('#modal_cantidad, #modal_precio').on('input', function() {
-        actualizarSubtotalModal();
-    });
+        $('#modal_cantidad, #modal_precio').on('input', actualizarSubtotalModal);
+        
+        $('#add-quantity').on('click', () => { 
+            let v = parseInt($('#modal_cantidad').val()) || 0; 
+            if (v < 100) $('#modal_cantidad').val(v + 1).trigger('input'); 
+        });
+        
+        $('#subtract-quantity').on('click', () => { 
+            let v = parseInt($('#modal_cantidad').val()) || 1; 
+            if (v > 1) $('#modal_cantidad').val(v - 1).trigger('input'); 
+        });
 
-    $('#add-quantity').on('click', function() {
-        const $cantidad = $('#modal_cantidad');
-        let currentValue = parseInt($cantidad.val()) || 0;
-        $cantidad.val(currentValue + 1).trigger('input');
-    });
+        $('#addProductModal').on('show.bs.modal', function() { 
+            $('#modal_product').val(''); 
+            $('#modal_cantidad').val(1); 
+            $('#modal_precio').val(''); 
+            $('#modal_subtotal').text('$0.00'); 
+            llenarSelectProductos(); 
+        });
 
-    $('#subtract-quantity').on('click', function() {
-        const $cantidad = $('#modal_cantidad');
-        let currentValue = parseInt($cantidad.val()) || 1;
-        if (currentValue > 1) $cantidad.val(currentValue - 1).trigger('input');
-    });
+        $('#addProductModal').on('hidden.bs.modal', function() { 
+            $('.modal-backdrop').remove(); 
+            $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' }); 
+        });
 
-    $('#addProductModal').on('show.bs.modal', function() {
-        $('#modal_product').val('');
-        $('#modal_cantidad').val(1);
-        $('#modal_precio').val('');
-        $('#modal_subtotal').text('$0.00');
-        llenarSelectProductos();
-    });
+        $('#saveProduct').on('click', function() {
+            const productoId = parseInt($('#modal_product').val());
+            const productoNombre = $('#modal_product option:selected').text();
+            const cantidad = parseFloat($('#modal_cantidad').val());
+            const precio = parseFloat($('#modal_precio').val());
 
-    $('#saveProduct').on('click', function() {
-        const productoId = parseInt($('#modal_product').val());
-        const productoNombre = $('#modal_product option:selected').text();
-        const cantidad = parseFloat($('#modal_cantidad').val());
-        const precio = parseFloat($('#modal_precio').val());
+            if (!productoId || cantidad <= 0 || precio <= 0) {
+                Swal.fire('Error', 'Seleccione un producto y asegúrese de que cantidad y precio sean válidos.', 'error');
+                return;
+            }
 
-        if (!productoId) {
-            Swal.fire('Error', 'Seleccione un producto', 'error');
-            return;
-        }
-        if (cantidad <= 0) {
-            Swal.fire('Error', 'La cantidad debe ser mayor a 0', 'error');
-            return;
-        }
-        if (precio <= 0) {
-            Swal.fire('Error', 'El precio debe ser mayor a 0', 'error');
-            return;
-        }
-
-        // Verificar si el producto ya está agregado
-        if (productosAgregados.includes(productoId)) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Producto duplicado',
-                text: 'Este producto ya está en la lista. Ajuste la cantidad si es necesario.',
-                confirmButtonText: 'Entendido'
+            detallesVenta.push({ 
+                producto: productoId, 
+                nombre: productoNombre, 
+                cantidad, 
+                precio_unitario: precio 
             });
-            return;
-        }
-
-        const detalle = { producto: productoId, nombre: productoNombre, cantidad: cantidad, precio_unitario: precio };
-        detallesVenta.push(detalle);
-        productosAgregados.push(productoId);
-
-        const subtotal = cantidad * precio;
-        $('#detalle-list').append(`
-            <div class="detalle-item mb-2 p-3 border rounded" data-index="${detallesVenta.length - 1}">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div><strong>${productoNombre}</strong><br><small>Cantidad: ${cantidad} | Precio: ${precio.toFixed(2)} | Subtotal: ${subtotal.toFixed(2)}</small></div>
-                    <button type="button" class="btn btn-danger btn-sm remove-item"><i class="fas fa-trash"></i> Eliminar</button>
-                </div>
-            </div>
-        `);
-        actualizarTotal();
-        
-        // Cerrar modal y mostrar mensaje
-        $('#addProductModal').modal('hide');
-        Swal.fire({
-            icon: 'success',
-            title: 'Producto agregado',
-            timer: 1500,
-            showConfirmButton: false,
-            didClose: () => {
-                $('.modal-backdrop').remove();
-                $('body').removeClass('modal-open');
-                $('body').css('overflow', 'auto');
-            }
-        }).then(() => {
-            llenarSelectProductos();
+            productosAgregados.push(productoId);
+            renderDetalles();
+            $('#addProductModal').modal('hide');
+            
+            setTimeout(() => { 
+                $('.modal-backdrop').remove(); 
+                $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' }); 
+            }, 300);
+            
+            Swal.fire({ 
+                icon: 'success', 
+                title: 'Producto agregado', 
+                text: 'El producto se agregó correctamente', 
+                timer: 1500, 
+                showConfirmButton: false 
+            });
         });
-    });
 
-    $(document).on('click', '.remove-item', function() {
-        const $detalle = $(this).closest('.detalle-item');
-        const index = parseInt($detalle.data('index'));
-
-        Swal.fire({
-            title: '¿Eliminar producto?',
-            text: 'Esta acción no se puede deshacer',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const productoId = detallesVenta[index].producto;
-                const productoIndex = productosAgregados.indexOf(productoId);
-                if (productoIndex > -1) productosAgregados.splice(productoIndex, 1);
-                detallesVenta.splice(index, 1);
-                $detalle.remove();
-                $('#detalle-list .detalle-item').each(function(newIndex) {
-                    $(this).attr('data-index', newIndex);
-                });
-                actualizarTotal();
-                Swal.fire('Eliminado', 'El producto fue eliminado', 'success');
-                llenarSelectProductos();
-            }
+        $(document).on('click', '.remove-item', function() {
+            const index = $(this).closest('.detalle-item').data('index');
+            Swal.fire({
+                title: '¿Eliminar producto?',
+                text: 'Esta acción no se puede deshacer',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    const productoId = detallesVenta[index].producto;
+                    productosAgregados = productosAgregados.filter(id => id !== productoId);
+                    detallesVenta.splice(index, 1);
+                    $(this).closest('.detalle-item').remove();
+                    $('#detalle-list .detalle-item').each((i, el) => $(el).attr('data-index', i));
+                    actualizarTotal();
+                    Swal.fire('Eliminado', 'El producto fue eliminado', 'success');
+                }
+            });
         });
-    });
+    }
 
-    // Manejar envío del formulario
     $('#VentaForm').on('submit', function(e) {
-        console.log('=== ENVIANDO FORMULARIO ===');
-        console.log('Tipo de venta:', tipoVentaActual);
-        console.log('Cliente seleccionado:', clienteSeleccionadoId);
-        console.log('Pedido seleccionado:', pedidoSeleccionadoId);
-        
-        if (tipoVentaActual === 'presencial') {
-            if (!detallesVenta || detallesVenta.length === 0) {
-                e.preventDefault();
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Debe agregar al menos un producto a la venta presencial' });
-                return false;
-            }
-        } else if (tipoVentaActual === 'pedido') {
-            if (!pedidoSeleccionadoId) {
-                e.preventDefault();
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Debe seleccionar un pedido' });
-                return false;
-            }
-            if (!clienteSeleccionadoId) {
-                e.preventDefault();
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Debe seleccionar un cliente' });
-                return false;
-            }
-        }
+        console.log('DEBUG: Formulario enviado');
+        console.log('DEBUG: esVentaPedido =', esVentaPedido);
+        console.log('DEBUG: Form data:', $(this).serialize());
 
-        $('#tipo_venta_hidden').val(tipoVentaActual);
-        if (tipoVentaActual === 'presencial' && detallesVenta.length > 0) {
+        if (!esVentaPedido) {
+            // Validaciones para venta presencial
+            if (!detallesVenta.length) {
+                e.preventDefault();
+                Swal.fire('Error', 'Debe agregar al menos un producto a la venta presencial', 'error');
+                return false;
+            }
+
+            let total = 0;
+            detallesVenta.forEach(d => total += d.cantidad * d.precio_unitario);
+            if (total <= 0) {
+                e.preventDefault();
+                Swal.fire('Error', 'Revise que todos los productos tengan cantidad y precio válidos', 'error');
+                return false;
+            }
+
             $('#detalles_data').val(JSON.stringify(detallesVenta));
         }
-
-        const $submitBtn = $(this).find('button[type="submit"]');
-        const originalHtml = $submitBtn.html();
-        $submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Procesando...');
-        setTimeout(() => {
-            if ($submitBtn.prop('disabled')) {
-                $submitBtn.prop('disabled', false).html(originalHtml);
-                console.log('Botón re-habilitado por timeout');
-            }
-        }, 15000);
-        return true;
     });
 
-    // Mostrar mensajes de éxito
-    {% if messages %}
-      {% for message in messages %}
-        {% if message.tags == 'success' %}
-          Swal.fire({ icon: 'success', title: 'Éxito', text: 'Venta creada con éxito', timer: 3000, showConfirmButton: false });
-        {% endif %}
-      {% endfor %}
-    {% endif %}
-
-    // Inicialización
-    console.log('=== INICIANDO APLICACIÓN ===');
-    console.log('Productos disponibles:', productos.length);
-    console.log('Pedidos disponibles:', pedidos.length);
-    console.log('Tipo de venta inicial:', tipoVentaActual);
-    console.log('Pedido inicial:', pedidoSeleccionadoId);
-    console.log('Cliente inicial:', clienteSeleccionadoId);
-    
-    // CORREGIDO: Inicialización según tipo de venta
-    if (tipoVentaActual === 'pedido') {
-        poblarSelectPedidos();
-        if (pedidoSeleccionadoId) {
-            cargarInfoPedido(pedidoSeleccionadoId);
-        }
+    // Inicializar
+    if (!esVentaPedido) {
+        restaurarDatosFromPost();
     }
     
-    // Siempre restaurar datos y preservar estado
-    restaurarDatosFromPost();
-    preservarEstadoFormulario();
-    
-    if (tipoVentaActual === 'presencial') {
-        llenarSelectProductos();
-        actualizarTotal();
-    }
-    
-    console.log('=== APLICACIÓN INICIALIZADA ===');
+    console.log('Formulario de edición inicializado. Es venta por pedido:', esVentaPedido);
 });
 </script>
 {% endblock %}

@@ -19,9 +19,9 @@
   <div class="modal-delete-body">
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar este PQR?</div>
     <div style="margin-bottom: 10px;"><strong>ID del PQR:</strong> {{ object.id_pqr }}</div>
-    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.id_cliente }}</div>
+    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.cliente }}</div>
     <div style="margin-bottom: 10px;"><strong>Dirección:</strong> {{ object.direccion_cliente }}</div>
-    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.id_administrador }}</div>
+    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.administrador }}</div>
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}

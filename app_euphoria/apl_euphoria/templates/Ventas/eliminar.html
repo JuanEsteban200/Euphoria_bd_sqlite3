@@ -1,11 +1,83 @@
 {% extends "body.html" %}
-{% load static %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
-{% endblock %}
-
 {% block content %}
+
+<style>
+  .modal-delete-header {
+    background: #d32f2f;
+    color: #fff;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    padding: 12px 20px 10px 20px;
+    display: flex;
+    align-items: center;
+    
+    font-size: 1.3rem;
+    
+  }
+  .modal-delete-header i {
+    font-size: 1.5rem;
+    margin-right: 8px;
+  }
+  .modal-delete-body {
+    background: #fff;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    padding: 28px 32px 24px 32px;
+    font-size: 1.1rem;
+  }
+
+  .form-eliminar-clean * {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.botones-centrados {
+  display: flex !important;
+  gap: 0.5rem !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin-top: 1.5rem !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+
+  .modal-delete-footer {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .btn-delete-confirm {
+    background: #d32f2f;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    padding: 10px 28px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-delete-confirm:hover {
+    background: #b71c1c;
+  }
+  .btn-delete-cancel {
+    background: #757575;
+    color: #fff;
+    
+    border-radius: 8px;
+    
+    padding: 10px 28px;
+    font-weight: 600;
+    
+  }
+  .btn-delete-cancel:hover {
+    background: #424242;
+  }
+</style>
+
 <div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
   <div class="modal-delete-header">
     <i class="fas fa-trash-alt"></i> Eliminar Venta #{{ object.id_venta }}
@@ -65,4 +137,5 @@
     });
   });
 </script>
+
 {% endblock %}
