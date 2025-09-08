@@ -1,4 +1,5 @@
 {% load static %}
+{% load widget_tweaks %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -12,6 +13,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css" />
     <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}" />
+    <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
+
+
 </head>
 <body>
     <div class="container">
@@ -24,24 +28,42 @@
                                 <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logoLogin">
                             <h1 class="titulo-login">Bienvenido</h1>
                         </div>
-                        <form>
+                        <form method="post">
+                            {% csrf_token %}
                             <div class="input-group">
                                 <i class="fas fa-user"></i>
-                                <input type="text" class="input" placeholder=" " required />
-                                <span class="placeholder">Usuario o Email</span>
+                                {{ form.username|add_class:'form-control'|attr:'autocomplete:off'|attr:'placeholder:Ingrese su Usuario' }}
                             </div>
                             <div class="input-group">
                                 <i class="fas fa-lock"></i>
-                                <input type="password" class="input" placeholder=" " required />
-                                <span class="placeholder">Contraseña</span>
+                                {{ form.password|add_class:'form-control'|attr:'autocomplete:off'|attr:'placeholder:Ingrese su Contraseña' }}
                             </div>
                             <div class="g-recaptcha" data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"></div>
-                            <button type="button" class="btn">Login</button>
+                            <button type="submit" class="btn">Login</button>
+                        
                             <div class="links">
                                 <a id="switch-to-register" href="#">Registrarse</a>
                                 <a href="#">¿Olvidaste la contraseña?</a>
                             </div>
                         </form>
+                        <script type="application/javascript">
+            {% if form.errors %}
+            var errors = '';
+            {% for field in form %}
+            {% for error in field.errors %}
+            errors += '{{ error }}\n';
+            {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+            errors += '{{ error }}\n';
+            {% endfor %}
+            Swal.fire({
+                title: 'Error!',
+                text: errors,
+                icon: 'error'
+            });
+            {% endif %}
+        </script>
                     </div>
                     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
                 </div>

@@ -1,9 +1,9 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, get_object_or_404
 from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, DetallePedido, Cliente
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import login_required
 from django.urls import reverse_lazy
 from apl_euphoria.forms import VentaForm, DetalleVentaForm
 from django.contrib import messages
@@ -65,6 +65,7 @@ class VentaCreateView(CreateView):
     template_name = "Ventas/crear.html"
     success_url = reverse_lazy('apl_euphoria:venta_lista')
     
+   
     def dispatch(self, request, *args, **kwargs):
         # Debug para verificar pedidos en BD
         print("=== DEBUG PEDIDOS EN DISPATCH ===")

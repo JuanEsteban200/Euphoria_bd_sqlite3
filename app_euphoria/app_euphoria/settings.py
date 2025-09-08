@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     'dal_select2',
     'widget_tweaks', 
     'apl_euphoria',
-    'bootstrap5'# Your app name
+    'bootstrap5',  # Your app name
+    'login',
     
 ]
 
@@ -82,9 +83,10 @@ WSGI_APPLICATION = 'app_euphoria.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',  # Ruta donde se creará la DB
     }
 }
+
 
 
 # Password validation
@@ -134,3 +136,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/gestion/productos'
+LOGOUT_REDIRECT_URL = '/login/'
