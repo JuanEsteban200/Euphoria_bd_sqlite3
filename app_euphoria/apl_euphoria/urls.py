@@ -150,7 +150,7 @@ urlpatterns = [
    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
     
-    path('login/', views.login, name='login'),
+    #path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
    

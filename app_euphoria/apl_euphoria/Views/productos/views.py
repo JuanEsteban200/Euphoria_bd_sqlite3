@@ -19,7 +19,7 @@ class ProductoListView(ListView):
     def get_queryset(self):
         return self.model.objects.all()
     
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
