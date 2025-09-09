@@ -857,6 +857,7 @@ class PqrForm(forms.ModelForm):
             'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
             'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
             'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
+            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico del cliente'}), 
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
             'administrador': forms.Select(attrs={'class': 'form-control'}),
             'cliente': autocomplete.ModelSelect2(

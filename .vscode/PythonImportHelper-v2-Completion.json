@@ -57,6 +57,22 @@
         "documentation": {}
     },
     {
+        "label": "migrations",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
         "label": "transaction",
         "importPath": "django.db",
         "description": "django.db",
@@ -282,30 +298,6 @@
         "documentation": {}
     },
     {
-        "label": "get_object_or_404",
-        "importPath": "django.shortcuts",
-        "description": "django.shortcuts",
-        "isExtraImport": true,
-        "detail": "django.shortcuts",
-        "documentation": {}
-    },
-    {
-        "label": "redirect",
-        "importPath": "django.shortcuts",
-        "description": "django.shortcuts",
-        "isExtraImport": true,
-        "detail": "django.shortcuts",
-        "documentation": {}
-    },
-    {
-        "label": "render",
-        "importPath": "django.shortcuts",
-        "description": "django.shortcuts",
-        "isExtraImport": true,
-        "detail": "django.shortcuts",
-        "documentation": {}
-    },
-    {
         "label": "render",
         "importPath": "django.shortcuts",
         "description": "django.shortcuts",
@@ -387,14 +379,6 @@
     },
     {
         "label": "HttpResponse",
-        "importPath": "django.http",
-        "description": "django.http",
-        "isExtraImport": true,
-        "detail": "django.http",
-        "documentation": {}
-    },
-    {
-        "label": "JsonResponse",
         "importPath": "django.http",
         "description": "django.http",
         "isExtraImport": true,
@@ -667,22 +651,6 @@
     },
     {
         "label": "Producto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "CategoriaProducto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "MarcaCosmetico",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
         "isExtraImport": true,
@@ -1682,14 +1650,6 @@
         "documentation": {}
     },
     {
-        "label": "messages",
-        "importPath": "django.contrib",
-        "description": "django.contrib",
-        "isExtraImport": true,
-        "detail": "django.contrib",
-        "documentation": {}
-    },
-    {
         "label": "admin",
         "importPath": "django.contrib",
         "description": "django.contrib",
@@ -1787,14 +1747,6 @@
     },
     {
         "label": "PqrForm",
-        "importPath": "apl_euphoria.forms",
-        "description": "apl_euphoria.forms",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.forms",
-        "documentation": {}
-    },
-    {
-        "label": "ProductoForm",
         "importPath": "apl_euphoria.forms",
         "description": "apl_euphoria.forms",
         "isExtraImport": true,
@@ -1930,14 +1882,6 @@
         "documentation": {}
     },
     {
-        "label": "csrf_exempt",
-        "importPath": "django.views.decorators.csrf",
-        "description": "django.views.decorators.csrf",
-        "isExtraImport": true,
-        "detail": "django.views.decorators.csrf",
-        "documentation": {}
-    },
-    {
         "label": "login_required",
         "importPath": "django.contrib.auth.decorators",
         "description": "django.contrib.auth.decorators",
@@ -2002,14 +1946,6 @@
         "documentation": {}
     },
     {
-        "label": "login_required",
-        "importPath": "django.contrib.auth.decorators",
-        "description": "django.contrib.auth.decorators",
-        "isExtraImport": true,
-        "detail": "django.contrib.auth.decorators",
-        "documentation": {}
-    },
-    {
         "label": "autocomplete",
         "importPath": "dal",
         "description": "dal",
@@ -2087,22 +2023,6 @@
         "description": "dal",
         "isExtraImport": true,
         "detail": "dal",
-        "documentation": {}
-    },
-    {
-        "label": "autocomplete",
-        "importPath": "dal",
-        "description": "dal",
-        "isExtraImport": true,
-        "detail": "dal",
-        "documentation": {}
-    },
-    {
-        "label": "method_decorator",
-        "importPath": "django.utils.decorators",
-        "description": "django.utils.decorators",
-        "isExtraImport": true,
-        "detail": "django.utils.decorators",
         "documentation": {}
     },
     {
@@ -2501,6 +2421,38 @@
         "documentation": {}
     },
     {
+        "label": "ProductoListView",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
+        "label": "ProductoCreateView",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
+        "label": "ProductoUpdateView",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
+        "label": "ProductoDeleteView",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
         "label": "index",
         "importPath": "apl_euphoria.views",
         "description": "apl_euphoria.views",
@@ -2565,51 +2517,19 @@
         "documentation": {}
     },
     {
-        "label": "ProductoListView",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
+        "label": "CategoriaAutocomplete",
+        "importPath": "apl_euphoria.Views.productos.views_autocompletado",
+        "description": "apl_euphoria.Views.productos.views_autocompletado",
         "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "ProductoCreateView",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "ProductoUpdateView",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "ProductoDeleteView",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
+        "detail": "apl_euphoria.Views.productos.views_autocompletado",
         "documentation": {}
     },
     {
         "label": "MarcaAutocomplete",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
+        "importPath": "apl_euphoria.Views.productos.views_autocompletado",
+        "description": "apl_euphoria.Views.productos.views_autocompletado",
         "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "CategoriaAutocomplete",
-        "importPath": "apl_euphoria.Views.productos.views",
-        "description": "apl_euphoria.Views.productos.views",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.Views.productos.views",
+        "detail": "apl_euphoria.Views.productos.views_autocompletado",
         "documentation": {}
     },
     {
@@ -3178,6 +3098,15 @@
         "documentation": {}
     },
     {
+        "label": "Migration",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
+        "description": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
+        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0003_remove_detallepedido_id_producto_and_more'),\n    ]\n    operations = [\n        migrations.AddField(\n            model_name='pqr',\n            name='correo_cliente',\n            field=models.EmailField(blank=True, max_length=100, null=True),\n        ),",
+        "detail": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
+        "documentation": {}
+    },
+    {
         "label": "AdministradorListView",
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.administrador.views",
@@ -3641,7 +3570,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
         "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class ProductoListView(ListView):\n    model = Producto\n    template_name = \"Productos/lista_productos.html\"\n    context_object_name = 'productos'   \n    def get_queryset(self):\n        return self.model.objects.all()\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")\n       return super().dispatch(request, *args, **kwargs)",
+        "peekOfCode": "class ProductoListView(ListView):\n    model = Producto\n    template_name = 'Productos/producto_list.html'\n    context_object_name = 'productos'\nclass ProductoCreateView(CreateView):\n    model = Producto\n    fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']\n    template_name = 'Productos/producto_form.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\nclass ProductoUpdateView(UpdateView):",
         "detail": "app_euphoria.apl_euphoria.Views.productos.views",
         "documentation": {}
     },
@@ -3650,25 +3579,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
         "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class ProductoCreateView(CreateView):\n    model = Producto\n    template_name = \"Productos/crear.html\"\n    fields = '__all__'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")\n       return super().dispatch(request, *args, **kwargs)\n    def get_context_data(self, **kwargs):",
-        "detail": "app_euphoria.apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "CategoriaAutocomplete",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
-        "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class CategoriaAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = CategoriaProducto.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\n# Vista para autocompletar marca\nclass MarcaAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = MarcaCosmetico.objects.all()",
-        "detail": "app_euphoria.apl_euphoria.Views.productos.views",
-        "documentation": {}
-    },
-    {
-        "label": "MarcaAutocomplete",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
-        "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class MarcaAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = MarcaCosmetico.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\n#   \nclass ProductoUpdateView(UpdateView):\n    model = Producto\n    template_name = \"Productos/editar.html\"",
+        "peekOfCode": "class ProductoCreateView(CreateView):\n    model = Producto\n    fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']\n    template_name = 'Productos/producto_form.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\nclass ProductoUpdateView(UpdateView):\n    model = Producto\n    fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']\n    template_name = 'Productos/producto_form.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')",
         "detail": "app_euphoria.apl_euphoria.Views.productos.views",
         "documentation": {}
     },
@@ -3677,7 +3588,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
         "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class ProductoUpdateView(UpdateView):\n    model = Producto\n    template_name = \"Productos/editar.html\"\n    fields = '__all__'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")\n       return super().dispatch(request, *args, **kwargs)\n    def get_context_data(self, **kwargs):",
+        "peekOfCode": "class ProductoUpdateView(UpdateView):\n    model = Producto\n    fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']\n    template_name = 'Productos/producto_form.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\nclass ProductoDeleteView(DeleteView):\n    model = Producto\n    template_name = 'Productos/producto_confirm_delete.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')",
         "detail": "app_euphoria.apl_euphoria.Views.productos.views",
         "documentation": {}
     },
@@ -3686,7 +3597,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.productos.views",
         "description": "app_euphoria.apl_euphoria.Views.productos.views",
-        "peekOfCode": "class ProductoDeleteView(DeleteView):\n    model = Producto\n    template_name = \"Productos/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:producto_lista')\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")\n       return super().dispatch(request, *args, **kwargs)\n    def get_context_data(self, **kwargs):\n       context = super().get_context_data(**kwargs)",
+        "peekOfCode": "class ProductoDeleteView(DeleteView):\n    model = Producto\n    template_name = 'Productos/producto_confirm_delete.html'\n    success_url = reverse_lazy('apl_euphoria:producto_lista')",
         "detail": "app_euphoria.apl_euphoria.Views.productos.views",
         "documentation": {}
     },
@@ -4037,7 +3948,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']\n        widgets = {\n            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),\n            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),\n            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),\n            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),\n            'administrador': forms.Select(attrs={'class': 'form-control'}),",
+        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']\n        widgets = {\n            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),\n            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),\n            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),\n            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico del cliente'}), \n            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -4253,7 +4164,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)\n    direccion_cliente = models.CharField(max_length=255)\n    telefono_cliente = models.CharField(max_length=20)\n    descripcion = models.TextField()\n    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)",
+        "peekOfCode": "class Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)\n    direccion_cliente = models.CharField(max_length=255)\n    correo_cliente = models.EmailField(max_length=100, null=True, blank=True)\n    telefono_cliente = models.CharField(max_length=20)\n    descripcion = models.TextField()\n    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)\n    def __str__(self):\n        return f\"{self.cliente} - {self.descripcion[:30]}\"",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },

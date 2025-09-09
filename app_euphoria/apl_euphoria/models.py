@@ -255,7 +255,10 @@ class Pqr(models.Model):
     id_pqr = models.AutoField(primary_key=True)
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
     direccion_cliente = models.CharField(max_length=255)
+    correo_cliente = models.EmailField(max_length=100, null=True, blank=True)
     telefono_cliente = models.CharField(max_length=20)
     descripcion = models.TextField()
     administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
     
+    def __str__(self):
+        return f"{self.cliente} - {self.descripcion[:30]}"

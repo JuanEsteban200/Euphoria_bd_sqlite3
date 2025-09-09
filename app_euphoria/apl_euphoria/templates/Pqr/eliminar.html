@@ -38,35 +38,32 @@
   </div>
 </div>
 
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Script de confirmación -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEliminar');
 
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
 
-<!-- Estilos CSS -->
- <style>
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
-
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
-
-.eliminar-box {
-  background-color: #fff0ff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-</style>
-
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>
 {% endblock %}

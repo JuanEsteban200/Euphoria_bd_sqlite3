@@ -40,7 +40,8 @@ class PqrCreateView(CreateView):
     def form_valid(self, form):
         messages.success(self.request, '¡PQR agregado con exito!')
         return super().form_valid(form)
-
+    
+    
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
