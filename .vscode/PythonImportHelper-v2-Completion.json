@@ -41,6 +41,38 @@
         "documentation": {}
     },
     {
+        "label": "migrations",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "transaction",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "transaction",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
         "label": "models",
         "importPath": "django.db",
         "description": "django.db",
@@ -54,6 +86,14 @@
         "isExtraImport": true,
         "importPath": "django.core.validators",
         "description": "django.core.validators",
+        "detail": "django.core.validators",
+        "documentation": {}
+    },
+    {
+        "label": "validate_email",
+        "importPath": "django.core.validators",
+        "description": "django.core.validators",
+        "isExtraImport": true,
         "detail": "django.core.validators",
         "documentation": {}
     },
@@ -202,6 +242,14 @@
         "documentation": {}
     },
     {
+        "label": "get_object_or_404",
+        "importPath": "django.shortcuts",
+        "description": "django.shortcuts",
+        "isExtraImport": true,
+        "detail": "django.shortcuts",
+        "documentation": {}
+    },
+    {
         "label": "redirect",
         "importPath": "django.shortcuts",
         "description": "django.shortcuts",
@@ -306,6 +354,14 @@
         "documentation": {}
     },
     {
+        "label": "get_object_or_404",
+        "importPath": "django.shortcuts",
+        "description": "django.shortcuts",
+        "isExtraImport": true,
+        "detail": "django.shortcuts",
+        "documentation": {}
+    },
+    {
         "label": "render",
         "importPath": "django.shortcuts",
         "description": "django.shortcuts",
@@ -514,6 +570,22 @@
         "documentation": {}
     },
     {
+        "label": "Cliente",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Producto",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
         "label": "MarcaCosmetico",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
@@ -530,7 +602,39 @@
         "documentation": {}
     },
     {
+        "label": "Cliente",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
         "label": "Pedido",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "DetallePedido",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Producto",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Cliente",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
         "isExtraImport": true,
@@ -642,102 +746,6 @@
         "documentation": {}
     },
     {
-        "label": "Cliente",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "CategoriaProducto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "MarcaCosmetico",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Producto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Promocion",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Pedido",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "DetallePedido",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Venta",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Pago",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Factura",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Compra",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Pqr",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
         "label": "Vendedor",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
@@ -746,23 +754,7 @@
         "documentation": {}
     },
     {
-        "label": "Cliente",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "CategoriaProducto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "MarcaCosmetico",
+        "label": "DetalleVenta",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
         "isExtraImport": true,
@@ -771,14 +763,6 @@
     },
     {
         "label": "Producto",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Promocion",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
         "isExtraImport": true,
@@ -802,63 +786,7 @@
         "documentation": {}
     },
     {
-        "label": "Venta",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Proveedor",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Factura",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "MetodoPago",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Pago",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Administrador",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Pqr",
-        "importPath": "apl_euphoria.models",
-        "description": "apl_euphoria.models",
-        "isExtraImport": true,
-        "detail": "apl_euphoria.models",
-        "documentation": {}
-    },
-    {
-        "label": "Compra",
+        "label": "Cliente",
         "importPath": "apl_euphoria.models",
         "description": "apl_euphoria.models",
         "isExtraImport": true,
@@ -871,6 +799,110 @@
         "description": "apl_euphoria.models",
         "isExtraImport": true,
         "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Cliente",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "CategoriaProducto",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "MarcaCosmetico",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Producto",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Promocion",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Pedido",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "DetallePedido",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Venta",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "Proveedor",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "*",
+        "importPath": "apl_euphoria.models",
+        "description": "apl_euphoria.models",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "reverse_lazy",
+        "importPath": "django.urls",
+        "description": "django.urls",
+        "isExtraImport": true,
+        "detail": "django.urls",
+        "documentation": {}
+    },
+    {
+        "label": "reverse_lazy",
+        "importPath": "django.urls",
+        "description": "django.urls",
+        "isExtraImport": true,
+        "detail": "django.urls",
+        "documentation": {}
+    },
+    {
+        "label": "reverse_lazy",
+        "importPath": "django.urls",
+        "description": "django.urls",
+        "isExtraImport": true,
+        "detail": "django.urls",
         "documentation": {}
     },
     {
@@ -1746,6 +1778,14 @@
         "documentation": {}
     },
     {
+        "label": "DetallePedidoForm",
+        "importPath": "apl_euphoria.forms",
+        "description": "apl_euphoria.forms",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
         "label": "PqrForm",
         "importPath": "apl_euphoria.forms",
         "description": "apl_euphoria.forms",
@@ -1794,6 +1834,14 @@
         "documentation": {}
     },
     {
+        "label": "DetalleVentaForm",
+        "importPath": "apl_euphoria.forms",
+        "description": "apl_euphoria.forms",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
         "label": "csrf_exempt",
         "importPath": "django.views.decorators.csrf",
         "description": "django.views.decorators.csrf",
@@ -1959,6 +2007,38 @@
         "description": "django.contrib.auth.decorators",
         "isExtraImport": true,
         "detail": "django.contrib.auth.decorators",
+        "documentation": {}
+    },
+    {
+        "label": "autocomplete",
+        "importPath": "dal",
+        "description": "dal",
+        "isExtraImport": true,
+        "detail": "dal",
+        "documentation": {}
+    },
+    {
+        "label": "autocomplete",
+        "importPath": "dal",
+        "description": "dal",
+        "isExtraImport": true,
+        "detail": "dal",
+        "documentation": {}
+    },
+    {
+        "label": "autocomplete",
+        "importPath": "dal",
+        "description": "dal",
+        "isExtraImport": true,
+        "detail": "dal",
+        "documentation": {}
+    },
+    {
+        "label": "autocomplete",
+        "importPath": "dal",
+        "description": "dal",
+        "isExtraImport": true,
+        "detail": "dal",
         "documentation": {}
     },
     {
@@ -2130,6 +2210,14 @@
         "documentation": {}
     },
     {
+        "label": "inlineformset_factory",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
         "label": "ModelForm",
         "importPath": "django.forms",
         "description": "django.forms",
@@ -2139,6 +2227,14 @@
     },
     {
         "label": "ModelForm",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
+        "label": "inlineformset_factory",
         "importPath": "django.forms",
         "description": "django.forms",
         "isExtraImport": true,
@@ -2178,6 +2274,30 @@
         "documentation": {}
     },
     {
+        "label": "inlineformset_factory",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
+        "label": "TextInput",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
+        "label": "NumberInput",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
         "label": "EmailInput",
         "importPath": "django.forms",
         "description": "django.forms",
@@ -2202,11 +2322,102 @@
         "documentation": {}
     },
     {
+        "label": "Textarea",
+        "importPath": "django.forms",
+        "description": "django.forms",
+        "isExtraImport": true,
+        "detail": "django.forms",
+        "documentation": {}
+    },
+    {
         "label": "CheckboxInput",
         "importPath": "django.forms",
         "description": "django.forms",
         "isExtraImport": true,
         "detail": "django.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DjangoJSONEncoder",
+        "importPath": "django.core.serializers.json",
+        "description": "django.core.serializers.json",
+        "isExtraImport": true,
+        "detail": "django.core.serializers.json",
+        "documentation": {}
+    },
+    {
+        "label": "DjangoJSONEncoder",
+        "importPath": "django.core.serializers.json",
+        "description": "django.core.serializers.json",
+        "isExtraImport": true,
+        "detail": "django.core.serializers.json",
+        "documentation": {}
+    },
+    {
+        "label": "Decimal",
+        "importPath": "decimal",
+        "description": "decimal",
+        "isExtraImport": true,
+        "detail": "decimal",
+        "documentation": {}
+    },
+    {
+        "label": "Decimal",
+        "importPath": "decimal",
+        "description": "decimal",
+        "isExtraImport": true,
+        "detail": "decimal",
+        "documentation": {}
+    },
+    {
+        "label": "Decimal",
+        "importPath": "decimal",
+        "description": "decimal",
+        "isExtraImport": true,
+        "detail": "decimal",
+        "documentation": {}
+    },
+    {
+        "label": "InvalidOperation",
+        "importPath": "decimal",
+        "description": "decimal",
+        "isExtraImport": true,
+        "detail": "decimal",
+        "documentation": {}
+    },
+    {
+        "label": "Decimal",
+        "importPath": "decimal",
+        "description": "decimal",
+        "isExtraImport": true,
+        "detail": "decimal",
+        "documentation": {}
+    },
+    {
+        "label": "json",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "json",
+        "description": "json",
+        "detail": "json",
+        "documentation": {}
+    },
+    {
+        "label": "random",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "random",
+        "description": "random",
+        "detail": "random",
+        "documentation": {}
+    },
+    {
+        "label": "string",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "string",
+        "description": "string",
+        "detail": "string",
         "documentation": {}
     },
     {
@@ -2226,11 +2437,11 @@
         "documentation": {}
     },
     {
-        "label": "ValidationError",
-        "importPath": "django.core.exceptions",
-        "description": "django.core.exceptions",
+        "label": "forms",
+        "importPath": "django",
+        "description": "django",
         "isExtraImport": true,
-        "detail": "django.core.exceptions",
+        "detail": "django",
         "documentation": {}
     },
     {
@@ -2242,11 +2453,27 @@
         "documentation": {}
     },
     {
-        "label": "Select2Widget",
-        "importPath": "django_select2.forms",
-        "description": "django_select2.forms",
+        "label": "timezone",
+        "importPath": "django.utils",
+        "description": "django.utils",
         "isExtraImport": true,
-        "detail": "django_select2.forms",
+        "detail": "django.utils",
+        "documentation": {}
+    },
+    {
+        "label": "ValidationError",
+        "importPath": "django.core.exceptions",
+        "description": "django.core.exceptions",
+        "isExtraImport": true,
+        "detail": "django.core.exceptions",
+        "documentation": {}
+    },
+    {
+        "label": "ValidationError",
+        "importPath": "django.core.exceptions",
+        "description": "django.core.exceptions",
+        "isExtraImport": true,
+        "detail": "django.core.exceptions",
         "documentation": {}
     },
     {
@@ -2258,19 +2485,11 @@
         "documentation": {}
     },
     {
-        "label": "Decimal",
-        "importPath": "decimal",
-        "description": "decimal",
+        "label": "Select2Widget",
+        "importPath": "django_select2.forms",
+        "description": "django_select2.forms",
         "isExtraImport": true,
-        "detail": "decimal",
-        "documentation": {}
-    },
-    {
-        "label": "InvalidOperation",
-        "importPath": "decimal",
-        "description": "decimal",
-        "isExtraImport": true,
-        "detail": "decimal",
+        "detail": "django_select2.forms",
         "documentation": {}
     },
     {
@@ -2303,6 +2522,14 @@
         "description": "apl_euphoria.views",
         "isExtraImport": true,
         "detail": "apl_euphoria.views",
+        "documentation": {}
+    },
+    {
+        "label": "views",
+        "importPath": "apl_euphoria",
+        "description": "apl_euphoria",
+        "isExtraImport": true,
+        "detail": "apl_euphoria",
         "documentation": {}
     },
     {
@@ -2363,6 +2590,22 @@
     },
     {
         "label": "ProductoDeleteView",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
+        "label": "MarcaAutocomplete",
+        "importPath": "apl_euphoria.Views.productos.views",
+        "description": "apl_euphoria.Views.productos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.productos.views",
+        "documentation": {}
+    },
+    {
+        "label": "CategoriaAutocomplete",
         "importPath": "apl_euphoria.Views.productos.views",
         "description": "apl_euphoria.Views.productos.views",
         "isExtraImport": true,
@@ -2459,6 +2702,14 @@
     },
     {
         "label": "PagoDeleteView",
+        "importPath": "apl_euphoria.Views.pagos.views",
+        "description": "apl_euphoria.Views.pagos.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.pagos.views",
+        "documentation": {}
+    },
+    {
+        "label": "ClienteAutocomplete",
         "importPath": "apl_euphoria.Views.pagos.views",
         "description": "apl_euphoria.Views.pagos.views",
         "isExtraImport": true,
@@ -2571,6 +2822,22 @@
     },
     {
         "label": "FacturaDeleteView",
+        "importPath": "apl_euphoria.Views.facturas.views",
+        "description": "apl_euphoria.Views.facturas.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.facturas.views",
+        "documentation": {}
+    },
+    {
+        "label": "ClienteAutocomplete",
+        "importPath": "apl_euphoria.Views.facturas.views",
+        "description": "apl_euphoria.Views.facturas.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.facturas.views",
+        "documentation": {}
+    },
+    {
+        "label": "ProductoAutocomplete",
         "importPath": "apl_euphoria.Views.facturas.views",
         "description": "apl_euphoria.Views.facturas.views",
         "isExtraImport": true,
@@ -2818,6 +3085,14 @@
         "documentation": {}
     },
     {
+        "label": "VendedorAutocomplete",
+        "importPath": "apl_euphoria.Views.ventas.views",
+        "description": "apl_euphoria.Views.ventas.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.ventas.views",
+        "documentation": {}
+    },
+    {
         "label": "os",
         "kind": 6,
         "isExtraImport": true,
@@ -2891,6 +3166,15 @@
         "description": "app_euphoria.apl_euphoria.migrations.0002_rename_id_administrador_compra_administrador_and_more",
         "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0001_initial'),\n    ]\n    operations = [\n        migrations.RenameField(\n            model_name='compra',\n            old_name='id_administrador',\n            new_name='administrador',\n        ),",
         "detail": "app_euphoria.apl_euphoria.migrations.0002_rename_id_administrador_compra_administrador_and_more",
+        "documentation": {}
+    },
+    {
+        "label": "Migration",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
+        "description": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
+        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0002_rename_id_administrador_compra_administrador_and_more'),\n    ]\n    operations = [\n        migrations.RemoveField(\n            model_name='detallepedido',\n            name='id_producto',\n        ),\n        migrations.RemoveField(",
+        "detail": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
         "documentation": {}
     },
     {
@@ -3119,6 +3403,24 @@
         "documentation": {}
     },
     {
+        "label": "ClienteAutocomplete",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "description": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "peekOfCode": "class ClienteAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = Cliente.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\n    #Autocompletado de cliente  \nclass ProductoAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = Producto.objects.all()",
+        "detail": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "documentation": {}
+    },
+    {
+        "label": "ProductoAutocomplete",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "description": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "peekOfCode": "class ProductoAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = Producto.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\n# Vista para editar facturas existentes\nclass FacturaUpdateView(UpdateView):\n    model = Factura  \n    template_name = 'Facturas/editar.html'  ",
+        "detail": "app_euphoria.apl_euphoria.Views.facturas.views",
+        "documentation": {}
+    },
+    {
         "label": "FacturaUpdateView",
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.facturas.views",
@@ -3200,6 +3502,15 @@
         "documentation": {}
     },
     {
+        "label": "ClienteAutocomplete",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.pagos.views",
+        "description": "app_euphoria.apl_euphoria.Views.pagos.views",
+        "peekOfCode": "class ClienteAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = Cliente.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\n# Vista para editar pagos existentes\nclass PagoUpdateView(UpdateView):\n    model = Pago\n    template_name = 'Pagos/editar.html'",
+        "detail": "app_euphoria.apl_euphoria.Views.pagos.views",
+        "documentation": {}
+    },
+    {
         "label": "PagoUpdateView",
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pagos.views",
@@ -3213,8 +3524,17 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pagos.views",
         "description": "app_euphoria.apl_euphoria.Views.pagos.views",
-        "peekOfCode": "class PagoDeleteView(DeleteView):\n    model = Pago\n    template_name = 'Pagos/eliminar.html'\n    success_url = reverse_lazy('apl_euphoria:pago_lista')  # Redirige a la lista de clientes\n    # Mensaje de éxito que se mostrará con SweetAlert2\n    def form_valid(self, form):\n        messages.success(self.request, '¡Producto Eliminado exitosamente!')\n        return super().form_valid(form)\n    # Método decorado para interceptar peticiones\n    def dispatch(self, request, *args, **kwargs):",
+        "peekOfCode": "class PagoDeleteView(DeleteView):\n    model = Pago\n    template_name = 'Pagos/eliminar.html'\n    success_url = reverse_lazy('apl_euphoria:pago_lista')  # Redirige a la lista de clientes\n    # Mensaje de éxito que se mostrará con SweetAlert2\n    def form_valid(self, form):\n        messages.success(self.request, '¡Pago Eliminado exitosamente!')\n        return super().form_valid(form)\n    # Método decorado para interceptar peticiones\n    def dispatch(self, request, *args, **kwargs):",
         "detail": "app_euphoria.apl_euphoria.Views.pagos.views",
+        "documentation": {}
+    },
+    {
+        "label": "DecimalEncoder",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
+        "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
+        "peekOfCode": "class DecimalEncoder(DjangoJSONEncoder):\n    def default(self, obj):\n        if isinstance(obj, Decimal):\n            return float(obj)\n        return super().default(obj)\n# Formsets\nDetallePedidoFormSet = inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=0, can_delete=True)\nclass PedidoListView(ListView):\n    model = Pedido\n    template_name = \"Pedidos/listar_pedidos.html\"",
+        "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "documentation": {}
     },
     {
@@ -3222,7 +3542,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
-        "peekOfCode": "class PedidoListView(ListView):\n    model = Pedido\n    template_name = \"Pedidos/listar_pedidos.html\"\n    context_object_name = 'pedidos'   \n    def get_queryset(self):\n        return self.model.objects.all()\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")\n       return super().dispatch(request, *args, **kwargs)",
+        "peekOfCode": "class PedidoListView(ListView):\n    model = Pedido\n    template_name = \"Pedidos/listar_pedidos.html\"\n    context_object_name = 'pedidos'\n    def get_queryset(self):\n        return self.model.objects.select_related('id_cliente').prefetch_related('detalles__producto').all()\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n        print(\"Interceptando en dispatch\")\n        return super().dispatch(request, *args, **kwargs)",
         "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "documentation": {}
     },
@@ -3231,7 +3551,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
-        "peekOfCode": "class PedidoCreateView(CreateView):\n    model = Pedido\n    form_class = PedidoForm  # <-- Aquí le decimos que use tu formulario\n    template_name = \"Pedidos/crear.html\"\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def form_valid(self, form):\n        messages.success(self.request, '¡Pedido creado con éxito!')\n        return super().form_valid(form)\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):",
+        "peekOfCode": "class PedidoCreateView(CreateView):\n    model = Pedido\n    form_class = PedidoForm\n    template_name = \"Pedidos/crear.html\"\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Crear Pedido'\n        if self.request.POST:\n            context['detalle_formset'] = DetallePedidoFormSet(self.request.POST)",
         "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "documentation": {}
     },
@@ -3240,7 +3560,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
-        "peekOfCode": "class PedidoUpdateView(UpdateView):\n    model = Pedido\n    template_name = \"Pedidos/editar.html\"\n    fields = '__all__'\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def form_valid(self, form):\n        messages.success(self.request, '¡Pedido editado con éxito!')\n        return super().form_valid(form)\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):",
+        "peekOfCode": "class PedidoUpdateView(UpdateView):\n    model = Pedido\n    form_class = PedidoForm\n    template_name = \"Pedidos/editar.html\"\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Editar Pedido'\n        if self.request.POST:\n            context['detalle_formset'] = DetallePedidoFormSet(self.request.POST, instance=self.object)",
         "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "documentation": {}
     },
@@ -3249,7 +3569,16 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
-        "peekOfCode": "class PedidoDeleteView(DeleteView):\n    model = Pedido\n    template_name = \"Pedidos/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def form_valid(self, form):\n        messages.success(self.request, '¡Pedido eliminado con éxito!')\n        return super().form_valid(form)\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n       print(\"Interceptando en dispatch\")",
+        "peekOfCode": "class PedidoDeleteView(DeleteView):\n    model = Pedido\n    template_name = \"Pedidos/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:pedido_lista')\n    def post(self, request, *args, **kwargs):\n        self.object = self.get_object()\n        self.object.delete()\n        messages.success(request, 'Pedido eliminado con éxito.')\n        return redirect(self.success_url)\n    @method_decorator(csrf_exempt)",
+        "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
+        "documentation": {}
+    },
+    {
+        "label": "DetallePedidoFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.Views.pedidos.views",
+        "description": "app_euphoria.apl_euphoria.Views.pedidos.views",
+        "peekOfCode": "DetallePedidoFormSet = inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=0, can_delete=True)\nclass PedidoListView(ListView):\n    model = Pedido\n    template_name = \"Pedidos/listar_pedidos.html\"\n    context_object_name = 'pedidos'\n    def get_queryset(self):\n        return self.model.objects.select_related('id_cliente').prefetch_related('detalles__producto').all()\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):\n        print(\"Interceptando en dispatch\")",
         "detail": "app_euphoria.apl_euphoria.Views.pedidos.views",
         "documentation": {}
     },
@@ -3497,11 +3826,20 @@
         "documentation": {}
     },
     {
+        "label": "DecimalEncoder",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "description": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "peekOfCode": "class DecimalEncoder(DjangoJSONEncoder):\n    def default(self, obj):\n        if isinstance(obj, Decimal):\n            return float(obj)\n        return super().default(obj)\n# Formsets\nDetalleVentaFormSet = inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=0, can_delete=True)\nclass VentaListView(ListView):\n    model = Venta\n    template_name = \"Ventas/lista_ventas.html\"",
+        "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "documentation": {}
+    },
+    {
         "label": "VentaListView",
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
         "description": "app_euphoria.apl_euphoria.Views.ventas.views",
-        "peekOfCode": "class VentaListView(ListView):\n    model = Venta\n    template_name = \"Ventas/lista_ventas.html\"\n    context_object_name = 'ventas'\n    def get_queryset(self):\n        return self.model.objects.all()\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Lista de Venta'\n        return context",
+        "peekOfCode": "class VentaListView(ListView):\n    model = Venta\n    template_name = \"Ventas/lista_ventas.html\"\n    context_object_name = 'ventas'\n    def get_queryset(self):\n        return self.model.objects.select_related('id_vendedor', 'id_cliente', 'id_pedido').prefetch_related('detalles__producto').all()\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Lista de Venta'\n        context['venta_editar_url'] = 'apl_euphoria:venta_editar'",
         "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
         "documentation": {}
     },
@@ -3510,7 +3848,16 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
         "description": "app_euphoria.apl_euphoria.Views.ventas.views",
-        "peekOfCode": "class VentaCreateView(CreateView):\n    model = Venta\n    form_class = VentaForm\n    template_name = \"Ventas/crear.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Crear Venta'\n        return context\n    def form_valid(self, form):",
+        "peekOfCode": "class VentaCreateView(CreateView):\n    model = Venta\n    form_class = VentaForm\n    template_name = \"Ventas/crear.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def dispatch(self, request, *args, **kwargs):\n        # Debug para verificar pedidos en BD\n        print(\"=== DEBUG PEDIDOS EN DISPATCH ===\")\n        todos_pedidos = Pedido.objects.all()\n        print(f\"Total pedidos en BD: {todos_pedidos.count()}\")",
+        "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "documentation": {}
+    },
+    {
+        "label": "VendedorAutocomplete",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "description": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "peekOfCode": "class VendedorAutocomplete(autocomplete.Select2QuerySetView):\n    def get_queryset(self):\n        qs = Vendedor.objects.all()\n        if self.q:\n            qs = qs.filter(nombre__icontains=self.q)\n        return qs\nclass VentaUpdateView(UpdateView):\n    model = Venta\n    form_class = VentaForm\n    template_name = \"Ventas/editar.html\"",
         "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
         "documentation": {}
     },
@@ -3519,7 +3866,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
         "description": "app_euphoria.apl_euphoria.Views.ventas.views",
-        "peekOfCode": "class VentaUpdateView(UpdateView):\n    model = Venta\n    form_class = VentaForm\n    template_name = \"Ventas/editar.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Editar Venta'\n        return context\n    def get_initial(self):",
+        "peekOfCode": "class VentaUpdateView(UpdateView):\n    model = Venta\n    form_class = VentaForm\n    template_name = \"Ventas/editar.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Editar Venta'\n        # Determinar tipo de venta actual\n        context['es_venta_pedido'] = bool(self.object.id_pedido)",
         "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
         "documentation": {}
     },
@@ -3528,7 +3875,16 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
         "description": "app_euphoria.apl_euphoria.Views.ventas.views",
-        "peekOfCode": "class VentaDeleteView(DeleteView):\n    model = Venta\n    template_name = \"Ventas/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Eliminar Venta'\n        return context",
+        "peekOfCode": "class VentaDeleteView(DeleteView):\n    model = Venta\n    template_name = \"Ventas/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:venta_lista')\n    def post(self, request, *args, **kwargs):\n        self.object = self.get_object()\n        # Si la venta tiene pedido asociado, revertir su estado\n        if self.object.id_pedido:\n            self.object.id_pedido.estado = 'P'  # Revertir a Pendiente\n            self.object.id_pedido.save()",
+        "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "documentation": {}
+    },
+    {
+        "label": "DetalleVentaFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "description": "app_euphoria.apl_euphoria.Views.ventas.views",
+        "peekOfCode": "DetalleVentaFormSet = inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=0, can_delete=True)\nclass VentaListView(ListView):\n    model = Venta\n    template_name = \"Ventas/lista_ventas.html\"\n    context_object_name = 'ventas'\n    def get_queryset(self):\n        return self.model.objects.select_related('id_vendedor', 'id_cliente', 'id_pedido').prefetch_related('detalles__producto').all()\n    def get_context_data(self, **kwargs):\n        context = super().get_context_data(**kwargs)\n        context['titulo'] = 'Lista de Venta'",
         "detail": "app_euphoria.apl_euphoria.Views.ventas.views",
         "documentation": {}
     },
@@ -3539,15 +3895,6 @@
         "description": "app_euphoria.apl_euphoria.apps",
         "peekOfCode": "class AplEuphoriaConfig(AppConfig):\n    default_auto_field = 'django.db.models.BigAutoField'\n    name = 'apl_euphoria'",
         "detail": "app_euphoria.apl_euphoria.apps",
-        "documentation": {}
-    },
-    {
-        "label": "ClienteForm",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.forms",
-        "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class ClienteForm(forms.Form):\n    nombre = forms.CharField(label='Nombre', max_length=100, required=True)\n    apellido = forms.CharField(label='Apellido', max_length=100, required=True)\n    email = forms.EmailField(label='Email', required=True)\n    telefono = forms.CharField(label='Teléfono', max_length=15, required=False)\n=======\n# Formulario para crear o editar un vendedor\nclass VendedorForm(forms.ModelForm):\n    class Meta:\n        model = Vendedor",
-        "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
     {
@@ -3609,7 +3956,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PedidoForm(forms.ModelForm):\n    class Meta:\n        model = Pedido\n        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones']\n        widgets = {\n            'id_cliente': forms.Select(attrs={'class': 'form-control'}),\n            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),\n            'metodo_pago': forms.Select(attrs={'class': 'form-control'}),\n            'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),\n            'estado': forms.Select(attrs={'class': 'form-control'}),",
+        "peekOfCode": "class PedidoForm(forms.ModelForm):\n    class Meta:\n        model = Pedido\n        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']\n        widgets = {\n            'id_cliente': Select2Widget(attrs={'class': 'form-control'}),\n            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),\n            'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),\n            'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),\n            'estado': Select2Widget(attrs={'class': 'form-control'}),",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3618,7 +3965,16 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class DetallePedidoForm(forms.ModelForm):\n    class Meta:\n        model = DetallePedido\n        fields = ['id_pedido', 'id_producto', 'cantidad', 'precio_unitario', 'fecha_entrega']\n        widgets = {\n            'id_pedido': Select2Widget(attrs={'class': 'form-control'}),\n            'id_producto': Select2Widget(attrs={'class': 'form-control'}),\n            'cantidad': forms.NumberInput(attrs={\n                'class': 'form-control',\n                'min': '1',",
+        "peekOfCode": "class DetallePedidoForm(forms.ModelForm):\n    class Meta:\n        model = DetallePedido\n        fields = ['id_pedido', 'producto', 'cantidad', 'precio_unitario']\n        widgets = {\n            'id_pedido': Select2Widget(attrs={'class': 'form-control'}),\n            'producto': Select2Widget(attrs={'class': 'form-control'}),\n            'cantidad': forms.NumberInput(attrs={\n                'class': 'form-control',\n                'min': '1',",
+        "detail": "app_euphoria.apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DetalleVentaForm",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.forms",
+        "description": "app_euphoria.apl_euphoria.forms",
+        "peekOfCode": "class DetalleVentaForm(forms.ModelForm):\n    class Meta:\n        model = DetalleVenta\n        fields = ['producto', 'cantidad', 'precio_unitario']\n        widgets = {\n            'producto': forms.Select(attrs={'class': 'form-control'}),\n            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),\n            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),\n        }\nclass VentaForm(forms.ModelForm):",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3627,7 +3983,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class VentaForm(forms.ModelForm):\n    class Meta:\n        model = Venta\n        fields = [\n            'id_vendedor', 'id_cliente', 'id_factura', 'metodo_pago', 'fecha',\n            'cantidad', 'precio_unitario', 'id_administrador', 'id_pedido', 'id_producto', 'total', 'detalles'\n        ]\n        widgets = {\n            'id_vendedor': forms.Select(attrs={'class': 'form-control'}),\n            'id_cliente': forms.Select(attrs={'class': 'form-control'}),",
+        "peekOfCode": "class VentaForm(forms.ModelForm):\n    class Meta:\n        model = Venta\n        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']\n        widgets = {\n             'id_vendedor': autocomplete.ModelSelect2(\n                url=reverse_lazy('apl_euphoria:vendedor-autocomplete'), \n                attrs={\n                    'class': 'form-control',\n                    'data-placeholder': 'Selecciona un vendedor',",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3645,7 +4001,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PagoForm(forms.ModelForm):\n    class Meta:\n        model = Pago\n        fields = ['id_pago', 'cliente','metodo_pago','monto','fecha_pago','confirmacion_pago']\n        widgets = {\n            'fecha_pago': forms.DateInput(\n                attrs={\n                    'type': 'date',\n                    'class': 'form-control'\n                }",
+        "peekOfCode": "class PagoForm(forms.ModelForm):\n    class Meta:\n        model = Pago\n        fields = ['cliente','fecha_pago','monto','metodo_pago', 'confirmacion_pago']\n        widgets = {\n            'cliente': autocomplete.ModelSelect2(\n                url=reverse_lazy('apl_euphoria:cliente-autocomplete'), \n                attrs={\n                    'class': 'form-control',\n                    'data-placeholder': 'Selecciona un cliente',",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3655,24 +4011,6 @@
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
         "peekOfCode": "class FacturaForm(forms.ModelForm):\n    def _init_(self, *args, **kwargs):\n        super()._init_(*args, **kwargs)\n        self.fields['fecha'].widget.attrs['autofocus'] = True\n        for field in self.visible_fields():\n            field.field.widget.attrs['class'] = 'form-control'\n            field.field.widget.attrs['autocomplete'] = 'off'\n        if 'total' in self.fields:\n            self.fields['total'].widget.attrs['readonly'] = True\n    def clean_precio_unitario(self):",
-        "detail": "app_euphoria.apl_euphoria.forms",
-        "documentation": {}
-    },
-    {
-        "label": "CompraForm",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.forms",
-        "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class CompraForm(forms.ModelForm):\n    class Meta:\n        model = Compra\n        fields = ['id_proveedor', 'id_producto', 'nombre_producto', 'cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']\n        widgets = {\n            'id_proveedor': forms.Select(attrs={'class': 'form-control'}),\n            'id_producto': forms.Select(attrs={'class': 'form-control'}),\n            'nombre_producto': forms.TextInput(attrs={'class': 'form-control'}),\n            'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),\n            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),",
-        "detail": "app_euphoria.apl_euphoria.forms",
-        "documentation": {}
-    },
-    {
-        "label": "PqrForm",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.forms",
-        "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = ['id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']\n        widgets = {\n            'id_cliente': forms.Select(attrs={'class': 'form-control'}),\n            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),\n            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),\n            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),\n            'id_administrador': forms.Select(attrs={'class': 'form-control'}),",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3709,6 +4047,42 @@
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
         "peekOfCode": "class CompraForm(forms.ModelForm):\n    class Meta:\n        model = Compra\n        fields = ['proveedor', 'producto','cantidad', 'precio_unitario', 'fecha_compra', 'administrador']\n        widgets = {\n            'cantidad': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese la cantidad'}),\n            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese el precio unitario'}),\n            'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),\n            'producto': autocomplete.ModelSelect2(\n                url=reverse_lazy('apl_euphoria:producto-autocomplete'),",
+        "detail": "app_euphoria.apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DetalleVentaFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.forms",
+        "description": "app_euphoria.apl_euphoria.forms",
+        "peekOfCode": "DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)\nDetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formsets\nDetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)\nDetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formulario básico para Factura (ajusta según necesites)\nclass FacturaForm(forms.ModelForm):\n    class Meta:\n        model = Factura\n        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']",
+        "detail": "app_euphoria.apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DetallePedidoFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.forms",
+        "description": "app_euphoria.apl_euphoria.forms",
+        "peekOfCode": "DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formsets\nDetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)\nDetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formulario básico para Factura (ajusta según necesites)\nclass FacturaForm(forms.ModelForm):\n    class Meta:\n        model = Factura\n        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']\n        widgets = {",
+        "detail": "app_euphoria.apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DetalleVentaFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.forms",
+        "description": "app_euphoria.apl_euphoria.forms",
+        "peekOfCode": "DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)\nDetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formulario básico para Factura (ajusta según necesites)\nclass FacturaForm(forms.ModelForm):\n    class Meta:\n        model = Factura\n        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']\n        widgets = {\n            'producto': forms.Select(attrs={'class': 'form-control'}),\n            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),",
+        "detail": "app_euphoria.apl_euphoria.forms",
+        "documentation": {}
+    },
+    {
+        "label": "DetallePedidoFormSet",
+        "kind": 5,
+        "importPath": "app_euphoria.apl_euphoria.forms",
+        "description": "app_euphoria.apl_euphoria.forms",
+        "peekOfCode": "DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)\n# Formulario básico para Factura (ajusta según necesites)\nclass FacturaForm(forms.ModelForm):\n    class Meta:\n        model = Factura\n        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']\n        widgets = {\n            'producto': forms.Select(attrs={'class': 'form-control'}),\n            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),\n            'cliente': forms.Select(attrs={'class': 'form-control'}),",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -3762,7 +4136,16 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class Venta(models.Model):\n    id_venta = models.AutoField(primary_key=True)\n    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)\n    id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)\n    id_factura = models.ForeignKey(\n        'Factura',\n        on_delete=models.SET_NULL,\n        null=True,\n        blank=True,\n        related_name='ventas'",
+        "peekOfCode": "class Venta(models.Model):\n    id_venta = models.AutoField(primary_key=True)\n    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)\n    id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)\n    metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)\n    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)\n    fecha = models.DateField()\n    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)  # Permitir nulos\n    def __str__(self):\n        return f\"Venta {self.id_venta}\"",
+        "detail": "app_euphoria.apl_euphoria.models",
+        "documentation": {}
+    },
+    {
+        "label": "DetalleVenta",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.models",
+        "description": "app_euphoria.apl_euphoria.models",
+        "peekOfCode": "class DetalleVenta(models.Model):\n    venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')\n    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)\n    cantidad = models.IntegerField(default=1)\n    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)\n    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)\n    def save(self, *args, **kwargs):\n        # Calcular subtotal antes de guardar\n        self.subtotal = self.cantidad * self.precio_unitario\n        super().save(*args, **kwargs)",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },
@@ -3780,7 +4163,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class DetallePedido(models.Model):\n    id_detalle = models.AutoField(primary_key=True)\n    id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE)\n    id_producto = models.ForeignKey(Producto, on_delete=models.CASCADE)\n    cantidad = models.IntegerField(validators=[MinValueValidator(1)])\n    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])\n    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)\n    fecha_entrega = models.DateField(blank=True, null=True)\n    def save(self, *args, **kwargs):\n        self.subtotal = self.cantidad * self.precio_unitario",
+        "peekOfCode": "class DetallePedido(models.Model):\n    id_detalle = models.AutoField(primary_key=True)\n    id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')\n    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')\n    cantidad = models.IntegerField(validators=[MinValueValidator(1)])\n    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])\n    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)\n    fecha_entrega = models.DateField(blank=True, null=True)\n    def save(self, *args, **kwargs):\n        self.subtotal = self.cantidad * self.precio_unitario",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },
@@ -3897,7 +4280,7 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def index(request):\n    return render(request, 'index.html')\ndef gestion(request):\n    return render(request, 'home.html')",
+        "peekOfCode": "def index(request):\n    return render(request, 'Pagina_Ventas/Pagina-Ventas.html')\ndef gestion(request):\n    return render(request, 'pagina_ventas/home.html')\n#--------------------------------------------------------\ndef login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
@@ -3906,7 +4289,34 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def gestion(request):\n    return render(request, 'home.html')",
+        "peekOfCode": "def gestion(request):\n    return render(request, 'pagina_ventas/home.html')\n#--------------------------------------------------------\ndef login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "detail": "app_euphoria.apl_euphoria.views",
+        "documentation": {}
+    },
+    {
+        "label": "login",
+        "kind": 2,
+        "importPath": "app_euphoria.apl_euphoria.views",
+        "description": "app_euphoria.apl_euphoria.views",
+        "peekOfCode": "def login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "detail": "app_euphoria.apl_euphoria.views",
+        "documentation": {}
+    },
+    {
+        "label": "productos",
+        "kind": 2,
+        "importPath": "app_euphoria.apl_euphoria.views",
+        "description": "app_euphoria.apl_euphoria.views",
+        "peekOfCode": "def productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "detail": "app_euphoria.apl_euphoria.views",
+        "documentation": {}
+    },
+    {
+        "label": "ubicacion",
+        "kind": 2,
+        "importPath": "app_euphoria.apl_euphoria.views",
+        "description": "app_euphoria.apl_euphoria.views",
+        "peekOfCode": "def ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
@@ -4023,7 +4433,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "DAL_SELECT2_LANGUAGE = 'es'\nLANGUAGE_CODE = 'es'\nTIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [",
+        "peekOfCode": "DAL_SELECT2_LANGUAGE = 'es'\nLANGUAGE_CODE = 'es'\nTIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4032,7 +4442,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "LANGUAGE_CODE = 'es'\nTIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),",
+        "peekOfCode": "LANGUAGE_CODE = 'es'\nTIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4041,7 +4451,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "TIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),\n]",
+        "peekOfCode": "TIME_ZONE = 'America/Bogota' \nUSE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4050,7 +4460,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "USE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),\n]\nMEDIA_URL = '/media/'",
+        "peekOfCode": "USE_I18N = True\nUSE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4059,7 +4469,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "USE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')",
+        "peekOfCode": "USE_TZ = True\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.2/howto/static-files/\nSTATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4068,7 +4478,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "STATIC_URL = 'static/'\nos.path.join(BASE_DIR / 'static')\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "STATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4077,7 +4487,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "STATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'app_euphoria', 'apl_euphoria', 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "STATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
