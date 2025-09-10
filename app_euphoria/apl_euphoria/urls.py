@@ -15,11 +15,11 @@ from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListVie
 from apl_euphoria.Views.pagos.views import ClienteAutocomplete
 from apl_euphoria.Views.facturas.views import ClienteAutocomplete,ProductoAutocomplete
 from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
-from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView,ClienteAutocomplete
+from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView,ClienteAutocomplete, EnviarPqrView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, VendedorAutocomplete
-
+from django.views.generic import TemplateView
 
 app_name = 'apl_euphoria'
 
@@ -145,7 +145,8 @@ urlpatterns = [
     path('pqrs/crear/', PqrCreateView.as_view(), name='pqr_crear'),
     path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
     path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
-    
+    path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
+
     # Autocomplete URLs
    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
@@ -153,6 +154,9 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+     path('pagina-ventas/',TemplateView.as_view(template_name="Pagina_Ventas/Pagina-Ventas.html"),
+        name="pagina_ventas"
+    ),
    
 
 

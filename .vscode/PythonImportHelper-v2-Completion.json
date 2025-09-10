@@ -1538,6 +1538,14 @@
         "documentation": {}
     },
     {
+        "label": "TemplateView",
+        "importPath": "django.views.generic",
+        "description": "django.views.generic",
+        "isExtraImport": true,
+        "detail": "django.views.generic",
+        "documentation": {}
+    },
+    {
         "label": "messages",
         "importPath": "django.contrib",
         "description": "django.contrib",
@@ -2323,6 +2331,22 @@
         "documentation": {}
     },
     {
+        "label": "View",
+        "importPath": "django.views",
+        "description": "django.views",
+        "isExtraImport": true,
+        "detail": "django.views",
+        "documentation": {}
+    },
+    {
+        "label": "send_mail",
+        "importPath": "django.core.mail",
+        "description": "django.core.mail",
+        "isExtraImport": true,
+        "detail": "django.core.mail",
+        "documentation": {}
+    },
+    {
         "label": "random",
         "kind": 6,
         "isExtraImport": true,
@@ -2902,6 +2926,14 @@
     },
     {
         "label": "ClienteAutocomplete",
+        "importPath": "apl_euphoria.Views.pqr.views",
+        "description": "apl_euphoria.Views.pqr.views",
+        "isExtraImport": true,
+        "detail": "apl_euphoria.Views.pqr.views",
+        "documentation": {}
+    },
+    {
+        "label": "EnviarPqrView",
         "importPath": "apl_euphoria.Views.pqr.views",
         "description": "apl_euphoria.Views.pqr.views",
         "isExtraImport": true,
@@ -3525,7 +3557,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class PqrCreateView(CreateView):\n    model = Pqr\n    template_name = \"Pqr/crear.html\"\n    form_class = PqrForm\n    success_url = reverse_lazy('apl_euphoria:pqr_lista')\n    #formato del mensaje de swetalert2\n    def form_valid(self, form):\n        messages.success(self.request, '¡PQR agregado con exito!')\n        return super().form_valid(form)\n    @method_decorator(csrf_exempt)",
+        "peekOfCode": "class PqrCreateView(CreateView):\n    model = Pqr\n    template_name = \"Pqr/crear.html\"\n    form_class = PqrForm\n    success_url = reverse_lazy('apl_euphoria:pqr_lista')\n    def form_valid(self, form):\n        # Mensaje de éxito en SweetAlert2\n        messages.success(self.request, '¡PQR agregado con éxito!')\n        response = super().form_valid(form)\n    @method_decorator(csrf_exempt)",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -3562,6 +3594,15 @@
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
         "peekOfCode": "class PqrDeleteView(DeleteView):\n    model = Pqr\n    template_name = \"Pqr/eliminar.html\"\n    success_url = reverse_lazy('apl_euphoria:pqr_lista')\n    #formato del mensaje de swetalert2\n    def form_valid(self, form):\n        messages.success(self.request, '¡PQR eliminado con éxito!')\n        return super().form_valid(form)\n    @method_decorator(csrf_exempt)\n    def dispatch(self, request, *args, **kwargs):",
+        "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
+        "documentation": {}
+    },
+    {
+        "label": "EnviarPqrView",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
+        "description": "app_euphoria.apl_euphoria.Views.pqr.views",
+        "peekOfCode": "class EnviarPqrView(View):\n    form_class = PqrForm\n    template_name = \"Pagina_Ventas/Pagina-Ventas.html\"\n    def get(self, request, *args, **kwargs):\n        # Renderizar el formulario vacío\n        form = self.form_class()\n        return render(request, self.template_name, {\"form\": form})\n    def post(self, request, *args, **kwargs):\n        form = self.form_class(request.POST)\n        if form.is_valid():",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -3948,7 +3989,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']\n        widgets = {\n            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),\n            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),\n            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),\n            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico del cliente'}), \n            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),",
+        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = [\n            'id_pqr',\n            'cliente',\n            'direccion_cliente',\n            'telefono_cliente',\n            'correo_cliente', \n            'descripcion',",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -4164,7 +4205,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)\n    direccion_cliente = models.CharField(max_length=255)\n    correo_cliente = models.EmailField(max_length=100, null=True, blank=True)\n    telefono_cliente = models.CharField(max_length=20)\n    descripcion = models.TextField()\n    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)\n    def __str__(self):\n        return f\"{self.cliente} - {self.descripcion[:30]}\"",
+        "peekOfCode": "class Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)\n    direccion_cliente = models.CharField(max_length=255)\n    correo_cliente = models.EmailField(max_length=100, null=True, blank=True, verbose_name=\"Correo Electrónico\" )\n    telefono_cliente = models.CharField(max_length=20)\n    descripcion = models.TextField()\n    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)\n    def __str__(self):\n        return f\"{self.cliente} - {self.descripcion[:30]}\"",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },
@@ -4389,7 +4430,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "STATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "STATIC_URL = '/static/'\nSTATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4398,7 +4439,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "STATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "STATICFILES_DIRS = [\n    os.path.join(BASE_DIR, 'static'),\n]\nMEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4407,7 +4448,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "MEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "MEDIA_URL = '/media/'\nMEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4416,16 +4457,61 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "MEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\nDEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "MEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
     {
-        "label": "DEFAULT_AUTO_FIELD",
+        "label": "EMAIL_BACKEND",
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'",
+        "peekOfCode": "EMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "EMAIL_HOST",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "EMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "EMAIL_PORT",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "EMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "EMAIL_USE_TLS",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "EMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "EMAIL_HOST_USER",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "EMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "EMAIL_HOST_PASSWORD",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "EMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },

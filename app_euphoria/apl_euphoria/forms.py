@@ -17,6 +17,7 @@ from django.forms import inlineformset_factory
 import random
 import string
 
+
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
     class Meta:
@@ -852,14 +853,21 @@ class AdministradorForm(forms.ModelForm):
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']
+        fields = [
+            'id_pqr',
+            'cliente',
+            'direccion_cliente',
+            'telefono_cliente',
+            'correo_cliente', 
+            'descripcion',
+            'administrador'
+        ]
         widgets = {
             'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
             'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
             'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
             'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico del cliente'}), 
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
-            'administrador': forms.Select(attrs={'class': 'form-control'}),
             'cliente': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
                 attrs={
