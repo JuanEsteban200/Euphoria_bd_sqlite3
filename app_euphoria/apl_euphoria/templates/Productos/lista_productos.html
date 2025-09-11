@@ -1,7 +1,7 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Lista de Pagos - Euphoria{% endblock %}
+{% block title %}Lista de Productos - Euphoria{% endblock %}
 
 {% block content %}
 <div class="card">
@@ -14,32 +14,48 @@
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
-      <tr>
-          <th>Id</th>
+        <tr>
+          <th></th> <th>Id</th>
           <th>Nombre</th>
           <th>Precio</th>
           <th>Stock</th>
           <th>Categoría</th>
           <th>Marca</th>
+          <th>Imagen</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for producto in productos %}
         <tr>
-          <td>{{ producto.id_producto }}</td>
+          <td></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
           <td>{{ producto.stock }}</td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
           <td class="text-center">
-
-           <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}">
-            <i class='fas fa-edit'></i>
+            {% if producto.imagen %}
+              <button class="btn btn-outline-info btn-xs btn-ver-imagen" 
+                      data-imagen-url="{{ producto.imagen.url }}" 
+                      data-nombre-producto="{{ producto.nombre }}" 
+                      title="Ver Imagen">
+                <i class="fas fa-eye"></i>
+              </button>
+            {% else %}
+              <span class="text-muted small">Sin imagen</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" 
+               class="btn btn-info btn-xs btn-editar" 
+               data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}">
+              <i class="fas fa-edit"></i>
             </a>
-            <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}">
-              <i class='far fa-trash-alt'></i>
+            <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" 
+               class="btn btn-danger btn-xs btn-eliminar" 
+               data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}">
+              <i class="far fa-trash-alt"></i>
             </a>
           </td>
         </tr>
@@ -48,91 +64,129 @@
     </table>
   </div>
 </div>
+
+<div class="modal fade" id="imagenModal" tabindex="-1" aria-labelledby="imagenModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-custom-size">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="imagenModalLabel">Visualizar Imagen de Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="" id="imagenProductoModal" class="img-fluid rounded" alt="Imagen del Producto" style="max-height: 80vh; width: auto;">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables -->
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-  $(document).ready(function () {
-    $('#tabla-producto').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
-        sZeroRecords: "No se encontraron resultados",
-        sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
-        sSearch: "Buscar:",
-        oPaginate: {
-          sFirst: "Primero",
-          sLast: "Último",
-          sNext: "Siguiente",
-          sPrevious: "Anterior"
+$(document).ready(function () {
+    // Inicialización de la DataTable
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column'
+            }
         },
-      }
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // Id
+            },
+            {
+                responsivePriority: 2,
+                targets: 2 // Nombre
+            },
+            {
+                responsivePriority: 3,
+                targets: 1 // Acciones
+            },
+            {
+                orderable: false,
+                searchable: false,
+                targets: [7, 8] // Imagen (índice 7) y Acciones (índice 8)
+            }
+        ],
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
+    });
+
+    // Modal de imagen
+    $(document).on('click', '.btn-ver-imagen', function() {
+        $('#imagenProductoModal').attr('src', $(this).data('imagen-url'));
+        $('#imagenModalLabel').text('Imagen de ' + $(this).data('nombre-producto'));
+        new bootstrap.Modal(document.getElementById('imagenModal')).show();
     });
 
     // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Editar Producto',
-        text: '¿Deseas editar este producto?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Editar Producto',
+            text: '¿Deseas editar este producto?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, editar',
+            cancelButtonText: 'Cancelar'
+        }).then(result => {
+            if (result.isConfirmed) window.location.href = url;
+        });
     });
 
-    // Confirmaciones con SweetAlert2 para eliminar
-   
-
-    // Mostrar mensajes
+    // Mensajes flash
     {% if messages %}
       {% for message in messages %}
         Swal.fire({
-          icon: 'success',
-          title: '{{ message|escapejs }}',
-          showConfirmButton: false,
-          timer: 2000
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
         });
       {% endfor %}
     {% endif %}
-  });
-</script>
-
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
-        },
-    });
 });
 </script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 {% endblock %}

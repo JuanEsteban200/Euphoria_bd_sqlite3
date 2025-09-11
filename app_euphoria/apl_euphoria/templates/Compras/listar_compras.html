@@ -29,12 +29,12 @@
         {% for compra in object_list %}
         <tr>
           <td>{{ compra.id_compra }}</td>
-          <td>{{ compra.id_proveedor }}</td>
+          <td>{{ compra.proveedor }}</td>
           <td>{{ compra.cantidad }}</td>
-          <td>{{ compra.id_producto}}</td>
+          <td>{{ compra.producto}}</td>
           <td>{{ compra.precio_unitario }}</td>
           <td>{{ compra.fecha_compra }}</td>
-          <td>{{ compra.id_administrador }}</td>
+          <td>{{ compra.administrador }}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
                class="btn btn-info btn-sm btn-editar" 

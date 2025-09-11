@@ -1,0 +1,74 @@
+{% load static %}
+<header class="header">
+  <div class="logo">
+    <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
+  </div>
+  <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
+    <i class="fas fa-bars"></i>
+  </button>
+  <nav class="nav-container" id="navLinks">
+    <ul class="nav-links">
+      <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
+      <li>
+        <a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link"
+          >Productos</a
+        >
+      </li>
+      <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
+      <li><a href="#contacto" class="nav-link">Contactos</a></li>
+    </ul>
+  </nav>
+  <div class="search-container">
+    <input type="text" placeholder="¿Qué estás buscando?" />
+    <button type="button">
+      <i class="fas fa-search"></i>
+    </button>
+  </div>
+  <div class="header-actions">
+    <a
+      href="{% url 'apl_euphoria:ubicacion-pagina' %}"
+      class="action-btn map-btn"
+    >
+      <i class="fas fa-map-marker-alt"></i>
+      <span>Ubicacion</span>
+    </a>
+    {% if user.is_authenticated %}
+    <!-- ...user-menu como arriba... -->
+    <div class="user-menu action-btn" id="userMenuBtn">
+      <i class="fas fa-user"></i>
+      <span>{{ user.first_name|default:user.username }}</span>
+      <i class="fas fa-caret-down"></i>
+      <div class="user-dropdown" id="userDropdown">
+        <p><strong>{{ user.get_full_name|default:user.username }}</strong></p>
+        <p>{{ user.email }}</p>
+        <hr />
+        <a href="{% url 'account_logout' %}">Cerrar sesión</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="{% url 'apl_euphoria:login' %}" class="action-btn login-btn">
+      <i class="fas fa-user"></i>
+      <span>Login</span>
+    </a>
+    {% endif %}
+
+    <div class="cart-icon action-btn" id="cartIcon">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-count">0</span>
+    </div>
+    <!-- Dropdown del Carrito (nuevo) -->
+    <div id="cartDropdown" class="cart-dropdown">
+      <div class="cart-header">
+        <h3>Tu Carrito</h3>
+        <button class="close-cart">&times;</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <!-- Los items se llenarán con JS -->
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total" id="cartTotal">Total: $0 COP</div>
+        <a href="#" class="checkout-btn">Ir a pagar</a>
+      </div>
+    </div>
+  </div>
+</header>
