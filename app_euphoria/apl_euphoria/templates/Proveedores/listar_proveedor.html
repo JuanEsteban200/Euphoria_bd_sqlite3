@@ -42,7 +42,7 @@
             <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" class="btn btn-danger btn-sm" title="Eliminar">
+            <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" class="btn btn-danger btn-xs" title="Eliminar">
               <i class='far fa-trash-alt'></i>
             </a> 
           </td>
@@ -132,7 +132,8 @@ $(document).ready(function() {
         responsive: true,
         autoWidth: false,
         language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+           url: '../../static/json/es-ES.json',
+            
         },
     });
 });
