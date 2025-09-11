@@ -854,49 +854,21 @@ class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
         fields = [
-            'id_pqr',
-            'cliente',
-            'direccion_cliente',
-            'telefono_cliente',
-            'correo_cliente', 
-            'descripcion',
-            'administrador'
+            'nombre',
+            'correo_cliente',
+            'calificacion',
+            'comentario',
         ]
         widgets = {
-            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
-            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
-            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
-            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico del cliente'}), 
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
-            'cliente': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un cliente',
-                    'data-minimum-input-length': 0,
-                }
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tu nombre'}),
+            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Tu correo electrónico'}),
+            'calificacion': forms.Select(
+                choices=[(5, '5 - Excelente'), (4, '4 - Muy bueno'), (3, '3 - Bueno'), (2, '2 - Regular'), (1, '1 - Malo')],
+                attrs={'class': 'form-control'}
             ),
-            'administrador': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un administrador',
-                    'data-minimum-input-length': 0,
-                }
-            ),
+            'comentario': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Escribe tu comentario'}),
         }
 
-    def clean_telefono_cliente(self):
-        telefono = self.cleaned_data.get('telefono_cliente')
-        if telefono and not telefono.isdigit():
-            raise forms.ValidationError("El teléfono debe contener solo números.")
-        return telefono
-
-    def clean_descripcion(self):
-        descripcion = self.cleaned_data.get('descripcion')
-        if not descripcion:
-            raise forms.ValidationError("La descripción es obligatoria.")
-        return descripcion
 
     def clean(self):
         cleaned_data = super().clean()

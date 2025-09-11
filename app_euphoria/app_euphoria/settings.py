@@ -139,4 +139,4 @@ EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "soporteuphoria@gmail.com"
-EMAIL_HOST_PASSWORD = "tu_contraseña_o_token_app"
+EMAIL_HOST_PASSWORD = "krpamapozwksrfos"

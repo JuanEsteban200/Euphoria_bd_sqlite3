@@ -73,6 +73,22 @@
         "documentation": {}
     },
     {
+        "label": "migrations",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
         "label": "transaction",
         "importPath": "django.db",
         "description": "django.db",
@@ -3139,6 +3155,15 @@
         "documentation": {}
     },
     {
+        "label": "Migration",
+        "kind": 6,
+        "importPath": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
+        "description": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
+        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0004_pqr_correo_cliente'),\n    ]\n    operations = [\n        migrations.RenameField(\n            model_name='pqr',\n            old_name='descripcion',\n            new_name='comentario',\n        ),",
+        "detail": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
+        "documentation": {}
+    },
+    {
         "label": "AdministradorListView",
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.administrador.views",
@@ -3602,7 +3627,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class EnviarPqrView(View):\n    form_class = PqrForm\n    template_name = \"Pagina_Ventas/Pagina-Ventas.html\"\n    def get(self, request, *args, **kwargs):\n        # Renderizar el formulario vacío\n        form = self.form_class()\n        return render(request, self.template_name, {\"form\": form})\n    def post(self, request, *args, **kwargs):\n        form = self.form_class(request.POST)\n        if form.is_valid():",
+        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en la BD\n            pqr = Pqr.objects.create(\n                nombre=nombre,",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -3989,7 +4014,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.forms",
         "description": "app_euphoria.apl_euphoria.forms",
-        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = [\n            'id_pqr',\n            'cliente',\n            'direccion_cliente',\n            'telefono_cliente',\n            'correo_cliente', \n            'descripcion',",
+        "peekOfCode": "class PqrForm(forms.ModelForm):\n    class Meta:\n        model = Pqr\n        fields = [\n            'nombre',\n            'correo_cliente',\n            'calificacion',\n            'comentario',\n        ]\n        widgets = {",
         "detail": "app_euphoria.apl_euphoria.forms",
         "documentation": {}
     },
@@ -4196,7 +4221,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class MarcaCosmetico(models.Model):\n    id_marca = models.AutoField(primary_key=True)\n    nombre = models.CharField(max_length=100)\n    detalles = models.TextField()\n    cantidades = models.IntegerField()\n    def __str__(self):\n        return self.nombre\nclass Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)",
+        "peekOfCode": "class MarcaCosmetico(models.Model):\n    id_marca = models.AutoField(primary_key=True)\n    nombre = models.CharField(max_length=100)\n    detalles = models.TextField()\n    cantidades = models.IntegerField()\n    def __str__(self):\n        return self.nombre\nclass Pqr(models.Model):\n    nombre = models.CharField(max_length=100)\n    correo_cliente = models.EmailField()",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },
@@ -4205,7 +4230,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.models",
         "description": "app_euphoria.apl_euphoria.models",
-        "peekOfCode": "class Pqr(models.Model):\n    id_pqr = models.AutoField(primary_key=True)\n    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)\n    direccion_cliente = models.CharField(max_length=255)\n    correo_cliente = models.EmailField(max_length=100, null=True, blank=True, verbose_name=\"Correo Electrónico\" )\n    telefono_cliente = models.CharField(max_length=20)\n    descripcion = models.TextField()\n    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)\n    def __str__(self):\n        return f\"{self.cliente} - {self.descripcion[:30]}\"",
+        "peekOfCode": "class Pqr(models.Model):\n    nombre = models.CharField(max_length=100)\n    correo_cliente = models.EmailField()\n    calificacion = models.IntegerField(\n        choices=[(5, \"Excelente\"), (4, \"Muy bueno\"), (3, \"Bueno\"), (2, \"Regular\"), (1, \"Malo\")]\n    )\n    comentario = models.TextField()\n    def __str__(self):\n        return f\"{self.nombre} - {self.calificacion}\"",
         "detail": "app_euphoria.apl_euphoria.models",
         "documentation": {}
     },
@@ -4457,7 +4482,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "MEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "MEDIA_ROOT = os.path.join(BASE_DIR, 'media')\n# Default primary key field type\n# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field\n# Configuración SMTP Gmail\nEMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4466,7 +4491,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4475,7 +4500,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4484,7 +4509,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4493,7 +4518,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4502,7 +4527,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4511,7 +4536,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST_PASSWORD = \"tu_contraseña_o_token_app\"",
+        "peekOfCode": "EMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },

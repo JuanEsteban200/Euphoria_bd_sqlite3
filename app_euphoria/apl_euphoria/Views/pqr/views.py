@@ -109,36 +109,35 @@ class PqrDeleteView(DeleteView):
         return context
 
 class EnviarPqrView(View):
-    form_class = PqrForm
-    template_name = "Pagina_Ventas/Pagina-Ventas.html"
+    def post(self, request):
+        nombre = request.POST.get("nombre")
+        correo = request.POST.get("correo_cliente")
+        calificacion = request.POST.get("calificacion")
+        comentario = request.POST.get("comentario")
 
-    def get(self, request, *args, **kwargs):
-        # Renderizar el formulario vacío
-        form = self.form_class()
-        return render(request, self.template_name, {"form": form})
+        if nombre and correo and calificacion and comentario:
+            # Guardar en la BD
+            pqr = Pqr.objects.create(
+                nombre=nombre,
+                correo_cliente=correo,
+                calificacion=calificacion,
+                comentario=comentario
+            )
 
-    def post(self, request, *args, **kwargs):
-        form = self.form_class(request.POST)
-        if form.is_valid():
-            pqr = form.save()
+            # Enviar correo
+            send_mail(
+                f"Nuevo comentario de {nombre}",
+                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                "soporteuphoria@gmail.com",
+                ["soporteuphoria@gmail.com"],
+                fail_silently=False,
+            )
 
-       
-            try:
-                send_mail(
-                   
-                    "jhonmor777@gmail.com",   # remitente
-                    ["soporteuphoria@gmail.com"], # destinatario
-                    fail_silently=False,
-                )
-                messages.success(request, "¡Tu PQRS fue enviado con éxito!")
-            except Exception as e:
-                messages.error(request, f"Error al enviar el correo: {e}")
+            messages.success(request, "¡Tu comentario fue enviado con éxito!")
+        else:
+            messages.error(request, "Hubo un error al enviar tu comentario. Verifica los campos.")
 
-            # Recargar la misma página con el form vacío y mensaje
-            return render(request, self.template_name, {"form": self.form_class()})
+        return redirect("apl_euphoria:enviar_pqr")
 
-        # Si el formulario es inválido
-        messages.error(request, "Hubo un error al enviar tu PQRS. Verifica los campos.")
-        return render(request, self.template_name, {"form": form})
-
-    
+    def get(self, request):
+        return render(request, "index.html")
