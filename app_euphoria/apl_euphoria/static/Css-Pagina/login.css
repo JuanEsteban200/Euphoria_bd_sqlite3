@@ -39,7 +39,6 @@ body {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
   background: #fff;
   transition: height 0.3s;
-  height: 580px;
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);

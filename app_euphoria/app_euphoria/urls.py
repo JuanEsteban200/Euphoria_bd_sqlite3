@@ -13,7 +13,7 @@ urlpatterns = [
     #ruta del login
     path('login/', include('login.urls'), name='login'),  # Ruta para el login
     # Rutas generales (index y home)
-    path('index/', index, ), 
+    path('', index, name='index'),
 
     path('gestion/', include(('apl_euphoria.urls', 'apl_euphoria'), namespace='gestion')),
 ]

@@ -20,7 +20,7 @@ class CategoriaProductoListView(ListView):
     def get_queryset(self):
         return self.model.objects.all()
     
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -43,7 +43,7 @@ class CategoriaProductoCreateView(CreateView):
         messages.success(self.request, '¡Categotegoria creada con éxito!')
         return super().form_valid(form)
 
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -66,7 +66,7 @@ class CategoriaProductoUpdateView(UpdateView):
         messages.success(self.request, '¡Categoria editada con éxito!')
         return super().form_valid(form)
     
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -88,7 +88,7 @@ class CategoriaProductoDeleteView(DeleteView):
         messages.success(self.request, '¡Categoria eliminada con éxito!')
         return super().form_valid(form)
     
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
