@@ -824,3 +824,24 @@ background: linear-gradient(145deg, #9a5ccd, #334e6d);
 .swal2-center-popup .swal2-content {
   font-size: 1rem !important;
 }
+/* ========================================
+   ESTILOS PARA EL ESTADO DE LAS PROMOCIONES
+   ======================================== */
+.estado {
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.estado.activa {
+  color: #155724;
+  background-color: #d4edda;
+  border: 1px solid #c3e6cb;
+}
+
+.estado.expirada {
+  color: #721c24;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+}

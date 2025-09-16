@@ -1,5 +1,16 @@
 {% extends "body.html" %}
 {% load static%}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+<style>
+    /* Estilo adicional para quitar el subrayado del enlace Cancelar */
+    .btn-delete-cancel {
+        text-decoration: none !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
   <div class="modal-delete-header">
@@ -26,32 +37,4 @@
   </div>
 </div>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Script de confirmación -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEliminar');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      Swal.fire({
-        title: '¿Estás seguro?',
-        text: 'Esta acción no se puede deshacer.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
-      });
-    });
-  });
-</script>
 {% endblock %}

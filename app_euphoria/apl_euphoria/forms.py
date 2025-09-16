@@ -3,11 +3,10 @@ from django.urls import reverse_lazy
 from apl_euphoria.models import *
 from django.utils import timezone
 from dal import autocomplete
-from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
 from django.utils import timezone
-from django.forms import ModelForm, TextInput, NumberInput, Textarea
+from django.forms import ModelForm, TextInput, NumberInput,NumberInput, EmailInput,Select,DateInput,Textarea,CheckboxInput
 from decimal import Decimal, InvalidOperation
 from django.core.validators import validate_email
 from datetime import date
@@ -46,21 +45,6 @@ class VendedorForm(forms.ModelForm):
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         return correo
-from django import forms
-from dal import autocomplete
-from django.urls import reverse_lazy
-from django.core.exceptions import ValidationError
-from django.forms import (
-    
-    TextInput,
-    NumberInput,
-    EmailInput,
-    Select,
-    DateInput,
-    Textarea,
-    CheckboxInput )
-from django.urls import reverse_lazy
-from django.core.validators import validate_email
 
 class ClienteForm(forms.ModelForm):
     class Meta:
@@ -246,8 +230,14 @@ class PromocionForm(forms.ModelForm):
         widgets = {
            
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la promoción'}),
-            'fecha_inicio': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'fecha_fin': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_inicio': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'},
+                format='%Y-%m-%dT%H:%M'
+            ),
+            'fecha_fin': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'},
+                format='%Y-%m-%dT%H:%M'
+            ),
             'descuento': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Descuento en porcentaje'}),
             'producto': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:producto-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
@@ -265,27 +255,20 @@ class PromocionForm(forms.ModelForm):
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    # validacion para la fecha de inicio y fin
     def clean_fecha_inicio(self):
-        
-        fecha_inicio = self.cleaned_data.get('fecha_inicio')
-        if fecha_inicio and fecha_inicio < date.today():
-            raise forms.ValidationError("La fecha de inicio no puede ser anterior a la fecha actual.")
+        fecha_inicio = self.cleaned_data.get("fecha_inicio")
+        if fecha_inicio and fecha_inicio < timezone.now():
+            raise forms.ValidationError("La fecha de inicio no puede ser anterior al momento actual.")
         return fecha_inicio
 
-    def clean(self):
-        
-        cleaned_data = super().clean() # Llama al clean original de ModelForm
-        fecha_inicio = cleaned_data.get('fecha_inicio')
-        fecha_fin = cleaned_data.get('fecha_fin')
+    def clean_fecha_fin(self):
+        fecha_inicio = self.cleaned_data.get("fecha_inicio")
+        fecha_fin = self.cleaned_data.get("fecha_fin")
 
-        # Solo valida si ambas fechas están presentes y son válidas hasta ahora
-        if fecha_inicio and fecha_fin:
-            if fecha_fin < fecha_inicio:
-               
-                self.add_error('fecha_fin', "La fecha de fin no puede ser anterior a la fecha de inicio.")
-               
-
-        return cleaned_data
+        if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+            raise forms.ValidationError("La fecha de fin no puede ser anterior a la fecha de inicio.")
+        return fecha_fin
     
 class PedidoForm(forms.ModelForm):
     class Meta:

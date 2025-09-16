@@ -1,5 +1,6 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect,render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
 from dal import autocomplete
@@ -19,7 +20,8 @@ class ProductoListView(ListView):
     def get_queryset(self):
         return self.model.objects.all()
     
-    @method_decorator(login_required)
+    
+    @method_decorator([login_required, never_cache], name='dispatch')
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -41,8 +43,8 @@ class ProductoCreateView(CreateView):
     def form_valid(self, form):
         messages.success(self.request, '¡Producto creado con éxito!')
         return super().form_valid(form)
-     
-    @method_decorator(csrf_exempt)
+
+    @method_decorator([login_required, never_cache], name='dispatch')
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -93,7 +95,8 @@ class ProductoUpdateView(UpdateView):
         messages.success(self.request, '¡Producto editado con éxito!')
         return super().form_valid(form)
     
-    @method_decorator(csrf_exempt)
+    
+    @method_decorator([login_required, never_cache], name='dispatch')
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        
@@ -129,7 +132,8 @@ class ProductoDeleteView(DeleteView):
         return super().form_valid(form)
     
     
-    @method_decorator(csrf_exempt)
+
+    @method_decorator([login_required, never_cache], name='dispatch')
     def dispatch(self, request, *args, **kwargs):
        print("Interceptando en dispatch")
        

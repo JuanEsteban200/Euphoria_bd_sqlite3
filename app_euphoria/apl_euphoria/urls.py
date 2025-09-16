@@ -10,6 +10,7 @@ from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCre
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView,ProductoAutocomplete
+#from apl_euphoria.Views.promociones.views import estado_promocion
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
 from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
 from apl_euphoria.Views.pagos.views import ClienteAutocomplete
@@ -124,7 +125,9 @@ urlpatterns = [
     path('promociones/crear/', PromocionCreateView.as_view(), name='promocion_crear'),  
     path('promociones/<int:pk>/editar/', PromocionUpdateView.as_view(), name='promocion_editar'), 
     path('promociones/<int:pk>/eliminar/', PromocionDeleteView.as_view(), name='promocion_eliminar'),
-    
+    #path('promociones/estado/', views.estado_promocion, name='estado_promocion'),
+
+
     # Producto autocompletado
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
 
@@ -153,8 +156,6 @@ urlpatterns = [
     #path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
-   
-
-
+    
 
 ]

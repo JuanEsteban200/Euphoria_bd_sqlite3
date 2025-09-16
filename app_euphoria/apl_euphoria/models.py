@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.utils import timezone
 
 class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
@@ -199,11 +200,6 @@ class Compra(models.Model):
     def __str__(self):
         return self.nombre
     
-    
-
-
-    
-    
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
@@ -226,12 +222,23 @@ class Factura(models.Model):
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
     descripcion = models.TextField()
-    fecha_inicio = models.DateField()
-    fecha_fin = models.DateField()
+    fecha_inicio = models.DateTimeField(null=True, blank=True)
+    fecha_fin = models.DateTimeField(null=True, blank=True)
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    requisitos = models.CharField(max_length=100)
-    
+    requisitos = models.CharField(max_length=100, blank=True, null=True)
+
+    @property
+    def activa(self):
+        """Devuelve True si la promo está dentro del rango de fechas/horas."""
+        if not self.fecha_inicio or not self.fecha_fin:
+            return False
+        ahora = timezone.now()
+        return self.fecha_inicio <= ahora <= self.fecha_fin
+
+    def __str__(self):
+        estado = "Activa" if self.activa else "Expirada"
+        return f"{self.descripcion[:50]} ({estado})"
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
