@@ -85,3 +85,6 @@ def productos(request):
 
 def ubicacion(request):
     return render(request,'Pagina_ventas/ubicacion.html')
+
+def comentario_view(request):
+    return render(request, 'Pagina_ventas/comentarios.html')

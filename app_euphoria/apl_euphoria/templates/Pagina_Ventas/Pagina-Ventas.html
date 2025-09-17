@@ -25,7 +25,9 @@
                 <li><a href="#carrucel" class="nav-link">Inicio</a></li>
                 <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
                 <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
-                <li><a href="#contacto" class="nav-link">Contactos</a></li>
+                <li><a href="{% url 'apl_euphoria:comentarios' %}" class="nav-link">Comentarios</a></li>
+
+
             </ul>
         </nav>
         <div class="search-container">
@@ -225,58 +227,24 @@
                 </div>
             </div>
         </div>
-    </div>
-
-
-    <!--Deja tu comentario-->
-    <div id="comentarios" class="section">
-        <h2>Deja tu comentario</h2>
-        <p>Si deseas dejar un comentario sobre nuestros productos, puedes hacerlo a continuación:</p>
-        <form method="post" action="{% url 'apl_euphoria:enviar_pqr' %}">
-    {% csrf_token %}
-    <table border="1">
-      <tr>
-        <td><label for="nombre">Nombre:</label></td>
-        <td><input type="text" id="nombre" name="nombre" required></td>
-      </tr>
-      <tr>
-        <td><label for="correo_cliente">Correo electrónico:</label></td>
-        <td><input type="email" id="correo_cliente" name="correo_cliente" required></td>
-      </tr>
-      <tr>
-        <td><label for="calificacion">Calificación:</label></td>
-        <td>
-          <select id="calificacion" name="calificacion" required>
-            <option value="5">5 - Excelente</option>
-            <option value="4">4 - Muy bueno</option>
-            <option value="3">3 - Bueno</option>
-            <option value="2">2 - Regular</option>
-            <option value="1">1 - Malo</option>
-          </select>
-        </td>
-      </tr>
-      <tr>
-        <td><label for="comentario">Comentario:</label></td>
-        <td><textarea id="comentario" name="comentario" rows="4" cols="50" required></textarea></td>
-      </tr>
-     
-    </table>
-
-    <br>
-    <button type="submit" class="btn btn-primary">Enviar</button>
-  </form>
-
-
-<!-- Mostrar notificaciones -->
-{% if messages %}
-  {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}">
-      {{ message }}
-    </div>
-  {% endfor %}
-{% endif %}
     </div> 
-
+    
+    <!-- notificacion flotante de pqr -->
+ {% if messages %}
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      {% for message in messages %}
+        Swal.fire({
+          icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+          title: "{{ message|escapejs }}",
+          showConfirmButton: false,
+          timer: 3000
+        });
+      {% endfor %}
+    });
+  </script>
+{% endif %}
     <!-- Footer -->
     <footer class="euphoria-footer">
         <div class="footer-container">

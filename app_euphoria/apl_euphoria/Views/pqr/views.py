@@ -14,6 +14,7 @@ from django.views import View
 from django.core.mail import send_mail
 
 
+
 class PqrListView(ListView):
     model = Pqr
     template_name = "Pqr/listar_pqr.html"
@@ -112,12 +113,14 @@ class EnviarPqrView(View):
     def post(self, request):
         nombre = request.POST.get("nombre")
         correo = request.POST.get("correo_cliente")
+        direccion = request.POST.get("direccion")
+        telefono = request.POST.get("telefono")
         calificacion = request.POST.get("calificacion")
         comentario = request.POST.get("comentario")
 
         if nombre and correo and calificacion and comentario:
-            # Guardar en la BD
-            pqr = Pqr.objects.create(
+            # Guardar en BD
+            Pqr.objects.create(
                 nombre=nombre,
                 correo_cliente=correo,
                 calificacion=calificacion,
@@ -127,17 +130,14 @@ class EnviarPqrView(View):
             # Enviar correo
             send_mail(
                 f"Nuevo comentario de {nombre}",
-                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                f"Correo: {correo}\nDirección: {direccion}\nTeléfono: {telefono}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
                 "soporteuphoria@gmail.com",
                 ["soporteuphoria@gmail.com"],
                 fail_silently=False,
             )
 
-            messages.success(request, "¡Tu comentario fue enviado con éxito!")
+            messages.success(request, "¡Tu comentario fue enviado con éxito! 🎉")
         else:
             messages.error(request, "Hubo un error al enviar tu comentario. Verifica los campos.")
 
-        return redirect("apl_euphoria:enviar_pqr")
-
-    def get(self, request):
-        return render(request, "index.html")
+        return redirect('apl_euphoria:pagina_ventas')

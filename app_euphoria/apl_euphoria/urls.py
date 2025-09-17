@@ -102,19 +102,14 @@ urlpatterns = [
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
     path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
-    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
-    path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
-    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
-
     #  Factura URLs
     path('facturas/', FacturaListView.as_view(), name='factura_lista'),  
     path('facturas/crear/', FacturaCreateView.as_view(), name='factura_crear'),  
     path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),  
     path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
     
-     #Factura Autocomplete
-    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
-    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    #Factura Autocomplete
+    # Solo una vez cada autocomplete
     
   
     
@@ -125,8 +120,7 @@ urlpatterns = [
     path('promociones/<int:pk>/editar/', PromocionUpdateView.as_view(), name='promocion_editar'), 
     path('promociones/<int:pk>/eliminar/', PromocionDeleteView.as_view(), name='promocion_eliminar'),
     
-    # Producto autocompletado
-    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    # Producto autocompletado (ya está arriba)
 
     # Categoria Producto URLs
     path('categorias/', CategoriaProductoListView.as_view(), name='categoria_lista'),  
@@ -148,17 +142,13 @@ urlpatterns = [
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
 
     # Autocomplete URLs
-   path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
-   path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+    # Ya están definidos arriba
     
     path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
-     path('pagina-ventas/',TemplateView.as_view(template_name="Pagina_Ventas/Pagina-Ventas.html"),
-        name="pagina_ventas"
-    ),
-   
-
-
-
+    path('pagina-ventas/', TemplateView.as_view(template_name="Pagina_Ventas/Pagina-Ventas.html"), name="pagina_ventas"),
+    path('comentarios_pag/', views.comentario_view, name='comentarios'),
 ]
+
+    

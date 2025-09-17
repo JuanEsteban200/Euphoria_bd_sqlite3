@@ -3627,7 +3627,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en la BD\n            pqr = Pqr.objects.create(\n                nombre=nombre,",
+        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        direccion = request.POST.get(\"direccion\")\n        telefono = request.POST.get(\"telefono\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en BD",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -4266,7 +4266,7 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def gestion(request):\n    return render(request, 'pagina_ventas/home.html')\n#--------------------------------------------------------\ndef login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "peekOfCode": "def gestion(request):\n    return render(request, 'pagina_ventas/home.html')\n#--------------------------------------------------------\ndef login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')\ndef comentario_view(request):",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
@@ -4275,7 +4275,7 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "peekOfCode": "def login(request):\n    return render(request, 'Pagina_ventas/login.html')\ndef productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')\ndef comentario_view(request):\n    return render(request, 'Pagina_ventas/comentarios.html')",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
@@ -4284,7 +4284,7 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "peekOfCode": "def productos(request):\n    return render(request,'Pagina_ventas/productos.html')\ndef ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')\ndef comentario_view(request):\n    return render(request, 'Pagina_ventas/comentarios.html')",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
@@ -4293,7 +4293,16 @@
         "kind": 2,
         "importPath": "app_euphoria.apl_euphoria.views",
         "description": "app_euphoria.apl_euphoria.views",
-        "peekOfCode": "def ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')",
+        "peekOfCode": "def ubicacion(request):\n    return render(request,'Pagina_ventas/ubicacion.html')\ndef comentario_view(request):\n    return render(request, 'Pagina_ventas/comentarios.html')",
+        "detail": "app_euphoria.apl_euphoria.views",
+        "documentation": {}
+    },
+    {
+        "label": "comentario_view",
+        "kind": 2,
+        "importPath": "app_euphoria.apl_euphoria.views",
+        "description": "app_euphoria.apl_euphoria.views",
+        "peekOfCode": "def comentario_view(request):\n    return render(request, 'Pagina_ventas/comentarios.html')",
         "detail": "app_euphoria.apl_euphoria.views",
         "documentation": {}
     },
