@@ -1,0 +1,53 @@
+{% load socialaccount %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Euphoria Tienda de Belleza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="card" id="card">
+        <div class="card-face">
+          <div class="form-content">
+            <div>
+              <div class="logo">
+                <img
+                  src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}"
+                  alt="logoLogin"
+                />
+                <h1 class="titulo-login">Conectando con Google</h1>
+              </div>
+
+              <form method="post">
+                {% csrf_token %}
+                <p class="text-center">
+                  Te dispones a iniciar sesión usando tu cuenta de <b>{{ provider.name }}</b>.
+                </p>
+
+                <button type="submit" class="btn">Continuar</button>
+              </form>
+
+              <div class="links">
+                <a href="{% url 'account_login' %}">Volver al login</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

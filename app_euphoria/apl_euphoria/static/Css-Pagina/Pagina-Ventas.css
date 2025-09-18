@@ -18,31 +18,7 @@ body {
     background-repeat: no-repeat;
     background-position: center;
 }
-.user-menu {
-    position: relative;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
 
-.user-dropdown {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: 120%;
-    background: #fff;
-    color: #222;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-    min-width: 180px;
-    z-index: 100;
-    padding: 1rem;
-}
-
-.user-menu.active .user-dropdown {
-    display: block;
-}
 /* Reset básico */
 * {
     margin: 0;

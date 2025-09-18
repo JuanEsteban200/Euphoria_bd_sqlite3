@@ -108,11 +108,10 @@ urlpatterns = [
     path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),  
     path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
     
-     #Factura Autocomplete
+    #Factura Autocomplete
     path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
     
-  
     
 
     #  Promocion URLs
@@ -149,6 +148,7 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+
 
    
 

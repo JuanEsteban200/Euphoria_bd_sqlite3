@@ -76,12 +76,12 @@ from django.core.validators import validate_email
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','correo', 'numero_telefono']
+        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','email', 'numero_telefono']
         widgets = {
             'nombre_completo': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
             'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
             'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
             'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
         }
 
@@ -91,17 +91,17 @@ class ClienteForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return numero_telefono
     
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
+    def clean_email(self):
+        email = self.cleaned_data.get('correo')
+        if not email:
             raise forms.ValidationError("El campo Correo es obligatorio.")
         
         # Expresión regular para validar el formato del correo
         patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
+        if not re.match(patron, email):
             raise forms.ValidationError("El formato del correo no es válido.")
         
-        return correo
+        return email
     
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
@@ -993,3 +993,24 @@ class CompraForm(forms.ModelForm):
                 raise forms.ValidationError("Ya existe una compra registrada con este proveedor, producto y fecha.")
 
         return cleaned_data
+
+# forms.py
+
+class ClienteExtraForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = ["Tipo_documento", "numero_documento", "numero_telefono"]
+        widgets = {
+            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
+            'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
+        }
+    def clean_numero_documento(self):
+        numero_documento = self.cleaned_data.get('numero_documento')
+        if not numero_documento:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        if not numero_documento.isdigit():
+            raise forms.ValidationError("El campo Número de documento debe contener solo números.")
+        if len(numero_documento) < 5 or len(numero_documento) > 20:
+            raise forms.ValidationError("El campo Número de documento debe tener entre 5 y 20 dígitos.")
+        return numero_documento

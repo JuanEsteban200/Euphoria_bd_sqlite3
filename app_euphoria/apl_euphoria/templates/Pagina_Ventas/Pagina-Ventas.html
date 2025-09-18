@@ -144,7 +144,7 @@
             </div>
             <div class="modal-body">
                 <div class="modal-img-container">
-                    <img id="modalImage" src="" alt="Producto" class="modal-img">
+                    <img id="modalImage" src="#" alt="Producto" class="modal-img">
                 </div>
                 <div class="modal-info">
                     <!-- Contenedor para el badge -->
@@ -627,23 +627,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
         /* --- Inicialización del carrusel Swiper --- */
-        const swiper = new Swiper('.mySwiper', {  
-            loop: true,                           
-            autoplay: {                           
-                delay: 3000,                      
-                disableOnInteraction: false,      
-            },
-            pagination: {                       
-                el: '.swiper-pagination',         
-                clickable: true,                  
-            },
-            navigation: {                         
-                nextEl: '.swiper-button-next',    
-                prevEl: '.swiper-button-prev',    
-            },
-            effect: 'slide',                      
-            speed: 600,                           
+document.addEventListener('DOMContentLoaded', function() {
+    /* --- Inicialización del carrusel Swiper --- */
+    const swiper = new Swiper('.mySwiper', {  
+        loop: true,                           
+        autoplay: {                           
+            delay: 3000,                      
+            disableOnInteraction: false,      
+        },
+        pagination: {                       
+            el: '.swiper-pagination',         
+            clickable: true,                  
+        },
+        navigation: {                         
+            nextEl: '.swiper-button-next',    
+            prevEl: '.swiper-button-prev',    
+        },
+        effect: 'slide',                      
+        speed: 600,                           
+    });
+
+    /* --- Interactividad del menú de usuario --- */
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userMenuBtn.classList.toggle('active');
         });
+        document.addEventListener('click', function() {
+            userMenuBtn.classList.remove('active');
+        });
+    }
+});
 </script>
 
 </html>
