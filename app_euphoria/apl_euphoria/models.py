@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 
 TIPO_DOCUMENTO_CHOICES = [
@@ -37,16 +38,25 @@ class Producto(models.Model):
         return self.nombre
 
 class Cliente(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
     id_cliente = models.AutoField(primary_key=True)
+    username = models.CharField(max_length=150, unique=True)
+    email = models.EmailField(unique=True)
+    password = models.CharField(max_length=128)  # Almacenar el hash de la contraseña
     nombre_completo = models.CharField(max_length=200, unique=True)
     Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
-    numero_documento = models.CharField(max_length=20, unique=True)
-    correo = models.CharField(max_length=100)
+    numero_documento = models.CharField(
+        max_length=50,
+        unique=True,
+        null=True,
+        blank=True
+    ) 
     numero_telefono = models.CharField(max_length=20)
     fecha_registro = models.DateField(auto_now_add=True)
 
     def __str__(self):
-        return self.nombre_completo
+        return self.nombre_completo or self.username
+
 
 class Vendedor(models.Model):
     ESTADOV_CHOICES = [
