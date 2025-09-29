@@ -11,60 +11,68 @@ from django.contrib.auth.hashers import make_password
 
 def index(request):
     """
-    Vista principal que maneja tanto la página de inicio 
-    como el formulario de completar datos del cliente
+    Vista principal del ecommerce.
+    - Pública para cualquier visitante.
+    - Si el usuario está logeado, se asegura de vincular/crear el Cliente.
     """
     context = {
         'form': None,
         'cliente': None,
     }
-    
-    # Si el usuario está autenticado, preparar contexto para el modal
+
+    cliente = None
+
     if request.user.is_authenticated:
-        # Obtener o crear cliente
-        cliente, created = Cliente.objects.get_or_create(
-            user=request.user,
-            defaults={
-                'username': request.user.username,
-                'nombre_completo': request.user.get_full_name() or request.user.username,
-                'email': request.user.email or '',
-                'Tipo_documento': '',
-                'numero_documento': f"TEMP-{request.user.id}",
-                'numero_telefono': '',
-            }
-        )
-        
-        # Si es POST, procesar formulario
+        # Buscar cliente vinculado
+        cliente = Cliente.objects.filter(user=request.user).first()
+        if not cliente:
+            cliente = Cliente.objects.filter(email=request.user.email).first()
+
+        if cliente:
+            # Actualizar datos básicos
+            cliente.user = request.user
+            cliente.username = request.user.username
+            cliente.nombre_completo = request.user.get_full_name() or request.user.username
+            cliente.email = request.user.email or cliente.email
+            cliente.save()
+        else:
+            # Crear uno nuevo solo si no existe
+            cliente = Cliente.objects.create(
+                user=request.user,
+                username=request.user.username,
+                nombre_completo=request.user.get_full_name() or request.user.username,
+                email=request.user.email or f"user{request.user.id}@temporal.com",
+                Tipo_documento='',
+                numero_documento=f"TEMP-{request.user.id}",
+                numero_telefono='',
+            )
+
+        # Procesar formulario solo si está logeado
         if request.method == 'POST':
             form = ClienteExtraForm(request.POST, instance=cliente)
             if form.is_valid():
                 cliente_actualizado = form.save()
-                
-                # Sincronizar datos con User si es necesario
-                user_updated = False
-                if cliente_actualizado.email != request.user.email:
+                # Sincronizar email con User
+                if cliente_actualizado.email and cliente_actualizado.email != request.user.email:
                     request.user.email = cliente_actualizado.email
-                    user_updated = True
-                
-                if user_updated:
                     request.user.save()
-                
                 messages.success(request, "¡Datos actualizados correctamente!")
                 return redirect('index')
             else:
                 messages.error(request, "Por favor corrige los errores en el formulario.")
         else:
-            # GET: crear formulario con datos actuales
             form = ClienteExtraForm(instance=cliente)
-        
+
         context.update({
             'form': form,
             'cliente': cliente,
         })
-    
+
+    # Renderizar siempre la página (con o sin cliente/logeo)
     return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
 
 
+@login_required
 def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
@@ -182,6 +190,23 @@ def completar_datos_cliente(request):
         'form': form, 
         'cliente': cliente
     })
+
+
+def logout_view(request):
+    """Cerrar la sesión del usuario y redirigir al index sin requerir login.
+
+    Esta vista puede vincularse a un enlace GET para permitir un cierre de
+    sesión simple desde la interfaz pública.
+    """
+    # usa la función logout importada al inicio del archivo
+    try:
+        logout(request)
+    except Exception:
+        # No queremos que un error al cerrar sesión impida la redirección
+        pass
+    messages.info(request, "Has cerrado sesión.")
+    # Redirigir al index de la app (usar namespace si la app está incluida así)
+    return redirect('apl_euphoria:index')
 
 
 # Vista auxiliar para debugging
