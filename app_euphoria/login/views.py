@@ -16,7 +16,7 @@ class login_view(LoginView):
        return contex
    
 class LogoutredirectView(RedirectView):
-    pattern_name = 'login/'
+    pattern_name = 'login'
     
     def dispatch(self, request, *args, **kwargs):
         logout(request)
