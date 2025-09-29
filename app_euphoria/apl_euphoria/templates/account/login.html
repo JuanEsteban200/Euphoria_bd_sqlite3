@@ -1,4 +1,5 @@
-{% load socialaccount %} {% load static %}
+{% load socialaccount %} 
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
   <head>
@@ -79,7 +80,7 @@
 
                 <div class="divider"><span>O inicia sesión con</span></div>
 
-                <a href="#" class="google-btn">
+                <a href="{% provider_login_url 'google' %}" class="google-btn">
                   <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google" />
                   Inicia sesión con Google
                 </a>
@@ -170,7 +171,7 @@
 
                   <div class="divider"><span>O regístrate con</span></div>
 
-                  <a href="" class="google-btn">
+                  <a href="{% provider_login_url 'google' %}" class="google-btn">
                     <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google" />
                     Regístrate con Google
                   </a>

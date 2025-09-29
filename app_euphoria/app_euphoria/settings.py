@@ -57,8 +57,8 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
-LOGIN_REDIRECT_URL = '/index/'  # Redirige al index después de iniciar sesión
-LOGOUT_REDIRECT_URL = '/index/'  # Redirige al index después de cerrar
+LOGIN_REDIRECT_URL = 'index'  # Redirige al index después de iniciar sesión
+LOGOUT_REDIRECT_URL = 'index'  # Redirige al index después de cerrar
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -153,4 +153,25 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+
+# ---- allauth / socialaccount settings ----
+# Pedir email al proveedor (Google) y configurar scopes necesarios
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+SOCIALACCOUNT_QUERY_EMAIL = True
+SOCIALACCOUNT_STORE_TOKENS = True
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'AUTH_PARAMS': {
+            'access_type': 'online',
+        }
+    }
+}
+ALLOWED_HOSTS = ['*']  # Permitir todas las direcciones IP (solo para desarrollo)
 
