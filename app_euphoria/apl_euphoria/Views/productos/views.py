@@ -1,5 +1,6 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect,render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
@@ -12,7 +13,7 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 
 # Vista para listar productos
-class ProductoListView(ListView):
+class ProductoListView(ListView): 
     model = Producto
     template_name = "Productos/lista_productos.html"
     context_object_name = 'productos'   
@@ -38,6 +39,7 @@ class ProductoCreateView(CreateView):
     form_class = ProductoForm
     template_name = "Productos/crear.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
+    permission_required = "apl_euphoria.add_producto"
     
     #formato del mensaje de swetalert2
     def form_valid(self, form):
@@ -58,7 +60,7 @@ class ProductoCreateView(CreateView):
    
     def crear_producto(request):
       if request.method == 'POST':
-        form = ProductoForm(request.POST, request.FILES) # <-- AÑADE request.FILES AQUÍ
+        form = ProductoForm(request.POST, request.FILES) 
         if form.is_valid():
             form.save()
             messages.success(request, 'Producto creado exitosamente.')
@@ -89,6 +91,7 @@ class ProductoUpdateView(UpdateView):
     template_name = "Productos/editar.html"
     form_class = ProductoForm
     success_url = reverse_lazy('apl_euphoria:producto_lista')
+    permission_required = "apl_euphoria.change_producto"
     
     #formato del mensaje de swetalert2
     def form_valid(self, form):
@@ -120,11 +123,12 @@ class ProductoUpdateView(UpdateView):
     
         return render(request, 'apl_euphoria/editar.html', {'form': form})
 
-    
-class ProductoDeleteView(DeleteView):
+
+class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Producto
     template_name = "Productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
+    permission_required = "apl_euphoria.delete_producto"
     
     #formato del mensaje de swetalert2
     def form_valid(self, form):
