@@ -1,1 +1,60 @@
-/* ============ BASE GENERAL ============ */ body { margin: 0; font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #7b2ff7, #f107a3); display: flex; justify-content: center; align-items: center; min-height: 100vh; } /* ============ CONTENEDOR PRINCIPAL ============ */ .container { display: flex; justify-content: center; align-items: center; width: 100%; } /* ============ CARD DEL FORMULARIO ============ */ .card { background: #fff; border-radius: 15px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); width: 420px; /* más ancho que login */ padding: 30px; text-align: center; transition: all 0.3s ease; } .card-face { width: 100%; } .logo img { width: 100px; margin-bottom: 10px; } .titulo-login { font-size: 1.5rem; color: #7b2ff7; margin-bottom: 20px; } /* ============ FORMULARIO ============ */ .form-content { display: flex; flex-direction: column; gap: 18px; } .input-group { position: relative; display: flex; align-items: center; } .input-group i { position: absolute; left: 12px; color: #666; font-size: 1rem; } .input, textarea, select { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.3s ease; background: #fff; } .input:focus, textarea:focus, select:focus { border-color: #7b2ff7; } /* ============ PLACEHOLDERS ============ */ .placeholder { position: absolute; left: 40px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: #999; pointer-events: none; transition: 0.2s ease all; } .input:focus + .placeholder, .input:not(:placeholder-shown) + .placeholder { top: -8px; left: 35px; font-size: 0.75rem; color: #7b2ff7; } /* ============ SELECT (Calificación) ============ */ .select-group select { appearance: none; -webkit-appearance: none; -moz-appearance: none; cursor: pointer; } /* Flecha personalizada en el select */ .select-group { position: relative; } .select-group::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #666; pointer-events: none; } /* ============ TEXTAREA (Comentario) ============ */ .textarea-group textarea { min-height: 90px; max-height: 220px; resize: vertical; padding: 12px 12px 12px 40px; } /* Alinear icono con textarea */ .textarea-group i { margin-top: 15px; } /* ============ BOTÓN ============ */ .btn { background: #7b2ff7; color: #fff; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.3s ease; margin-top: 10px; } .btn:hover { background: #5a1ecf; } /* ============ FOOTER ============ */ .footer { margin-top: 15px; font-size: 0.8rem; color: #777; }
+/* ============ FORMULARIO ============ */
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 100px; /* aumento del espacio entre campos */
+    box-sizing: border-box;
+}
+
+/* Inputs, select y textarea con el mismo estilo */
+.input, 
+textarea, 
+select {
+  width: 100%;
+  padding: 14px 14px 14px 45px; /* un poco más de aire */
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  transition: border 0.3s ease, box-shadow 0.3s ease;
+  background: #fff;
+}
+
+.input:focus, 
+textarea:focus, 
+select:focus {
+  border-color: #7b2ff7;
+  box-shadow: 0 0 6px rgba(123, 47, 247, 0.3);
+}
+
+/* ============ SELECT (Calificación) ============ */
+.select-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  background-color: #fff;
+  font-size: 1rem;
+}
+
+/* Flecha del select */
+.select-group::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7b2ff7;
+  pointer-events: none;
+}
+
+/* ============ TEXTAREA (Comentario) ============ */
+.textarea-group textarea {
+  min-height: 110px;
+  max-height: 250px;
+  resize: vertical;
+  padding: 14px 14px 14px 45px;
+  line-height: 1.4;
+}

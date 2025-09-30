@@ -140,3 +140,5 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "soporteuphoria@gmail.com"
 EMAIL_HOST_PASSWORD = "krpamapozwksrfos"
+
+ALLOWED_HOSTS = ['*']

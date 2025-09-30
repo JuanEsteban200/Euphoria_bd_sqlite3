@@ -113,8 +113,6 @@ class EnviarPqrView(View):
     def post(self, request):
         nombre = request.POST.get("nombre")
         correo = request.POST.get("correo_cliente")
-        direccion = request.POST.get("direccion")
-        telefono = request.POST.get("telefono")
         calificacion = request.POST.get("calificacion")
         comentario = request.POST.get("comentario")
 
@@ -130,7 +128,7 @@ class EnviarPqrView(View):
             # Enviar correo
             send_mail(
                 f"Nuevo comentario de {nombre}",
-                f"Correo: {correo}\nDirección: {direccion}\nTeléfono: {telefono}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
                 "soporteuphoria@gmail.com",
                 ["soporteuphoria@gmail.com"],
                 fail_silently=False,

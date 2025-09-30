@@ -3627,7 +3627,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        direccion = request.POST.get(\"direccion\")\n        telefono = request.POST.get(\"telefono\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en BD",
+        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en BD\n            Pqr.objects.create(\n                nombre=nombre,",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -4500,7 +4500,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_BACKEND = \"django.core.mail.backends.smtp.EmailBackend\"\nEMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4509,7 +4509,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_HOST = \"smtp.gmail.com\"\nEMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4518,7 +4518,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_PORT = 587\nEMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4527,7 +4527,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_USE_TLS = True\nEMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4536,7 +4536,7 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_HOST_USER = \"soporteuphoria@gmail.com\"\nEMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -4545,7 +4545,16 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "EMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"",
+        "peekOfCode": "EMAIL_HOST_PASSWORD = \"krpamapozwksrfos\"\nALLOWED_HOSTS = ['*']",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "ALLOWED_HOSTS",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "ALLOWED_HOSTS = ['*']",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
