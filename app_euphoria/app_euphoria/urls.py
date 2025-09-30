@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import path, include
 #from login.views import login_view
+from apl_euphoria import views
 from apl_euphoria.views import index, gestion
 from django.conf import settings
 from django.conf.urls.static import static
@@ -16,6 +17,7 @@ urlpatterns = [
     path('', index, name='index'),
 
     path('gestion/', include(('apl_euphoria.urls', 'apl_euphoria'), namespace='gestion')),
+   
 ]
 
 if settings.DEBUG:

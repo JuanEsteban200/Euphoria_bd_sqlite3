@@ -26,6 +26,8 @@ class Producto(models.Model):
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
+    nuevo = models.BooleanField(default=False)
+    en_oferta = models.BooleanField(default=False)
     
     def __str__(self):
         return self.nombre
@@ -265,4 +267,4 @@ class Pqr(models.Model):
     telefono_cliente = models.CharField(max_length=20)
     descripcion = models.TextField()
     administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-    
+
