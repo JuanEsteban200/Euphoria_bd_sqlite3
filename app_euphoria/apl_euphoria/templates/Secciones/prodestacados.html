@@ -1,0 +1,47 @@
+{% load static %}
+
+<!-- Sección de Productos Destacados -->
+<section class="product-section">
+    <h2 class="section-title">Productos Destacados</h2>
+    <p class="section-subtitle">Descubre nuestra selección de productos más populares</p>
+    
+    <div class="product-grid">
+        {% for producto in productos %}
+        <div class="product-card">
+            {% if producto.nuevo %}
+            <div class="product-badge badge-new">Nuevo</div>
+            {% endif %}
+            {% if producto.en_oferta %}
+            <div class="product-badge badge-offer">Oferta</div>
+            {% endif %}
+            
+            {% if producto.imagen %}
+            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="product-img">
+            {% else %}
+            <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png' %}" alt="Sin imagen" class="product-img">
+            {% endif %}
+            
+            
+            <h3 class="product-name">{{ producto.nombre }}</h3>
+            <div class="product-price">${{ producto.precio|floatformat:2 }}</div>
+            
+            <div class="product-actions">
+                <button class="add-to-cart">
+                    <i class="fas fa-shopping-cart"></i> Agregar
+                </button>
+                <button class="view-details">
+                    <i class="fas fa-eye"></i> Detalles
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products">
+            <p>No hay productos disponibles en este momento.</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="view-all-container">
+        <a href="{% url 'apl_euphoria:producto_lista' %}" class="view-all-btn">Ver todos los productos</a>
+    </div>
+</section>

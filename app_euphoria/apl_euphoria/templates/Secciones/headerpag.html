@@ -1,0 +1,58 @@
+{% load static %}
+<header class="header">
+        <!-- Logo -->
+        <div class="logo">
+            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo">
+        </div>
+
+
+    <!-- Menú hamburguesa -->
+    <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Navegación -->
+    <nav class="nav-container" id="navLinks">
+        <ul class="nav-links">
+            <li><a href="#carrucel" class="nav-link">Inicio</a></li>
+            <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
+            <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
+            <li><a href="#contacto" class="nav-link">Contactos</a></li>
+        </ul>
+    </nav>
+
+    <!-- Buscador -->
+    <div class="search-container">
+        <input type="text" placeholder="¿Qué estás buscando?">
+        <button type="button"><i class="fas fa-search"></i></button>
+    </div>
+
+    <!-- Acciones: ubicación, login, carrito -->
+    <div class="header-actions">
+        <a href="{% url 'apl_euphoria:ubicacion-pagina' %}" class="action-btn map-btn">
+            <i class="fas fa-map-marker-alt"></i><span>Ubicación</span>
+        </a>
+        <a href="{% url 'login:login' %}" class="action-btn login-btn">
+            <i class="fas fa-user"></i><span>Login</span>
+        </a>
+
+        <!-- Carrito -->
+        <div class="cart-icon action-btn" id="cartIcon">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-count">0</span>
+        </div>
+
+        <!-- Dropdown del carrito -->
+        <div id="cartDropdown" class="cart-dropdown">
+            <div class="cart-header">
+                <h3>Tu Carrito</h3>
+                <button class="close-cart">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-footer">
+                <div class="cart-total" id="cartTotal">Total: $0 COP</div>
+                <a href="#" class="checkout-btn">Ir a pagar</a>
+            </div>
+        </div>
+    </div>
+</header>

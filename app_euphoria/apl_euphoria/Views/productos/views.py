@@ -33,6 +33,10 @@ class ProductoListView(ListView):
        context['titulo'] = 'Lista de Productos'
        
        return context
+   
+def pagina_ventas(request):
+    productos = Producto.objects.all()  
+    return render(request, "Pagina_Ventas/Pagina-Ventas.html", {"productos": productos})
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto

@@ -70,7 +70,8 @@ from apl_euphoria.models import *
 #     return render(request,'Categoria.html')
 
 def index(request):
-    return render(request, 'Pagina_Ventas/Pagina-Ventas.html')
+    productos = Producto.objects.all()
+    return render(request, 'Pagina_Ventas/Pagina-Ventas.html', {'productos': productos})
 
 def gestion(request):
     return render(request, 'pagina_ventas/home.html')
@@ -81,7 +82,8 @@ def login(request):
 
 
 def productos(request):
-    return render(request,'Pagina_ventas/productos.html')
+    productos = Producto.objects.all()
+    return render(request,'Pagina_ventas/productos.html',{'productos': productos})
 
 def ubicacion(request):
     return render(request,'Pagina_ventas/ubicacion.html')
