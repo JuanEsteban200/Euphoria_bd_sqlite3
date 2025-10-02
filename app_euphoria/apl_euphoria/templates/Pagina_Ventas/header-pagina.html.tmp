@@ -1,0 +1,1353 @@
+{% load static %}
+<header class="header">
+  <div class="logo">
+    <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
+  </div>
+  <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
+    <i class="fas fa-bars"></i>
+  </button>
+  <nav class="nav-container" id="navLinks">
+    <ul class="nav-links">
+      <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
+      <li>
+        <a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a>
+      </li>
+      <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
+      <li><a href="#contacto" class="nav-link">Contactos</a></li>
+    </ul>
+  </nav>
+  <div class="search-container">
+    <input type="text" placeholder="¿Qué estás buscando?" />
+    <button type="button">
+      <i class="fas fa-search"></i>
+    </button>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'apl_euphoria:ubicacion-pagina' %}" class="action-btn map-btn">
+      <i class="fas fa-map-marker-alt"></i>
+      <span>Ubicacion</span>
+    </a>
+
+    {% if user.is_authenticated %}
+    <!-- Menú de usuario autenticado -->
+    <div class="user-profile-menu" id="userProfileMenu">
+      <div class="user-profile-btn" id="userProfileBtn">
+        <div class="user-avatar">
+          <span class="avatar-initials">
+            {% if user.first_name %}
+              {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
+            {% else %}
+              {{ user.username|first|upper }}
+            {% endif %}
+          </span>
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ user.first_name|default:user.username }}</span>
+          <span class="user-profile-link" role="button" tabindex="0">Mi perfil &gt;</span>
+        </div>
+      </div>
+
+      <!-- Dropdown del usuario -->
+      <div class="user-profile-dropdown" id="userProfileDropdown">
+        <div class="dropdown-header">
+          <div class="user-avatar large">
+            <span class="avatar-initials">
+              {% if user.first_name %}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
+              {% else %}
+                {{ user.username|first|upper }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="user-details">
+            <h3>
+              {% if user.first_name %}
+                {{ user.first_name }} {{ user.last_name|default:"" }}
+              {% else %}
+                {{ user.username }}
+              {% endif %}
+            </h3>
+            <a class="user-profile-link" id="btninfo" href="#" onclick="abrirModal(); return false;">
+              Ver perfil &gt;
+            </a>
+          </div>
+        </div>
+
+        <ul class="dropdown-menu">
+          <li><a href="#" class="dropdown-item">Compras</a></li>
+          <li><a href="#" class="dropdown-item">Historial</a></li>
+          <li><a href="{% url 'account_logout' %}" class="dropdown-item">Salir</a></li>
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <!-- Botón de login para usuarios no autenticados -->
+    <a href="{% url 'apl_euphoria:login' %}" class="action-btn login-btn">
+      <i class="fas fa-user"></i>
+      <span>Login</span>
+    </a>
+    {% endif %}
+
+    <div class="cart-icon action-btn" id="cartIcon">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-count">0</span>
+    </div>
+    <!-- Dropdown del Carrito -->
+    <div id="cartDropdown" class="cart-dropdown">
+      <div class="cart-header">
+        <h3>Tu Carrito</h3>
+        <button class="close-cart">&times;</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <!-- Los items se llenarán con JS -->
+      </div>
+      <div class="cart-footer">
+        <div class="cart-total" id="cartTotal">Total: $0 COP</div>
+        <a href="#" class="checkout-btn">Ir a pagar</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Contenedor de alertas modernas -->
+<div id="alertContainer" class="alert-container"></div>
+
+<!-- Mensajes desde Django -->
+{% if messages %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% for message in messages %}
+    showModernAlert('{{ message }}', '{{ message.tags }}');
+    {% endfor %}
+});
+</script>
+{% endif %}
+
+<!-- Modal Mi Perfil - SOLO para usuarios autenticado -->
+{% if user.is_authenticated %}
+<div id="modalMiperfil" class="modal" role="dialog" aria-modal="true" style="display: none">
+  <div class="modal-content">
+    <!-- Header -->
+    <div class="modal-header">
+      <h2 class="modal-title">Mi perfil</h2>
+      <button onclick="cerrarModal()" class="close-btn" title="Cerrar" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contenido -->
+    <div class="modal-body">
+      <!-- Información actual del cliente -->
+      <div class="cliente-info" id="clienteInfo" aria-live="polite">
+        <div class="cliente-avatar">
+          {% if cliente and cliente.nombre_completo %}
+            {{ cliente.nombre_completo|slice:":1"|upper }}
+          {% elif user.first_name %}
+            {{ user.first_name|slice:":1"|upper }}
+          {% else %}
+            {{ user.username|slice:":1"|upper }}
+          {% endif %}
+        </div>
+        <div class="cliente-datos">
+          <div class="data-row">
+            <span class="data-label">Usuario:</span>
+            <span class="data-value">
+              {% if cliente and cliente.username %}
+                {{ cliente.username }}
+              {% else %}
+                {{ user.username|default:"No registrado" }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Nombre:</span>
+            <span class="data-value">
+              {% if cliente and cliente.nombre_completo %}
+                {{ cliente.nombre_completo }}
+              {% elif user.first_name %}
+                {{ user.first_name }} {{ user.last_name|default:"" }}
+              {% else %}
+                No registrado
+              {% endif %}
+            </span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Correo:</span>
+            <span class="data-value">
+              {% if cliente and cliente.email %}
+                {{ cliente.email }}
+              {% elif user.email %}
+                {{ user.email }}
+              {% else %}
+                No registrado
+              {% endif %}
+            </span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Documento:</span>
+            <span class="data-value">
+              {% if cliente %}
+                {{ cliente.Tipo_documento|default:"-" }} {{ cliente.numero_documento|default:"Sin número" }}
+              {% else %}
+                Sin información
+              {% endif %}
+            </span>
+          </div>
+          <div class="data-row">
+            <span class="data-label">Teléfono:</span>
+            <span class="data-value">
+              {% if cliente and cliente.numero_telefono %}
+                {{ cliente.numero_telefono }}
+              {% else %}
+                No registrado
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario (oculto por defecto) -->
+      <div class="form-section form-hidden" id="formSection">
+        <div class="section-title">Detalles del Usuario</div>
+
+        {% if form %}
+        <form method="post" action="{% url 'index' %}" id="ClienteExtraForm" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% for field in form %}
+          <div class="form-row">
+            <label class="field-label" for="{{ field.id_for_label }}">
+              {{ field.label }}
+              {% if field.field.required %}
+              <span class="field-required">*</span>
+              {% endif %}
+            </label>
+
+            {% if field.name == 'descripcion' %}
+            <textarea class="form-textarea" name="{{ field.name }}" id="{{ field.id_for_label }}" placeholder="Ingresa una descripción...">{{ field.value|default:"" }}</textarea>
+            {% else %}
+            {{ field }}
+            {% endif %}
+            
+            {% if field.errors %}
+            <span class="field-error">{{ field.errors|striptags }}</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </form>
+        {% else %}
+        <div class="form-unavailable">
+          <p><strong>Formulario no disponible</strong></p>
+          <p style="font-size: 13px; margin-top: 8px">
+            Por favor recarga la página o contacta al administrador.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Footer con botones -->
+    <div class="modal-footer">
+      <!-- Botón actualizar (siempre visible inicialmente) -->
+      <button type="button" id="btnActualizarInfo" class="btn btn-update" onclick="mostrarFormulario();">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+        </svg>
+        Actualizar información
+      </button>
+
+      <button type="button" id="btnCancelar" class="btn btn-secondary " href="#" onclick="ocultarFormulario();">
+        Cancelar
+      </button>
+      
+      {% if form %}
+      <button type="submit" form="ClienteExtraForm" class="btn btn-primary save-btn" id="saveBtn" style="display: none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+          <polyline points="17,21 17,13 7,13 7,21" />
+          <polyline points="7,3 7,8 15,8" />
+        </svg>
+        Guardar cambios
+      </button>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  /* ============================================
+     ALERTAS MODERNAS Y ATRACTIVAS
+     ============================================ */
+
+  .alert-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    pointer-events: none;
+  }
+
+  .modern-alert {
+    pointer-events: all;
+    background: white;
+    border-radius: 16px;
+    padding: 18px 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    min-width: 320px;
+    backdrop-filter: blur(10px);
+    animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: all 0.3s ease;
+  }
+
+  .modern-alert:hover {
+    transform: translateX(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16),
+                0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .modern-alert::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--alert-color-light), var(--alert-color-dark));
+    border-radius: 16px 0 0 16px;
+  }
+
+  .modern-alert::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, var(--alert-color-light) 0%, transparent 70%);
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  /* Icono de la alerta */
+  .alert-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .alert-icon::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 14px;
+    background: var(--alert-color-light);
+    opacity: 0.2;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* Contenido de la alerta */
+  .alert-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .alert-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: #1a1a1a;
+    line-height: 1.4;
+  }
+
+  .alert-message {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+  }
+
+  /* Botón de cerrar */
+  .alert-close {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #999;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .alert-close:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: #333;
+    transform: rotate(90deg);
+  }
+
+  /* Barra de progreso */
+  .alert-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: var(--alert-color-dark);
+    border-radius: 0 0 0 16px;
+    animation: progress 5s linear forwards;
+    opacity: 0.6;
+  }
+
+  /* Tipos de alertas */
+  .modern-alert.success {
+    --alert-color-light: #10b981;
+    --alert-color-dark: #059669;
+  }
+
+  .modern-alert.success .alert-icon {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #059669;
+  }
+
+  .modern-alert.error {
+    --alert-color-light: #ef4444;
+    --alert-color-dark: #dc2626;
+  }
+
+  .modern-alert.error .alert-icon {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #dc2626;
+  }
+
+  .modern-alert.warning {
+    --alert-color-light: #f59e0b;
+    --alert-color-dark: #d97706;
+  }
+
+  .modern-alert.warning .alert-icon {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #d97706;
+  }
+
+  .modern-alert.info {
+    --alert-color-light: #3b82f6;
+    --alert-color-dark: #2563eb;
+  }
+
+  .modern-alert.info .alert-icon {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #2563eb;
+  }
+
+  /* Animaciones de alertas */
+  @keyframes slideInRight {
+    from {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideOutRight {
+    to {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.2;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes progress {
+    from {
+      width: 100%;
+    }
+    to {
+      width: 0%;
+    }
+  }
+
+  /* Estilos para el menú de usuario */
+  .user-profile-menu {
+    position: relative;
+    display: inline-block;
+  }
+
+  .user-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffe031;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #333;
+  }
+
+  .user-avatar.large {
+    width: 40px;
+    height: 40px;
+  }
+
+  .avatar-initials {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .user-name {
+    font-weight: 600;
+    color: #ef5ffc;
+    font-size: 14px;
+  }
+
+  .user-profile-link {
+    font-size: 12px;
+    color: #ffffff;
+    margin-top: 2px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .user-profile-link:hover {
+    text-decoration: underline;
+  }
+
+  .user-profile-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 280px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    display: none;
+    margin-top: 4px;
+  }
+
+  .user-profile-dropdown.show {
+    display: block;
+  }
+
+  .dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .user-details h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .user-details .user-profile-link {
+    color: #666;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .dropdown-menu {
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s ease;
+  }
+
+  .dropdown-item:hover {
+    background: #f5f5f5;
+    color: #333;
+  }
+
+  /* Modal superpuesto */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-content {
+    background: #ffffff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    max-height: 90vh;
+    overflow: hidden;
+    position: relative;
+    animation: modalAppear 0.3s ease-out;
+  }
+
+  @keyframes modalAppear {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Header del modal */
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 24px 16px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #fafbfc;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #6b7280;
+    transition: all 0.2s;
+  }
+
+  .close-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  /* Contenido del modal */
+  .modal-body {
+    padding: 24px;
+    max-height: calc(90vh - 120px);
+    overflow-y: auto;
+  }
+
+  /* Info del cliente */
+  .cliente-info {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    border-left: 4px solid #3b82f6;
+    transition: all 0.3s ease;
+  }
+
+  .cliente-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .cliente-datos {
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+  }
+
+  .cliente-datos .data-row {
+    display: flex;
+    margin-bottom: 8px;
+  }
+
+  .cliente-datos .data-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .data-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #6b7280;
+    width: 80px;
+    flex-shrink: 0;
+    flex: 0 0 100px;
+  }
+
+  .data-value {
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  /* Formulario */
+  .form-section {
+    margin-top: 24px;
+    transition: opacity 0.3s ease;
+    margin: 0 auto;         /* lo centra */
+    max-width: 400px;       /* ancho máximo */
+    padding: 20px;          /* espacio interior */
+    transition: opacity 0.3s ease;
+  }
+
+  .form-hidden {
+    display: none;
+    opacity: 0;
+  }
+
+  .form-unavailable {
+    color: #6b7280;
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+
+  .form-row {
+    margin-bottom: 16px;
+  }
+
+  .field-label {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: block;
+    color: #374151;
+  }
+
+  .field-required {
+    color: #ef4444;
+  }
+
+  /* Estilos para inputs */
+  .form-row input[type="text"],
+  .form-row input[type="email"],
+  .form-row input[type="tel"],
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #374151;
+    background: #ffffff;
+    transition: all 0.2s;
+    box-sizing: border-box;
+  }
+
+  .form-row input:focus,
+  .form-row select:focus,
+  .form-row textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .form-row input:hover,
+  .form-row select:hover {
+    border-color: #d1d5db;
+  }
+
+  /* Área de texto grande */
+  .form-textarea {
+    min-height: 100px;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    width: 100%;
+    font-size: 14px;
+    color: #374151;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+
+  /* Errores */
+  .field-error {
+    color: #ef4444;
+    font-size: 13px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* Botones */
+  .modal-footer {
+    padding: 20px 24px;
+    border-top: 1px solid #e5e7eb;
+    background: #fafbfc;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-update {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #fff;
+  }
+
+  .btn-update:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+  }
+
+  .btn-secondary:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    color: #374151;
+  }
+
+  /* Responsive para alertas */
+  @media (max-width: 768px) {
+    .alert-container {
+      top: 70px;
+      right: 12px;
+      left: 12px;
+      max-width: none;
+    }
+    
+    .modern-alert {
+      min-width: auto;
+      padding: 16px 20px;
+    }
+    
+    .alert-icon {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+    
+    .alert-title {
+      font-size: 14px;
+    }
+    
+    .alert-message {
+      font-size: 12px;
+    }
+  }
+
+  /* Cuando hay múltiples alertas */
+  .modern-alert:nth-child(n+4) {
+    animation: slideOutRight 0.3s ease forwards;
+  }
+
+  /* Responsive para otros elementos */
+  @media (max-width: 768px) {
+    .user-profile-dropdown {
+      width: 260px;
+      right: -20px;
+    }
+
+    .user-info {
+      display: none;
+    }
+
+    .user-profile-btn {
+      padding: 8px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .modal {
+      padding: 12px;
+    }
+
+    .modal-content {
+      max-width: 100%;
+    }
+
+    .cliente-info {
+      flex-direction: column;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .cliente-datos .data-row {
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .data-label {
+      width: auto;
+    }
+  }
+</style>
+
+<script>
+  {% if user.is_authenticated %}
+  // Funciones globales para el modal
+  function abrirModal() {
+    const modal = document.getElementById("modalMiperfil");
+    if (modal) {
+      resetFormState();
+      modal.style.display = "flex";
+    }
+  }
+
+  function cerrarModal() {
+    const modal = document.getElementById("modalMiperfil");
+    if (modal) {
+      modal.style.display = "none";
+      resetFormState();
+    }
+  }
+
+  function toggleModal() {
+    const modal = document.getElementById("modalMiperfil");
+    if (modal) {
+      if (modal.style.display === "flex") {
+        cerrarModal();
+      } else {
+        abrirModal();
+      }
+    }
+  }
+
+function ocultarFormulario() {
+  const clienteInfo = document.getElementById('clienteInfo');
+  const formSection = document.getElementById('formSection');
+  const btnActualizar = document.getElementById('btnActualizarInfo');
+  const saveBtn = document.getElementById('saveBtn');
+  const btnCancelar = document.getElementById('btnCancelar');
+  const modalTitle = document.querySelector('.modal-title');
+
+  if (formSection) {
+    // Animación para ocultar el formulario
+    formSection.style.opacity = '0';
+    setTimeout(() => {
+      formSection.classList.add('form-hidden');
+      formSection.style.display = 'none';
+
+      // Mostrar la info del cliente
+      if (clienteInfo) {
+        clienteInfo.style.display = 'flex';
+      }
+
+      // Cambiar título de vuelta
+      if (modalTitle) {
+        modalTitle.textContent = 'Información del cliente';
+      }
+
+      // Deshabilitar inputs del form para que no sean editables
+      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
+        el.setAttribute('disabled', true);
+        el.setAttribute('readonly', true);
+      });
+
+      // Mostrar botón "Actualizar" y ocultar "Guardar"
+      if (btnActualizar) {
+        btnActualizar.style.display = 'inline-flex';
+      }
+      if (saveBtn) {
+        saveBtn.style.display = 'none';
+      }
+      // ocultar botón cancelar
+      if (btnCancelar) {
+      btnCancelar.style.display = 'none';
+      }
+    }, 300);
+
+    
+    
+
+  }
+}
+
+  function mostrarFormulario() {
+    const formSection = document.getElementById('formSection');
+    const clienteInfo = document.getElementById('clienteInfo');
+    const btnActualizar = document.getElementById('btnActualizarInfo');
+    const saveBtn = document.getElementById('saveBtn');
+    const modalTitle = document.querySelector('.modal-title');
+    const btnCancelar = document.getElementById('btnCancelar');
+
+    if (formSection) {
+      // Ocultar info del cliente
+      if (clienteInfo) {
+        clienteInfo.style.display = 'none';
+      }
+      
+      // Mostrar formulario
+      formSection.classList.remove('form-hidden');
+      formSection.style.display = 'block';
+      setTimeout(function() {
+        formSection.style.opacity = '1';
+      }, 10);
+
+      // Cambiar título
+      if (modalTitle) {
+        modalTitle.textContent = 'Actualizar datos';
+      }
+
+      // Habilitar inputs
+      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
+        el.removeAttribute('disabled');
+        el.removeAttribute('readonly');
+      });
+
+      // Mostrar botón guardar y ocultar actualizar
+      if (saveBtn) {
+        saveBtn.style.display = 'inline-flex';
+      }
+      if (btnActualizar) {
+        btnActualizar.style.display = 'none';
+      }
+      if (btnCancelar) {
+        btnCancelar.style.display = 'inline-flex';
+      }
+
+      // Enfocar primer campo
+      setTimeout(function() {
+        const first = formSection.querySelector('input, select, textarea');
+        if (first) {
+          first.focus();
+        }
+      }, 200);
+    }
+  }
+
+
+  function resetFormState() {
+    const formSection = document.getElementById('formSection');
+    const clienteInfo = document.getElementById('clienteInfo');
+    const btnActualizar = document.getElementById('btnActualizarInfo');
+    const saveBtn = document.getElementById('saveBtn');
+    const modalTitle = document.querySelector('.modal-title');
+
+    // Mostrar info del cliente
+    if (clienteInfo) {
+      clienteInfo.style.display = 'flex';
+    }
+
+    // Ocultar formulario
+    if (formSection) {
+      formSection.style.opacity = '0';
+      setTimeout(function() {
+        formSection.classList.add('form-hidden');
+        formSection.style.display = 'none';
+      }, 300);
+
+      // Deshabilitar inputs
+      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
+        el.setAttribute('disabled', 'disabled');
+      });
+    }
+
+    // Restablecer título
+    if (modalTitle) {
+      modalTitle.textContent = 'Mi perfil';
+    }
+
+    // Mostrar/ocultar botones
+    if (saveBtn) {
+      saveBtn.style.display = 'none';
+    }
+    if (btnActualizar) {
+      btnActualizar.style.display = 'inline-flex';
+    }
+    if (btnCancelar) {
+      btnCancelar.style.display = 'none';
+    }
+  }
+  {% endif %}
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Manejo del dropdown del usuario
+    const userProfileBtn = document.getElementById('userProfileBtn');
+    const userProfileDropdown = document.getElementById('userProfileDropdown');
+
+    if (userProfileBtn && userProfileDropdown) {
+      userProfileBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        userProfileDropdown.classList.toggle('show');
+      });
+
+      // Cerrar dropdown al hacer click fuera
+      document.addEventListener('click', function(e) {
+        if (!userProfileBtn.contains(e.target) && !userProfileDropdown.contains(e.target)) {
+          userProfileDropdown.classList.remove('show');
+        }
+      });
+
+      // Prevenir que el dropdown se cierre al hacer click dentro
+      userProfileDropdown.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+    }
+
+    // Cerrar modal con ESC
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        {% if user.is_authenticated %}
+        cerrarModal();
+        {% endif %}
+      }
+    });
+
+    // Cerrar modal al hacer click en el fondo
+    {% if user.is_authenticated %}
+    const modal = document.getElementById('modalMiperfil');
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          cerrarModal();
+        }
+      });
+    }
+    {% endif %}
+  });
+
+  // ============================================
+  // SISTEMA DE ALERTAS MODERNAS
+  // ============================================
+
+  // Configuración de iconos y títulos por tipo
+  const alertConfig = {
+    success: {
+      icon: '✓',
+      title: '¡Éxito!'
+    },
+    error: {
+      icon: '✕',
+      title: 'Error'
+    },
+    warning: {
+      icon: '⚠',
+      title: 'Advertencia'
+    },
+    info: {
+      icon: 'ℹ',
+      title: 'Información'
+    }
+  };
+
+  /**
+   * Muestra una alerta moderna
+   * @param {string} message - Mensaje a mostrar
+   * @param {string} type - Tipo de alerta (success, error, warning, info)
+   * @param {number} duration - Duración en milisegundos (por defecto 5000)
+   */
+  function showModernAlert(message, type = 'info', duration = 5000) {
+    const container = document.getElementById('alertContainer');
+    if (!container) {
+      console.error('Contenedor de alertas no encontrado');
+      return;
+    }
+    
+    // Normalizar tipo de mensaje
+    type = type.toLowerCase();
+    if (!alertConfig[type]) {
+      type = 'info';
+    }
+    
+    const config = alertConfig[type];
+    
+    // Crear elemento de alerta
+    const alert = document.createElement('div');
+    alert.className = `modern-alert ${type}`;
+    alert.innerHTML = `
+      <div class="alert-icon">${config.icon}</div>
+      <div class="alert-content">
+        <div class="alert-title">${config.title}</div>
+        <div class="alert-message">${message}</div>
+      </div>
+      <button class="alert-close" aria-label="Cerrar alerta">×</button>
+      <div class="alert-progress"></div>
+    `;
+    
+    // Agregar al contenedor
+    container.appendChild(alert);
+    
+    // Limitar a 3 alertas visibles
+    const alerts = container.querySelectorAll('.modern-alert');
+    if (alerts.length > 3) {
+      removeAlert(alerts[0]);
+    }
+    
+    // Configurar botón de cerrar
+    const closeBtn = alert.querySelector('.alert-close');
+    closeBtn.addEventListener('click', () => removeAlert(alert));
+    
+    // Auto-remover después de la duración
+    if (duration > 0) {
+      setTimeout(() => removeAlert(alert), duration);
+    }
+    
+    // Hacer clic en la alerta para copiar el mensaje (opcional)
+    alert.addEventListener('click', (e) => {
+      if (e.target !== closeBtn && !closeBtn.contains(e.target)) {
+        copyToClipboard(message);
+        showQuickFeedback(alert);
+      }
+    });
+  }
+
+  /**
+   * Remueve una alerta con animación
+   */
+  function removeAlert(alert) {
+    if (!alert || !alert.parentNode) return;
+    
+    alert.style.animation = 'slideOutRight 0.3s ease forwards';
+    setTimeout(() => {
+      if (alert.parentNode) {
+        alert.parentNode.removeChild(alert);
+      }
+    }, 300);
+  }
+
+  /**
+   * Copia texto al portapapeles
+   */
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+  }
+
+  /**
+   * Muestra feedback visual rápido
+   */
+  function showQuickFeedback(element) {
+    const original = element.style.transform;
+    element.style.transform = 'scale(0.98)';
+    setTimeout(() => {
+      element.style.transform = original;
+    }, 150);
+  }
+
+  // Funciones de conveniencia para uso fácil
+  window.showAlert = showModernAlert;
+  window.showSuccess = (message, duration) => showModernAlert(message, 'success', duration);
+  window.showError = (message, duration) => showModernAlert(message, 'error', duration);
+  window.showWarning = (message, duration) => showModernAlert(message, 'warning', duration);
+  window.showInfo = (message, duration) => showModernAlert(message, 'info', duration);
+
+</script>
