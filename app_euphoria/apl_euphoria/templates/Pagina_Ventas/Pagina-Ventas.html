@@ -9,17 +9,187 @@
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Montserrat:wght@400;600&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <style>
+        /* Optimizaciones adicionales */
+        .swiper {
+            width: 100%;
+            height: 520px;
+            margin-top: 80px;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .swiper-slide {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .swiper-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 5s ease;
+        }
+
+        .swiper-slide-active img {
+            transform: scale(1.05);
+        }
+
+        .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #f1f1f1;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            padding: 25px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            z-index: 2;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease 0.3s forwards;
+        }
+
+        .swiper-slide-active .slide-content {
+            opacity: 1;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        .slide-content i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #ffd700;
+            filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5));
+        }
+
+        .slide-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+
+        .slide-content p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #ff4757, #ff3742);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #ff3742, #ff2e3b);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .swiper-pagination-bullet {
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+
+        .swiper-pagination-bullet-active {
+            background: #ffd700;
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        .swiper-button-next, .swiper-button-prev {
+            color: #ffd700;
+            background: rgba(0, 0, 0, 0.3);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .swiper-button-next:after, .swiper-button-prev:after {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .swiper-button-next:hover, .swiper-button-prev:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        /* Efecto parallax para el carrusel */
+        .swiper-slide::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 100%);
+            z-index: 1;
+        }
+
+        /* Optimizaciones de rendimiento */
+        .swiper-wrapper {
+            will-change: transform;
+        }
+
+        .swiper-slide {
+            will-change: transform;
+        }
+
+        /* Mejoras de accesibilidad */
+        .btn:focus, 
+        .action-btn:focus,
+        .nav-link:focus {
+            outline: 2px solid #ffd700;
+            outline-offset: 2px;
+        }
+
+        /* Optimización de imágenes para carga más rápida */
+        img {
+            content-visibility: auto;
+        }
+    </style>
 </head>
 
 <body>
     <!--panel de opciones-->
     {% include 'Pagina_Ventas/header-pagina.html' %}
 
-    <!--Carrucel-->
+    <!--Carrusel optimizado-->
     <div class="swiper mySwiper">
         <div class="swiper-wrapper" id="carrucel">
             <div class="swiper-slide">
-                <img src="{% static 'img-pagina/model-career-kit-still-life.jpg' %}">
+                <img src="{% static 'img-pagina/model-career-kit-still-life.jpg' %}" alt="Bienvenido a EUPHORIA" loading="lazy">
                 <div class="slide-content">
                     <h2>Bienvenido a EUPHORIA</h2>
                     <p>Explora nuestras ofertas y productos exclusivos.</p>
@@ -27,7 +197,7 @@
                 </div>
             </div>
             <div class="swiper-slide">
-                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}">
+                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}" alt="Compra Fácil y Rápido" loading="lazy">
                 <div class="slide-content">
                     <i class="fas fa-shopping-cart"></i>
                     <h2>Compra Fácil y Rápido</h2>
@@ -35,25 +205,23 @@
                 </div>
             </div>
             <div class="swiper-slide">
-                <img src="{% static 'img-pagina/close-up-drops-morning-dew-spider-web-early-morning-sun-natural-abstract-background.jpg' %}">
+                <img src="{% static 'img-pagina/close-up-drops-morning-dew-spider-web-early-morning-sun-natural-abstract-background.jpg' %}" alt="Naturaleza y Belleza" loading="lazy">
                 <div class="slide-content">
-                    <i class='fas fa-leaf' style='font-size:48px;color:green'></i>
+                    <i class='fas fa-leaf'></i>
                     <h2>Naturaleza y Belleza</h2>
                     <p>Disfruta de productos inspirados en la naturaleza.</p>
                 </div>
             </div>
             <div class="swiper-slide">
-                <img src="{% static 'img-pagina/fondo.jpg' %}">
+                <img src="{% static 'img-pagina/fondo.jpg' %}" alt="Siempre bella y radiante" loading="lazy">
                 <div class="slide-content">
-                    <i class='fas fa-pump-soap cosmetic-icon' style='font-size:48px;color:#c2185b'></i>
+                    <i class='fas fa-pump-soap'></i>
                     <h2>Siempre bella y radiante</h2>
-                    <p>Disfruta de productos con colores inolvidables .</p>
+                    <p>Disfruta de productos con colores inolvidables.</p>
                 </div>
             </div>
         </div>
         <div class="swiper-pagination"></div>
-        <div class="swiper-button-next"></div>
-        <div class="swiper-button-prev"></div>
     </div>
 
     <!--mision-->
@@ -73,7 +241,7 @@
             <div class="product-card" data-product-id="1">
                 <span class="product-badge badge-recommended">Recomendado</span>
                 <div class="product-image-container">
-                    <img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Cremas Ponds" class="product-img">  
+                    <img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Cremas Ponds" class="product-img" loading="lazy">  
                 </div>
                 <div class="product-info">
                     <h3 class="product-name">Cremas ponds</h3>
@@ -92,7 +260,7 @@
             <div class="product-card" data-product-id="2">
                 <span class="product-badge badge-offer">En oferta</span>
                 <div class="product-image-container">
-                    <img src="{% static 'img-pagina/bardot.jpg' %}" alt=" Lápiz delineador líquido Bardot" class="product-img">
+                    <img src="{% static 'img-pagina/bardot.jpg' %}" alt=" Lápiz delineador líquido Bardot" class="product-img" loading="lazy">
                 </div>
                 <div class="product-info">
                     <h3 class="product-name">Lápiz delineador líquido Bardot</h3>
@@ -113,7 +281,7 @@
             <div class="product-card" data-product-id="3">
                 <span class="product-badge badge-new">Nuevo</span>
                 <div class="product-image-container">
-                    <img src="{% static 'img-pagina/rizos.jpg' %}" alt="Gel Para Rizos PROKPILL" class="product-img">
+                    <img src="{% static 'img-pagina/rizos.jpg' %}" alt="Gel Para Rizos PROKPILL" class="product-img" loading="lazy">
                 </div>
                 <div class="product-info">
                     <h3 class="product-name">Gel Para Rizos PROKPILL</h3>
@@ -224,13 +392,14 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
     <script>
+        // Optimización: Código más eficiente y mejor organizado
         document.addEventListener('DOMContentLoaded', function() {
             // Datos de los productos
             const products = {
                 1: {
                     id: 1,
                     name: "Cremas ponds",
-                    price: 45000, // Sin formato para cálculos
+                    price: 45000,
                     formattedPrice: "$45.000 COP",
                     description: "Hidratación y protección para piel con estándares de calidad, Gracias a sus ingredientes con estándares de alta calidad, Ideales para una rutina diaria.",
                     image: "{% static 'img-pagina/cremas_ponds.jpg' %}",
@@ -285,14 +454,12 @@
             // Carrito (usando localStorage para persistencia)
             let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
-            // Limpia el carrito de productos inválidos (que no existen en products)
+            // Limpia el carrito de productos inválidos
             function cleanCart() {
-                const validCart = cart.filter(item => products[item.id]);
-                if (validCart.length !== cart.length) {
-                    cart = validCart;
-                    localStorage.setItem('cart', JSON.stringify(cart));
-                }
+                cart = cart.filter(item => products[item.id]);
+                localStorage.setItem('cart', JSON.stringify(cart));
             }
+
             // Ejecutar limpieza al cargar
             cleanCart();
 
@@ -300,7 +467,9 @@
             function updateCartCount() {
                 const cartCount = document.querySelector('.cart-count');
                 const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-                cartCount.textContent = totalItems;
+                if (cartCount) {
+                    cartCount.textContent = totalItems;
+                }
             }
 
             // Función para añadir al carrito
@@ -320,17 +489,53 @@
 
                 // Efecto de animación
                 const cartCount = document.querySelector('.cart-count');
-                cartCount.style.transform = 'scale(1.5)';
-                setTimeout(() => {
-                    cartCount.style.transform = 'scale(1)';
-                }, 300);
+                if (cartCount) {
+                    cartCount.style.transform = 'scale(1.5)';
+                    setTimeout(() => {
+                        cartCount.style.transform = 'scale(1)';
+                    }, 300);
+                }
 
                 // Actualizar dropdown si está visible
-                if (document.getElementById('cartDropdown').style.display === 'block') {
+                const cartDropdown = document.getElementById('cartDropdown');
+                if (cartDropdown && cartDropdown.style.display === 'block') {
                     renderCartItems();
                 }
 
-                alert(`Producto añadido al carrito: ${product.name} (Cantidad: ${quantity})`); 
+                // Notificación mejorada
+                showNotification(`Producto añadido al carrito: ${product.name} (Cantidad: ${quantity})`);
+            }
+
+            // Función para mostrar notificaciones
+            function showNotification(message) {
+                // Crear elemento de notificación si no existe
+                let notification = document.getElementById('cartNotification');
+                if (!notification) {
+                    notification = document.createElement('div');
+                    notification.id = 'cartNotification';
+                    notification.style.cssText = `
+                        position: fixed;
+                        top: 100px;
+                        right: 20px;
+                        background: #4CAF50;
+                        color: white;
+                        padding: 15px 20px;
+                        border-radius: 5px;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                        z-index: 10000;
+                        max-width: 300px;
+                        transition: all 0.3s ease;
+                        transform: translateX(150%);
+                    `;
+                    document.body.appendChild(notification);
+                }
+                
+                notification.textContent = message;
+                notification.style.transform = 'translateX(0)';
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(150%)';
+                }, 3000);
             }
 
             // Función para renderizar items en el carrito
@@ -338,6 +543,9 @@
                 cleanCart();
                 const cartItemsContainer = document.getElementById('cartItems');
                 const cartTotalElement = document.getElementById('cartTotal');
+                
+                if (!cartItemsContainer || !cartTotalElement) return;
+                
                 cartItemsContainer.innerHTML = '';
 
                 if (cart.length === 0) {
@@ -348,9 +556,9 @@
 
                 let total = 0;
                 cart.forEach(item => {
-                    // Solo renderiza si el producto existe en el catálogo
                     const product = products[item.id];
                     if (!product) return;
+                    
                     const itemDiv = document.createElement('div');
                     itemDiv.className = 'cart-item';
                     itemDiv.innerHTML = `
@@ -372,103 +580,185 @@
 
                 cartTotalElement.textContent = `Total: $${total.toLocaleString()} COP`;
 
-                // Event listeners para eliminar
-                document.querySelectorAll('.remove-item').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const id = parseInt(e.target.dataset.id);
+                // Delegación de eventos para mejorar rendimiento
+                cartItemsContainer.addEventListener('click', function(e) {
+                    const target = e.target;
+                    const id = parseInt(target.dataset.id);
+                    
+                    if (target.classList.contains('remove-item')) {
                         cart = cart.filter(item => item.id !== id);
                         localStorage.setItem('cart', JSON.stringify(cart));
                         updateCartCount();
                         renderCartItems();
-                    });
-                });
-
-                // Event listeners para aumentar/disminuir cantidad
-                document.querySelectorAll('.cart-qty-minus').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const id = parseInt(e.target.dataset.id);
+                    } else if (target.classList.contains('cart-qty-minus')) {
                         const item = cart.find(i => i.id === id);
                         if (item && item.quantity > 1) {
                             item.quantity--;
                             localStorage.setItem('cart', JSON.stringify(cart));
                             updateCartCount();
                             renderCartItems();
-                            // Mantener el dropdown abierto
-                            document.getElementById('cartDropdown').style.display = 'block';
                         }
-                    });
-                });
-                document.querySelectorAll('.cart-qty-plus').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const id = parseInt(e.target.dataset.id);
+                    } else if (target.classList.contains('cart-qty-plus')) {
                         const item = cart.find(i => i.id === id);
                         if (item) {
                             item.quantity++;
                             localStorage.setItem('cart', JSON.stringify(cart));
                             updateCartCount();
                             renderCartItems();
-                            // Mantener el dropdown abierto
-                            document.getElementById('cartDropdown').style.display = 'block';
                         }
-                    });
+                    }
                 });
             }
 
-            // Event listener para el icono del carrito
-            document.getElementById('cartIcon').addEventListener('click', (e) => {
-                e.stopPropagation();
-                const dropdown = document.getElementById('cartDropdown');
-                dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-                if (dropdown.style.display === 'block') {
-                    renderCartItems();
+            // Configuración del carrusel moderno
+            const swiper = new Swiper('.mySwiper', {
+                loop: true,
+                autoplay: {
+                    delay: 5000,
+                    disableOnInteraction: false,
+                },
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                    dynamicBullets: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+                effect: 'fade',
+                fadeEffect: {
+                    crossFade: true
+                },
+                speed: 1000,
+                parallax: true,
+                grabCursor: true,
+                preloadImages: false,
+                lazy: {
+                    loadPrevNext: true,
+                    loadOnTransitionStart: true,
+                },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 1,
+                        spaceBetween: 0,
+                    },
+                    768: {
+                        slidesPerView: 1,
+                        spaceBetween: 0,
+                    },
+                    1024: {
+                        slidesPerView: 1,
+                        spaceBetween: 0,
+                    },
                 }
             });
 
-            // Cerrar dropdown al hacer clic fuera
-            document.addEventListener('click', (e) => {
-                const dropdown = document.getElementById('cartDropdown');
+            // Delegación de eventos para mejorar rendimiento
+            document.addEventListener('click', function(e) {
+                const target = e.target;
+                
+                // Menú de usuario
+                if (target.closest('#userMenuBtn')) {
+                    e.stopPropagation();
+                    target.closest('#userMenuBtn').classList.toggle('active');
+                } else {
+                    const userMenuBtn = document.getElementById('userMenuBtn');
+                    if (userMenuBtn) userMenuBtn.classList.remove('active');
+                }
+                
+                // Carrito dropdown
                 const cartIcon = document.getElementById('cartIcon');
-                if (!cartIcon.contains(e.target) && !dropdown.contains(e.target)) {
-                    dropdown.style.display = 'none';
+                const cartDropdown = document.getElementById('cartDropdown');
+                
+                if (target.closest('#cartIcon')) {
+                    e.stopPropagation();
+                    if (cartDropdown) {
+                        cartDropdown.style.display = cartDropdown.style.display === 'block' ? 'none' : 'block';
+                        if (cartDropdown.style.display === 'block') {
+                            renderCartItems();
+                        }
+                    }
+                } else if (!target.closest('#cartDropdown') && cartDropdown) {
+                    cartDropdown.style.display = 'none';
                 }
-            });
-
-            // Cerrar con botón X
-            document.querySelector('.close-cart').addEventListener('click', () => {
-                document.getElementById('cartDropdown').style.display = 'none';
-            });
-
-            // Event listeners para botones "Añadir" en productos
-            document.querySelectorAll('.add-to-cart').forEach(button => {
-                button.addEventListener('click', function() {
-                    const productId = this.closest('.product-card').dataset.productId;
+                
+                // Cerrar carrito con botón X
+                if (target.closest('.close-cart') && cartDropdown) {
+                    cartDropdown.style.display = 'none';
+                }
+                
+                // Botones "Añadir" en productos
+                if (target.classList.contains('add-to-cart')) {
+                    const productId = target.closest('.product-card').dataset.productId;
                     addToCart(parseInt(productId), 1);
-                });
-            });
-
-            // Configurar event listeners para los botones "Ver detalles"
-            document.querySelectorAll('.view-details').forEach(button => {
-                button.addEventListener('click', function() {
-                    const productId = this.getAttribute('data-product-id');
+                }
+                
+                // Botones "Ver detalles"
+                if (target.classList.contains('view-details')) {
+                    const productId = target.getAttribute('data-product-id');
                     if (productId) {
                         openProductModal(productId);
                     }
-                });
+                }
+                
+                // Botones de cerrar modal
+                if (target.classList.contains('close-modal') || target.classList.contains('close-modal-btn')) {
+                    closeProductModal();
+                }
+                
+                // Botones de cantidad en modal
+                if (target.classList.contains('quantity-btn')) {
+                    const quantityInput = document.getElementById('modalQuantity');
+                    if (target.classList.contains('minus') && parseInt(quantityInput.value) > 1) {
+                        quantityInput.value = parseInt(quantityInput.value) - 1;
+                    } else if (target.classList.contains('plus') && parseInt(quantityInput.value) < 10) {
+                        quantityInput.value = parseInt(quantityInput.value) + 1;
+                    }
+                }
+                
+                // Añadir al carrito desde modal
+                if (target.id === 'addToCartModal') {
+                    const quantity = parseInt(document.getElementById('modalQuantity').value);
+                    const productId = document.getElementById('productModal').getAttribute('data-current-product');
+                    addToCart(parseInt(productId), quantity);
+                    closeProductModal();
+                }
+                
+                // Menú hamburguesa
+                const hamburgerBtn = document.getElementById('hamburgerBtn');
+                const navContainer = document.getElementById('navLinks');
+                const icon = hamburgerBtn ? hamburgerBtn.querySelector('i') : null;
+                
+                if (target.closest('#hamburgerBtn') && hamburgerBtn && navContainer && icon) {
+                    e.stopPropagation();
+                    navContainer.classList.toggle('active');
+                    if (navContainer.classList.contains('active')) {
+                        icon.classList.replace('fa-bars', 'fa-times');
+                    } else {
+                        icon.classList.replace('fa-times', 'fa-bars');
+                    }
+                } else if (target.classList.contains('nav-link') && window.innerWidth <= 768) {
+                    if (hamburgerBtn && navContainer && icon) {
+                        navContainer.classList.remove('active');
+                        icon.classList.replace('fa-times', 'fa-bars');
+                    }
+                } else if (!target.closest('.nav-container') && !target.closest('.menu-toggle') && 
+                           navContainer && navContainer.classList.contains('active')) {
+                    navContainer.classList.remove('active');
+                    if (icon) icon.classList.replace('fa-times', 'fa-bars');
+                }
             });
 
-            // Configurar event listeners para los botones de cerrar modal
-            document.querySelectorAll('.close-modal, .close-modal-btn').forEach(button => {
-                button.addEventListener('click', closeProductModal);
+            // Cerrar modal al hacer clic fuera
+            document.getElementById('productModal').addEventListener('click', function(e) {
+                if (e.target === this) closeProductModal();
             });
 
-            // Configurar event listeners para los botones de cantidad en modal
-            document.querySelector('.quantity-btn.minus').addEventListener('click', decreaseModalQuantity);
-            document.querySelector('.quantity-btn.plus').addEventListener('click', increaseModalQuantity);
-
-            // Configurar event listener para añadir al carrito desde modal
-            document.getElementById('addToCartModal').addEventListener('click', addToCartFromModal);
+            // Cerrar modal con Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeProductModal();
+            });
 
             // Función para abrir el modal
             function openProductModal(productId) {
@@ -525,140 +815,21 @@
                 document.body.style.overflow = 'auto';
             }
 
-            // Función para aumentar cantidad
-            function increaseModalQuantity() {
-                const quantityInput = document.getElementById('modalQuantity');
-                if (parseInt(quantityInput.value) < 10) {
-                    quantityInput.value = parseInt(quantityInput.value) + 1;
-                }
-            }
-
-            // Función para disminuir cantidad
-            function decreaseModalQuantity() {
-                const quantityInput = document.getElementById('modalQuantity');
-                if (parseInt(quantityInput.value) > 1) {
-                    quantityInput.value = parseInt(quantityInput.value) - 1;
-                }
-            }
-
-            // Función para añadir al carrito desde modal
-            function addToCartFromModal() {
-                const quantity = parseInt(document.getElementById('modalQuantity').value);
-                const productId = document.getElementById('productModal').getAttribute('data-current-product');
-                addToCart(parseInt(productId), quantity);
-                closeProductModal();
-            }
-
-            // Cerrar modal al hacer clic fuera
-            document.getElementById('productModal').addEventListener('click', function(e) {
-                if (e.target === this) closeProductModal();
-            });
-
-            // Cerrar modal con Escape
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') closeProductModal();
-            });
-
             // Inicializar contador del carrito
             updateCartCount();
 
-            /* --- Interactividad del menú responsive tipo hamburguesa --- */
-            const hamburgerBtn = document.getElementById('hamburgerBtn'); // Asumiendo que existe
-            const navContainer = document.getElementById('navLinks');      // Asumiendo que existe
-            const icon = hamburgerBtn ? hamburgerBtn.querySelector('i') : null;                  // Icono dentro del botón
-
-            if (hamburgerBtn && navContainer && icon) {
-                // Función que abre o cierra el menú
-                function toggleMenu() {
-                    navContainer.classList.toggle('active'); // Muestra/oculta el menú
-                    if (navContainer.classList.contains('active')) {
-                        icon.classList.replace('fa-bars', 'fa-times'); // Cambia a "X" al abrir
-                    } else {
-                        icon.classList.replace('fa-times', 'fa-bars'); // Cambia a hamburguesa al cerrar
-                    }
+            // Cerrar menú hamburguesa al redimensionar a escritorio
+            window.addEventListener('resize', function() {
+                const hamburgerBtn = document.getElementById('hamburgerBtn');
+                const navContainer = document.getElementById('navLinks');
+                const icon = hamburgerBtn ? hamburgerBtn.querySelector('i') : null;
+                
+                if (window.innerWidth > 768 && navContainer && navContainer.classList.contains('active') && icon) {
+                    navContainer.classList.remove('active');
+                    icon.classList.replace('fa-times', 'fa-bars');
                 }
-
-                // Evento para abrir/cerrar menú al hacer clic en el botón
-                hamburgerBtn.addEventListener('click', function(e) {
-                    e.stopPropagation(); // Evita que el clic cierre el menú inmediatamente
-                    toggleMenu();        // Alterna el estado del menú
-                });
-
-                // Cierra el menú automáticamente al hacer clic en cualquier enlace del menú
-                document.querySelectorAll('.nav-link').forEach(link => {
-                    link.addEventListener('click', function() {
-                        if (window.innerWidth <= 768) { // Solo aplica en móviles
-                            toggleMenu();
-                        }
-                    });
-                });
-
-                // Cierra el menú si se hace clic fuera de él
-                document.addEventListener('click', function(e) {
-                    if (navContainer.classList.contains('active') && 
-                        !e.target.closest('.nav-container') && 
-                        !e.target.closest('.menu-toggle')) {
-                        toggleMenu();
-                    }
-                });
-
-                // Si la ventana se redimensiona a escritorio y el menú está abierto, se cierra
-                window.addEventListener('resize', function() {
-                    if (window.innerWidth > 768 && navContainer.classList.contains('active')) {
-                        toggleMenu();
-                    }
-                });
-            }
+            });
         });
-
-        
-document.addEventListener('DOMContentLoaded', function() {
-    const userMenuBtn = document.getElementById('userMenuBtn');
-    if (userMenuBtn) {
-        userMenuBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            userMenuBtn.classList.toggle('active');
-        });
-        document.addEventListener('click', function() {
-            userMenuBtn.classList.remove('active');
-        });
-    }
-});
-
-
-        /* --- Inicialización del carrusel Swiper --- */
-document.addEventListener('DOMContentLoaded', function() {
-    /* --- Inicialización del carrusel Swiper --- */
-    const swiper = new Swiper('.mySwiper', {  
-        loop: true,                           
-        autoplay: {                           
-            delay: 3000,                      
-            disableOnInteraction: false,      
-        },
-        pagination: {                       
-            el: '.swiper-pagination',         
-            clickable: true,                  
-        },
-        navigation: {                         
-            nextEl: '.swiper-button-next',    
-            prevEl: '.swiper-button-prev',    
-        },
-        effect: 'slide',                      
-        speed: 600,                           
-    });
-
-    /* --- Interactividad del menú de usuario --- */
-    const userMenuBtn = document.getElementById('userMenuBtn');
-    if (userMenuBtn) {
-        userMenuBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            userMenuBtn.classList.toggle('active');
-        });
-        document.addEventListener('click', function() {
-            userMenuBtn.classList.remove('active');
-        });
-    }
-});
-</script>
-
+    </script>
+</body>
 </html>
