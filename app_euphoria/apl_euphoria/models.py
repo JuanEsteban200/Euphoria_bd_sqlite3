@@ -74,7 +74,7 @@ class Venta(models.Model):
         if self.pk:  # Solo si ya tiene ID
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
-        return 0
+
 
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
