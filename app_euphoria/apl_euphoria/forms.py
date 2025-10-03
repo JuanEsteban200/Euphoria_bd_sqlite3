@@ -231,11 +231,17 @@ class PromocionForm(forms.ModelForm):
            
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la promoción'}),
             'fecha_inicio': forms.DateTimeInput(
-                attrs={'type': 'datetime-local'},
+                attrs={
+                    'type': 'datetime-local',
+                    'min': timezone.now().strftime('%Y-%m-%dT00:00')  # Permite cualquier hora del día actual
+                },
                 format='%Y-%m-%dT%H:%M'
             ),
             'fecha_fin': forms.DateTimeInput(
-                attrs={'type': 'datetime-local'},
+                attrs={
+                    'type': 'datetime-local',
+                    'min': timezone.now().strftime('%Y-%m-%dT00:00')  # Permite cualquier hora del día actual
+                },
                 format='%Y-%m-%dT%H:%M'
             ),
             'descuento': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Descuento en porcentaje'}),
@@ -258,8 +264,8 @@ class PromocionForm(forms.ModelForm):
     # validacion para la fecha de inicio y fin
     def clean_fecha_inicio(self):
         fecha_inicio = self.cleaned_data.get("fecha_inicio")
-        if fecha_inicio and fecha_inicio < timezone.now():
-            raise forms.ValidationError("La fecha de inicio no puede ser anterior al momento actual.")
+        if fecha_inicio and fecha_inicio < timezone.now().replace(hour=0, minute=0, second=0, microsecond=0):
+            raise forms.ValidationError("La fecha de inicio no puede ser anterior al día actual.")
         return fecha_inicio
 
     def clean_fecha_fin(self):
@@ -934,3 +940,4 @@ class CompraForm(forms.ModelForm):
                 raise forms.ValidationError("Ya existe una compra registrada con este proveedor, producto y fecha.")
 
         return cleaned_data
+

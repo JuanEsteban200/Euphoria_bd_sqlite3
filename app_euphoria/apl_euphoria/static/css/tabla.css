@@ -14,8 +14,8 @@
 }
 
 .table thead th {
-   background: linear-gradient(135deg, 
-    #667eea 0%, 
+   background: linear-gradient(135deg,
+    #667eea 0%,
     #b689e4 50%, 
     #f093fb 100%);
    color:black;
@@ -36,11 +36,39 @@ table {
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
 }
 
+/* Estilos para estados de promociones */
+.estado.inactiva {
+  background-color: #ffc107;
+  color: #212529;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
 
+.estado.activa {
+  background-color: #28a745;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
 
+.estado.expirada {
+  background-color: #dc3545;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
 
-
-
-
-
-
+.estado.sin-fecha {
+  background-color: #6c757d;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}

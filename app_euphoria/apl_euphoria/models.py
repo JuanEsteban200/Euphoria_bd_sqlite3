@@ -238,9 +238,30 @@ class Promocion(models.Model):
         ahora = timezone.now()
         return self.fecha_inicio <= ahora <= self.fecha_fin
 
+    @property
+    def estado_promocion(self):
+        """Devuelve el estado actual de la promoción: 'inactiva', 'activa' o 'expirada'"""
+        if not self.fecha_inicio or not self.fecha_fin:
+            return 'sin-fecha'
+
+        ahora = timezone.now()
+
+        if ahora < self.fecha_inicio:
+            return 'inactiva'  # Aún no ha iniciado
+        elif self.fecha_inicio <= ahora <= self.fecha_fin:
+            return 'activa'    # Está activa
+        else:
+            return 'expirada'  # Ya terminó
+
     def __str__(self):
-        estado = "Activa" if self.activa else "Expirada"
-        return f"{self.descripcion[:50]} ({estado})"
+        estado = self.estado_promocion
+        estado_texto = {
+            'inactiva': 'Inactiva',
+            'activa': 'Activa',
+            'expirada': 'Expirada',
+            'sin-fecha': 'Sin fecha'
+        }.get(estado, 'Sin fecha')
+        return f"{self.descripcion[:50]} ({estado_texto})"
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
@@ -267,4 +288,3 @@ class Pqr(models.Model):
     telefono_cliente = models.CharField(max_length=20)
     descripcion = models.TextField()
     administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-
