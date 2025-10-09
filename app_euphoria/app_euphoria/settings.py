@@ -156,7 +156,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # ---- allauth / socialaccount settings ----
-# Pedir email al proveedor (Google) y configurar scopes necesarios
+# Ped# settings.py
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = "soporteuphoria@gmail.com"
+EMAIL_HOST_PASSWORD = "krpamapozwksrfos"
+
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_QUERY_EMAIL = True
@@ -175,3 +183,12 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 ALLOWED_HOSTS = ['*']  # Permitir todas las direcciones IP (solo para desarrollo)
 
+# Configuración de mensajes
+from django.contrib.messages import constants as messages
+MESSAGE_TAGS = {
+    messages.DEBUG: 'debug',
+    messages.INFO: 'info',
+    messages.SUCCESS: 'success',
+    messages.WARNING: 'warning',
+    messages.ERROR: 'danger',  # Cambiado a 'danger' para Bootstrap
+    }

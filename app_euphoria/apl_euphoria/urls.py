@@ -147,6 +147,7 @@ urlpatterns = [
     
     path('login/', views.login, name='login'),
     path('logout/', views.logout_view, name='logout'),
+
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
 
