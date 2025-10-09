@@ -20,7 +20,6 @@
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta marca?</div>
     <div style="margin-bottom: 10px;"><strong>ID de la marca:</strong> {{ object.id_marca }}</div>
     <div style="margin-bottom: 10px;"><strong>Detalles de la marca:</strong> {{ object.detalles }}</div>
-    <div style="margin-bottom: 10px;"><strong>Cantidad de la marca:</strong> {{ object.cantidades }}</div>
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}
