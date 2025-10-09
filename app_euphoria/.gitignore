@@ -60,6 +60,7 @@ staticfiles/
 
 # IDEs
 .vscode/
+
 .idea/
 
 !*/migrations/_init_.py
