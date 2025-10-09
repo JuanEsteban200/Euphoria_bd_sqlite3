@@ -65,7 +65,7 @@
 
                 <div class="links">
                   <a id="switch-to-register" href="#">Registrarse</a>
-                  <a href="#">¿Olvidaste la contraseña?</a>
+                  <a href="{% url 'account_reset_password' %}">¿Olvidaste la contraseña?</a>
                 </div>
 
                 <!-- reCAPTCHA -->
@@ -240,7 +240,9 @@
       card.classList.remove("flipped");
     });
   });
-
+  document.addEventListener("DOMContentLoaded", function () {
+  document.querySelector(".card").classList.add("elemento-animado");
+});
 
     </script>
   </body>
