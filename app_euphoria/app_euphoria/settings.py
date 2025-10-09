@@ -41,8 +41,8 @@ INSTALLED_APPS = [
     'dal',
     'dal_select2',
     'widget_tweaks', 
-    'apl_euphoria',
-    'bootstrap5',  # Your app name
+    'apl_euphoria',# Your app name
+    'bootstrap5',
     'login',
     
 ]

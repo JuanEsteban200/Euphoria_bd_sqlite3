@@ -12,7 +12,7 @@
 <body class="d-flex flex-column min-vh-100">
     <!-- Botón de retroceso -->
     <div class="back-button-container">
-    <a href="/index/" class="back-button">
+    <a href="{% url 'index' %}" class="back-button">
          <i class='fas fa-arrow-circle-left' style='font-size:42px;color:#c2185b'></i>
     </a>
 </div>
@@ -30,48 +30,6 @@
             <button onclick="filterProducts('maquillaje')">Maquillaje</button>
             <button onclick="filterProducts('accesorios')">Cuidado del cabello</button>
         </div>
-
-        <!-- Grid de productos dinámicos -->
-        <div class="product-container">
-           {% for producto in productos %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            {% if producto.imagen %}
-                <img src="{{ producto.imagen.url }}" class="card-img-top" alt="{{ producto.nombre }}">
-            {% else %}
-                <img src="{% static 'img-pagina/no-image.jpg' %}" class="card-img-top" alt="Sin imagen">
-            {% endif %}
-            <div class="card-body">
-                <h5 class="card-title">{{ producto.nombre }}</h5>
-                <p class="card-text">
-                    Precio: <strong>${{ producto.precio|floatformat:0 }} COP</strong><br>
-                    Stock: {{ producto.stock }} unidades<br>
-                    Categoría: {{ producto.categoria.nombre }}<br>
-                    Marca: {{ producto.marca.nombre }}
-                </p>
-            </div>
-        </div>
-    </div>
-    {% empty %}
-    <div class="col-12 text-center">
-        <p>No hay productos disponibles.</p>
-    </div>
-    {% endfor %}
-        </div>
-
-        <script>
-        function filterProducts(category) {
-            const products = document.querySelectorAll('.product-card');
-            
-            products.forEach(product => {
-                if (category === 'todos' || product.classList.contains(category)) {
-                    product.style.display = 'block';
-                } else {
-                    product.style.display = 'none';
-                }
-            });
-        } 
-        </script>
 
         <div class="view-all-container">
             <a href="{% url 'apl_euphoria:productos-pagina' %}" class="view-all-btn">Ver todos los productos →</a>
@@ -119,53 +77,7 @@
     </div>
 
     <script>
-    // Cargar productos dinámicamente desde el DOM a un objeto JavaScript
-    const productCatalog = {};
 
-    document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.product-card').forEach(card => {
-            const productId = parseInt(card.dataset.productId);
-            if (!productId) return;
-
-            const name = card.querySelector('.product-name')?.textContent || '';
-            const description = card.querySelector('.product-desc')?.textContent || '';
-            const priceContainer = card.querySelector('.product-price');
-            const price = priceContainer?.querySelector('span:last-child')?.textContent || '';
-            const oldPrice = priceContainer?.querySelector('.old-price')?.textContent || null;
-            const image = card.querySelector('.product-img')?.src || '';
-            const badge = card.querySelector('.product-badge')?.innerHTML || '';
-            
-            // Detectar la categoría por la clase CSS
-            let category = 'general';
-            if (card.classList.contains('cuidado-piel')) category = 'Cuidado de la piel';
-            else if (card.classList.contains('maquillaje')) category = 'Maquillaje';
-            else if (card.classList.contains('accesorios')) category = 'Accesorios';
-
-            productCatalog[productId] = {
-                id: productId,
-                name: name,
-                description: description,
-                price: price,
-                oldPrice: oldPrice,
-                image: image,
-                badge: badge,
-                category: category,
-                features: [
-                    "Calidad premium",
-                    {% if producto.marca %}"Marca: {{ producto.marca.nombre }}",{% endif %}
-                    "Producto verificado",
-                    {% if producto.categoria %}"Categoría: {{ producto.categoria.nombre }}",{% endif %}
-                    "Garantía de satisfacción",
-                    {% if producto.stock %}"Stock disponible: {{ producto.stock }} unidades"{% endif %}
-                ]
-            };
-        });
-        
-        console.log("Productos cargados:", productCatalog);
-        if (Object.keys(productCatalog).length === 0) {
-            console.warn("No se encontraron productos en el DOM.");
-        }
-    });
 
     // Funciones para controlar la cantidad
     function increaseQuantity(productId) {
@@ -288,55 +200,8 @@
 <!-- Luego carga tu JavaScript -->
 <script src="{% static 'Js_Pagina/productos.js' %}"></script>
 {% endblock%}
-<!-- Sección de Productos Destacados -->
-<section class="product-section">
-    <h2 class="section-title">Productos Destacados</h2>
-    <p class="section-subtitle">Descubre nuestra selección de productos más populares</p>
-    
-    <div class="product-grid">
-        {% for producto in productos %}
-        <div class="product-card">
-            {% if producto.nuevo %}
-            <div class="product-badge badge-new">Nuevo</div>
-            {% endif %}
-            {% if producto.en_oferta %}
-            <div class="product-badge badge-offer">Oferta</div>
-            {% endif %}
-            
-            {% if producto.imagen %}
-            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="product-img">
-            {% else %}
-            <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png' %}" alt="Sin imagen" class="product-img">
-            {% endif %}
-            
-            
-            <h3 class="product-name">{{ producto.nombre }}</h3>
-            <div class="product-price">${{ producto.precio|floatformat:2 }}</div>
-            
-            <div class="product-actions">
-                <button class="add-to-cart">
-                    <i class="fas fa-shopping-cart"></i> Agregar
-                </button>
-                <button class="view-details">
-                    <i class="fas fa-eye"></i> Detalles
-                </button>
-            </div>
-        </div>
-        {% empty %}
-        <div class="no-products">
-            <p>No hay productos disponibles en este momento.</p>
-        </div>
-        {% endfor %}
-    </div>
-    
-    <div class="view-all-container">
-        <a href="{% url 'apl_euphoria:producto_lista' %}" class="view-all-btn">Ver todos los productos</a>
-    </div>
-</section>
+
 </body>
-
-
-
 
 </html>
 

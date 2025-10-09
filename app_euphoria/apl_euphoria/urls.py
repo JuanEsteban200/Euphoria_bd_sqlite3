@@ -1,11 +1,12 @@
 from django.urls import path
-from apl_euphoria.views import index
+from apl_euphoria.views import index,dashboard
+
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView,pagina_ventas
 from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView,Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
-from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView
+from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView
@@ -25,6 +26,8 @@ app_name = 'apl_euphoria'
 
 
 urlpatterns = [
+# Dashboard
+    path('dashboard/', dashboard, name='dashboard'),
     #  Administrador URLs
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),
     path('administradores/crear/', AdministradorCreateView.as_view(), name='administrador_crear'),
@@ -80,11 +83,16 @@ urlpatterns = [
      
 
     # Pago URLs
-    path('pagos/', PagoListView.as_view(), name='pago_lista'),  
-    path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),  
-    path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),  
-    path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),  
-    
+    path('pagos/', PagoListView.as_view(), name='pago_lista'),
+    path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),
+    path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),
+    path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),
+    path('pago/procesar/<int:venta_id>/', PagoCreateView.as_view(), name='pago_procesar'),
+
+    path('pago/confirmar-ajax/', confirmar_pago_ajax, name='confirmar_pago_ajax'),
+    path('pago/actualizar/<int:pago_id>/', actualizar_estado_pago, name='pago_actualizar'),
+    path('pago/detalle/<int:pago_id>/', detalle_pago, name='pago_detalle'),
+    path('pago/historial/<int:venta_id>/', lista_pagos, name='pago_historial'),
     #Pago Autocomplete
     path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
     

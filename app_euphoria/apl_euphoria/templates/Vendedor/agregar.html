@@ -12,7 +12,7 @@
       </div>
     {% endfor %}
   {% endif %}
-  <form method="post" id="VendedorForm">
+  <form method="post" id="VendedorForm" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
@@ -33,4 +33,3 @@
 
 
 {% endblock %}
-

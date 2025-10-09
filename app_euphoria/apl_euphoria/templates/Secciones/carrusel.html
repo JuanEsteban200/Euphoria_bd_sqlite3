@@ -1,4 +1,7 @@
 {% load static %}
+<!-- Agrega Swiper CSS en el <head> o antes del carrusel -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+
 <div class="swiper mySwiper">
     <div class="swiper-wrapper" id="carrucel">
         <!-- Slide 1 -->
@@ -45,3 +48,25 @@
     <div class="swiper-button-prev"></div>
 </div>
 
+<!-- Agrega Swiper JS antes de tu script de inicialización -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+<script>
+    /* --- Inicialización del carrusel Swiper --- */
+    const swiper = new Swiper('.mySwiper', {
+        loop: true,
+        autoplay: {
+            delay: 3000,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+        effect: 'slide',
+        speed: 600,
+    });
+</script>
