@@ -1,81 +1,27 @@
-<<<<<<< HEAD
-# Byte-compiled / optimized / DLL files
-_pycache_/
-=======
-<<<<<<< HEAD
-<<<<<<<< HEAD:app_euphoria/.gitignore
 # Byte-compiled / optimized / DLL files
 __pycache__/
->>>>>>> uni
 *.py[cod]
-*.pyc
 *$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Django stuff:
+*.log
+db.sqlite3
+media/
+staticfiles/
+.env
+*.sqlite3
+
+# Migrations
+**/migrations/
+!*/migrations/__init__.py
+
+# IDEs
+.vscode/
+.idea/
 
 # Archivos de media (subidos por usuarios)
 productos/
-
-# Virtual environments
-.venv/
-venv/
-
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
-**/migrations/
-<<<<<<< HEAD
-=======
-!*/migrations/init.py
-
-# IDEs
-.vscode/
-========
-# Byte-compiled / optimized / DLL files
-pycache/
-=======
-# Byte-compiled / optimized / DLL files
-_pycache_/
->>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
-*.py[cod]
-*.pyc
-*$py.class
-
-# Virtual environments
-.venv/
-venv/
-
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
-**/migrations/
-<<<<<<< HEAD
-!*/migrations/init.py
-
-# IDEs
-.vscode/
->>>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76:.gitignore
-=======
->>>>>>> uni
-!*/migrations/_init_.py
-
-# IDEs
-.vscode/
-<<<<<<< HEAD
-.idea/
-=======
->>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
-.idea/
-
-et --hard HEAD@{11}
->>>>>>> uni
