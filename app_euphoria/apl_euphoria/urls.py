@@ -1,6 +1,5 @@
 from django.urls import path
-from apl_euphoria.views import index,dashboard
-
+from apl_euphoria.views import index,dashboard, generar_factura_pdf  # Agrega generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView,pagina_ventas
@@ -16,7 +15,7 @@ from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutoc
 from apl_euphoria.Views.pagos.views import ClienteAutocomplete
 from apl_euphoria.Views.facturas.views import ClienteAutocomplete,ProductoAutocomplete
 from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
-from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView,ClienteAutocomplete
+from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView,ClienteAutocomplete, EnviarPqrView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, VendedorAutocomplete
@@ -28,6 +27,8 @@ app_name = 'apl_euphoria'
 urlpatterns = [
 # Dashboard
     path('dashboard/', dashboard, name='dashboard'),
+# Generar Factura PDF
+    path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
     #  Administrador URLs
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),
     path('administradores/crear/', AdministradorCreateView.as_view(), name='administrador_crear'),
@@ -166,6 +167,10 @@ urlpatterns = [
     #path('login/', views.login, name='login'),
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+
+   path('comentarios_pag/', views.comentario_view, name='comentarios'),
+   path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'
+    ),
     
 
 ]

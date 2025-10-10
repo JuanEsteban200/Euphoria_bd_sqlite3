@@ -60,9 +60,6 @@ staticfiles/
 
 # IDEs
 .vscode/
-
-
-
 .idea/
 
 !*/migrations/_init_.py
@@ -70,10 +67,8 @@ staticfiles/
 # IDEs
 .vscode/
 <<<<<<< HEAD
-.idea/
 
 
-.idea/
 
 et --hard HEAD@{11}
 

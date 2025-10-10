@@ -392,9 +392,12 @@ class MarcaCosmetico(models.Model):
 
 
 class Pqr(models.Model):
-    id_pqr = models.AutoField(primary_key=True)
-    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
-    direccion_cliente = models.CharField(max_length=255)
-    telefono_cliente = models.CharField(max_length=20)
-    descripcion = models.TextField()
-    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+    nombre = models.CharField(max_length=100)
+    correo_cliente = models.EmailField()
+    calificacion = models.IntegerField(
+        choices=[(5, "Excelente"), (4, "Muy bueno"), (3, "Bueno"), (2, "Regular"), (1, "Malo")]
+    )
+    comentario = models.TextField()
+
+    def __str__(self):
+        return f"{self.nombre} - {self.calificacion}"
