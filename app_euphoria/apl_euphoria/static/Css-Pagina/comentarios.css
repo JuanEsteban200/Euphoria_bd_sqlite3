@@ -13,6 +13,7 @@ body {
   align-items: center;
   min-height: 100vh;
   background: linear-gradient(135deg, #3d0066 0%, #1a001f 100%);
+  padding: 20px; /* margen interno para pantallas pequeñas */
 }
 
 /* =================== CONTENEDOR =================== */
@@ -27,7 +28,6 @@ body {
 /* =================== CARD =================== */
 .card {
   width: 100%;
-  max-width: 420px;
   background: #fff;
   border-radius: 15px;
   padding: 30px;
@@ -35,6 +35,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: all 0.3s ease;
 }
 
 /* =================== LOGO =================== */
@@ -55,6 +56,7 @@ body {
   color: #5d0dcf;
   font-weight: 700;
   margin-top: 10px;
+  text-align: center;
 }
 
 /* =================== FORMULARIO =================== */
@@ -118,10 +120,6 @@ form {
 }
 
 /* Hover e ícono activo */
-.input-group .input:focus + .placeholder,
-.input-group .input:not(:placeholder-shown) + .placeholder {
-  opacity: 0;
-}
 .input-group .input:focus ~ i {
   color: #6a11cb;
 }
@@ -159,12 +157,54 @@ input[type="submit"]:hover,
 }
 
 /* =================== RESPONSIVE =================== */
+
+/* Teléfonos pequeños (menos de 480px) */
 @media (max-width: 480px) {
   .card {
     padding: 20px;
   }
+
   .logo img {
     width: 80px;
     height: 80px;
+  }
+
+  .logo h1 {
+    font-size: 1.1rem;
+  }
+
+  .input-group .input {
+    font-size: 0.95rem;
+    padding: 10px 10px 10px 35px;
+  }
+
+  button {
+    font-size: 0.95rem;
+    padding: 10px;
+  }
+}
+
+/* Tablets (entre 481px y 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .card {
+    max-width: 500px;
+    padding: 25px;
+  }
+
+  .logo img {
+    width: 90px;
+    height: 90px;
+  }
+
+  .logo h1 {
+    font-size: 1.2rem;
+  }
+}
+
+/* Monitores grandes */
+@media (min-width: 1200px) {
+  .card {
+    max-width: 480px;
+    padding: 35px;
   }
 }
