@@ -21,21 +21,26 @@
             <th>Cliente</th>
             <th>Método Pago</th>
             <th>Tipo de Venta</th>
+            <th>Estado Pago</th>
             <th>Fecha</th>
             <th>Total</th>
+            <th>Detalles</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {% for item in ventas %}
-          <tr data-productos='{{ item.detalles_json|safe }}' data-tipo-venta='{{ item.tipo_venta }}' data-venta-id='{{ item.venta.id_venta }}'>
+          <tr data-productos='{{ item.detalles_json|safe }}'
+              data-tipo-venta='{{ item.tipo_venta }}'
+              data-venta-id='{{ item.venta.id_venta }}'
+              data-estado-pago='{{ item.venta.estado_pago|default:"PP" }}'>
             <td class="text-center">
               {{ item.venta.id_venta }}
             </td>
             <td>
               <div class="d-flex align-items-center">
                 <div>
-                  <div class="fw-bold">{{ item.venta.id_vendedor.nombre|default:"Sin nombre" }}</div>
+                  <div class="fw-bold">{{ item.venta.id_vendedor.nombre_completo|default:"Sin nombre" }}</div>
                   <small class="text-muted">ID: {{ item.venta.id_vendedor.id_vendedor }}</small>
                 </div>
               </div>
@@ -44,8 +49,8 @@
               {% if item.venta.id_cliente %}
                 <div class="d-flex align-items-center">
                   <div>
-                    <div class="fw-bold">{{ item.venta.id_cliente.nombre }}</div>
-                    <small class="text-muted">{{ item.venta.id_cliente.correo|default:"Sin email" }}</small>
+                    <div class="fw-bold">{{ item.venta.id_cliente.nombre_completo }}</div>
+                    <small class="text-muted">{{ item.venta.id_cliente.email|default:"Sin email" }}</small>
                   </div>
                 </div>
               {% else %}
@@ -67,30 +72,73 @@
               {% endif %}
             </td>
             <td class="text-center">
+              {% if item.venta.estado_pago == 'PA' %}
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle me-1"></i>Pagado
+                </span>
+              {% elif item.venta.estado_pago == 'PC' %}
+                <span class="badge bg-warning">
+                  <i class="fas fa-clock me-1"></i>Pago Parcial
+                </span>
+              {% elif item.venta.estado_pago == 'CA' %}
+                <span class="badge bg-danger">
+                  <i class="fas fa-times-circle me-1"></i>Cancelado
+                </span>
+              {% else %}
+                <span class="badge bg-secondary">
+                  <i class="fas fa-hourglass-half me-1"></i>Pendiente de Pago
+                </span>
+              {% endif %}
+            </td>
+            <td class="text-center">
               <div class="fw-bold">{{ item.venta.fecha|date:"d/m/Y" }}</div>
               <small class="text-muted">{{ item.venta.fecha|date:"l" }}</small>
             </td>
             <td class="text-end">
               <div class="fw-bold text-success fs-6">${{ item.venta.total|floatformat:2 }}</div>
             </td>
+            <!-- CELDA - Detalles de Pago -->
             <td class="text-center">
-              <button type="button" class="btn btn-info btn-xs btn-ver-detalle me-1" 
+              <!-- Botón Procesar Pago -->
+              {% if item.venta.estado_pago != 'PA' and item.venta.estado_pago != 'CA' %}
+              <button type="button" class="btn btn-success btn-xs btn-procesar-pago me-1"
+                      data-venta-id="{{ item.venta.id_venta }}"
+                      title="Procesar Pago">
+                <i class="fas fa-credit-card"></i>
+              </button>
+              {% endif %}
+
+              <!-- Botón Ver Historial de Pagos -->
+              <button type="button" class="btn btn-warning btn-xs btn-historial-pagos"
+                      data-venta-id="{{ item.venta.id_venta }}"
+                      title="Ver Historial de Pagos">
+                <i class="fas fa-history"></i>
+              </button>
+            </td>
+            <td class="text-center">
+              <button type="button" class="btn btn-info btn-xs btn-ver-detalle me-1"
                       data-venta-id="{{ item.venta.id_venta }}" title="Ver detalles">
                 <i class="fas fa-eye"></i>
               </button>
-              <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
-                 class="btn btn-warning btn-xs btn-editar me-1" 
-                 data-url="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
+
+              <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
+                 class="btn btn-warning btn-xs btn-editar me-1"
+                 data-url="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
                  title="Editar">
                 <i class="fas fa-edit"></i>
               </a>
-              <button class="btn btn-success btn-xs btn-generar-factura me-1" 
-                      data-venta-id="{{ item.venta.id_venta }}" title="Generar Factura">
-                <i class='fas fa-file-invoice'></i>
-              </button>
-              <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}" 
-                 class="btn btn-danger btn-xs btn-eliminar" 
-                 data-url="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}" 
+
+              <!-- BOTÓN PDF CORREGIDO -->
+              <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
+                 class="btn btn-success btn-xs me-1"
+                 target="_blank"
+                 title="Generar Factura PDF">
+                <i class="fas fa-file-invoice"></i>
+              </a>
+
+              <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
+                 class="btn btn-danger btn-xs btn-eliminar"
+                 data-url="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
                  title="Eliminar">
                 <i class="far fa-trash-alt"></i>
               </a>
@@ -98,7 +146,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="8" class="text-center py-5">
+            <td colspan="10" class="text-center py-5">
               <div class="text-muted">
                 <i class="fas fa-inbox fa-3x mb-3"></i>
                 <h5>No hay ventas registradas</h5>
@@ -134,21 +182,137 @@
   </div>
 </div>
 
-<!-- Modal para mostrar la factura -->
-<div class="modal fade" id="facturaModal" tabindex="-1" aria-labelledby="facturaModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl">
+<!-- MODAL - Procesar pago rápido -->
+<div class="modal fade" id="pagoRapidoModal" tabindex="-1" aria-labelledby="pagoRapidoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="facturaModalLabel">FACTURA DE VENTA</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title" id="pagoRapidoModalLabel">
+          <i class="fas fa-credit-card me-2"></i>Procesar Pago
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body" id="facturaVentaContent">
-        <!-- Aquí se cargará el contenido de la factura -->
+      <div class="modal-body">
+        <div id="pagoModalContent">
+          <!-- Información de la venta -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="card border-success">
+                <div class="card-body">
+                  <h6 class="text-success">Información de la Venta</h6>
+                  <div id="info-venta-pago">
+                    <!-- Se llenará dinámicamente -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card border-info">
+                <div class="card-body">
+                  <h6 class="text-info">Total a Pagar</h6>
+                  <div class="text-center">
+                    <span id="total-pago" class="fs-2 fw-bold text-success">$0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario de pago -->
+          <form id="formPagoRapido">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="metodo_pago_modal" class="form-label">
+                  <strong>Método de Pago</strong> <span class="text-danger">*</span>
+                </label>
+                <select class="form-control" id="metodo_pago_modal" required>
+                  <option value="">Seleccionar método...</option>
+                  <option value="EF">💵 Efectivo</option>
+                  <option value="TC">💳 Tarjeta de Crédito</option>
+                  <option value="TD">💳 Tarjeta de Débito</option>
+                  <option value="TR">🏦 Transferencia Bancaria</option>
+                  <option value="PS">💻 PSE</option>
+                  <option value="NE">📱 Nequi</option>
+                  <option value="DA">📱 Daviplata</option>
+                  <option value="BC">📱 Bancolombia a la Mano</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="numero_transaccion_modal" class="form-label">
+                  <strong>Número de Transacción</strong>
+                </label>
+                <input type="text" class="form-control" id="numero_transaccion_modal"
+                       placeholder="Opcional">
+              </div>
+            </div>
+
+            <!-- Campos adicionales para transferencias -->
+            <div id="campos_transferencia_modal" style="display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="banco_origen_modal" class="form-label">
+                    <strong>Banco de Origen</strong> <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control" id="banco_origen_modal"
+                         placeholder="Ej: Bancolombia, Banco de Bogotá">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="cuenta_origen_modal" class="form-label">
+                    <strong>Últimos 4 dígitos</strong>
+                  </label>
+                  <input type="text" class="form-control" id="cuenta_origen_modal"
+                         placeholder="1234" maxlength="4">
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="observaciones_modal" class="form-label">
+                <strong>Observaciones</strong>
+              </label>
+              <textarea class="form-control" id="observaciones_modal" rows="3"
+                        placeholder="Observaciones adicionales sobre el pago..."></textarea>
+            </div>
+
+            <!-- Información importante según método -->
+            <div id="info_metodo_pago" class="alert" style="display: none;">
+              <!-- Se mostrará información específica del método seleccionado -->
+            </div>
+          </form>
+        </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-primary" id="btnImprimirFacturaVenta">
-          <i class="fas fa-print me-1"></i> Imprimir
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>Cancelar
+        </button>
+        <button type="button" class="btn btn-success" id="confirmarPagoBtn">
+          <i class="fas fa-check me-1"></i>Confirmar Pago
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL - Historial de Pagos -->
+<div class="modal fade" id="historialPagosModal" tabindex="-1" aria-labelledby="historialPagosModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title" id="historialPagosModalLabel">
+          <i class="fas fa-history me-2"></i>Historial de Pagos
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="historialPagosContent">
+        <div class="text-center py-4">
+          <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Cargando historial...</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>Cerrar
         </button>
       </div>
     </div>
@@ -168,6 +332,9 @@
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 
 <script>
+// Variable global para manejar el modal de pago
+let ventaSeleccionadaPago = null;
+
 $(document).ready(function () {
     // Inicializar DataTables con configuración mejorada
     const table = $('#tabla-venta').DataTable({
@@ -179,7 +346,7 @@ $(document).ready(function () {
         order: [[0, 'desc']],
         columnDefs: [
             {
-                targets: [6],
+                targets: [7], // Columna de total
                 type: 'num',
                 render: function(data, type, row) {
                     if (type === 'display') {
@@ -189,7 +356,7 @@ $(document).ready(function () {
                 }
             },
             {
-                targets: [7],
+                targets: [8, 9], // Columnas Detalles y Acciones
                 orderable: false,
                 searchable: false
             }
@@ -197,9 +364,9 @@ $(document).ready(function () {
         language: {
             "decimal": "",
             "emptyTable": "No hay información",
-            "info": "Mostrando _START_ a _END_ de _TOTAL_ Registros",
-            "infoEmpty": "Mostrando 0 a 0 de 0 Registros",
-            "infoFiltered": "(Filtrado de _MAX_ total Registros)",
+            "info": "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
+            "infoEmpty": "Mostrando 0 a 0 de 0 Entradas",
+            "infoFiltered": "(Filtrado de _MAX_ total entradas)",
             "infoPostFix": "",
             "thousands": ",",
             "lengthMenu": "Mostrar _MENU_ registros",
@@ -217,15 +384,11 @@ $(document).ready(function () {
     // Event handler para el botón "Ver detalles"
     $(document).on('click', '.btn-ver-detalle', function(e) {
         e.preventDefault();
-        console.log('Botón ver detalle clickeado');
-        
+
         const ventaId = $(this).data('venta-id');
         const $modal = $('#detalleVentaModal');
         const $row = $(this).closest('tr');
-        
-        console.log('Venta ID:', ventaId);
-        console.log('Fila encontrada:', $row.length);
-        
+
         // Parsear datos de la fila
         let productos = [];
         try {
@@ -235,10 +398,8 @@ $(document).ready(function () {
             console.error('Error parsing productos:', e);
             productos = [];
         }
-        
+
         const tipoVenta = $row.data('tipo-venta') || 'presencial';
-        console.log('Tipo de venta:', tipoVenta);
-        console.log('Productos:', productos);
 
         // Extraer datos de la venta de las celdas de la tabla
         const ventaData = {
@@ -247,12 +408,11 @@ $(document).ready(function () {
             cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
             metodoPago: $row.find('td:eq(3)').text().trim() || 'Sin método',
             tipoVenta: tipoVenta,
-            total: $row.find('td:eq(6) .fw-bold').text().trim(),
-            fecha: $row.find('td:eq(5) .fw-bold').text().trim(),
+            estadoPago: $row.find('td:eq(5) .badge').text().trim() || 'Pendiente',
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            total: $row.find('td:eq(7) .fw-bold').text().trim(),
             esPedido: tipoVenta === 'pedido'
         };
-
-        console.log('Datos de la venta:', ventaData);
 
         // Generar badge del tipo de venta
         let tipoVentaBadge = '';
@@ -267,7 +427,7 @@ $(document).ready(function () {
         if (productos.length > 0) {
             let tituloProductos = ventaData.esPedido ? 'Productos del Pedido:' : 'Productos de la Venta:';
             let totalLabel = ventaData.esPedido ? 'TOTAL PEDIDO:' : 'TOTAL VENTA:';
-            
+
             productosTable = `
             <div class="mt-3">
                 <h6 class="text-primary">${tituloProductos}</h6>
@@ -290,8 +450,8 @@ $(document).ready(function () {
                                     <td class="text-center">
                                         <span class="badge bg-secondary">${detalle.cantidad}</span>
                                     </td>
-                                    <td class="text-end">$${parseFloat(detalle.precio_unitario).toFixed(2)}</td>
-                                    <td class="text-end fw-bold text-success">$${parseFloat(detalle.subtotal).toFixed(2)}</td>
+                                    <td class="text-end">${parseFloat(detalle.precio_unitario).toFixed(2)}</td>
+                                    <td class="text-end fw-bold text-success">${parseFloat(detalle.subtotal).toFixed(2)}</td>
                                 </tr>
                             `).join('')}
                             <tr class="border-top">
@@ -325,6 +485,8 @@ $(document).ready(function () {
                                 <div class="col-sm-8">#${ventaData.id}</div>
                                 <div class="col-sm-4"><strong>Fecha:</strong></div>
                                 <div class="col-sm-8">${ventaData.fecha}</div>
+                                <div class="col-sm-4"><strong>Estado Pago:</strong></div>
+                                <div class="col-sm-8">${ventaData.estadoPago}</div>
                                 <div class="col-sm-4"><strong>Total:</strong></div>
                                 <div class="col-sm-8"><span class="fw-bold text-success fs-5">${ventaData.total}</span></div>
                             </div>
@@ -358,297 +520,64 @@ $(document).ready(function () {
         $modal.modal('show');
     });
 
-    // Event handler para el botón "Generar Factura"
-    $(document).on('click', '.btn-generar-factura', function(e) {
+    // Event handler para el botón "Procesar Pago"
+    $(document).on('click', '.btn-procesar-pago', function(e) {
         e.preventDefault();
-        console.log('Botón generar factura clickeado');
-        
         const ventaId = $(this).data('venta-id');
         const $row = $(this).closest('tr');
-        
-        // Parsear datos de la venta
-        let productos = [];
-        try {
-            const productosData = $row.data('productos');
-            productos = typeof productosData === 'string' ? JSON.parse(productosData) : productosData || [];
-        } catch (e) {
-            console.error('Error parsing productos:', e);
-            productos = [];
-        }
-        
-        const tipoVenta = $row.data('tipo-venta') || 'presencial';
-        
-        // Extraer datos de la venta
+
+        // Extraer datos de la venta de la fila
         const ventaData = {
             id: $row.find('td:eq(0)').text().trim(),
-            vendedor: $row.find('td:eq(1) .fw-bold').text().trim() || 'Sin vendedor',
+            vendedor: $row.find('td:eq(1) .fw-bold').text().trim(),
             cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
-            clienteEmail: $row.find('td:eq(2) small').text().trim() || 'Sin email',
-            metodoPago: $row.find('td:eq(3)').text().trim() || 'Sin método',
-            tipoVenta: tipoVenta,
-            total: $row.find('td:eq(6) .fw-bold').text().trim(),
-            fecha: $row.find('td:eq(5) .fw-bold').text().trim(),
-            esPedido: tipoVenta === 'pedido'
+            metodoPago: $row.find('td:eq(3)').text().trim(),
+            tipoVenta: $row.data('tipo-venta'),
+            estadoPago: $row.data('estado-pago'),
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            total: $row.find('td:eq(7) .fw-bold').text().trim()
         };
-        
-        // Formatear la fecha
-        const fechaParts = ventaData.fecha.split('/');
-        const fechaPago = new Date(fechaParts[2], fechaParts[1] - 1, fechaParts[0]);
-        const fechaFormateada = fechaPago.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        
-        // Calcular subtotal e IVA
-        const totalNumero = parseFloat(ventaData.total.replace(/[$,]/g, ''));
-        const subtotal = totalNumero / 1.01; // Assuming 1% IVA is already included
-        const iva = totalNumero - subtotal;
-        
-        // Creamos el contenido de la factura
-        const facturaHTML = `
-        <style>
-        /* MODAL FACTURA: tamaño reducido y centrado */
-        .modal-content {
-          background-color: #ffe9e3;
-          max-width: 750px;
-          margin: 2rem auto;
-          border-radius: 16px;
-          box-shadow: 0 4px 32px rgba(0,0,0,0.12);
-          padding: 0;
-        }
-        .factura-container {
-         font-family: Arial, sans-serif;
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 20px;
-            border: 1px solid #ddd;
-            background-color: #ffe9e3;
-        }
-        .factura-header {
-           text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 4px solid #eee;
-            padding-bottom: 50px;
-            background-color: #ffe9e3;
-        }
-        .factura-title {
-          font-size: 24px;
-          font-weight: bold;
-          color: #333;
-        }
-        .factura-info {
-          display: flex;
-          justify-content: space-between;
-          margin-bottom: 40px;
-          background: none;
-        }
-        .company-name {
-          font-size: 18px;
-          font-weight: 700;
-          color: #811e7e;
-          margin-bottom: 5px;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-        }
-        .company-details {
-          font-size: 15px;
-          color: #541969;
-        }
-        .factura-section {
-          margin-bottom: 18px;
-          background: none;
-        }
-        .factura-section-title {
-          font-weight: bold;
-            margin-bottom: 10px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 5px;
-            background-color: #ffe9e3;
-        }
-        .factura-table {
-         width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            background-color: #ffe9e3;
-        }
-        .factura-table th,
-        .factura-table td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-            background-color: #ffe9e3;
-        }
-        .factura-table th {
-         padding: 3px 5px;
-            background-color: #ffe9e3;
-            font-weight: bold;
-        }
-        .factura-totals {
-          margin-left: auto;
-            width: 300px;
-            border-top: 2px solid #333;
-            padding-top: 10px;
-            
-        }
-        .factura-totals-row {
-           display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            background-color: #ffe9e3;
-        }
-        .factura-footer {
-          display: flex;
-          justify-content: space-between;
-          gap: 16px;
-          margin-top: 24px;
-          background: none;
-        }
-        .factura-notes {
-          flex: 2;
-          font-size: 15px;
-          color: #555;
-          background: none;
-        }
-        .company-info {
-          flex: 2;
-          text-align: right;
-          background: none;
-        }
 
-        /* SOLO impresión: tabla compacta y estable en cualquier tamaño de papel */
-        @media print {
-          .factura-table {
-            table-layout: fixed;
-            font-size: 1px !important;
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            background-color: #ffe9e3;
-          }
-          .factura-table th, .factura-table td {
-            padding: 8px 5px !important;
-            font-size: 15px !important;
-            border: 1px solid #ddd;
-            text-align: left;
-            background-color: #ffe9e3;
-          }
-          .factura-table th:nth-child(1), .factura-table td:nth-child(1) { width: 25%; }
-          .factura-table th:nth-child(2), .factura-table td:nth-child(2) { width: 35%; }
-          .factura-table th:nth-child(3), .factura-table td:nth-child(3) { width: 15%; }
-          .factura-table th:nth-child(4), .factura-table td:nth-child(4) { width: 25%; }
-          .factura-table th:nth-child(5), .factura-table td:nth-child(5) { width: 25%; }
-          .factura-table tr, .factura-table thead, .factura-table tbody {
-            page-break-inside: avoid !important;
-          }
-        }
-        </style>
-
-        <div class="factura-container">
-          <div class="factura-header">
-            <img src="{% static 'img/logo index.png' %}" alt="Euphoria" style="max-height: 80px;">
-            <div class="factura-title">FACTURA DE VENTA</div>
-            <div>Número: Venta ${ventaData.id.toString().padStart(1, '0')} | Fecha: ${fechaFormateada}</div>
-            <div><strong>Tipo:</strong> ${ventaData.esPedido ? 'Venta por Pedido' : 'Venta Presencial'}</div>
-          </div>
-
-          <div class="factura-section">
-            <div class="factura-section-title">DATOS DE LA VENTA</div>
-            <div class="factura-info">
-              <div>
-                <div>Número: Venta ${ventaData.id.toString().padStart(1, '0')}</div>
-                <div>Fecha: ${fechaFormateada}</div>
-                <div>Vendedor: ${ventaData.vendedor}</div>
-              </div>
-              <div>
-                <div>Forma de pago: ${ventaData.metodoPago}</div>
-                <div>Tipo de venta: ${ventaData.esPedido ? 'Pedido' : 'Presencial'}</div>
-                <div>Vencimiento: ${new Date(fechaPago.setMonth(fechaPago.getMonth() + 1)).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="factura-section">
-            <div class="factura-section-title">DATOS DEL CLIENTE</div>
-            <div>
-              <div>Nombre: ${ventaData.cliente}</div>
-              <div>Email: ${ventaData.clienteEmail}</div>
-              <div>Teléfono: [Teléfono del cliente]</div>
-            </div>
-          </div>
-
-          <table class="factura-table">
-            <thead>
-              <tr>
-                <th>PRODUCTO</th>
-                <th>DESCRIPCIÓN</th>
-                <th>CANTIDAD</th>
-                <th>PRECIO UNITARIO</th>
-                <th>SUBTOTAL</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${productos.map(producto => `
-                <tr>
-                  <td>${producto.producto.nombre}</td>
-                  <td>Producto de belleza natural</td>
-                  <td>${producto.cantidad}</td>
-                  <td>$${parseFloat(producto.precio_unitario).toFixed(2)}</td>
-                  <td>$${parseFloat(producto.subtotal).toFixed(2)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-
-          <div class="factura-totals">
-            <div class="factura-totals-row" style="font-weight: bold;">
-              <span>Total:</span>
-              <span>${ventaData.total}</span>
-            </div>
-          </div>
-
-          <div class="factura-footer">
-            <div class="factura-notes">
-              <br>
-              <strong>Notas:</strong>
-              <ul>
-                <li>Todos nuestros productos son 100% naturales y cruelty-free.</li>
-                <li>Plazo de devolución: 30 días desde la fecha de compra.</li>
-                <li>Gracias por confiar en Euphoria.</li>
-                ${ventaData.esPedido ? '<li><em>Venta generada desde pedido procesado</em></li>' : '<li><em>Venta presencial</em></li>'}
-              </ul>
-            </div>
-
-            <div class="company-info">
-              <br>
-              <div class="company-name">EUPHORIA</div>
-              <div class="company-details">
-                📍 Cl. 11 #13-01<br>
-                Sogamoso-Boyacá<br>
-                Tel: +57 320 4890878<br>
-                IG: @euphoria.tienda_belleza<br>
-                Tik Tok: @euphoria
-              </div>
-            </div>
-          </div>
-        </div>`;
-        
-        $('#facturaVentaContent').html(facturaHTML);
-        $('#facturaModal').modal('show');
+        // Abrir modal de pago
+        abrirModalPago(ventaId, ventaData);
     });
 
-    // Botón para imprimir la factura de venta
-    $('#btnImprimirFacturaVenta').click(function() {
-        var printWindow = window.open('', '_blank');
-        printWindow.document.write('<html><head><title>Factura de Venta</title>');
-        printWindow.document.write('<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">');
-        printWindow.document.write('<style>' + $('#facturaVentaContent style').html() + '</style>');
-        printWindow.document.write('</head><body>');
-        printWindow.document.write($('#facturaVentaContent .factura-container').parent().html());
-        printWindow.document.write('</body></html>');
-        printWindow.document.close();
-        
-        // Esperar a que se cargue el contenido antes de imprimir
-        setTimeout(function() {
-            printWindow.print();
-            printWindow.close();
-        }, 500);
+    // Event handler para el botón "Ver Historial de Pagos"
+    $(document).on('click', '.btn-historial-pagos', function(e) {
+        e.preventDefault();
+        const ventaId = $(this).data('venta-id');
+        const $row = $(this).closest('tr');
+
+        // Extraer datos básicos de la venta
+        const ventaData = {
+            id: $row.find('td:eq(0)').text().trim(),
+            cliente: $row.find('td:eq(2) .fw-bold').text().trim() || 'Sin cliente asignado',
+            total: $row.find('td:eq(7) .fw-bold').text().trim(),
+            fecha: $row.find('td:eq(6) .fw-bold').text().trim(),
+            metodo: $row.find('td:eq(3)').text().trim() || 'Sin método',
+            estado: $row.find('td:eq(5) .badge').text().trim() || 'Pendiente de Pago'
+        };
+
+        // Actualizar título del modal
+        $('#historialPagosModalLabel').html(`<i class="fas fa-history me-2"></i>Historial de Pagos - Venta #${ventaData.id}`);
+
+        // Mostrar loading
+        $('#historialPagosContent').html(`
+            <div class="text-center py-4">
+                <div class="spinner-border text-warning" role="status">
+                    <span class="visually-hidden">Cargando historial...</span>
+                </div>
+                <p class="mt-3">Cargando historial de pagos...</p>
+            </div>
+        `);
+
+        // Abrir modal
+        $('#historialPagosModal').modal('show');
+
+        // Cargar historial via AJAX (simulado por ahora)
+        setTimeout(() => {
+            cargarHistorialPagos(ventaId, ventaData);
+        }, 1000);
     });
 
     $(document).on('click', '.btn-editar', function(e) {
@@ -665,88 +594,219 @@ $(document).ready(function () {
 
     $('[title]').tooltip();
 });
+
+// Función para abrir modal de pago
+function abrirModalPago(ventaId, ventaData) {
+    ventaSeleccionadaPago = {
+        id: ventaId,
+        data: ventaData
+    };
+
+    // Llenar información de la venta
+    const infoVentaHtml = `
+        <div class="row g-2 small">
+            <div class="col-6"><strong>ID Venta:</strong></div>
+            <div class="col-6">#${ventaData.id}</div>
+            <div class="col-6"><strong>Cliente:</strong></div>
+            <div class="col-6">${ventaData.cliente}</div>
+            <div class="col-6"><strong>Vendedor:</strong></div>
+            <div class="col-6">${ventaData.vendedor}</div>
+            <div class="col-6"><strong>Fecha:</strong></div>
+            <div class="col-6">${ventaData.fecha}</div>
+        </div>
+    `;
+
+    $('#info-venta-pago').html(infoVentaHtml);
+    $('#total-pago').text(ventaData.total);
+
+    // Limpiar formulario
+    $('#formPagoRapido')[0].reset();
+    $('#campos_transferencia_modal').hide();
+    $('#info_metodo_pago').hide();
+
+    $('#pagoRapidoModal').modal('show');
+}
+
+// Función para cargar historial de pagos
+function cargarHistorialPagos(ventaId, ventaData) {
+    // Generar número de transacción al azar
+    const randomTrans = 'TX-' + Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+
+    // Simulamos observaciones (en producción, vendrían del backend)
+    const observaciones = '';
+
+    let historialHTML = `
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card border-info">
+                    <div class="card-body">
+                        <h6 class="text-info mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Información de la Venta
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-sm-3"><strong>Venta #:</strong></div>
+                            <div class="col-sm-3">${ventaData.id}</div>
+                            <div class="col-sm-3"><strong>Cliente:</strong></div>
+                            <div class="col-sm-3">${ventaData.cliente}</div>
+                            <div class="col-sm-3"><strong>Total Venta:</strong></div>
+                            <div class="col-sm-3"><span class="fw-bold text-success">${ventaData.total}</span></div>
+                            <div class="col-sm-3"><strong>Fecha Venta:</strong></div>
+                            <div class="col-sm-3">${ventaData.fecha}</div>
+                            <div class="col-sm-3"><strong>Método de Pago:</strong></div>
+                            <div class="col-sm-3">${ventaData.metodo}</div>
+                            <div class="col-sm-3"><strong>N° Transacción:</strong></div>
+                            <div class="col-sm-3"><code>${randomTrans}</code></div>
+                            <div class="col-sm-3"><strong>Estado:</strong></div>
+                            <div class="col-sm-3"><span class="fw-bold">${ventaData.estado}</span></div>
+                            <div class="col-sm-3"><strong>Observaciones:</strong></div>
+                            <div class="col-sm-9 text-muted">${observaciones}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <h6 class="text-success mb-2">
+                            <i class="fas fa-calculator me-2"></i>Resumen de Pagos
+                        </h6>
+                        <div class="mb-2">
+                            <small class="text-muted">Total Pagado:</small><br>
+                            <span class="fs-5 fw-bold text-success">$75.000</span>
+                        </div>
+                        <div>
+                            <small class="text-muted">Saldo Pendiente:</small><br>
+                            <span class="fs-6 fw-bold text-warning">$25.000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    $('#historialPagosContent').html(historialHTML);
+}
+
+// Event handler para cambio de método de pago
+$('#metodo_pago_modal').on('change', function() {
+    const metodo = $(this).val();
+    const $camposTransferencia = $('#campos_transferencia_modal');
+    const $infoMetodo = $('#info_metodo_pago');
+
+    // Mostrar/ocultar campos según método
+    if (metodo === 'TR' || metodo === 'PS') {
+        $camposTransferencia.show();
+        $('#banco_origen_modal').attr('required', true);
+    } else {
+        $camposTransferencia.hide();
+        $('#banco_origen_modal').removeAttr('required');
+    }
+
+    // Mostrar información específica del método
+    let infoHtml = '';
+    let alertClass = 'alert-info';
+
+    switch(metodo) {
+        case 'EF':
+            infoHtml = '<i class="fas fa-money-bill me-2"></i><strong>Pago en Efectivo:</strong> El pago se marcará como completado inmediatamente.';
+            alertClass = 'alert-success';
+            break;
+        case 'TC':
+        case 'TD':
+            infoHtml = '<i class="fas fa-credit-card me-2"></i><strong>Pago con Tarjeta:</strong> Requiere autorización del banco. Estado inicial: "Procesando".';
+            alertClass = 'alert-warning';
+            break;
+        case 'TR':
+            infoHtml = '<i class="fas fa-university me-2"></i><strong>Transferencia:</strong> Verificación manual requerida. Proporcione datos bancarios.';
+            alertClass = 'alert-info';
+            break;
+        case 'PS':
+            infoHtml = '<i class="fas fa-laptop me-2"></i><strong>PSE:</strong> Pago seguro en línea. Estado inicial: "Procesando".';
+            alertClass = 'alert-info';
+            break;
+        case 'NE':
+        case 'DA':
+        case 'BC':
+            infoHtml = '<i class="fas fa-mobile-alt me-2"></i><strong>Billetera Digital:</strong> Verificación automática. Estado inicial: "Procesando".';
+            alertClass = 'alert-primary';
+            break;
+        default:
+            $infoMetodo.hide();
+            return;
+    }
+
+    if (infoHtml) {
+        $infoMetodo.removeClass().addClass(`alert ${alertClass}`).html(infoHtml).show();
+    }
+});
+
+// Event handler - Confirmar pago
+$('#confirmarPagoBtn').on('click', function() {
+    if (!ventaSeleccionadaPago) {
+        Swal.fire('Error', 'No se ha seleccionado una venta', 'error');
+        return;
+    }
+
+    const metodo = $('#metodo_pago_modal').val();
+    if (!metodo) {
+        Swal.fire('Error', 'Debe seleccionar un método de pago', 'error');
+        return;
+    }
+
+    // Validar campos requeridos para transferencias
+    if ((metodo === 'TR' || metodo === 'PS') && !$('#banco_origen_modal').val().trim()) {
+        Swal.fire('Error', 'El banco de origen es requerido para transferencias', 'error');
+        return;
+    }
+
+    const $btn = $(this);
+    const originalHtml = $btn.html();
+    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Procesando...');
+
+    // Datos del pago
+    const pagoData = {
+        venta_id: ventaSeleccionadaPago.id,
+        metodo_pago: metodo,
+        numero_transaccion: $('#numero_transaccion_modal').val().trim(),
+        observaciones: $('#observaciones_modal').val().trim(),
+        banco_origen: $('#banco_origen_modal').val().trim(),
+        numero_cuenta_origen: $('#cuenta_origen_modal').val().trim()
+    };
+
+    // Enviar petición AJAX
+    $.ajax({
+        url: '{% url "apl_euphoria:confirmar_pago_ajax" %}',
+        type: 'POST',
+        data: JSON.stringify(pagoData),
+        contentType: 'application/json',
+        headers: {
+            'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+        },
+        success: function(response) {
+            if (response.success) {
+                $('#pagoRapidoModal').modal('hide');
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Pago Procesado',
+                    text: response.message,
+                    timer: 3000,
+                    showConfirmButton: false
+                }).then(() => {
+                    // Recargar la página para actualizar la tabla
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Error', response.message, 'error');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error AJAX:', error);
+            Swal.fire('Error', 'Error de conexión al procesar el pago', 'error');
+        },
+        complete: function() {
+            $btn.prop('disabled', false).html(originalHtml);
+        }
+    });
+});
 </script>
-
-<!-- ALERTAS DE MENSAJES FUERA DEL $(document).ready -->
-{% if messages %}
-  {% for message in messages %}
-    {% if message.tags == 'success' %}
-      <script>
-        Swal.fire({
-          icon: 'success',
-          title: 'Éxito',
-          text: '{{ message|escapejs }}',
-          timer: 3000,
-          showConfirmButton: false,
-          position: 'top-end',
-          toast: true
-        });
-      </script>
-    {% endif %}
-  {% endfor %}
-{% endif %}
-
-<style>
-/* Estilos personalizados para mejorar la apariencia */
-.table td {
-  vertical-align: middle;
-}
-
-.btn-xs {
-  padding: 0.25rem 0.4rem;
-  font-size: 0.75rem;
-  line-height: 1;
-  border-radius: 0.2rem;
-}
-
-.collapse .table {
-  margin-bottom: 0;
-}
-
-.spinner-border-sm {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* Responsive improvements */
-@media (max-width: 768px) {
-  .btn-xs {
-    margin-bottom: 2px;
-  }
-}
-
-/* Mejorar la apariencia de los badges */
-.badge {
-  font-size: 0.75em;
-}
-
-/* Estilos para las tarjetas de detalles */
-.card-body h6 {
-  margin-bottom: 0.75rem;
-}
-</style>
-
-<style>
-/* Botones de acciones grandes y cuadrados en la tabla de ventas */
-.btn-ver-detalle,
-.btn-editar,
-.btn-generar-factura,
-.btn-eliminar {
-  width: 45px !important;
-  height: 38px !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.7rem !important;
-  border-radius: 5px !important;
-  
-}
-.btn-ver-detalle i,
-.btn-editar i,
-.btn-generar-factura i,
-.btn-eliminar i {
-font-size: 1.3rem !important;
-}
-</style>
-
 {% endblock %}

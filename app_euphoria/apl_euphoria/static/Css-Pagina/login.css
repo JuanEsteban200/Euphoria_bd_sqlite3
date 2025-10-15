@@ -395,7 +395,7 @@ body {
     width: 90%;
     max-width: 300px;
   }
-  
+
   .info-modal.show {
     transform: translate(-50%, -50%);
   }
