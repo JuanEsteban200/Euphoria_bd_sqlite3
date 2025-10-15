@@ -174,7 +174,7 @@
           expandSidebar();
           
           // Si es un enlace con submenú, expandirlo después del sidebar
-          if (link.hasAttribute("data-bs-toggle")) {
+          if (plink.hasAttribute("data-bs-toggle")) {
             e.preventDefault();
             
             setTimeout(function() {
@@ -254,4 +254,4 @@
 
 </script>
 {% include 'footer.html' %}
-</html>
+</html> 

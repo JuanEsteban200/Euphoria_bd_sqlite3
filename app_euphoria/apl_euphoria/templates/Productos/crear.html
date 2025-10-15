@@ -13,9 +13,11 @@
             </div>
         {% endfor %}
     {% endif %}
-    <form method="post" id="ProductoForm">
+    
+    <form method="post" id="ProductoForm" enctype="multipart/form-data">
         {% csrf_token %}    
         {{ form.non_field_errors }}
+        
         {% for field in form %}
             <div class="mb-3">
                 <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
@@ -23,22 +25,49 @@
                 {% if field.errors %}
                     <div class="text-danger small">{{ field.errors }}</div>
                 {% endif %}
+                
+                {# Solo mostramos el preview debajo del campo de imagen #}
+                {% if field.name == "imagen" %}
+                    <div style="margin-top:10px;">
+                        <img id="preview" src="" alt="Vista previa" style="max-width:200px; display:none; border:1px solid #ccc; padding:3px;">
+                    </div>
+                {% endif %}
             </div>
         {% endfor %}
+        
         <div class="botones-container">
-            <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
+            <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
             <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
         </div>
     </form>
-    
 </div>
 
 {% endblock %}
 
 {% block extra_scripts %}
-    {{ block.super }} {# ¡IMPORTANTE! Esto hereda los scripts de body.html, incluyendo {{ form.media.js }} #}
+    {{ block.super }}
 
     <script>
-       
+        document.addEventListener("DOMContentLoaded", function() {
+            let inputFile = document.getElementById("id_imagen");
+            let previewImg = document.getElementById("preview");
+
+            if (inputFile) {
+                inputFile.addEventListener("change", function(event) {
+                    let file = event.target.files[0];
+                    if (file) {
+                        let reader = new FileReader();
+                        reader.onload = function(e) {
+                            previewImg.src = e.target.result;
+                            previewImg.style.display = "block";
+                        }
+                        reader.readAsDataURL(file);
+                    } else {
+                        previewImg.src = "";
+                        previewImg.style.display = "none";
+                    }
+                });
+            }
+        });
     </script>
 {% endblock %}

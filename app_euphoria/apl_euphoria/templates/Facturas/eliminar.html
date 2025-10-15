@@ -4,18 +4,15 @@
 
 
 <div class="eliminar-container">
-  <h1 class="titulo">🗑Eliminar Factura</h1>
+  <h1 class="titulo">🗑️Eliminar Factura</h1>
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar esta factura?</h2>
     <p><strong>ID de la Factura:</strong> {{ object.id_factura }}</p>
-    <p><strong>ID del pedido:</strong> {{ object.id_producto }}</p>
-     <p><strong>Fecha:</strong> {{ object.fecha }}</p>
-    <p><strong>ID del cliente:</strong> {{object.nombre_cliente }}</p>
-    <p><strong>Numero:</strong> {{ object.descripcion}}</p>
-    <p><strong>Fecha:</strong> {{ object.metodo_pago}}</p>
-     <p><strong>Fecha:</strong> {{ object.cantidad }}</p>
-      <p><strong>Fecha:</strong> {{ object.precio_unitario }}</p>
+    <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
+    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
+    <p><strong>Numero:</strong> {{ object.numero }}</p>
+    <p><strong>Fecha:</strong> {{ object.fecha }}</p>
     <p><strong>Total:</strong> {{ object.total }}</p>
 
     <form method="post" class="eliminar-form">

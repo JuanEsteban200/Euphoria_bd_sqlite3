@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 <<<<<<<< HEAD:app_euphoria/.gitignore
 <<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
@@ -38,6 +39,11 @@ __pycache__/
 >>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d
 *.py[cod]
 *.pyc
+=======
+# Byte-compiled / optimized / DLL files
+_pycache_/
+*.py[cod]
+>>>>>>> Esteban
 *$py.class
 
 # Virtual environments
@@ -54,6 +60,7 @@ staticfiles/
 
 # Migrations
 **/migrations/
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 !*/migrations/init.py
@@ -93,10 +100,13 @@ staticfiles/
 .vscode/
 >>>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76:.gitignore
 =======
+=======
+>>>>>>> Esteban
 !*/migrations/_init_.py
 
 # IDEs
 .vscode/
+<<<<<<< HEAD
 >>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
 <<<<<<< HEAD
 .idea/
@@ -105,3 +115,6 @@ staticfiles/
 
 et --hard HEAD@{11}
 >>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d
+=======
+.idea/
+>>>>>>> Esteban

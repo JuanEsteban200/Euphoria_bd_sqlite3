@@ -195,7 +195,7 @@ body.preload * {
 .main-content {
     margin-left: var(--sidebar-w);
     padding: 34px 16px;
-    background-color: #ffffff;
+    background: linear-gradient(135deg, #e6ecf4 0%, #cfc7f5 100%);
     min-height: 100vh;
     transition: margin-left 0.3s ease;
 }
@@ -276,6 +276,7 @@ background: linear-gradient(145deg, #9a5ccd, #334e6d);
 
 .header {
     display: flex;
+    color: #3699ff !important;
     justify-content: space-between;
     align-items: center;
     width: 100%;

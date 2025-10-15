@@ -1,6 +1,6 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect,render
+from django.shortcuts import redirect,render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
 from dal import autocomplete
 from apl_euphoria.forms import ProductoForm
@@ -53,7 +53,19 @@ class ProductoCreateView(CreateView):
        context['titulo'] = 'Crear Producto'
        
        return context
-# vista de autocompletar Categoria 
+   
+    def crear_producto(request):
+      if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES) # <-- AÑADE request.FILES AQUÍ
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Producto creado exitosamente.')
+            return redirect('apl_euphoria:producto_lista')
+      else:
+        form = ProductoForm()
+    
+      return render(request, 'apl_euphoria/crear.html', {'form': form})
+   
 class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = CategoriaProducto.objects.all()
@@ -92,6 +104,19 @@ class ProductoUpdateView(UpdateView):
        context['titulo'] = 'Editar Producto'
        
        return context
+    def editar_producto(request, id_producto):
+       producto = get_object_or_404(Producto, id_producto=id_producto)
+       if request.method == 'POST':
+        form = ProductoForm(request.POST, request.FILES, instance=producto) # <-- AÑADE request.FILES AQUÍ
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Producto actualizado exitosamente.')
+            return redirect('apl_euphoria:producto_lista')
+       else:
+        form = ProductoForm(instance=producto)
+    
+        return render(request, 'apl_euphoria/editar.html', {'form': form})
+
     
 class ProductoDeleteView(DeleteView):
     model = Producto

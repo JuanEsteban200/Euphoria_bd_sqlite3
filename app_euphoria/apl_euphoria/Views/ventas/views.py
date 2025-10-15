@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, get_object_or_404
-from apl_euphoria.models import Venta, DetalleVenta, Producto, Pedido, DetallePedido, Cliente
+from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, DetallePedido, Cliente
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
@@ -14,6 +14,7 @@ import json
 from django.db import transaction
 import random
 import string
+from dal import autocomplete
 
 class DecimalEncoder(DjangoJSONEncoder):
     def default(self, obj):
@@ -165,7 +166,7 @@ class VentaCreateView(CreateView):
             if pedidos_list:
                 print("Primer pedido del JSON:", pedidos_list[0])
             else:
-                print("⚠️ LISTA DE PEDIDOS VACÍA")
+                print("⚠ LISTA DE PEDIDOS VACÍA")
                 
         except Exception as e:
             print(f"ERROR CRÍTICO cargando pedidos: {e}")
@@ -344,6 +345,14 @@ class VentaCreateView(CreateView):
         else:
             print(f"DEBUG: Formulario inválido. Errores: {form.errors}")
             return self.form_invalid(form)
+        
+         #Autocompletado de vendedor  
+class VendedorAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Vendedor.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 
 class VentaUpdateView(UpdateView):
     model = Venta
@@ -373,10 +382,11 @@ class VentaUpdateView(UpdateView):
         
         # Pedidos disponibles - CORREGIDO: Sin campo 'activo'
         pedidos = Pedido.objects.select_related('id_cliente').prefetch_related('detalles__producto').filter(
-            estado__in=['P', 'C']
-        ).exclude(
-            id_pedido__in=Venta.objects.filter(id_pedido__isnull=False).exclude(id_venta=self.object.id_venta).values_list('id_pedido', flat=True)
-        )
+    estado__in=['P', 'C']
+).exclude(
+    id_pedido__in=Venta.objects.filter(id_pedido__isnull=False).exclude(id_venta=self.object.id_venta).values_list('id_pedido', flat=True)
+)
+
         
         if self.object.id_pedido:
             pedidos = pedidos | Pedido.objects.filter(id_pedido=self.object.id_pedido.id_pedido)

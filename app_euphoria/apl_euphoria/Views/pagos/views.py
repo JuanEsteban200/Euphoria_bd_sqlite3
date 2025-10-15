@@ -10,6 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db import transaction
 from django.utils import timezone
+from dal import autocomplete
 from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, EstadoVentaPago
 from apl_euphoria.forms import PagoForm, PagoRapidoForm, ActualizarEstadoPagoForm
 
@@ -34,7 +35,7 @@ class PagoListView(ListView):
         search = self.request.GET.get('b', '')
         if search:
             queryset = queryset.filter(
-                cliente__nombre__icontains=search
+                cliente_nombre_icontains=search
             )
         return queryset.order_by('-fecha_creacion')
 
@@ -103,6 +104,14 @@ class PagoCreateView(CreateView):
             context['mensaje'] = 'Seleccione una venta para procesar el pago'
             
         return context
+    
+    #Autocompletado de cliente  
+class ClienteAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Cliente.objects.all()
+        if self.q:
+            qs = qs.filter(nombre__icontains=self.q)
+        return qs
 
 # Vista para editar pagos
 class PagoUpdateView(UpdateView):

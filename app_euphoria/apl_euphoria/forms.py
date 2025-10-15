@@ -1,4 +1,3 @@
-
 from django import forms
 from django.urls import reverse_lazy
 from apl_euphoria.models import *
@@ -169,13 +168,14 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca']
+        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
         
         widgets = {
            
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
+            
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
                 attrs={
@@ -192,7 +192,7 @@ class ProductoForm(forms.ModelForm):
                     'data-minimum-input-length': 0,
                 }
             ),
-        
+            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
         }
      # validacion del nombre   
     def clean_nombre(self):
@@ -297,16 +297,15 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}) 
+                            
         }
+        
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def _init_(self, *args, **kwargs):
+        super()._init_(*args, **kwargs)
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
         self.fields['id_cliente'].empty_label = "Seleccione un cliente"
-        # Asegurar que fecha_entrega tenga un valor inicial si no está definido
-        if not self.initial.get('fecha_entrega') and not self.instance.pk:
-            self.initial['fecha_entrega'] = timezone.localdate().strftime('%Y-%m-%d')
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -408,8 +407,8 @@ class DetallePedidoForm(forms.ModelForm):
             'precio_unitario': 'Precio Unitario (Mínimo $100)'
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def _init_(self, *args, **kwargs):
+        super()._init_(*args, **kwargs)
         self.fields['fecha_entrega'].widget.attrs['min'] = timezone.now().date().strftime('%Y-%m-%d')
         if self.instance and self.instance.pk:
             self.fields['fecha_entrega'].initial = self.instance.fecha_entrega
@@ -466,6 +465,7 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El subtotal debe ser mayor que 0.")
 
         return cleaned_data
+    
 class DetalleVentaForm(forms.ModelForm):
     class Meta:
         model = DetalleVenta
@@ -481,16 +481,24 @@ class VentaForm(forms.ModelForm):
         model = Venta
         fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
         widgets = {
-            'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
+           'id_vendedor': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:vendedor-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un vendedor',
+                    'data-minimum-input-length': 0,
+                   
+                }
+            ),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def _init_(self, *args, **kwargs):
         self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
-        super().__init__(*args, **kwargs)
+        super()._init_(*args, **kwargs)
         
         # CORREGIDO: Configurar campos según tipo de venta
         self.fields['id_cliente'].required = self.es_venta_pedido
@@ -573,6 +581,7 @@ class VentaForm(forms.ModelForm):
 DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)
 DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)
 # Formulario básico para Factura (ajusta según necesites)
+
 class FacturaForm(forms.ModelForm):
     class Meta:
         model = Factura
@@ -709,9 +718,9 @@ class PagoForm(forms.ModelForm):
             'numero_cuenta_origen': 'Opcional: Para identificar la cuenta origen'
         }
 
-    def __init__(self, *args, **kwargs):
+    def _init_(self, *args, **kwargs):
         venta_id = kwargs.pop('venta_id', None)
-        super(PagoForm, self).__init__(*args, **kwargs)
+        super(PagoForm, self)._init_(*args, **kwargs)
         
         # Aplicar clase form-control a todos los campos
         for field in self.fields.values():
@@ -735,10 +744,8 @@ class PagoForm(forms.ModelForm):
             except Venta.DoesNotExist:
                 pass
         else:
-            # Solo mostrar ventas pendientes de pago
-            self.fields['venta'].queryset = Venta.objects.filter(
-                estado_pago__in=['PP', 'PC']  # Pendiente o Parcial
-            )
+            # POR esto (filtro alternativo):
+         self.fields['venta'].queryset = Venta.objects.all()  # Muestra todas las ventas
 
     def clean_fecha_pago(self):
         fecha_pago = self.cleaned_data.get('fecha_pago')
@@ -832,9 +839,9 @@ class PagoRapidoForm(forms.Form):
         label='Observaciones'
     )
 
-    def __init__(self, *args, **kwargs):
+    def _init_(self, *args, **kwargs):
         from .models import metodoPago
-        super().__init__(*args, **kwargs)
+        super()._init_(*args, **kwargs)
         self.fields['metodo_pago'].choices = metodoPago.choices
 
     def clean_numero_cuenta_origen(self):
@@ -859,15 +866,15 @@ class ActualizarEstadoPagoForm(forms.ModelForm):
             'estado': 'Estado del Pago',
             'observaciones': 'Observaciones'
         }
+
     
-    
-    # -------------------------------
+# -------------------------------
 # Formulario de Factura
 # -------------------------------
 
 class FacturaForm(forms.ModelForm):
-    def _init_(self, *args, **kwargs):
-        super()._init_(*args, **kwargs)
+    def init(self, *args, **kwargs):
+        super().init(*args, **kwargs)
         self.fields['fecha'].widget.attrs['autofocus'] = True
 
         for field in self.visible_fields():
@@ -934,6 +941,15 @@ class FacturaForm(forms.ModelForm):
         model = Factura
         fields = ['id_factura', 'producto', 'fecha','cliente','correo','descripcion','metodo_pago',     'cantidad','precio_unitario','total']
         widgets = {
+            'cliente': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:cliente-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un cliente',
+                    'data-minimum-input-length': 0,
+                   
+                }
+            ),
             'precio_unitario': NumberInput(attrs={
                 'min': '100',
                 'step': '100',
@@ -945,6 +961,16 @@ class FacturaForm(forms.ModelForm):
             'correo': TextInput(attrs={
                 'placeholder': 'Ingrese su correo',
             }),
+            
+             'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+                   
+                }
+            ),
 
             'descripcion': TextInput(attrs={
                 'placeholder': 'Descripcion: ',
@@ -1032,14 +1058,29 @@ class AdministradorForm(forms.ModelForm):
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = ['id_pqr','id_cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'id_administrador']
+        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']
         widgets = {
             'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
-            'id_cliente': forms.Select(attrs={'class': 'form-control'}),
             'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
             'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+            'administrador': forms.Select(attrs={'class': 'form-control'}),
+            'cliente': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un cliente',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+            'administrador': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un administrador',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
     def clean_telefono_cliente(self):
@@ -1061,14 +1102,36 @@ class PqrForm(forms.ModelForm):
 class CompraForm(forms.ModelForm):
     class Meta:
         model = Compra
-        fields = ['id_proveedor', 'id_producto','cantidad', 'precio_unitario', 'fecha_compra', 'id_administrador']
+        fields = ['proveedor', 'producto','cantidad', 'precio_unitario', 'fecha_compra', 'administrador']
         widgets = {
-            'id_proveedor': forms.Select(attrs={'class': 'form-control'}),
-            'id_producto': forms.Select(attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese la cantidad'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese el precio unitario'}),
             'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'id_administrador': forms.Select(attrs={'class': 'form-control'}),
+            'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'proveedor': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:proveedor-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un proveedor',
+                    'data-minimum-input-length': 0,
+                }
+            ),
+             'administrador': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un administrador',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
     def clean_fecha_compra(self):
@@ -1094,9 +1157,3 @@ class CompraForm(forms.ModelForm):
                 raise forms.ValidationError("Ya existe una compra registrada con este proveedor, producto y fecha.")
 
         return cleaned_data
-
-
-
-
-
-    

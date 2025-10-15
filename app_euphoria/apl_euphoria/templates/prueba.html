@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euphoria tienda de belleza</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Montserrat:wght@400;600&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+</head>
+
+<body>
+    <!--panel de opciones-->
+    <header class="header">
+        <div class="logo">
+            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo">
+        </div>
+        <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
+            <i class="fas fa-bars"></i>
+        </button>
+        <nav class="nav-container" id="navLinks">
+            <ul class="nav-links">
+                <li><a href="#carrucel" class="nav-link">Inicio</a></li>
+                <li><a href="#" class="nav-link">Productos</a></li>
+                <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
+                <li><a href="#contacto" class="nav-link">Contactos</a></li>
+            </ul>
+        </nav>
+        <div class="search-container">
+            <input type="text" placeholder="¿Qué estás buscando?">
+            <button type="button">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        <div class="header-actions">
+            <a href="#" class="action-btn map-btn">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Ubicacion</span>
+            </a>
+            <a href="#" class="action-btn login-btn">
+                <i class="fas fa-user"></i>
+                <span>Login</span>
+            </a>
+            <div class="cart-icon action-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </div>
+        </div>
+    </header>
+
+<!--Carrucel-->
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper" id="carrucel">
+            <div class="swiper-slide">
+                <img src="{% static 'img-pagina/model-career-kit-still-life.jpg' %}">
+                <div class="slide-content">
+                    <h2>Bienvenido a EUPHORIA</h2>
+                    <p>Explora nuestras ofertas y productos exclusivos.</p>
+                    <a href="#productos" class="btn">Ver más</a>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}">
+                <div class="slide-content">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h2>Compra Fácil y Rápido</h2>
+                    <p>Descubre los mejores productos en nuestra tienda.</p>
+                </div>
+            </div>
+            <div class="swiper-slide">
+                <img src="{% static 'img-pagina/close-up-drops-morning-dew-spider-web-early-morning-sun-natural-abstract-background.jpg' %}">
+                <div class="slide-content">
+                    <i class='fas fa-leaf' style='font-size:48px;color:green'></i>
+
+                    <h2>Naturaleza y Belleza</h2>
+                    <p>Disfruta de productos inspirados en la naturaleza.</p>
+                </div>
+            </div>
+
+            <div class="swiper-slide">
+                <img src="{% static 'img-pagina/fondo.jpg' %}">
+                <div class="slide-content">
+                    <i class='fas fa-pump-soap cosmetic-icon' style='font-size:48px;color:#c2185b'></i>
+                    <h2>Siempre bella y radiante</h2>
+                    <p>Disfruta de productos con colores inolvidables .</p>
+                </div>
+            </div>
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </div>
+
+    <!--mision-->
+    <div id="mision" class="section">
+        <h2>Nuestra misión:</h2>
+        <div class="texto2">
+            <p>En Euphoria, nuestra misión es proporcionarte un entorno acogedor y relajante, donde puedas escapar del estrés y la rutina diaria. Nuestro equipo de expertos en belleza y cuidados de la piel está comprometido con brindarte la mejor atención y asesoramiento, para que puedas alcanzar tus objetivos de belleza y bienestar.</p>
+        </div>
+    </div>
+
+    <!--Productos destacados-->
+    <section id="productos" class="product-section">
+        <h2 class="section-title">Nuestros Productos Destacados</h2>
+        <p class="section-subtitle">Descubre lo mejor en cuidado de la piel y maquillaje</p>
+        <div class="product-grid">
+            <div class="product-card">
+                <div class="product-badge">Nuevo</div>
+                <img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Cremas" class="product-img">
+                <h3 class="product-name">Cremas aclarantes e hidratantes ponds</h3>
+                <p class="product-desc">Hidratacion y protección para piel con estándares de calidad, Gracias a sus ingredientes con estándares de alta calidad, ideales para una rutina diaria.</p>
+                <div class="product-price">$45.000 COP</div>
+                <div class="product-actions">
+                    <button class="add-to-cart" onclick="addToCart(1)">
+                        <i class="fas fa-shopping-cart"></i> Añadir
+                    </button>
+                    <button class="view-details">Ver detalles</button>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-badge2">En oferta</div>
+                <img src="{% static 'img-pagina/bardot.jpg' %}" alt="Bardot" class="product-img">
+                <h3 class="product-name">Lápiz delineador liquido Bardot</h3>
+                <p class="product-desc">El Lápiz Delineador Líquido Bardot transforma tu mirada con un acabado intenso y definido.
+            Su fórmula vegana de secado rápido ofrece alta cobertura y resistencia durante el día.</p>
+                <div class="product-price">
+                    <span class="old-price">$89.000 COP</span>
+                    <span class="new-price">$67.000 COP</span>
+                </div>
+                <div class="product-actions">
+                    <button class="add-to-cart" onclick="addToCart(2)">
+                        <i class="fas fa-shopping-cart"></i> Añadir
+                    </button>
+                    <button class="view-details">Ver detalles</button>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="{% static 'img-pagina/rizos.jpg' %}" alt="Rizos" class="product-img">
+                <h3 class="product-name">Gel Para Rizos PROKPILL</h3>
+                <p class="product-desc">Con el gel para rizos de PROKIL podras moldear y tener una mejor definición en tu cabello controlando al maximo el volumen y el frizz del cabello.</p>
+                <div class="product-price">$38.000 COP</div>
+                <div class="product-actions">
+                    <button class="add-to-cart" onclick="addToCart(3)">
+                        <i class="fas fa-shopping-cart"></i> Añadir
+                    </button>
+                    <button class="view-details">Ver detalles</button>
+                </div>
+            </div>
+        </div>
+        <div class="view-all-container">
+            <a href="#" class="view-all-btn">Ver todos los productos →</a>
+        </div>
+    </section>
+
+    <!--Deja tu comentario-->
+    <div id="comentarios" class="section">
+        <h2>Deja tu comentario</h2>
+        <p>Si deseas dejar un comentario sobre nuestros productos, puedes hacerlo a continuación:</p>
+        <form action="/submit_comment" method="post">
+            <table border="1">
+                <tr>
+                    <td><label for="nombre">Nombre:</label></td>
+                    <td><input type="text" id="nombre" name="nombre" required></td>
+                </tr>
+                <tr>
+                    <td><label for="correo">Correo electrónico:</label></td>
+                    <td><input type="email" id="correo" name="correo" required></td>
+                </tr>
+                <tr>
+                    <td><label for="calificacion">Calificación:</label></td>
+                    <td>
+                        <select id="calificacion" name="calificacion" required>
+                            <option value="5">5 - Excelente</option>
+                            <option value="4">4 - Muy bueno</option>
+                            <option value="3">3 - Bueno</option>
+                            <option value="2">2 - Regular</option>
+                            <option value="1">1 - Malo</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><label for="comentario">Comentario:</label></td>
+                    <td><textarea id="comentario" name="comentario" rows="4" cols="50" required></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align: center;">
+                        <input type="submit" value="Enviar">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+
+  
+    <!-- Footer -->
+<footer class="euphoria-footer">
+    <div class="footer-container">
+        <!-- Logo y marca -->
+        <div class="footer-brand">
+            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" class="footer-logo">
+            <span class="footer-tagline">Tienda de belleza</span>
+        </div>
+        
+        <!-- Redes sociales -->
+        <div class="footer-social">
+            <h4 class="footer-title">Redes sociales</h4>
+            <div class="social-icons">
+                <a href="https://www.instagram.com/euphoria_tiendadebelleza/" target="_blank" class="social-icon" title="Instagram">
+                    <img src="{% static 'img-pagina/icono-instagram-logotipo-insignia-moderna_578229-124.avif' %}" alt="Instagram">
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=1057012553" target="_blank" class="social-icon" title="Facebook">
+                    <img src="{% static 'img-pagina/facebook-logo_1080029-107.avif' %}" alt="Facebook">
+                </a>
+                <a href="https://www.tiktok.com/@euphoriatiendadebelleza" target="_blank" class="social-icon" title="TikTok">
+                    <img src="{% static 'img-pagina/tiktok.png' %}" alt="TikTok">
+                </a>
+                <a href="https://wa.me/573204690878" target="_blank" class="social-icon" title="WhatsApp">
+                    <img src="{% static 'img-pagina/whatsapp-1623579_1280.webp' %}" alt="WhatsApp">
+                </a>
+            </div>
+            <p class="social-text">Síguenos para más tips de belleza</p>
+        </div>
+        
+        <!-- Contacto -->
+        <div class="footer-contact">
+            <h4 class="footer-title">Contacto</h4>
+            <ul class="contact-info">
+                <li><i class="fas fa-phone-alt"></i> +57 320 4690878</li>
+                <li><i class="fas fa-envelope"></i> contacto@euphoria.com</li>
+                <li><i class="fas fa-map-marker-alt"></i> Cl. 11 #1301, Sogamoso</li>
+            </ul>
+        </div>
+        
+        <!-- QR -->
+        <div class="footer-qr">
+            <div class="qr-container">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https://www.instagram.com/euphoria_tiendadebelleza/" alt="QR Promociones">
+                <span class="qr-text">Escanea para promociones</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Legal -->
+    <div class="footer-legal">
+        <p>© 2025 Euphoria. Todos los derechos reservados. 
+           <a href="#">Política de Privacidad</a> | <a href="#">Términos de Servicio</a>
+        </p>
+    </div>
+</footer>
+</body>
+
+<!-- Carga la librería Swiper desde un CDN para crear sliders o carruseles -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+    /* --- Inicialización del carrusel Swiper --- */
+    const swiper = new Swiper('.mySwiper', {  
+        loop: true,                           
+        autoplay: {                           
+            delay: 3000,                      
+            disableOnInteraction: false,      
+        },
+        pagination: {                       
+            el: '.swiper-pagination',         
+            clickable: true,                  
+        },
+        navigation: {                         
+            nextEl: '.swiper-button-next',    
+            prevEl: '.swiper-button-prev',    
+        },
+        effect: 'slide',                      
+        speed: 600,                           
+    });
+
+    /* --- Función para añadir productos al carrito --- */
+    function addToCart(productId) {
+        // Selecciona el contador de productos en el carrito
+        let cartCount = document.querySelector('.cart-icon span');
+        
+        // Convierte el contenido actual en número
+        let currentCount = parseInt(cartCount.textContent);
+        
+        // Incrementa el número en 1
+        cartCount.textContent = currentCount + 1;
+
+        // Efecto de animación de "rebote" al añadir producto
+        cartCount.style.transform = 'scale(1.5)';
+        setTimeout(() => {
+            cartCount.style.transform = 'scale(1)';
+        }, 300);
+
+        // Mensaje de depuración en la consola
+        console.log(`Producto ${productId} añadido al carrito`);
+    }
+
+    /* --- Interactividad del menú responsive tipo hamburguesa --- */
+    document.addEventListener('DOMContentLoaded', function() {
+        const hamburgerBtn = document.getElementById('hamburgerBtn'); // Botón hamburguesa
+        const navContainer = document.getElementById('navLinks');      // Contenedor del menú
+        const icon = hamburgerBtn.querySelector('i');                  // Icono dentro del botón
+
+        // Función que abre o cierra el menú
+        function toggleMenu() {
+            navContainer.classList.toggle('active'); // Muestra/oculta el menú
+            if (navContainer.classList.contains('active')) {
+                icon.classList.replace('fa-bars', 'fa-times'); // Cambia a "X" al abrir
+            } else {
+                icon.classList.replace('fa-times', 'fa-bars'); // Cambia a hamburguesa al cerrar
+            }
+        }
+
+        // Evento para abrir/cerrar menú al hacer clic en el botón
+        hamburgerBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); // Evita que el clic cierre el menú inmediatamente
+            toggleMenu();        // Alterna el estado del menú
+        });
+
+        // Cierra el menú automáticamente al hacer clic en cualquier enlace del menú
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) { // Solo aplica en móviles
+                    toggleMenu();
+                }
+            });
+        });
+
+        // Cierra el menú si se hace clic fuera de él
+        document.addEventListener('click', function(e) {
+            if (navContainer.classList.contains('active') && 
+                !e.target.closest('.nav-container') && 
+                !e.target.closest('.menu-toggle')) {
+                toggleMenu();
+            }
+        });
+
+        // Si la ventana se redimensiona a escritorio y el menú está abierto, se cierra
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768 && navContainer.classList.contains('active')) {
+                toggleMenu();
+            }
+        });
+    });
+</script>
+
+</html>

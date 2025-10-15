@@ -3,8 +3,7 @@
 
 {% block content %}
 <div class="form-container">
-  <h2><i class="fas fa-edit"></i> Editar factura</h2>
-
+  <h2><i class="fas fa-plus"></i> Editar Factura </h2>
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -13,113 +12,27 @@
       </div>
     {% endfor %}
   {% endif %}
-
   <form method="post" id="facturaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
-
-    <!-- Fecha -->
-    <div class="mb-3">
-      <label for="{{ form.fecha.id_for_label }}" class="form-label"><strong>{{ form.fecha.label }}</strong></label>
-      {{ form.fecha|add_class:'form-control' }}
-      {% if form.fecha.errors %}<div class="text-danger small">{{ form.fecha.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Cliente -->
-    <div class="mb-3">
-      <label for="{{ form.cliente.id_for_label }}" class="form-label"><strong>{{ form.cliente.label }}</strong></label>
-      {{ form.cliente|add_class:'form-control' }}
-      {% if form.cliente.errors %}<div class="text-danger small">{{ form.cliente.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Correo -->
-    <div class="mb-3">
-      <label for="{{ form.correo.id_for_label }}" class="form-label"><strong>{{ form.correo.label }}</strong></label>
-      {{ form.correo|add_class:'form-control' }}
-      {% if form.correo.errors %}<div class="text-danger small">{{ form.correo.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Producto -->
-    <div class="mb-3">
-      <label for="{{ form.producto.id_for_label }}" class="form-label"><strong>{{ form.producto.label }}</strong></label>
-      {{ form.producto|add_class:'form-control' }}
-      {% if form.producto.errors %}<div class="text-danger small">{{ form.producto.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Descripción -->
-    <div class="mb-3">
-      <label for="{{ form.descripcion.id_for_label }}" class="form-label"><strong>{{ form.descripcion.label }}</strong></label>
-      {{ form.descripcion|add_class:'form-control' }}
-      {% if form.descripcion.errors %}<div class="text-danger small">{{ form.descripcion.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Método de pago -->
-    <div class="mb-3">
-      <label for="{{ form.metodo_pago.id_for_label }}" class="form-label"><strong>{{ form.metodo_pago.label }}</strong></label>
-      {{ form.metodo_pago|add_class:'form-control' }}
-      {% if form.metodo_pago.errors %}<div class="text-danger small">{{ form.metodo_pago.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Cantidad -->
-    <div class="mb-3">
-      <label for="{{ form.cantidad.id_for_label }}" class="form-label"><strong>{{ form.cantidad.label }}</strong></label>
-      {{ form.cantidad|add_class:'form-control' }}
-      {% if form.cantidad.errors %}<div class="text-danger small">{{ form.cantidad.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Precio unitario -->
-    <div class="mb-3">
-      <label for="{{ form.precio_unitario.id_for_label }}" class="form-label"><strong>{{ form.precio_unitario.label }}</strong></label>
-      {{ form.precio_unitario|add_class:'form-control' }}
-      {% if form.precio_unitario.errors %}<div class="text-danger small">{{ form.precio_unitario.errors }}</div>{% endif %}
-    </div>
-
-    <!-- Campo oculto TOTAL real -->
-    <input type="hidden" id="id_total" name="total" value="{{ form.instance.total }}">
-
-    <!-- Campo visible formateado -->
-    <div class="mb-3">
-      <label class="form-label"><strong>Total</strong></label>
-      <input type="text" id="total_mostrado" class="form-control" readonly>
-    </div>
-
+    {% for field in form %}
+      <div class="mb-3">
+        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
+        {{ field|add_class:'form-control' }}
+        {% if field.errors %}
+          <div class="text-danger small">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
     <div class="botones-container">
-      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar cambios</button>
+      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
       <a href="{% url 'apl_euphoria:factura_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
     </div>
   </form>
 </div>
 
-<!-- SCRIPT para calcular y mostrar el total con formato colombiano -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const cantidadInput = document.getElementById('id_cantidad');
-    const precioInput = document.getElementById('id_precio_unitario');
-    const totalReal = document.getElementById('id_total');
-    const totalMostrado = document.getElementById('total_mostrado');
 
-    function formatCOP(number) {
-      return new Intl.NumberFormat('es-CO', {
-        style: 'currency',
-        currency: 'COP',
-        minimumFractionDigits: 0
-      }).format(number);
-    }
-
-    function calcularTotal() {
-      let cantidad = parseFloat(cantidadInput.value.replace(',', '.')) || 0;
-      let precio = parseFloat(precioInput.value.replace(',', '.')) || 0;
-      let total = cantidad * precio;
-
-      totalReal.value = total.toFixed(2);
-      totalMostrado.value = formatCOP(total);
-    }
-
-    cantidadInput.addEventListener('input', calcularTotal);
-    precioInput.addEventListener('input', calcularTotal);
-
-    // Mostrar el valor actual del total al cargar
-    calcularTotal();
-  });
-</script>
 {% endblock %}
+
+
+
