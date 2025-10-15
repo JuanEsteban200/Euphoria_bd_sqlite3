@@ -19,7 +19,7 @@ class MarcaCosmeticoListView(ListView):
     def get_queryset(self):
         return self.model.objects.all()
 
-    @method_decorator(csrf_exempt)
+    #@method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
@@ -40,7 +40,7 @@ class MarcaCosmeticoCreateView(CreateView):
         messages.success(self.request, '¡Marca creada con éxito!')
         return super().form_valid(form)
 
-    @method_decorator(csrf_exempt)
+    @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
@@ -62,7 +62,7 @@ class MarcaCosmeticoUpdateView(UpdateView):
         messages.success(self.request, '¡Marca editada con éxito!')
         return super().form_valid(form)
 
-    @method_decorator(csrf_exempt)
+   # @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
@@ -83,7 +83,7 @@ class MarcaCosmeticoDeleteView(DeleteView):
         messages.success(self.request, '¡Marca eliminada con éxito!')
         return super().delete(request, *args, **kwargs)
 
-    @method_decorator(csrf_exempt)
+    #@method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
