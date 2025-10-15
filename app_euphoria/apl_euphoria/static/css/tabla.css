@@ -1,10 +1,32 @@
-/* Para el footer fijo (conservado) */
+/* === Sombras y márgenes modernos para tablas === */
+.table,
+table {
+  box-shadow: 0 6px 32px 0 rgba(102, 126, 234, 0.18), 0 1.5px 6px 0 rgba(160, 112, 220, 0.10);
+  border-radius: 18px;
+  margin: 24px 0;
+  background: #fff;
+  border: 1.5px solid #e0d7f7;
+  overflow: hidden;
+  transition: box-shadow 0.2s, border 0.2s;
+}
+
+
+
+/* Sombra sutil en filas al pasar el mouse */
+.table tbody tr:hover,
+table tbody tr:hover {
+  background: #f5f0ff;
+  box-shadow: 0 2px 12px 0 rgba(160, 112, 220, 0.10);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+/* Estilos existentes (conservados) */
 .card-title {
   color: #2a82bd;
 }
 
 .btn-editar {
-  background-color: #6fa7ca !important; /* azul Bootstrap */
+  background-color: #6fa7ca !important;
   border: NONE;
   color: #fff !important;
 }
@@ -13,8 +35,172 @@
    color : #d170f1 ;
 }
 
+/* ===== NUEVOS ESTILOS PARA LA TABLA ===== */
+
+
+
+/* Estilos de la tabla principal */
+.table {
+  background: transparent;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 1;
+}
+
+/* Header de la tabla con gradiente vibrante */
+.table thead th {
+   background: linear-gradient(135deg,
+  #667eea 0%,
+    #f093fb 50%,
+    #a171d1 100%);
+   color:black;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 15px 15px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+}
+
+/* Efecto de brillo en headers al hover */
+.table thead th::before {
+
+  background: linear-gradient(
+    transparent);
+  transition: left 0.6s ease;
+}
+
+.table thead th:hover::before {
+  left: 100%;
+}
 
 
 
 
 
+/* Badges de estado con efectos mejorados */
+.badge {
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent);
+  transition: left 0.6s ease;
+}
+
+.badge:hover::before {
+  left: 100%;
+}
+
+.badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+
+
+/* Efectos en la paginación */
+.pagination {
+  margin-top: 30px;
+  justify-content: center;
+}
+
+.page-link {
+  color: #845da0;
+  padding: 12px 18px;
+  margin: 0 3px;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.page-link:hover {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.page-item.active .page-link {
+  background: #845da0;
+  border-color: #667eea;
+
+}
+
+/* Efectos de carga y transición */
+.table tbody tr {
+  animation: fadeInUp 0.6s ease forwards;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Efectos para dispositivos móviles */
+@media (max-width: 768px) {
+  .table-container {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .table thead th,
+  .table td {
+    padding: 12px 8px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Scroll personalizado para la tabla */
+.table-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5a67d8, #6b46c1);
+}

@@ -1,4 +1,4 @@
-{% load socialaccount %} 
+{% load socialaccount %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
@@ -16,10 +16,6 @@
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="/SUPER PROYECTO corregido/unificada/Login.css/CSS/normalize.css"
     />
     <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}" />
   </head>
@@ -74,7 +70,7 @@
                   data-sitekey="6LeOmqsrAAAAAFjfWaT05tqhelcAc6FGbeL6rBSI"
                 ></div>
 
-                
+
 
                 <button type="submit" class="btn">Login</button>
 
@@ -85,7 +81,7 @@
                   Inicia sesión con Google
                 </a>
 
-                
+
 
                 {% if messages %}
                 <div class="error-message">
@@ -195,6 +191,11 @@
         const switchToRegister = document.getElementById("switch-to-register");
         const switchToLogin = document.getElementById("switch-to-login");
 
+        // Girar la tarjeta si el backend lo indica
+        {% if show_register %}
+          card.classList.add("flipped");
+        {% endif %}
+
         switchToRegister.addEventListener("click", function (e) {
           e.preventDefault();
           card.classList.add("flipped");
@@ -207,43 +208,19 @@
 
         // Ajustar altura de la tarjeta según el contenido y la pantalla
         function adjustCardHeight() {
-          const card = document.getElementById("card");
-          // Calcula el alto máximo disponible
           let vh = window.innerHeight;
-          // Deja un margen superior e inferior
           let cardHeight = Math.min(580, vh - 40);
           card.style.height = cardHeight + "px";
         }
 
         adjustCardHeight();
         window.addEventListener("resize", adjustCardHeight);
+
+        // Animación extra si es necesario
+        card.classList.add("elemento-animado");
       });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const card = document.getElementById("card");
-
-    // Si el backend pasó la bandera 'show_register', giramos la card
-    {% if show_register %}
-      card.classList.add("flipped");
-    {% endif %}
-
-    const switchToRegister = document.getElementById("switch-to-register");
-    const switchToLogin = document.getElementById("switch-to-login");
-
-    switchToRegister.addEventListener("click", function (e) {
-      e.preventDefault();
-      card.classList.add("flipped");
-    });
-
-    switchToLogin.addEventListener("click", function (e) {
-      e.preventDefault();
-      card.classList.remove("flipped");
-    });
-  });
-  document.addEventListener("DOMContentLoaded", function () {
-  document.querySelector(".card").classList.add("elemento-animado");
-});
-
     </script>
+    </div>
   </body>
 </html>
+

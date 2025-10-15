@@ -113,25 +113,6 @@ $(document).ready(function () {
       });
     });
 
-    // Confirmaciones con SweetAlert2 para eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Eliminar Categoria',
-        text: '¿Está seguro de que deseas eliminar esta categoria?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
 
     // Mostrar mensajes
     {% if messages %}
