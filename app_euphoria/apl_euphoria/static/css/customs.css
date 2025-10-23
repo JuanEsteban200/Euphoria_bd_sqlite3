@@ -268,7 +268,7 @@ background: linear-gradient(145deg, #9a5ccd, #334e6d);
 .header .navbar-nav .nav-link-header i{
     color: var(--color-secundario);
     font-weight: 600;
-    background-color: none;
+    background-color: transparent;
 }
 .header .navbar-nav .nav-link-header:hover {
     color: var(--color-principal);
@@ -832,6 +832,12 @@ background: linear-gradient(145deg, #9a5ccd, #334e6d);
   padding: 5px 10px;
   border-radius: 8px;
   font-size: 14px;
+}
+
+.estado.inactiva {
+  color: #715603;
+  background-color: #ffda71;
+  border: 1px solid #ffeeba;
 }
 
 .estado.activa {
