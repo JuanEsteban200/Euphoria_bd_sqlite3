@@ -505,39 +505,30 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
-        # Buscar cliente vinculado
+        # Buscar cliente vinculado directamente
         cliente = Cliente.objects.filter(user=request.user).first()
-        if not cliente:
-            cliente = Cliente.objects.filter(email=request.user.email).first()
 
-        if cliente:
-            # Actualizar datos básicos
-            cliente.user = request.user
-            cliente.username = request.user.username
-            cliente.nombre_completo = request.user.get_full_name() or request.user.username
-            cliente.email = request.user.email or cliente.email
-            cliente.save()
-        else:
-            # Crear uno nuevo solo si no existe
+        # Si no existe, intentar vincularlo o crearlo
+        if not cliente:
             cliente = Cliente.objects.create(
                 user=request.user,
-                username=request.user.username,
                 nombre_completo=request.user.get_full_name() or request.user.username,
-                email=request.user.email or f"user{request.user.id}@temporal.com",
                 Tipo_documento='',
                 numero_documento=f"TEMP-{request.user.id}",
                 numero_telefono='',
             )
 
+        # Actualizar nombre completo si cambió en el User
+        nuevo_nombre = request.user.get_full_name() or request.user.username
+        if cliente.nombre_completo != nuevo_nombre:
+            cliente.nombre_completo = nuevo_nombre
+            cliente.save()
+
         # Procesar formulario solo si está logeado
         if request.method == 'POST':
             form = ClienteExtraForm(request.POST, instance=cliente)
             if form.is_valid():
-                cliente_actualizado = form.save()
-                # Sincronizar email con User
-                if cliente_actualizado.email and cliente_actualizado.email != request.user.email:
-                    request.user.email = cliente_actualizado.email
-                    request.user.save()
+                form.save()
                 messages.success(request, "¡Datos actualizados correctamente!")
                 return redirect('index')
             else:

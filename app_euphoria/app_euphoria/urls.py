@@ -16,7 +16,6 @@ urlpatterns = [
     path('', index, name='index'),
     path('accounts/', include('allauth.urls')),  # <--- ESTA LÍNEA ES OBLIGATORIA
     path('', include('apl_euphoria.urls')),
-    path('gestion/', include('apl_euphoria.urls')),  # Ruta base para todo lo de apl_euphoria
     path('registro/', views.registro, name='registro'),
 
 

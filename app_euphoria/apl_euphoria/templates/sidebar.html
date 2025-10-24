@@ -15,13 +15,13 @@
         
         <div class="search-container">
             <i class="fas fa-search"></i>
-            <input type="text" class="sidebar-search-input" placeholder="Search...">
+            <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
         </div>
         
 <ul class="sidebar-menu">
     <!-- Dashboard -->
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/dashboard/">
             <span class="nav-icon"><i class="fas fa-home"></i></span>
             <span class="sidebar-text">Dashboard</span>
         </a>
@@ -94,10 +94,19 @@
     </li>
 </ul>
 
-
+<!-- Añadido: estilos pequeños para el mensaje de 'no results' -->
+<style>
+    .sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
+    .sidebar-search-input{ width: calc(100% - 40px); }
+    /* Resaltado de resultado de búsqueda */
+    .sidebar .search-match {
+        background: rgba(155,108,199,0.07);
+        border-left: 4px solid #9b6cc7;
+        color: #2d3748;
+    }
+</style>
 
     </div>
 
-
-   
-    
+<!-- Añadido: script que gestiona la búsqueda en el sidebar -->
+<script src="{% static 'Js/sidebar-search.js' %}"></script>
