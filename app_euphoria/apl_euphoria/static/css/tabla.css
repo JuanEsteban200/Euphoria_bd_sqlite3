@@ -1,206 +1,455 @@
-/* === Sombras y márgenes modernos para tablas === */
+/* === TABLA MODERNA - EUPHORIA BEAUTY STORE === */
+
+/* Contenedor principal de la tabla */
+.table-container {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
+  margin: 24px 0;
+}
+
+/* Estilos de la tabla */
 .table,
 table {
-  box-shadow: 0 6px 32px 0 rgba(102, 126, 234, 0.18), 0 1.5px 6px 0 rgba(160, 112, 220, 0.10);
-  border-radius: 18px;
-  margin: 24px 0;
-  background: #fff;
-  border: 1.5px solid #e0d7f7;
-  overflow: hidden;
-  transition: box-shadow 0.2s, border 0.2s;
-}
-
-
-
-/* Sombra sutil en filas al pasar el mouse */
-.table tbody tr:hover,
-table tbody tr:hover {
-  background: #f5f0ff;
-  box-shadow: 0 2px 12px 0 rgba(160, 112, 220, 0.10);
-  transition: background 0.2s, box-shadow 0.2s;
-}
-
-/* Estilos existentes (conservados) */
-.card-title {
-  color: #2a82bd;
-}
-
-.btn-editar {
-  background-color: #6fa7ca !important;
-  border: NONE;
-  color: #fff !important;
-}
-
-.btn btn-primary btn-sm{
-   color : #d170f1 ;
-}
-
-/* ===== NUEVOS ESTILOS PARA LA TABLA ===== */
-
-
-
-/* Estilos de la tabla principal */
-.table {
-  background: transparent;
+  width: 100%;
+  margin: 0;
+  background: #ffffff;
   border-collapse: separate;
   border-spacing: 0;
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 1;
-}
-
-/* Header de la tabla con gradiente vibrante */
-.table thead th {
-   background: linear-gradient(135deg,
-  #667eea 0%,
-    #f093fb 50%,
-    #a171d1 100%);
-   color:black;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 15px 15px;
   border: none;
+}
+
+/* Header de la tabla */
+.table thead {
+  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
   position: relative;
-  overflow: hidden;
-  font-size: 0.9rem;
-  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
 }
 
-/* Efecto de brillo en headers al hover */
-.table thead th::before {
-
-  background: linear-gradient(
-    transparent);
-  transition: left 0.6s ease;
-}
-
-.table thead th:hover::before {
-  left: 100%;
-}
-
-
-
-
-
-/* Badges de estado con efectos mejorados */
-.badge {
-  padding: 8px 16px;
-  border-radius: 25px;
-  font-weight: 600;
-  font-size: 0.8rem;
+.table thead th {
+  background: transparent;
+  color: #fdfdfe;
+  text-decoration: #0f0f0f;
+  font-weight: Bold;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  padding: 18px 16px;
+  border: none;
+  text-align: left;
+  white-space: nowrap;
   position: relative;
-  overflow: hidden;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4),
+             0 0 8px rgba(204, 149, 246, 0.5);
+
 }
 
-.badge::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(255, 255, 255, 0.4),
-    transparent);
-  transition: left 0.6s ease;
+.table thead th:first-child {
+  padding-left: 24px;
+  border-radius: 16px 0 0 0;
+  min-width: 60px;
+  width: 80px;
+  text-align: center;
 }
 
-.badge:hover::before {
-  left: 100%;
+.table thead th:last-child {
+  padding-right: 24px;
+  border-radius: 0 16px 0 0;
+  text-align: center;
+}
+
+/* Iconos de ordenamiento */
+.table thead th[role="button"] {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.table thead th[role="button"]:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Cuerpo de la tabla */
+.table tbody tr {
+  background: #ffffff;
+  border-bottom: 1px solid #f3f0f8;
+  transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+  background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
+  transform: translateX(4px);
+  box-shadow: -4px 0 0 0 #9b6cc7;
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table tbody td {
+  padding: 16px;
+  color: #4a5568;
+  font-size: 0.938rem;
+  vertical-align: middle;
+  border: none;
+}
+
+.table tbody td:first-child {
+  padding-left: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  min-width: 60px;
+  text-align: center;
+  order: 1;
+}
+.table tbody td:first-child .btn-circle {
+  flex-shrink: 0; /* evita que el botón empuje el número */
+}
+.table tbody td:first-child span {
+  order: 1; /* o 2 */
+}
+.table tbody td:first-child .btn-circle {
+  order: 2; /* o 1 */
+}
+
+
+.table tbody td:last-child {
+  padding-right: 24px;
+  text-align: center;
+}
+
+/* Botones de acción */
+.btn-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.table .btn {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+}
+
+/* Botón editar */
+.btn-editar,
+.table .btn-primary {
+  background: linear-gradient(135deg, #6fa7ca 0%, #5b8db3 100%);
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(111, 167, 202, 0.3);
+}
+
+.btn-editar:hover,
+.table .btn-primary:hover {
+  background: linear-gradient(135deg, #5b8db3 0%, #4a7a9e 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(111, 167, 202, 0.4);
+}
+
+/* Botón eliminar */
+.table .btn-danger {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+}
+
+.table .btn-danger:hover {
+  background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4);
+}
+
+/* Botón con ícono circular */
+.table .btn-circle {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Badges modernos */
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.badge-success {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+}
+
+.badge-warning {
+  background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(237, 137, 54, 0.3);
+}
+
+.badge-danger {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+}
+
+.badge-info {
+  background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
 }
 
 .badge:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-
-
-/* Efectos en la paginación */
+/* Paginación moderna */
 .pagination {
-  margin-top: 30px;
+  margin-top: 32px;
+  margin-bottom: 16px;
   justify-content: center;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.page-item {
+  list-style: none;
 }
 
 .page-link {
-  color: #845da0;
-  padding: 12px 18px;
-  margin: 0 3px;
+  color: #7c5ba8;
+  padding: 10px 16px;
   border-radius: 10px;
-  transition: all 0.3s ease;
+  background: #ffffff;
+  border: 1.5px solid #e9e4f0;
   font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  min-width: 42px;
+  text-align: center;
+  display: inline-block;
 }
 
 .page-link:hover {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+  color: #ffffff;
+  border-color: transparent;
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
 }
 
 .page-item.active .page-link {
-  background: #845da0;
-  border-color: #667eea;
-
+  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
 }
 
-/* Efectos de carga y transición */
-.table tbody tr {
-  animation: fadeInUp 0.6s ease forwards;
-  opacity: 0;
-  transform: translateY(20px);
+.page-item.disabled .page-link {
+  color: #cbd5e0;
+  background: #f7fafc;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
-.table tbody tr:nth-child(1) { animation-delay: 0.1s; }
-.table tbody tr:nth-child(2) { animation-delay: 0.2s; }
-.table tbody tr:nth-child(3) { animation-delay: 0.3s; }
-.table tbody tr:nth-child(4) { animation-delay: 0.4s; }
-.table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+/* Card title */
+.card-title {
+  color: #7c5ba8;
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
 
+/* Búsqueda y controles */
+.form-control {
+  border: 1.5px solid #e9e4f0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.938rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
+}
+
+/* Select personalizado */
+.form-select {
+  border: 1.5px solid #e9e4f0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.938rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.form-select:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
+}
+
+/* Animaciones de entrada */
 @keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* Efectos para dispositivos móviles */
+.table tbody tr {
+  animation: fadeInUp 0.4s ease forwards;
+}
+
+.table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+
+/* Estados vacíos */
+.table-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #a0aec0;
+}
+
+.table-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.table-empty-text {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .table-container {
-    padding: 15px;
-    border-radius: 15px;
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  .table {
+    min-width: 100%;
   }
 
   .table thead th,
-  .table td {
-    padding: 12px 8px;
-    font-size: 0.9rem;
+  .table tbody td {
+    padding: 12px 10px;
+    font-size: 0.813rem;
+  }
+
+  .table thead th:first-child,
+  .table tbody td:first-child {
+    padding-left: 12px;
+    padding-right: 12px;
+    min-width: 50px;
+    width: 50px;
+  }
+
+  .table thead th:last-child,
+  .table tbody td:last-child {
+    padding-right: 16px;
+    min-width: 120px;
+  }
+
+  .btn-group {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .table .btn {
+    padding: 6px 10px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 0.813rem;
+  }
+
+  .table .btn-circle {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
   }
 }
 
-/* Scroll personalizado para la tabla */
+/* Scroll horizontal suave */
 .table-container::-webkit-scrollbar {
   height: 8px;
 }
 
 .table-container::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
+  background: #f7fafc;
   border-radius: 10px;
 }
 
 .table-container::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
   border-radius: 10px;
 }
 
 .table-container::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #5a67d8, #6b46c1);
+  background: linear-gradient(135deg, #7c5ba8 0%, #6b4a96 100%);
 }
+
+/* Mejoras adicionales de UX */
+.table tbody tr:active {
+  transform: translateX(2px);
+}
+
+.table .btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+/* Tooltips (si los usas) */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: #2d3748;
+  color: #ffffff;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 1000;
+  margin-bottom: 8px;
+}
+
+
