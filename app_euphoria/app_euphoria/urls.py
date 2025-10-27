@@ -21,6 +21,9 @@ urlpatterns = [
     # Rutas de la aplicación principal
     path('', include('apl_euphoria.urls')),
     path('gestion/', include('apl_euphoria.urls')),
+
+    # Rutas del carrito
+    path('carrito/', include('carrito.urls')),
 ]
 
 if settings.DEBUG:

@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     # Aplicaciones del proyecto
     'apl_euphoria',
     'customlogin',
+    'carrito',
 ]
 
 SITE_ID = 1
