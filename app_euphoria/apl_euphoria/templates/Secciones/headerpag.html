@@ -1,4 +1,5 @@
 {% load static %}
+{% load role_tags %}
 <header class="header">
   <div class="logo">
     <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
@@ -74,15 +75,39 @@
         </div>
 
         <ul class="dropdown-menu">
-          <li><a href="#" class="dropdown-item">Compras</a></li>
-          <li><a href="#" class="dropdown-item">Historial</a></li>
-<li><a href="{% url 'account_logout' %}" class="dropdown-item">Salir</a></li>
+          <li>
+            {% if request.user|is_admin or request.user.is_superuser or request.user.is_staff %}
+              <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+              </a>
+            {% else %}
+              <a href="{% url 'customlogin:perfil_cliente' %}" class="dropdown-item">
+                <i class="fas fa-user-circle"></i> Mi Perfil
+              </a>
+            {% endif %}
+          </li>
+          <li>
+            <a href="#" class="dropdown-item">
+              <i class="fas fa-shopping-bag"></i> Compras
+            </a>
+          </li>
+          <li>
+            <a href="#" class="dropdown-item">
+              <i class="fas fa-history"></i> Historial
+            </a>
+          </li>
+          <li class="dropdown-divider"></li>
+          <li>
+            <a href="{% url 'customlogin:logout' %}" class="dropdown-item logout-item">
+              <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+          </li>
         </ul>
       </div>
     </div>
     {% else %}
     <!-- Botón de login para usuarios no autenticados -->
-    <a href="{% url 'apl_euphoria:login' %}" class="action-btn login-btn">
+    <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
       <i class="fas fa-user"></i>
       <span>Login</span>
     </a>
@@ -525,17 +550,45 @@
     .dropdown-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 12px;
       padding: 12px 16px;
       color: #333;
       text-decoration: none;
       font-size: 14px;
-      transition: background 0.2s ease;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropdown-item i {
+      width: 20px;
+      text-align: center;
+      color: #667eea;
+      font-size: 16px;
     }
 
     .dropdown-item:hover {
-      background: #f5f5f5;
-      color: #333;
+      background: #f8f9ff;
+      color: #667eea;
+      padding-left: 20px;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: #eee;
+      margin: 8px 0;
+    }
+
+    .logout-item {
+      color: #dc3545;
+    }
+
+    .logout-item i {
+      color: #dc3545;
+    }
+
+    .logout-item:hover {
+      background: #fff5f5;
+      color: #c82333;
     }
 
   /* ============================================
@@ -1434,7 +1487,35 @@
       });
     }
     {% endif %}
+
+    // Logout con SweetAlert2
+    const logoutBtn = document.querySelector('.logout-item');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        Swal.fire({
+          title: '¿Cerrar sesión?',
+          text: "¿Estás seguro de que deseas salir de tu cuenta?",
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#667eea',
+          cancelButtonColor: '#6b7280',
+          confirmButtonText: 'Sí, cerrar sesión',
+          cancelButtonText: 'Cancelar',
+          reverseButtons: true
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // Redirigir al logout
+            window.location.href = "{% url 'customlogin:logout' %}";
+          }
+        });
+      });
+    }
   });
 
 
 </script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

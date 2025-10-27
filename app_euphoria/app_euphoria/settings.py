@@ -31,8 +31,9 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
-    # Tu app
+    # Aplicaciones del proyecto
     'apl_euphoria',
+    'customlogin',
 ]
 
 SITE_ID = 1

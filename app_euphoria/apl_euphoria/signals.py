@@ -10,8 +10,14 @@ from .models import Cliente
 def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
     """
     Crear o actualizar cliente cuando se crea/modifica un usuario
+    NO crear cliente para superusuarios o staff (administradores)
     """
     if created:
+        # NO crear cliente para superusuarios o staff
+        if instance.is_superuser or instance.is_staff:
+            print(f"⚠️ Usuario {instance.username} es superusuario/staff, NO se crea Cliente")
+            return
+
         try:
             # Evitar duplicados por email
             cliente_existente = Cliente.objects.filter(email=instance.email).first()
@@ -32,7 +38,6 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
                 user=instance,
                 username=instance.username,
                 email=instance.email,
-                password=instance.password,
                 nombre_completo=instance.get_full_name() or instance.username,
                 Tipo_documento='',
                 numero_documento=f"TEMP-{instance.id}",
@@ -47,6 +52,10 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
             print(f"❌ Error inesperado creando cliente: {e}")
 
     else:
+        # NO sincronizar cliente para superusuarios o staff
+        if instance.is_superuser or instance.is_staff:
+            return
+
         # Usuario actualizado → sincronizar datos del cliente
         try:
             cliente = instance.cliente
@@ -80,7 +89,6 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
                     user=instance,
                     username=instance.username,
                     email=instance.email,
-                    password=instance.password,
                     nombre_completo=instance.get_full_name() or instance.username,
                     Tipo_documento='',
                     numero_documento=f"TEMP-{instance.id}",

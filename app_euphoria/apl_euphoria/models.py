@@ -48,7 +48,6 @@ class Cliente(models.Model):
     id_cliente = models.AutoField(primary_key=True)
     username = models.CharField(max_length=150, unique=True)
     email = models.EmailField(unique=True)
-    password = models.CharField(max_length=128)  # Almacenar el hash de la contraseña
     nombre_completo = models.CharField(max_length=200, unique=True)
     Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
     numero_documento = models.CharField(
