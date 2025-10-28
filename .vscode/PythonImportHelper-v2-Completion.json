@@ -25,70 +25,6 @@
         "documentation": {}
     },
     {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
         "label": "transaction",
         "importPath": "django.db",
         "description": "django.db",
@@ -110,39 +46,6 @@
         "description": "django.db",
         "isExtraImport": true,
         "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "django.core.validators",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "django.core.validators",
-        "description": "django.core.validators",
-        "detail": "django.core.validators",
-        "documentation": {}
-    },
-    {
-        "label": "validate_email",
-        "importPath": "django.core.validators",
-        "description": "django.core.validators",
-        "isExtraImport": true,
-        "detail": "django.core.validators",
-        "documentation": {}
-    },
-    {
-        "label": "validate_email",
-        "importPath": "django.core.validators",
-        "description": "django.core.validators",
-        "isExtraImport": true,
-        "detail": "django.core.validators",
-        "documentation": {}
-    },
-    {
-        "label": "MinValueValidator",
-        "importPath": "django.core.validators",
-        "description": "django.core.validators",
-        "isExtraImport": true,
-        "detail": "django.core.validators",
         "documentation": {}
     },
     {
@@ -2437,6 +2340,30 @@
         "documentation": {}
     },
     {
+        "label": "validate_email",
+        "importPath": "django.core.validators",
+        "description": "django.core.validators",
+        "isExtraImport": true,
+        "detail": "django.core.validators",
+        "documentation": {}
+    },
+    {
+        "label": "validate_email",
+        "importPath": "django.core.validators",
+        "description": "django.core.validators",
+        "isExtraImport": true,
+        "detail": "django.core.validators",
+        "documentation": {}
+    },
+    {
+        "label": "MinValueValidator",
+        "importPath": "django.core.validators",
+        "description": "django.core.validators",
+        "isExtraImport": true,
+        "detail": "django.core.validators",
+        "documentation": {}
+    },
+    {
         "label": "date",
         "importPath": "datetime",
         "description": "datetime",
@@ -3125,42 +3052,6 @@
         "description": "app_euphoria.apl_euphoria.migrations.0001_initial",
         "peekOfCode": "class Migration(migrations.Migration):\n    initial = True\n    dependencies = [\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='Administrador',\n            fields=[\n                ('id_administrador', models.AutoField(primary_key=True, serialize=False)),\n                ('nombre', models.CharField(max_length=100)),",
         "detail": "app_euphoria.apl_euphoria.migrations.0001_initial",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0002_rename_id_administrador_compra_administrador_and_more",
-        "description": "app_euphoria.apl_euphoria.migrations.0002_rename_id_administrador_compra_administrador_and_more",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0001_initial'),\n    ]\n    operations = [\n        migrations.RenameField(\n            model_name='compra',\n            old_name='id_administrador',\n            new_name='administrador',\n        ),",
-        "detail": "app_euphoria.apl_euphoria.migrations.0002_rename_id_administrador_compra_administrador_and_more",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
-        "description": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0002_rename_id_administrador_compra_administrador_and_more'),\n    ]\n    operations = [\n        migrations.RemoveField(\n            model_name='detallepedido',\n            name='id_producto',\n        ),\n        migrations.RemoveField(",
-        "detail": "app_euphoria.apl_euphoria.migrations.0003_remove_detallepedido_id_producto_and_more",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
-        "description": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0003_remove_detallepedido_id_producto_and_more'),\n    ]\n    operations = [\n        migrations.AddField(\n            model_name='pqr',\n            name='correo_cliente',\n            field=models.EmailField(blank=True, max_length=100, null=True),\n        ),",
-        "detail": "app_euphoria.apl_euphoria.migrations.0004_pqr_correo_cliente",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
-        "description": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0004_pqr_correo_cliente'),\n    ]\n    operations = [\n        migrations.RenameField(\n            model_name='pqr',\n            old_name='descripcion',\n            new_name='comentario',\n        ),",
-        "detail": "app_euphoria.apl_euphoria.migrations.0005_rename_descripcion_pqr_comentario_and_more",
         "documentation": {}
     },
     {
