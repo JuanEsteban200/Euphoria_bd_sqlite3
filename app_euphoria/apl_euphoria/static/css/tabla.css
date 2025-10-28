@@ -345,7 +345,7 @@ table {
   margin-bottom: 24px;
 }
 
-/* Búsqueda y controles */
+/* Búsqueda y controles (Estilos originales de la tabla para los inputs) */
 .form-control {
   border: 1.5px solid #e9e4f0;
   border-radius: 10px;
@@ -354,13 +354,14 @@ table {
   transition: all 0.3s ease;
 }
 
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA EL INPUT DE BÚSQUEDA */
 .form-control:focus {
   border-color: #9b6cc7;
   box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
   outline: none;
 }
 
-/* Select personalizado */
+/* Select personalizado (Estilos originales de la tabla) */
 .form-select {
   border: 1.5px solid #e9e4f0;
   border-radius: 10px;
@@ -370,11 +371,13 @@ table {
   cursor: pointer;
 }
 
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
 .form-select:focus {
   border-color: #9b6cc7;
   box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
   outline: none;
 }
+
 
 /* Animaciones de entrada */
 @keyframes fadeInUp {
@@ -516,35 +519,21 @@ table {
   margin-bottom: 8px;
 }
 
-/* === ESTILO UNIFICADO DE FORMULARIO CON BORDE GRIS PERMANENTE === */
 
-/* Inputs, textareas y selects normales */
-.form-control,
-.form-select {
-  height: 44px;
-  line-height: 1.5;
-  color: #24282f;
-  border: 1.5px solid #e9e4f0 !important; /* gris permanente */
-  border-radius: 10px !important;
-  background-color: #fff;
-  box-shadow: none !important;
-  outline: none !important;
-  transition: none !important;
+/* ======================================================= */
+/* === AJUSTES DE SELECT2 (CONSERVANDO ESTILOS DE TABLA) === */
+/* ======================================================= */
+
+/* Se eliminan las reglas redundantes para .form-control y .form-select */
+/* Se eliminan las reglas de hover/focus que anulaban el foco morado */
+
+/* === Select2: Campo de Selección (Contenedor Principal) === */
+.select2-container {
+  width: 100% !important; /* Ancho total del select2 */
 }
 
-/* Sin cambios al hacer hover o focus */
-.form-control:hover,
-.form-select:hover,
-.form-control:focus,
-.form-select:focus {
-  border-color: #e9e4f0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  background-color: #fff !important;
-}
-
-/* === Select2 === */
 .select2-container--default .select2-selection--single {
+  /* Propiedades unificadas con .form-control y .form-select */
   background-color: #fff !important;
   border: 1.5px solid #e9e4f0 !important; /* gris permanente */
   border-radius: 10px !important;
@@ -565,72 +554,77 @@ table {
   padding-left: 0 !important;
 }
 
-/* --- Select2: Ajuste del menú de opciones (dropdown) --- */
+/* Foco del Select2 (ELIMINA EL CONTORNO MORADO/BOX-SHADOW) */
+.select2-container--default.select2-container--open .select2-selection--single,
+.select2-container--default .select2-selection--single:focus {
+  border-color: #e9e4f0 !important; /* Mantiene el borde gris original */
+  box-shadow: none !important;      /* ELIMINADO: el contorno morado */
+  outline: none !important;
+}
+.select2-container--default .select2-selection--single:hover {
+   border-color: #e9e4f0 !important;
+}
+
+/* Flecha del select2 */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 100% !important;
+  right: 12px !important;
+}
+
+
+/* === Select2: Menú Desplegable (Dropdown y Opciones) === */
 
 /* Contenedor principal del menú desplegable */
 .select2-container--default .select2-dropdown {
-    /* Mantiene el borde definido para el campo de entrada */
-    border: 1.5px solid #e9e4f0 !important;
-    border-radius: 10px !important; /* Esquinas redondeadas */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
-    margin-top: -1px; /* Soluciona la separación visual entre el campo y el menú */
-}
-
-/* Menú desplegable del select2 (ya lo tienes, pero confirmamos el fondo) */
-.select2-container--default .select2-results > .select2-results__options {
-    background: #fff !important; /* Usa blanco puro para una apariencia limpia */
-    padding: 0; /* Asegura que no haya padding innecesario */
-}
-
-/* Sin cambios en hover ni focus */
-.select2-container--default .select2-selection--single:hover,
-.select2-container--default .select2-selection--single:focus,
-.select2-container--default.select2-container--open .select2-selection--single {
-  border-color: #e9e4f0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-//* === ESTILO PARA EL CAMPO DE BÚSQUEDA DENTRO DEL MENÚ DESPLEGABLE === */
-
-/* Contenedor del campo de búsqueda */
-.select2-container--default .select2-search--dropdown {
-    padding: 10px 10px 0 10px !important; /* Añade un padding interior para separarlo de los bordes del dropdown */
-}
-
-/* El campo de input (donde el usuario escribe) */
-.select2-container--default .select2-search--dropdown .select2-search__field {
-    /* Reinicia estilos para que se parezca al .form-control */
-    height: 44px !important;
-    line-height: 1.5 !important;
-    color: #24282f !important;
-
-    /* Aplica el estilo consistente de borde gris y esquinas */
-    border: 1.5px solid #e9e4f0 !important; /* Gris permanente */
+    border: 1.5px solid #e9e4f0 !important; /* Borde consistente */
     border-radius: 10px !important;
-
-    /* Otros ajustes */
-    background-color: #fff !important;
-    box-shadow: none !important;
-    outline: none !important;
-    padding: 6px 12px !important; /* Asegura el padding interno consistente */
-    width: 100% !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    margin-top: -1px; /* Soluciona la separación visual */
 }
 
-/* Evita que cambie de color o borde al hacer focus */
-.select2-container--default .select2-search--dropdown .select2-search__field:focus {
-    border-color: #e9e4f0 !important;
-    box-shadow: none !important;
-    outline: none !important;
+/* Contenedor de las opciones */
+.select2-container--default .select2-results > .select2-results__options {
+    background: #fff !important; /* Fondo blanco consistente */
+    padding: 0;
 }
 
+/* Estilo de la opción resaltada (MANTIENE el color morado sutil para el hover del ítem) */
 .select2-container--default .select2-results__option--highlighted[aria-selected] {
   background: #d9b5f6 !important;
   color: #222121 !important;
-    font-size: 15px;
+  font-size: 15px;
 }
 
-/* Ancho total del select2 */
-.select2-container {
-  width: 100% !important;
+/* Opciones del menú */
+.select2-container--default .select2-results__option {
+  padding: 10px 16px !important;
+  color: #24282f !important;
+}
+
+/* === Select2: Campo de Búsqueda Interna === */
+
+/* Contenedor del campo de búsqueda */
+.select2-container--default .select2-search--dropdown {
+    padding: 10px 10px 0 10px !important;
+}
+
+/* El campo de input de búsqueda */
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    height: 44px !important;
+    line-height: 1.5 !important;
+    color: #24282f !important;
+    border: 1.5px solid #e9e4f0 !important; /* Gris permanente */
+    border-radius: 10px !important;
+    background-color: #fff !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 6px 12px !important;
+    width: 100% !important;
+}
+
+/* Foco del campo de búsqueda (ELIMINA EL CONTORNO MORADO/BOX-SHADOW) */
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+    border-color: #e9e4f0 !important; /* Mantiene el borde gris original */
+    box-shadow: none !important;      /* ELIMINADO: el contorno morado */
+    outline: none !important;
 }
