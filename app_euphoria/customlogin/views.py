@@ -194,3 +194,26 @@ def perfil_cliente(request):
 
     return render(request, 'customlogin/perfil_cliente.html', context)
 
+
+@login_required
+def mis_compras(request):
+    """
+    Vista para mostrar las compras del cliente
+    """
+    from carrito.models import PedidoCarrito
+
+    try:
+        cliente = Cliente.objects.get(user=request.user)
+        pedidos = PedidoCarrito.objects.filter(cliente=cliente).prefetch_related('detalles__producto').order_by('-fecha_creacion')
+    except Cliente.DoesNotExist:
+        pedidos = []
+        cliente = None
+
+    context = {
+        'cliente': cliente,
+        'pedidos': pedidos,
+        'user': request.user,
+    }
+
+    return render(request, 'customlogin/mis_compras.html', context)
+

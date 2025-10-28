@@ -87,12 +87,12 @@
             {% endif %}
           </li>
           <li>
-            <a href="#" class="dropdown-item">
-              <i class="fas fa-shopping-bag"></i> Compras
+            <a href="{% url 'customlogin:mis_compras' %}" class="dropdown-item">
+              <i class="fas fa-shopping-bag"></i> Mis Compras
             </a>
           </li>
           <li>
-            <a href="#" class="dropdown-item">
+            <a href="{% url 'customlogin:mis_compras' %}" class="dropdown-item">
               <i class="fas fa-history"></i> Historial
             </a>
           </li>
@@ -1615,14 +1615,26 @@
             checkoutBtn.style.display = 'block';
             {% if user.is_authenticated %}
               checkoutBtn.href = '/carrito/checkout/';
+              checkoutBtn.onclick = null;
             {% else %}
-              checkoutBtn.href = '/login/?next=/carrito/checkout/';
+              checkoutBtn.href = '#';
               checkoutBtn.onclick = function(e) {
                 e.preventDefault();
-                mostrarMensaje('Debes iniciar sesión para proceder al pago', 'warning');
-                setTimeout(() => {
-                  window.location.href = '/login/?next=/carrito/checkout/';
-                }, 1500);
+                Swal.fire({
+                  title: 'Iniciar Sesión Requerido',
+                  text: 'Debes iniciar sesión para proceder al pago',
+                  icon: 'warning',
+                  showCancelButton: true,
+                  confirmButtonColor: '#667eea',
+                  cancelButtonColor: '#6b7280',
+                  confirmButtonText: '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión',
+                  cancelButtonText: 'Cancelar',
+                  reverseButtons: true
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    window.location.href = '/auth/login/?next=/carrito/checkout/';
+                  }
+                });
               };
             {% endif %}
           }
