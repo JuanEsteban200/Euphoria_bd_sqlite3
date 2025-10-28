@@ -167,6 +167,13 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('logout/', views.logout_view, name='logout'),
 
+    # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
+    path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),
+    # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
+    path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
+    # Endpoint de depuración para ver el valor en sesión (temporal)
+    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
+
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
 

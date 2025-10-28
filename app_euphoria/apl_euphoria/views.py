@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.db.models.functions import TruncMonth
 from datetime import timedelta
 from django.shortcuts import render, get_object_or_404
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
@@ -20,6 +20,9 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.units import inch
 import os
+from django.contrib.auth.forms import PasswordResetForm
+from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
 
 
 # --- DASHBOARD ---
@@ -684,7 +687,6 @@ def logout_view(request):
     # Redirigir al index de la app (usar namespace si la app está incluida así)
     return redirect('apl_euphoria:index')
 
-
 # Vista auxiliar para debugging
 def debug_cliente(request):
     """Vista para debug - eliminar en producción"""
@@ -704,3 +706,69 @@ def debug_cliente(request):
         return HttpResponse(f"<pre>{debug_info}</pre>")
 
     return HttpResponse("Usuario no autenticado")
+
+def _mask_email_simple(email):
+    """Función auxiliar para enmascarar el email y guardarlo en sesión.
+    Muestra los 2 primeros caracteres del usuario y enmascara el resto,
+    enmascara el nombre del dominio manteniendo la extensión.
+    """
+    try:
+        if not email:
+            return ''
+        email = str(email).strip()
+        if '@' not in email:
+            return email
+        user, domain = email.split('@', 1)
+        user = user.strip()
+        domain = domain.strip()
+
+        # Usuario: mostrar los primeros 2 caracteres
+        if len(user) <= 2:
+            if len(user) == 1:
+                masked_user = user[0]
+            else:
+                masked_user = user[:2]
+        else:
+            masked_user = user[:2] + '*' * (len(user) - 2)
+
+        # Dominio: enmascarar el nombre antes del primer punto
+        if '.' in domain:
+            domain_name, domain_rest = domain.split('.', 1)
+            if len(domain_name) <= 1:
+                masked_domain = '*' + '.' + domain_rest
+            else:
+                masked_domain = domain_name[0] + '*' * (len(domain_name) - 1) + '.' + domain_rest
+        else:
+            if len(domain) <= 1:
+                masked_domain = '*'
+            else:
+                masked_domain = domain[0] + '*' * (len(domain) - 1)
+
+        return f"{masked_user}@{masked_domain}"
+    except Exception:
+        return email
+
+@require_POST
+def save_password_reset_email(request):
+    """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
+    Además, guarda una versión enmascarada bajo 'password_reset_email_masked' para asegurar
+    que la plantilla pueda mostrarla incluso si por alguna razón el filtro no se aplica.
+    """
+    email = request.POST.get('email') or request.POST.get('login') or ''
+    if not email:
+        return JsonResponse({'status': 'error', 'message': 'No se proporcionó email'}, status=400)
+    request.session['password_reset_email'] = email
+    request.session['password_reset_email_masked'] = _mask_email_simple(email)
+    return JsonResponse({'status': 'ok'})
+
+def clear_password_reset_email(request):
+    """Limpia las claves de email de restablecimiento en la sesión."""
+    request.session.pop('password_reset_email', None)
+    request.session.pop('password_reset_email_masked', None)
+    return JsonResponse({'status': 'ok'})
+# Vista de debugging para inspeccionar la sesión (temporal)
+def debug_reset_email(request):
+    """Devuelve el valor actual de la clave en sesión (raw y masked). Útil para depurar."""
+    raw = request.session.get('password_reset_email')
+    masked = request.session.get('password_reset_email_masked')
+    return HttpResponse(f"raw={raw!r} masked={masked!r}")
