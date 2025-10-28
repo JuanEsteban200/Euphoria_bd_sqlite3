@@ -12,37 +12,39 @@
     </a>
   </div>
   <div class="card-body">
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+    <table id="tabla-clientes" class="table table-bordered table-striped" style="width:100%">
       <thead>
         <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Teléfono</th>
-                    <th>Correo</th>
-                    <th class="text-center">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for cliente in clientes %}
-                  <tr>
-                    <td>{{ cliente.id_cliente }}</td>
-                    <td>{{ cliente.nombre }}</td>
-                    <td>{{ cliente.numero_telefono }}</td>
-                    <td>{{ cliente.correo }}</td>
-                    <td class="text-center">
-                      <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
-                        <i class='fas fa-edit'></i></a>
-                      <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
-                        <i class='far fa-trash-alt'></i>
-                      </a> 
-                    </td>
-                  </tr>
+          <th> </th>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cliente in clientes %}
+        <tr>
+          <td> </td>
+          <td>{{ cliente.id_cliente }}</td>
+          <td>{{ cliente.nombre }}</td>
+          <td>{{ cliente.numero_telefono }}</td>
+          <td>{{ cliente.correo }}</td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
+              <i class='fas fa-edit'></i>
+            </a>
+            <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
+              <i class='far fa-trash-alt'></i>
+            </a> 
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-
 {% endblock %}
 
 {% block extra_scripts %}
@@ -50,7 +52,6 @@
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
@@ -58,28 +59,104 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-  $(document).ready(function () {
-    $('#tabla-pago').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
-        sZeroRecords: "No se encontraron resultados",
-        sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
-        sSearch: "Buscar:",
-        oPaginate: {
-          sFirst: "Primero",
-          sLast: "Último",
-          sNext: "Siguiente",
-          sPrevious: "Anterior"
+$(document).ready(function () {
+    // Inicializar DataTable con configuración mejorada
+    var table = $('#tabla-clientes').DataTable({
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
         },
-      }
+        autoWidth: false,
+        fixedHeader: true,
+        scrollX: false,
+        scrollCollapse: false,
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                searchable: false,
+                targets: 0,
+                width: '5%'
+            },
+            {
+                responsivePriority: 1,
+                targets: 1, // ID
+                width: '10%'
+            },
+            {
+                responsivePriority: 2,
+                targets: 2, // Nombre
+                width: '25%'
+            },
+            {
+                responsivePriority: 4,
+                targets: 3, // Teléfono
+                width: '15%'
+            },
+            {
+                responsivePriority: 3,
+                targets: 4, // Correo
+                width: '25%'
+            },
+            {
+                responsivePriority: 5,
+                targets: 5, // Acciones
+                orderable: false,
+                searchable: false,
+                width: '20%'
+            }
+        ],
+
+        language: {
+            "decimal": "",
+            "emptyTable": "No hay información",
+            "info": "Mostrando _START_ a _END_ de _TOTAL_ Registros",
+            "infoEmpty": "Mostrando 0 de 0 Registros",
+            "infoFiltered": "(Filtrado de _MAX_ total Registros)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "search": "Buscar:",
+            "zeroRecords": "Sin resultados encontrados",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
+            }
+        },
+        
+        drawCallback: function(settings) {
+            // Re-dibujar la tabla para corregir dimensiones
+            var api = this.api();
+            $(api.table().container()).trigger('responsive-display');
+        },
+        initComplete: function(settings, json) {
+            // Forzar redibujado después de la inicialización
+            var api = this.api();
+            setTimeout(function() {
+                $(api.table().container()).trigger('responsive-display');
+                api.columns.adjust().responsive.recalc();
+            }, 100);
+        }
+    });
+
+    // Recalcular dimensiones cuando cambia el tamaño de la ventana
+    $(window).on('resize', function() {
+        table.columns.adjust().responsive.recalc();
+    });
+
+    // Recalcular cuando se expanden/colapsan detalles
+    table.on('responsive-resize', function(e, datatable, columns) {
+        table.columns.adjust();
+    });
+
+    table.on('responsive-display', function(e, datatable, row, showHide, update) {
+        setTimeout(function() {
+            table.columns.adjust();
+        }, 50);
     });
 
     // Confirmaciones con SweetAlert2 para editar
@@ -100,7 +177,6 @@
       });
     });
 
-
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
@@ -112,21 +188,8 @@
         });
       {% endfor %}
     {% endif %}
-  });
+});
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-           url: '../../static/json/es-ES.json',
-            
-        },
-    });
-});
-</script>
 {% endblock %}

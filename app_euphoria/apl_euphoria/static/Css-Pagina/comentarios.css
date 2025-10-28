@@ -1,0 +1,143 @@
+   /* =================== RESET Y FUENTE =================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* =================== BODY =================== */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3d0066 0%, #1a001f 100%);
+}
+
+/* =================== CONTENEDOR =================== */
+.container {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =================== CARD =================== */
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* =================== LOGO =================== */
+.logo {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.logo img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.logo h1 {
+  font-size: 1.3rem;
+  color: #5d0dcf;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+/* =================== FORMULARIO =================== */
+form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Etiquetas encima de los campos */
+label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #5d0dcf;
+  margin-bottom: 5px;
+  display: block;
+}
+
+/* Inputs y Textareas */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fafbfc;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #6a11cb;
+  box-shadow: 0 0 6px rgba(106, 17, 203, 0.3);
+}
+
+/* Select personalizado */
+select {
+  appearance: none;
+  background-color: #fafbfc;
+}
+
+/* =================== BOTÓN =================== */
+button,
+input[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6a11cb 0%, #5d0dcf 100%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  margin-top: 10px;
+}
+
+button:hover,
+input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(90, 0, 150, 0.3);
+}
+
+/* =================== FOOTER =================== */
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  color: #999;
+  font-size: 12px;
+}
+
+/* =================== RESPONSIVE =================== */
+@media (max-width: 480px) {
+  .card {
+    padding: 20px;
+  }
+  .logo img {
+    width: 80px;
+    height: 80px;
+  }
+}

@@ -297,8 +297,10 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}) 
+                            
         }
+        
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -479,9 +481,17 @@ class VentaForm(forms.ModelForm):
         model = Venta
         fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
         widgets = {
-            'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
+           'id_vendedor': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:vendedor-autocomplete'), 
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un vendedor',
+                    'data-minimum-input-length': 0,
+                   
+                }
+            ),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }

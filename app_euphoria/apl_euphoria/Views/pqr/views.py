@@ -10,6 +10,9 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib import messages
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
+from django.views import View
+from django.core.mail import send_mail
+
 
 
 class PqrListView(ListView):
@@ -35,11 +38,11 @@ class PqrCreateView(CreateView):
     template_name = "Pqr/crear.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
-    
-    #formato del mensaje de swetalert2
+
     def form_valid(self, form):
-        messages.success(self.request, '¡PQR agregado con exito!')
-        return super().form_valid(form)
+        # Mensaje de éxito en SweetAlert2
+        messages.success(self.request, '¡PQR agregado con éxito!')
+        response = super().form_valid(form)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -51,6 +54,7 @@ class PqrCreateView(CreateView):
         context['titulo'] = 'Crear PQR'
         return context
     # Vista para autocompletar cliente
+    
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Cliente.objects.all()
@@ -104,3 +108,36 @@ class PqrDeleteView(DeleteView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Eliminar PQR'
         return context
+
+class EnviarPqrView(View):
+    def post(self, request):
+        nombre = request.POST.get("nombre")
+        correo = request.POST.get("correo_cliente")
+        direccion = request.POST.get("direccion")
+        telefono = request.POST.get("telefono")
+        calificacion = request.POST.get("calificacion")
+        comentario = request.POST.get("comentario")
+
+        if nombre and correo and calificacion and comentario:
+            # Guardar en BD
+            Pqr.objects.create(
+                nombre=nombre,
+                correo_cliente=correo,
+                calificacion=calificacion,
+                comentario=comentario
+            )
+
+            # Enviar correo
+            send_mail(
+                f"Nuevo comentario de {nombre}",
+                f"Correo: {correo}\nDirección: {direccion}\nTeléfono: {telefono}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                "soporteuphoria@gmail.com",
+                ["soporteuphoria@gmail.com"],
+                fail_silently=False,
+            )
+
+            messages.success(request, "¡Tu comentario fue enviado con éxito! 🎉")
+        else:
+            messages.error(request, "Hubo un error al enviar tu comentario. Verifica los campos.")
+
+        return redirect('apl_euphoria:pagina_ventas')

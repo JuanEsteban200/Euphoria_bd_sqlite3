@@ -64,6 +64,7 @@ td:nth-child(7) {
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
+           <th> </th>
           <th>Id pago</th>
           <th>Cliente</th>
           <th>Método de pago</th>
@@ -77,6 +78,7 @@ td:nth-child(7) {
       <tbody>
         {% for pago in pagos %}
         <tr>
+          <td> </td>
           <td>{{ pago.id_pago }}</td>
           <td>{{ pago.cliente }}</td>
           <td>{{ pago.get_metodo_pago_display }}</td>
@@ -115,55 +117,69 @@ td:nth-child(7) {
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Bootstrap Tooltip -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 $(document).ready(function () {
-    // Inicializar tooltips
-    $('[title]').tooltip();
-
+    // Inicializar DataTable con configuración responsive
     $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-        language: {
-            sProcessing: "Procesando...",
-            sLengthMenu: "Mostrar _MENU_ registros",
-            sZeroRecords: "No se encontraron resultados",
-            sEmptyTable: "Ningún dato disponible en esta tabla",
-            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-            sSearch: "Buscar:",
-            oPaginate: {
-                sFirst: "Primero",
-                sLast: "Último",
-                sNext: "Siguiente",
-                sPrevious: "Anterior"
-            },
+        responsive: {
+            details: {
+                type: 'column'
+            }
         },
         columnDefs: [
             {
-                targets: [3], // Columna Monto
-                render: function(data, type, row) {
-                    if (type === 'display') {
-                        // Verificar si el dato es válido
-                        if (data === null || data === '' || isNaN(parseFloat(data))) {
-                            return '$0.00'; // Valor por defecto si es inválido
-                        }
-                        return '$' + parseFloat(data).toFixed(2);
-                    }
-                    return data;
-                }
+                className: 'control',
+                orderable: false,
+                searchable: false,
+                targets: 0 // Columna de control responsive
             },
             {
-                targets: [6, 7], // Columnas Observaciones y Acciones
+                responsivePriority: 1,
+                targets: 1 // Id Pedido
+            },
+            {
+                responsivePriority: 2,
+                targets: 2 // Cliente
+            },
+            {
+                responsivePriority: 3,
+                targets: 8 // Acciones
+            },
+            {
                 orderable: false,
-                searchable: false
+                searchable: false,
+                targets: [8] // Columna Acciones
+            },
+            {
+                targets: [7], // Columna Total
+                type: 'num',
+                render: function(data, type, row) {
+                    if (type === 'display') {
+                        return data;
+                    }
+                    return parseFloat(data.replace(/[\$,]/g, ''));
+                }
             }
-        ]
+        ],
+        language: {
+            "decimal": "",
+            "emptyTable": "No hay información",
+            "info": "Mostrando  _END_ de _TOTAL_ Registros",
+            "infoEmpty": "Mostrando 0 de 0 Registros",
+            "infoFiltered": "(Filtrado de _MAX_ total Registros)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "search": "Buscar:",
+            "zeroRecords": "Sin resultados encontrados",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
+            }
+        }
     });
 
     // Confirmaciones con SweetAlert2 para editar

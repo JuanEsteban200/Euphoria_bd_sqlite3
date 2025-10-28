@@ -298,7 +298,7 @@ class VentaCreateView(CreateView):
     def form_invalid(self, form):
         print("DEBUG: Ejecutando form_invalid")
         print(f"DEBUG: Errores del formulario: {form.errors}")
-        
+         
         context = self.get_context_data(form=form)
         
         # Preservar datos de detalles para ventas presenciales
