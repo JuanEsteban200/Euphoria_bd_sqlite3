@@ -17,17 +17,23 @@
       <tr>
                     <th>Id vendedor</th>
                     <th>Nombre</th>
+                    <th>Tipo de Documento</th>
+                    <th>Número de Documento</th>
                     <th>Telefono</th>
+                    <th>Estado</th>
                     <th>Correo</th>
                     <th>Direccion</th>
                     <th class="text-center">Acciones</th>
                 </thead>
                 <tbody>
-                  {% for vendedor in object_list %}
+                  {% for vendedor in vendedores %}
                   <tr>
                     <td>{{ vendedor.id_vendedor }}</td>
-                    <td>{{ vendedor.nombre }}</td>
+                    <td>{{ vendedor.nombre_completo }}</td>
+                    <td>{{ vendedor.tipo_documento }}</td>
+                    <td>{{ vendedor.numero_documento }}</td>
                     <td>{{ vendedor.telefono }}</td>
+                    <td>{{ vendedor.get_estado_display }}</td>
                     <td>{{ vendedor.correo }}</td>
                     <td>{{ vendedor.direccion }}</td>
                     <td class="text-center">
@@ -124,7 +130,8 @@ $(document).ready(function() {
         responsive: true,
         autoWidth: false,
         language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+           url: '../../static/json/es-ES.json',
+            
         },
     });
 });

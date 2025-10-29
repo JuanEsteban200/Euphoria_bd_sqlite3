@@ -180,7 +180,7 @@ $(document).ready(function() {
     let productos = [];
     let pedidos = [];
     
-    // CORREGIDO: Determinar tipo inicial desde el template
+    // Determinar tipo inicial desde el template
     let tipoVentaActual = '{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}';
     let pedidoSeleccionadoId = '{{ pedido_id_preservado|default:"" }}{% if not pedido_id_preservado %}{{ form.id_pedido.value|default:"" }}{% endif %}';
     let clienteSeleccionadoId = '{{ cliente_id_preservado|default:"" }}{% if not cliente_id_preservado %}{{ form.id_cliente.value|default:"" }}{% endif %}';
@@ -192,7 +192,7 @@ $(document).ready(function() {
 
     // Cargar productos desde Django
     try {
-        productos = {{ productos|safe }};
+        productos = {{ productos_json|safe }};
         console.log('Productos cargados:', productos.length);
     } catch (e) {
         console.error('Error cargando productos:', e);
@@ -201,23 +201,23 @@ $(document).ready(function() {
 
     // Cargar pedidos desde Django
     try {
-        pedidos = {{ pedidos|safe }};
+        pedidos = {{ pedidos_json|safe }};
         console.log('Pedidos cargados:', pedidos.length);
     } catch (e) {
         console.error('Error cargando pedidos:', e);
         pedidos = [];
     }
 
-    // CORREGIDO: Función para preservar estado del formulario
+    // Función para preservar estado del formulario
     function preservarEstadoFormulario() {
         console.log('=== PRESERVANDO ESTADO DEL FORMULARIO ===');
         console.log('Tipo de venta actual:', tipoVentaActual);
         console.log('Pedido seleccionado:', pedidoSeleccionadoId);
         console.log('Cliente seleccionado:', clienteSeleccionadoId);
-        
+
         $('#tipo_venta_hidden').val(tipoVentaActual);
         $(`input[name="tipo_venta"][value="${tipoVentaActual}"]`).prop('checked', true);
-        
+
         if (tipoVentaActual === 'pedido') {
             if (clienteSeleccionadoId) {
                 $('.cliente-field').val(clienteSeleccionadoId);
@@ -229,24 +229,24 @@ $(document).ready(function() {
         }
     }
 
-    // CORREGIDO: Función para poblar select de pedidos
+    // Función para poblar select de pedidos
     function poblarSelectPedidos() {
         console.log('Poblando select de pedidos...', pedidos.length, 'disponibles');
         const $pedidoField = $('.pedido-field');
         const valorActual = pedidoSeleccionadoId || $pedidoField.val();
-        
+
         $pedidoField.empty();
         $pedidoField.append('<option value="">Seleccione un pedido</option>');
-        
+
         if (pedidos.length > 0) {
             pedidos.forEach(function(pedido) {
                 const option = $('<option>', {
                     value: pedido.id_pedido,
-                    text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre || 'Sin cliente'} - ${pedido.estado}`
+                    text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre_completo || 'Sin cliente'} - ${pedido.estado}`
                 });
                 $pedidoField.append(option);
             });
-            
+
             if (valorActual) {
                 $pedidoField.val(valorActual);
                 console.log('Valor del pedido restaurado:', valorActual);
@@ -261,10 +261,10 @@ $(document).ready(function() {
     $('input[name="tipo_venta"]').on('change', function() {
         const nuevoTipo = $(this).val();
         console.log('Cambiando tipo de venta de', tipoVentaActual, 'a', nuevoTipo);
-        
+
         tipoVentaActual = nuevoTipo;
         $('#tipo_venta_hidden').val(tipoVentaActual);
-        
+
         if (tipoVentaActual === 'presencial') {
             $('#seccion_presencial').show();
             $('#seccion_pedido').hide();
@@ -289,7 +289,6 @@ $(document).ready(function() {
             $('.pedido-field').attr('required', true);
             poblarSelectPedidos();
             limpiarProductosAgregados();
-            
             if (pedidos.length === 0) {
                 Swal.fire({
                     icon: 'warning',
@@ -334,7 +333,7 @@ $(document).ready(function() {
                         <h6 class="card-title">Pedido #${pedido.id_pedido}</h6>
                         <div class="row">
                             <div class="col-md-6">
-                                <p><strong>Cliente:</strong> ${pedido.cliente_nombre || 'No especificado'}</p>
+                                <p><strong>Cliente:</strong> ${pedido.cliente_nombre_completo || 'No especificado'}</p>
                                 <p><strong>Fecha:</strong> ${pedido.fecha}</p>
                             </div>
                             <div class="col-md-6">
@@ -526,7 +525,6 @@ $(document).ready(function() {
             </div>
         `);
         actualizarTotal();
-        
         // Cerrar modal y mostrar mensaje
         $('#addProductModal').modal('hide');
         Swal.fire({
@@ -578,7 +576,6 @@ $(document).ready(function() {
         console.log('Tipo de venta:', tipoVentaActual);
         console.log('Cliente seleccionado:', clienteSeleccionadoId);
         console.log('Pedido seleccionado:', pedidoSeleccionadoId);
-        
         if (tipoVentaActual === 'presencial') {
             if (!detallesVenta || detallesVenta.length === 0) {
                 e.preventDefault();
@@ -631,8 +628,8 @@ $(document).ready(function() {
     console.log('Tipo de venta inicial:', tipoVentaActual);
     console.log('Pedido inicial:', pedidoSeleccionadoId);
     console.log('Cliente inicial:', clienteSeleccionadoId);
-    
-    // CORREGIDO: Inicialización según tipo de venta
+
+    // Inicialización según tipo de venta
     if (tipoVentaActual === 'pedido') {
         poblarSelectPedidos();
         if (pedidoSeleccionadoId) {

@@ -1,0 +1,207 @@
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Productos Cosméticos</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome para los íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Botón de retroceso -->
+    <div class="back-button-container">
+    <a href="{% url 'index' %}" class="back-button">
+         <i class='fas fa-arrow-circle-left' style='font-size:42px;color:#c2185b'></i>
+    </a>
+</div>
+
+    <!-- Sección de Productos -->
+    <div id="productos">
+        <div class="products-header">
+            <h1>Nuestros Productos Destacados</h1>
+            <p>Descubre lo mejor en cuidado de la piel y maquillaje</p>
+        </div>
+
+        <div class="category-buttons">
+            <button onclick="filterProducts('todos')">Todos</button>
+            <button onclick="filterProducts('cuidado-piel')">Cuidado de la piel</button>
+            <button onclick="filterProducts('maquillaje')">Maquillaje</button>
+            <button onclick="filterProducts('accesorios')">Cuidado del cabello</button>
+        </div>
+
+        <div class="view-all-container">
+            <a href="{% url 'apl_euphoria:productos-pagina' %}" class="view-all-btn">Ver todos los productos →</a>
+        </div>
+    </div>
+
+    <!-- Modal de Detalles del Producto -->
+    <div id="productModal" class="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalles del Producto</h3>
+                <button class="close-modal" onclick="closeProductModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-img-container">
+                    <img id="modalProductImg" src="" alt="Producto" class="modal-img">
+                </div>
+                <div class="modal-info">
+                    <h3 id="modalProductName"></h3>
+                    <div id="modalProductBadge" class="product-badge" style="position: static; display: inline-block; margin-bottom: 15px;"></div>
+                    <div class="modal-price" id="modalProductPrice"></div>
+                    <p class="modal-description" id="modalProductDesc"></p>
+                    <div class="modal-features">
+                        <h4>Beneficios:</h4>
+                        <ul class="feature-list" id="modalProductFeatures">
+                            <!-- Las características se llenarán con JavaScript -->
+                        </ul>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn minus" onclick="decreaseModalQuantity()">-</button>
+                        <input type="number" class="quantity-input" id="modalQuantity" value="1" min="1" max="10">
+                        <button class="quantity-btn plus" onclick="increaseModalQuantity()">+</button>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="addToCartFromModal()">
+                            <i class="fas fa-shopping-cart"></i> Añadir al carrito
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeProductModal()">
+                            <i class="fas fa-arrow-left"></i> Seguir viendo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+
+    // Funciones para controlar la cantidad
+    function increaseQuantity(productId) {
+        const input = document.getElementById(`quantity-${productId}`);
+        if (parseInt(input.value) < 10) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+
+    function decreaseQuantity(productId) {
+        const input = document.getElementById(`quantity-${productId}`);
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    function increaseModalQuantity() {
+        const input = document.getElementById('modalQuantity');
+        if (parseInt(input.value) < 10) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+
+    function decreaseModalQuantity() {
+        const input = document.getElementById('modalQuantity');
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    // Funciones para el modal
+    function openProductModal(productId) {
+        const product = productCatalog[productId];
+        if (!product) {
+            console.error("Producto no encontrado:", productId);
+            return;
+        }
+
+        const modal = document.getElementById('productModal');
+
+        document.getElementById('modalProductName').textContent = product.name;
+        document.getElementById('modalProductImg').src = product.image;
+        document.getElementById('modalProductImg').alt = product.name;
+        document.getElementById('modalProductDesc').textContent = product.description;
+        document.getElementById('modalProductBadge').innerHTML = product.badge;
+
+        if (product.oldPrice) {
+            document.getElementById('modalProductPrice').innerHTML =
+                `<span class="old-price">${product.oldPrice}</span> ${product.price}`;
+        } else {
+            document.getElementById('modalProductPrice').textContent = product.price;
+        }
+
+        const featuresList = document.getElementById('modalProductFeatures');
+        featuresList.innerHTML = '';
+        if (product.features) {
+            product.features.forEach(feature => {
+                if (feature) {  // Solo agregar si no está vacío
+                    const li = document.createElement('li');
+                    li.textContent = feature;
+                    featuresList.appendChild(li);
+                }
+            });
+        }
+
+        document.getElementById('modalQuantity').value = document.getElementById(`quantity-${productId}`).value;
+        modal.dataset.productId = productId;
+
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+        document.getElementById('productModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // Cerrar modal al hacer clic fuera del contenido
+    window.onclick = function(event) {
+        const modal = document.getElementById('productModal');
+        if (event.target === modal) {
+            closeProductModal();
+        }
+    }
+
+    // Funciones del carrito
+    function addToCart(productId) {
+        const quantity = document.getElementById(`quantity-${productId}`).value;
+        // Aquí iría la lógica para añadir al carrito
+        alert(`Añadido al carrito: ${productCatalog[productId].name} x ${quantity}`);
+    }
+
+    function addToCartFromModal() {
+        const productId = document.getElementById('productModal').dataset.productId;
+        const quantity = document.getElementById('modalQuantity').value;
+        document.getElementById(`quantity-${productId}`).value = quantity;
+        addToCart(productId);
+        closeProductModal();
+    }
+
+    // Actualizar cantidad en el modal cuando cambia en la tarjeta
+    document.querySelectorAll('.quantity-input').forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.value < 1) this.value = 1;
+            if (this.value > 10) this.value = 10;
+        });
+    });
+
+    document.getElementById('modalQuantity').addEventListener('change', function() {
+        if (this.value < 1) this.value = 1;
+        if (this.value > 10) this.value = 10;
+    });
+    </script>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_scripts%}
+<!-- Luego carga tu JavaScript -->
+<script src="{% static 'Js_Pagina/productos.js' %}"></script>
+{% endblock%}
+
+</body>
+
+</html>
+

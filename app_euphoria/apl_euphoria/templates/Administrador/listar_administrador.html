@@ -8,7 +8,7 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Administradores</h3>
     <a href="{% url 'apl_euphoria:administrador_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar producto
+      <i class="fas fa-plus me-1"></i> Agregar admin
     </a>
   </div>
   <div class="card-body">
@@ -116,12 +116,16 @@ $(document).on('click', '.btn-editar', function(e) {
     {% endif %}
   });
 
+</script>
+
+<script>
 $(document).ready(function() {
     $('#tabla-generica').DataTable({
         responsive: true,
         autoWidth: false,
         language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+           url: '../../static/json/es-ES.json',
+            
         },
     });
 });

@@ -1,39 +1,134 @@
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
+ /* ESTILOS BASE PARA TODOS LOS MÓDULOS */
+        .modal-delete-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f5f5f5;
+            padding: 40px 20px;
+            min-height: 100vh;
+            font-family: sans-serif;
+        }
 
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
+        .modal-delete-title {
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-align: center;
+            color: #333;
+            font-weight: bold;
+        }
 
-.eliminar-box {
- background: linear-gradient(135deg, #b42faf 0%, #f6e7d7 50%, #f9d29d 100%);
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-form .btn-danger {
-  background-color: #ec2e28;
-  color: white;
-}
-.btn-secondary:hover {
-  background-color: #b52621;
-}
+        .modal-delete-content {
+            background: #FFF0FF;
+            padding: 0;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 520px;
+            overflow: hidden;
+        }
 
-form .btn-secondary {
-  background-color: #858484;
-  color: white;
-}
-.btn-secondary:hover {
-  background-color: #626366;
-}
+        .modal-delete-header {
+            background: #d32f2f;
+            color: #fff;
+            padding: 12px 20px 10px 20px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+
+        .modal-delete-header i {
+            font-size: 1.5rem;
+            margin-right: 8px;
+        }
+
+        .modal-delete-body {
+            background: #fff;
+            padding: 28px 32px 24px 32px;
+            font-size: 1.1rem;
+        }
+
+        .form-eliminar-clean * {
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .botones-centrados {
+            display: flex !important;
+            gap: 0.5rem !important;
+            justify-content: center !important;
+            align-items: center !important;
+            margin-top: 1.5rem !important;
+            padding: 0 !important;
+            border: none !important;
+            background: none !important;
+            box-shadow: none !important;
+        }
+
+        .modal-delete-footer {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .btn-delete-confirm {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            padding: 10px 28px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-delete-confirm:hover {
+            background: #b71c1c;
+        }
+
+        .btn-delete-cancel {
+            background: #757575;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 28px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-delete-cancel:hover {
+            background: #424242;
+        }
+
+        /* Estilos para la información de los módulos */
+        .delete-info-container {
+            margin-bottom: 20px;
+        }
+
+        .delete-info-item {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .delete-info-label {
+            font-weight: bold;
+            display: inline-block;
+            min-width: 140px;
+        }
+
+        /* Estilos para checkboxes en formularios de eliminación */
+        .delete-checkbox-group {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .form-check-input {
+            margin-right: 10px;
+        }
+
+         /* Estilo adicional para quitar el subrayado del enlace Cancelar */
+    .btn-delete-cancel {
+        text-decoration: none !important;
+    }

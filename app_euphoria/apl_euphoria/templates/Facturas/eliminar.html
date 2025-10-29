@@ -4,18 +4,21 @@
 
 
 <div class="eliminar-container">
-  <h1 class="titulo">🗑️Eliminar Factura</h1>
+  <h1 class="titulo">🗑Eliminar Factura</h1>
 
   <div class="eliminar-box">
     <h2 class="text-danger mb-4">¿Deseas eliminar esta factura?</h2>
     <p><strong>ID de la Factura:</strong> {{ object.id_factura }}</p>
-    <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
-    <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
-    <p><strong>Numero:</strong> {{ object.numero }}</p>
-    <p><strong>Fecha:</strong> {{ object.fecha }}</p>
+    <p><strong>ID del pedido:</strong> {{ object.id_producto }}</p>
+     <p><strong>Fecha:</strong> {{ object.fecha }}</p>
+    <p><strong>ID del cliente:</strong> {{object.nombre_cliente }}</p>
+    <p><strong>Numero:</strong> {{ object.descripcion}}</p>
+    <p><strong>Fecha:</strong> {{ object.metodo_pago}}</p>
+     <p><strong>Fecha:</strong> {{ object.cantidad }}</p>
+      <p><strong>Fecha:</strong> {{ object.precio_unitario }}</p>
     <p><strong>Total:</strong> {{ object.total }}</p>
 
-    <form method="post" class="eliminar-form">
+    <form method="post" class="eliminar-form" id="formEliminar">
       {% csrf_token %}
       <button type="submit" class="btn btn-danger">
         <i class='far fa-trash-alt'></i> Sí, eliminar
@@ -28,9 +31,66 @@
 </div>
 
 
+<!--Libreria de sweetAlert2-->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<script>
+   // Confirmaciones con SweetAlert2 para eliminar
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('formEliminar');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      Swal.fire({
+        title: '¿Estás seguro?',
+        text: 'Esta acción no se puede deshacer.',
+         icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+             customClass: {
+                popup: 'swal2-center-popup'
+            },
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>
+
+<!--Estilos ventana emergente en el centro-->
+<style>
+/* Contenedor principal ajustado para fondo completo */
+.swal2-container {
+    left: 120 px;
+    width: 100vw !important;
+    height: 110vh !important;
+    background-color: rgba(0, 0, 0, 0.4) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Popup centrado */
+.swal2-center-popup {
+    margin: 0;
+    position: relative;
+   
+    left: 150px;
+    transform: none;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Eliminamos estilos conflictivos previos */
+.swal2-center-container {
+    display: none !important;
+}
+</style>
 
 <!-- Estilos CSS -->
- 
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
 {%endblock %}

@@ -1,13 +1,13 @@
+import re
 from django import forms
 from django.urls import reverse_lazy
 from apl_euphoria.models import *
 from django.utils import timezone
 from dal import autocomplete
-from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from apl_euphoria.models import Cliente,CategoriaProducto, MarcaCosmetico, Producto, Promocion,Pedido,DetallePedido,Venta
 from django.utils import timezone
-from django.forms import ModelForm, TextInput, NumberInput, Textarea
+from django.forms import ModelForm, TextInput, NumberInput,NumberInput, EmailInput,Select,DateInput,Textarea,CheckboxInput
 from decimal import Decimal, InvalidOperation
 from django.core.validators import validate_email
 from datetime import date
@@ -21,19 +21,24 @@ import string
 class VendedorForm(forms.ModelForm):
     class Meta:
         model = Vendedor
-        fields = ['nombre', 'telefono', 'correo', 'direccion']
+        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'correo', 'direccion', 'estado']
         widgets = {
-            'nombre': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor'}),
+
+            'nombre_completo': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor', 'required': False}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
             'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
             'correo': forms.EmailInput(attrs={ 'placeholder':'Correo del vendedor'}),
             'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
-        }
+            'estado': forms.Select(attrs={'class': 'form-control'}),
+
+            }
 
     def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
+        nombre_completo = self.cleaned_data.get('nombre_completo')
+        if not nombre_completo:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
+        return nombre_completo
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -45,6 +50,12 @@ class VendedorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+
         return correo
 from django import forms
 from dal import autocomplete
@@ -65,10 +76,12 @@ from django.core.validators import validate_email
 class ClienteForm(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nombre', 'correo', 'numero_telefono']
+        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','email', 'numero_telefono']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
+            'nombre_completo': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
+            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
             'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
         }
 
@@ -78,11 +91,17 @@ class ClienteForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return numero_telefono
     
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
+    def clean_email(self):
+        email = self.cleaned_data.get('correo')
+        if not email:
             raise forms.ValidationError("El campo Correo es obligatorio.")
-        return correo
+
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, email):
+            raise forms.ValidationError("El formato del correo no es válido.")
+
+        return email
     
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
@@ -93,7 +112,7 @@ class CategoriaProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la categoría'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Descripción de la categoría'})
         }
-    
+
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -101,9 +120,9 @@ class CategoriaProductoForm(forms.ModelForm):
         return nombre
     # validacion para que no se pueda crear una categoria con el mismo nombre
     def clean_nombre(self):
-       
+
         nombre_categoria = self.cleaned_data['nombre'].strip()
-        
+
         # Ignora la validación si se está editando la misma instancia
         try:
             categoria_existente = CategoriaProducto.objects.get(nombre__iexact=nombre_categoria)
@@ -115,10 +134,10 @@ class CategoriaProductoForm(forms.ModelForm):
         except CategoriaProducto.DoesNotExist:
             # Si no existe, todo está bien
             pass
-        
+
         return nombre_categoria
 
-    
+
 # formulario de marca  para crear o editar una marca de cosmético
 class MarcaCosmeticoForm(forms.ModelForm):
     class Meta:
@@ -127,7 +146,7 @@ class MarcaCosmeticoForm(forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la marca'}),
             'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles de la marca'}),
-            'cantidades': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Cantidad de productos'}),
+
         }
 
     def clean_nombre(self):
@@ -136,19 +155,11 @@ class MarcaCosmeticoForm(forms.ModelForm):
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
 
-    
-    def clean_cantidades(self):
-        cantidades = self.cleaned_data.get('cantidades')
-
-        if cantidades is not None and cantidades <= 0:
-            raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
-        return cantidades
-    
     # validacion para evitar creacion de marca con el mismo nombre
     def clean_nombre(self):
-       
+
         nombre_marca = self.cleaned_data['nombre'].strip()
-        
+
         # Ignora la validación si se está editando la misma instancia
         try:
             marca_existente = MarcaCosmetico.objects.get(nombre__iexact=nombre_marca)
@@ -160,24 +171,22 @@ class MarcaCosmeticoForm(forms.ModelForm):
         except MarcaCosmetico.DoesNotExist:
             # Si no existe, todo está bien
             pass
-        
+
         return nombre_marca
-    
-    
-# Formulario para crear o editar un producto  
+
+
+# Formulario para crear o editar un producto
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
         fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
-        
         widgets = {
-           
+
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
             'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
-            
             'categoria': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:categoria-autocomplete'), 
+                url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
                 attrs={
                     'class': 'form-control',
                     'data-placeholder': 'Selecciona una categoria',
@@ -194,7 +203,7 @@ class ProductoForm(forms.ModelForm):
             ),
             'imagen': forms.FileInput(attrs={'class': 'form-control'}),
         }
-     # validacion del nombre   
+     # validacion del nombre
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -202,7 +211,7 @@ class ProductoForm(forms.ModelForm):
         return nombre
     # validacion para que el precio sea mayor a 100
     def clean_precio(self):
-       
+
         precio = self.cleaned_data.get('precio')
 
         if precio is not None and precio < 100:
@@ -217,9 +226,9 @@ class ProductoForm(forms.ModelForm):
         return stock
      # validacion para que no se pueda crear un producto con el mismo nombre
     def clean_nombre(self):
-       
+
         nombre_producto = self.cleaned_data['nombre'].strip()
-        
+
         # Ignora la validación si se está editando la misma instancia
         try:
             producto_existente = Producto.objects.get(nombre__iexact=nombre_producto)
@@ -231,9 +240,9 @@ class ProductoForm(forms.ModelForm):
         except Producto.DoesNotExist:
             # Si no existe, todo está bien
             pass
-        
+
         return nombre_producto
-    
+
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
     class Meta:
@@ -244,10 +253,22 @@ class PromocionForm(forms.ModelForm):
     )
         fields = '__all__'
         widgets = {
-           
+
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la promoción'}),
-            'fecha_inicio': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'fecha_fin': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_inicio': forms.DateTimeInput(
+                attrs={
+                    'type': 'datetime-local',
+                    'min': timezone.now().strftime('%Y-%m-%dT00:00')  # Permite cualquier hora del día actual
+                },
+                format='%Y-%m-%dT%H:%M'
+            ),
+            'fecha_fin': forms.DateTimeInput(
+                attrs={
+                    'type': 'datetime-local',
+                    'min': timezone.now().strftime('%Y-%m-%dT00:00')  # Permite cualquier hora del día actual
+                },
+                format='%Y-%m-%dT%H:%M'
+            ),
             'descuento': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Descuento en porcentaje'}),
             'producto': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:producto-autocomplete'), # Asegúrate que 'apl_euphoria' es tu app_name
@@ -259,34 +280,28 @@ class PromocionForm(forms.ModelForm):
             ),
             'requisitos': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Requisitos de la promoción'}),
         }
-    # validacion para que no se pueda rellenar el formulario con una fecha anterior    
+    # validacion para que no se pueda rellenar el formulario con una fecha anterior
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
+    # validacion para la fecha de inicio y fin
     def clean_fecha_inicio(self):
-        
-        fecha_inicio = self.cleaned_data.get('fecha_inicio')
-        if fecha_inicio and fecha_inicio < date.today():
-            raise forms.ValidationError("La fecha de inicio no puede ser anterior a la fecha actual.")
+        fecha_inicio = self.cleaned_data.get("fecha_inicio")
+        if fecha_inicio and fecha_inicio < timezone.now().replace(hour=0, minute=0, second=0, microsecond=0):
+            raise forms.ValidationError("La fecha de inicio no puede ser anterior al día actual.")
         return fecha_inicio
 
-    def clean(self):
-        
-        cleaned_data = super().clean() # Llama al clean original de ModelForm
-        fecha_inicio = cleaned_data.get('fecha_inicio')
-        fecha_fin = cleaned_data.get('fecha_fin')
+    def clean_fecha_fin(self):
+        fecha_inicio = self.cleaned_data.get("fecha_inicio")
+        fecha_fin = self.cleaned_data.get("fecha_fin")
 
-        # Solo valida si ambas fechas están presentes y son válidas hasta ahora
-        if fecha_inicio and fecha_fin:
-            if fecha_fin < fecha_inicio:
-               
-                self.add_error('fecha_fin', "La fecha de fin no puede ser anterior a la fecha de inicio.")
-               
+        if fecha_inicio and fecha_fin and fecha_fin < fecha_inicio:
+            raise forms.ValidationError("La fecha de fin no puede ser anterior a la fecha de inicio.")
+        return fecha_fin
 
-        return cleaned_data
-    
+
 class PedidoForm(forms.ModelForm):
     class Meta:
         model = Pedido
@@ -297,14 +312,18 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}) 
-                            
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
         }
         
 
     def _init_(self, *args, **kwargs):
         super()._init_(*args, **kwargs)
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
+        self.fields['id_cliente'].empty_label = "Seleccione un cliente"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
         self.fields['id_cliente'].empty_label = "Seleccione un cliente"
 
     def clean_fecha(self):
@@ -339,7 +358,8 @@ class PedidoForm(forms.ModelForm):
         if not metodo_pago:
             raise forms.ValidationError("El campo Método de pago es obligatorio.")
         if metodo_pago not in dict(Pedido.METODO_PAGO_CHOICES).keys():
-            raise forms.ValidationError("Método de pago no válido. Debe ser Efectivo, Tarjeta de crédito o Transferencia.")
+            raise forms.ValidationError(
+                "Método de pago no válido. Debe ser Efectivo, Tarjeta de crédito o Transferencia.")
         return metodo_pago
 
     def clean_observaciones(self):
@@ -348,7 +368,8 @@ class PedidoForm(forms.ModelForm):
             if len(observaciones) > 500:
                 raise forms.ValidationError("Las observaciones no pueden exceder los 500 caracteres.")
             if not all(char.isalnum() or char in ' ,.-!?()' for char in observaciones):
-                raise forms.ValidationError("Las observaciones solo pueden contener letras, números y caracteres básicos como ,.-!?().")
+                raise forms.ValidationError(
+                    "Las observaciones solo pueden contener letras, números y caracteres básicos como ,.-!?().")
         return observaciones
 
     def clean_fecha_entrega(self):
@@ -357,7 +378,8 @@ class PedidoForm(forms.ModelForm):
             raise forms.ValidationError("La fecha de entrega es obligatoria.")
         today = timezone.localdate()
         if fecha_entrega < today:
-            raise forms.ValidationError("La fecha de entrega no puede ser anterior a hoy (%s)." % today.strftime('%d/%m/%Y'))
+            raise forms.ValidationError(
+                "La fecha de entrega no puede ser anterior a hoy (%s)." % today.strftime('%d/%m/%Y'))
         if fecha_entrega > today + timezone.timedelta(days=60):
             raise forms.ValidationError("La fecha de entrega no puede ser mayor a 60 días desde hoy.")
         return fecha_entrega
@@ -367,15 +389,15 @@ class PedidoForm(forms.ModelForm):
         cliente = cleaned_data.get("id_cliente")
         fecha = cleaned_data.get("fecha")
         fecha_entrega = cleaned_data.get("fecha_entrega")
-        
+
         if cliente and fecha and not self.instance.pk:
             if Pedido.objects.filter(id_cliente=cliente, fecha=fecha).exists():
                 raise forms.ValidationError("Ya existe un pedido para este cliente en esta fecha.")
-        
+
         if fecha_entrega and fecha:
             if fecha_entrega < fecha:
                 raise forms.ValidationError("La fecha de entrega no puede ser anterior a la fecha del pedido.")
-        
+
         return cleaned_data
 
     def save(self, *args, **kwargs):
@@ -431,14 +453,14 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("La cantidad debe ser mayor que 0.")
         if 'producto' in self.cleaned_data and self.cleaned_data['producto']:
             if cantidad > self.cleaned_data['producto'].stock:
-                raise ValidationError(f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
+                raise ValidationError(
+                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
         return cantidad
 
     def clean_precio_unitario(self):
         precio = self.cleaned_data.get('precio_unitario')
         if precio is None:
             raise ValidationError("El precio unitario es obligatorio.")
-        
         try:
             precio = Decimal(str(precio))
         except (InvalidOperation, ValueError):
@@ -456,7 +478,8 @@ class DetallePedidoForm(forms.ModelForm):
         id_pedido = cleaned_data.get('id_pedido')
         producto = cleaned_data.get('producto')
         if id_pedido and producto:
-            if DetallePedido.objects.filter(id_pedido=id_pedido, producto=producto).exclude(id_detalle=self.instance.id_detalle if self.instance.pk else None).exists():
+            if DetallePedido.objects.filter(id_pedido=id_pedido, producto=producto).exclude(
+                    id_detalle=self.instance.id_detalle if self.instance.pk else None).exists():
                 raise ValidationError("Este producto ya está asociado a este pedido.")
 
         cantidad = cleaned_data.get('cantidad')
@@ -465,7 +488,8 @@ class DetallePedidoForm(forms.ModelForm):
             raise ValidationError("El subtotal debe ser mayor que 0.")
 
         return cleaned_data
-    
+
+
 class DetalleVentaForm(forms.ModelForm):
     class Meta:
         model = DetalleVenta
@@ -491,15 +515,15 @@ class VentaForm(forms.ModelForm):
                 }
             ),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
 
-    def _init_(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
-        super()._init_(*args, **kwargs)
-        
+        super().__init__(*args, **kwargs)
+
         # CORREGIDO: Configurar campos según tipo de venta
         self.fields['id_cliente'].required = self.es_venta_pedido
         self.fields['id_pedido'].required = self.es_venta_pedido
@@ -518,7 +542,7 @@ class VentaForm(forms.ModelForm):
         self.fields['id_pedido'].queryset = pedidos_disponibles
         self.fields['id_pedido'].empty_label = "Seleccione un pedido"
         self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
-        self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre')
+        self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
 
         # CORREGIDO: Preservar valor inicial del pedido
         if self.es_venta_pedido and self.instance and self.instance.id_pedido:
@@ -541,11 +565,11 @@ class VentaForm(forms.ModelForm):
         cleaned_data = super().clean()
         id_cliente = cleaned_data.get('id_cliente')
         id_pedido = cleaned_data.get('id_pedido')
-        
+
         # CORREGIDO: Detectar tipo de venta desde diferentes fuentes de forma más robusta
         tipo_venta = self.data.get('tipo_venta_hidden')  # Template crear
         es_venta_pedido_field = self.data.get('es_venta_pedido')  # Template editar
-        
+
         # Determinar si es venta por pedido con múltiples verificaciones
         if tipo_venta:  # Viene del template crear
             es_venta_pedido = tipo_venta == 'pedido'
@@ -554,7 +578,8 @@ class VentaForm(forms.ModelForm):
         else:  # Fallback: usar el parámetro del constructor
             es_venta_pedido = self.es_venta_pedido
 
-        print(f"DEBUG: VentaForm.clean - tipo_venta={tipo_venta}, es_venta_pedido_field={es_venta_pedido_field}, es_venta_pedido={es_venta_pedido}")
+        print(
+            f"DEBUG: VentaForm.clean - tipo_venta={tipo_venta}, es_venta_pedido_field={es_venta_pedido_field}, es_venta_pedido={es_venta_pedido}")
         print(f"DEBUG: VentaForm.clean - id_pedido={id_pedido}, id_cliente={id_cliente}")
 
         if es_venta_pedido:
@@ -564,28 +589,35 @@ class VentaForm(forms.ModelForm):
             if not id_cliente:
                 self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
             if id_pedido and id_pedido.estado not in ['P', 'C']:
-                self.add_error('id_pedido', f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
+                self.add_error('id_pedido',
+                               f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
             if id_pedido:
                 venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(
                     id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
                 ).first()
                 if venta_existente:
-                    self.add_error('id_pedido', f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
+                    self.add_error('id_pedido',
+                                   f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
         else:  # Venta presencial
             if id_pedido:
                 self.add_error('id_pedido', 'Las ventas presenciales no deben tener pedido asociado.')
 
         return cleaned_data
 
+
 # Formsets
 DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)
-DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1, can_delete=True)
+DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1,
+                                                   can_delete=True)
+
+
 # Formulario básico para Factura (ajusta según necesites)
 
 class FacturaForm(forms.ModelForm):
     class Meta:
         model = Factura
-        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario', 'total']
+        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario',
+                  'total']
         widgets = {
             'producto': forms.Select(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -624,16 +656,18 @@ class FacturaForm(forms.ModelForm):
         if total is not None and total <= 0:
             raise forms.ValidationError("El total debe ser mayor que 0.")
         return total
+
+
 # -------------------------------
 # Formulario de Pago
 # -------------------------------
 
 class PagoForm(forms.ModelForm):
     class Meta:
-        model = PagoNuevo  
+        model = PagoNuevo
         fields = [
             'venta',
-            'cliente', 
+            'cliente',
             'metodo_pago',
             'monto_total',
             'fecha_pago',
@@ -718,10 +752,10 @@ class PagoForm(forms.ModelForm):
             'numero_cuenta_origen': 'Opcional: Para identificar la cuenta origen'
         }
 
-    def _init_(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         venta_id = kwargs.pop('venta_id', None)
-        super(PagoForm, self)._init_(*args, **kwargs)
-        
+        super(PagoForm, self).__init__(*args, **kwargs)
+
         # Aplicar clase form-control a todos los campos
         for field in self.fields.values():
             if 'class' not in field.widget.attrs:
@@ -746,6 +780,26 @@ class PagoForm(forms.ModelForm):
         else:
             # POR esto (filtro alternativo):
          self.fields['venta'].queryset = Venta.objects.all()  # Muestra todas las ventas
+
+        # Si se proporciona una venta específica
+        if venta_id:
+            try:
+                venta = Venta.objects.get(id_venta=venta_id)
+                self.fields['venta'].initial = venta
+                self.fields['venta'].widget.attrs['readonly'] = True
+                self.fields['cliente'].initial = venta.id_cliente
+                self.fields['cliente'].widget.attrs['readonly'] = True
+                self.fields['monto_total'].initial = venta.total
+
+                # Filtrar solo ventas pendientes de pago
+                self.fields['venta'].queryset = Venta.objects.filter(
+                    id_venta=venta_id
+                )
+            except Venta.DoesNotExist:
+                pass
+        else:
+            # POR esto (filtro alternativo):
+            self.fields['venta'].queryset = Venta.objects.all()  # Muestra todas las ventas
 
     def clean_fecha_pago(self):
         fecha_pago = self.cleaned_data.get('fecha_pago')
@@ -839,9 +893,9 @@ class PagoRapidoForm(forms.Form):
         label='Observaciones'
     )
 
-    def _init_(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
         from .models import metodoPago
-        super()._init_(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.fields['metodo_pago'].choices = metodoPago.choices
 
     def clean_numero_cuenta_origen(self):
@@ -850,8 +904,10 @@ class PagoRapidoForm(forms.Form):
             raise forms.ValidationError("Solo se permiten números.")
         return numero_cuenta
 
+
 class ActualizarEstadoPagoForm(forms.ModelForm):
     """Formulario para actualizar el estado de un pago"""
+
     class Meta:
         model = PagoNuevo
         fields = ['estado', 'observaciones']
@@ -867,7 +923,6 @@ class ActualizarEstadoPagoForm(forms.ModelForm):
             'observaciones': 'Observaciones'
         }
 
-    
 # -------------------------------
 # Formulario de Factura
 # -------------------------------
@@ -939,15 +994,15 @@ class FacturaForm(forms.ModelForm):
 
     class Meta:
         model = Factura
-        fields = ['id_factura', 'producto', 'fecha','cliente','correo','descripcion','metodo_pago',     'cantidad','precio_unitario','total']
+        fields = ['id_factura', 'producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad',
+                  'precio_unitario', 'total']
         widgets = {
             'cliente': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:cliente-autocomplete'), 
+                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
                 attrs={
                     'class': 'form-control',
                     'data-placeholder': 'Selecciona un cliente',
                     'data-minimum-input-length': 0,
-                   
                 }
             ),
             'precio_unitario': NumberInput(attrs={
@@ -972,6 +1027,16 @@ class FacturaForm(forms.ModelForm):
                 }
             ),
 
+            'producto': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:producto-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona un producto',
+                    'data-minimum-input-length': 0,
+
+                }
+            ),
+
             'descripcion': TextInput(attrs={
                 'placeholder': 'Descripcion: ',
             }),
@@ -993,27 +1058,34 @@ class FacturaForm(forms.ModelForm):
         }
 
 
-
-
-
-
 from apl_euphoria.models import Proveedor
 class ProveedorForm(forms.ModelForm):
     class Meta:
         model = Proveedor
-        fields = ['nombre', 'direccion', 'telefono', 'correo']
+        fields = ['nombre_Empresa', 'Nit', 'representante', 'direccion', 'telefono', 'correo', 'ciudad', 'productos_servicios']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor'}),
+            'nombre_Empresa': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor'}),
+            'Nit': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'NIT del proveedor'}),
+            'representante': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Representante de la Empresa'}),
             'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del proveedor'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del proveedor'}),
             'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del proveedor'}),
+            'ciudad': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ciudad del proveedor'}),
+            'productos_servicios': autocomplete.ModelSelect2(
+                url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
+                attrs={
+                    'class': 'form-control',
+                    'data-placeholder': 'Selecciona una categoria',
+                    'data-minimum-input-length': 0,
+                }
+            ),
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
+    def clean_nombre_Empresa(self):
+        nombre_Empresa = self.cleaned_data.get('nombre_Empresa')
+        if not nombre_Empresa:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
+        return nombre_Empresa
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -1025,6 +1097,12 @@ class ProveedorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+
         return correo
 
 class AdministradorForm(forms.ModelForm):
@@ -1047,64 +1125,48 @@ class AdministradorForm(forms.ModelForm):
         correo = self.cleaned_data.get('correo')
         if not correo:
             raise forms.ValidationError("El campo Correo es obligatorio.")
+
+        # Expresión regular para validar el formato del correo
+        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, correo):
+            raise forms.ValidationError("El formato del correo no es válido.")
+
         return correo
-    
+
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
         if telefono and not telefono.isdigit():
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
-    
+
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = ['id_pqr','cliente', 'direccion_cliente', 'telefono_cliente', 'descripcion', 'administrador']
+        fields = [
+            'nombre',
+            'correo_cliente',
+            'calificacion',
+            'comentario',
+        ]
         widgets = {
-            'id_pqr': forms.TextInput(attrs={'class': 'form-control', 'readonly': True}),
-            'direccion_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del cliente'}),
-            'telefono_cliente': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del cliente'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la PQRS'}),
-            'administrador': forms.Select(attrs={'class': 'form-control'}),
-            'cliente': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un cliente',
-                    'data-minimum-input-length': 0,
-                }
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tu nombre'}),
+            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Tu correo electrónico'}),
+            'calificacion': forms.Select(
+                choices=[(5, '5 - Excelente'), (4, '4 - Muy bueno'), (3, '3 - Bueno'), (2, '2 - Regular'), (1, '1 - Malo')],
+                attrs={'class': 'form-control'}
             ),
-            'administrador': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:administrador-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un administrador',
-                    'data-minimum-input-length': 0,
-                }
-            ),
+            'comentario': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Escribe tu comentario'}),
         }
 
-    def clean_telefono_cliente(self):
-        telefono = self.cleaned_data.get('telefono_cliente')
-        if telefono and not telefono.isdigit():
-            raise forms.ValidationError("El teléfono debe contener solo números.")
-        return telefono
-
-    def clean_descripcion(self):
-        descripcion = self.cleaned_data.get('descripcion')
-        if not descripcion:
-            raise forms.ValidationError("La descripción es obligatoria.")
-        return descripcion
 
     def clean(self):
         cleaned_data = super().clean()
         return cleaned_data
-    
 class CompraForm(forms.ModelForm):
     class Meta:
         model = Compra
         fields = ['proveedor', 'producto','cantidad', 'precio_unitario', 'fecha_compra', 'administrador']
         widgets = {
-            
             'cantidad': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese la cantidad'}),
             'precio_unitario': forms.NumberInput(attrs={'class': 'form-control','placeholder':'Ingrese el precio unitario'}),
             'fecha_compra': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -1157,3 +1219,25 @@ class CompraForm(forms.ModelForm):
                 raise forms.ValidationError("Ya existe una compra registrada con este proveedor, producto y fecha.")
 
         return cleaned_data
+
+
+# forms.py
+
+class ClienteExtraForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = ["Tipo_documento", "numero_documento", "numero_telefono"]
+        widgets = {
+            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
+            'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
+        }
+    def clean_numero_documento(self):
+        numero_documento = self.cleaned_data.get('numero_documento')
+        if not numero_documento:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        if not numero_documento.isdigit():
+            raise forms.ValidationError("El campo Número de documento debe contener solo números.")
+        if len(numero_documento) < 5 or len(numero_documento) > 20:
+            raise forms.ValidationError("El campo Número de documento debe tener entre 5 y 20 dígitos.")
+        return numero_documento

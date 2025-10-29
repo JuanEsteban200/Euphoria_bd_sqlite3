@@ -33,5 +33,13 @@
 </div>
 {% endblock %}
 
+{% block extra_scripts %}
+    {{ block.super }} {# ¡IMPORTANTE! Esto hereda los scripts de body.html, incluyendo {{ form.media.js }} #}
+
+    <script>
+       
+    </script>
+{% endblock %}
+
 
 

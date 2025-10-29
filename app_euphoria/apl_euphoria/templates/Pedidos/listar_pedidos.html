@@ -99,10 +99,10 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
       <tr>
+          <th></th>
           <th>Id Pedido</th>
           <th>Cliente</th>
           <th>Fecha</th>
-          <th>Fecha de entrega</th>
           <th>Método de pago</th>
           <th>Observaciones</th>
           <th>Estado</th>
@@ -113,10 +113,10 @@
       <tbody>
       {% for item in pedidos %}
       <tr>
+        <td></td> <!-- Columna vacía para el control responsive -->
         <td>{{ item.pedido.id_pedido }}</td>
         <td>{{ item.pedido.id_cliente }}</td>
         <td>{{ item.pedido.fecha|date:"Y-m-d" }}</td>
-        <td>{{ item.pedido.fecha_entrega|date:"Y-m-d"|default:"No definida" }}</td>
         <td>{{ item.pedido.get_metodo_pago_display }}</td>
         <td>{{ item.pedido.observaciones|default:"-" }}</td>
         <td>
@@ -139,13 +139,13 @@
                   data-detalles='{{ item.detalles_json|safe }}'
                   data-total="{{ item.total|floatformat:2 }}"
                   title="Ver productos">
-            <i class="fas fa-eye"></i>
+            <i class='fas fa-eye'></i>
           </button>
           <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id_pedido %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pedido_editar' item.pedido.id_pedido %}">
-            <i class="fas fa-edit"></i>
+            <i class='fas fa-edit'></i>
           </a>
           <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id_pedido %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id_pedido %}">
-            <i class="far fa-trash-alt"></i>
+            <i class='far fa-trash-alt'></i>
           </a>
         </td>
       </tr>
@@ -192,18 +192,66 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-$(document).ready(function() {
-    // Inicializar DataTable
-    if ($.fn.DataTable.isDataTable('#tabla-generica')) {
-        $('#tabla-generica').DataTable().destroy();
-    }
-    var table = $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+$(document).ready(function () {
+    // Inicializar DataTable con configuración responsive
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                searchable: false,
+                targets: 0 // Columna de control responsive
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // Id Pedido
+            },
+            {
+                responsivePriority: 2,
+                targets: 2 // Cliente
+            },
+            {
+                responsivePriority: 3,
+                targets: 8 // Acciones
+            },
+            {
+                orderable: false,
+                searchable: false,
+                targets: [8] // Columna Acciones
+            },
+            {
+                targets: [7], // Columna Total
+                type: 'num',
+                render: function(data, type, row) {
+                    if (type === 'display') {
+                        return data;
+                    }
+                    return parseFloat(data.replace(/[\$,]/g, ''));
+                }
+            }
+        ],
         language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+            "decimal": "",
+            "emptyTable": "No hay información",
+            "info": "Mostrando  END de TOTAL Registros",
+            "infoEmpty": "Mostrando 0 de 0 Registros",
+            "infoFiltered": "(Filtrado de MAX total Registros)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar MENU registros",
+            "search": "Buscar:",
+            "zeroRecords": "Sin resultados encontrados",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
+            }
         }
     });
 

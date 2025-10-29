@@ -23,7 +23,7 @@
 /* Estado Pagado - Verde vibrante */
 .estado-pagado {
     background-color: #E8F5E9; /* Fondo verde muy claro */
-    background-color: #47d54cff !important;
+      background-color: #47d54cff !important;
     border-color: #C8E6C9;
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
@@ -31,7 +31,7 @@
 /* Estado Pendiente - Amarillo/naranja */
 .estado-pendiente {
     background-color: #FFF8E1; /* Fondo amarillo claro */
-    background-color: #FF9800 !important;
+     background-color: #FF9800 !important;
     border-color: #FFECB3;
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
@@ -44,13 +44,11 @@
     text-shadow: 0 1px 1px rgba(255,255,255,0.5);
 }
 
-/* Estilo para la columna Observaciones */
-td:nth-child(7) {
-    max-width: 200px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+
+
+
+
+
 </style>
 
 <div class="card">
@@ -63,41 +61,39 @@ td:nth-child(7) {
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
-        <tr>
-          <th>Id pago</th>
-          <th>Cliente</th>
-          <th>Método de pago</th>
-          <th>Monto</th>
-          <th>Fecha de pago</th>
-          <th>Confirmación</th>
-          <th>Observaciones</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for pago in pagos %}
-        <tr>
-          <td>{{ pago.id_pago }}</td>
-          <td>{{ pago.cliente }}</td>
-          <td>{{ pago.get_metodo_pago_display }}</td>
-          <td>{{ pago.monto_total|floatformat:2 }}</td> <!-- Mostrar monto_total directamente -->
-          <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
-          <td>
-            <span class="estado estado-{{ pago.confirmacion_pago|lower }}">
+      <tr>
+         <th>Id pago</th>
+                    <th>Cliente</th>
+                    <th>Método de pago</th>
+                    <th>Monto</th>
+                    <th>Fecha de pago</th>
+                    <th>Confirmación</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for pago in pagos %}
+                  <tr>
+                    <td>{{ pago.id_pago }}</td>
+                    <td>{{ pago.cliente}}</td>
+                    <td>{{ pago.metodo_pago }}</td>
+                    <td>{{ pago.monto }}</td>
+                    <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+        <td>
+            <span class="estado estado-{{ pago.confirmacion_pago }}">
               {{ pago.get_confirmacion_pago_display }}
             </span>
           </td>
-          <td title="{{ pago.observaciones|default:'Sin observaciones' }}">{{ pago.observaciones|default:"Sin observaciones" }}</td>
-          <td class="text-center">
-            <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
-              <i class='fas fa-edit'></i>
-            </a>
-            <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
-              <i class='far fa-trash-alt'></i>
-            </a>
-          </td>
-        </tr>
-        {% endfor %}
+     <td class= "text-center">
+                      <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
+                        <i class='fas fa-edit'></i>
+                      </a>
+                      <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
+                        <i class='far fa-trash-alt'></i>
+                      </a>
+                    </td>
+                  </tr>
+      {% endfor %}
       </tbody>
     </table>
   </div>
@@ -119,30 +115,27 @@ td:nth-child(7) {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-$(document).ready(function () {
-    // Inicializar tooltips
-    $('[title]').tooltip();
-
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-        language: {
-            sProcessing: "Procesando...",
-            sLengthMenu: "Mostrar _MENU_ registros",
-            sZeroRecords: "No se encontraron resultados",
-            sEmptyTable: "Ningún dato disponible en esta tabla",
-            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-            sSearch: "Buscar:",
-            oPaginate: {
-                sFirst: "Primero",
-                sLast: "Último",
-                sNext: "Siguiente",
-                sPrevious: "Anterior"
-            },
+  $(document).ready(function () {
+    $('#tabla-pago').DataTable({
+      responsive: true,
+      autoWidth: false,
+      dom: '<"top"lf>rt<"bottom"ip><"clear">',
+      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+      language: {
+        sProcessing: "Procesando...",
+        sLengthMenu: "Mostrar MENU registros",
+        sZeroRecords: "No se encontraron resultados",
+        sEmptyTable: "Ningún dato disponible en esta tabla",
+        sInfo: "Mostrando START a END de TOTAL registros",
+        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+        sInfoFiltered: "(filtrado de MAX registros totales)",
+        sSearch: "Buscar:",
+        oPaginate: {
+          sFirst: "Primero",
+          sLast: "Último",
+          sNext: "Siguiente",
+          sPrevious: "Anterior"
+          
         },
         columnDefs: [
             {
@@ -184,6 +177,8 @@ $(document).ready(function () {
         });
     });
 
+    
+
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
@@ -199,4 +194,17 @@ $(document).ready(function () {
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
+<script>
+$(document).ready(function() {
+    $('#tabla-generica').DataTable({
+        responsive: true,
+        autoWidth: false,
+        language: {
+           url: '../../static/json/es-ES.json',
+            
+        },
+    });
+});
+</script>
 {% endblock %}

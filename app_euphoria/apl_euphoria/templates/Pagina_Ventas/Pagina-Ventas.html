@@ -1,0 +1,55 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euphoria tienda de belleza</title>
+
+    <!-- Estilos y librerías externas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Montserrat:wght@400;600&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+</head>
+
+<body>
+    {% csrf_token %}
+    <!-- Header de la página -->
+    {% include "Secciones/headerpag.html" %}
+
+    <!-- Carrusel principal -->
+    {% include "Secciones/carrusel.html" %}
+
+    <!-- Productos destacados -->
+    {% include "Secciones/prodestacados.html" %}
+
+    <!-- Sección de misión -->
+    {% include "Secciones/mision.html" %}
+
+    <!-- Footer de la página -->
+    {% include "Secciones/footerpag.html" %}
+
+    <!-- Scripts necesarios -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Mensajes de Django con SweetAlert2 -->
+    {% if messages %}
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+                        title: "{{ message|escapejs }}",
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
+</body>
+
+</html>

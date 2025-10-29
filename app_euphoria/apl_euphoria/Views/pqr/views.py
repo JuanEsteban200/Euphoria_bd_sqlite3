@@ -1,8 +1,8 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect,render
+from django.shortcuts import redirect, render
 from django.views.generic import ListView
-from apl_euphoria.models import Pqr,Cliente,Administrador
+from apl_euphoria.models import Pqr, Cliente, Administrador
 from dal import autocomplete
 from apl_euphoria.forms import PqrForm
 from django.http import JsonResponse
@@ -12,7 +12,6 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from django.views import View
 from django.core.mail import send_mail
-
 
 
 class PqrListView(ListView):
@@ -32,6 +31,7 @@ class PqrListView(ListView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = ' PQRS'
         return context
+
 
 class PqrCreateView(CreateView):
     model = Pqr
@@ -54,7 +54,8 @@ class PqrCreateView(CreateView):
         context['titulo'] = 'Crear PQR'
         return context
     # Vista para autocompletar cliente
-    
+
+
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Cliente.objects.all()
@@ -74,8 +75,8 @@ class PqrUpdateView(UpdateView):
     template_name = "Pqr/editar.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
-    
-    #formato del mensaje de swetalert2
+
+    # formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡PQR editado con éxito!')
         return super().form_valid(form)
@@ -89,12 +90,14 @@ class PqrUpdateView(UpdateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Editar PQR'
         return context
+
+
 class PqrDeleteView(DeleteView):
     model = Pqr
     template_name = "Pqr/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
-    
-    #formato del mensaje de swetalert2
+
+    # formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡PQR eliminado con éxito!')
         return super().form_valid(form)
@@ -113,8 +116,6 @@ class EnviarPqrView(View):
     def post(self, request):
         nombre = request.POST.get("nombre")
         correo = request.POST.get("correo_cliente")
-        direccion = request.POST.get("direccion")
-        telefono = request.POST.get("telefono")
         calificacion = request.POST.get("calificacion")
         comentario = request.POST.get("comentario")
 
@@ -130,7 +131,7 @@ class EnviarPqrView(View):
             # Enviar correo
             send_mail(
                 f"Nuevo comentario de {nombre}",
-                f"Correo: {correo}\nDirección: {direccion}\nTeléfono: {telefono}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
                 "soporteuphoria@gmail.com",
                 ["soporteuphoria@gmail.com"],
                 fail_silently=False,

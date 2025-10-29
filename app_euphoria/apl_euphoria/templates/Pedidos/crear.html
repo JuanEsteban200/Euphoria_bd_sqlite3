@@ -25,12 +25,12 @@
     border: 1px solid #dee2e6;
     border-radius: 5px;
     padding: 15px;
-    margin-bottom: 15px;
+    margin-bottom: 15px; /* Aumentamos el margen inferior para separar mejor los ítems */
     position: relative;
 }
 
 .btn-actions {
-    margin-right: 10px;
+    margin-right: 10px; /* Espacio entre los botones */
 }
 
 .modal-header {
@@ -159,7 +159,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let productos = [];
     let productosData = [];
     let contadorProductos = 0;
-    let productosUsados = new Set(); // Conjunto para rastrear productos usados
     
     try {
         productos = {{ productos|safe }};
@@ -173,7 +172,6 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             productosData = JSON.parse('{{ detalles_preservados|escapejs }}');
             console.log('Datos preservados cargados:', productosData);
-            productosData.forEach(item => productosUsados.add(item.producto.toString()));
             actualizarVistaProductos();
             calcularTotal();
         } catch (e) {
@@ -181,23 +179,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     {% endif %}
     
-    // Establecer la fecha de hoy en el campo 'fecha' al cargar el formulario
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('id_fecha').value = today;
-
     function llenarSelectProductos() {
         const select = document.getElementById('producto-select');
         select.innerHTML = '<option value="">Seleccione un producto</option>';
         
         productos.forEach(function(producto) {
-            if (!productosUsados.has(producto.id_producto.toString())) {
-                const option = document.createElement('option');
-                option.value = producto.id_producto;
-                option.setAttribute('data-precio', producto.precio);
-                option.setAttribute('data-stock', producto.stock);
-                option.textContent = `${producto.nombre} - Stock: ${producto.stock}`;
-                select.appendChild(option);
-            }
+            const option = document.createElement('option');
+            option.value = producto.id_producto;
+            option.setAttribute('data-precio', producto.precio);
+            option.setAttribute('data-stock', producto.stock);
+            option.textContent = `${producto.nombre} - Stock: ${producto.stock}`;
+            select.appendChild(option);
         });
     }
     
@@ -302,11 +294,9 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         
         if (editIndex !== null) {
-            productosUsados.delete(productosData[parseInt(editIndex)].producto.toString()); // Quitar el producto anterior si se edita
             productosData[parseInt(editIndex)] = nuevoItem;
         } else {
             productosData.push(nuevoItem);
-            productosUsados.add(productoId.toString()); // Agregar el producto usado al conjunto
         }
         
         actualizarVistaProductos();
@@ -319,7 +309,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (productosData.length === 0) {
             container.innerHTML = '<p class="text-muted text-center" id="no-productos">No hay productos agregados</p>';
-            productosUsados.clear(); // Limpiar productos usados si no hay productos
             return;
         }
         
@@ -366,9 +355,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     window.eliminarProducto = function(index) {
         if (confirm('¿Está seguro de eliminar este producto?')) {
-            const productoEliminado = productosData[index].producto.toString();
             productosData.splice(index, 1);
-            productosUsados.delete(productoEliminado); // Quitar el producto del conjunto de usados al eliminarlo
             actualizarVistaProductos();
             calcularTotal();
         }
@@ -404,6 +391,9 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('detalles_data').value = JSON.stringify(productosData);
         console.log('Enviando datos:', JSON.stringify(productosData));
     });
+    
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('id_fecha_entrega').min = today;
     
     console.log('JavaScript inicializado correctamente');
 });

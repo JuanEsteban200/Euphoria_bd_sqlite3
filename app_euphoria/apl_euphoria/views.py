@@ -1,11 +1,15 @@
-from django.db.models import Count,Sum
+from django.db.models import Count, Sum
+from apl_euphoria.models import *
+from django.contrib.auth.models import User
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from apl_euphoria.forms import ClienteExtraForm
+from django.db.models import Count, Sum
 from django.utils import timezone
 from django.db.models.functions import TruncMonth
 from datetime import timedelta
-from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
-from apl_euphoria.models import *
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -13,6 +17,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.units import inch
 import os
+
 
 # --- DASHBOARD ---
 def dashboard(request):
@@ -35,7 +40,7 @@ def dashboard(request):
                 estado_pago_venta_legible = 'Sin pagos registrados'
         except Exception:
             estado_pago_venta_legible = 'No disponible'
-    
+
     # Contadores
     total_clientes = Cliente.objects.count()
     total_productos = Producto.objects.count()
@@ -64,7 +69,7 @@ def dashboard(request):
     meses = [v['mes'].strftime('%b %Y') for v in ventas_por_mes]
     ventas_mes = [v['total_ventas'] for v in ventas_por_mes]
     ganancias_mes = [float(v['total_ganancias'] or 0) for v in ventas_por_mes]  # Nuevo array de ganancias
-    
+
     # Gráfica: Productos por categoría
     productos_categoria = (
         Producto.objects.values('categoria__nombre')
@@ -137,6 +142,7 @@ def dashboard(request):
     }
     return render(request, 'dashboard.html', context)
 
+
 # --- GENERAR FACTURA PDF ---
 def generar_factura_pdf(request, venta_id):
     """
@@ -145,10 +151,10 @@ def generar_factura_pdf(request, venta_id):
     """
     # Obtener la venta
     venta = get_object_or_404(Venta, id_venta=venta_id)
-    
+
     # Crear buffer para el PDF
     buffer = BytesIO()
-    
+
     # Configurar el documento con márgenes ajustados
     doc = SimpleDocTemplate(
         buffer,
@@ -159,15 +165,15 @@ def generar_factura_pdf(request, venta_id):
         bottomMargin=40,
         title=f"Factura Euphoria #{venta.id_venta}"
     )
-    
+
     elements = []
     styles = getSampleStyleSheet()
-    
+
     # Colores exactos
     color_morado_header = colors.HexColor("#8B4789")
     color_texto = colors.black
     color_borde = colors.HexColor('#CCCCCC')
-    
+
     # Estilos personalizados
     style_factura_title = ParagraphStyle(
         'FacturaTitle',
@@ -178,7 +184,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=1,
         fontName='Helvetica-Bold'
     )
-    
+
     style_factura_info = ParagraphStyle(
         'FacturaInfo',
         parent=styles['Normal'],
@@ -188,7 +194,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=1,
         fontName='Helvetica'
     )
-    
+
     style_section_title = ParagraphStyle(
         'SectionTitle',
         parent=styles['Normal'],
@@ -199,7 +205,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=0,
         fontName='Helvetica-Bold'
     )
-    
+
     style_normal = ParagraphStyle(
         'NormalStyle',
         parent=styles['Normal'],
@@ -209,7 +215,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=0,
         fontName='Helvetica'
     )
-    
+
     style_total = ParagraphStyle(
         'TotalStyle',
         parent=styles['Normal'],
@@ -219,7 +225,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=2,
         fontName='Helvetica-Bold'
     )
-    
+
     style_notes = ParagraphStyle(
         'NotesStyle',
         parent=styles['Normal'],
@@ -230,7 +236,7 @@ def generar_factura_pdf(request, venta_id):
         alignment=0,
         fontName='Helvetica'
     )
-    
+
     style_company = ParagraphStyle(
         'CompanyStyle',
         parent=styles['Normal'],
@@ -245,14 +251,14 @@ def generar_factura_pdf(request, venta_id):
     # HEADER CON LOGO
     logo_path = os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png')
     logo_displayed = False
-    
+
     possible_paths = [
         logo_path,
         os.path.join('static', 'img-pagina', 'logo index.png'),
         os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
         os.path.join('static', 'img-pagina', 'logo index.png'),
     ]
-    
+
     for logo_path in possible_paths:
         if os.path.exists(logo_path):
             try:
@@ -264,57 +270,57 @@ def generar_factura_pdf(request, venta_id):
                 break
             except:
                 continue
-    
+
     if not logo_displayed:
         elements.append(Paragraph("EUPHORIA", style_factura_title))
         elements.append(Spacer(1, 8))
-    
+
     # Título de factura
     elements.append(Paragraph("FACTURA DE VENTA", style_factura_title))
-    
+
     # Número de factura y fecha en línea
     fecha_formateada = venta.fecha.strftime('%d/%m/%Y')
     numero_factura = f"V-{str(venta.id_venta).zfill(4)}"
     tipo_venta = "Venta Presencial"
-    
+
     elements.append(Paragraph(
         f"Número: {numero_factura} | Fecha: {fecha_formateada}",
         style_factura_info
     ))
     elements.append(Paragraph(f"<b>Tipo:</b> {tipo_venta}", style_factura_info))
     elements.append(Spacer(1, 15))
-    
+
     # LÍNEA DIVISORIA superior
     elements.append(Table([['']], colWidths=[500], style=[
-        ('LINEABOVE', (0,0), (0,0), 1, color_borde),
+        ('LINEABOVE', (0, 0), (0, 0), 1, color_borde),
     ]))
     elements.append(Spacer(1, 12))
-    
+
     # DATOS DE LA VENTA
     elements.append(Paragraph("DATOS DE LA VENTA", style_section_title))
     elements.append(Spacer(1, 4))
-    
+
     fecha_vencimiento = (venta.fecha + timedelta(days=30)).strftime('%d/%m/%Y')
-    vendedor_nombre = venta.id_vendedor.nombre if venta.id_vendedor else 'mariana'
-    
+    vendedor_nombre = venta.id_vendedor.nombre_completo if venta.id_vendedor else 'mariana'
+
     # Formato simple sin tabla interna, solo texto
     venta_info = f"""
 Número: {numero_factura}<br/>
 Fecha: {fecha_formateada}<br/>
 Vendedor: {vendedor_nombre}
     """
-    
+
     venta_info_derecha = f"""
 Forma de pago: {venta.get_metodo_pago_display() if venta.metodo_pago else 'Transferencia'}<br/>
 Tipo de venta: Presencial<br/>
 Vencimiento: {fecha_vencimiento}
     """
-    
+
     venta_data = [[
         Paragraph(venta_info.strip(), style_normal),
         Paragraph(venta_info_derecha.strip(), style_normal)
     ]]
-    
+
     venta_table = Table(venta_data, colWidths=[250, 250])
     venta_table.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
@@ -323,45 +329,43 @@ Vencimiento: {fecha_vencimiento}
         ('TOPPADDING', (0, 0), (-1, -1), 0),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
     ]))
-    
+
     elements.append(venta_table)
     elements.append(Spacer(1, 15))
-    
-    
+
     # DATOS DEL CLIENTE
     elements.append(Paragraph("DATOS DEL CLIENTE", style_section_title))
     elements.append(Spacer(1, 4))
-    
-    cliente_nombre = venta.id_cliente.nombre if venta.id_cliente else "jose gomez"
-    cliente_email = venta.id_cliente.correo if venta.id_cliente else "jose@jhjsad"
-    
-    
+
+    cliente_nombre = venta.id_cliente.nombre_completo if venta.id_cliente else "jose gomez"
+    cliente_email = venta.id_cliente.email if venta.id_cliente else "jose@jhjsad"
+
     if venta.id_cliente:
-        if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.telefono:
-            cliente_telefono = venta.id_cliente.telefono
+        if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.numero_telefono:
+            cliente_telefono = venta.id_cliente.numero_telefono
         else:
             cliente_telefono = "[Teléfono del cliente]"
     else:
         cliente_telefono = "[Teléfono del cliente]"
-    
+
     cliente_info = f"""
 Nombre: {cliente_nombre}<br/>
 Email: {cliente_email}<br/>
 Teléfono: {cliente_telefono}
     """
-    
+
     elements.append(Paragraph(cliente_info.strip(), style_normal))
     elements.append(Spacer(1, 15))
-    
+
     # TABLA DE PRODUCTOS
     productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
-    
+
     detalles = DetalleVenta.objects.filter(venta=venta)
-    
+
     for detalle in detalles:
         precio_formateado = f"{detalle.precio_unitario:.2f}"
         subtotal_formateado = f"{detalle.subtotal:.2f}"
-        
+
         productos_data.append([
             detalle.producto.nombre,
             'Producto de belleza\nnatural',
@@ -369,7 +373,7 @@ Teléfono: {cliente_telefono}
             precio_formateado,
             subtotal_formateado
         ])
-    
+
     productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
     productos_table.setStyle(TableStyle([
         # Header morado
@@ -378,22 +382,22 @@ Teléfono: {cliente_telefono}
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
         ('FONTSIZE', (0, 0), (-1, 0), 10),
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
-        
+
         # Contenido
         ('BACKGROUND', (0, 1), (-1, -1), colors.white),
         ('TEXTCOLOR', (0, 1), (-1, -1), color_texto),
         ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 1), (-1, -1), 9),
-        
+
         # Alineaciones
         ('ALIGN', (0, 1), (1, -1), 'LEFT'),
         ('ALIGN', (2, 1), (2, -1), 'CENTER'),
         ('ALIGN', (3, 1), (-1, -1), 'RIGHT'),
-        
+
         # Bordes
         ('GRID', (0, 0), (-1, -1), 0.5, color_borde),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        
+
         # Padding
         ('LEFTPADDING', (0, 0), (-1, -1), 8),
         ('RIGHTPADDING', (0, 0), (-1, -1), 8),
@@ -402,18 +406,18 @@ Teléfono: {cliente_telefono}
         ('TOPPADDING', (0, 1), (-1, -1), 8),
         ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
     ]))
-    
+
     elements.append(productos_table)
     elements.append(Spacer(1, 15))
-    
+
     # TOTAL con línea superior
     total_formateado = f"${venta.total:,.2f}"
-    
+
     total_table_data = [
         ['', ''],
         ['Total:', total_formateado]
     ]
-    
+
     total_table = Table(total_table_data, colWidths=[400, 100])
     total_table.setStyle(TableStyle([
         ('LINEABOVE', (1, 1), (1, 1), 1, color_borde),
@@ -426,10 +430,10 @@ Teléfono: {cliente_telefono}
         ('LEFTPADDING', (0, 0), (-1, -1), 0),
         ('RIGHTPADDING', (0, 0), (-1, -1), 0),
     ]))
-    
+
     elements.append(total_table)
     elements.append(Spacer(1, 25))
-    
+
     # NOTAS Y EMPRESA
     notas_text = """
 <b>Notas:</b><br/><br/>
@@ -438,7 +442,7 @@ Teléfono: {cliente_telefono}
 • Gracias por confiar en Euphoria.<br/>
 • <i>Vuelve pronto</i>
     """
-    
+
     company_text = """
 <b>EUPHORIA</b><br/>
 Cl. 11 #13-01<br/>
@@ -447,12 +451,12 @@ Tel: +57 320 4890878<br/>
 IG: @euphoria.tienda_belleza<br/>
 Tik Tok: @euphoria
     """
-    
+
     footer_data = [[
         Paragraph(notas_text.strip(), style_notes),
         Paragraph(company_text.strip(), style_company)
     ]]
-    
+
     footer_table = Table(footer_data, colWidths=[280, 220])
     footer_table.setStyle(TableStyle([
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
@@ -461,9 +465,9 @@ Tik Tok: @euphoria
         ('LEFTPADDING', (0, 0), (-1, -1), 0),
         ('RIGHTPADDING', (0, 0), (-1, -1), 0),
     ]))
-    
+
     elements.append(footer_table)
-    
+
     # Borde del documento
     def _draw_page_border(canvas, doc):
         canvas.saveState()
@@ -476,97 +480,114 @@ Tik Tok: @euphoria
         canvas.setLineWidth(1.5)
         canvas.rect(left, bottom, right - left, top - bottom, stroke=1, fill=0)
         canvas.restoreState()
-    
+
     doc.build(elements, onFirstPage=_draw_page_border, onLaterPages=_draw_page_border)
-    
+
     buffer.seek(0)
     response = HttpResponse(buffer, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="factura_euphoria_{venta.id_venta}.pdf"'
-    
+
     return response
-
-# Create your views here.
-# productos
-# def Productos(request):
-#     return render(request, 'productos.html')
-
-# # administrador
-# def Administrador(request):
-#     return render(request, 'administrador.html')
-# #compras
-# def Compras(request):
-#     return render(request, 'compras.html')
-# # ventas
-# def Ventas(request):
-#     return render(request, 'ventas.html')
-# #vendedor
-# def Vendedor(request):
-#     return render(request, 'vendedor.html')
-
-# # clientes
-# def Clientes(request):
-#     clientes =  {
-#         'client': Cliente.objects.all()
-#         } 
-#     return render(request,'clientes.html', {'cliente': clientes})
-
-# #proveedor
-# def Proveedor(request):
-#     return render(request,'proveedores.html')
-
-# #pedido
-# def Pedido(request):
-#     return render(request,'pedidos.html')
-
-# #pago
-# def Pago(request):
-#     return render(request,'pagos.html')
-
-# #factura
-# def Factura(request):
-#     return render(request,'factura.html')
-
-# #detallepedido
-# def DetallePedido(request):
-#     return render(request,'detallepedido.html')
-# #pqr
-# def Pqr(request):
-#     return render(request,'pqr.html')
-# def vista1(request):
-#     return HttpResponse("esta es mi primera vista")
-# #marca cosmeticos
-# def Marcacosmeticos(request):
-#     return render(request,'marcacosmeticos.html')
-
-# def vista2(request):
-#     persona = {
-#         'nombre': 'Edward',
-#         'edad': 30,
-#         'correo': 'edward@example.com'
-#     }
-#     return HttpResponse(persona)
-
-# def vista3(request):
-#     return render(request, 'index.html')
-# #Categoria
-# def Categoria(request):
-#     return render(request,'Categoria.html')
-
 def index(request):
-    return render(request, 'Pagina_Ventas/Pagina-Ventas.html')
+    """
+    Vista principal del ecommerce.
+    - Pública para cualquier visitante.
+    - Si el usuario está logeado, se asegura de vincular/crear el Cliente.
+    """
+    context = {
+        'form': None,
+        'cliente': None,
+    }
 
+    cliente = None
+
+    if request.user.is_authenticated:
+        # Buscar cliente vinculado
+        cliente = Cliente.objects.filter(user=request.user).first()
+        if not cliente:
+            cliente = Cliente.objects.filter(email=request.user.email).first()
+
+        if cliente:
+            # Actualizar datos básicos
+            cliente.user = request.user
+            cliente.username = request.user.username
+            cliente.nombre_completo = request.user.get_full_name() or request.user.username
+            cliente.email = request.user.email or cliente.email
+            cliente.save()
+        else:
+            # Crear uno nuevo solo si no existe
+            cliente = Cliente.objects.create(
+                user=request.user,
+                username=request.user.username,
+                nombre_completo=request.user.get_full_name() or request.user.username,
+                email=request.user.email or f"user{request.user.id}@temporal.com",
+                Tipo_documento='',
+                numero_documento=f"TEMP-{request.user.id}",
+                numero_telefono='',
+            )
+
+        # Procesar formulario solo si está logeado
+        if request.method == 'POST':
+            form = ClienteExtraForm(request.POST, instance=cliente)
+            if form.is_valid():
+                cliente_actualizado = form.save()
+                # Sincronizar email con User
+                if cliente_actualizado.email and cliente_actualizado.email != request.user.email:
+                    request.user.email = cliente_actualizado.email
+                    request.user.save()
+                messages.success(request, "¡Datos actualizados correctamente!")
+                return redirect('index')
+            else:
+                messages.error(request, "Por favor corrige los errores en el formulario.")
+        else:
+            form = ClienteExtraForm(instance=cliente)
+
+        context.update({
+            'form': form,
+            'cliente': cliente,
+        })
+
+    productos = Producto.objects.all()
+    context['productos'] = productos
+    return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+
+
+@login_required
 def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
-#--------------------------------------------------------
-def login(request):
-    return render(request, 'Pagina_ventas/login.html')
 
 def productos(request):
-    return render(request,'Pagina_ventas/productos.html')
+    productos = Producto.objects.all()
+    return render(request,'Pagina_ventas/productos.html',{'productos': productos})
+
 
 def ubicacion(request):
     return render(request,'Pagina_ventas/ubicacion.html')
 
 def comentario_view(request):
     return render(request, 'Pagina_ventas/comentarios.html')
+
+
+# Vista auxiliar para debugging
+def debug_cliente(request):
+    """Vista para debug - eliminar en producción"""
+    if request.user.is_authenticated:
+        try:
+            cliente = Cliente.objects.get(user=request.user)
+            debug_info = {
+                'user_email': request.user.email,
+                'user_username': request.user.username,
+                'cliente_email': cliente.email,
+                'cliente_username': cliente.username,
+                'cliente_nombre': cliente.nombre_completo,
+            }
+        except Cliente.DoesNotExist:
+            debug_info = {'error': 'Cliente no existe'}
+
+        return HttpResponse(f"<pre>{debug_info}</pre>")
+
+    return HttpResponse("Usuario no autenticado")
+
+
+

@@ -1,10 +1,30 @@
 from django.contrib import admin
 from django.urls import path, include
-from apl_euphoria.views import index, gestion
+from apl_euphoria.views import index
+from django.conf import settings
+from django.conf.urls.static import static
+
+app_name = 'apl_euphoria'
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-        # Rutas generales (index y home)
-    path('index/', index, ), 
 
-    path('gestion/', include('apl_euphoria.urls')),  # Ruta base para todo lo de apl_euphoria
+    # Rutas generales (index y home)
+    path('', index, name='index'),
+
+    # Autenticación (allauth)
+    path('accounts/', include('allauth.urls')),
+
+    # Autenticación personalizada (customlogin)
+    path('auth/', include('customlogin.urls')),
+
+    # Rutas de la aplicación principal
+    path('', include('apl_euphoria.urls')),
+    path('gestion/', include('apl_euphoria.urls')),
+
+    # Rutas del carrito
+    path('carrito/', include('carrito.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -16,7 +16,7 @@ from django.forms import ModelForm
 class ProveedorListView(ListView):
     model = Proveedor
     template_name = 'Proveedores/listar_proveedor.html'
-    context_object_name = 'object_list'
+    context_object_name = 'proveedores'
     # paginate_by = 10  # Número de clientes por página
 
 # Método para agregar contexto adicional al template

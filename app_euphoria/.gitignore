@@ -1,5 +1,6 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 <<<<<<<< HEAD:app_euphoria/.gitignore
 <<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
@@ -44,7 +45,22 @@ __pycache__/
 _pycache_/
 *.py[cod]
 >>>>>>> Esteban
+=======
+# Byte-compiled / optimized / DLL files
+_pycache_/
+=======
+<<<<<<< HEAD
+<<<<<<<< HEAD:app_euphoria/.gitignore
+# Byte-compiled / optimized / DLL files
+__pycache__/
+>>>>>>> uni
+*.py[cod]
+*.pyc
+>>>>>>> origin/Carlos
 *$py.class
+
+# Archivos de media (subidos por usuarios)
+productos/
 
 # Virtual environments
 .venv/
@@ -62,6 +78,9 @@ staticfiles/
 **/migrations/
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/Carlos
 =======
 !*/migrations/init.py
 
@@ -100,13 +119,22 @@ staticfiles/
 .vscode/
 >>>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76:.gitignore
 =======
+<<<<<<< HEAD
 =======
 >>>>>>> Esteban
+=======
+>>>>>>> uni
+>>>>>>> origin/Carlos
 !*/migrations/_init_.py
 
 # IDEs
 .vscode/
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+.idea/
+=======
+>>>>>>> origin/Carlos
 >>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
 <<<<<<< HEAD
 .idea/
@@ -114,7 +142,11 @@ staticfiles/
 .idea/
 
 et --hard HEAD@{11}
+<<<<<<< HEAD
 >>>>>>> c8a887738f2adcb8d7932e187f81793198ec164d
 =======
 .idea/
 >>>>>>> Esteban
+=======
+>>>>>>> uni
+>>>>>>> origin/Carlos

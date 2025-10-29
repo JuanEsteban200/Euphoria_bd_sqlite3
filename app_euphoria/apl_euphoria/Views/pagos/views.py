@@ -35,9 +35,10 @@ class PagoListView(ListView):
         search = self.request.GET.get('b', '')
         if search:
             queryset = queryset.filter(
-                cliente_nombre_icontains=search
+                cliente__nombre__icontains=search
             )
         return queryset.order_by('-fecha_creacion')
+
 
 # Vista para crear pagos
 class PagoCreateView(CreateView):
@@ -57,7 +58,6 @@ class PagoCreateView(CreateView):
         try:
             with transaction.atomic():
                 pago = form.save(commit=False)
-                
                 # Si el método es efectivo, marcar como completado automáticamente
                 if pago.metodo_pago == 'efectivo':
                     pago.estado = EstadoPago.COMPLETADO
@@ -65,23 +65,23 @@ class PagoCreateView(CreateView):
                     pago.monto_pagado = pago.monto_total
                 else:
                     pago.estado = EstadoPago.PROCESANDO
-                
+
                 pago.save()
-                
+
                 messages.success(
-                    self.request, 
+                    self.request,
                     f'Pago #{pago.id_pago} creado exitosamente. '
                     f'Estado: {pago.get_estado_display()}'
                 )
-                
+
                 # Redireccionar según el contexto
                 if 'venta_id' in self.kwargs:
                     return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
-                
+
         except Exception as e:
             messages.error(self.request, f'Error al crear el pago: {str(e)}')
             return self.form_invalid(form)
-            
+
         return super().form_valid(form)
 
     @method_decorator(csrf_exempt)
@@ -91,7 +91,6 @@ class PagoCreateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Procesar Pago'
-        
         venta_id = self.kwargs.get('venta_id')
         if venta_id:
             try:
@@ -102,16 +101,19 @@ class PagoCreateView(CreateView):
                 context['mensaje'] = 'Venta no encontrada'
         else:
             context['mensaje'] = 'Seleccione una venta para procesar el pago'
-            
+
         return context
-    
-    #Autocompletado de cliente  
+
+    # Autocompletado de cliente
+
+
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Cliente.objects.all()
         if self.q:
             qs = qs.filter(nombre__icontains=self.q)
         return qs
+
 
 # Vista para editar pagos
 class PagoUpdateView(UpdateView):
@@ -144,7 +146,7 @@ class PagoDeleteView(DeleteView):
         obj = self.get_object()
         if not obj.puede_ser_cancelado:
             messages.error(
-                request, 
+                request,
                 'No se puede eliminar un pago que ya ha sido procesado'
             )
             return redirect('apl_euphoria:pago_lista')
@@ -159,6 +161,23 @@ class PagoDeleteView(DeleteView):
         context['titulo'] = 'Eliminar Pago'
         return context
 
+        with transaction.atomic():
+            venta = get_object_or_404(Venta, id_venta=venta_id)
+            
+            # Crear el pago
+            pago = PagoNuevo.objects.create(
+                venta=venta,
+                cliente=venta.id_cliente,
+                metodo_pago=metodo_pago,
+                monto_total=venta.total,
+                fecha_pago=timezone.now().date(),
+                numero_transaccion=data.get('numero_transaccion', ''),
+                banco_origen=data.get('banco_origen', ''),
+                numero_cuenta_origen=data.get('numero_cuenta_origen', ''),
+                observaciones=data.get('observaciones', ''),
+                estado=EstadoPago.COMPLETADO if metodo_pago == 'efectivo' else EstadoPago.PROCESANDO
+            )
+
 # Vista AJAX para confirmar pagos rápidos
 @csrf_exempt
 @require_http_methods(["POST"])
@@ -167,7 +186,7 @@ def confirmar_pago_ajax(request):
         data = json.loads(request.body)
         venta_id = data.get('venta_id')
         metodo_pago = data.get('metodo_pago')
-        
+
         if not venta_id or not metodo_pago:
             return JsonResponse({
                 'success': False,
@@ -176,7 +195,7 @@ def confirmar_pago_ajax(request):
 
         with transaction.atomic():
             venta = get_object_or_404(Venta, id_venta=venta_id)
-            
+
             # Crear el pago
             pago = PagoNuevo.objects.create(
                 venta=venta,
@@ -204,10 +223,15 @@ def confirmar_pago_ajax(request):
             'message': f'Error al procesar el pago: {str(e)}'
         })
 
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': f'Error al procesar el pago: {str(e)}'
+        })
+
 # Vista para actualizar estado de pago
 def actualizar_estado_pago(request, pago_id):
     pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
-    
     if request.method == 'POST':
         form = ActualizarEstadoPagoForm(request.POST, instance=pago)
         if form.is_valid():
@@ -216,7 +240,6 @@ def actualizar_estado_pago(request, pago_id):
             return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
     else:
         form = ActualizarEstadoPagoForm(instance=pago)
-    
     return render(request, 'Pagos/actualizar_estado.html', {
         'form': form,
         'pago': pago,
@@ -231,6 +254,16 @@ def detalle_pago(request, pago_id):
         'pago': pago,
         'titulo': f'Detalle del Pago #{pago.id_pago}'
     })
+
+# Vista para mostrar detalle de un pago
+def detalle_pago(request, pago_id):
+    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
+
+    return render(request, 'Pagos/detalle_pago.html', {
+        'pago': pago,
+        'titulo': f'Detalle del Pago #{pago.id_pago}'
+    })
+
 
 # Vista para mostrar historial de pagos de una venta
 def lista_pagos(request, venta_id=None):
@@ -250,5 +283,4 @@ def lista_pagos(request, venta_id=None):
             'pagos': pagos,
             'titulo': 'Todos los Pagos'
         }
-    
     return render(request, template, context)

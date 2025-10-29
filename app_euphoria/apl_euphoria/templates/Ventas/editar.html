@@ -12,7 +12,6 @@
       </div>
     {% endfor %}
   {% endif %}
-  
   <!-- Mostrar tipo de venta actual (solo informativo) -->
   <div class="card mb-4">
     <div class="card-body">
@@ -32,11 +31,11 @@
       {% endif %}
     </div>
   </div>
-  
+
   <form method="post" id="VentaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    
+
     <!-- Hidden inputs for sale type and details -->
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
     <input type="hidden" id="es_venta_pedido" name="es_venta_pedido" value="{{ es_venta_pedido|yesno:'true,false' }}">
@@ -72,7 +71,6 @@
     </div>
 
     <hr>
-    
     <!-- Sección para venta presencial -->
     {% if not es_venta_pedido %}
     <div id="seccion_presencial">
@@ -80,7 +78,6 @@
       <div id="detalle-list">
         <!-- Los detalles se añadirán aquí dinámicamente -->
       </div>
-      
       <div class="row">
         <div class="col-md-4 mb-4">
           <label for="id_total_display" class="form-label"><strong>Total</strong></label>
@@ -89,7 +86,6 @@
       </div>
     </div>
     {% endif %}
-    
     <!-- Sección para venta por pedido -->
     {% if es_venta_pedido %}
     <div id="seccion_pedido">
@@ -108,7 +104,6 @@
                 <p><strong>Total:</strong> ${{ object.id_pedido.total|floatformat:2 }}</p>
               </div>
             </div>
-            
             <h6 class="mt-3">Productos del Pedido:</h6>
             <div class="table-responsive">
               <table class="table table-sm">
@@ -135,7 +130,6 @@
           </div>
         </div>
       </div>
-      
       <div class="row">
         <div class="col-md-4 mb-4">
           <label for="id_total_display" class="form-label"><strong>Total</strong></label>
@@ -253,7 +247,6 @@ $(document).ready(function() {
 
     function restaurarDatosFromPost() {
         if (esVentaPedido) return; // No aplicar para ventas por pedido
-        
         const detallesDataInput = $('#detalles_data').val();
         if (detallesDataInput && detallesDataInput.trim() !== '') {
             try {
@@ -262,29 +255,19 @@ $(document).ready(function() {
                     detallesVenta = [];
                     productosAgregados = [];
                     $('#detalle-list').empty();
-                    
-                    detallesFromPost.forEach((detalle, index) => {
-                        let productoNombre = detalle.nombre || productos.find(p => p.id_producto == detalle.producto)?.nombre || 'Producto desconocido';
-                        const detalleRestaurado = { 
-                            producto: parseInt(detalle.producto), 
-                            nombre: productoNombre, 
-                            cantidad: parseFloat(detalle.cantidad), 
-                            precio_unitario: parseFloat(detalle.precio_unitario) 
-                        };
-                        detallesVenta.push(detalleRestaurado);
                         productosAgregados.push(detalleRestaurado.producto);
                     });
-                    
+
                     renderDetalles();
                     if (detallesVenta.length > 0) {
-                        Swal.fire({ 
-                            icon: 'info', 
-                            title: 'Datos restaurados', 
-                            text: Se guardaron ${detallesVenta.length} producto(s) agregado(s) previamente, 
-                            timer: 2000, 
-                            showConfirmButton: false, 
-                            position: 'top-end', 
-                            toast: true 
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Datos restaurados',
+                            text: `Se guardaron ${detallesVenta.length} producto(s) agregado(s) previamente`,
+                            timer: 2000,
+                            showConfirmButton: false,
+                            position: 'top-end',
+                            toast: true
                         });
                     }
                 }
@@ -296,15 +279,14 @@ $(document).ready(function() {
 
     function llenarSelectProductos() {
         if (esVentaPedido) return; // No aplicar para ventas por pedido
-        
         const $select = $('#modal_product');
         $select.empty().append('<option value="">Seleccionar producto...</option>');
         productos.forEach(p => {
             if (productosAgregados.indexOf(p.id_producto) === -1) {
-                $select.append($('<option>', { 
-                    value: p.id_producto, 
-                    text: p.nombre, 
-                    'data-precio': p.precio || 0 
+                $select.append($('<option>', {
+                    value: p.id_producto,
+                    text: p.nombre,
+                    'data-precio': p.precio || 0
                 }));
             }
         });
@@ -312,7 +294,6 @@ $(document).ready(function() {
 
     function renderDetalles() {
         if (esVentaPedido) return; // No aplicar para ventas por pedido
-        
         $('#detalle-list').empty();
         detallesVenta.forEach((d, i) => {
             const subtotal = d.cantidad * d.precio_unitario;
@@ -335,7 +316,6 @@ $(document).ready(function() {
 
     function actualizarSubtotalModal() {
         if (esVentaPedido) return; // No aplicar para ventas por pedido
-        
         const cantidad = parseFloat($('#modal_cantidad').val()) || 0;
         const precio = parseFloat($('#modal_precio').val()) || 0;
         $('#modal_subtotal').text('$' + (cantidad * precio).toFixed(2));
@@ -343,7 +323,6 @@ $(document).ready(function() {
 
     function actualizarTotal() {
         if (esVentaPedido) return; // No aplicar para ventas por pedido
-        
         let total = detallesVenta.reduce((sum, d) => sum + (d.cantidad * d.precio_unitario), 0);
         $('#id_total_display').val('$' + total.toFixed(2));
         $('#detalles_data').val(JSON.stringify(detallesVenta));
@@ -357,28 +336,28 @@ $(document).ready(function() {
         });
 
         $('#modal_cantidad, #modal_precio').on('input', actualizarSubtotalModal);
-        
-        $('#add-quantity').on('click', () => { 
-            let v = parseInt($('#modal_cantidad').val()) || 0; 
-            if (v < 100) $('#modal_cantidad').val(v + 1).trigger('input'); 
-        });
-        
-        $('#subtract-quantity').on('click', () => { 
-            let v = parseInt($('#modal_cantidad').val()) || 1; 
-            if (v > 1) $('#modal_cantidad').val(v - 1).trigger('input'); 
+
+        $('#add-quantity').on('click', () => {
+            let v = parseInt($('#modal_cantidad').val()) || 0;
+            if (v < 100) $('#modal_cantidad').val(v + 1).trigger('input');
         });
 
-        $('#addProductModal').on('show.bs.modal', function() { 
-            $('#modal_product').val(''); 
-            $('#modal_cantidad').val(1); 
-            $('#modal_precio').val(''); 
-            $('#modal_subtotal').text('$0.00'); 
-            llenarSelectProductos(); 
+        $('#subtract-quantity').on('click', () => {
+            let v = parseInt($('#modal_cantidad').val()) || 1;
+            if (v > 1) $('#modal_cantidad').val(v - 1).trigger('input');
         });
 
-        $('#addProductModal').on('hidden.bs.modal', function() { 
-            $('.modal-backdrop').remove(); 
-            $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' }); 
+        $('#addProductModal').on('show.bs.modal', function() {
+            $('#modal_product').val('');
+            $('#modal_cantidad').val(1);
+            $('#modal_precio').val('');
+            $('#modal_subtotal').text('$0.00');
+            llenarSelectProductos();
+        });
+
+        $('#addProductModal').on('hidden.bs.modal', function() {
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' });
         });
 
         $('#saveProduct').on('click', function() {
@@ -392,27 +371,27 @@ $(document).ready(function() {
                 return;
             }
 
-            detallesVenta.push({ 
-                producto: productoId, 
-                nombre: productoNombre, 
-                cantidad, 
-                precio_unitario: precio 
+            detallesVenta.push({
+                producto: productoId,
+                nombre: productoNombre,
+                cantidad,
+                precio_unitario: precio
             });
             productosAgregados.push(productoId);
             renderDetalles();
             $('#addProductModal').modal('hide');
-            
-            setTimeout(() => { 
-                $('.modal-backdrop').remove(); 
-                $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' }); 
+
+            setTimeout(() => {
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' });
             }, 300);
-            
-            Swal.fire({ 
-                icon: 'success', 
-                title: 'Producto agregado', 
-                text: 'El producto se agregó correctamente', 
-                timer: 1500, 
-                showConfirmButton: false 
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Producto agregado',
+                text: 'El producto se agregó correctamente',
+                timer: 1500,
+                showConfirmButton: false
             });
         });
 
@@ -468,7 +447,6 @@ $(document).ready(function() {
     if (!esVentaPedido) {
         restaurarDatosFromPost();
     }
-    
     console.log('Formulario de edición inicializado. Es venta por pedido:', esVentaPedido);
 });
 </script>
