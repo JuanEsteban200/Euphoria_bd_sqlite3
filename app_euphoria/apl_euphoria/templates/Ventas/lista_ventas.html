@@ -50,7 +50,7 @@
                 <div class="d-flex align-items-center">
                   <div>
                     <div class="fw-bold">{{ item.venta.id_cliente.nombre_completo }}</div>
-                    <small class="text-muted">{{ item.venta.id_cliente.email|default:"Sin email" }}</small>
+                    <small class="text-muted">{{ item.venta.id_cliente.user.email|default:"Sin email" }}</small>
                   </div>
                 </div>
               {% else %}

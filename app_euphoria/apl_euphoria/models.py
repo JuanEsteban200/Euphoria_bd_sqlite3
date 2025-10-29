@@ -15,9 +15,12 @@ TIPO_DOCUMENTO_CHOICES = [
 ]
 
 class Administrador(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador")
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
-    correo = models.CharField(max_length=100)
+    tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=20, unique=True)
+    direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
     
     def __str__(self):
@@ -57,6 +60,7 @@ class Cliente(models.Model):
 
 
 class Vendedor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="vendedor")
     ESTADOV_CHOICES = [
         ('A', 'Activo'),
         ('I', 'Inactivo'),
@@ -70,7 +74,6 @@ class Vendedor(models.Model):
     )
     numero_documento = models.CharField(max_length=20, unique=True)
     telefono = models.CharField(max_length=20)
-    correo = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
     estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
 

@@ -4,31 +4,326 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cerrar sesión | Euphoria</title>
-    <link rel="stylesheet" href="{% static 'Css-Pagina/logout.css' %}">
+    <title>Cerrar Sesión | Euphoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'Css-Pagina/login.css' %}">
   </head>
   <body>
     <div class="container">
-      <div class="card" id="card">
+      <div class="card logout-card">
         <div class="card-face">
           <div class="form-content">
-            <h1 class="titulo-login">¿Cerrar sesión?</h1>
             <div class="logo">
-              <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="logoLogin"/>
+              <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png'%}" alt="Logo Euphoria"/>
             </div>
 
-            <form method="post" action="{% url 'account_logout' %}">
+            <div class="logout-content">
+              <i class="fas fa-sign-out-alt logout-icon"></i>
+              <h1 class="titulo-login">¿Cerrar sesión?</h1>
+              <p class="logout-message">¿Estás seguro de que deseas salir de tu cuenta?</p>
+            </div>
+
+            <form method="post" action="{% url 'customlogin:logout' %}">
               {% csrf_token %}
-              <strong><p class="text-center">¿Seguro que deseas salir de tu cuenta?</p></strong>
-              <button type="submit" class="btn">Cerrar sesión</button>
+              <div class="logout-buttons">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-sign-out-alt"></i> Sí, cerrar sesión
+                </button>
+                <a href="{% url 'index' %}" class="btn btn-secondary">
+                  <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+              </div>
             </form>
 
-            <div class="links">
-              <a href="{% url 'index'%}">Volver al inicio</a>
+            <div class="logout-footer">
+              <p>Volverás pronto, esperamos verte de nuevo 👋</p>
             </div>
           </div>
         </div>
       </div>
     </div>
+
+    <style>
+      /* Reset básico */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 450px;
+      }
+
+      .card {
+        width: 100%;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .logout-card {
+        max-width: 450px;
+        min-height: auto !important;
+        height: auto !important;
+      }
+
+      .card-face {
+        padding: 2.5rem 2rem;
+        border-radius: 20px;
+        background: white;
+      }
+
+      .form-content {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .logo {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .logo img {
+        width: 90px;
+        height: 90px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+      }
+
+      .titulo-login {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-align: center;
+      }
+
+      .logout-content {
+        text-align: center;
+        margin: 2rem 0;
+      }
+
+      .logout-icon {
+        font-size: 4rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .logout-message {
+        color: #666;
+        font-size: 1rem;
+        margin: 1rem 0;
+        line-height: 1.5;
+      }
+
+      .logout-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 1rem;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+      }
+
+      .btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+        text-decoration: none;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .btn-secondary:hover {
+        background: #d0d0d0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      }
+
+      .logout-footer {
+        margin-top: 2rem;
+        text-align: center;
+      }
+
+      .logout-footer p {
+        color: #888;
+        font-size: 0.9rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .container {
+          padding: 1rem;
+        }
+
+        .logout-card {
+          max-width: 100%;
+        }
+
+        .logout-icon {
+          font-size: 3.5rem;
+        }
+
+        .titulo-login {
+          font-size: 1.5rem;
+        }
+
+        .logout-message {
+          font-size: 0.95rem;
+        }
+
+        .btn, .btn-secondary {
+          padding: 0.875rem 1.25rem;
+          font-size: 0.95rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 0.5rem;
+        }
+
+        .container {
+          padding: 0.5rem;
+        }
+
+        .card-face {
+          padding: 2rem 1.5rem;
+        }
+
+        .logo img {
+          width: 70px;
+          height: 70px;
+        }
+
+        .logout-icon {
+          font-size: 3rem;
+        }
+
+        .titulo-login {
+          font-size: 1.3rem;
+        }
+
+        .logout-message {
+          font-size: 0.9rem;
+        }
+
+        .logout-buttons {
+          gap: 0.75rem;
+        }
+
+        .btn, .btn-secondary {
+          padding: 0.75rem 1rem;
+          font-size: 0.9rem;
+        }
+
+        .logout-footer p {
+          font-size: 0.85rem;
+        }
+      }
+
+      /* Landscape móvil */
+      @media (max-width: 768px) and (orientation: landscape) {
+        .logout-content {
+          margin: 1rem 0;
+        }
+
+        .logout-icon {
+          font-size: 2.5rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .logout-buttons {
+          margin-top: 1rem;
+        }
+
+        .card-face {
+          padding: 1.5rem 1rem;
+        }
+      }
+    </style>
+      @media (max-width: 768px) and (orientation: landscape) {
+        .logout-content {
+          margin: 1rem 0;
+        }
+
+        .logout-icon {
+          font-size: 2.5rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .logout-buttons {
+          margin-top: 1rem;
+        }
+      }
+    </style>
   </body>
 </html>
+

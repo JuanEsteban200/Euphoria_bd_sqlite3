@@ -10,15 +10,9 @@ def reparar_clientes_sin_email():
     reparados = 0
 
     for cliente in clientes:
-        if not cliente.email:
-            # Si cliente no tiene email, usamos el del user asociado
-            cliente.email = cliente.user.email
-            cliente.save()
-            reparados += 1
-        elif cliente.user.email != cliente.email:
-            # Si están diferentes, sincronizamos con el User
-            cliente.user.email = cliente.email
-            cliente.user.save()
-            reparados += 1
+        user_email = getattr(getattr(cliente, 'user', None), 'email', None)
+        # Si el user tiene email y el cliente no lo refleja (no existe campo), solo contamos
+        if user_email:
+            reparados += 0  # No hay campo en Cliente para actualizar, nada que hacer
 
     print(f"Clientes reparados: {reparados}")

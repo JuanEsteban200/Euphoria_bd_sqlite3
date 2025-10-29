@@ -1,16 +1,13 @@
 from django.db.models import Count, Sum
 from apl_euphoria.models import *
 from django.contrib.auth.models import User
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login as auth_login, logout
+from django.contrib.auth import logout
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from apl_euphoria.forms import ClienteExtraForm
-from django.contrib.auth.hashers import make_password
-from django.db.models import Count,Sum
 from django.utils import timezone
 from django.db.models.functions import TruncMonth
 from datetime import timedelta
-from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
 from io import BytesIO
@@ -27,17 +24,26 @@ from django.views.decorators.csrf import csrf_exempt
 
 # --- DASHBOARD ---
 def dashboard(request):
-    # Estado legible del pedido (solo si existe)
+    # Inicializar variables legibles; serán calculadas más abajo si existen registros
     estado_pedido_legible = None
-    if 'ultimo_pedido' in locals() and ultimo_pedido:
+    estado_pago_venta_legible = None
+    ultimo_pedido = None
+    ultima_venta = None
+
+    # Últimos registros
+    ultimo_cliente = Cliente.objects.order_by('-id_cliente').first()
+    ultimo_producto = Producto.objects.order_by('-id_producto').first()
+    ultima_venta = Venta.objects.order_by('-id_venta').first()
+    ultimo_pedido = Pedido.objects.order_by('-id_pedido').first()
+
+    # Si existen, derive estados legibles
+    if ultimo_pedido:
         try:
             estado_pedido_legible = dict(Pedido.ESTADO_CHOICES).get(ultimo_pedido.estado, 'No disponible')
         except Exception:
             estado_pedido_legible = 'No disponible'
 
-    # Estado legible del pago de la última venta (solo si existe)
-    estado_pago_venta_legible = None
-    if 'ultima_venta' in locals() and ultima_venta:
+    if ultima_venta:
         try:
             pagos = ultima_venta.pagos.all()
             if pagos.exists():
@@ -52,12 +58,6 @@ def dashboard(request):
     total_productos = Producto.objects.count()
     total_ventas = Venta.objects.count()
     total_pedidos = Pedido.objects.count()
-
-    # Últimos registros
-    ultimo_cliente = Cliente.objects.order_by('-id_cliente').first()
-    ultimo_producto = Producto.objects.order_by('-id_producto').first()
-    ultima_venta = Venta.objects.order_by('-id_venta').first()
-    ultimo_pedido = Pedido.objects.order_by('-id_pedido').first()
 
     # Gráfica: Ventas por mes (últimos 6 meses) - MODIFICADO
     hoy = timezone.now().date()
@@ -120,7 +120,7 @@ def dashboard(request):
     # Productos más vendidos (por cantidad en DetalleVenta)
     productos_mas_vendidos = (
         DetalleVenta.objects.values('producto__nombre')
-        .annotate(cantidad=models.Sum('cantidad'))
+        .annotate(cantidad=Sum('cantidad'))
         .order_by('-cantidad')[:4]
     )
 
@@ -344,7 +344,11 @@ Vencimiento: {fecha_vencimiento}
     elements.append(Spacer(1, 4))
 
     cliente_nombre = venta.id_cliente.nombre_completo if venta.id_cliente else "jose gomez"
-    cliente_email = venta.id_cliente.email if venta.id_cliente else "jose@jhjsad"
+    # El modelo Cliente no tiene necesariamente un campo 'email'.
+    # Obtener el email desde la relación con User si está disponible.
+    cliente_email = "jose@jhjsad"
+    if venta.id_cliente and hasattr(venta.id_cliente, 'user') and venta.id_cliente.user:
+        cliente_email = getattr(venta.id_cliente.user, 'email', cliente_email) or cliente_email
 
     if venta.id_cliente:
         if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.numero_telefono:
@@ -508,11 +512,21 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
-        # Buscar cliente vinculado directamente
+        # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
 
-        # Si no existe, intentar vincularlo o crearlo
-        if not cliente:
+        # Si no existe, intentar buscar por el email del User en la relación
+        if not cliente and getattr(request.user, 'email', None):
+            cliente = Cliente.objects.filter(user__email=request.user.email).first()
+
+        if cliente:
+            # Asegurar la relación con el User y sincronizar nombre
+            cliente.user = request.user
+            cliente.nombre_completo = request.user.get_full_name() or request.user.username
+            # No tocar atributos que no existen en el modelo Cliente (como email o username)
+            cliente.save()
+        else:
+            # Crear uno nuevo solo con los campos que sí existen en Cliente
             cliente = Cliente.objects.create(
                 user=request.user,
                 nombre_completo=request.user.get_full_name() or request.user.username,
@@ -554,32 +568,6 @@ def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
 
-def login(request):
-    """Renombrada para evitar conflicto con la función login de Django"""
-    if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-
-        user = authenticate(request, username=username, password=password)
-
-        if user is not None:
-            auth_login(request, user)
-
-            # Redirigir según el tipo de usuario
-            if hasattr(user, "cliente"):
-                return redirect("index")
-            elif hasattr(user, "proveedor"):
-                return redirect("dashboard_proveedor")
-            elif hasattr(user, "vendedor"):
-                return redirect("dashboard_vendedor")
-            else:
-                return redirect("index")  # genérico
-        else:
-            messages.error(request, "Usuario o contraseña incorrectos")
-            return render(request, "account/login.html")
-    return render(request, "account/login.html")
-
-
 def productos(request):
     productos = Producto.objects.all()
     return render(request,'Pagina_ventas/productos.html',{'productos': productos})
@@ -590,6 +578,7 @@ def ubicacion(request):
 
 def comentario_view(request):
     return render(request, 'Pagina_ventas/comentarios.html')
+
 
 def registro(request):
     if request.method == 'POST':
@@ -639,9 +628,7 @@ def completar_datos_cliente(request):
     cliente, created = Cliente.objects.get_or_create(
         user=request.user,
         defaults={
-            'username': request.user.username,
             'nombre_completo': request.user.get_full_name() or request.user.username,
-            'email': request.user.email or '',
             'Tipo_documento': '',
             'numero_documento': f"TEMP-{request.user.id}",
             'numero_telefono': '',
@@ -653,8 +640,8 @@ def completar_datos_cliente(request):
         if form.is_valid():
             cliente_actualizado = form.save()
 
-            # Sincronizar con User
-            if cliente_actualizado.email != request.user.email:
+            # Sincronizar con User solo si el modelo Cliente tiene 'email'
+            if hasattr(cliente_actualizado, 'email') and cliente_actualizado.email and cliente_actualizado.email != getattr(request.user, 'email', None):
                 request.user.email = cliente_actualizado.email
                 request.user.save()
 
@@ -696,8 +683,8 @@ def debug_cliente(request):
             debug_info = {
                 'user_email': request.user.email,
                 'user_username': request.user.username,
-                'cliente_email': cliente.email,
-                'cliente_username': cliente.username,
+                'cliente_email': getattr(cliente.user, 'email', None) if getattr(cliente, 'user', None) else None,
+                'cliente_username': cliente.user.username if getattr(cliente, 'user', None) else None,
                 'cliente_nombre': cliente.nombre_completo,
             }
         except Cliente.DoesNotExist:

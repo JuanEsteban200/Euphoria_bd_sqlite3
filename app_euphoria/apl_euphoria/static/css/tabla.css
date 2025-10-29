@@ -352,7 +352,12 @@ table {
   padding: 10px 16px;
   font-size: 0.938rem;
   transition: all 0.3s ease;
-}
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
+.form-select:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
+
 
 .form-control:focus {
   border-color: #9b6cc7;
@@ -375,6 +380,13 @@ table {
   box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
   outline: none;
 }
+
+/* Animaciones de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
 
 /* Animaciones de entrada */
 @keyframes fadeInUp {

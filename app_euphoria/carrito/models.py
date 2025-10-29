@@ -1,0 +1,121 @@
+from django.db import models
+from django.contrib.auth.models import User
+from apl_euphoria.models import Producto, Cliente
+from django.core.validators import MinValueValidator
+from decimal import Decimal
+
+
+class Carrito(models.Model):
+    """Modelo para el carrito de compras"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    session_key = models.CharField(max_length=40, null=True, blank=True)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Carrito'
+        verbose_name_plural = 'Carritos'
+
+    def __str__(self):
+        if self.user:
+            return f"Carrito de {self.user.username}"
+        return f"Carrito de sesión {self.session_key}"
+
+    def get_total(self):
+        """Calcula el total del carrito"""
+        total = sum(item.get_subtotal() for item in self.items.all())
+        return total
+
+    def get_cantidad_items(self):
+        """Obtiene la cantidad total de items en el carrito"""
+        return sum(item.cantidad for item in self.items.all())
+
+
+class ItemCarrito(models.Model):
+    """Modelo para los items del carrito"""
+    carrito = models.ForeignKey(Carrito, on_delete=models.CASCADE, related_name='items')
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    cantidad = models.IntegerField(default=1, validators=[MinValueValidator(1)])
+    fecha_agregado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Item de Carrito'
+        verbose_name_plural = 'Items de Carrito'
+        unique_together = ('carrito', 'producto')
+
+    def __str__(self):
+        return f"{self.cantidad} x {self.producto.nombre}"
+
+    def get_subtotal(self):
+        """Calcula el subtotal del item"""
+        return self.producto.precio * self.cantidad
+
+
+class PedidoCarrito(models.Model):
+    """Modelo para los pedidos/órdenes de compra"""
+    ESTADO_CHOICES = [
+        ('pendiente', 'Pendiente de Pago'),
+        ('pagado', 'Pagado'),
+        ('procesando', 'Procesando'),
+        ('enviado', 'Enviado'),
+        ('entregado', 'Entregado'),
+        ('cancelado', 'Cancelado'),
+    ]
+
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
+    numero_pedido = models.CharField(max_length=20, unique=True, editable=False)
+
+    # Datos de envío
+    nombre_completo = models.CharField(max_length=200)
+    telefono = models.CharField(max_length=20)
+    email = models.EmailField()
+    direccion = models.CharField(max_length=255)
+    ciudad = models.CharField(max_length=100)
+    departamento = models.CharField(max_length=100)
+    codigo_postal = models.CharField(max_length=10, blank=True, null=True)
+    notas = models.TextField(blank=True, null=True)
+
+    # Información del pedido
+    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    # Fechas
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Pedido de Carrito'
+        verbose_name_plural = 'Pedidos de Carrito'
+        ordering = ['-fecha_creacion']
+
+    def __str__(self):
+        return f"Pedido {self.numero_pedido} - {self.cliente.nombre_completo}"
+
+    def save(self, *args, **kwargs):
+        if not self.numero_pedido:
+            # Generar número de pedido único
+            import uuid
+            self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
+        super().save(*args, **kwargs)
+
+
+class DetallePedidoCarrito(models.Model):
+    """Modelo para los detalles de cada pedido"""
+    pedido = models.ForeignKey(PedidoCarrito, on_delete=models.CASCADE, related_name='detalles')
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    cantidad = models.IntegerField(validators=[MinValueValidator(1)])
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        verbose_name = 'Detalle de Pedido de Carrito'
+        verbose_name_plural = 'Detalles de Pedidos de Carrito'
+
+    def __str__(self):
+        return f"{self.cantidad} x {self.producto.nombre} - Pedido {self.pedido.numero_pedido}"
+
+    def save(self, *args, **kwargs):
+        # Calcular subtotal automáticamente
+        self.subtotal = self.cantidad * self.precio_unitario
+        super().save(*args, **kwargs)
+

@@ -1,0 +1,67 @@
+from django.contrib import admin
+from .models import Carrito, ItemCarrito, PedidoCarrito, DetallePedidoCarrito
+
+
+class ItemCarritoInline(admin.TabularInline):
+    model = ItemCarrito
+    extra = 0
+    readonly_fields = ('fecha_agregado',)
+
+
+@admin.register(Carrito)
+class CarritoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'user', 'session_key', 'get_cantidad_items', 'get_total', 'fecha_creacion')
+    list_filter = ('fecha_creacion', 'fecha_actualizacion')
+    search_fields = ('user__username', 'session_key')
+    inlines = [ItemCarritoInline]
+    readonly_fields = ('fecha_creacion', 'fecha_actualizacion')
+
+
+@admin.register(ItemCarrito)
+class ItemCarritoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'carrito', 'producto', 'cantidad', 'get_subtotal', 'fecha_agregado')
+    list_filter = ('fecha_agregado',)
+    search_fields = ('producto__nombre', 'carrito__user__username')
+    readonly_fields = ('fecha_agregado',)
+
+
+class DetallePedidoCarritoInline(admin.TabularInline):
+    model = DetallePedidoCarrito
+    extra = 0
+    readonly_fields = ('subtotal',)
+
+
+@admin.register(PedidoCarrito)
+class PedidoCarritoAdmin(admin.ModelAdmin):
+    list_display = (
+        'numero_pedido', 'cliente', 'nombre_completo', 'total',
+        'estado', 'fecha_creacion'
+    )
+    list_filter = ('estado', 'fecha_creacion', 'ciudad')
+    search_fields = ('numero_pedido', 'nombre_completo', 'email', 'cliente__nombre_completo')
+    readonly_fields = ('numero_pedido', 'fecha_creacion', 'fecha_actualizacion')
+    inlines = [DetallePedidoCarritoInline]
+
+    fieldsets = (
+        ('Información del Pedido', {
+            'fields': ('numero_pedido', 'cliente', 'estado', 'total')
+        }),
+        ('Datos de Envío', {
+            'fields': (
+                'nombre_completo', 'telefono', 'email',
+                'direccion', 'ciudad', 'departamento', 'codigo_postal'
+            )
+        }),
+        ('Notas y Fechas', {
+            'fields': ('notas', 'fecha_creacion', 'fecha_actualizacion')
+        }),
+    )
+
+
+@admin.register(DetallePedidoCarrito)
+class DetallePedidoCarritoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'pedido', 'producto', 'cantidad', 'precio_unitario', 'subtotal')
+    list_filter = ('pedido__estado',)
+    search_fields = ('pedido__numero_pedido', 'producto__nombre')
+    readonly_fields = ('subtotal',)
+
