@@ -1,5 +1,7 @@
-{% extends "body.html" %}
-{% load widget_tweaks %}
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Lista de Clientes - Euphoria{% endblock %}
 
 {% block content %}
 <div class="form-container">
@@ -12,7 +14,7 @@
       </div>
     {% endfor %}
   {% endif %}
-  <form method="post" id="clienteForm">
+  <form method="post" id="clienteForm" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
@@ -33,4 +35,3 @@
 
 
 {% endblock %}
-

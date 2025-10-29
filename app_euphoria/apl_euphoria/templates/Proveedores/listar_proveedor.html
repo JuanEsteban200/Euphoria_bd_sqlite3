@@ -16,21 +16,28 @@
       <thead>
         <tr>
           <th>Id</th>
-          <th>Nombre</th>
-          <th>Dirección</th>
+          <th>Nombre Empresa</th>
+          <th>NIT</th>
+          <th>Representante</th>
           <th>Teléfono</th>
           <th>Correo</th>
-          <th>Acciones</th>
-        
+          <th>Productos/Servicios</th>
+          <th>Ciudad</th>
+          <th>Dirección</th>
+          <th>Acciones</th>    
       </thead>
       <tbody>
-        {% for proveedor in object_list %}
+        {% for proveedor in proveedores %}
         <tr>
           <td>{{ proveedor.id_proveedor }}</td>
-          <td>{{ proveedor.nombre }}</td>
-          <td>{{ proveedor.direccion }}</td>
+          <td>{{ proveedor.nombre_Empresa }}</td>
+          <td>{{ proveedor.Nit }}</td>
+          <td>{{ proveedor.representante }}</td>
           <td>{{ proveedor.telefono }}</td>
           <td>{{ proveedor.correo }}</td>
+          <td>{{ proveedor.productos_servicios }}</td>
+          <td>{{ proveedor.ciudad }}</td>
+          <td>{{ proveedor.direccion }}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar">
               <i class='fas fa-edit'></i>

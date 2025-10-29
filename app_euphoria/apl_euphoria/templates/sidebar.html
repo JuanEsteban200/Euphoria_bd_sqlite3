@@ -1,5 +1,4 @@
 {% load static %}
-
     <!-- Sidebar/Navegacion -->
     <div class="sidebar">
         <div class="sidebar-header">
@@ -22,7 +21,7 @@
 <ul class="sidebar-menu">
     <!-- Dashboard -->
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="#">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
             <span class="nav-icon"><i class="fas fa-home"></i></span>
             <span class="sidebar-text">Dashboard</span>
         </a>
@@ -94,8 +93,11 @@
         </a>
     </li>
 </ul>
-        
-        
+
+
+
     </div>
+
+
    
     

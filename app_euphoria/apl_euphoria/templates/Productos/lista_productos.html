@@ -1,109 +1,19 @@
 {% extends 'body.html' %}
 {% load static %}
 
-<<<<<<< HEAD
-<style>
-.btn-success.btn-sm {     
-  background-color: #d170f1 !important; /* verde Bootstrap */
-  border: NONE;
-  color: #fff !important;
-}       
-.btn-success.btn-sm:hover, .btn-success.btn-sm:focus {
-  background-color: #C79CFF !important;
-  border-color: #1e7e34 !important;
-  color: #fff !important;
-}
-.btn-editar {
-  background-color: #6fa7ca !important; /* azul Bootstrap */
-  border: NONE;
-  color: #fff !important;
-}
-</style>
-
-<!-- Contenido -->
-<div class="content-wrapper">
-  <section class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-md-12">
-          <h1>Lista de Productos</h1>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="content">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">Tabla de Productos</h3>
-              <div class="card-tools">
-                <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-success btn-sm">
-                  <i class="fas fa-plus"></i> Agregar producto
-                </a>
-              </div>
-            </div>
-
-            <div class="card-body">
-              <table id="tabla-productos" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-                <thead>
-                  <tr>
-                    <th>Id producto</th>
-                    <th>Nombre</th>
-                    <th>Precio</th>
-                    <th>Stock</th>
-                    <th>Categoria</th>
-                    <th>Marca</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for producto in object_list %}
-                  <tr>
-                    <td>{{ producto.id_producto  }}</td>
-                    <td>{{ producto.nombre }}</td>
-                    <td>{{ producto.precio }}</td>
-                    <td>{{ producto.stock }}</td>
-                    <td>{{ producto.categoria }}</td>
-                    <td>{{ producto.marca }}</td>
-                    <td>
-                      <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
-                        <i class='fas fa-edit'></i>
-                      </a>
-                      <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" 
-                        <i class='far fa-trash-alt'></i>
-                      </a> 
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- Estilos DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-
-<!-- Scripts DataTables -->
-=======
 {% block title %}Lista de Productos - Euphoria{% endblock %}
 
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Tabla de Productos</h3>
+    
+    {% if perms.apl_euphoria.add_producto %}
     <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-primary btn-sm">
       <i class="fas fa-plus me-1"></i> Agregar producto
     </a>
+    {% endif %}
+    
   </div>
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
@@ -141,16 +51,23 @@
             {% endif %}
           </td>
           <td class="text-center">
+
+            {% if perms.apl_euphoria.change_producto %}
             <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" 
                class="btn btn-info btn-xs btn-editar" 
                data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}">
               <i class="fas fa-edit"></i>
             </a>
+            {% endif %}
+
+            {% if perms.apl_euphoria.delete_producto %}
             <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" 
                class="btn btn-danger btn-xs btn-eliminar" 
                data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}">
               <i class="far fa-trash-alt"></i>
             </a>
+            {% endif %}
+
           </td>
         </tr>
         {% endfor %}
@@ -159,6 +76,7 @@
   </div>
 </div>
 
+<!-- Modal imagen -->
 <div class="modal fade" id="imagenModal" tabindex="-1" aria-labelledby="imagenModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-custom-size">
     <div class="modal-content">
@@ -180,91 +98,29 @@
 {% block extra_scripts %}
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
->>>>>>> 276192c6b0e712fef0f95bded83a533b43c53474
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<<<<<<< HEAD
-<!-- Script SweetAlert + DataTables Init -->
-<script>
-  $(document).ready(function () {
-    $('#tabla-productos').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing:     "Procesando...",
-        sLengthMenu:     "Mostrar MENU registros",
-        sZeroRecords:    "No se encontraron resultados",
-        sEmptyTable:     "Ningún dato disponible en esta tabla",
-        sInfo:           "Mostrando START a END de TOTAL registros",
-        sInfoEmpty:      "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered:   "(filtrado de MAX registros totales)",
-        sSearch:         "Buscar:",
-        oPaginate: {
-          sFirst:    "Primero",
-          sLast:     "Último",
-          sNext:     "Siguiente",
-          sPrevious: "Anterior"
-=======
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 $(document).ready(function () {
-    // Inicialización de la DataTable
     $('#tabla-generica').DataTable({
         responsive: {
-            details: {
-                type: 'column'
-            }
->>>>>>> 276192c6b0e712fef0f95bded83a533b43c53474
+            details: { type: 'column' }
         },
         columnDefs: [
-            {
-                className: 'control',
-                orderable: false,
-                targets: 0
-            },
-            {
-                responsivePriority: 1,
-                targets: 1 // Id
-            },
-            {
-                responsivePriority: 2,
-                targets: 2 // Nombre
-            },
-            {
-                responsivePriority: 3,
-                targets: 1 // Acciones
-            },
-            {
-                orderable: false,
-                searchable: false,
-                targets: [7, 8] // Imagen (índice 7) y Acciones (índice 8)
-            }
+            { className: 'control', orderable: false, targets: 0 },
+            { responsivePriority: 1, targets: 1 },
+            { responsivePriority: 2, targets: 2 },
+            { responsivePriority: 3, targets: 1 },
+            { orderable: false, searchable: false, targets: [7, 8] }
         ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
-        language: {
-            url: '../../static/json/es-ES.json',
-            sProcessing: "Procesando...",
-            sLengthMenu: "Mostrar _MENU_ registros",
-            sZeroRecords: "No se encontraron resultados",
-            sEmptyTable: "Ningún dato disponible en esta tabla",
-            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            sInfoEmpty: "Mostrando 0 de 0 registros",
-            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-            sSearch: "Buscar:",
-            oPaginate: {
-                sFirst: "Primero",
-                sLast: "Último",
-                sNext: "Siguiente",
-                sPrevious: "Anterior"
-            }
-        }
+        language: { url: '../../static/json/es-ES.json' }
     });
 
     // Modal de imagen
@@ -274,7 +130,7 @@ $(document).ready(function () {
         new bootstrap.Modal(document.getElementById('imagenModal')).show();
     });
 
-    // Botón editar
+    // Confirmación editar
     $(document).on('click', '.btn-editar', function(e) {
         e.preventDefault();
         var url = $(this).data('url');
@@ -290,55 +146,6 @@ $(document).ready(function () {
         });
     });
 
-<<<<<<< HEAD
-    // Botón eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
-<<<<<<< HEAD
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Eliminar Producto',
-        text: '¿Deseas eliminar este producto?',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
-  });
-</script>
-
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Estilo personalizado (opcional) -->
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-=======
-        e.preventDefault();
-        var url = $(this).data('url');
-        Swal.fire({
-            title: 'Eliminar Producto',
-            text: '¿Está seguro de que deseas eliminar este producto?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then(result => {
-            if (result.isConfirmed) window.location.href = url;
-        });
-    });
-
-=======
->>>>>>> ee4f9e510816d9a86b758b4a13b9aadea06290cc
     // Mensajes flash
     {% if messages %}
       {% for message in messages %}
@@ -358,5 +165,4 @@ $(document).ready(function () {
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
->>>>>>> 276192c6b0e712fef0f95bded83a533b43c53474
 {% endblock %}

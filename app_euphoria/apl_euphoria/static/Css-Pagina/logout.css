@@ -1,0 +1,131 @@
+/* =================== RESET Y FUENTE =================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* =================== BODY =================== */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(
+              rgba(0, 0, 0, 0.6), 
+              rgba(0, 0, 0, 0.6)
+            ), 
+            url("/static/img-pagina/fondologin2.webp") no-repeat center center;
+  background-size: cover;
+  overflow: hidden;
+}
+
+/* =================== CONTENEDOR =================== */
+.container {
+  width: 100vw;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  perspective: 1000px;
+}
+
+/* =================== CARD =================== */
+.card {
+  width: 100%;
+  max-width: 420px;
+  min-width: 280px;
+  border-radius: 15px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  height: 450px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* =================== FORMULARIO =================== */
+.form-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+/* =================== LOGO =================== */
+.logo {
+  text-align: center;
+}
+
+.logo img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+/* =================== TITULO =================== */
+.titulo-login {
+  font-size: 1.2rem;
+  color: #6a11cb;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* =================== TEXTO =================== */
+.text-center {
+  text-align: center;
+  font-size: 14px;
+  margin: 20px 0;
+}
+
+/* =================== BOTÓN =================== */
+.btn {
+  width: 80%;
+  margin: 0 auto;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #cc1955;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: block;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* =================== LINKS =================== */
+.links {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.links a {
+  color: #6a11cb;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}

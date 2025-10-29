@@ -1,0 +1,72 @@
+{% load static %}
+<!-- Agrega Swiper CSS en el <head> o antes del carrusel -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+
+<div class="swiper mySwiper">
+    <div class="swiper-wrapper" id="carrucel">
+        <!-- Slide 1 -->
+        <div class="swiper-slide">
+            <img src="{% static 'img-pagina/model-career-kit-still-life.jpg' %}">
+            <div class="slide-content">
+                <h2>Bienvenido a EUPHORIA</h2>
+                <p>Explora nuestras ofertas y productos exclusivos.</p>
+                <a href="#productos" class="btn">Ver más</a>
+            </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="swiper-slide">
+            <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}">
+            <div class="slide-content">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>Compra Fácil y Rápido</h2>
+                <p>Descubre los mejores productos en nuestra tienda.</p>
+            </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="swiper-slide">
+            <img src="{% static 'img-pagina/close-up-drops-morning-dew-spider-web-early-morning-sun-natural-abstract-background.jpg' %}">
+            <div class="slide-content">
+                <i class="fas fa-leaf" style="font-size:48px;color:green"></i>
+                <h2>Naturaleza y Belleza</h2>
+                <p>Disfruta de productos inspirados en la naturaleza.</p>
+            </div>
+        </div>
+        <!-- Slide 4 -->
+        <div class="swiper-slide">
+            <img src="{% static 'img-pagina/fondo.jpg' %}">
+            <div class="slide-content">
+                <i class="fas fa-pump-soap cosmetic-icon" style="font-size:48px;color:#c2185b"></i>
+                <h2>Siempre bella y radiante</h2>
+                <p>Disfruta de productos con colores inolvidables.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles -->
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-next"></div>
+    <div class="swiper-button-prev"></div>
+</div>
+
+<!-- Agrega Swiper JS antes de tu script de inicialización -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+<script>
+    /* --- Inicialización del carrusel Swiper --- */
+    const swiper = new Swiper('.mySwiper', {
+        loop: true,
+        autoplay: {
+            delay: 3000,
+            disableOnInteraction: false,
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+        effect: 'slide',
+        speed: 600,
+    });
+</script>
