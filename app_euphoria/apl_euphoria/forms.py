@@ -16,9 +16,19 @@ from django_select2.forms import Select2Widget
 from django.forms import inlineformset_factory
 import random
 import string
+from django.contrib.auth.models import User
 
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
+    # Campos de usuario para gestionar el User asociado (igual que ClienteForm)
+    username = forms.CharField(label="Nombre de usuario", required=True)
+    email = forms.EmailField(label="Correo electrónico", required=True)
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False
+    )
+
     class Meta:
         model = Vendedor
         fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion', 'estado']
@@ -33,17 +43,107 @@ class VendedorForm(forms.ModelForm):
 
             }
 
-    def clean_nombre(self):
-        nombre_completo = self.cleaned_data.get('nombre_completo')
-        if not nombre_completo:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre_completo
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Si estamos editando un vendedor existente, rellenamos los campos del user
+        if self.instance and getattr(self.instance, 'pk', None):
+            try:
+                user = self.instance.user
+                self.fields['username'].initial = user.username
+                self.fields['email'].initial = user.email
+            except Exception:
+                pass
+
+    def clean_numero_documento(self):
+        numero = self.cleaned_data.get('numero_documento')
+        if not numero:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        return numero
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
         if telefono and not telefono.isdigit():
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
+
+    def save(self, commit=True):
+        vendedor = super().save(commit=False)
+
+        # Si ya existe, actualiza el usuario
+        if getattr(vendedor, 'user_id', None):
+            user = vendedor.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+            if password:
+                user.set_password(password)
+            user.save()
+        else:
+            # Crear nuevo User
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            vendedor.user = user
+
+        if commit:
+            vendedor.save()
+
+        return vendedor
+
+
+# Si no existe un AdministradorForm, lo definimos con la misma lógica
+class AdministradorForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario", required=True)
+    email = forms.EmailField(label="Correo electrónico", required=True)
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False
+    )
+
+    class Meta:
+        model = Administrador
+        fields = ['nombre', 'tipo_documento', 'numero_documento', 'direccion', 'telefono']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and getattr(self.instance, 'pk', None):
+            try:
+                user = self.instance.user
+                self.fields['username'].initial = user.username
+                self.fields['email'].initial = user.email
+            except Exception:
+                pass
+
+    def clean_numero_documento(self):
+        numero = self.cleaned_data.get('numero_documento')
+        if not numero:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        return numero
+
+    def save(self, commit=True):
+        administrador = super().save(commit=False)
+
+        if getattr(administrador, 'user_id', None):
+            user = administrador.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+            if password:
+                user.set_password(password)
+            user.save()
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            administrador.user = user
+
+        if commit:
+            administrador.save()
+
+        return administrador
 
 from django import forms
 from dal import autocomplete
@@ -101,7 +201,7 @@ class ClienteForm(forms.ModelForm):
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
-            password = self.cleaned_data['password']
+            password = self.cleaned_data.get('password')
             user = User.objects.create_user(username=username, email=email, password=password)
             cliente.user = user
 
@@ -1116,28 +1216,74 @@ class ProveedorForm(forms.ModelForm):
         return correo
 
 class AdministradorForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario")
+    email = forms.EmailField(label="Correo electrónico")
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False  # no obligamos a cambiarla al editar
+    )
+
     class Meta:
         model = Administrador
         fields = ['nombre', 'telefono']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del administrador'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Si estamos editando un administrador existente, cargamos los datos del usuario
+        if self.instance and self.instance.pk and self.instance.user:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
+
+    def delete(self, *args, **kwargs):
+        user = self.user
+        super().delete(*args, **kwargs)
+        user.delete()
+
+    def save(self, commit=True):
+        admin = super().save(commit=False)
+
+        # Si ya existe el usuario, lo actualiza
+        if admin.user_id:
+            user = admin.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+
+            if password:
+                user.set_password(password)  # solo si se cambió
+            user.save()
+
+        # Si no existe (nuevo registro)
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            admin.user = user
+
+        if commit:
+            admin.save()
+
+        return admin
+
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
+            if not nombre:
+                raise forms.ValidationError("El campo Nombre es obligatorio.")
+            return nombre
 
-
-
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-        if telefono and not telefono.isdigit():
-            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return telefono
+        def clean_telefono(self):
+            telefono = self.cleaned_data.get('telefono')
+            if telefono and not telefono.isdigit():
+                raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+            return telefono
 
 class PqrForm(forms.ModelForm):
     class Meta:
