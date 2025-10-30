@@ -345,23 +345,27 @@ table {
   margin-bottom: 24px;
 }
 
-/* Búsqueda y controles (Estilos originales de la tabla para los inputs) */
+/* Búsqueda y controles */
 .form-control {
   border: 1.5px solid #e9e4f0;
   border-radius: 10px;
   padding: 10px 16px;
   font-size: 0.938rem;
   transition: all 0.3s ease;
-}
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
+.form-select:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
 
-/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA EL INPUT DE BÚSQUEDA */
+
 .form-control:focus {
   border-color: #9b6cc7;
   box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
   outline: none;
 }
 
-/* Select personalizado (Estilos originales de la tabla) */
+/* Select personalizado */
 .form-select {
   border: 1.5px solid #e9e4f0;
   border-radius: 10px;
@@ -371,13 +375,18 @@ table {
   cursor: pointer;
 }
 
-/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
 .form-select:focus {
   border-color: #9b6cc7;
   box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
   outline: none;
 }
 
+/* Animaciones de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
 
 /* Animaciones de entrada */
 @keyframes fadeInUp {
@@ -517,114 +526,4 @@ table {
   white-space: nowrap;
   z-index: 1000;
   margin-bottom: 8px;
-}
-
-
-/* ======================================================= */
-/* === AJUSTES DE SELECT2 (CONSERVANDO ESTILOS DE TABLA) === */
-/* ======================================================= */
-
-/* Se eliminan las reglas redundantes para .form-control y .form-select */
-/* Se eliminan las reglas de hover/focus que anulaban el foco morado */
-
-/* === Select2: Campo de Selección (Contenedor Principal) === */
-.select2-container {
-  width: 100% !important; /* Ancho total del select2 */
-}
-
-.select2-container--default .select2-selection--single {
-  /* Propiedades unificadas con .form-control y .form-select */
-  background-color: #fff !important;
-  border: 1.5px solid #e9e4f0 !important; /* gris permanente */
-  border-radius: 10px !important;
-  height: 44px !important;
-  padding: 6px 12px !important;
-  font-size: 0.938rem !important;
-  display: flex !important;
-  align-items: center !important;
-  box-sizing: border-box !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-/* Texto dentro del select2 */
-.select2-container--default .select2-selection--single .select2-selection__rendered {
-  color: #000000 !important;
-  line-height: 28px !important;
-  padding-left: 0 !important;
-}
-
-/* Foco del Select2 (ELIMINA EL CONTORNO MORADO/BOX-SHADOW) */
-.select2-container--default.select2-container--open .select2-selection--single,
-.select2-container--default .select2-selection--single:focus {
-  border-color: #e9e4f0 !important; /* Mantiene el borde gris original */
-  box-shadow: none !important;      /* ELIMINADO: el contorno morado */
-  outline: none !important;
-}
-.select2-container--default .select2-selection--single:hover {
-   border-color: #e9e4f0 !important;
-}
-
-/* Flecha del select2 */
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-  height: 100% !important;
-  right: 12px !important;
-}
-
-
-/* === Select2: Menú Desplegable (Dropdown y Opciones) === */
-
-/* Contenedor principal del menú desplegable */
-.select2-container--default .select2-dropdown {
-    border: 1.5px solid #e9e4f0 !important; /* Borde consistente */
-    border-radius: 10px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
-    margin-top: -1px; /* Soluciona la separación visual */
-}
-
-/* Contenedor de las opciones */
-.select2-container--default .select2-results > .select2-results__options {
-    background: #fff !important; /* Fondo blanco consistente */
-    padding: 0;
-}
-
-/* Estilo de la opción resaltada (MANTIENE el color morado sutil para el hover del ítem) */
-.select2-container--default .select2-results__option--highlighted[aria-selected] {
-  background: #d9b5f6 !important;
-  color: #222121 !important;
-  font-size: 15px;
-}
-
-/* Opciones del menú */
-.select2-container--default .select2-results__option {
-  padding: 10px 16px !important;
-  color: #24282f !important;
-}
-
-/* === Select2: Campo de Búsqueda Interna === */
-
-/* Contenedor del campo de búsqueda */
-.select2-container--default .select2-search--dropdown {
-    padding: 10px 10px 0 10px !important;
-}
-
-/* El campo de input de búsqueda */
-.select2-container--default .select2-search--dropdown .select2-search__field {
-    height: 44px !important;
-    line-height: 1.5 !important;
-    color: #24282f !important;
-    border: 1.5px solid #e9e4f0 !important; /* Gris permanente */
-    border-radius: 10px !important;
-    background-color: #fff !important;
-    box-shadow: none !important;
-    outline: none !important;
-    padding: 6px 12px !important;
-    width: 100% !important;
-}
-
-/* Foco del campo de búsqueda (ELIMINA EL CONTORNO MORADO/BOX-SHADOW) */
-.select2-container--default .select2-search--dropdown .select2-search__field:focus {
-    border-color: #e9e4f0 !important; /* Mantiene el borde gris original */
-    box-shadow: none !important;      /* ELIMINADO: el contorno morado */
-    outline: none !important;
 }

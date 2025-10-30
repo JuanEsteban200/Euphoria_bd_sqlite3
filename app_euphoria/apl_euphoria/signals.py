@@ -12,32 +12,15 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
     Crear o actualizar cliente cuando se crea/modifica un usuario
     NO crear cliente para superusuarios o staff (administradores)
     """
+    if instance.is_superuser or instance.is_staff:
+        # No gestionamos clientes para administradores
+        return
+
     if created:
-        # NO crear cliente para superusuarios o staff
-        if instance.is_superuser or instance.is_staff:
-            print(f"⚠️ Usuario {instance.username} es superusuario/staff, NO se crea Cliente")
-            return
-
         try:
-            # Evitar duplicados por email
-            cliente_existente = Cliente.objects.filter(email=instance.email).first()
-
-            if cliente_existente:
-                # Si ya existe, vincular con el usuario si no lo tiene
-                if not cliente_existente.user:
-                    cliente_existente.user = instance
-                    cliente_existente.username = instance.username
-                    cliente_existente.save()
-                    print(f"🔗 Cliente existente vinculado a usuario: {instance.username}")
-                else:
-                    print(f"⚠️ Ya existe cliente con email {instance.email}, no se crea duplicado")
-                return
-
-            # Crear cliente nuevo
+            # Crear cliente nuevo vinculado al User
             Cliente.objects.create(
                 user=instance,
-                username=instance.username,
-                email=instance.email,
                 nombre_completo=instance.get_full_name() or instance.username,
                 Tipo_documento='',
                 numero_documento=f"TEMP-{instance.id}",
@@ -47,31 +30,14 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
 
         except IntegrityError as e:
             print(f"❌ Error de integridad al crear cliente: {e}")
-
         except Exception as e:
             print(f"❌ Error inesperado creando cliente: {e}")
 
     else:
-        # NO sincronizar cliente para superusuarios o staff
-        if instance.is_superuser or instance.is_staff:
-            return
-
-        # Usuario actualizado → sincronizar datos del cliente
+        # Usuario actualizado → sincronizar datos del cliente (si existe)
         try:
             cliente = instance.cliente
             cliente_actualizado = False
-
-            if cliente.email != instance.email:
-                otro = Cliente.objects.filter(email=instance.email).exclude(user=instance).first()
-                if not otro:  # solo actualizar si el email no está tomado
-                    cliente.email = instance.email
-                    cliente_actualizado = True
-                else:
-                    print(f"⚠️ No se actualiza email {instance.email}, ya existe en otro cliente")
-
-            if cliente.username != instance.username:
-                cliente.username = instance.username
-                cliente_actualizado = True
 
             nuevo_nombre = instance.get_full_name() or instance.username
             if not cliente.nombre_completo or cliente.nombre_completo == instance.username:
@@ -87,8 +53,6 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
             try:
                 Cliente.objects.create(
                     user=instance,
-                    username=instance.username,
-                    email=instance.email,
                     nombre_completo=instance.get_full_name() or instance.username,
                     Tipo_documento='',
                     numero_documento=f"TEMP-{instance.id}",
@@ -108,25 +72,31 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
 
 def limpiar_clientes_duplicados():
     """
-    Elimina duplicados de Cliente por email, manteniendo solo uno.
+    Elimina duplicados de Cliente por email del User relacionado, manteniendo solo uno.
     Usar en shell:
     >>> from apl_euphoria.signals import limpiar_clientes_duplicados
     >>> limpiar_clientes_duplicados()
     """
     from django.db.models import Count
 
-    emails_duplicados = Cliente.objects.values('email').annotate(
-        count=Count('email')
-    ).filter(count__gt=1, email__isnull=False).exclude(email='')
+    emails_duplicados = (
+        Cliente.objects
+        .values('user__email')
+        .annotate(count=Count('user__email'))
+        .filter(count__gt=1)
+    )
 
     for item in emails_duplicados:
-        email = item['email']
-        clientes = Cliente.objects.filter(email=email).order_by('fecha_registro')
+        email = item.get('user__email')
+        if not email:
+            continue
+
+        clientes = Cliente.objects.filter(user__email=email).order_by('fecha_registro')
 
         print(f"\n📧 Email duplicado: {email} (total {clientes.count()})")
 
-        # Mantener el primero con user o el más antiguo
-        principal = clientes.filter(user__isnull=False).first() or clientes.first()
+        # Mantener el primero con user o el más antiguo (todos tienen user en este filtro)
+        principal = clientes.first()
 
         # Borrar el resto
         duplicados = clientes.exclude(id=principal.id)
@@ -148,9 +118,12 @@ def verificar_integridad_clientes():
 
     usuarios_sin_cliente = User.objects.filter(cliente__isnull=True)
     clientes_sin_usuario = Cliente.objects.filter(user__isnull=True)
-    emails_duplicados = Cliente.objects.values('email').annotate(
-        count=Count('email')
-    ).filter(count__gt=1, email__isnull=False).exclude(email='')
+    emails_duplicados = (
+        Cliente.objects
+        .values('user__email')
+        .annotate(count=Count('user__email'))
+        .filter(count__gt=1)
+    )
 
     print(f"👤 Usuarios sin cliente: {usuarios_sin_cliente.count()}")
     print(f"📋 Clientes sin usuario: {clientes_sin_usuario.count()}")

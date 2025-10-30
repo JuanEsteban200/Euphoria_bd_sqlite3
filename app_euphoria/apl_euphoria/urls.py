@@ -17,7 +17,7 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
-
+from apl_euphoria import views
 
 app_name = 'apl_euphoria'
 
@@ -159,6 +159,16 @@ urlpatterns = [
     # Autocomplete URLs
    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+
+    #path('login/', views.login, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+
+    # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
+    path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),
+    # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
+    path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
+    # Endpoint de depuración para ver el valor en sesión (temporal)
+    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),

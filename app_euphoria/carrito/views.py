@@ -276,7 +276,7 @@ def checkout(request):
         initial_data = {
             'nombre_completo': cliente.nombre_completo,
             'telefono': cliente.numero_telefono,
-            'email': cliente.email,
+            'email': getattr(getattr(cliente, 'user', None), 'email', ''),
         }
         form = CheckoutForm(initial=initial_data)
 
@@ -319,4 +319,3 @@ def mis_pedidos(request):
     }
 
     return render(request, 'carrito/mis_pedidos.html', context)
-

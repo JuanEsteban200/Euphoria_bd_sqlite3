@@ -15,9 +15,12 @@ TIPO_DOCUMENTO_CHOICES = [
 ]
 
 class Administrador(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador")
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
-    correo = models.CharField(max_length=100)
+    tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=20, unique=True)
+    direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
     
     def __str__(self):
@@ -46,24 +49,18 @@ class Producto(models.Model):
 class Cliente(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
     id_cliente = models.AutoField(primary_key=True)
-    username = models.CharField(max_length=150, unique=True)
-    email = models.EmailField(unique=True)
-    nombre_completo = models.CharField(max_length=200, unique=True)
-    Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
-    numero_documento = models.CharField(
-        max_length=50,
-        unique=True,
-        null=True,
-        blank=True
-    )
+    nombre_completo = models.CharField(max_length=200, blank=True, null=True)  # <--- asegúrate de esto
+    Tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=50, unique=True, null=True, blank=True)
     numero_telefono = models.CharField(max_length=20)
     fecha_registro = models.DateField(auto_now_add=True)
 
     def __str__(self):
-        return self.nombre_completo or self.username
+        return self.user.get_full_name() or self.user.username
 
 
 class Vendedor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="vendedor")
     ESTADOV_CHOICES = [
         ('A', 'Activo'),
         ('I', 'Inactivo'),
@@ -77,7 +74,6 @@ class Vendedor(models.Model):
     )
     numero_documento = models.CharField(max_length=20, unique=True)
     telefono = models.CharField(max_length=20)
-    correo = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
     estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
 
@@ -403,6 +399,7 @@ class MarcaCosmetico(models.Model):
 
 
 class Pqr(models.Model):
+    id_pqr = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     correo_cliente = models.EmailField()
     calificacion = models.IntegerField(

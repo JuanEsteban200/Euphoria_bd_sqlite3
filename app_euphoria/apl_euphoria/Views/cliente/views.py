@@ -34,6 +34,22 @@ class ClienteUpdateView(UpdateView):
         messages.success(self.request, "Cliente editado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
 
+    def get_form_kwargs(self):
+        """
+        Pasamos la instancia del cliente al formulario, para que éste
+        pueda cargar los datos del usuario asociado (username, email, etc.)
+        """
+        kwargs = super().get_form_kwargs()
+        kwargs['instance'] = self.get_object()
+        return kwargs
+
+    def form_valid(self, form):
+        """
+        Guarda tanto los datos del cliente como del usuario.
+        """
+        form.save()
+        return super().form_valid(form)
+
 class ClienteDeleteView(DeleteView):
     model = Cliente
     template_name = "Clientes/eliminar.html"

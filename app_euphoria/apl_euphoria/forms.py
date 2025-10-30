@@ -21,14 +21,13 @@ import string
 class VendedorForm(forms.ModelForm):
     class Meta:
         model = Vendedor
-        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'correo', 'direccion', 'estado']
+        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion', 'estado']
         widgets = {
 
             'nombre_completo': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor', 'required': False}),
             'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
             'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
             'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
-            'correo': forms.EmailInput(attrs={ 'placeholder':'Correo del vendedor'}),
             'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
             'estado': forms.Select(attrs={'class': 'form-control'}),
 
@@ -46,17 +45,6 @@ class VendedorForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
 
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
-
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
-            raise forms.ValidationError("El formato del correo no es válido.")
-
-        return correo
 from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
@@ -74,35 +62,53 @@ from django.urls import reverse_lazy
 from django.core.validators import validate_email
 
 class ClienteForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario")
+    email = forms.EmailField(label="Correo electrónico")
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False  # no obligamos a cambiarla al editar
+    )
+
     class Meta:
         model = Cliente
-        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','email', 'numero_telefono']
-        widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
-            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
-            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
-            'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
-        }
+        fields = ['nombre_completo','Tipo_documento', 'numero_documento', 'numero_telefono']
 
-    def clean_numero_telefono(self):
-        numero_telefono = self.cleaned_data.get('numero_telefono')
-        if numero_telefono and not numero_telefono.isdigit():
-            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return numero_telefono
-    
-    def clean_email(self):
-        email = self.cleaned_data.get('correo')
-        if not email:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, email):
-            raise forms.ValidationError("El formato del correo no es válido.")
+        # Si estamos editando un cliente existente, rellenamos los campos del user
+        if self.instance and self.instance.pk:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
 
-        return email
-    
+    def save(self, commit=True):
+        cliente = super().save(commit=False)
+
+        # Si ya existe, actualiza el usuario
+        if cliente.user_id:
+            user = cliente.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+
+            if password:
+                user.set_password(password)  # solo si el usuario quiso cambiarla
+            user.save()
+
+        # Si no existe (registro nuevo)
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data['password']
+            user = User.objects.create_user(username=username, email=email, password=password)
+            cliente.user = user
+
+        if commit:
+            cliente.save()
+
+        return cliente
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
     class Meta:
@@ -1112,7 +1118,7 @@ class ProveedorForm(forms.ModelForm):
 class AdministradorForm(forms.ModelForm):
     class Meta:
         model = Administrador
-        fields = ['nombre', 'correo', 'telefono']
+        fields = ['nombre', 'telefono']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
             'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del administrador'}),
@@ -1125,17 +1131,7 @@ class AdministradorForm(forms.ModelForm):
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
 
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
-            raise forms.ValidationError("El formato del correo no es válido.")
-
-        return correo
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
