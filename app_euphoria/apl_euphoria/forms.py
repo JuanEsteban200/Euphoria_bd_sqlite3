@@ -307,7 +307,10 @@ class PromocionForm(forms.ModelForm):
 class PedidoForm(forms.ModelForm):
     class Meta:
         model = Pedido
-        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']
+        fields = [
+            'id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones',
+            'fecha_entrega', 'direccion_entrega', 'telefono_contacto', 'id_vendedor'
+        ]
         widgets = {
             'id_cliente': Select2Widget(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -315,12 +318,23 @@ class PedidoForm(forms.ModelForm):
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
             'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'direccion_entrega': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección de entrega'}),
+            'telefono_contacto': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono de contacto'}),
+            'id_vendedor': Select2Widget(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
         self.fields['id_cliente'].empty_label = "Seleccione un cliente"
+
+        # Vendedores activos para el pedido
+        try:
+            self.fields['id_vendedor'].queryset = Vendedor.objects.filter(estado='A').order_by('nombre_completo')
+            self.fields['id_vendedor'].empty_label = "Seleccione un responsable (opcional)"
+        except Exception:
+            self.fields['id_vendedor'].queryset = Vendedor.objects.none()
+            self.fields['id_vendedor'].empty_label = "No hay vendedores disponibles"
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -332,6 +346,29 @@ class PedidoForm(forms.ModelForm):
         if fecha > today + timezone.timedelta(days=60):
             raise forms.ValidationError("No puedes registrar un pedido a más de 60 días en el futuro.")
         return fecha
+
+    def clean_telefono_contacto(self):
+        telefono = self.cleaned_data.get('telefono_contacto')
+        if telefono:
+            telefono_str = str(telefono).strip()
+            if not telefono_str.isdigit():
+                raise forms.ValidationError("El teléfono de contacto debe contener solo números.")
+            if len(telefono_str) < 7:
+                raise forms.ValidationError("El teléfono de contacto es demasiado corto.")
+        return telefono
+
+    def clean_direccion_entrega(self):
+        direccion = self.cleaned_data.get('direccion_entrega')
+        if not direccion or not str(direccion).strip():
+            raise forms.ValidationError("La dirección de entrega es obligatoria.")
+        return direccion.strip()
+
+    def clean_id_vendedor(self):
+        vendedor = self.cleaned_data.get('id_vendedor')
+        # vendedor opcional; si existe, validar que tenga pk válido
+        if vendedor and not getattr(vendedor, 'pk', None):
+            raise forms.ValidationError("El vendedor seleccionado no es válido.")
+        return vendedor
 
     def clean_id_cliente(self):
         id_cliente = self.cleaned_data.get('id_cliente')
@@ -346,8 +383,11 @@ class PedidoForm(forms.ModelForm):
         if not estado:
             raise forms.ValidationError("El campo Estado es obligatorio.")
         if estado not in dict(Pedido.ESTADO_CHOICES).keys():
-            raise forms.ValidationError("Estado no válido. Debe ser Pendiente, En proceso, Completado o Cancelado.")
+            raise forms.ValidationError(
+                "Estado no válido. Debe ser Pendiente, En proceso, Completado o Cancelado."
+            )
         return estado
+
 
     def clean_metodo_pago(self):
         metodo_pago = self.cleaned_data.get('metodo_pago')

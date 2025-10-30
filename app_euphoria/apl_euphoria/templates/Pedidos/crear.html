@@ -43,7 +43,6 @@
 {% block content %}
 <div class="form-container">
     <h2><i class="fas fa-plus"></i> Crear nuevo pedido</h2>
-    
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -52,11 +51,9 @@
             </div>
         {% endfor %}
     {% endif %}
-    
     <form method="post" id="PedidoForm">
         {% csrf_token %}
         {{ form.non_field_errors }}
-        
         <div class="row">
             <div class="col-md-6">
                 {% for field in form %}
@@ -68,7 +65,6 @@
                         {% endif %}
                     </div>
                 {% endfor %}
-                
                 <!-- Total del pedido -->
                 <div class="mb-3">
                     <label class="form-label"><strong>Total del Pedido</strong></label>
@@ -77,20 +73,17 @@
                     </div>
                 </div>
             </div>
-            
             <div class="col-md-6">
                 <div class="productos-section">
                     <h4>Productos del Pedido</h4>
-                    
                     <div id="productos-lista">
                         <p class="text-muted text-center" id="no-productos">No hay productos agregados</p>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <input type="hidden" id="detalles_data" name="detalles_data" value="">
-        
         <div class="botones-container mt-4">
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-save"></i> Guardar
@@ -392,9 +385,13 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('Enviando datos:', JSON.stringify(productosData));
     });
     
+    // asegurar que la fecha del pedido y la entrega no sean anteriores a hoy
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('id_fecha_entrega').min = today;
-    
+    const fechaInput = document.getElementById('id_fecha');
+    if (fechaInput) fechaInput.min = today;
+    const entregaInput = document.getElementById('id_fecha_entrega');
+    if (entregaInput) entregaInput.min = today;
+
     console.log('JavaScript inicializado correctamente');
 });
 </script>

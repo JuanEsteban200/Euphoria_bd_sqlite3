@@ -156,23 +156,20 @@ class Pedido(models.Model):
     
     id_pedido = models.AutoField(primary_key=True)
     id_cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
+    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.SET_NULL, null=True, blank=True)
     fecha = models.DateField()
-    estado = models.CharField(
-        max_length=1,
-        choices=ESTADO_CHOICES,
-        default='P'
-    )
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
     activo = models.BooleanField(default=False)
     metodo_pago = models.CharField(max_length=2, choices=METODO_PAGO_CHOICES, default='EF')
     observaciones = models.TextField(blank=True, null=True)
-    fecha_entrega = models.DateField(
-        blank=True,
-        null=True,
-        help_text="Fecha estimada de entrega del pedido."
-    )
+    fecha_entrega = models.DateField(blank=True, null=True)
+    direccion_entrega = models.CharField(max_length=255, blank=True, null=True)
+    telefono_contacto = models.CharField(max_length=20, blank=True, null=True)
 
     def __str__(self):
         return f"Pedido #{self.id_pedido} - Cliente: {self.id_cliente} - {self.fecha}"
+
+
 
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)

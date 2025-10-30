@@ -10,8 +10,11 @@
     <div class="card">
         <h2 class="text-danger mb-4">¿Deseas eliminar este Pedido?</h2>
         <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
-        <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
+        <p><strong>Cliente:</strong> {{ object.id_cliente }}</p>
         <p><strong>Fecha:</strong> {{ object.fecha|date:"Y-m-d" }}</p>
+        <p><strong>Dirección de entrega:</strong> {{ object.direccion_entrega|default:"-" }}</p>
+        <p><strong>Teléfono de contacto:</strong> {{ object.telefono_contacto|default:"-" }}</p>
+        <p><strong>Responsable / Vendedor:</strong> {{ object.id_vendedor.nombre_completo if object.id_vendedor else "-" }}</p>
 
         <form method="post" class="botones-centrados" id="formEliminar">
             {% csrf_token %}

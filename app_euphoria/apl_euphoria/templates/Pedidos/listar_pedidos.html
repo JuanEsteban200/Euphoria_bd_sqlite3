@@ -46,6 +46,26 @@
     display: inline-block;
 }
 
+.badge-activo {
+    background-color: #28a745 !important;
+    color: white;
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 700;
+    border-radius: 0.375rem;
+    display: inline-block;
+}
+
+.badge-inactivo {
+    background-color: #6c757d !important;
+    color: white;
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 700;
+    border-radius: 0.375rem;
+    display: inline-block;
+}
+
 /* Mejora visual general de la tabla */
 .table-bordered th {
     background-color: #f8f9fa;
@@ -62,6 +82,7 @@
 
 .table td {
     border-color: #E0E0E0;
+    font-size: 0.9em;
 }
 
 /* Estilos para el modal de detalles */
@@ -99,12 +120,17 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
       <tr>
-          <th>Id Pedido</th>
+          <th>Id</th>
           <th>Cliente</th>
+          <th>Vendedor</th>
           <th>Fecha</th>
-          <th>Método de pago</th>
+          <th>Fecha Entrega</th>
+          <th>Dirección Entrega</th>
+          <th>Teléfono</th>
+          <th>Método Pago</th>
           <th>Observaciones</th>
           <th>Estado</th>
+          <th>Activo</th>
           <th>Total</th>
           <th>Acciones</th>
       </tr>
@@ -114,7 +140,11 @@
       <tr>
         <td>{{ item.pedido.id_pedido }}</td>
         <td>{{ item.pedido.id_cliente }}</td>
+        <td>{{ item.pedido.id_vendedor|default:"-" }}</td>
         <td>{{ item.pedido.fecha|date:"Y-m-d" }}</td>
+        <td>{{ item.pedido.fecha_entrega|date:"Y-m-d"|default:"-" }}</td>
+        <td>{{ item.pedido.direccion_entrega|default:"-" }}</td>
+        <td>{{ item.pedido.telefono_contacto|default:"-" }}</td>
         <td>{{ item.pedido.get_metodo_pago_display }}</td>
         <td>{{ item.pedido.observaciones|default:"-" }}</td>
         <td>
@@ -126,6 +156,13 @@
             <span class="badge badge-proceso">En proceso</span>
           {% elif item.pedido.estado == 'X' %}
             <span class="badge badge-cancelado">Cancelado</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if item.pedido.activo %}
+            <span class="badge badge-activo">Activo</span>
+          {% else %}
+            <span class="badge badge-inactivo">Inactivo</span>
           {% endif %}
         </td>
         <td class="text-end">
@@ -191,28 +228,20 @@
 
 <script>
 $(document).ready(function () {
-    $('#tabla-pago').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-       sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
-        sZeroRecords: "No se encontraron resultados",
-        sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
-        sSearch: "Buscar:",
-        oPaginate: {
-          sFirst: "Primero",
-          sLast: "Último",
-          sNext: "Siguiente",
-          sPrevious: "Anterior"
-          
+    $('#tabla-generica').DataTable({
+        responsive: true,
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
         },
-      }
+        columnDefs: [
+            { responsivePriority: 1, targets: 0 },  // ID
+            { responsivePriority: 2, targets: 1 },  // Cliente
+            { responsivePriority: 3, targets: -1 }, // Acciones
+            { responsivePriority: 4, targets: -2 }, // Total
+        ]
     });
 
     // Manejador para ver productos del pedido
@@ -250,7 +279,6 @@ $(document).ready(function () {
                             <div class="col-md-2 text-center">
                                 <strong>$${parseFloat(detalle.subtotal).toFixed(2)}</strong>
                             </div>
-                            
                         </div>
                     </div>
                 `;
@@ -301,19 +329,5 @@ $(document).ready(function () {
     {% endif %}
 });
 </script>
-
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-           url: '../../static/json/es-ES.json',
-            
-        },
-    });
-});
-</script>
-
 
 {% endblock %}

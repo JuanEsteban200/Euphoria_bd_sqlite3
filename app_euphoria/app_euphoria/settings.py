@@ -22,7 +22,7 @@ INSTALLED_APPS = [
     'dal',
     'dal_select2',
     'widget_tweaks',
-    'bootstrap5',
+    'django_bootstrap5',
 
     # Autenticación
     'django.contrib.sites',
