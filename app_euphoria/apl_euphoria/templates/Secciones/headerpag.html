@@ -1590,14 +1590,14 @@
                   <h4>${item.nombre}</h4>
                   <p class="item-price">$${parseFloat(item.precio).toLocaleString('es-CO')}</p>
                   <div class="item-quantity">
-                    <button class="qty-btn" onclick="cambiarCantidad(${item.id}, ${item.cantidad - 1})">-</button>
+                    <button class="qty-btn" onclick="cambiarCantidadCarrito(${item.id}, ${item.cantidad - 1}, ${item.stock || 999})" ${item.cantidad <= 1 ? 'disabled' : ''}>-</button>
                     <span>${item.cantidad}</span>
-                    <button class="qty-btn" onclick="cambiarCantidad(${item.id}, ${item.cantidad + 1})">+</button>
+                    <button class="qty-btn" onclick="cambiarCantidadCarrito(${item.id}, ${item.cantidad + 1}, ${item.stock || 999})" ${item.cantidad >= (item.stock || 999) ? 'disabled' : ''}>+</button>
                   </div>
                 </div>
                 <div class="item-actions">
                   <p class="item-subtotal">$${parseFloat(item.subtotal).toLocaleString('es-CO')}</p>
-                  <button class="remove-item" onclick="eliminarItem(${item.id})">
+                  <button class="remove-item" onclick="eliminarItemCarrito(${item.id})">
                     <i class="fas fa-trash"></i>
                   </button>
                 </div>
@@ -1645,8 +1645,19 @@
       });
   }
 
-  // Función para cambiar la cantidad de un item
-  function cambiarCantidad(itemId, nuevaCantidad) {
+  // Función ESPECÍFICA para cambiar cantidad en el carrito (renombrada para evitar conflictos)
+  function cambiarCantidadCarrito(itemId, nuevaCantidad, stock) {
+    // Validaciones previas
+    if (nuevaCantidad < 1) {
+      mostrarMensaje('La cantidad mínima es 1', 'error');
+      return;
+    }
+
+    if (nuevaCantidad > stock) {
+      mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
+      return;
+    }
+
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
     fetch(`/carrito/actualizar/${itemId}/`, {
@@ -1665,41 +1676,53 @@
           mostrarMensaje(data.message, 'success');
         }
       } else {
-        mostrarMensaje(data.message, 'error');
+        mostrarMensaje(data.message || 'Error al actualizar cantidad', 'error');
+        actualizarCarritoModal(); // Recargar para mostrar el estado correcto
       }
     })
     .catch(error => {
       console.error('Error:', error);
       mostrarMensaje('Error al actualizar cantidad', 'error');
+      actualizarCarritoModal();
     });
   }
 
   // Función para eliminar un item del carrito
-  function eliminarItem(itemId) {
-    if (!confirm('¿Estás seguro de eliminar este producto del carrito?')) {
-      return;
-    }
+  function eliminarItemCarrito(itemId) {
+    Swal.fire({
+      title: '¿Eliminar producto?',
+      text: '¿Estás seguro de eliminar este producto del carrito?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#dc3545',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
-    fetch(`/carrito/eliminar/${itemId}/`, {
-      method: 'POST',
-      headers: {
-        'X-CSRFToken': csrftoken
+        fetch(`/carrito/eliminar/${itemId}/`, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrftoken
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            actualizarCarritoModal();
+            mostrarMensaje(data.message || 'Producto eliminado del carrito', 'success');
+          } else {
+            mostrarMensaje(data.message || 'Error al eliminar producto', 'error');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          mostrarMensaje('Error al eliminar producto', 'error');
+        });
       }
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        actualizarCarritoModal();
-        mostrarMensaje(data.message, 'success');
-      } else {
-        mostrarMensaje(data.message, 'error');
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      mostrarMensaje('Error al eliminar producto', 'error');
     });
   }
 </script>

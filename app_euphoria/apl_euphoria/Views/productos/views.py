@@ -152,3 +152,16 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
        context['titulo'] = 'Eliminar Producto'
        
        return context
+
+def producto_detalle_json(request, id_producto):
+        producto = Producto.objects.get(id_producto=id_producto)
+        data = {
+            'nombre': producto.nombre,
+            'precio': producto.precio,
+            'descripcion': producto.descripcion_breve,
+            'imagen_url': producto.imagen.url if producto.imagen else '',
+            'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
+            # puedes personalizarlo
+        }
+        return JsonResponse(data)
+

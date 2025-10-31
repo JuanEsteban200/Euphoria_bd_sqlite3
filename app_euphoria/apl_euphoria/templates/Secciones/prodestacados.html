@@ -60,6 +60,42 @@
             </div>
         {% endif %}
     </div>
+
+<!-- Modal Detalles del Producto -->
+<div id="modalProducto" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="cerrarModal()">&times;</span>
+    <div class="modal-body">
+      <div class="modal-image">
+        <img id="modalImagen" src="" alt="Imagen del producto">
+      </div>
+      <div class="modal-info">
+        <h2 id="modalNombre"></h2>
+        <p id="modalPrecio" class="precio"></p>
+        <p id="modalDescripcion"></p>
+        <h3>Beneficios:</h3>
+        <ul id="modalBeneficios"></ul>
+        <div class="cantidad-wrapper">
+          <label for="cantidadInput">Cantidad:</label>
+          <div class="cantidad">
+            <button onclick="cambiarCantidadModal(-1)">-</button>
+            <input type="text" id="cantidadInput" value="1" readonly>
+            <button onclick="cambiarCantidadModal(1)">+</button>
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn-add-cart" onclick="agregarAlCarritoDesdeModal()">
+            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+          </button>
+          <button class="btn-view" onclick="cerrarModal()">
+            <i class="fas fa-eye"></i> Seguir viendo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 </section>
 
 <style>
@@ -294,11 +330,284 @@
     .meta-inline { font-size: 0.9rem; }
     .product-price { font-size: 0.88rem; }
 }
+
+/* === MODAL DETALLES DE PRODUCTO === */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: #ffffff;
+  border-radius: 20px;
+  max-width: 850px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+  animation: fadeIn 0.3s ease;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  right: 20px;
+  top: 15px;
+  font-size: 28px;
+  cursor: pointer;
+  color: #888;
+  background: #f3f4f6;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.close-btn:hover {
+  background: #667eea;
+  color: white;
+}
+
+.modal-body {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 40px 30px;
+  gap: 30px;
+}
+
+.modal-image {
+  flex: 1 1 320px;
+}
+
+.modal-image img {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.modal-info {
+  flex: 1 1 300px;
+}
+
+.modal-info h2 {
+  color: #333;
+  font-size: 1.8em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.precio {
+  color: #667eea; /* Azul consistente */
+  font-size: 1.6em;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.modal-info p {
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.modal-info h3 {
+  font-size: 1.2em;
+  font-weight: 700;
+  margin-top: 10px;
+  color: #333;
+}
+
+#modalBeneficios {
+  margin-top: 5px;
+  padding-left: 20px;
+  color: #444;
+}
+
+/* Contenedor para centrar los controles de cantidad */
+.cantidad-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.cantidad-wrapper label {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95em;
+}
+
+.cantidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cantidad button {
+  width: 35px;
+  height: 35px;
+  border: 2px solid #667eea;
+  background: white;
+  color: #667eea;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.cantidad button:hover {
+  background: #667eea;
+  color: white;
+}
+
+.cantidad input {
+  width: 50px;
+  height: 35px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  color: #333;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  justify-content: center;
+}
+
+.modal-buttons .btn-add-cart,
+.modal-buttons .btn-view {
+  flex: 0 1 auto;
+  padding: 10px 18px;
+  font-size: 0.88em;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.modal-buttons .btn-add-cart {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.modal-buttons .btn-add-cart:hover {
+  background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  transform: translateY(-2px);
+}
+
+.modal-buttons .btn-view {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+}
+
+.modal-buttons .btn-view:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* === AJUSTE GENERAL DEL MODAL === */
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+.modal-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  padding: 40px 30px;
+  gap: 40px;
+}
+
+.modal-image {
+  flex: 1 1 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-image img {
+  width: 100%;
+  max-height: 380px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.modal-info h2 {
+  margin-top: 25px;
+  margin-bottom: 10px;
+}
+
+.precio {
+  margin-bottom: 8px;
+}
+
+.modal-info {
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .modal-body {
+    flex-direction: column;
+    padding: 30px 20px;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .modal-buttons .btn-add-cart,
+  .modal-buttons .btn-view {
+    width: 100%;
+  }
+}
+
 </style>
 
 <script>
-function agregarAlCarrito(productoId) {
-    // Obtener el token CSRF
+function agregarAlCarrito(productoId, cantidad = 1) {
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
     fetch(`/carrito/agregar/${productoId}/`, {
@@ -307,26 +616,23 @@ function agregarAlCarrito(productoId) {
             'Content-Type': 'application/x-www-form-urlencoded',
             'X-CSRFToken': csrftoken
         },
-        body: 'cantidad=1'
+        body: `cantidad=${cantidad}`
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Actualizar contador del carrito
             const cartCount = document.querySelector('.cart-count');
             if (cartCount) {
                 cartCount.textContent = data.carrito_count;
             }
+            mostrarMensaje(data.message || '¡Producto agregado al carrito!', 'success');
 
-            // Mostrar mensaje de éxito
-            mostrarMensaje(data.message, 'success');
-
-            // Actualizar el carrito en el modal si está abierto
+            // Actualizar el carrito del header si existe
             if (typeof actualizarCarritoModal === 'function') {
                 actualizarCarritoModal();
             }
         } else {
-            mostrarMensaje(data.message, 'error');
+            mostrarMensaje(data.message || 'Error al agregar al carrito', 'error');
         }
     })
     .catch(error => {
@@ -336,18 +642,110 @@ function agregarAlCarrito(productoId) {
 }
 
 function verProducto(productoId) {
-    // Aquí puedes implementar la lógica para mostrar los detalles del producto
-    alert('Ver detalles del producto ID: ' + productoId);
-    // Podrías abrir un modal, redirigir a otra página, etc.
+  fetch(`/productos/detalle/${productoId}/`)
+    .then(response => {
+      if (!response.ok) throw new Error('Error al cargar producto');
+      return response.json();
+    })
+    .then(data => {
+      console.log('Datos del producto:', data);
+
+      document.getElementById('modalNombre').textContent = data.nombre;
+      document.getElementById('modalPrecio').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
+      document.getElementById('modalDescripcion').textContent = data.descripcion || 'Sin descripción disponible';
+      document.getElementById('modalImagen').src = data.imagen_url;
+
+      const stockElement = document.getElementById('modalStock');
+      const stock = data.stock !== undefined && data.stock !== null ? parseInt(data.stock) : 0;
+
+      console.log('Stock recibido:', stock);
+
+      // Mostrar stock si existe el elemento
+      if (stockElement) {
+        stockElement.className = 'stock-info';
+        if (stock > 5) {
+          stockElement.classList.add('stock-disponible');
+          stockElement.textContent = `✓ Disponible (${stock} unidades)`;
+        } else if (stock > 0) {
+          stockElement.classList.add('stock-limitado');
+          stockElement.textContent = `⚠ Pocas unidades (${stock} disponibles)`;
+        } else {
+          stockElement.classList.add('stock-agotado');
+          stockElement.textContent = '✕ Agotado';
+        }
+      }
+
+      // Beneficios
+      const lista = document.getElementById('modalBeneficios');
+      lista.innerHTML = '';
+      if (data.beneficios && data.beneficios.length > 0) {
+        data.beneficios.forEach(b => {
+          const li = document.createElement('li');
+          li.textContent = b;
+          lista.appendChild(li);
+        });
+      } else {
+        lista.innerHTML = '<li>No hay beneficios registrados</li>';
+      }
+
+      // Configurar cantidad
+      const cantidadInput = document.getElementById('cantidadInput');
+      cantidadInput.value = 1;
+      cantidadInput.max = stock > 0 ? stock : 1;
+
+      // Guardar datos
+      const modal = document.getElementById('modalProducto');
+      modal.dataset.productoId = productoId;
+      modal.dataset.stock = stock;
+
+      // Mostrar modal
+      modal.style.display = 'flex';
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      mostrarMensaje('Error al cargar los detalles del producto', 'error');
+    });
+}
+
+function cerrarModal() {
+  document.getElementById('modalProducto').style.display = 'none';
+}
+
+// Renombrar esta función para evitar conflicto con la del header
+function cambiarCantidadModal(valor) {
+  const input = document.getElementById('cantidadInput');
+  const modal = document.getElementById('modalProducto');
+  const stock = parseInt(modal.dataset.stock) || 1;
+
+  let cantidad = parseInt(input.value) || 1;
+  cantidad += valor;
+
+  if (cantidad < 1) {
+    cantidad = 1;
+  }
+  if (cantidad > stock) {
+    cantidad = stock;
+    mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
+  }
+
+  input.value = cantidad;
+}
+
+function agregarAlCarritoDesdeModal() {
+  const productoId = document.getElementById('modalProducto').dataset.productoId;
+  const cantidad = parseInt(document.getElementById('cantidadInput').value) || 1;
+
+  if (productoId) {
+    agregarAlCarrito(productoId, cantidad);
+    cerrarModal();
+  }
 }
 
 function mostrarMensaje(mensaje, tipo) {
-    // Crear elemento de mensaje
     const mensajeDiv = document.createElement('div');
     mensajeDiv.className = `msg ${tipo}`;
     mensajeDiv.textContent = mensaje;
 
-    // Buscar o crear contenedor de mensajes
     let container = document.querySelector('.messages-container');
     if (!container) {
         container = document.createElement('div');
@@ -356,10 +754,19 @@ function mostrarMensaje(mensaje, tipo) {
     }
 
     container.appendChild(mensajeDiv);
-
-    // Eliminar mensaje después de 5 segundos
-    setTimeout(() => {
-        mensajeDiv.remove();
-    }, 5000);
+    setTimeout(() => mensajeDiv.remove(), 5000);
 }
+
+window.onclick = function(event) {
+  const modal = document.getElementById('modalProducto');
+  if (event.target === modal) {
+    cerrarModal();
+  }
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    cerrarModal();
+  }
+});
 </script>

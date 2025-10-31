@@ -19,33 +19,32 @@ table {
   border-spacing: 0;
   border: none;
 }
+
 .dataTables_wrapper > .top {
   display: flex;
-  justify-content: space-between; /* izquierda y derecha */
-  align-items: center;             /* verticalmente centrados */
-  gap: 0.75rem;                    /* espacio entre controles */
-  padding: 0.5rem 0.75rem;         /* opcional: mismo fondo/espaciado */
-  flex-wrap: wrap;                 /* que se ajusten en pantallas pequeñas */
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  flex-wrap: wrap;
 }
 
-/* Opcional: asegurar que los controles internos no rompan el layout */
 .dataTables_length,
 .dataTables_filter {
-  margin: 0;               /* quitar márgenes por defecto */
+  margin: 0;
   display: flex;
   align-items: center;
 }
 
-/* Ajustes para que el input de búsqueda no ocupe demasiado */
 .dataTables_filter input {
   min-width: 160px;
   max-width: 320px;
 }
 
-/* Si quieres que la zona izquierda tenga prioridad de ancho */
 .dataTables_length {
   flex: 0 0 auto;
 }
+
 .dataTables_filter {
   flex: 0 0 auto;
 }
@@ -59,8 +58,7 @@ table {
 .table thead th {
   background: transparent;
   color: #fdfdfe;
-  text-decoration: #0f0f0f;
-  font-weight: Bold;
+  font-weight: bold;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -131,14 +129,17 @@ table {
   text-align: center;
   order: 1;
 }
+
 .table tbody td:first-child .btn-circle {
-  flex-shrink: 0; /* evita que el botón empuje el número */
+  flex-shrink: 0;
 }
+
 .table tbody td:first-child span {
-  order: 1; /* o 2 */
+  order: 1;
 }
+
 .table tbody td:first-child .btn-circle {
-  order: 2; /* o 1 */
+  order: 2;
 }
 
 
@@ -171,6 +172,7 @@ table {
   min-width: 40px;
   height: 40px;
 }
+
 /* boton agregar */
 .btn.btn-primary.btn-sm {
   border: none;
@@ -185,23 +187,22 @@ table {
 }
 
 .btn.btn-primary.btn-sm:hover {
- background-position: right center;
- background-size: 100% auto;
- -webkit-animation: pulse 2s infinite;
- animation: pulse512 1.5s infinite;
+  background-position: right center;
+  background-size: 100% auto;
+  -webkit-animation: pulse 2s infinite;
+  animation: pulse512 1.5s infinite;
 }
+
 @keyframes pulse512 {
- 0% {
-  box-shadow: 0 0 0 0 #05bada66;
- }
-
- 70% {
-  box-shadow: 0 0 0 10px rgb(218 103 68 / 0%);
- }
-
- 100% {
-  box-shadow: 0 0 0 0 rgb(218 103 68 / 0%);
- }
+  0% {
+    box-shadow: 0 0 0 0 #05bada66;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(218 103 68 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(218 103 68 / 0%);
+  }
 }
 
 /* Botón editar */
@@ -524,7 +525,7 @@ table {
   height: 44px;
   line-height: 1.5;
   color: #24282f;
-  border: 1.5px solid #e9e4f0 !important; /* gris permanente */
+  border: 1.5px solid #e9e4f0 !important;
   border-radius: 10px !important;
   background-color: #fff;
   box-shadow: none !important;
@@ -546,7 +547,7 @@ table {
 /* === Select2 === */
 .select2-container--default .select2-selection--single {
   background-color: #fff !important;
-  border: 1.5px solid #e9e4f0 !important; /* gris permanente */
+  border: 1.5px solid #e9e4f0 !important;
   border-radius: 10px !important;
   height: 44px !important;
   padding: 6px 12px !important;
@@ -569,17 +570,16 @@ table {
 
 /* Contenedor principal del menú desplegable */
 .select2-container--default .select2-dropdown {
-    /* Mantiene el borde definido para el campo de entrada */
-    border: 1.5px solid #e9e4f0 !important;
-    border-radius: 10px !important; /* Esquinas redondeadas */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
-    margin-top: -1px; /* Soluciona la separación visual entre el campo y el menú */
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  margin-top: -1px;
 }
 
 /* Menú desplegable del select2 (ya lo tienes, pero confirmamos el fondo) */
 .select2-container--default .select2-results > .select2-results__options {
-    background: #fff !important; /* Usa blanco puro para una apariencia limpia */
-    padding: 0; /* Asegura que no haya padding innecesario */
+    background: #fff !important;
+    padding: 0;
 }
 
 /* Sin cambios en hover ni focus */
@@ -591,43 +591,38 @@ table {
   outline: none !important;
 }
 
-//* === ESTILO PARA EL CAMPO DE BÚSQUEDA DENTRO DEL MENÚ DESPLEGABLE === */
+/* === ESTILO PARA EL CAMPO DE BÚSQUEDA DENTRO DEL MENÚ DESPLEGABLE === */
 
 /* Contenedor del campo de búsqueda */
 .select2-container--default .select2-search--dropdown {
-    padding: 10px 10px 0 10px !important; /* Añade un padding interior para separarlo de los bordes del dropdown */
+  padding: 10px 10px 0 10px !important;
 }
 
 /* El campo de input (donde el usuario escribe) */
 .select2-container--default .select2-search--dropdown .select2-search__field {
-    /* Reinicia estilos para que se parezca al .form-control */
-    height: 44px !important;
-    line-height: 1.5 !important;
-    color: #24282f !important;
-
-    /* Aplica el estilo consistente de borde gris y esquinas */
-    border: 1.5px solid #e9e4f0 !important; /* Gris permanente */
-    border-radius: 10px !important;
-
-    /* Otros ajustes */
-    background-color: #fff !important;
-    box-shadow: none !important;
-    outline: none !important;
-    padding: 6px 12px !important; /* Asegura el padding interno consistente */
-    width: 100% !important;
+  height: 44px !important;
+  line-height: 1.5 !important;
+  color: #24282f !important;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  background-color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 6px 12px !important;
+  width: 100% !important;
 }
 
 /* Evita que cambie de color o borde al hacer focus */
 .select2-container--default .select2-search--dropdown .select2-search__field:focus {
-    border-color: #e9e4f0 !important;
-    box-shadow: none !important;
-    outline: none !important;
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 .select2-container--default .select2-results__option--highlighted[aria-selected] {
   background: #d9b5f6 !important;
   color: #222121 !important;
-    font-size: 15px;
+  font-size: 15px;
 }
 
 /* Ancho total del select2 */
