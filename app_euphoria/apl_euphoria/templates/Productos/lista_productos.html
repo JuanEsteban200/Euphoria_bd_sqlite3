@@ -25,6 +25,7 @@
           <th>Stock</th>
           <th>Categoría</th>
           <th>Marca</th>
+            <th>Descripcion</th>
           <th>Imagen</th>
           <th>Acciones</th>
         </tr>
@@ -38,6 +39,7 @@
           <td>{{ producto.stock }}</td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
+          <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
           <td class="text-center">
             {% if producto.imagen %}
               <button class="btn btn-outline-info btn-xs btn-ver-imagen" 

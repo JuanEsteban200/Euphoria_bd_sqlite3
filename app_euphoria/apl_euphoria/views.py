@@ -8,7 +8,7 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from django.db.models.functions import TruncMonth
 from datetime import timedelta
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
@@ -589,5 +589,27 @@ def debug_cliente(request):
 
     return HttpResponse("Usuario no autenticado")
 
-
-
+def obtener_producto_detalle(request, producto_id):
+    """Vista AJAX para obtener detalles de un producto"""
+    try:
+        producto = get_object_or_404(Producto, id_producto=producto_id)
+        
+        data = {
+            'success': True,
+            'producto': {
+                'id': producto.id_producto,
+                'nombre': producto.nombre,
+                'precio': str(producto.precio),
+                'stock': producto.stock,
+                'categoria': producto.categoria.nombre,
+                'marca': producto.marca.nombre,
+                'descripcion_breve': producto.descripcion_breve,
+                'imagen': producto.imagen.url if producto.imagen else None,
+            }
+        }
+        return JsonResponse(data)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': 'Error al obtener el producto'
+        })

@@ -1047,6 +1047,13 @@ body.preload * {
   font-size: 14px;
 }
 
+.estado.inactiva {
+  color: #715603;
+  background-color: #ffda71;
+  border: 1px solid #ffeeba;
+}
+
+
 .estado.activa {
   color: #155724;
   background-color: #d4edda;

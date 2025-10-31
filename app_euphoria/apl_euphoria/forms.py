@@ -91,17 +91,7 @@ class ClienteForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return numero_telefono
     
-    def clean_email(self):
-        email = self.cleaned_data.get('correo')
-        if not email:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, email):
-            raise forms.ValidationError("El formato del correo no es válido.")
-
-        return email
     
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
@@ -179,7 +169,7 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
+        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca','descripcion_breve', 'imagen']
 
         widgets = {
 
@@ -203,6 +193,7 @@ class ProductoForm(forms.ModelForm):
                     'data-minimum-input-length': 0,
                 }
             ),
+            'descripcion_breve': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción breve del producto'}),
             'imagen': forms.FileInput(attrs={'class': 'form-control'}),
         }
      # validacion del nombre

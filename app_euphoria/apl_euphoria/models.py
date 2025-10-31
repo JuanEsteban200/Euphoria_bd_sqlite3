@@ -37,6 +37,7 @@ class Producto(models.Model):
     stock = models.IntegerField()
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
 
 

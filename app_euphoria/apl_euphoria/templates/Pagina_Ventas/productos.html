@@ -20,23 +20,110 @@
     <!-- Sección de Productos -->
     <div id="productos">
         <div class="products-header">
-            <h1>Nuestros Productos Destacados</h1>
-            <p>Descubre lo mejor en cuidado de la piel y maquillaje</p>
+            <h1>Nuestros Productos</h1>
+            <p>Descubre nuestra colección completa de productos de belleza</p>
         </div>
 
-        <div class="category-buttons">
-            <button onclick="filterProducts('todos')">Todos</button>
-            <button onclick="filterProducts('cuidado-piel')">Cuidado de la piel</button>
-            <button onclick="filterProducts('maquillaje')">Maquillaje</button>
-            <button onclick="filterProducts('accesorios')">Cuidado del cabello</button>
-        </div>
+        <!-- Token CSRF para AJAX -->
+        {% csrf_token %}
 
-        <div class="view-all-container">
-            <a href="{% url 'apl_euphoria:productos-pagina' %}" class="view-all-btn">Ver todos los productos →</a>
+        <!-- Contenedor de productos -->
+        <div class="products-container">
+            {% if productos %}
+                {% for producto in productos %}
+                <div class="product-card">
+                    <div class="product-image">
+                        {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                        {% else %}
+                            <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
+                        {% endif %}
+                        {% if producto.stock <= 0 %}
+                            <span class="badge-agotado">Agotado</span>
+                        {% elif producto.stock <= 5 %}
+                            <span class="badge-pocas">Pocas unidades</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">{{ producto.nombre }}</h3>
+                        <p class="product-meta">
+                            <span class="product-category">{{ producto.categoria.nombre }}</span>
+                            <span class="separator">-</span>
+                            <span class="product-marca">{{ producto.marca.nombre }}</span>
+                        </p>
+                        <p class="product-description">{{ producto.descripcion_breve|default:"Sin descripción" }}</p>
+                        <div class="product-price">
+                            <span class="price">${{ producto.precio|floatformat:0 }}</span>
+                            <span class="currency">COP</span>
+                        </div>
+                        <p class="product-stock">Stock: {{ producto.stock }} unidades</p>
+                    </div>
+                    <div class="product-actions">
+                        {% if producto.stock > 0 %}
+                            <button class="btn btn-add-cart" onclick="agregarAlCarrito({{ producto.id_producto }})">
+                                <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                            </button>
+                        {% else %}
+                            <button class="btn btn-add-cart" disabled>
+                                <i class="fas fa-times-circle"></i> Sin Stock
+                            </button>
+                        {% endif %}
+                        <a href="#" class="btn btn-view" onclick="abrirModalDetalles({{ producto.id_producto }}); return false;">
+                            <i class="fas fa-eye"></i> Ver Detalles
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-products">
+                    <i class="fas fa-box-open"></i>
+                    <p>No hay productos disponibles en este momento</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 
     <!-- Modal de Detalles del Producto -->
+    <div id="modalDetallesProducto" class="modal-overlay" onclick="cerrarModalDetalles(event)">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modalNombreProducto">Detalles del Producto</h2>
+                <button class="modal-close" onclick="cerrarModalDetalles()">&times;</button>
+            </div>
+            <div class="modal-content">
+                <div class="modal-image">
+                    <img id="modalImagenProducto" src="" alt="Producto">
+                </div>
+                <div class="modal-info">
+                    <div class="modal-badges" id="modalBadges"></div>
+                    <div class="product-meta">
+                        <span id="modalCategoria"></span>
+                        <span class="separator">-</span>
+                        <span id="modalMarca"></span>
+                    </div>
+                    <div class="modal-price-container">
+                        <span class="modal-price" id="modalPrecio"></span>
+                        <span class="modal-currency">COP</span>
+                    </div>
+                    <p class="modal-description" id="modalDescripcion"></p>
+                    <div class="modal-stock">
+                        <i class="fas fa-box"></i>
+                        <span id="modalStock"></span> unidades disponibles
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-modal-cart" onclick="agregarAlCarritoModal()">
+                            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                        </button>
+                        <button class="btn-modal-close" onclick="cerrarModalDetalles()">
+                            <i class="fas fa-times"></i> Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal anterior (mantener por compatibilidad) -->
     <div id="productModal" class="product-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -75,6 +162,429 @@
             </div>
         </div>
     </div>
+
+    <style>
+    /* Estilos para la sección de productos */
+    .products-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .product-image {
+        position: relative;
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.1);
+    }
+
+    .badge-agotado, .badge-pocas {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 600;
+        color: white;
+    }
+
+    .badge-agotado {
+        background: #dc3545;
+    }
+
+    .badge-pocas {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .product-info {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* Centrar todo el contenido */
+    }
+
+    .product-name {
+        font-size: 1.3em;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 8px;
+        line-height: 1.3;
+        text-align: center; /* Centrar el nombre */
+    }
+
+    /* Centrar marca y categoría */
+    .product-meta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center; /* Centrar horizontalmente */
+        gap: 8px;
+        font-size: 0.95em;
+        color: #666; /* Ajustar color para consistencia */
+        margin: 0 0 10px 0;
+        width: 100%; /* Ocupar todo el ancho para centrado */
+    }
+
+    .product-meta .separator {
+        color: #999; /* Color del guion separador */
+        margin: 0 4px;
+    }
+
+    /* Centrar la descripción */
+    .product-description {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 15px;
+        line-height: 1.4;
+        text-align: center; /* Centrar texto */
+        width: 100%; /* Ocupar todo el ancho */
+    }
+
+    /* Aplicar color azul al precio y centrarlo */
+    .product-price {
+        margin: 15px 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .price {
+        font-size: 1.4em;
+        font-weight: 700;
+        color: #667eea; /* Color azul consistente con prodestacados.html */
+        line-height: 1;
+    }
+
+    .currency {
+        font-size: 0.85em;
+        color: #667eea; /* Mismo tono azul para la moneda */
+        margin-left: 4px;
+        opacity: 0.95;
+    }
+
+    .product-stock {
+        font-size: 0.9em;
+        color: #666;
+        margin-top: 10px;
+        text-align: center;
+    }
+
+    .product-actions {
+        padding: 0 20px 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-add-cart {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-add-cart:hover:not(:disabled) {
+        background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-add-cart:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .btn-view {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+
+    .btn-view:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .no-products {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .no-products i {
+        font-size: 4em;
+        margin-bottom: 20px;
+        color: #ddd;
+    }
+
+    .no-products p {
+        font-size: 1.2em;
+    }
+
+    /* Estilos para el modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 15px;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 25px;
+        border-bottom: 1px solid #eee;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 1.5em;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 2em;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.3s ease;
+    }
+
+    .modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-content {
+        display: flex;
+        padding: 25px;
+        gap: 25px;
+        max-height: calc(80vh - 80px);
+        overflow-y: auto;
+    }
+
+    .modal-image {
+        flex: 1;
+        max-width: 350px;
+    }
+
+    .modal-image img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .modal-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .modal-price-container {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-start;
+        gap: 6px;
+        margin: 10px 0;
+    }
+
+    /* Aplicar color azul también al precio del modal */
+    .modal-price {
+        font-size: 1.8em;
+        font-weight: 700;
+        color: #667eea; /* Color azul consistente */
+        line-height: 1;
+    }
+
+    .modal-currency {
+        font-size: 1em;
+        color: #667eea; /* Mismo tono azul */
+        margin-left: 4px;
+        opacity: 0.95;
+    }
+
+    .modal-description {
+        font-size: 1em;
+        color: #666;
+        line-height: 1.6;
+        margin: 10px 0;
+    }
+
+    .modal-stock {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95em;
+        color: #555;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .btn-modal-cart, .btn-modal-close {
+        flex: 1;
+        padding: 15px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-modal-cart {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-modal-cart:hover {
+        background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-modal-close {
+        background: #f8f9fa;
+        color: #666;
+        border: 2px solid #dee2e6;
+    }
+
+    .btn-modal-close:hover {
+        background: #e9ecef;
+        border-color: #adb5bd;
+    }
+
+    @media (max-width: 768px) {
+        .products-container {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .product-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .modal-container {
+            width: 95%;
+            max-height: 90vh;
+        }
+
+        .modal-content {
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .modal-image {
+            max-width: 100%;
+        }
+
+        .modal-actions {
+            flex-direction: column;
+        }
+    }
+    </style>
 
     <script>
 
@@ -163,19 +673,151 @@
         }
     }
 
+    // Variables globales
+    let productoSeleccionado = null;
+
     // Funciones del carrito
+    function agregarAlCarrito(productoId) {
+        // Obtener el token CSRF
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(`/carrito/agregar/${productoId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: 'cantidad=1'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Actualizar contador del carrito
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) {
+                    cartCount.textContent = data.carrito_count;
+                }
+
+                // Mostrar mensaje de éxito
+                mostrarMensaje(data.message, 'success');
+
+                // Actualizar el carrito en el modal si está abierto
+                if (typeof actualizarCarritoModal === 'function') {
+                    actualizarCarritoModal();
+                }
+            } else {
+                mostrarMensaje(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            mostrarMensaje('Error al agregar al carrito', 'error');
+        });
+    }
+
+    function mostrarMensaje(mensaje, tipo) {
+        // Crear elemento de mensaje
+        const mensajeDiv = document.createElement('div');
+        mensajeDiv.className = `msg ${tipo}`;
+        mensajeDiv.textContent = mensaje;
+
+        // Buscar o crear contenedor de mensajes
+        let container = document.querySelector('.messages-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'messages-container';
+            document.body.appendChild(container);
+        }
+
+        container.appendChild(mensajeDiv);
+
+        // Eliminar mensaje después de 5 segundos
+        setTimeout(() => {
+            mensajeDiv.remove();
+        }, 5000);
+    }
+
+    function abrirModalDetalles(productoId) {
+        // Obtener el token CSRF
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        // Hacer petición AJAX para obtener detalles del producto
+        fetch(`/producto/${productoId}/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': csrftoken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const producto = data.producto;
+
+                // Actualizar contenido del modal
+                document.getElementById('modalNombreProducto').textContent = producto.nombre;
+                document.getElementById('modalImagenProducto').src = producto.imagen || '/static/img-pagina/default-product.png';
+                document.getElementById('modalImagenProducto').alt = producto.nombre;
+                document.getElementById('modalCategoria').textContent = producto.categoria;
+                document.getElementById('modalMarca').textContent = producto.marca;
+                document.getElementById('modalPrecio').textContent = `$${parseFloat(producto.precio).toLocaleString()}`;
+                document.getElementById('modalDescripcion').textContent = producto.descripcion_breve || 'Sin descripción disponible';
+                document.getElementById('modalStock').textContent = producto.stock;
+
+                // Actualizar badges según el stock
+                const badgesContainer = document.getElementById('modalBadges');
+                badgesContainer.innerHTML = '';
+                if (producto.stock <= 0) {
+                    badgesContainer.innerHTML = '<span class="badge-agotado">Agotado</span>';
+                } else if (producto.stock <= 5) {
+                    badgesContainer.innerHTML = '<span class="badge-pocas">Pocas unidades</span>';
+                }
+
+                // Guardar ID del producto para el carrito
+                productoSeleccionado = productoId;
+
+                // Mostrar modal
+                document.getElementById('modalDetallesProducto').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            } else {
+                mostrarMensaje('Error al cargar los detalles del producto', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            mostrarMensaje('Error al cargar los detalles del producto', 'error');
+        });
+    }
+
+    function cerrarModalDetalles(event) {
+        // Si se hace clic en el overlay (no en el contenido del modal)
+        if (!event || event.target.id === 'modalDetallesProducto' || event.target.classList.contains('modal-close')) {
+            document.getElementById('modalDetallesProducto').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            productoSeleccionado = null;
+        }
+    }
+
+    function agregarAlCarritoModal() {
+        if (productoSeleccionado) {
+            agregarAlCarrito(productoSeleccionado);
+            cerrarModalDetalles();
+        }
+    }
+
+    // Cerrar modal con la tecla Escape
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            cerrarModalDetalles();
+        }
+    });
+
+    // Funciones del modal original (mantener por compatibilidad)
     function addToCart(productId) {
-        const quantity = document.getElementById(`quantity-${productId}`).value;
-        // Aquí iría la lógica para añadir al carrito
-        alert(`Añadido al carrito: ${productCatalog[productId].name} x ${quantity}`);
+        agregarAlCarrito(productId);
     }
 
     function addToCartFromModal() {
-        const productId = document.getElementById('productModal').dataset.productId;
-        const quantity = document.getElementById('modalQuantity').value;
-        document.getElementById(`quantity-${productId}`).value = quantity;
-        addToCart(productId);
-        closeProductModal();
+        agregarAlCarritoModal();
     }
 
     // Actualizar cantidad en el modal cuando cambia en la tarjeta

@@ -162,7 +162,7 @@ urlpatterns = [
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
-    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+    path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
     path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
 ]
