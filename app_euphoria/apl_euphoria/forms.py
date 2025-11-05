@@ -1275,15 +1275,15 @@ class AdministradorForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-            if not nombre:
-                raise forms.ValidationError("El campo Nombre es obligatorio.")
-            return nombre
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
 
-        def clean_telefono(self):
-            telefono = self.cleaned_data.get('telefono')
-            if telefono and not telefono.isdigit():
-                raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-            return telefono
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
 
 class PqrForm(forms.ModelForm):
     class Meta:
