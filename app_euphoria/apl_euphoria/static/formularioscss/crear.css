@@ -1,0 +1,141 @@
+/* ===== FORMULARIO MODERNO - EUPHORIA (Versión Ampliada) ===== */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap');
+.form-container {
+  max-width: 3000px; /* 🔹 Más ancho */
+  margin: 100px 100px; /* Más hacia la izquierda */
+  background: #ffffff;
+  padding: 50px; /* 🔹 Más espacio interno */
+  border-radius: 30px;
+  box-shadow:
+  0 4px 10px rgba(0, 0, 0, 0.08),
+  0 12px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid #e3d5ff;
+  transition: all 0.3s ease;
+    border: 1px solid #d1b3f0;
+}
+
+.form-container:hover {
+  transform: translateY(-3px);
+}
+
+/* Título */
+
+
+.form-container h2 {
+  font-family: 'Montserrat', sans-serif;
+  color: #6851a2;
+  font-size: 2.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px rgba(62, 62, 66, 0.8),
+               0 0 20px rgba(163, 100, 225, 0.6);
+  margin-bottom: 35px;
+}
+/* Etiquetas */
+.form-container label {
+  font-weight: 600;
+  color: #5c4872;
+  font-size: 1.05rem; /* 🔹 Más legible */
+}
+
+/* Campos de texto y select */
+.form-container input,
+.form-container select {
+  width: 100%;
+  padding: 14px 16px; /* 🔹 Campos más altos */
+  border: 1px solid #d1b3f0;
+  border-radius: 10px;
+  margin-top: 6px;
+  margin-bottom: 18px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+    appearance: none;
+}
+
+.form-container input:focus,
+.form-container select:focus {
+  border-color: #8148c0;
+  box-shadow: 0 0 8px rgba(129, 72, 192, 0.3);
+  outline: none;
+}
+
+/* Contenedor de columnas */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.col-md-6 {
+  flex: 1 1 48%;
+}
+
+/* Contenedor de botones */
+.botones-container {
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+/* Botón primario */
+.btn-primary {
+  background-color: #8148c0;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 24px 24px; /* 🔹 Más grandes */
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background-color: #6a3ba3;
+  transform: scale(1.05);
+}
+
+/* Botón secundario */
+.btn-secondary {
+  background-color: #6c757d;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #565e64;
+  transform: scale(1.05);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .form-container {
+    width: 90%;
+    margin: 30px auto;
+    padding: 30px;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+
+  .col-md-6 {
+    flex: 1 1 100%;
+  }
+
+  .botones-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .botones-container button {
+    width: 100%;
+  }
+}
