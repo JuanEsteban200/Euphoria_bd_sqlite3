@@ -1,4 +1,4 @@
-   /* =================== RESET Y FUENTE =================== */
+/* =================== RESET Y FUENTE =================== */
 * {
   margin: 0;
   padding: 0;
@@ -65,45 +65,71 @@ form {
   gap: 18px;
 }
 
-/* Etiquetas encima de los campos */
-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #5d0dcf;
-  margin-bottom: 5px;
-  display: block;
+/* =================== CAMPOS CON ÍCONOS =================== */
+.input-group {
+  position: relative;
+  width: 100%;
 }
 
-/* Inputs y Textareas */
-input,
-select,
-textarea {
+.input-group i {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: rgba(93, 13, 207, 0.5);
+  font-size: 18px;
+  pointer-events: none;
+  transition: color 0.3s;
+}
+
+/* Inputs, selects y textarea */
+.input-group .input {
   width: 100%;
-  padding: 12px;
+  padding: 12px 12px 12px 40px;
   border: 1.5px solid #ccc;
   border-radius: 8px;
   font-size: 1rem;
-  background: #fafbfc;
+  background: rgba(250, 251, 252, 0.95);
   outline: none;
-  transition: border-color 0.3s, box-shadow 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+.input-group .input:focus {
   border-color: #6a11cb;
   box-shadow: 0 0 6px rgba(106, 17, 203, 0.3);
+  background: #fff;
 }
 
-/* Select personalizado */
-select {
+.input-group .input::placeholder {
+  color: rgba(93, 13, 207, 0.4);
+  font-weight: 500;
+}
+
+/* Select */
+.select-group select {
   appearance: none;
-  background-color: #fafbfc;
+  color: rgba(93, 13, 207, 0.7);
+}
+
+/* Textarea */
+.textarea-group i {
+  top: 20px;
+  transform: none;
+}
+
+/* Hover e ícono activo */
+.input-group .input:focus + .placeholder,
+.input-group .input:not(:placeholder-shown) + .placeholder {
+  opacity: 0;
+}
+.input-group .input:focus ~ i {
+  color: #6a11cb;
 }
 
 /* =================== BOTÓN =================== */
 button,
-input[type="submit"] {
+input[type="submit"],
+.btn {
   width: 100%;
   padding: 12px;
   border: none;
@@ -118,7 +144,8 @@ input[type="submit"] {
 }
 
 button:hover,
-input[type="submit"]:hover {
+input[type="submit"]:hover,
+.btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px rgba(90, 0, 150, 0.3);
 }

@@ -12,34 +12,39 @@
     </a>
   </div>
   <div class="card-body">
-    <table id="tabla-clientes" class="table table-bordered table-striped" style="width:100%">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th> </th>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Teléfono</th>
-          <th>Correo</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for cliente in clientes %}
-        <tr>
-          <td> </td>
-          <td>{{ cliente.id_cliente }}</td>
-          <td>{{ cliente.nombre }}</td>
-          <td>{{ cliente.numero_telefono }}</td>
-          <td>{{ cliente.correo }}</td>
-          <td class="text-center">
-            <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
-              <i class='fas fa-edit'></i>
-            </a>
-            <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
-              <i class='far fa-trash-alt'></i>
-            </a> 
-          </td>
-        </tr>
+                    <th> </th>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Tipo de Documento</th>
+                    <th>Número de Documento</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Fecha de Registro</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cliente in clientes %}
+                  <tr>
+                    <td> </td>
+                    <td>{{ cliente.id_cliente }}</td>
+                    <td>{{ cliente.nombre_completo }}</td>
+                    <td>{{ cliente.Tipo_documento }}</td>
+                    <td>{{ cliente.numero_documento }}</td>
+                    <td>{{ cliente.numero_telefono }}</td>
+                    <td>{{ cliente.email }}</td>
+                    <td>{{ cliente.fecha_registro }}</td>
+                    <td class="text-center">
+                      <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
+                        <i class='fas fa-edit'></i></a>
+                      <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
+                        <i class='far fa-trash-alt'></i>
+                      </a> 
+                    </td>
+                  </tr>
         {% endfor %}
       </tbody>
     </table>
@@ -60,134 +65,92 @@
 
 <script>
 $(document).ready(function () {
-    // Inicializar DataTable con configuración mejorada
-    var table = $('#tabla-clientes').DataTable({
+    $('#tabla-generica').DataTable({
         responsive: {
             details: {
-                type: 'column',
-                target: 0
+                type: 'column'
             }
         },
-        autoWidth: false,
-        fixedHeader: true,
-        scrollX: false,
-        scrollCollapse: false,
         columnDefs: [
             {
                 className: 'control',
                 orderable: false,
-                searchable: false,
-                targets: 0,
-                width: '5%'
+                targets: 0
             },
             {
                 responsivePriority: 1,
-                targets: 1, // ID
-                width: '10%'
-            },
-            {
-                responsivePriority: 2,
-                targets: 2, // Nombre
-                width: '25%'
-            },
-            {
-                responsivePriority: 4,
-                targets: 3, // Teléfono
-                width: '15%'
-            },
-            {
-                responsivePriority: 3,
-                targets: 4, // Correo
-                width: '25%'
-            },
-            {
-                responsivePriority: 5,
-                targets: 5, // Acciones
-                orderable: false,
-                searchable: false,
-                width: '20%'
+                targets: 1 // La última columna (Acciones)
             }
         ],
-
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
         language: {
-            "decimal": "",
-            "emptyTable": "No hay información",
-            "info": "Mostrando _START_ a _END_ de _TOTAL_ Registros",
-            "infoEmpty": "Mostrando 0 de 0 Registros",
-            "infoFiltered": "(Filtrado de _MAX_ total Registros)",
-            "infoPostFix": "",
-            "thousands": ",",
-            "lengthMenu": "Mostrar _MENU_ registros",
-            "search": "Buscar:",
-            "zeroRecords": "Sin resultados encontrados",
-            "paginate": {
-                "first": "Primero",
-                "last": "Último",
-                "next": "Siguiente",
-                "previous": "Anterior"
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
             }
-        },
-        
-        drawCallback: function(settings) {
-            // Re-dibujar la tabla para corregir dimensiones
-            var api = this.api();
-            $(api.table().container()).trigger('responsive-display');
-        },
-        initComplete: function(settings, json) {
-            // Forzar redibujado después de la inicialización
-            var api = this.api();
-            setTimeout(function() {
-                $(api.table().container()).trigger('responsive-display');
-                api.columns.adjust().responsive.recalc();
-            }, 100);
         }
     });
 
-    // Recalcular dimensiones cuando cambia el tamaño de la ventana
-    $(window).on('resize', function() {
-        table.columns.adjust().responsive.recalc();
+  // Confirmaciones con SweetAlert2 para editar
+  $(document).on('click', '.btn-editar', function(e) {
+    e.preventDefault();
+    var url = $(this).data('url');
+    Swal.fire({
+      title: 'Editar Cliente',
+      text: '¿Deseas editar este cliente?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, editar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = url;
+      }
     });
+  });
 
-    // Recalcular cuando se expanden/colapsan detalles
-    table.on('responsive-resize', function(e, datatable, columns) {
-        table.columns.adjust();
+  // Confirmación para eliminar
+  $(document).on('click', '.btn-eliminar', function(e) {
+    e.preventDefault();
+    var url = $(this).data('url');
+    Swal.fire({
+      title: 'Eliminar Cliente',
+      text: '¿Estás seguro de eliminar este cliente?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = url;
+      }
     });
+  });
 
-    table.on('responsive-display', function(e, datatable, row, showHide, update) {
-        setTimeout(function() {
-            table.columns.adjust();
-        }, 50);
-    });
-
-    // Confirmaciones con SweetAlert2 para editar
-    $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
+  // Mostrar mensajes flash con SweetAlert2
+  {% if messages %}
+    {% for message in messages %}
       Swal.fire({
-        title: 'Editar Cliente',
-        text: '¿Deseas editar este Cliente?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
+        icon: 'success',
+        title: '{{ message|escapejs }}',
+        showConfirmButton: false,
+        timer: 2000
       });
-    });
-
-    // Mostrar mensajes
-    {% if messages %}
-      {% for message in messages %}
-        Swal.fire({
-          icon: 'success',
-          title: '{{ message|escapejs }}',
-          showConfirmButton: false,
-          timer: 2000
-        });
-      {% endfor %}
-    {% endif %}
+    {% endfor %}
+  {% endif %}
 });
 </script>
 

@@ -1,6 +1,4 @@
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -14,7 +12,7 @@
 <body class="d-flex flex-column min-vh-100">
     <!-- Botón de retroceso -->
     <div class="back-button-container">
-    <a href="/index/" class="back-button">
+    <a href="{% url 'index' %}" class="back-button">
          <i class='fas fa-arrow-circle-left' style='font-size:42px;color:#c2185b'></i>
     </a>
 </div>
@@ -33,717 +31,10 @@
             <button onclick="filterProducts('accesorios')">Cuidado del cabello</button>
         </div>
 
-        <div class="products-container">  
-            <!-- Producto 1 - Cremas ponds -->
-             <div class="product-card todos cuidado-piel">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Crema Hidratante" width="290" height="250">
-                </div>
-                <div class="product-info">
-                    <span class="product-badge">Recomendado</span>
-                    <h3 class="product-title">Cremas aclarantes e hidratantes ponds</h3>
-                    <p class="product-description">Hidratacion y protección para piel con estándares de calidad, Gracias a sus ingredientes</p>
-                    <div class="product-price">
-                        <span class="current-price">$45.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(1)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-1" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(1)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(1)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(1)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 2 - Crema Hidratante -->
-            <div class="product-card todos cuidado-piel">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/cremas.jpg' %}" alt="Cremas" width="290" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Crema Hidratante de Keratina</h3>
-                    <p class="product-desc">Cremas hidratantes para mantener tu piel radiante suave brillosa y protejida del sol.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$25.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(2)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-2" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(2)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(2)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(2)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 3 - Skincare Kaloe -->
-            <div class="product-card todos cuidado-piel">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/skincare kaloe.jpg' %}" alt="Skincare Kaloe" width="290" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Kitt de productos de Skincare Kaloe</h3>
-                    <p class="product-desc">Con estos productos de kaloe para tu skincare lucirás una piel impecable.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$32.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(3)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-3" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(3)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(3)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(3)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 4 - Crema Rosa Mosqueta -->
-            <div class="product-card todos cuidado-piel">
-                <div class="product-badge">Recomendado</div>
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/protector garnier.jpg' %}" alt="Crema Rosa Mosqueta" width="290" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Serum Garnier de Vitamina C</h3>
-                    <p class="product-desc">Hidratación profunda con efecto renovador Ilumina y protege tu piel con antioxidantes..</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$38.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(4)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-4" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(4)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(4)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(4)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 5 - Protector Solar SPF 50 -->
-            <div class="product-card todos cuidado-piel">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/skin protected.jpg' %}" alt="Protector Solar SPF 50" width="270" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Protector Solar SPF 50</h3>
-                    <p class="product-desc">Protección avanzada para una piel más sana. Disfruta de una sensación ligera y sedosa que hidrata profundamente tu piel</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$42.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(5)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-5" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(5)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(5)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(5)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 6 - Protector Solar Trendy -->
-<div class="product-card todos cuidado-piel">
-    <div class="product-img-container">
-        <img src="{% static 'img-pagina/trendy.jpg' %}" alt="Protector Solar Trendy" width="280" height="250">
-    </div>
-    <div class="product-info">
-        <h3 class="product-name">Protector Solar Trendy</h3>
-        <p class="product-desc">Protector solar que cuida tu piel de los rayos UV mientras la mantiene suave, hidratada y saludable, 
-            Su fórmula ligera y de rápida absorción es ideal para uso diario, previniendo manchas y signos de envejecimiento prematuro.</p> 
-            
-        <div class="product-price-container">
-            <span class="product-price">$32.000 COP</span>
-        </div>
-        <div class="quantity-controls">
-            <button class="quantity-btn minus" onclick="decreaseQuantity(6)">-</button>
-            <input type="number" class="quantity-input" id="quantity-6" value="1" min="1" max="10">
-            <button class="quantity-btn plus" onclick="increaseQuantity(6)">+</button>
-        </div>
-        <div class="product-actions">
-            <button class="btn btn-primary" onclick="addToCart(6)">
-                <i class="fas fa-shopping-cart"></i> Añadir
-            </button>
-            <button class="btn btn-secondary" onclick="openProductModal(6)">
-                <i class="fas fa-info-circle"></i> Detalles
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Producto 7 - Esmaltes Magio -->
-<div class="product-card todos maquillaje">
-    <div class="product-img-container">
-        <img src="{% static 'img-pagina/esmaltes.jpg' %}" alt="Esmaltes Magio" width="280" height="250">
-    </div>
-    <div class="product-info">
-        <h3 class="product-name">Esmaltes Marca Masglo olinical</h3>
-        <p class="product-desc">Los Esmaltes Magio ofrecen colores vibrantes y duraderos para resaltar tu estilo,
-        protege y fortalece tus uñas, evitando quiebres y ofreciendo un acabado brillante y resistente.</p>
-            
-        </p>
-        <div class="product-price-container">
-            <span class="product-price">$5.000 COP</span>
-        </div>
-        <div class="quantity-controls">
-            <button class="quantity-btn minus" onclick="decreaseQuantity(7)">-</button>
-            <input type="number" class="quantity-input" id="quantity-7" value="1" min="1" max="10">
-            <button class="quantity-btn plus" onclick="increaseQuantity(7)">+</button>
-        </div>
-        <div class="product-actions">
-            <button class="btn btn-primary" onclick="addToCart(7)">
-                <i class="fas fa-shopping-cart"></i> Añadir
-            </button>
-            <button class="btn btn-secondary" onclick="openProductModal(7)">
-                <i class="fas fa-info-circle"></i> Detalles
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Producto 8 - Fijador de Maquillaje Nava -->
-<div class="product-card todos maquillaje">
-    <div class="product-img-container">
-        <img src="{% static 'img-pagina/fijador de maquillaje.jpg' %}" alt="Fijador de Maquillaje Nava" width="280" height="250">
-    </div>
-    <div class="product-info">
-        <h3 class="product-name">Fijador de Maquillaje Nava</h3>
-        <p class="product-desc">El Fijador de Maquillaje Nava prolonga la duración de tu look hasta por 8 horas, manteniendo un acabado fresco y sin exceso de brillo, es ideal para climas humedos o grandes jornadas. 
-        </p>
-        <div class="product-price-container">
-            <span class="product-price">$12.000 COP</span>
-        </div>
-        <div class="quantity-controls">
-            <button class="quantity-btn minus" onclick="decreaseQuantity(8)">-</button>
-            <input type="number" class="quantity-input" id="quantity-8" value="1" min="1" max="10">
-            <button class="quantity-btn plus" onclick="increaseQuantity(8)">+</button>
-        </div>
-        <div class="product-actions">
-            <button class="btn btn-primary" onclick="addToCart(8)">
-                <i class="fas fa-shopping-cart"></i> Añadir
-            </button>
-            <button class="btn btn-secondary" onclick="openProductModal(8)">
-                <i class="fas fa-info-circle"></i> Detalles
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Producto 9 - Lápiz Rimel Esika -->
-<div class="product-card todos maquillaje">
-    <div class="product-img-container">
-        <img src="{% static 'img-pagina/lapiz negro.jpg' %}" alt="Lápiz Rimel Esika" width="280" height="250">
-    </div>
-    <div class="product-info">
-        <h3 class="product-name">Lápiz Rimel Esika color Negro</h3>
-        <p class="product-desc">Lápiz rimel de alta precisión que resalta tus pestañas, dejándolas firmes y definidas por más tiempo. 
-        Su textura cremosa facilita la aplicación y brinda un acabado intenso sin grumos. 
-        </p>
-        <div class="product-price-container">
-            <span class="product-price">$8.000 COP</span>
-        </div>
-        <div class="quantity-controls">
-            <button class="quantity-btn minus" onclick="decreaseQuantity(9)">-</button>
-            <input type="number" class="quantity-input" id="quantity-9" value="1" min="1" max="10">
-            <button class="quantity-btn plus" onclick="increaseQuantity(9)">+</button>
-        </div>
-        <div class="product-actions">
-            <button class="btn btn-primary" onclick="addToCart(9)">
-                <i class="fas fa-shopping-cart"></i> Añadir
-            </button>
-            <button class="btn btn-secondary" onclick="openProductModal(9)">
-                <i class="fas fa-info-circle"></i> Detalles
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Producto 10 - Lápiz Rimel Bardot -->
-<div class="product-card todos maquillaje">
-    <div class="product-img-container">
-        <img src="{% static 'img-pagina/bardot.jpg' %}" alt="Lápiz Rimel Bardot" width="280" height="250">
-    </div>
-    <div class="product-info">
-        <h3 class="product-name">Lápiz delineador liquido Bardot</h3>
-        <p class="product-desc">El Lápiz Delineador Líquido Bardot transforma tu mirada con un acabado intenso y definido.
-            Su fórmula vegana de secado rápido ofrece alta cobertura y resistencia durante el día. </p>
-        <div class="product-price-container">
-            <span class="product-price">$10.000 COP</span>
-        </div>
-        <div class="quantity-controls">
-            <button class="quantity-btn minus" onclick="decreaseQuantity(10)">-</button>
-            <input type="number" class="quantity-input" id="quantity-10" value="1" min="1" max="10">
-            <button class="quantity-btn plus" onclick="increaseQuantity(10)">+</button>
-        </div>
-        <div class="product-actions">
-            <button class="btn btn-primary" onclick="addToCart(10)">
-                <i class="fas fa-shopping-cart"></i> Añadir
-            </button>
-            <button class="btn btn-secondary" onclick="openProductModal(10)">
-                <i class="fas fa-info-circle"></i> Detalles
-            </button>
-        </div>
-    </div>
-</div>
-
-            <!-- Producto 11 - Lápiz Rimel Loreal -->
-            <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/curvas.jpg' %}" alt="Lápiz Rimel Loreal" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Lápiz Rimel Vogue pestañas Perfectas</h3>
-                    <p class="product-desc">Lápiz rimel vogue para pestañas más firmes, curvas y largas con un efecto de hasta 12 horas.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$11.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(11)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-11" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(11)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(11)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(11)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 12 - Crema para el Cabello Salon -->
-           <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/tratamiento pestañas.jpg' %}" alt="Crema para el Cabello Salon" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Gel para pestañas Prosa</h3>
-                    <p class="product-desc">Usa este producto de gel para pestañas para un tratamiento en mascara para tus pestañas y luciran mas brillantes y bellas.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$55.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(12)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-12" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(12)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(12)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(12)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 13 - Pestañas Postizas Atenea -->
-            <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/atenea pestañas.jpg' %}" alt="Pestañas Postizas Atenea" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Pestañas Postizas Atenea</h3>
-                    <p class="product-desc">Pestañas postizas firmes y fuertes para tu día a día con efecto duradero.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$20.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(13)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-13" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(13)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(13)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(13)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 14 - Bases de 35 Colores Magestic -->
-           <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/magestic.jpg' %}" alt="Bases de 35 Colores Magestic" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Bases de 35 Colores Magestic</h3>
-                    <p class="product-desc">Con tantos colores que hay no podrás escoger cuál usar cada día.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$35.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(14)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-14" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(14)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(14)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(14)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 15 - Rubor Crema Marca Happy -->
-            <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/happy rubor.jpg' %}" alt="Rubor Crema Marca Happy" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Rubor Crema Marca Happy</h3>
-                    <p class="product-desc">Usa el happy rubor para una piel más bonita y realzar la belleza natural de tu piel.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$15.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(15)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-15" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(15)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(15)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(15)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 16 - Labial Marca Bonita -->
-            <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/labial bonita.jpg' %}" alt="Labial Marca Bonita" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Labial Ani-k de la Marca Bonita</h3>
-                    <p class="product-desc">Con el labial Bonita tus labios lucirán hidratados y radiantes durante todo el día.
-                    Su fórmula cremosa aporta suavidad, previene la resequedad y deja un acabado natural y elegante.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$5.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(16)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-16" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(16)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(16)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(16)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 17 - Labial Gloss Oil -->
-            <div class="product-card todos maquillaje">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/labios oil.jpg' %}" alt="Labial Gloss Oil" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Labial Gloss Lip Oil Ruby Rose</h3>
-                    <p class="product-desc">Con el Lip Oil de Ruby Rose tus labios brillarán como nunca.Este gloss hidratante combina el efecto luminoso de un brillo con los beneficios de un aceite nutritivo y sin sensación pegajosa.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$28.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(17)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-17" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(17)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(17)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(17)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 18 - Kit Maquillaje Minimalista -->
-            <div class="product-card todos maquillaje">
-                <div class="product-badge">En oferta</div>
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/bases.jpg' %}" alt="Corrector Minimalista" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Corrector Minimalista Bloomshell</h3>
-                    <p class="product-desc">El mas amado y buscado por todas es todo lo que necesitas para un look natural, fresco y duradero.</p>
-                    <div class="product-price-container">
-                        <span class="old-price">$99.000 COP</span>
-                        <span class="product-price">$67.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(20)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-20" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(20)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(20)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(20)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 19 - Tratamiento Keratina -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/keratina.jpg' %}" alt="Tratamiento Keratina" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Tratamiento Keratina France </h3>
-                    <p class="product-desc">Usa la Keratina para un cabello liso y precioso con queratina libre de sal acondiciona y fortalece tu cabello y tengas el frizz bajo control hola hpooiuu hfdssesr rere trrees.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$60.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(19)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-19" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(19)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(19)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(19)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-
-            <!-- Producto 20 - Mascarilla Facial -->
-             <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/mascarilla.jpg' %}" alt="Mascarilla Facial" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Mascarilla Bomba Botanica SOS</h3>
-                    <p class="product-desc">Llego para transformar Repara profundamente, aporta al crecimiento reduce el frizz en un 72%, disminuye las puntas abiertas y proteje contra el daño ambiental.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$32.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(18)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-18" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(18)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(18)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(18)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 21 - Acondicionador para el Cabello Marca Salon -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/salon.jpg' %}" alt="Acondicionador para el Cabello Marca Salon" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Acondicionador para el Cabello Salon</h3>
-                    <p class="product-desc">Hidrata, nutre y repara el cabello instantaneamentte, mejorando su textura, fortaleza, suavidad y brillo del cabello desde su primer uso.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$20.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(21)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-21" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(21)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(21)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(21)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 22 - Gel Rizos -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/rizos.jpg' %}" alt="Gel Rizos" width="280" height="250">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Gel Rizos</h3>
-                    <p class="product-desc">Con el gel para rizos PROKIL podras moldear y tener una mejor definición en tu cabello controlando al maximo el volumen del cabello.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$22.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(22)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-22" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(22)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(22)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(22)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 23 - Miel para el Cabello -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/miel para cabello.jpg' %}" alt="Miel para el Cabello" width="280" height="150">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Miel para el Cabello Click Hair</h3>
-                    <p class="product-desc">Este producto de miel deja tu cabello más brillante y sedoso, ideal para un look radiante y saludable todos los días.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$32.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(23)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-23" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(23)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(23)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(23)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 24 - Serum Iluminador -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/sublime cabello.jpg' %}" alt="Serum Iluminador" width="280" height="100">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Serum iluminador Sublime</h3>
-                    <p class="product-desc">Serum iluminadir Para todo tipo de cabello, brillo instantáneo dejando el pelo suave, sedoso y lleno de vida.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$48.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(24)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-24" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(24)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(24)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(24)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Producto 25 - Minoxidil Marca Kaba -->
-            <div class="product-card todos accesorios">
-                <div class="product-img-container">
-                    <img src="{% static 'img-pagina/kaba minoxidil.jpg' %}" alt="Minoxidil Marca Kaba" width="200" height="150">
-                </div>
-                <div class="product-info">
-                    <h3 class="product-name">Minoxidil tonico capilar Kaba</h3>
-                    <p class="product-desc">Crecimiento del cabello clinicamente demostrado, resultados visibles en semanas, con aplicación fácil y rápida.</p>
-                    <div class="product-price-container">
-                        <span class="product-price">$42.000 COP</span>
-                    </div>
-                    <div class="quantity-controls">
-                        <button class="quantity-btn minus" onclick="decreaseQuantity(25)">-</button>
-                        <input type="number" class="quantity-input" id="quantity-25" value="1" min="1" max="10">
-                        <button class="quantity-btn plus" onclick="increaseQuantity(25)">+</button>
-                    </div>
-                    <div class="product-actions">
-                        <button class="btn btn-primary" onclick="addToCart(25)">
-                            <i class="fas fa-shopping-cart"></i> Añadir
-                        </button>
-                        <button class="btn btn-secondary" onclick="openProductModal(25)">
-                            <i class="fas fa-info-circle"></i> Detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        
-        <script>
-        function filterProducts(category) {
-            const products = document.querySelectorAll('.product-card');
-            
-            products.forEach(product => {
-                if (category === 'todos' || product.classList.contains(category)) {
-                    product.style.display = 'block';
-                } else {
-                    product.style.display = 'none';
-                }
-            });
-        } 
-    </script>
-
         <div class="view-all-container">
             <a href="{% url 'apl_euphoria:productos-pagina' %}" class="view-all-btn">Ver todos los productos →</a>
         </div>
-    </section>
+    </div>
 
     <!-- Modal de Detalles del Producto -->
     <div id="productModal" class="product-modal">
@@ -786,489 +77,131 @@
     </div>
 
     <script>
-    // Datos de los productos (simulados)
-        const products = {
-            1: {
-                name: "Cremas Ponds",
-                description: "Diseñadas para ofrecer protección y cuidado de la piel con estándares de alta calidad, ideales para una rutina diaria.",
-                price: "$45.000 COP",
-                image: "{% static 'img-pagina/cremas_ponds.jpg' %}",
-                features: [
-                    "Hidratación intensa",
-                    "Protección contra rayos UV",
-                    "Textura ligera",
-                    "Apto para pieles mixtas",
-                    "Sin fragancias artificiales"
-                ],
-                badge: '<span class="product-badge">Recomendado</span>'
-            },
-            2: {
-                name: "Crema Hidratante",
-                description: "Formulada para mantener tu piel radiante con ingredientes naturales que nutren en profundidad.",
-                price: "$25.000 COP",
-                image: "{% static 'img-pagina/cremas.jpg' %}",
-                features: [
-                    "Hidratación de 24 horas",
-                    "Ingredientes naturales",
-                    "Textura no pegajosa",
-                    "Ideal para piel seca",
-                    "Sin parabenos"
-                ],
-                badge: ''
-            },
-            3: {
-                name: "Skincare Kaloe",
-                description: "Productos de kaloe que transforman tu rutina de cuidado facial para una piel impecable y saludable.",
-                price: "$32.000 COP",
-                image: "{% static 'img-pagina/skincare kaloe.jpg' %}",
-                features: [
-                    "Aloe vera puro",
-                    "Reducción de poros",
-                    "Efecto calmante",
-                    "Hidratación ligera",
-                    "Sin alcohol"
-                ],
-                badge: ''
-            },
-            4: {
-                name: "Cerum Garnier de Vitamina c",
-                description: "Hidratación profunda con aceite de rosa mosqueta que renueva y regenera la piel afectada.",
-                price: "$38.000 COP",
-                image: "{% static 'img-pagina/protector garnier.jpg' %}",
-                features: [
-                    "Regeneración celular",
-                    "Reducción de cicatrices",
-                    "Hidratación prolongada",
-                    "Textura suave",
-                    "Sin sulfatos"
-                ],
-                badge: '<span class="product-badge">Recomendado</span>'
-            },
-            5: {
-                name: "Protector Solar SPF 50",
-                description: "Ofrece protección avanzada contra los rayos UVA y UVB para una piel más sana y protegida.",
-                price: "$42.000 COP",
-                image: "{% static 'img-pagina/skin protected.jpg' %}",
-                features: [
-                    "SPF 50 de alta protección",
-                    "Resistente al agua",
-                    "No comedogénico",
-                    "Textura ligera",
-                    "Apto para rostro y cuerpo"
-                ],
-                badge: ''
-            },
-            6: {
-                name: "Protector Solar Trendy",
-                description: "Protección solar efectiva con un acabado moderno y agradable para todo tipo de piel.",
-                price: "$32.000 COP",
-                image: "{% static 'img-pagina/trendy.jpg' %}",
-                features: [
-                    "SPF 30",
-                    "Fácil aplicación",
-                    "Hidratación adicional",
-                    "Sin residuos blancos",
-                    "Ideal para diario"
-                ],
-                badge: ''
-            },
-            7: {
-                name: "Esmaltes Magio",
-                description: "Colores vibrantes y duraderos para lucir uñas espectaculares en cualquier ocasión.",
-                price: "$5.000 COP",
-                image: "{% static 'img-pagina/esmaltes.jpg' %}",
-                features: [
-                    "Secado rápido",
-                    "Colores variados",
-                    "Duración de 5 días",
-                    "Fácil aplicación",
-                    "Sin tolueno"
-                ],
-                badge: ''
-            },
-            8: {
-                name: "Fijador de Maquillaje Nava",
-                description: "Fijador flexible que asegura un maquillaje impecable por hasta 8 horas sin retoques.",
-                price: "$12.000 COP",
-                image: "{% static 'img-pagina/fijador de maquillaje.jpg' %}",
-                features: [
-                    "Duración de 8 horas",
-                    "Textura ligera",
-                    "Sin aroma fuerte",
-                    "No obstruye poros",
-                    "Apto para todo tipo de piel"
-                ],
-                badge: ''
-            },
-            9: {
-                name: "Lápiz Rimel Esika",
-                description: "Diseñado para fortalecer y alargar tus pestañas con un acabado negro intenso.",
-                price: "$8.000 COP",
-                image: "{% static 'img-pagina/lapiz negro.jpg' %}",
-                features: [
-                    "Volumen instantáneo",
-                    "Fórmula resistente al agua",
-                    "Aplazamiento fácil",
-                    "Sin grumos",
-                    "Sin irritación"
-                ],
-                badge: ''
-            },
-            10: {
-                name: "Lápiz Rimel Bardot",
-                description: "Potencia tus pestañas con este rimel de larga duración y efecto natural.",
-                price: "$10.000 COP",
-                image: "{% static 'img-pagina/bardot.jpg' %}",
-                features: [
-                    "Efecto natural",
-                    "Resistente a la humedad",
-                    "Cepillo preciso",
-                    "Sin descamación",
-                    "Fácil de retirar"
-                ],
-                badge: ''
-            },
-            11: {
-                name: "Lápiz Rimel Vogue Curvas Perfectas",
-                description: "Rimel que curva y fortalece tus pestañas para un look impactante.",
-                price: "$11.000 COP",
-                image: "{% static 'img-pagina/curvas.jpg' %}",
-                features: [
-                    "Curvatura definida",
-                    "Fórmula enriquecida",
-                    "Resistente al sudor",
-                    "Cepillo ergonómico",
-                    "Sin alergias"
-                ],
-                badge: ''
-            },
-            12: {
-                name: "Cel para pestañas Prosa",
-                description: "Usa este producto para un tratamiento a tus pestañas y luciran mas largas y bellas.",
-                price: "$55.000 COP",
-                image: "{% static 'img-pagina/tratamiento pestañas.jpg' %}",
-                features: [
-                    "Suavidad extrema",
-                    "Protección térmica",
-                    "Nutrición profunda",
-                    "Sin maltratar la pestaña",
-                    "Apto para pestañas secas"
-                ],
-                badge: ''
-            },
-            13: {
-                name: "Pestañas Postizas Atenea",
-                description: "Pestañas postizas de alta calidad para un look dramático y duradero.",
-                price: "$20.000 COP",
-                image: "{% static 'img-pagina/atenea pestañas.jpg' %}",
-                features: [
-                    "Diseño natural",
-                    "Fácil aplicación",
-                    "Duración de 24 horas",
-                    "Ligeras y cómodas",
-                    "Incluye pegamento"
-                ],
-                badge: ''
-            },
-            14: {
-                name: "Bases de 35 Colores Magestic",
-                description: "Una amplia gama de colores para encontrar la base perfecta para tu tono de piel.",
-                price: "$35.000 COP",
-                image: "{% static 'img-pagina/magestic.jpg' %}",
-                features: [
-                    "35 tonos disponibles",
-                    "Cobertura media",
-                    "Acabado mate",
-                    "Sin aceite",
-                    "Duración de 12 horas"
-                ],
-                badge: ''
-            },
-            15: {
-                name: "Rubor Crema Marca Happy",
-                description: "Añade un toque de color natural a tus mejillas con esta crema de fácil aplicación.",
-                price: "$15.000 COP",
-                image: "{% static 'img-pagina/happy rubor.jpg' %}",
-                features: [
-                    "Efecto natural",
-                    "Hidratación ligera",
-                    "Fácil de difuminar",
-                    "Sin brillos",
-                    "Apto para piel sensible"
-                ],
-                badge: ''
-            },
-            16: {
-                name: "Labial Marca Bonita",
-                description: "Labial hidratante que embellece y protege tus labios todo el día.",
-                price: "$5.000 COP",
-                image: "{% static 'img-pagina/labial bonita.jpg' %}",
-                features: [
-                    "Hidratación intensa",
-                    "Colores vibrantes",
-                    "Duración de 6 horas",
-                    "Textura cremosa",
-                    "Sin crueldad animal"
-                ],
-                badge: ''
-            },
-            17: {
-                name: "Labial Gloss Oil",
-                description: "Gloss hidratante que da un brillo espectacular a tus labios con efecto duradero.",
-                price: "$28.000 COP",
-                image: "{% static 'img-pagina/labios oil.jpg' %}",
-                features: [
-                    "Brillo intenso",
-                    "Hidratación prolongada",
-                    "Fácil aplicación",
-                    "Sin pegajosidad",
-                    "Nutrientes naturales"
-                ],
-                badge: ''
-            },
-            18: {
-                name: "Mascarilla Facial",
-                description: "Renueva tu piel con esta mascarilla que limpia y revitaliza profundamente.",
-                price: "$32.000 COP",
-                image: "{% static 'img-pagina/mascarilla.jpg' %}",
-                features: [
-                    "Limpieza profunda",
-                    "Efecto rejuvenecedor",
-                    "Ingredientes naturales",
-                    "Textura refrescante",
-                    "Apto para piel grasa"
-                ],
-                badge: ''
-            },
-            19: {
-                name: "Tratamiento Keratina",
-                description: "Transforma tu cabello con este tratamiento de keratina para un acabado liso y brillante.",
-                price: "$60.000 COP",
-                image: "{% static 'img-pagina/keratina.jpg' %}",
-                features: [
-                    "Efecto liso duradero",
-                    "Reparación profunda",
-                    "Protección contra calor",
-                    "Sin formol",
-                    "Cabello suave al tacto"
-                ],
-                badge: ''
-            },
-            20: {
-                name: "Kit Maquillaje Minimalista",
-                description: "Kit completo para un maquillaje natural y fresco, perfecto para el día a día.",
-                price: "$67.000 COP",
-                oldPrice: "$99.000 COP",
-                image: "{% static 'img-pagina/bases.jpg' %}",
-                features: [
-                    "Incluye base, rubor y labial",
-                    "Textura ligera",
-                    "Duración de 12 horas",
-                    "Fácil de transportar",
-                    "No comedogénico"
-                ],
-                badge: '<span class="product-badge">Recomendado</span>'
-            },
-            21: {
-                name: "Acondicionador para el Cabello Marca Salon",
-                description: "Acondicionador que revitaliza y da juventud a tu cabello con ingredientes de calidad.",
-                price: "$20.000 COP",
-                image: "{% static 'img-pagina/salon.jpg' %}",
-                features: [
-                    "Hidratación intensa",
-                    "Reparación de puntas",
-                    "Textura ligera",
-                    "Sin enjuague",
-                    "Aroma agradable"
-                ],
-                badge: ''
-            },
-            22: {
-                name: "Gel Rizos",
-                description: "Gel que define y moldea tus rizos para un estilo único y definido.",
-                price: "$22.000 COP",
-                image: "{% static 'img-pagina/rizos.jpg' %}",
-                features: [
-                    "Definición de rizos",
-                    "Fijación media",
-                    "Sin residuos",
-                    "Hidratación ligera",
-                    "Apto para cabello rizado"
-                ],
-                badge: ''
-            },
-            23: {
-                name: "Miel para el Cabello",
-                description: "Producto natural que aporta brillo y sedosidad a tu cabello con extracto de miel.",
-                price: "$32.000 COP",
-                image: "{% static 'img-pagina/miel para cabello.jpg' %}",
-                features: [
-                    "Brillo natural",
-                    "Nutrición profunda",
-                    "Textura suave",
-                    "Sin sulfatos",
-                    "Ideal para cabello seco"
-                ],
-                badge: ''
-            },
-            24: {
-                name: "Serum Iluminador",
-                description: "Serum que ilumina tu cabello con un brillo instantáneo para todo tipo de cabello.",
-                price: "$48.000 COP",
-                image: "{% static 'img-pagina/sublime cabello.jpg' %}",
-                features: [
-                    "Brillo instantáneo",
-                    "Protección UV",
-                    "Fácil aplicación",
-                    "Sin peso",
-                    "Apto para uso diario"
-                ],
-                badge: ''
-            },
-            25: {
-                name: "Minoxidil Marca Kaba",
-                description: "Tratamiento capilar que promueve el crecimiento y fortalece el cabello.",
-                price: "$42.000 COP",
-                image: "{% static 'img-pagina/kaba minoxidil.jpg' %}",
-                features: [
-                    "Estimula crecimiento",
-                    "Fortalecimiento capilar",
-                    "Fácil absorción",
-                    "Sin irritación",
-                    "Uso tópico"
-                ],
-                badge: ''
-            }
-        };
-  function filterProducts(category) {
-            const products = document.querySelectorAll('.product-card');
-            
-            products.forEach(product => {
-                if (category === 'todos' || product.classList.contains(category)) {
-                    product.style.display = 'block';
-                } else {
-                    product.style.display = 'none';
+
+
+    // Funciones para controlar la cantidad
+    function increaseQuantity(productId) {
+        const input = document.getElementById(`quantity-${productId}`);
+        if (parseInt(input.value) < 10) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+
+    function decreaseQuantity(productId) {
+        const input = document.getElementById(`quantity-${productId}`);
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    function increaseModalQuantity() {
+        const input = document.getElementById('modalQuantity');
+        if (parseInt(input.value) < 10) {
+            input.value = parseInt(input.value) + 1;
+        }
+    }
+
+    function decreaseModalQuantity() {
+        const input = document.getElementById('modalQuantity');
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+
+    // Funciones para el modal
+    function openProductModal(productId) {
+        const product = productCatalog[productId];
+        if (!product) {
+            console.error("Producto no encontrado:", productId);
+            return;
+        }
+
+        const modal = document.getElementById('productModal');
+
+        document.getElementById('modalProductName').textContent = product.name;
+        document.getElementById('modalProductImg').src = product.image;
+        document.getElementById('modalProductImg').alt = product.name;
+        document.getElementById('modalProductDesc').textContent = product.description;
+        document.getElementById('modalProductBadge').innerHTML = product.badge;
+
+        if (product.oldPrice) {
+            document.getElementById('modalProductPrice').innerHTML =
+                `<span class="old-price">${product.oldPrice}</span> ${product.price}`;
+        } else {
+            document.getElementById('modalProductPrice').textContent = product.price;
+        }
+
+        const featuresList = document.getElementById('modalProductFeatures');
+        featuresList.innerHTML = '';
+        if (product.features) {
+            product.features.forEach(feature => {
+                if (feature) {  // Solo agregar si no está vacío
+                    const li = document.createElement('li');
+                    li.textContent = feature;
+                    featuresList.appendChild(li);
                 }
             });
         }
 
-        // Funciones para controlar la cantidad
-        function increaseQuantity(productId) {
-            const input = document.getElementById(`quantity-${productId}`);
-            if (parseInt(input.value) < 10) {
-                input.value = parseInt(input.value) + 1;
-            }
-        }
+        document.getElementById('modalQuantity').value = document.getElementById(`quantity-${productId}`).value;
+        modal.dataset.productId = productId;
 
-        function decreaseQuantity(productId) {
-            const input = document.getElementById(`quantity-${productId}`);
-            if (parseInt(input.value) > 1) {
-                input.value = parseInt(input.value) - 1;
-            }
-        }
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
 
-        function increaseModalQuantity() {
-            const input = document.getElementById('modalQuantity');
-            if (parseInt(input.value) < 10) {
-                input.value = parseInt(input.value) + 1;
-            }
-        }
+    function closeProductModal() {
+        document.getElementById('productModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
 
-        function decreaseModalQuantity() {
-            const input = document.getElementById('modalQuantity');
-            if (parseInt(input.value) > 1) {
-                input.value = parseInt(input.value) - 1;
-            }
-        }
-
-        // Funciones para el modal
-        function openProductModal(productId) {
-            const product = products[productId];
-            const modal = document.getElementById('productModal');
-            
-            document.getElementById('modalProductName').textContent = product.name;
-            document.getElementById('modalProductImg').src = product.image;
-            document.getElementById('modalProductImg').alt = product.name;
-            document.getElementById('modalProductDesc').textContent = product.description;
-            document.getElementById('modalProductBadge').innerHTML = product.badge;
-            
-            if (product.oldPrice) {
-                document.getElementById('modalProductPrice').innerHTML = 
-                    `<span class="old-price">${product.oldPrice}</span> ${product.price}`;
-            } else {
-                document.getElementById('modalProductPrice').textContent = product.price;
-            }
-            
-            const featuresList = document.getElementById('modalProductFeatures');
-            featuresList.innerHTML = '';
-            product.features.forEach(feature => {
-                const li = document.createElement('li');
-                li.textContent = feature;
-                featuresList.appendChild(li);
-            });
-            
-            document.getElementById('modalQuantity').value = document.getElementById(`quantity-${productId}`).value;
-            modal.dataset.productId = productId;
-            
-            modal.style.display = 'block';
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeProductModal() {
-            document.getElementById('productModal').style.display = 'none';
-            document.body.style.overflow = 'auto';
-        }
-
-        // Cerrar modal al hacer clic fuera del contenido
-        window.onclick = function(event) {
-            const modal = document.getElementById('productModal');
-            if (event.target === modal) {
-                closeProductModal();
-            }
-        }
-
-        // Funciones del carrito
-        function addToCart(productId) {
-            const quantity = document.getElementById(`quantity-${productId}`).value;
-            // Aquí iría la lógica para añadir al carrito
-            alert(`Añadido al carrito: ${products[productId].name} x ${quantity}`);
-        }
-
-        function addToCartFromModal() {
-            const productId = document.getElementById('productModal').dataset.productId;
-            const quantity = document.getElementById('modalQuantity').value;
-            document.getElementById(`quantity-${productId}`).value = quantity;
-            addToCart(productId);
+    // Cerrar modal al hacer clic fuera del contenido
+    window.onclick = function(event) {
+        const modal = document.getElementById('productModal');
+        if (event.target === modal) {
             closeProductModal();
         }
+    }
 
-        // Actualizar cantidad en el modal cuando cambia en la tarjeta
-        document.querySelectorAll('.quantity-input').forEach(input => {
-            input.addEventListener('change', function() {
-                if (this.value < 1) this.value = 1;
-                if (this.value > 10) this.value = 10;
-            });
-        });
+    // Funciones del carrito
+    function addToCart(productId) {
+        const quantity = document.getElementById(`quantity-${productId}`).value;
+        // Aquí iría la lógica para añadir al carrito
+        alert(`Añadido al carrito: ${productCatalog[productId].name} x ${quantity}`);
+    }
 
-        document.getElementById('modalQuantity').addEventListener('change', function() {
+    function addToCartFromModal() {
+        const productId = document.getElementById('productModal').dataset.productId;
+        const quantity = document.getElementById('modalQuantity').value;
+        document.getElementById(`quantity-${productId}`).value = quantity;
+        addToCart(productId);
+        closeProductModal();
+    }
+
+    // Actualizar cantidad en el modal cuando cambia en la tarjeta
+    document.querySelectorAll('.quantity-input').forEach(input => {
+        input.addEventListener('change', function() {
             if (this.value < 1) this.value = 1;
             if (this.value > 10) this.value = 10;
         });
+    });
+
+    document.getElementById('modalQuantity').addEventListener('change', function() {
+        if (this.value < 1) this.value = 1;
+        if (this.value > 10) this.value = 10;
+    });
     </script>
 
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    
-
-
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-   
+
 {% block extra_scripts%}
 <!-- Luego carga tu JavaScript -->
 <script src="{% static 'Js_Pagina/productos.js' %}"></script>
 {% endblock%}
-</body>
-</html>
 
+</body>
+
+</html>
 

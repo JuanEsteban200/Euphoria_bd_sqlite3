@@ -1,10 +1,13 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Euphoria tienda de belleza</title>
+
+    <!-- Estilos y librerías externas -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Montserrat:wght@400;600&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
@@ -12,129 +15,41 @@
 </head>
 
 <body>
-    <!--panel de opciones-->
-    <header class="header">
-        <div class="logo">
-            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo">
-        </div>
-        <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
-            <i class="fas fa-bars"></i>
-        </button>
-        <nav class="nav-container" id="navLinks">
-            <ul class="nav-links">
-                <li><a href="#carrucel" class="nav-link">Inicio</a></li>
-                <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
-                <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
-                <li><a href="{% url 'apl_euphoria:comentarios' %}" class="nav-link">Comentarios</a></li>           
-             </ul>
-        </nav>
-        <div class="search-container">
-            <input type="text" placeholder="¿Qué estás buscando?">
-            <button type="button">
-                <i class="fas fa-search"></i>
-            </button>
-        </div>
-        <div class="header-actions">
-            <a href="{% url 'apl_euphoria:ubicacion-pagina' %}" class="action-btn map-btn">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>Ubicacion</span>
-            </a>
-            <a href="{% url 'apl_euphoria:login' %}" class="action-btn login-btn">
-                <i class="fas fa-user"></i>
-                <span>Login</span>
-            </a>
+    {% csrf_token %}
+    <!-- Header de la página -->
+    {% include "Secciones/headerpag.html" %}
 
-            <div class="cart-icon action-btn" id="cartIcon">
-        <i class="fas fa-shopping-cart"></i>
-        <span class="cart-count">0</span>
-    </div>
-     <!-- Dropdown del Carrito (nuevo) -->
-    <div id="cartDropdown" class="cart-dropdown">
-        <div class="cart-header">
-            <h3>Tu Carrito</h3>
-            <button class="close-cart">&times;</button>
-        </div>
-        <div class="cart-items" id="cartItems">
-            <!-- Los items se llenarán con JS -->
-        </div>
-        <div class="cart-footer">
-            <div class="cart-total" id="cartTotal">Total: $0 COP</div>
-            <a href="#" class="checkout-btn">Ir a pagar</a>
-        </div>
-    </div>
-    </div>
-    </header>
+    <!-- Carrusel principal -->
+    {% include "Secciones/carrusel.html" %}
 
-    <!--Carrucel-->
-    <div class="swiper mySwiper">
-        <div class="swiper-wrapper" id="carrucel">
-            <div class="swiper-slide">
-                <img src="{% static 'img-pagina/model-career-kit-still-life.jpg' %}">
-                <div class="slide-content">
-                    <h2>Bienvenido a EUPHORIA</h2>
-                    <p>Explora nuestras ofertas y productos exclusivos.</p>
-                    <a href="#productos" class="btn">Ver más</a>
-                </div>
-            </div>
-            <div class="swiper-slide">
-                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}">
-                <div class="slide-content">
-                    <i class="fas fa-shopping-cart"></i>
-                    <h2>Compra Fácil y Rápido</h2>
-                    <p>Descubre los mejores productos en nuestra tienda.</p>
-                </div>
-            </div>
-            <div class="swiper-slide">
-                <img src="{% static 'img-pagina/close-up-drops-morning-dew-spider-web-early-morning-sun-natural-abstract-background.jpg' %}">
-                <div class="slide-content">
-                    <i class='fas fa-leaf' style='font-size:48px;color:green'></i>
-                    <h2>Naturaleza y Belleza</h2>
-                    <p>Disfruta de productos inspirados en la naturaleza.</p>
-                </div>
-            </div>
-            <div class="swiper-slide">
-                <img src="{% static 'img-pagina/fondo.jpg' %}">
-                <div class="slide-content">
-                    <i class='fas fa-pump-soap cosmetic-icon' style='font-size:48px;color:#c2185b'></i>
-                    <h2>Siempre bella y radiante</h2>
-                    <p>Disfruta de productos con colores inolvidables .</p>
-                </div>
-            </div>
-        </div>
-        <div class="swiper-pagination"></div>
-        <div class="swiper-button-next"></div>
-        <div class="swiper-button-prev"></div>
-    </div>
+    <!-- Productos destacados -->
+    {% include "Secciones/prodestacados.html" %}
 
-    <!--mision-->
-    <div id="mision" class="section">
-        <h2>Nuestra misión:</h2>
-        <div class="texto2">
-            <p>En Euphoria, nuestra misión es proporcionarte un entorno acogedor y relajante, donde puedas escapar del estrés y la rutina diaria. Nuestro equipo de expertos en belleza y cuidados de la piel está comprometido con brindarte la mejor atención y asesoramiento, para que puedas alcanzar tus objetivos de belleza y bienestar.</p>
-        </div>
-    </div>
+    <!-- Sección de misión -->
+    {% include "Secciones/mision.html" %}
 
+    <!-- Footer de la página -->
+    {% include "Secciones/footerpag.html" %}
 
-  {% if messages %}
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      {% for message in messages %}
-        Swal.fire({
-          icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
-          title: "{{ message|escapejs }}",
-          showConfirmButton: false,
-          timer: 3000
-        });
-      {% endfor %}
-    });
-  </script>
-  
-{% endif %}
-    <!-- Carga la librería Swiper desde un CDN para crear sliders o carruseles -->
+    <!-- Scripts necesarios -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-{% include 'Pagina_Ventas/prodestacados.html' %}
+    <!-- Mensajes de Django con SweetAlert2 -->
+    {% if messages %}
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+                        title: "{{ message|escapejs }}",
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
+</body>
 
-{% include 'Pagina_Ventas/paginafooter.html' %}
 </html>

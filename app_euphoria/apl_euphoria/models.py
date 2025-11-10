@@ -1,8 +1,18 @@
+import uuid
+
 from django.db import models
+from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 from decimal import Decimal
-import uuid
+
+TIPO_DOCUMENTO_CHOICES = [
+    ('', 'Seleccione un tipo de documento'),
+    ('CC', 'Cédula de ciudadanía'),
+    ('CE', 'Cédula de extranjería'),
+    ('NIT', 'NIT'),
+    ('PA', 'Pasaporte'),
+]
 
 class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
@@ -28,30 +38,58 @@ class Producto(models.Model):
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
-    
+
+
     def __str__(self):
         return self.nombre
 
 class Cliente(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
     id_cliente = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
-    correo = models.CharField(max_length=100)
+    username = models.CharField(max_length=150, unique=True)
+    email = models.EmailField(unique=True)
+    nombre_completo = models.CharField(max_length=200, unique=True)
+    Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(
+        max_length=50,
+        unique=True,
+        null=True,
+        blank=True
+    )
     numero_telefono = models.CharField(max_length=20)
+    fecha_registro = models.DateField(auto_now_add=True)
 
     def __str__(self):
-        
-        return self.nombre
+        return self.nombre_completo or self.username
+
 
 class Vendedor(models.Model):
+    ESTADOV_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+        ('S', 'Suspendido'),   # opcional: útil si luego quieres bloquear sin borrar
+    ]
     id_vendedor = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
+    nombre_completo = models.CharField(max_length=100)
+    tipo_documento = models.CharField(
+        max_length=3,
+        choices=TIPO_DOCUMENTO_CHOICES,
+    )
+    numero_documento = models.CharField(max_length=20, unique=True)
     telefono = models.CharField(max_length=20)
-    correo = models.CharField(max_length=20)
+    correo = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
+    estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
+
 
     def __str__(self):
-        return self.nombre
-    
+        return self.nombre_completo
+
+    @property
+    def estado_display(self):
+        """Para acceder al nombre del estado en templates: vendedor.estado_display"""
+        return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
+
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
@@ -68,7 +106,7 @@ class Venta(models.Model):
         # CORRECCIÓN: No calcular total automáticamente en save()
         # El total se calculará manualmente en las views
         super().save(*args, **kwargs)
-    
+
     def calcular_total(self):
         """Método separado para calcular el total"""
         if self.pk:  # Solo si ya tiene ID
@@ -87,7 +125,7 @@ class DetalleVenta(models.Model):
         # Calcular subtotal antes de guardar
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
-        
+
         # CORRECCIÓN: Actualizar el total de la venta DESPUÉS de guardar el detalle
         if self.venta_id:
             self.actualizar_total_venta()
@@ -158,93 +196,89 @@ class metodoPago(models.TextChoices):
     TRANSFERENCIA = 'transferencia', 'Transferencia'
     NEQUI = 'nequi', 'Nequi'
     DAVIPLATA = 'daviplata', 'Daviplata'
-    
+
+
 class ConfirmacionPago(models.TextChoices):
     PAGADO = 'pagado', 'Pagado'
     PENDIENTE = 'pendiente', 'Pendiente'
     NOPAGADO = 'no pago', 'No pago'
+
+
 class EstadoPago(models.TextChoices):
     PENDIENTE = 'PE', 'Pendiente'
-    PROCESANDO = 'PR', 'Procesando' 
+    PROCESANDO = 'PR', 'Procesando'
     COMPLETADO = 'CO', 'Completado'
     FALLIDO = 'FA', 'Fallido'
     CANCELADO = 'CA', 'Cancelado'
+
+
 class EstadoVentaPago(models.TextChoices):
     PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
     PAGADO = 'PA', 'Pagado'
     PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
-    
-    
 
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='pagos')
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
-    
-  
     metodo_pago = models.CharField(
         max_length=20,
         choices=metodoPago.choices,
         default=metodoPago.EFECTIVO
     )
-    
+
     monto_total = models.DecimalField(max_digits=10, decimal_places=2)
     monto_pagado = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))
-    
+
     estado = models.CharField(
-        max_length=2, 
-        choices=EstadoPago.choices, 
+        max_length=2,
+        choices=EstadoPago.choices,
         default=EstadoPago.PENDIENTE
     )
-    
+
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_pago = models.DateField()
     fecha_completado = models.DateTimeField(null=True, blank=True)
-    
+
     referencia_pago = models.CharField(max_length=100, unique=True, blank=True)
     numero_transaccion = models.CharField(max_length=50, blank=True)
     observaciones = models.TextField(blank=True)
-    
+
     banco_origen = models.CharField(max_length=100, blank=True)
     numero_cuenta_origen = models.CharField(max_length=20, blank=True)
-    
-   
+
     confirmacion_pago = models.CharField(
         max_length=20,
-        choices=ConfirmacionPago.choices,  
+        choices=ConfirmacionPago.choices,
         default=ConfirmacionPago.PENDIENTE
     )
 
     def save(self, *args, **kwargs):
-       
+
         if not self.referencia_pago:
             self.referencia_pago = f"PAG-{uuid.uuid4().hex[:8].upper()}"
-        
-      
+
         if self.estado == EstadoPago.COMPLETADO and not self.fecha_completado:
             self.fecha_completado = timezone.now()
             self.monto_pagado = self.monto_total
             self.confirmacion_pago = ConfirmacionPago.PAGADO
-        
+
         super().save(*args, **kwargs)
-        
-       
+
         self.actualizar_estado_venta()
-    
+
     def actualizar_estado_venta(self):
         """Actualiza el estado de pago de la venta asociada"""
         if self.venta:
             pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
             total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
-            
             if total_pagado >= self.venta.total:
                 self.venta.estado_pago = EstadoVentaPago.PAGADO
             elif total_pagado > 0:
                 self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
             else:
                 self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
-            
             self.venta.save()
 
     @property
@@ -261,18 +295,20 @@ class PagoNuevo(models.Model):
 
     def __str__(self):
         return f"Pago #{self.id_pago} - Venta #{self.venta.id_venta} - {self.get_estado_display()}"
-    
-    
 
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
+    nombre_Empresa = models.CharField(max_length=100)
+    Nit = models.CharField(max_length=20, unique=True)
+    representante = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
     correo = models.CharField(max_length=100)
-    
+    ciudad = models.CharField(max_length=100)
+    productos_servicios = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
+
     def __str__(self):
-        return self.nombre
+        return self.nombre_Empresa
     
 
 class Compra(models.Model):
@@ -286,9 +322,6 @@ class Compra(models.Model):
     
     def __str__(self):
         return self.nombre
-    
-    
-    
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
@@ -311,12 +344,44 @@ class Factura(models.Model):
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
     descripcion = models.TextField()
-    fecha_inicio = models.DateField()
-    fecha_fin = models.DateField()
+    fecha_inicio = models.DateTimeField(null=True, blank=True)
+    fecha_fin = models.DateTimeField(null=True, blank=True)
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
-    requisitos = models.CharField(max_length=100)
-    
+    requisitos = models.CharField(max_length=100, blank=True, null=True)
+
+    @property
+    def activa(self):
+        """Devuelve True si la promo está dentro del rango de fechas/horas."""
+        if not self.fecha_inicio or not self.fecha_fin:
+            return False
+        ahora = timezone.now()
+        return self.fecha_inicio <= ahora <= self.fecha_fin
+
+    @property
+    def estado_promocion(self):
+        """Devuelve el estado actual de la promoción: 'inactiva', 'activa' o 'expirada'"""
+        if not self.fecha_inicio or not self.fecha_fin:
+            return 'sin-fecha'
+
+        ahora = timezone.now()
+
+        if ahora < self.fecha_inicio:
+            return 'inactiva'  # Aún no ha iniciado
+        elif self.fecha_inicio <= ahora <= self.fecha_fin:
+            return 'activa'    # Está activa
+        else:
+            return 'expirada'  # Ya terminó
+
+    def __str__(self):
+        estado = self.estado_promocion
+        estado_texto = {
+            'inactiva': 'Inactiva',
+            'activa': 'Activa',
+            'expirada': 'Expirada',
+            'sin-fecha': 'Sin fecha'
+        }.get(estado, 'Sin fecha')
+        return f"{self.descripcion[:50]} ({estado_texto})"
 
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
@@ -330,17 +395,19 @@ class MarcaCosmetico(models.Model):
     id_marca = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     detalles = models.TextField()
-    cantidades = models.IntegerField()
+
     
     def __str__(self):
         return self.nombre
 
 
 class Pqr(models.Model):
-    id_pqr = models.AutoField(primary_key=True)
-    cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
-    direccion_cliente = models.CharField(max_length=255)
-    telefono_cliente = models.CharField(max_length=20)
-    descripcion = models.TextField()
-    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-    
+    nombre = models.CharField(max_length=100)
+    correo_cliente = models.EmailField()
+    calificacion = models.IntegerField(
+        choices=[(5, "Excelente"), (4, "Muy bueno"), (3, "Bueno"), (2, "Regular"), (1, "Malo")]
+    )
+    comentario = models.TextField()
+
+    def __str__(self):
+        return f"{self.nombre} - {self.calificacion}"

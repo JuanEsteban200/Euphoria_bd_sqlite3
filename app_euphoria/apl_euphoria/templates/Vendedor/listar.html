@@ -15,19 +15,27 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
       <tr>
+                    <th> </th>
                     <th>Id vendedor</th>
                     <th>Nombre</th>
+                    <th>Tipo de Documento</th>
+                    <th>Número de Documento</th>
                     <th>Telefono</th>
+                    <th>Estado</th>
                     <th>Correo</th>
                     <th>Direccion</th>
                     <th class="text-center">Acciones</th>
                 </thead>
                 <tbody>
-                  {% for vendedor in object_list %}
+                  {% for vendedor in vendedores %}
                   <tr>
+                    <td> </td>
                     <td>{{ vendedor.id_vendedor }}</td>
-                    <td>{{ vendedor.nombre }}</td>
+                    <td>{{ vendedor.nombre_completo }}</td>
+                    <td>{{ vendedor.tipo_documento }}</td>
+                    <td>{{ vendedor.numero_documento }}</td>
                     <td>{{ vendedor.telefono }}</td>
+                    <td>{{ vendedor.get_estado_display }}</td>
                     <td>{{ vendedor.correo }}</td>
                     <td>{{ vendedor.direccion }}</td>
                     <td class="text-center">
@@ -56,33 +64,48 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
 
 <script>
-  $(document).ready(function () {
-    $('#tabla-vendedor').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing: "Procesando...",
-        sLengthMenu: "Mostrar MENU registros",
-        sZeroRecords: "No se encontraron resultados",
-        sEmptyTable: "Ningún dato disponible en esta tabla",
-        sInfo: "Mostrando START a END de TOTAL registros",
-        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered: "(filtrado de MAX registros totales)",
-        sSearch: "Buscar:",
-        oPaginate: {
-          sFirst: "Primero",
-          sLast: "Último",
-          sNext: "Siguiente",
-          sPrevious: "Anterior"
+$(document).ready(function () {
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column'
+            }
         },
-      }
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // La última columna (Acciones)
+            }
+        ],
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        language: {
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
+
     });
+
 
     // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
@@ -116,18 +139,6 @@
   });
 </script>
 
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-           url: '../../static/json/es-ES.json',
-            
-        },
-    });
-});
-</script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

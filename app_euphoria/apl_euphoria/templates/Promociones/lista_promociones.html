@@ -8,45 +8,68 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Tabla de Promociones</h3>
     <a href="{% url 'apl_euphoria:promocion_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar promocion
+      <link rel="stylesheet" href="{% static 'css/customs.css' %}">
+      
+      <i class="fas fa-plus me-1"></i> Agregar promoción
     </a>
   </div>
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th></th> <th>Id promocion</th>
-          <th>Descripcion</th>
-          <th>fecha_inicio</th>
-          <th>Fecha_fin</th>
+          <th></th>
+          <th>ID Promoción</th>
+          <th>Descripción</th>
+          <th>Fecha inicio</th>
+          <th>Fecha fin</th>
           <th>Descuento</th>
           <th>Producto</th>
           <th>Requisitos</th>
+          <th>Estado</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for promocion in promociones %}
         <tr>
-          <td></td> <td>{{ promocion.id_promocion }}</td>
+          <td></td>
+          <td>{{ promocion.id_promocion }}</td>
           <td>{{ promocion.descripcion }}</td>
-          <td>{{ promocion.fecha_inicio }}</td>
-          <td>{{ promocion.fecha_fin }}</td>
+          <td>{{ promocion.fecha_inicio|date:"d/m/Y h:i A" }}</td>
+          <td>{{ promocion.fecha_fin|date:"d/m/Y h:i A" }}</td>
           <td>{{ promocion.descuento }}</td>
           <td>{{ promocion.producto }}</td>
           <td>{{ promocion.requisitos }}</td>
+          {#Estado de la promocion #}
+          <td class="estado"
+             data-inicio="{{ promocion.fecha_inicio|date:'Y-m-d\\TH:i:s' }}"
+             data-fin="{{ promocion.fecha_fin|date:'Y-m-d\\TH:i:s' }}">
+          {% if promocion.fecha_inicio and promocion.fecha_fin %}
+              {% if promocion.estado_promocion == 'inactiva' %}
+                  <span class="estado inactiva">Inactiva (inicia {{ promocion.fecha_inicio|date:"d/m/Y h:i A" }})</span>
+              {% elif promocion.estado_promocion == 'activa' %}
+                  <span class="estado activa">Activa (hasta {{ promocion.fecha_fin|date:"d/m/Y h:i A" }})</span>
+              {% elif promocion.estado_promocion == 'expirada' %}
+                  <span class="estado expirada">Expirada</span>
+              {% endif %}
+          {% else %}
+              <span class="estado sin-fecha">Sin fecha</span>
+          {% endif %}
+         </td>
           <td>
-            <a href="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}" class="btn btn-info btn-xs btn-editar"
-              data-url="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}">
+            <a href="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}"
+               class="btn btn-info btn-xs btn-editar"
+               data-url="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}" class="btn btn-danger btn-xs btn-eliminar"
-              data-url="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}">
+            <a href="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}"
+               class="btn btn-danger btn-xs btn-eliminar"
+               data-url="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}">
               <i class='far fa-trash-alt'></i>
             </a>
           </td>
         </tr>
-        {% endfor %}  
+        {% endfor %}
       </tbody>
     </table>
   </div>
@@ -78,7 +101,7 @@ $(document).ready(function () {
             },
             {
                 responsivePriority: 2,
-                targets: 1 // La última columna (Acciones)
+                targets: -1 // Última columna (Acciones)
             }
         ],
         autoWidth: false,
@@ -101,13 +124,17 @@ $(document).ready(function () {
         }
     });
 
-    // Confirmaciones con SweetAlert2 para editar y eliminar
+    $('#tabla-generica').on('draw.dt', function () {
+        actualizarEstados();
+    });
+
+    // Confirmaciones con SweetAlert2
     $(document).on('click', '.btn-editar', function(e) {
       e.preventDefault();
       var url = $(this).data('url');
       Swal.fire({
-        title: 'Editar Promocion',
-        text: '¿Deseas editar esta promocion?',
+        title: 'Editar Promoción',
+        text: '¿Deseas editar esta promoción?',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Sí, editar',
@@ -118,7 +145,6 @@ $(document).ready(function () {
         }
       });
     });
-
     
     // Mostrar mensajes con SweetAlert2
     {% if messages %}
@@ -135,4 +161,9 @@ $(document).ready(function () {
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
+
+<script src="{% static 'Js/Js_pagina/est_promocione.js' %}"></script>
+
+
 {% endblock %}

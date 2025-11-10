@@ -1,5 +1,5 @@
 {% extends "body.html" %}
-{% load static %}
+{% load static%}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
@@ -20,7 +20,6 @@
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta marca?</div>
     <div style="margin-bottom: 10px;"><strong>ID de la marca:</strong> {{ object.id_marca }}</div>
     <div style="margin-bottom: 10px;"><strong>Detalles de la marca:</strong> {{ object.detalles }}</div>
-    <div style="margin-bottom: 10px;"><strong>Cantidad de la marca:</strong> {{ object.cantidades }}</div>
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}
@@ -37,32 +36,4 @@
   </div>
 </div>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Script de confirmación -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEliminar');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      Swal.fire({
-        title: '¿Estás seguro?',
-        text: 'Esta acción no se puede deshacer.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
-      });
-    });
-  });
-</script>
 {% endblock %}

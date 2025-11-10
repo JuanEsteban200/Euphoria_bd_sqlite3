@@ -1,0 +1,63 @@
+/* Footer responsive overrides (mobile-only). Loaded after dark-mode overrides.
+   Goal: make `.footer-custom` stack properly on small screens without altering desktop.
+*/
+
+/* Base: be conservative, do not override desktop styles here */
+
+@media (max-width: 767px) {
+  /* Forzar que el footer ocupe todo el ancho del viewport en móviles
+     y que su contenido se apile de forma legible sin romper el desktop. */
+  footer.footer-custom {
+    width: 100vw !important;
+    max-width: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    padding: 18px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    background-clip: padding-box !important;
+    position: relative !important; /* evitar overlap */
+    z-index: 10 !important;
+  }
+
+  /* Texto principal: ocupa toda la línea y envuelve correctamente */
+  .footer-custom .copyright-text {
+    width: 100% !important;
+    padding: 0 6px !important;
+    margin: 0 0 8px 0 !important;
+    text-align: left !important;
+    color: inherit !important;
+    display: block !important;
+  }
+
+  /* Links: centrados/espaciados y con ancho flexible para evitar que se salgan */
+  .footer-custom .footer-links {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-around !important;
+    gap: 8px !important;
+    padding: 6px !important;
+    margin: 0 !important;
+  }
+
+  .footer-custom .footer-links a {
+    flex: 0 1 auto !important;
+    padding: 8px 12px !important;
+    text-decoration: none !important;
+    border-radius: 6px !important;
+    background: rgba(255,255,255,0.04) !important;
+    color: inherit !important;
+    text-align: center !important;
+  }
+
+  /* Si el footer usa un gradiente aplicado desde otra hoja, garantizar que
+     el fondo se extienda por todo el ancho del viewport en móviles. */
+  footer.footer-custom {
+    background-size: cover !important;
+    background-position: center !important;
+  }
+}
