@@ -17,7 +17,9 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
-from apl_euphoria import views
+from apl_euphoria.Views.usuarios.views import (
+    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
+)
 
 app_name = 'apl_euphoria'
 
@@ -175,4 +177,10 @@ urlpatterns = [
     path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
     path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
+    # User Management URLs
+    path('usuarios/', UserListView.as_view(), name='usuarios_lista'),
+    path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
+    path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
+    path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
 ]

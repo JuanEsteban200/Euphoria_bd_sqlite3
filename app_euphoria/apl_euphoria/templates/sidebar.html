@@ -85,6 +85,15 @@
         </ul>
     </li>
 
+    <!-- usuarios -->
+
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
+            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="sidebar-text">Usuarios</span>
+        </a>
+    </li>
+
     <!-- Otros -->
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">

@@ -22,7 +22,15 @@ class Administrador(models.Model):
     numero_documento = models.CharField(max_length=20, unique=True)
     direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
-    
+
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
+
     def __str__(self):
         return self.nombre
 
@@ -55,6 +63,14 @@ class Cliente(models.Model):
     numero_telefono = models.CharField(max_length=20)
     fecha_registro = models.DateField(auto_now_add=True)
 
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
+
     def __str__(self):
         return self.user.get_full_name() or self.user.username
 
@@ -77,6 +93,13 @@ class Vendedor(models.Model):
     direccion = models.CharField(max_length=255)
     estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
 
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
 
     def __str__(self):
         return self.nombre_completo
@@ -412,3 +435,4 @@ class Pqr(models.Model):
 
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
+

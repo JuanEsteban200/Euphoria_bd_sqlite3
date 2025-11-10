@@ -150,7 +150,7 @@ from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from django.forms import (
-    
+
     TextInput,
     NumberInput,
     EmailInput,
@@ -1235,15 +1235,15 @@ class AdministradorForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-            if not nombre:
-                raise forms.ValidationError("El campo Nombre es obligatorio.")
-            return nombre
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
 
-        def clean_telefono(self):
-            telefono = self.cleaned_data.get('telefono')
-            if telefono and not telefono.isdigit():
-                raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-            return telefono
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
 
 class PqrForm(forms.ModelForm):
     class Meta:
@@ -1348,3 +1348,24 @@ class ClienteExtraForm(forms.ModelForm):
         if len(numero_documento) < 5 or len(numero_documento) > 20:
             raise forms.ValidationError("El campo Número de documento debe tener entre 5 y 20 dígitos.")
         return numero_documento
+
+# Formulario para administración de User desde el panel de administración interno
+class UserAdminForm(forms.Form):
+    email = forms.EmailField(label='Correo electrónico', required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
+    is_active = forms.BooleanField(label='Cuenta activa', required=False, initial=True, widget=forms.CheckboxInput())
+    password = forms.CharField(label='Contraseña (nuevo)', required=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+
+    def __init__(self, *args, **kwargs):
+        # opcional: recibir un user_instance para validar unicidad de email
+        self.user_instance = kwargs.pop('user_instance', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        qs = User.objects.filter(email__iexact=email)
+        if self.user_instance:
+            qs = qs.exclude(pk=self.user_instance.pk)
+        if qs.exists():
+            raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
+        return email
+
