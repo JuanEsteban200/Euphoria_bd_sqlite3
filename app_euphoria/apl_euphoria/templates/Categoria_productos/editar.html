@@ -1,8 +1,9 @@
 {% extends "body.html" %}
-
+{% load static %}
 {% load widget_tweaks %}
 
-{% block content %}
+{% block content %} 
+<link rel="stylesheet" href="{% static 'formularioscss/Editar.css' %}">
 <div class="form-container">
   <h2><i class="fas fa-plus"></i> Editar Categoria </h2>
   {% if messages %}

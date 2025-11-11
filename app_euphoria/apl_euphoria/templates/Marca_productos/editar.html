@@ -3,8 +3,10 @@
 {% load widget_tweaks %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> Editar Marca </h2>
+
+  <h2>Editar Marca </h2>
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">

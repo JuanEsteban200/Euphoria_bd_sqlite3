@@ -1,26 +1,25 @@
 /* ===== FORMULARIO MODERNO - EUPHORIA (Versión Ampliada) ===== */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap');
+
+/* ===== CONTENEDOR PRINCIPAL ===== */
 .form-container {
-  max-width: 3000px; /* 🔹 Más ancho */
-  margin: 100px 100px; /* Más hacia la izquierda */
+  max-width: 3000px;
+  margin: 100px 100px;
   background: #ffffff;
-  padding: 50px; /* 🔹 Más espacio interno */
+  padding: 50px;
   border-radius: 30px;
-  box-shadow:
-  0 4px 10px rgba(0, 0, 0, 0.08),
-  0 12px 30px rgba(0, 0, 0, 0.12);
-  border: 1px solid #e3d5ff;
+  box-shadow: 
+    0 4px 10px rgba(0, 0, 0, 0.08),
+    0 12px 30px rgba(0, 0, 0, 0.12);
+  border: 1px solid #d1b3f0;
   transition: all 0.3s ease;
-    border: 1px solid #d1b3f0;
 }
 
 .form-container:hover {
   transform: translateY(-3px);
 }
 
-/* Título */
-
-
+/* ===== TÍTULO ===== */
 .form-container h2 {
   font-family: 'Montserrat', sans-serif;
   color: #6851a2;
@@ -29,29 +28,31 @@
   text-transform: uppercase;
   text-align: center;
   letter-spacing: 3px;
-  text-shadow: 0 0 10px rgba(62, 62, 66, 0.8),
-               0 0 20px rgba(163, 100, 225, 0.6);
+  text-shadow: 
+    0 0 10px rgba(62, 62, 66, 0.8),
+    0 0 20px rgba(163, 100, 225, 0.6);
   margin-bottom: 35px;
 }
-/* Etiquetas */
+
+/* ===== ETIQUETAS ===== */
 .form-container label {
   font-weight: 600;
   color: #5c4872;
-  font-size: 1.05rem; /* 🔹 Más legible */
+  font-size: 1.05rem;
 }
 
-/* Campos de texto y select */
+/* ===== CAMPOS DE TEXTO Y SELECT ===== */
 .form-container input,
 .form-container select {
   width: 100%;
-  padding: 14px 16px; /* 🔹 Campos más altos */
+  padding: 14px 16px;
   border: 1px solid #d1b3f0;
   border-radius: 10px;
   margin-top: 6px;
   margin-bottom: 18px;
   font-size: 1rem;
   transition: all 0.3s ease;
-    appearance: none;
+  appearance: none;
 }
 
 .form-container input:focus,
@@ -61,7 +62,7 @@
   outline: none;
 }
 
-/* Contenedor de columnas */
+/* ===== DISTRIBUCIÓN DE COLUMNAS ===== */
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -72,46 +73,76 @@
   flex: 1 1 48%;
 }
 
-/* Contenedor de botones */
+/* ===== CONTENEDOR DE BOTONES ===== */
 .botones-container {
   display: flex;
-  justify-content: flex-start;
-  gap: 16px;
-  margin-top: 30px;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 35px;
 }
 
-/* Botón primario */
+/* ===== BOTÓN PRIMARIO ===== */
 .btn-primary {
-  background-color: #8148c0;
+  background: linear-gradient(135deg, #8148c0, #b785ff);
   color: #fff;
   border: none;
-  border-radius: 10px;
-  padding: 24px 24px; /* 🔹 Más grandes */
-  font-weight: 600;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-weight: 700;
   font-size: 1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(129, 72, 192, 0.4);
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary i {
+  font-size: 1.1rem;
 }
 
 .btn-primary:hover {
-  background-color: #6a3ba3;
-  transform: scale(1.05);
+  background: linear-gradient(135deg, #6a35a8, #a46aff);
+  box-shadow: 0 6px 16px rgba(129, 72, 192, 0.6);
+  transform: translateY(-2px);
 }
 
-/* Botón secundario */
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* ===== BOTÓN SECUNDARIO ===== */
 .btn-secondary {
-  background-color: #6c757d;
+  background: linear-gradient(135deg, #7a7a7a, #545454);
   color: #fff;
   border: none;
-  border-radius: 8px;
-  padding: 12px 12px;
-  font-weight: 600;
+  border-radius: 12px;
+  padding: 14px 28px;
+  font-weight: 700;
   font-size: 1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-secondary i {
+  font-size: 1.1rem;
 }
 
 .btn-secondary:hover {
-  background-color: #565e64;
-  transform: scale(1.05);
+  background: linear-gradient(135deg, #5f5f5f, #3d3d3d);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
 }
 
 /* ===== RESPONSIVE ===== */
@@ -137,5 +168,6 @@
 
   .botones-container button {
     width: 100%;
+    justify-content: center;
   }
 }
