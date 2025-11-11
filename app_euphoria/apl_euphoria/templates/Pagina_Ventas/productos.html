@@ -34,9 +34,9 @@
           {% else %}
             <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
           {% endif %}
-          {% if producto.stock <= 0 %}
+          {% if producto.cantidades <= 0 %}
             <span class="badge-agotado">Agotado</span>
-          {% elif producto.stock <= 5 %}
+          {% elif producto.cantidades <= 5 %}
             <span class="badge-pocas">Pocas unidades</span>
           {% endif %}
         </div>
@@ -53,16 +53,16 @@
             <span class="amount">{{ producto.precio }}</span>
             <span class="currency">COP</span>
           </div>
-          <p class="product-stock">Stock: {{ producto.stock }} unidades</p>
+          <p class="product-stock">Cantidades: {{ producto.cantidades }} unidades</p>
         </div>
         <div class="product-actions">
-          {% if producto.stock > 0 %}
+          {% if producto.cantidades > 0 %}
             <button class="btn btn-add-cart" onclick="agregarAlCarrito({{ producto.id_producto }})">
               <i class="fas fa-shopping-cart"></i> Agregar al Carrito
             </button>
           {% else %}
             <button class="btn btn-add-cart" disabled>
-              <i class="fas fa-times-circle"></i> Sin Stock
+              <i class="fas fa-times-circle"></i> Sin Cantidad del producto
             </button>
           {% endif %}
           <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
@@ -848,7 +848,7 @@ function verProducto(productoId) {
       }
 
       // Obtener stock del producto
-      const stock = data.stock !== undefined && data.stock !== null ? parseInt(data.stock) : 0;
+      const stock = data.cantidades !== undefined && data.cantidades !== null ? parseInt(data.cantidades) : 0;
       console.log('Stock recibido:', stock);
 
       // Mostrar indicador de stock
@@ -893,7 +893,7 @@ function verProducto(productoId) {
       // Guardar datos en el modal
       const modal = document.getElementById('modalProducto');
       modal.dataset.productoId = productoId;
-      modal.dataset.stock = stock;
+      modal.dataset.cantidades = stock;
 
       // Controlar estado de botones según stock
       if (stock > 0) {
@@ -936,7 +936,7 @@ function cambiarCantidadModal(valor) {
   const modal = document.getElementById('modalProducto');
   const btnDisminuir = document.getElementById('btnDisminuir');
   const btnAumentar = document.getElementById('btnAumentar');
-  const stock = parseInt(modal.dataset.stock) || 0;
+  const stock = parseInt(modal.dataset.cantidades) || 0;
 
   // Si no hay stock, no permitir cambios
   if (stock <= 0) {
@@ -973,7 +973,7 @@ function cambiarCantidadModal(valor) {
 function agregarAlCarritoDesdeModal() {
   const modal = document.getElementById('modalProducto');
   const productoId = modal.dataset.productoId;
-  const stock = parseInt(modal.dataset.stock) || 0;
+  const stock = parseInt(modal.dataset.cantidades) || 0;
   const cantidad = parseInt(document.getElementById('cantidadInput').value) || 0;
 
   // Validar que hay stock

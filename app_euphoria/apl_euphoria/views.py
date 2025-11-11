@@ -596,16 +596,14 @@ def obtener_producto_detalle(request, producto_id):
         
         data = {
             'success': True,
-            'producto': {
-                'id': producto.id_producto,
-                'nombre': producto.nombre,
-                'precio': str(producto.precio),
-                'stock': producto.stock,
-                'categoria': producto.categoria.nombre,
-                'marca': producto.marca.nombre,
-                'descripcion_breve': producto.descripcion_breve,
-                'imagen': producto.imagen.url if producto.imagen else None,
-            }
+            'id': producto.id_producto,
+            'nombre': producto.nombre,
+            'precio': str(producto.precio),
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'descripcion': producto.descripcion_breve or 'Sin descripción disponible',
+            'imagen_url': producto.imagen.url if producto.imagen else None,
         }
         return JsonResponse(data)
     except Exception as e:

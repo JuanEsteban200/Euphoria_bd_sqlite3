@@ -160,7 +160,7 @@ def producto_detalle_json(request, id_producto):
             'precio': producto.precio,
             'descripcion': producto.descripcion_breve,
             'imagen_url': producto.imagen.url if producto.imagen else '',
-            'stock': producto.stock,
+            'cantidades': producto.cantidades,
             'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
             'marca': producto.marca.nombre if producto.marca else 'Sin marca',
             'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']

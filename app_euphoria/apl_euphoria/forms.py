@@ -62,7 +62,7 @@ from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from django.forms import (
-    
+
     TextInput,
     NumberInput,
     EmailInput,
@@ -90,9 +90,9 @@ class ClienteForm(forms.ModelForm):
         if numero_telefono and not numero_telefono.isdigit():
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return numero_telefono
-    
 
-    
+
+
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
     class Meta:
@@ -169,13 +169,20 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca','descripcion_breve', 'imagen']
+        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen']
 
         widgets = {
 
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
-            'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
+            # Forzar en cliente valor mínimo 1 y campo requerido
+            'cantidades': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Cantidad del producto',
+                'required': True,
+                'min': '1',
+                'step': '1'
+            }),
 
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
@@ -211,12 +218,20 @@ class ProductoForm(forms.ModelForm):
             raise forms.ValidationError("El precio no puede ser menor de 100.")
         return precio
     # validacion para que el stock no sea menor a 0
-    def clean_stock(self):
-        stock = self.cleaned_data.get('stock')
+    def clean_cantidades(self):
+        """
+        Validar el campo 'cantidades' para que:
+        - sea obligatorio,
+        - sea un número entero válido,
+        - NO sea menor a 0 (permitir 0).
+        Aplica tanto en creación como en edición.
+        """
+        cantidades = self.cleaned_data.get('cantidades')
 
-        if stock is not None and stock <= 0:
-            raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
-        return stock
+        if cantidades is None:
+            raise forms.ValidationError("El campo Cantidad es obligatorio.")
+
+        return cantidades
      # validacion para que no se pueda crear un producto con el mismo nombre
     def clean_nombre(self):
 
@@ -440,9 +455,9 @@ class DetallePedidoForm(forms.ModelForm):
         if cantidad is None or cantidad <= 0:
             raise ValidationError("La cantidad debe ser mayor que 0.")
         if 'producto' in self.cleaned_data and self.cleaned_data['producto']:
-            if cantidad > self.cleaned_data['producto'].stock:
+            if cantidad > self.cleaned_data['producto'].cantidades:
                 raise ValidationError(
-                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
+                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].cantidades}).")
         return cantidad
 
     def clean_precio_unitario(self):

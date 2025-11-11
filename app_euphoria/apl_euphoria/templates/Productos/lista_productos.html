@@ -22,7 +22,7 @@
           <th></th> <th>Id</th>
           <th>Nombre</th>
           <th>Precio</th>
-          <th>Stock</th>
+          <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
             <th>Descripcion</th>
@@ -36,7 +36,7 @@
           <td></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
-          <td>{{ producto.stock }}</td>
+          <td>{{ producto.cantidades }}</td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
           <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
