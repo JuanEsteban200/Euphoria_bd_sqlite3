@@ -1,81 +1,32 @@
-
-# Byte-compiled / optimized / DLL files
-_pycache_/
-
-
-# Byte-compiled / optimized / DLL files
+# Byte-compiled / optimized files
 __pycache__/
-
 *.py[cod]
-*.pyc
 *$py.class
 
-# Archivos de media (subidos por usuarios)
+# Virtual environments
+.venv/
+venv/
+
+# Django
+*.log
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+.env
+
+# Media de Django (específico de tu proyecto)
 productos/
 
-# Virtual environments
-.venv/
-venv/
-
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
+# Migrations (ignorar todas excepto __init__.py)
 **/migrations/
+!**/migrations/__init__.py
 
-!*/migrations/init.py
-
-# IDEs
+# IDEs y configuraciones
 .vscode/
-
-# Byte-compiled / optimized / DLL files
-pycache/
-
-# Byte-compiled / optimized / DLL files
-_pycache_/
-
-*.py[cod]
-*.pyc
-*$py.class
-
-# Virtual environments
-.venv/
-venv/
-
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
-**/migrations/
-
-!*/migrations/init.py
-
-# IDEs
-.vscode/
-
-!*/migrations/_init_.py
-
-# IDEs
-.vscode/
-
 .idea/
 
-.idea/
-
-et --hard HEAD@{11}
-
+# Ignorar archivos que no quieres subir al repo
 *.md
 *.bat
 *.txt
-
-
