@@ -16,7 +16,7 @@ staticfiles/
 .env
 
 # Media de Django (específico de tu proyecto)
-productos/
+
 
 # Migrations (ignorar todas excepto __init__.py)
 **/migrations/
