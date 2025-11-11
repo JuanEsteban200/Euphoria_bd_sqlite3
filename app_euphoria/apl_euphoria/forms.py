@@ -1176,7 +1176,7 @@ class ProveedorForm(forms.ModelForm):
         return correo
 
 class AdministradorForm(forms.ModelForm):
-    username = forms.CharField(label="Nombre de usuario")
+    username = forms.CharField(label="Nombre de usuario",)
     email = forms.EmailField(label="Correo electrónico")
     password = forms.CharField(
         widget=forms.PasswordInput,
@@ -1186,9 +1186,12 @@ class AdministradorForm(forms.ModelForm):
 
     class Meta:
         model = Administrador
-        fields = ['nombre', 'telefono']
+        fields = ['nombre', 'tipo_documento', 'numero_documento','direccion', 'telefono']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento del administrador'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del administrador'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
         }
 

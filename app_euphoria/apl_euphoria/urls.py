@@ -167,6 +167,8 @@ urlpatterns = [
 
     # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
     path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),
+    # Endpoint para validar si existe el email/usuario
+    path('accounts/check-reset-email/', views.check_reset_email, name='check_reset_email'),
     # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
     path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
     # Endpoint de depuración para ver el valor en sesión (temporal)

@@ -748,6 +748,36 @@ def save_password_reset_email(request):
     request.session['password_reset_email_masked'] = _mask_email_simple(email)
     return JsonResponse({'status': 'ok'})
 
+@require_POST
+def check_reset_email(request):
+    """
+    Valida si existe un usuario con el email o username proporcionado.
+    Devuelve JSON: { "found": bool, "masked_email": "te**@d**.com" }
+    """
+    email_or_login = (request.POST.get('email') or request.POST.get('login') or '').strip()
+
+    if not email_or_login:
+        return JsonResponse({'found': False, 'masked_email': ''})
+
+    found = False
+    masked = ''
+
+    # Buscar por email o username
+    if '@' in email_or_login:
+        # Es un email
+        user = User.objects.filter(email__iexact=email_or_login).first()
+    else:
+        # Es un username
+        user = User.objects.filter(username__iexact=email_or_login).first()
+
+    if user:
+        found = True
+        # Obtener el email real para enmascarar
+        real_email = user.email if user.email else email_or_login
+        masked = _mask_email_simple(real_email)
+
+    return JsonResponse({'found': found, 'masked_email': masked})
+
 def clear_password_reset_email(request):
     """Limpia las claves de email de restablecimiento en la sesión."""
     request.session.pop('password_reset_email', None)
