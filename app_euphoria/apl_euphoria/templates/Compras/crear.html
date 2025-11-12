@@ -5,8 +5,12 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
-<div class="form-container">
+<div class="form-container"> 
+
   <h2> CREAR COMPRA</h2>
+  <div class="card mb-9">
+  <div class="card-body">
+   <div class="d-flex gap-3 flex-wrap">
 
   {% if messages %}
     {% for message in messages %}

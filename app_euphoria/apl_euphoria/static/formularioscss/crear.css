@@ -19,19 +19,52 @@
   transform: translateY(-3px);
 }
 
-/* ===== TÍTULO ===== */
+
+/* ===== TÍTULO ELEGANTE EN TONOS MORADOS ===== */
 .form-container h2 {
   font-family: 'Montserrat', sans-serif;
-  color: #6851a2;
-  font-size: 2.4rem;
-  font-weight: 800;
+  font-size: 2.8rem;
+  font-weight: 900;
   text-transform: uppercase;
   text-align: center;
-  letter-spacing: 3px;
-  text-shadow: 
-    0 0 10px rgba(62, 62, 66, 0.8),
-    0 0 20px rgba(163, 100, 225, 0.6);
-  margin-bottom: 35px;
+  letter-spacing: 4px;
+  margin-bottom: 40px;
+  position: relative;
+  background: linear-gradient(135deg, #8a2be2, #b567f1, #b197fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow:
+    0 0 10px rgba(177, 151, 252, 0.4),
+    0 0 20px rgba(138, 43, 226, 0.2);
+  animation: shimmer 3s infinite linear;
+}
+
+/* 🔹 Línea brillante debajo del título */
+.form-container h2::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #8a2be2, #c77dff, #8a2be2);
+  animation: glowLine 3s infinite linear;
+}
+
+/* ✨ Animación del degradado brillante */
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 💫 Animación de la línea inferior */
+@keyframes glowLine {
+  0% { box-shadow: 0 0 5px #875fa5, 0 0 10px #878199; }
+  50% { box-shadow: 0 0 20px #7439a3, 0 0 30px #b197fc; }
+  100% { box-shadow: 0 0 5px #b164ec, 0 0 10px #9c85e4; }
 }
 
 /* ===== ETIQUETAS ===== */
@@ -170,4 +203,5 @@
     width: 100%;
     justify-content: center;
   }
-}
+
+

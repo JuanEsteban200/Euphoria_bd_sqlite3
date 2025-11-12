@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 <div class="form-container">
   <h2> Crear nueva venta</h2>
+
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" id="django-message-{{ forloop.counter }}" style="display: none;">
@@ -16,34 +17,30 @@
   {% endif %}
   
   <!-- Selector de tipo de venta -->
-  <div class="card mb-4">
-    <div class="card-body">
-      <h5 class="card-title">Tipo de Venta</h5>
-      <div class="row">
-        <div class="col-md-6">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="tipo_venta" id="venta_presencial" value="presencial" 
-                   {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
-            <label class="form-check-label" for="venta_presencial">
-              <i class="fas fa-store me-2"></i><strong>Venta Presencial</strong>
-              <small class="d-block text-muted">Agregar productos manualmente</small>
-            </label>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-check">
-            <input class="form-check-input" type="radio" name="tipo_venta" id="venta_pedido" value="pedido"
-                   {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
-            <label class="form-check-label" for="venta_pedido">
-              <i class="fas fa-clipboard-list me-2"></i><strong>Venta por Pedido</strong>
-              <small class="d-block text-muted">Seleccionar un pedido existente</small>
-            </label>
-          </div>
-        </div>
-      </div>
+<div class="card mb-5">
+  <div class="card-body">
+   <div class="d-flex gap-3 flex-wrap">
+      
+   <h5 class="card-title">Tipo de Venta</h5>
+
+      <!-- Venta Presencial -->
+      <input type="radio" class="btn-check" name="tipo_venta" id="venta_presencial" value="presencial"
+             {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
+      <label class="btn btn-sm btn-light border border-primary-subtle text-primary-emphasis px-3 py-2 rounded-2 w-100 text-start" for="venta_presencial">
+        <i class="fas fa-store me-2"></i><strong>Venta Presencial</strong><br>
+        <small class="text-muted">Agregar productos manualmente</small>
+      </label>
+
+      <!-- Venta por Pedido -->
+      <input type="radio" class="btn-check" name="tipo_venta" id="venta_pedido" value="pedido"
+             {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
+      <label class="btn btn-sm btn-light border border-primary-subtle text-primary-emphasis px-3 py-2 rounded-2 w-100 text-start" for="venta_pedido">
+        <i class="fas fa-clipboard-list me-2"></i><strong>Venta por Pedido</strong><br>
+        <small class="text-muted">Seleccionar un pedido existente</small>
+      </label>
     </div>
   </div>
-  
+</div>
   <form method="post" id="VentaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
