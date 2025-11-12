@@ -1,4 +1,4 @@
-# signals.py - VERSIÓN CORREGIDA
+# signals.py - VERSIÓN SIN DUPLICADOS Y CORREGIDA
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
@@ -6,7 +6,7 @@ from django.db import IntegrityError
 from .models import Cliente, Administrador, Vendedor
 
 
-@receiver(post_save, sender=User)
+@receiver(post_save, sender=Cliente)
 def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
     """
     Crear o actualizar cliente cuando se crea/modifica un usuario
@@ -21,25 +21,31 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
 
     # 2. Verificar si ya tiene perfil de Administrador
     if hasattr(instance, 'administrador'):
-        print(f"ℹ️ Usuario {instance.username} ya tiene perfil de Administrador - NO se crea Cliente")
+        print(f"ℹ️ Usuario {instance.username} ya tiene perfil de Administrador - NO se crea/actualiza Cliente")
         return
 
     # 3. Verificar si ya tiene perfil de Vendedor
     if hasattr(instance, 'vendedor'):
-        print(f"ℹ️ Usuario {instance.username} ya tiene perfil de Vendedor - NO se crea Cliente")
+        print(f"ℹ️ Usuario {instance.username} ya tiene perfil de Vendedor - NO se crea/actualiza Cliente")
         return
 
     if created:
         try:
-            # Crear cliente nuevo vinculado al User
-            Cliente.objects.create(
+            # 🔥 USAR get_or_create en vez de create para evitar duplicados
+            cliente, fue_creado = Cliente.objects.get_or_create(
                 user=instance,
-                nombre_completo=instance.get_full_name() or instance.username,
-                Tipo_documento='',
-                numero_documento=f"TEMP-{instance.id}",
-                numero_telefono=''
+                defaults={
+                    'nombre_completo': instance.get_full_name() or instance.username,
+                    'Tipo_documento': '',
+                    'numero_documento': f"TEMP-{instance.id}",
+                    'numero_telefono': ''
+                }
             )
-            print(f"✅ Cliente creado para usuario: {instance.username}")
+
+            if fue_creado:
+                print(f"✅ Cliente creado para usuario: {instance.username}")
+            else:
+                print(f"ℹ️ Cliente ya existía para usuario: {instance.username}")
 
         except IntegrityError as e:
             print(f"❌ Error de integridad al crear cliente: {e}")
@@ -62,27 +68,79 @@ def crear_o_actualizar_cliente(sender, instance, created, **kwargs):
                 print(f"✅ Cliente actualizado para usuario: {instance.username}")
 
         except Cliente.DoesNotExist:
-            # Si no existe cliente Y no tiene otros perfiles, intentar crearlo
-            # (ya verificamos arriba que no tiene Admin ni Vendedor)
+            # Si no existe cliente Y no tiene otros perfiles, crearlo con get_or_create
             try:
-                Cliente.objects.create(
+                cliente, fue_creado = Cliente.objects.get_or_create(
                     user=instance,
-                    nombre_completo=instance.get_full_name() or instance.username,
-                    Tipo_documento='',
-                    numero_documento=f"TEMP-{instance.id}",
-                    numero_telefono=''
+                    defaults={
+                        'nombre_completo': instance.get_full_name() or instance.username,
+                        'Tipo_documento': '',
+                        'numero_documento': f"TEMP-{instance.id}",
+                        'numero_telefono': ''
+                    }
                 )
-                print(f"✅ Cliente creado (recuperación) para usuario: {instance.username}")
+
+                if fue_creado:
+                    print(f"✅ Cliente creado (recuperación) para usuario: {instance.username}")
+                else:
+                    print(f"ℹ️ Cliente encontrado en recuperación: {instance.username}")
+
             except IntegrityError as e:
                 print(f"❌ No se pudo crear cliente en recuperación: {e}")
 
 
-# 🚫 IMPORTANTE: No usar señal en Cliente → puede generar bucles
-# @receiver(post_save, sender=Cliente)
-# def sincronizar_user_data(...):  # ❌ NO USAR
+# --- Scripts de utilidad (ejecutar manualmente en shell) ---
 
+def limpiar_clientes_duplicados():
+    """
+    Elimina duplicados de Cliente por user, manteniendo solo el más antiguo.
+    Usar en shell:
+    >>> from apl_euphoria.signals import limpiar_clientes_duplicados
+    >>> limpiar_clientes_duplicados()
+    """
+    from django.db.models import Count
 
-# --- Scripts de utilidad (se ejecutan manualmente en shell) ---
+    print("\n🔍 Buscando usuarios con múltiples clientes...")
+
+    # Encontrar users con más de un Cliente
+    users_duplicados = (
+        Cliente.objects
+        .values('user')
+        .annotate(count=Count('user'))
+        .filter(count__gt=1, user__isnull=False)
+    )
+
+    total_eliminados = 0
+
+    for item in users_duplicados:
+        user_id = item['user']
+        user = User.objects.get(id=user_id)
+        clientes = Cliente.objects.filter(user=user).order_by('fecha_registro')
+
+        print(f"\n👤 Usuario: {user.username} ({user.email})")
+        print(f"   📊 Total de clientes: {clientes.count()}")
+
+        # Mantener el más antiguo
+        principal = clientes.first()
+        print(f"   ✅ Manteniendo Cliente ID {principal.id_cliente} (creado: {principal.fecha_registro})")
+
+        # Eliminar los demás
+        duplicados = clientes.exclude(id_cliente=principal.id_cliente)
+        count = duplicados.count()
+
+        for dup in duplicados:
+            print(f"   🗑️  Eliminando Cliente ID {dup.id_cliente}")
+            dup.delete()
+
+        total_eliminados += count
+
+    if total_eliminados == 0:
+        print("\n✅ No se encontraron duplicados. Base de datos limpia!")
+    else:
+        print(f"\n🎉 Limpieza completada! Eliminados {total_eliminados} clientes duplicados.")
+
+    return total_eliminados
+
 
 def limpiar_clientes_incorrectos():
     """
@@ -118,44 +176,7 @@ def limpiar_clientes_incorrectos():
     else:
         print(f"\n🎉 Limpieza completada! Eliminados {eliminados} Clientes incorrectos.")
 
-
-def limpiar_clientes_duplicados():
-    """
-    Elimina duplicados de Cliente por email del User relacionado, manteniendo solo uno.
-    Usar en shell:
-    >>> from apl_euphoria.signals import limpiar_clientes_duplicados
-    >>> limpiar_clientes_duplicados()
-    """
-    from django.db.models import Count
-
-    emails_duplicados = (
-        Cliente.objects
-        .values('user__email')
-        .annotate(count=Count('user__email'))
-        .filter(count__gt=1)
-    )
-
-    for item in emails_duplicados:
-        email = item.get('user__email')
-        if not email:
-            continue
-
-        clientes = Cliente.objects.filter(user__email=email).order_by('fecha_registro')
-
-        print(f"\n📧 Email duplicado: {email} (total {clientes.count()})")
-
-        # Mantener el primero con user o el más antiguo (todos tienen user en este filtro)
-        principal = clientes.first()
-
-        # Borrar el resto
-        duplicados = clientes.exclude(id=principal.id)
-        eliminados = duplicados.count()
-        duplicados.delete()
-
-        print(f"   ✅ Mantenido Cliente ID {principal.id}")
-        print(f"   🗑️ Eliminados {eliminados} duplicados")
-
-    print("\n🎉 Limpieza completada!")
+    return eliminados
 
 
 def verificar_integridad_clientes():
@@ -178,12 +199,12 @@ def verificar_integridad_clientes():
     # Clientes sin usuario
     clientes_sin_usuario = Cliente.objects.filter(user__isnull=True)
 
-    # Emails duplicados en Cliente
-    emails_duplicados = (
+    # 🔥 NUEVO: Users con múltiples clientes
+    users_con_duplicados = (
         Cliente.objects
-        .values('user__email')
-        .annotate(count=Count('user__email'))
-        .filter(count__gt=1)
+        .values('user')
+        .annotate(count=Count('user'))
+        .filter(count__gt=1, user__isnull=False)
     )
 
     print("=" * 60)
@@ -193,7 +214,7 @@ def verificar_integridad_clientes():
     print(f"❌ Clientes que también son Administradores: {clientes_con_admin.count()}")
     print(f"❌ Clientes que también son Vendedores: {clientes_con_vendedor.count()}")
     print(f"📋 Clientes sin usuario: {clientes_sin_usuario.count()}")
-    print(f"📧 Emails duplicados en Cliente: {emails_duplicados.count()}")
+    print(f"🔄 Usuarios con múltiples clientes: {users_con_duplicados.count()}")
     print("=" * 60)
 
     return {
@@ -201,5 +222,5 @@ def verificar_integridad_clientes():
         "clientes_con_admin": clientes_con_admin.count(),
         "clientes_con_vendedor": clientes_con_vendedor.count(),
         "clientes_sin_usuario": clientes_sin_usuario.count(),
-        "emails_duplicados": emails_duplicados.count()
+        "users_con_duplicados": users_con_duplicados.count()
     }
