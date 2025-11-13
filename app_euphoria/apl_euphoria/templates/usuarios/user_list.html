@@ -1,0 +1,218 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Lista de Usuarios - Euphoria{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Lista de Usuarios</h3>
+    <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus me-1"></i> Agregar Usuario
+    </a>
+  </div>
+
+  <div class="card-body">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Perfil</th>
+          <th>Activo</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in rows %}
+        <tr>
+          <td>{{ item.user.id }}</td>
+          <td>{{ item.user.username }}</td>
+          <td>{{ item.user.email }}</td>
+          <td>
+            <span class="badge
+              {% if item.profile == 'Administrador' %}bg-danger
+              {% elif item.profile == 'Vendedor' %}bg-info
+              {% elif item.profile == 'Cliente' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ item.profile }}
+            </span>
+          </td>
+          <td class="text-center">
+            {% if item.user.is_active %}
+              <span class="badge bg-success">Activo</span>
+            {% else %}
+              <span class="badge bg-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <div class="btn-group" role="group">
+              <a class="btn btn-sm btn-primary"
+                 href="{% url 'apl_euphoria:usuario_editar' item.user.pk %}"
+                 title="Editar usuario">
+                <i class="fas fa-edit"></i>
+              </a>
+
+              <a class="btn btn-sm {% if item.user.is_active %}btn-warning{% else %}btn-success{% endif %}"
+                 href="{% url 'apl_euphoria:usuario_toggle_active' item.user.pk %}"
+                 title="{% if item.user.is_active %}Desactivar{% else %}Activar{% endif %} usuario">
+                <i class="fas {% if item.user.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+              </a>
+
+              <a class="btn btn-sm btn-info"
+                 href="{% url 'apl_euphoria:usuario_reset_password' item.user.pk %}"
+                 title="Restablecer contraseña">
+                <i class="fas fa-key"></i>
+              </a>
+
+              <button class="btn btn-sm btn-danger btn-eliminar"
+                      data-url="{% url 'apl_euphoria:usuario_eliminar' item.user.pk %}"
+                      title="Eliminar usuario">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center">No hay usuarios registrados</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Estilos personalizados -->
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
+<!-- Script para DataTable + SweetAlert -->
+<script>
+$(document).ready(function () {
+  // Inicialización de DataTable
+  var table = $('#tabla-generica').DataTable({
+    responsive: true,
+    autoWidth: false,
+    dom: '<"top"lf>rt<"bottom"ip><"clear">',
+    lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+    pageLength: 10,
+    order: [[0, 'desc']], // Ordenar por ID descendente
+    columnDefs: [
+      {
+        targets: -1, // Última columna (Acciones)
+        orderable: false,
+        searchable: false
+      }
+    ],
+    language: {
+      url: '{% static "json/es-ES.json" %}',
+      sProcessing: "Procesando...",
+      sZeroRecords: "No se encontraron resultados",
+      sEmptyTable: "Ningún dato disponible en esta tabla",
+      sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
+      sInfoEmpty: "Mostrando 0 de 0 usuarios",
+      sInfoFiltered: "(filtrado de _MAX_ usuarios totales)",
+      sSearch: "Buscar:",
+      sLengthMenu: "Mostrar _MENU_ usuarios",
+      oPaginate: {
+        sFirst: "Primero",
+        sLast: "Último",
+        sNext: "Siguiente",
+        sPrevious: "Anterior"
+      }
+    }
+  });
+
+  // Confirmación para eliminar con SweetAlert2
+  $(document).on('click', '.btn-eliminar', function(e) {
+    e.preventDefault();
+    var url = $(this).data('url');
+    var username = $(this).closest('tr').find('td:eq(1)').text();
+
+    Swal.fire({
+      title: '¿Eliminar usuario?',
+      html: `¿Estás seguro de eliminar al usuario <strong>${username}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: '<i class="fas fa-trash me-1"></i> Sí, eliminar',
+      cancelButtonText: '<i class="fas fa-times me-1"></i> Cancelar',
+      reverseButtons: true,
+      focusCancel: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Mostrar loading
+        Swal.fire({
+          title: 'Eliminando...',
+          text: 'Por favor espera',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          showConfirmButton: false,
+          willOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        // Redirigir a la URL de eliminación
+        window.location.href = url;
+      }
+    });
+  });
+
+  // Confirmación para cambiar estado (activar/desactivar)
+  $(document).on('click', '.btn-warning, .btn-success', function(e) {
+    var isActive = $(this).hasClass('btn-warning');
+    var username = $(this).closest('tr').find('td:eq(1)').text();
+    var action = isActive ? 'desactivar' : 'activar';
+    var actionCapitalized = isActive ? 'Desactivar' : 'Activar';
+
+    e.preventDefault();
+    var url = $(this).attr('href');
+
+    Swal.fire({
+      title: `¿${actionCapitalized} usuario?`,
+      html: `¿Estás seguro de ${action} al usuario <strong>${username}</strong>?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: isActive ? '#ffc107' : '#28a745',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: `<i class="fas fa-check me-1"></i> Sí, ${action}`,
+      cancelButtonText: '<i class="fas fa-times me-1"></i> Cancelar',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = url;
+      }
+    });
+  });
+
+  // Mostrar mensajes flash con SweetAlert2
+  {% if messages %}
+    {% for message in messages %}
+      Swal.fire({
+        icon: '{% if message.tags == "success" %}success{% elif message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% else %}info{% endif %}',
+        title: '{{ message.tags|title }}',
+        text: '{{ message|escapejs }}',
+        showConfirmButton: true,
+        timer: 3000,
+        timerProgressBar: true
+      });
+    {% endfor %}
+  {% endif %}
+});
+</script>
+{% endblock %}
