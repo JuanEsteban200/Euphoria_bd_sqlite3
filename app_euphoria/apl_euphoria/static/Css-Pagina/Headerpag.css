@@ -1,4 +1,150 @@
+/* ============================================
+   ESTILOS DEL HEADER - CONSISTENTES EN TODAS LAS PÁGINAS
+   ============================================ */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: linear-gradient(145deg, #A66DD4, #364F6B); /* Color original morado-azul */
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 3%; /* Reducido de 5% a 3% */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    gap: 12px; /* Reducido de 15px a 12px */
+    min-height: 70px;
+}
 
+.logo img {
+    height: 60px;
+    width: auto;
+    transition: all 0.3s ease;
+}
+
+.logo:hover img {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 15px; /* Reducido de 20px a 15px */
+    margin: 0 15px; /* Reducido de 20px a 15px */
+    padding: 0;
+}
+
+.nav-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px; /* Reducido de 16px a 15px */
+    padding: 8px 14px; /* Reducido de 10px 16px */
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    text-shadow: none; /* SIN SOMBRA OSCURA */
+    white-space: nowrap; /* Evitar salto de línea */
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+    .search-container {
+      position: relative;
+      width: 350px; /* Reducido de 400px a 350px */
+      max-width: 350px;
+      background: white;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      flex-shrink: 1; /* Permitir que se reduzca si es necesario */
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 10px 45px 10px 18px; /* Ajustado padding lateral */
+      border: none;
+      outline: none;
+      border-radius: 25px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .search-container input::placeholder {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .search-container button {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #666; /* Color gris neutro en lugar de rosado */
+      font-size: 18px;
+      padding: 5px;
+      transition: color 0.3s ease;
+    }
+
+    .search-container button:hover {
+      color: #364F6B; /* Color azul del header al hover */
+    }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.action-btn {
+    color: #ffffff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: 500;
+    text-shadow: none; /* SIN SOMBRA OSCURA */
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+}
+
+/* ============================================
+   MENSAJES
+   ============================================ */
   .messages-container {
     position: fixed;
     top: 80px;
@@ -140,10 +286,13 @@
     }
   }
 
-    /* Estilos para el menú de usuario */
+    /* ============================================
+       ESTILOS DEL MENÚ DE PERFIL DE USUARIO
+       ============================================ */
     .user-profile-menu {
       position: relative;
       display: inline-block;
+      z-index: 10001; /* Mayor que el header */
     }
 
     .user-profile-btn {
@@ -151,14 +300,19 @@
       align-items: center;
       gap: 10px;
       padding: 8px 12px;
-      border-radius: 4px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.3s ease;
+      background: transparent; /* Sin fondo por defecto */
+    }
+
+    .user-profile-btn:hover {
+      background: rgba(255, 255, 255, 0.15); /* Solo al pasar el cursor */
     }
 
     .user-avatar {
-      width: 32px;
-      height: 32px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: #ffe031;
       display: flex;
@@ -166,129 +320,186 @@
       justify-content: center;
       font-weight: bold;
       color: #333;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
     .user-avatar.large {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
+      font-size: 18px;
     }
 
     .avatar-initials {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
     .user-info {
       display: flex;
       flex-direction: column;
       text-align: left;
+      gap: 2px;
     }
 
     .user-name {
       font-weight: 600;
-      color: #ef5ffc;
-      font-size: 14px;
+      color: #ffffff;
+      font-size: 15px;
+      text-shadow: none; /* SIN SOMBRA OSCURA */
+      line-height: 1.2;
     }
 
     .user-profile-link {
       font-size: 12px;
-      color: #ffffff;
-      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.9);
       text-decoration: none;
       cursor: pointer;
+      text-shadow: none; /* SIN SOMBRA OSCURA */
+      transition: color 0.2s ease;
     }
 
     .user-profile-link:hover {
+      color: #ffffff;
       text-decoration: underline;
     }
 
     .user-profile-dropdown {
       position: absolute;
-      top: 100%;
+      top: calc(100% + 8px);
       right: 0;
-      width: 280px;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      z-index: 1000;
-      display: none;
-      margin-top: 4px;
+      width: 300px;
+      background: #ffffff; /* Fondo blanco sólido */
+      border: 2px solid #e5e7eb; /* Borde gris claro */
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      z-index: 10000;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+      pointer-events: none;
+      overflow: visible; /* Asegurar que todo sea visible */
     }
 
     .user-profile-dropdown.show {
-      display: block;
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: auto;
+      display: block; /* Agregado para compatibilidad */
     }
 
     .dropdown-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 16px;
-      border-bottom: 1px solid #eee;
+      padding: 20px;
+      border-bottom: none; /* Sin borde */
+      background: #ffffff; /* Fondo blanco sólido sin gradiente */
+      border-radius: 12px 12px 0 0;
+    }
+
+    .user-details {
+      flex: 1;
+      min-width: 0;
     }
 
     .user-details h3 {
       margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: #333;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .user-details .user-profile-link {
-      color: #666;
-      font-size: 12px;
+      color: #6b7280;
+      font-size: 13px;
       margin-top: 4px;
+      display: inline-block;
     }
 
     .dropdown-menu {
       list-style: none;
       margin: 0;
       padding: 8px 0;
+      max-height: 400px;
+      overflow-y: auto;
+      display: block; /* Asegurar que siempre sea visible */
+      width: 100%;
+    }
+
+    .dropdown-menu::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .dropdown-menu::-webkit-scrollbar-track {
+      background: #f3f4f6;
+    }
+
+    .dropdown-menu::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
     }
 
     .dropdown-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      color: #333;
+      padding: 12px 20px;
+      color: #374151;
       text-decoration: none;
       font-size: 14px;
+      font-weight: 500;
       transition: all 0.2s ease;
       cursor: pointer;
+      border-left: none; /* Sin borde lateral */
+      width: 100%;
+      box-sizing: border-box;
+      background: transparent; /* Fondo transparente por defecto */
     }
 
     .dropdown-item i {
-      width: 20px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       color: #667eea;
-      font-size: 16px;
+      font-size: 18px;
+      flex-shrink: 0;
     }
 
     .dropdown-item:hover {
-      background: #f8f9ff;
+      background: #f3f4f6; /* Gris claro simple */
       color: #667eea;
-      padding-left: 20px;
     }
 
     .dropdown-divider {
       height: 1px;
-      background: #eee;
+      background: #e5e7eb;
       margin: 8px 0;
     }
 
     .logout-item {
-      color: #dc3545;
+      color: #dc2626;
+      border-top: none; /* Sin borde superior */
+      margin-top: 4px;
     }
 
     .logout-item i {
-      color: #dc3545;
+      color: #dc2626;
     }
 
     .logout-item:hover {
-      background: #fff5f5;
-      color: #c82333;
+      background: #fee2e2; /* Rojo claro simple */
+      color: #991b1b;
     }
 
   /* ============================================
@@ -740,13 +951,76 @@
      ============================================ */
   @media (max-width: 1024px) {
     .header {
-      padding: 10px 16px;
+      padding: 12px 3%;
+      min-height: 70px;
+    }
+
+    .search-container {
+      width: 300px;
+    }
+
+    .nav-links {
+      gap: 15px;
+    }
+
+    .nav-link {
+      font-size: 15px;
+      padding: 8px 12px;
     }
   }
 
   @media (max-width: 768px) {
+    .header {
+      padding: 10px 20px;
+      min-height: 65px;
+      gap: 10px;
+    }
+
+    .logo img {
+      height: 50px;
+    }
+
+    .search-container {
+      display: none;
+    }
+
+    .nav-container {
+      position: fixed;
+      top: 65px;
+      left: 0;
+      right: 0;
+      background: #D14D8B;
+      flex-direction: column;
+      padding: 20px;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-container.active {
+      transform: translateX(0);
+    }
+
+    .nav-links {
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      width: 100%;
+    }
+
+    .nav-link {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 16px;
+    }
+
+    .menu-toggle {
+      display: block;
+    }
+
     .messages-container {
-      top: 70px;
+      top: 75px;
       right: 16px;
       max-width: calc(100% - 32px);
     }
@@ -758,7 +1032,8 @@
 
     .user-profile-dropdown {
       width: 280px;
-      right: -10px;
+      right: 0;
+      left: auto;
     }
 
     .user-info {
@@ -766,7 +1041,16 @@
     }
 
     .user-profile-btn {
-      padding: 6px;
+      padding: 6px 8px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+    }
+
+    .avatar-initials {
+      font-size: 14px;
     }
 
     .modal-content {

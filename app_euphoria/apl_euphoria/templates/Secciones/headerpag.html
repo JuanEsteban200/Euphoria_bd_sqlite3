@@ -27,7 +27,7 @@
     </button>
   </div>
   <div class="header-actions">
-
+  <a href="{% url 'apl_euphoria:ubicacion' %}" class="action-btn map-btn">
       <i class="fas fa-map-marker-alt"></i>
       <span>Ubicacion</span>
     </a>
@@ -231,7 +231,7 @@
         </div>
       </div>
 
-      <!-- Formulario (oculto por defecto) -->
+      <!-- Formulario oculto  -->
       <div class="form-section form-hidden" id="formSection">
         <div class="section-title">Detalles del Usuario</div>
 
@@ -486,11 +486,16 @@
     const userProfileBtn = document.getElementById('userProfileBtn');
     const userProfileDropdown = document.getElementById('userProfileDropdown');
 
+    console.log('User Profile Btn:', userProfileBtn);
+    console.log('User Profile Dropdown:', userProfileDropdown);
+
     if (userProfileBtn && userProfileDropdown) {
       userProfileBtn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
+        console.log('Toggle dropdown, current state:', userProfileDropdown.classList.contains('show'));
         userProfileDropdown.classList.toggle('show');
+        console.log('New state:', userProfileDropdown.classList.contains('show'));
       });
 
       // Cerrar dropdown al hacer click fuera
@@ -504,6 +509,8 @@
       userProfileDropdown.addEventListener('click', function(e) {
         e.stopPropagation();
       });
+    } else {
+      console.error('No se encontraron elementos del perfil de usuario');
     }
 
     // Cerrar modal con ESC

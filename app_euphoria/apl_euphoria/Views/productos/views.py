@@ -235,3 +235,6 @@ def producto_cambiar_estado(request, pk):
     return redirect('apl_euphoria:producto_lista')
 
 
+def ubicacion(request):
+    """Vista para mostrar la página de ubicación"""
+    return render(request, 'Pagina_Ventas/ubicacion.html')

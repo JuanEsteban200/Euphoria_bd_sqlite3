@@ -16,6 +16,8 @@ from django_select2.forms import Select2Widget
 from django.forms import inlineformset_factory
 import random
 import string
+# Importar validadores personalizados para imágenes
+from apl_euphoria.validators import validate_image_file, validate_image_size, validate_image_dimensions
 
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
@@ -201,7 +203,10 @@ class ProductoForm(forms.ModelForm):
                 }
             ),
             'descripcion_breve': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción breve del producto'}),
-            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
+            'imagen': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
         }
      # validacion del nombre
     def clean_nombre(self):
@@ -250,6 +255,34 @@ class ProductoForm(forms.ModelForm):
             pass
 
         return nombre_producto
+
+    def clean_imagen(self):
+        """
+        Validar el campo de imagen para asegurar que:
+        - Solo se suban archivos de imagen
+        - El tamaño no exceda 5MB
+        - Las dimensiones sean apropiadas
+        """
+        imagen = self.cleaned_data.get('imagen')
+
+        # Si no hay imagen y estamos editando, no validar (mantener la imagen existente)
+        if not imagen:
+            if self.instance and self.instance.pk and self.instance.imagen:
+                return self.instance.imagen
+            return imagen
+
+        # Si hay una nueva imagen, aplicar validaciones
+        if imagen:
+            # Validar que sea un archivo de imagen válido
+            validate_image_file(imagen)
+
+            # Validar el tamaño del archivo (máx 5MB)
+            validate_image_size(imagen)
+
+            # Validar las dimensiones de la imagen
+            validate_image_dimensions(imagen)
+
+        return imagen
 
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):

@@ -8,10 +8,7 @@
 <link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}">
 <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
 
-
-{% block header %}
 {%  include "Secciones/headerpag.html"%}
-{% endblock header %}
 
 <!-- Sección de Productos -->
 <div id="productos">
@@ -53,7 +50,7 @@
             <span class="amount">{{ producto.precio }}</span>
             <span class="currency">COP</span>
           </div>
-          <p class="product-stock">Cantidades: {{ producto.cantidades }} unidades</p>
+          <p class="product-stock">cantidades: {{ producto.cantidades }} unidades</p>
         </div>
         <div class="product-actions">
           {% if producto.cantidades > 0 %}
@@ -62,7 +59,7 @@
             </button>
           {% else %}
             <button class="btn btn-add-cart" disabled>
-              <i class="fas fa-times-circle"></i> Sin Cantidad del producto
+              <i class="fas fa-times-circle"></i> Sin Cantidades
             </button>
           {% endif %}
           <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
@@ -95,7 +92,7 @@
             <span class="product-category" id="modalCategoria"></span>
           </div>
           <p id="modalPrecio" class="precio"></p>
-          <div id="modalStock" class="stock-info"></div>
+          <div id="modalcantidades" class="cantidades-info"></div>
           <p id="modalDescripcion" class="descripcion-modal"></p>
           <div class="beneficios-section">
             <h3>Beneficios:</h3>
@@ -123,52 +120,34 @@
   </div>
 
 </div> <!-- cierre de #productos -->
-
-<!-- Estilos (ya organizados en bloque) -->
+<!-- Estilos específicos de productos (sin afectar header) -->
 <style>
-/* === ESPACIADO SUPERIOR PARA SEPARAR DEL HEADER === */
+
 #productos {
-  margin-top: 100px; /* Separación del header */
+  margin-top: 90px; /* Ajustado para el header  */
   padding: 0 20px 40px 20px;
 }
 
-.products-header {
+#productos .products-header {
   text-align: center;
   margin-bottom: 40px;
 }
 
-.products-header h1 {
+#productos .products-header h1 {
   font-size: 2.5em;
-  color: #ef5ffc; /* Color rosado/magenta */
+  color: #ef5ffc;
   font-weight: 700;
   margin-bottom: 10px;
+  text-shadow: none;
 }
 
-.products-header p {
+#productos .products-header p {
   font-size: 1.1em;
   color: #666;
+  text-shadow: none;
 }
 
-.product-section {
-    padding: 60px 20px;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-}
-
-.section-title {
-    text-align: center;
-    font-size: 2.5em;
-    color: #333;
-    margin-bottom: 10px;
-    font-weight: 700;
-}
-
-.section-subtitle {
-    text-align: center;
-    font-size: 1.1em;
-    color: #666;
-    margin-bottom: 50px;
-}
-
+/* Estilos de tarjetas de productos */
 .products-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -234,6 +213,11 @@
 .product-info {
     padding: 20px;
     flex: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .product-name {
@@ -242,51 +226,51 @@
     color: #333;
     margin-bottom: 8px;
     line-height: 1.3;
+    text-align: center; /* Centrar nombre */
 }
 
 .product-meta {
     margin-bottom: 10px;
+    text-align: center; /* Centrar meta */
 }
 
 .meta-inline {
     display: inline-flex;
     align-items: center;
+    justify-content: center; /* Centrar marca y categoría */
     gap: 0.25rem;
     color: #666;
     font-size: 0.95rem;
 }
 
-.meta-inline .meta-sep {
-    margin: 0 0.25rem;
-    color: #999;
-}
-
-/* Precio centrado, un poco más pequeño y con color azul consistente */
+/* Precio centrado y más pequeño */
 .product-price {
     display: flex;
     justify-content: center;
-    align-items: baseline; /* alinea cifra y moneda por la línea base */
-    font-size: 0.98rem; /* ligeramente más pequeño */
+    align-items: baseline;
+    font-size: 0.90rem; /* Reducido de 0.98rem */
     font-weight: 600;
-     color: #667eea; /* mantener el azul original del precio */
+    color: #667eea;
+    margin: 8px 0; /* Espaciado uniforme */
 }
 
 .product-price .amount {
     line-height: 1;
-    color: inherit; /* hereda el azul */
+    color: inherit;
 }
 
 .product-price .currency {
-    font-size: 0.78em; /* moneda más pequeña */
+    font-size: 0.75em; /* Ligeramente más pequeña */
     margin-left: 0.35rem;
     color: inherit; /* misma tonalidad azul */
     opacity: 0.95;
 }
 
 .product-stock {
-    font-size: 0.9em;
+    font-size: 0.88em; /* Ligeramente más pequeño */
     color: #666;
-    margin-top: 10px;
+    margin-top: 8px;
+    text-align: center; /* Centrar stock */
 }
 
 .product-actions {
@@ -526,7 +510,8 @@
   text-align: center;
 }
 
-.stock-info {
+
+.cantidades-info {
   font-size: 0.8em;
   font-weight: 600;
   padding: 4px 10px;
@@ -536,19 +521,19 @@
   text-align: center;
 }
 
-.stock-disponible {
+.cantidades-disponible {
   background: #d1fae5;
   color: #065f46;
   border: 1px solid #a7f3d0;
 }
 
-.stock-limitado {
+.cantidades-limitado {
   background: #fef3c7;
   color: #92400e;
   border: 1px solid #fde68a;
 }
 
-.stock-agotado {
+.cantidades-agotado {
   background: #fee2e2;
   color: #991b1b;
   border: 1px solid #fecaca;
@@ -746,7 +731,7 @@
   }
 
   .precio {
-    font-size: 1.2em;
+    font-size: 1.3em !important;
   }
 
   .descripcion-modal {
@@ -851,19 +836,19 @@ function verProducto(productoId) {
       const stock = data.cantidades !== undefined && data.cantidades !== null ? parseInt(data.cantidades) : 0;
       console.log('Stock recibido:', stock);
 
-      // Mostrar indicador de stock
-      const stockElement = document.getElementById('modalStock');
-      if (stockElement) {
-        stockElement.className = 'stock-info';
+      // Mostrar indicador de cantidades
+      const cantidadesElement = document.getElementById('modalcantidades');
+      if (cantidadesElement) {
+        cantidadesElement.className = 'cantidades-info';
         if (stock > 5) {
-          stockElement.classList.add('stock-disponible');
-          stockElement.textContent = `✓ Disponible (${stock} unidades)`;
+          cantidadesElement.classList.add('cantidades-disponible');
+          cantidadesElement.textContent = `✓ Disponible (${stock} unidades)`;
         } else if (stock > 0) {
-          stockElement.classList.add('stock-limitado');
-          stockElement.textContent = `⚠ Pocas unidades (${stock} disponibles)`;
+          cantidadesElement.classList.add('cantidades-limitado');
+          cantidadesElement.textContent = `⚠ Pocas unidades (${stock} disponibles)`;
         } else {
-          stockElement.classList.add('stock-agotado');
-          stockElement.textContent = '✕ Agotado';
+          cantidadesElement.classList.add('cantidades-agotado');
+          cantidadesElement.textContent = '✕ Agotado';
         }
       }
 
@@ -1031,8 +1016,5 @@ document.addEventListener('keydown', function(event) {
 });
 
 </script>
-{% block footer %}
 {% include 'Secciones/footerpag.html' %}
-{% endblock footer %}
-
 

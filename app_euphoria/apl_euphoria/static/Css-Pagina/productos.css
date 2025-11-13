@@ -12,17 +12,15 @@
 body {
     font-family: 'Arial', sans-serif;
     margin: 0;
-    padding: 20px;
+    padding: 0;
     background-color: #f9f3f3;
     color: #333;
 }
 
-
-
 .back-button:hover {
     color: #d14d8b; /* Color rosa más oscuro al hacer hover */
     transform: scale(1.05);
-    text-shadow: 0 5px 15px rgba(209, 77, 139, 0.4);
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 .back-button:hover::before {
@@ -39,11 +37,13 @@ body {
     color: #d14d8b;
     font-size: 2.5rem;
     margin-bottom: 10px;
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 .products-header p {
     color: #666;
     font-size: 1.1rem;
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 /* Filtros de categoría */
