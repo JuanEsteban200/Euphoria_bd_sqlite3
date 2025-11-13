@@ -12,6 +12,7 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from django.views import View
 from django.core.mail import send_mail
+from django.template.loader import render_to_string
 
 
 class PqrListView(ListView):
@@ -123,7 +124,7 @@ class EnviarPqrView(View):
         comentario = request.POST.get("comentario")
 
         if nombre and correo and calificacion and comentario:
-            # Guardar en BD
+            # Guardar en la base de datos
             Pqr.objects.create(
                 nombre=nombre,
                 correo_cliente=correo,
@@ -131,12 +132,21 @@ class EnviarPqrView(View):
                 comentario=comentario
             )
 
-            # Enviar correo
+            # Renderizar plantilla HTML
+            html_message = render_to_string("emails/email_pqr.html", {
+                "nombre": nombre,
+                "correo": correo,
+                "calificacion": calificacion,
+                "comentario": comentario,
+            })
+
+            # Enviar correo con formato HTML
             send_mail(
-                f"Nuevo comentario de {nombre}",
-                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
-                "soporteuphoria@gmail.com",
-                ["soporteuphoria@gmail.com"],
+                subject=f"Nuevo PQR de {nombre}",
+                message=f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
+                from_email="soporteuphoria@gmail.com",
+                recipient_list=["soporteuphoria@gmail.com"],
+                html_message=html_message,
                 fail_silently=False,
             )
 

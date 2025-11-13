@@ -2835,6 +2835,14 @@
         "documentation": {}
     },
     {
+        "label": "render_to_string",
+        "importPath": "django.template.loader",
+        "description": "django.template.loader",
+        "isExtraImport": true,
+        "detail": "django.template.loader",
+        "documentation": {}
+    },
+    {
         "label": "LoginRequiredMixin",
         "importPath": "django.contrib.auth.mixins",
         "description": "django.contrib.auth.mixins",
@@ -4557,7 +4565,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en BD\n            Pqr.objects.create(\n                nombre=nombre,",
+        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request):\n        nombre = request.POST.get(\"nombre\")\n        correo = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        if nombre and correo and calificacion and comentario:\n            # Guardar en la base de datos\n            Pqr.objects.create(\n                nombre=nombre,",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
