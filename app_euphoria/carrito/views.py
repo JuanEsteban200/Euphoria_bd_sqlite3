@@ -7,7 +7,48 @@ from .models import Carrito, ItemCarrito, PedidoCarrito, DetallePedidoCarrito
 from apl_euphoria.models import Producto, Cliente
 from .forms import CheckoutForm
 from django.db import transaction
+from django.core.mail import send_mail
 import json
+from django.conf import settings
+from django.views.decorators.http import require_POST
+
+
+
+
+
+# 🔹 Función para enviar correo al administrador cuando se crea un pedido
+def notificar_pedido_admin(pedido):
+    """Envía una notificación por correo al administrador con los datos del pedido."""
+    try:
+        asunto = f"🛒 Nuevo pedido recibido: {pedido.numero_pedido}"
+        mensaje = (
+            f"Se ha recibido un nuevo pedido.\n\n"
+            f"📦 Número de pedido: {pedido.numero_pedido}\n"
+            f"👤 Cliente: {pedido.nombre_completo}\n"
+            f"📞 Teléfono: {pedido.telefono}\n"
+            f"✉️ Correo: {pedido.email}\n"
+            f"🏠 Dirección principal: {pedido.direccion}\n"
+            f"🏠 Dirección secundaria: {pedido.direccion_secundaria or 'No especificada'}\n"
+            f"🏙️ Ciudad: {pedido.ciudad}\n"
+            f"🗺️ Departamento: {pedido.departamento}\n"
+            f"💰 Total: ${pedido.total}\n"
+            f"📅 Fecha: {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}\n"
+            f"📝 Notas: {pedido.notas or 'Sin notas'}\n\n"
+            f"Puedes gestionarlo desde el panel de administración."
+        )
+
+        send_mail(
+            asunto,
+            mensaje,
+            settings.DEFAULT_FROM_EMAIL,
+            ['soporteuphoria@gmail.com'],  # ✅ ahora llega al correo real
+            fail_silently=False,
+        )
+        print("✅ Correo enviado correctamente al administrador")
+
+    except Exception as e:
+        print(f"❌ Error al enviar correo de notificación: {e}")
+
 
 
 def obtener_o_crear_carrito(request):
@@ -240,6 +281,8 @@ def checkout(request):
                     pedido.cliente = cliente
                     pedido.total = carrito.get_total()
                     pedido.save()
+                    notificar_pedido_admin(pedido)
+                    
 
                     # Crear los detalles del pedido y actualizar stock
                     for item in items:

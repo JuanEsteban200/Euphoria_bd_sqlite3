@@ -9,7 +9,8 @@ class CheckoutForm(forms.ModelForm):
         model = PedidoCarrito
         fields = [
             'nombre_completo', 'telefono', 'email',
-            'direccion', 'ciudad', 'departamento',
+            'direccion', 'direccion_secundaria',  # ← AGREGADO
+            'ciudad', 'departamento',
             'codigo_postal', 'notas'
         ]
         widgets = {
@@ -30,8 +31,12 @@ class CheckoutForm(forms.ModelForm):
             }),
             'direccion': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Dirección de envío',
+                'placeholder': 'Dirección principal',
                 'required': True
+            }),
+            'direccion_secundaria': forms.TextInput(attrs={         # ← NUEVO
+                'class': 'form-control',
+                'placeholder': 'Dirección secundaria (opcional)'
             }),
             'ciudad': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -49,18 +54,28 @@ class CheckoutForm(forms.ModelForm):
             }),
             'notas': forms.Textarea(attrs={
                 'class': 'form-control',
-                'placeholder': 'Notas adicionales para la entrega (opcional)',
+                'placeholder': 'Notas adicionales (opcional)',
                 'rows': 3
             }),
         }
+
         labels = {
             'nombre_completo': 'Nombre Completo',
             'telefono': 'Teléfono',
             'email': 'Correo Electrónico',
-            'direccion': 'Dirección de Envío',
+            'direccion': 'Dirección Principal',
+            'direccion_secundaria': 'Dirección Secundaria (opcional)',  # ← NUEVO
             'ciudad': 'Ciudad',
             'departamento': 'Departamento',
             'codigo_postal': 'Código Postal',
             'notas': 'Notas Adicionales',
         }
-
+class PedidoCarritoAdminForm(forms.ModelForm):
+    class Meta:
+        model = PedidoCarrito
+        fields = [
+            'numero_guia',
+            'empresa_envio',
+            'estado_envio',
+            'estado_pago',
+        ]

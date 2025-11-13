@@ -108,7 +108,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Configuración de correo
+# -------------------------------
+# ✅ Configuración de correo
+# -------------------------------
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
@@ -116,13 +118,24 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "soporteuphoria@gmail.com"
 EMAIL_HOST_PASSWORD = "krpamapozwksrfos"
 
+# ✅ Nuevo: correo por defecto del remitente
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# ✅ Nuevo: administradores que recibirán notificaciones
+ADMINS = [
+    ('Administrador Euphoria', 'soporteuphoria@gmail.com'),
+]
+# Puedes agregar más si deseas:
+# ('Otro Admin', 'otrocorreo@gmail.com'),
+
+# -------------------------------
 # Configuración de allauth
+# -------------------------------
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_STORE_TOKENS = True
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
-
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
@@ -131,7 +144,9 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+# -------------------------------
 # Configuración de mensajes para Bootstrap
+# -------------------------------
 MESSAGE_TAGS = {
     messages.DEBUG: 'debug',
     messages.INFO: 'info',

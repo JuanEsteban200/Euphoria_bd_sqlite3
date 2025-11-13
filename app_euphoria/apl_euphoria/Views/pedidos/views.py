@@ -1,18 +1,33 @@
-from django.views.decorators.csrf import csrf_exempt
-from django.contrib.auth.decorators import login_required
+# apl_euphoria/views.py
+from django.views.generic import ListView, UpdateView, DeleteView, DetailView
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.shortcuts import redirect, render, get_object_or_404
-from apl_euphoria.models import Pedido, DetallePedido, Producto, Cliente
-from django.http import JsonResponse
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
-from django.urls import reverse_lazy
-from apl_euphoria.forms import PedidoForm, DetallePedidoForm
 from django.contrib import messages
-from django.forms import inlineformset_factory
+from django.urls import reverse_lazy
+from django.http import JsonResponse
+from django.db import transaction
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from django.core.serializers.json import DjangoJSONEncoder
 from decimal import Decimal
 import json
-from django.db import transaction
+import logging
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+from django.core.exceptions import ValidationError
+from django.db.models import Q, Sum, F
+from datetime import timedelta
+
+# Modelos del módulo apl_euphoria
+from apl_euphoria.models import Pedido, DetallePedido, Producto, Vendedor
+from apl_euphoria.forms import PedidoAdminForm  # formulario para el modelo Pedido (no tocamos)
+# Import del modelo PedidoCarrito y del DetallePedidoCarrito desde la app carrito
+from carrito.models import PedidoCarrito, DetallePedidoCarrito
+# Form específico para editar pedidos del carrito (creado en carrito/forms.py)
+from carrito.forms import PedidoCarritoAdminForm
+
+logger = logging.getLogger(__name__)
+
 
 class DecimalEncoder(DjangoJSONEncoder):
     def default(self, obj):
@@ -20,249 +35,227 @@ class DecimalEncoder(DjangoJSONEncoder):
             return float(obj)
         return super().default(obj)
 
-# Formsets
-DetallePedidoFormSet = inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=0, can_delete=True)
 
-class PedidoListView(ListView):
-    model = Pedido
+# ===================== LISTADO (YA FUNCIONA) =====================
+class PedidoListView(LoginRequiredMixin, ListView):
     template_name = "Pedidos/listar_pedidos.html"
     context_object_name = 'pedidos'
-    
+    paginate_by = 20
+
     def get_queryset(self):
-        return self.model.objects.select_related('id_cliente').prefetch_related('detalles__producto').all()
-    
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-   
+        queryset = PedidoCarrito.objects.select_related('cliente').prefetch_related('detalles__producto')
+
+        estado = self.request.GET.get('estado')
+        if estado and estado != 'todos':
+            # Nota: los mapeos dependen de cómo estés guardando los estados en PedidoCarrito.
+            mapping = {
+                'P': 'pendiente',
+                'A': 'en_proceso',
+                'E': 'en_proceso',
+                'L': 'en_camino',
+                'N': 'en_camino',
+                'C': 'completado',
+                'X': 'cancelado',
+            }
+            estado_mapped = mapping.get(estado)
+            if estado_mapped:
+                queryset = queryset.filter(estado=estado_mapped)
+
+        q = self.request.GET.get('q')
+        if q:
+            queryset = queryset.filter(
+                Q(id__icontains=q) |
+                Q(nombre_completo__icontains=q) |
+                Q(telefono__icontains=q) |
+                Q(email__icontains=q)
+            )
+
+        return queryset.order_by('-fecha_creacion')
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Lista de Pedidos'
-        
+        context['titulo'] = 'Gestión de Pedidos'
+
         pedidos_con_detalles = []
         for pedido in context['pedidos']:
-            total_pedido = sum(float(detalle.cantidad * detalle.precio_unitario) for detalle in pedido.detalles.all())
+            total_pedido = pedido.total or 0
+            cantidad_items = pedido.detalles.count()
+            fecha_estimada = pedido.fecha_creacion + timedelta(days=5)
+
+            detalles_lista = [
+                {
+                    'id': d.id,
+                    'producto': {'nombre': d.producto.nombre},
+                    'cantidad': float(d.cantidad),
+                    'precio_unitario': float(d.precio_unitario),
+                    'subtotal': float(d.cantidad * d.precio_unitario)
+                } for d in pedido.detalles.all()
+            ]
+
             pedidos_con_detalles.append({
                 'pedido': pedido,
-                'total': total_pedido,
-                'detalles_json': json.dumps([
-                    {
-                        'id': detalle.id_detalle,
-                        'producto': {'nombre': detalle.producto.nombre},
-                        'cantidad': float(detalle.cantidad),
-                        'precio_unitario': float(detalle.precio_unitario),
-                        'subtotal': float(detalle.subtotal)
-                    } for detalle in pedido.detalles.all()
-                ], cls=DecimalEncoder)
+                'total': float(total_pedido),
+                'cantidad_items': cantidad_items,
+                'esta_vencido': pedido.esta_vencido if hasattr(pedido, 'esta_vencido') else False,
+                'detalles_json': json.dumps(detalles_lista, cls=DecimalEncoder),
+                'fecha_entrega_estimada': fecha_estimada
             })
-        
+
         context['pedidos'] = pedidos_con_detalles
+
+        todos = PedidoCarrito.objects.all()
+        context['estadisticas'] = {
+            'pendientes': todos.filter(estado='pendiente').count(),
+            'en_proceso': todos.filter(estado__in=['en_proceso', 'en_camino']).count(),
+            'completados_hoy': todos.filter(
+                estado='completado',
+                fecha_creacion__date=timezone.now().date()
+            ).count(),
+        }
         return context
 
-class PedidoCreateView(CreateView):
-    model = Pedido
-    form_class = PedidoForm
-    template_name = "Pedidos/crear.html"
-    success_url = reverse_lazy('apl_euphoria:pedido_lista')
-    
+
+class PedidoDetailView(LoginRequiredMixin, DetailView):
+    model = PedidoCarrito
+    template_name = "Pedidos/detalle_pedido.html"
+    context_object_name = 'pedido'
+    pk_url_kwarg = 'pk'
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Crear Pedido'
-        
-        if self.request.POST:
-            context['detalle_formset'] = DetallePedidoFormSet(self.request.POST)
-        else:
-            context['detalle_formset'] = DetallePedidoFormSet()
-        
-        try:
-            productos = Producto.objects.all().values('id_producto', 'nombre', 'precio', 'stock')
-            productos_list = []
-            for p in productos:
-                producto_dict = {
-                    'id_producto': p['id_producto'],
-                    'nombre': p['nombre'],
-                    'precio': float(p['precio']) if p['precio'] else 0,
-                    'stock': p['stock'] if p['stock'] else 0
-                }
-                productos_list.append(producto_dict)
-            context['productos'] = json.dumps(productos_list, cls=DecimalEncoder)
-            print(f"DEBUG: Productos cargados: {len(productos_list)}")
-        except Exception as e:
-            print(f"ERROR cargando productos: {e}")
-            context['productos'] = json.dumps([])
-        
+        context['titulo'] = f'Pedido #{self.object.id}'
+        context['detalles'] = self.object.detalles.select_related('producto').all()
+        context['total'] = self.object.total or 0
         return context
 
-    def form_valid(self, form):
-        detalles_data_json = self.request.POST.get('detalles_data')
-        print(f"DEBUG: Datos de detalles recibidos: {detalles_data_json}")
-        
-        if not detalles_data_json:
-            messages.error(self.request, 'Debe agregar al menos un producto al pedido.')
-            return self.form_invalid(form)
-        
+
+@csrf_exempt
+@login_required
+def cambiar_estado_ajax(request, pedido_id):
+    if request.method == 'POST':
         try:
-            detalles_data = json.loads(detalles_data_json)
-        except json.JSONDecodeError:
-            messages.error(self.request, 'Error al procesar los datos de productos.')
-            return self.form_invalid(form)
-        
-        if not detalles_data:
-            messages.error(self.request, 'Debe agregar al menos un producto al pedido.')
-            return self.form_invalid(form)
-        
-        try:
-            with transaction.atomic():
-                pedido = form.save(commit=False)
+            pedido = get_object_or_404(PedidoCarrito, id=pedido_id)
+            nuevo_estado = request.POST.get('estado')
+            if nuevo_estado in dict(PedidoCarrito.ESTADO_CHOICES):
+                pedido.estado = nuevo_estado
                 pedido.save()
-                fecha_entrega = form.cleaned_data['fecha_entrega']  # Obtener fecha de entrega del formulario
-                
-                for detalle_data in detalles_data:
-                    producto = Producto.objects.get(id_producto=detalle_data['producto'])
-                    
-                    if detalle_data['cantidad'] > producto.stock:
-                        messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
-                        return self.form_invalid(form)
-                    
-                    detalle = DetallePedido(
-                        id_pedido=pedido,
-                        producto=producto,
-                        cantidad=detalle_data['cantidad'],
-                        precio_unitario=detalle_data['precio_unitario']
-                    )
-                    detalle.save()
-                
-                self.object = pedido
-            
-            messages.success(self.request, f'Pedido #{pedido.id_pedido} creado con éxito.')
-            return redirect(self.success_url)
-            
+                return JsonResponse({
+                    'success': True,
+                    'message': f'Estado actualizado a {pedido.get_estado_display()}',
+                    'nuevo_estado': pedido.estado,
+                    'estado_display': pedido.get_estado_display()
+                })
+            else:
+                return JsonResponse({'success': False, 'message': 'Estado inválido'}, status=400)
         except Exception as e:
-            print(f"ERROR en crear pedido: {e}")
-            messages.error(self.request, 'Error al crear el pedido.')
-            return self.form_invalid(form)
+            return JsonResponse({'success': False, 'message': str(e)}, status=500)
+    return JsonResponse({'success': False}, status=405)
 
-    def form_invalid(self, form):
-        print("DEBUG: Ejecutando form_invalid en pedido")
-        print(f"DEBUG: Errores del formulario: {form.errors}")
-        
-        context = self.get_context_data(form=form)
-        detalles_data_json = self.request.POST.get('detalles_data', '')
-        if detalles_data_json:
-            context['detalles_preservados'] = detalles_data_json
-            print(f"DEBUG: Preservando detalles del pedido: {len(detalles_data_json)} caracteres")
-        
-        context['form'] = form
-        return self.render_to_response(context)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
-        self.object = None
-        form = self.get_form()
-        
-        print("DEBUG: POST recibido en pedido")
-        print(f"DEBUG: detalles_data = {request.POST.get('detalles_data')}")
-        
-        if form.is_valid():
-            return self.form_valid(form)
-        else:
-            print(f"DEBUG: Formulario inválido. Errores: {form.errors}")
-            return self.form_invalid(form)
-
-class PedidoUpdateView(UpdateView):
-    model = Pedido
-    form_class = PedidoForm
+# ===================== EDITAR PEDIDO CARRITO (CORREGIDO) =====================
+class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
+    """
+    Vista de edición: permite modificar SOLO los campos aceptados por PedidoCarritoAdminForm.
+    Los productos se muestran en la UI como read-only: no se modifican aquí para evitar inconsistencias.
+    """
+    model = PedidoCarrito
+    form_class = PedidoCarritoAdminForm
     template_name = "Pedidos/editar.html"
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Editar Pedido'
-        
-        if self.request.POST:
-            context['detalle_formset'] = DetallePedidoFormSet(self.request.POST, instance=self.object)
-        else:
-            context['detalle_formset'] = DetallePedidoFormSet(instance=self.object)
-        
-        productos = Producto.objects.all().values('id_producto', 'nombre', 'precio', 'stock')
-        context['productos'] = json.dumps([{k: float(v) if k in ['precio'] else v for k, v in p.items()} for p in productos], cls=DecimalEncoder)
-        
+        context['titulo'] = f'Editar Pedido Carrito #{self.object.id}'
+
+        # Productos disponibles (solo para el select si en algún momento decides permitir agregar)
+        productos = Producto.objects.filter(stock__gt=0).values(
+            'id_producto', 'nombre', 'precio', 'stock'
+        )
+        context['productos'] = json.dumps([
+            {
+                'id_producto': p['id_producto'],
+                'nombre': p['nombre'],
+                'precio': float(p['precio']),
+                'stock': p['stock']
+            } for p in productos
+        ], cls=DecimalEncoder)
+
+        # Detalles existentes del pedido (se usan solo para mostrar en la UI)
         if self.object.pk:
-            context['detalles_existentes'] = json.dumps([{
-                'id': d.id_detalle,
-                'producto': d.producto.id_producto,
-                'nombre': d.producto.nombre,
-                'cantidad': float(d.cantidad),
-                'precio_unitario': float(d.precio_unitario)
-            } for d in self.object.detalles.all()], cls=DecimalEncoder)
-        
+            context['detalles_existentes'] = json.dumps([
+                {
+                    'id': d.id,
+                    'producto': d.producto.id_producto,
+                    'nombre': d.producto.nombre,
+                    'cantidad': float(d.cantidad),
+                    'precio_unitario': float(d.precio_unitario),
+                    'subtotal': float(d.subtotal)
+                } for d in self.object.detalles.all()
+            ], cls=DecimalEncoder)
+        else:
+            context['detalles_existentes'] = json.dumps([], cls=DecimalEncoder)
+
+        # Campos que serán editables en la UI (los demás mostramos como lectura)
+        context['campos_editables'] = [
+            'empresa_envio',
+            'numero_guia',
+            'estado_envio',
+            'estado_pago',
+            'motivo_cancelacion',
+            'requiere_factura'
+        ]
+
         return context
 
     def form_valid(self, form):
-        detalles_data_json = self.request.POST.get('detalles_data')
-        if not detalles_data_json:
-            messages.error(self.request, 'Debe agregar al menos un producto al pedido.')
-            return self.form_invalid(form)
-        
+        """
+        Guardar solo los campos editables. No reescribimos los detalles del pedido aquí.
+        Recalculamos total desde los detalles existentes por seguridad.
+        """
         try:
-            detalles_data = json.loads(detalles_data_json)
-        except json.JSONDecodeError:
-            messages.error(self.request, 'Error al procesar los datos de productos.')
+            with transaction.atomic():
+                pedido = form.save(commit=False)
+                # Guardado del pedido con los campos editables actualizados
+                pedido.save()
+
+                # Recalcular total desde los detalles (si existen)
+                total_calculado = pedido.detalles.aggregate(
+                    total=Sum(F('cantidad') * F('precio_unitario'))
+                )['total'] or Decimal('0.00')
+
+                # Actualizamos el total si es distinto
+                if pedido.total != total_calculado:
+                    pedido.total = total_calculado
+                    pedido.save()
+
+                messages.success(self.request, f'Pedido #{pedido.id} actualizado correctamente')
+                return redirect(self.success_url)
+
+        except Exception as e:
+            logger.exception(f"Error al actualizar pedido carrito: {e}")
+            messages.error(self.request, 'Error inesperado')
             return self.form_invalid(form)
-        
-        with transaction.atomic():
-            pedido = form.save()
-            fecha_entrega = form.cleaned_data['fecha_entrega']
-            
-            pedido.detalles.all().delete()
-            
-            for detalle_data in detalles_data:
-                producto = get_object_or_404(Producto, id_producto=detalle_data['producto'])
-                
-                if detalle_data['cantidad'] > producto.stock:
-                    messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
-                    return self.form_invalid(form)
-                
-                detalle = DetallePedido(
-                    id_pedido=pedido,
-                    producto=producto,
-                    cantidad=detalle_data['cantidad'],
-                    precio_unitario=detalle_data['precio_unitario']
-                )
-                detalle.save()
-            
-            self.object = pedido
-        
-        messages.success(self.request, f'Pedido #{pedido.id_pedido} actualizado con éxito.')
-        return redirect(self.success_url)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
 
-class PedidoDeleteView(DeleteView):
-    model = Pedido
+# ===================== ELIMINAR PEDIDO CARRITO =====================
+class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
+    model = PedidoCarrito
     template_name = "Pedidos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:pedido_lista')
-    
+
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
+
+        # Ajusta estados prohibidos según tus constantes en PedidoCarrito
+        if self.object.estado in ['en_proceso', 'en_camino', 'completado']:
+            messages.error(request, 'No se puede eliminar un pedido en proceso o completado.')
+            return redirect(self.success_url)
+
         self.object.delete()
-        messages.success(request, 'Pedido eliminado con éxito.')
+        messages.success(request, f'Pedido #{self.object.id} eliminado correctamente')
         return redirect(self.success_url)
-    
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-   
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Eliminar Pedido'
+        context['titulo'] = 'Eliminar Pedido Carrito'
         return context

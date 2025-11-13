@@ -52,14 +52,30 @@ class ItemCarrito(models.Model):
 
 
 class PedidoCarrito(models.Model):
-    """Modelo para los pedidos/órdenes de compra"""
+    """Modelo para los pedidos/órdenes de compra desde el carrito"""
+
+    # Estado general del pedido
     ESTADO_CHOICES = [
-        ('pendiente', 'Pendiente de Pago'),
-        ('pagado', 'Pagado'),
+        ('pendiente', 'Pendiente'),
         ('procesando', 'Procesando'),
         ('enviado', 'Enviado'),
         ('entregado', 'Entregado'),
         ('cancelado', 'Cancelado'),
+    ]
+
+    # Estado del envío
+    ESTADO_ENVIO_CHOICES = [
+        ('pendiente', 'Pendiente'),
+        ('en_transito', 'En tránsito'),
+        ('entregado', 'Entregado'),
+        ('devuelto', 'Devuelto'),
+    ]
+
+    # Estado del pago
+    ESTADO_PAGO_CHOICES = [
+        ('no_pagado', 'No Pagado'),
+        ('pagado', 'Pagado'),
+        ('reembolsado', 'Reembolsado'),
     ]
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
@@ -70,6 +86,7 @@ class PedidoCarrito(models.Model):
     telefono = models.CharField(max_length=20)
     email = models.EmailField()
     direccion = models.CharField(max_length=255)
+    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True, help_text="Dirección secundaria (opcional)")
     ciudad = models.CharField(max_length=100)
     departamento = models.CharField(max_length=100)
     codigo_postal = models.CharField(max_length=10, blank=True, null=True)
@@ -78,6 +95,12 @@ class PedidoCarrito(models.Model):
     # Información del pedido
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    # 🔹 Nuevos campos de envío y pago
+    empresa_envio = models.CharField(max_length=100, blank=True, null=True)
+    numero_guia = models.CharField(max_length=50, blank=True, null=True)
+    estado_envio = models.CharField(max_length=20, choices=ESTADO_ENVIO_CHOICES, default='pendiente')
+    estado_pago = models.CharField(max_length=20, choices=ESTADO_PAGO_CHOICES, default='no_pagado')
 
     # Fechas
     fecha_creacion = models.DateTimeField(auto_now_add=True)
@@ -93,7 +116,6 @@ class PedidoCarrito(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.numero_pedido:
-            # Generar número de pedido único
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
@@ -118,4 +140,3 @@ class DetallePedidoCarrito(models.Model):
         # Calcular subtotal automáticamente
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
-
