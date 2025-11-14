@@ -71,11 +71,10 @@
   const sidebarToggle = document.getElementById("sidebarToggle");
   const mqMobile = window.matchMedia("(max-width: 767px)");
   
-  // No usamos backdrop/overlay para evitar oscurecer el fondo. El sidebar
-  // se muestra/oculta únicamente añadiendo/quitan la clase `.sidebar-open`.
 
-  // Estado inicial: restaurar colapsado en escritorio y preparar móvil
-  const saved = localStorage.getItem("sidebarCollapsed");
+
+  // Estado inicial: restaurar colapsado en computadpor y en móvil
+  const saved = localStorage.getItem("sidebarCollapsed")
   if (saved === "true" && !mqMobile.matches) {
     document.body.classList.add("sidebar-collapsed");
     closeAllSubmenus();
@@ -114,52 +113,50 @@
 
   function openSidebarMobile() {
     sidebar.classList.add("sidebar-open");
+    // Evitar scroll del documento cuando el sidebar esté abierto en móvil
     document.body.style.overflow = "hidden";
-    backdrop.style.display = 'block';
-    requestAnimationFrame(() => {
-      backdrop.style.opacity = '1';
-    });
   }
 
   function closeSidebarMobile() {
     sidebar.classList.remove("sidebar-open");
-    backdrop.style.opacity = '0';
+    // Restaurar scroll del documento cuando se cierra el sidebar en móvil
     document.body.style.overflow = "";
-    setTimeout(() => {
-      backdrop.style.display = 'none';
-    }, 300); // Mismo tiempo que la transición
   }
 
-  // Agregar estilos dinámicos para el sidebar en móvil
+  //Estilos dinámicos para el sidebar en móviles
   const styleSheet = document.createElement('style');
   styleSheet.textContent = `
     @media (max-width: 767px) {
       .sidebar {
         position: fixed !important;
-        left: -280px !important;
-        top: var(--navbar-height, 60px) !important;
+        left: 0 !important;
+        top: 0 !important; /* abrir desde el tope del viewport */
         bottom: 0 !important;
         width: 280px !important;
-        z-index: 1031 !important;
-        transition: transform 0.3s ease !important;
+        z-index: 3000 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.28s ease !important;
         overflow-y: auto !important;
         background-color: var(--sidebar-bg, #1a1a2e) !important;
+        height: 100vh !important;
+        padding-top: 0 !important;
       }
-      
+
+      /* Cuando esté abierto, lo ponemos en su posición natural (desde la izquierda) */
       .sidebar.sidebar-open {
-        transform: translateX(280px) !important;
+        transform: translateX(0) !important;
       }
 
       .dark-mode .sidebar {
         background-color: #1a1a2e !important;
         border-right: 1px solid #2a2a4e !important;
       }
-      
+
       .main-content {
         margin-left: 0 !important;
         width: 100% !important;
       }
-      
+
       .dark-mode .main-content {
         background-color: #1a1a2e !important;
       }

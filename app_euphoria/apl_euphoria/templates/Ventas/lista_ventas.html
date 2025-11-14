@@ -16,7 +16,6 @@
       <table id="tabla-venta" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
         <thead>
           <tr>
-            <th> </th>
             <th>ID</th>
             <th>Vendedor</th>
             <th>Cliente</th>
@@ -35,7 +34,6 @@
               data-tipo-venta='{{ item.tipo_venta }}'
               data-venta-id='{{ item.venta.id_venta }}'
               data-estado-pago='{{ item.venta.estado_pago|default:"PP" }}'>
-              <td> </td>
             <td class="text-center">
               {{ item.venta.id_venta }}
             </td>
@@ -52,7 +50,7 @@
                 <div class="d-flex align-items-center">
                   <div>
                     <div class="fw-bold">{{ item.venta.id_cliente.nombre_completo }}</div>
-                    <small class="text-muted">{{ item.venta.id_cliente.email|default:"Sin email" }}</small>
+                    <small class="text-muted">{{ item.venta.id_cliente.user.email|default:"Sin email" }}</small>
                   </div>
                 </div>
               {% else %}
@@ -340,35 +338,13 @@ let ventaSeleccionadaPago = null;
 $(document).ready(function () {
     // Inicializar DataTables con configuración mejorada
     const table = $('#tabla-venta').DataTable({
-        responsive: {
-            details: {
-                type: 'column'
-            }
-        },
+        responsive: true,
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+        pageLength: 10,
+        order: [[0, 'desc']],
         columnDefs: [
-            {
-                className: 'control',
-                orderable: false,
-                searchable: false,
-                targets: 0 // Columna de control responsive
-            },
-            {
-                responsivePriority: 1,
-                targets: 1 // ID
-            },
-            {
-                responsivePriority: 2,
-                targets: 2 // Vendedor
-            },
-            {
-                responsivePriority: 3,
-                targets: 9 // Acciones
-            },
-            {
-                targets: [8, 9], // Columnas Detalles y Acciones
-                orderable: false,
-                searchable: false
-            },
             {
                 targets: [7], // Columna de total
                 type: 'num',
@@ -378,28 +354,29 @@ $(document).ready(function () {
                     }
                     return parseFloat(data.replace(/[\$,]/g, ''));
                 }
+            },
+            {
+                targets: [8, 9], // Columnas Detalles y Acciones
+                orderable: false,
+                searchable: false
             }
         ],
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-        pageLength: 10,
-        order: [[1, 'desc']],
         language: {
-            url: '../../static/json/es-ES.json',
-            sProcessing: "Procesando...",
-            sLengthMenu: "Mostrar _MENU_ registros",
-            sZeroRecords: "No se encontraron resultados",
-            sEmptyTable: "Ningún dato disponible en esta tabla",
-            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            sInfoEmpty: "Mostrando 0 de 0 registros",
-            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-            sSearch: "Buscar:",
-            oPaginate: {
-                sFirst: "Primero",
-                sLast: "Último",
-                sNext: "Siguiente",
-                sPrevious: "Anterior"
+            "decimal": "",
+            "emptyTable": "No hay información",
+            "info": "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
+            "infoEmpty": "Mostrando 0 a 0 de 0 Entradas",
+            "infoFiltered": "(Filtrado de _MAX_ total entradas)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "search": "Buscar:",
+            "zeroRecords": "Sin resultados encontrados",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
             }
         }
     });

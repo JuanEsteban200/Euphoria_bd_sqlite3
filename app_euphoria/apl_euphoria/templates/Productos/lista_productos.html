@@ -54,7 +54,7 @@
 
             {% if perms.apl_euphoria.change_producto %}
             <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" 
-               class="btn btn-info btn-xs btn-editar" 
+               class="btn btn-info btn-xs btn-editar" title="Editar"
                data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}">
               <i class="fas fa-edit"></i>
             </a>
@@ -62,7 +62,7 @@
 
             {% if perms.apl_euphoria.delete_producto %}
             <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" 
-               class="btn btn-danger btn-xs btn-eliminar" 
+               class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" 
                data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}">
               <i class="far fa-trash-alt"></i>
             </a>

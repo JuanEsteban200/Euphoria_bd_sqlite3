@@ -47,6 +47,7 @@
 
 	/* Contenido principal debe ocupar todo el ancho en móvil */
 	.main-content {
+		height: 100% !important;
 		margin-left: 0 !important;
 		width: 100% !important;
 	}

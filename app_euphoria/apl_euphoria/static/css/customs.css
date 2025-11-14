@@ -2089,7 +2089,7 @@ html.dark-mode body.dark-mode * {
 
 .dark-mode .btn-primary:hover,
 .dark-mode .btn-success:hover {
-    background: linear-gradient(135deg, #7a70ff, #6c63ff) !important;
+    background: linear-gradient(135deg, #16213e , #6c63ff) !important;
     transform: translateY(-1px);
 }
 
@@ -2247,4 +2247,6 @@ html.dark-mode body.dark-mode .user-dropdown .dropdown-item i {
 .dark-mode .page-breadcrumb, .dark-mode .page-name, .dark-mode .footer-links a, .dark-mode .user-role, .dark-mode .user-name {
     color: #e6e9f2 !important;
 }
+
+
 

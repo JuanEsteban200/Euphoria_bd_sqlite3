@@ -170,7 +170,7 @@ def generar_factura_pdf(request, venta_id):
     styles = getSampleStyleSheet()
 
     # Colores exactos
-    color_morado_header = colors.HexColor("#8B4789")
+    color_morado_header = colors.HexColor("#6A3969")
     color_texto = colors.black
     color_borde = colors.HexColor('#CCCCCC')
 

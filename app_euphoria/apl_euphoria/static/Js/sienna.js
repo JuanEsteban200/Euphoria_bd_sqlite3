@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", function() {
             { label: "Fuente Legible", key: "readable-font", icon: "text_fields" },
             { label: "Resaltar Enlaces", key: "highlight-links", icon: "link" },
             { label: "Resaltar Título", key: "highlight-title", icon: "title" },
-            { label: "Espaciado entre Letras", key: "letter-spacing", icon: "format_letter_spacing" },
+            { label: "Espaciado entre Letras", key: "letter-spacing", icon: "text_increase" },
             { label: "Altura de Línea", key: "line-height", icon: "format_line_spacing" },
             { label: "Grosor de Fuente", key: "font-weight", icon: "format_bold" }
         ]),
@@ -165,7 +165,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 <button class="asw-reset-btn">Restablecer Configuración</button>
             </div>
             <div class="asw-footer">
-                <a href="https://bennyluk.github.io/Sienna-Accessibility-Widget/">By: Sienna Free Accessibility Widget</a>
+                <a Euphoria Accesibilidad>"Euphoria accesibilidad"</a>
             </div>
         </div>
         <div class="asw-overlay"></div>

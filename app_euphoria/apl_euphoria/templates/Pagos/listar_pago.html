@@ -91,10 +91,10 @@ td:nth-child(7) {
           </td>
           <td title="{{ pago.observaciones|default:'Sin observaciones' }}">{{ pago.observaciones|default:"Sin observaciones" }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
+            <a href="{% url 'apl_euphoria:pago_editar' pago.id_pago %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:pago_editar' pago.id_pago %}">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
+            <a href="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:pago_eliminar' pago.id_pago %}">
               <i class='far fa-trash-alt'></i>
             </a>
           </td>

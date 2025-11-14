@@ -1,9 +1,8 @@
 /* ================================================================
    CORRECCIÓN CRÍTICA PARA MODALES Y SELECTS EN MODO OSCURO
-   Este archivo DEBE cargarse AL FINAL para sobrescribir reglas problemáticas
    ================================================================ */
 
-/* === 1. MODALES - HACER VISIBLES Y CON BUEN CONTRASTE === */
+/*1. MODALES VISIBLES Y CON BUEN CONTRASTE*/
 
 /* Contenedor principal del modal */
 html.dark-mode body.dark-mode .modal-content,
@@ -63,7 +62,54 @@ html.dark-mode body.dark-mode .modal-header .close,
     background: transparent !important;
 }
 
-/* === 2. CONTENIDO DEL MODAL - TEXTOS Y LABELS VISIBLES === */
+/* FORZAR VISIBILIDAD DE LA 'X' EN MODALES DE ULTIMOS REGISTROS (MODO OSCURO)*/
+html.dark-mode body.dark-mode .modal-header .btn-close,
+html.dark-mode body.dark-mode .modal-header .close,
+.dark-mode .modal-header .btn-close,
+.dark-mode .modal-header .close {
+    color: #ffffff !important; /* for SVGs using currentColor */
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+html.dark-mode body.dark-mode .modal-header .btn-close:hover,
+html.dark-mode body.dark-mode .modal-header .btn-close:focus,
+.dark-mode .modal-header .btn-close:hover,
+.dark-mode .modal-header .btn-close:focus {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    box-shadow: none !important;
+}
+/* Icono de x*/
+html.dark-mode body.dark-mode .modal-header .btn-close,
+.dark-mode .modal-header .btn-close {
+    background-image: none !important;
+    background-repeat: none !important;
+    background-position: center !important;
+    width: 1.6rem !important;
+    height: 1.6rem !important;
+    padding: 0 !important;
+    border: none !important;
+    background-color: transparent !important;
+    position: relative !important;
+}
+
+/* Mostrar una X basada en texto (mejor compatibilidad) */
+html.dark-mode body.dark-mode .modal-header .btn-close::after,
+.dark-mode .modal-header .btn-close::after {
+    content: '\00D7' !important; /* carácter × */
+    color: #ffffff !important;
+    font-size: 2.4rem !important;
+    line-height: 1 !important;
+    position: absolute !important;
+    top: 30% !important;
+    left: 30% !important;
+    transform: translate(-50%,-50%) !important;
+    pointer-events: none !important; /* evitar interferir con el click */
+}
+
+
+/*2. CONTENIDO DEL MODAL - TEXTOS Y LABELS VISIBLES*/
 
 /* Todos los textos dentro del modal */
 html.dark-mode body.dark-mode .modal-body *,
@@ -83,7 +129,7 @@ html.dark-mode body.dark-mode .modal-body label,
 html.dark-mode body.dark-mode .modal-body p,
 html.dark-mode body.dark-mode .modal-body div,
 html.dark-mode body.dark-mode .modal-body span {
-    background: transparent !important;
+    background: #16213e  !important;
 }
 
 /* Títulos internos */
@@ -347,13 +393,29 @@ html.dark-mode body.dark-mode .modal .btn i,
 /* === 11. OVERLAY/BACKDROP DEL MODAL === */
 html.dark-mode body.dark-mode .modal-backdrop,
 .dark-mode .modal-backdrop {
-    background-color: rgba(0,0,0,0.75) !important;
+    /* En modo oscuro queremos BLOQUEAR interacción pero SIN oscurecer visualmente
+       el contenido de fondo. Por eso el backdrop se deja TRANSPARENTE aunque
+       siga presente para prevenir clicks detrás del modal. */
+    background-color: transparent !important;
 }
 
+/* Mantener el backdrop presente (bloqueo de clicks) pero sin opacidad ni color
+   que oscurezca la página. No tocamos pointer-events para que siga evitando
+   clicks accidentales debajo del modal. */
 html.dark-mode body.dark-mode .modal-backdrop.show,
 .dark-mode .modal-backdrop.show {
-    opacity: 0.75 !important;
+    opacity: 1 !important; /* opacidad 1 con color transparente = sin oscurecer */
 }
+
+/* SweetAlert2: evitar que la capa de fondo oscurezca en modo oscuro */
+html.dark-mode .swal2-container.swal2-backdrop-show,
+.dark-mode .swal2-container.swal2-backdrop-show,
+html.dark-mode .swal2-container,
+.dark-mode .swal2-container {
+    background: transparent !important; /* quitar el fondo semitransparente */
+}
+
+
 
 /* === 12. ALERTAS DENTRO DE MODALES === */
 html.dark-mode body.dark-mode .modal .alert,
@@ -583,7 +645,267 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     color: #ffffff !important;
 }
 
+/* ================================================================
+   Ajustes visuales: bordes blancos en alertas y botones de eliminar
+   Aplicado SOLO en modo oscuro (.dark-mode) para no afectar modo claro
+   ================================================================ */
 
+/* SweetAlert2: forzar borde blanco alrededor del popup y texto legible */
+.dark-mode .swal2-popup {
+    border: 1px solid #ffffff !important;
+    background-color: #16213e !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
+}
+
+.dark-mode .swal2-title,
+.dark-mode .swal2-content {
+    color: #e6e9f2 !important;
+}
+
+/* Forzar el 'chulito' (check) de éxito a blanco */
+.dark-mode .swal2-icon.swal2-success .swal2-success-line-tip,
+.dark-mode .swal2-icon.swal2-success .swal2-success-line-long,
+.dark-mode .swal2-icon.swal2-success .swal2-success-ring,
+.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-left,
+.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-right {
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Si SweetAlert usa svg/stroke, reforzamos el color por si acaso */
+.dark-mode .swal2-icon.swal2-success svg path,
+.dark-mode .swal2-icon.swal2-success svg circle {
+    stroke: #ffffff !important;
+    fill: #ffffff !important;
+}
+
+/* Botones de eliminar: añadir borde blanco y mantener fondo/contraste */
+.dark-mode .btn-danger,
+.dark-mode a.btn-danger,
+.dark-mode .btn-eliminar {
+    border: 1px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+.dark-mode .btn-danger i,
+.dark-mode a.btn-danger i,
+.dark-mode .btn-eliminar i {
+    color: #ffffff !important;
+}
+
+/* También forzar borde blanco en confirm dialogs que usen clases .modal */
+.dark-mode .modal .modal-content {
+    border: 1px solid #ffffff !important;
+}
+
+/* ================================================================
+   Moviles DROPDOWN
+   El JS añade/quita la clase `mobile-dropdown-open` en móviles y Aquí
+   definimos la apariencia completa (light + dark) para que no queden
+   parches mixtos de fondo o bordes.*/
+
+@media (max-width: 767px) {
+    .dropdown-menu.mobile-dropdown-open {
+        position: fixed !important;
+        top: calc(var(--navbar-height, 60px) + 8px) !important;
+        left: 50% !important;
+        transform: translateX(-55%) !important;
+        width: 340px !important;
+        max-width: calc(100% - 32px) !important;
+        background-color: #ffffff !important; /* light mode */
+        color: #222222 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 30px #ffffff !important;
+        border: 1px solid #ffffff !important;
+        z-index: 3000 !important;
+        padding: 0 !important;
+    }
+
+    .dropdown-menu.mobile-dropdown-open .dropdown-item,
+    .dropdown-menu.mobile-dropdown-open .dropdown-header,
+    .dropdown-menu.mobile-dropdown-open .notification-item {
+        background: #ffffff !important;
+        
+    }
+
+    .dropdown-menu.mobile-dropdown-open .dropdown-item:hover,
+    .dropdown-menu.mobile-dropdown-open .notification-item:hover {
+        background-color: #ffffff !important;
+        color: inherit !important;
+    }
+
+    /* Dark mode variant */
+    .dark-mode .dropdown-menu.mobile-dropdown-open {
+        background-color: #ffffff !important;
+        color: #ffffff !important;
+        border: 1px solid #ffffff !important;
+        box-shadow: 0 12px 36px #ffffff !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item:hover,
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-item:hover {
+        background-color: #ededf1 !important;
+        color: #ffffff !important;
+    }
+
+    /* Keep the toggle/button above the dropdown */
+    .btn-notification,
+    .btn-user-profile,
+    .header .dropdown-toggle {
+        z-index: 3100 !important;
+    }
+}
+
+    /* ===== SweetAlert2: estilo correcto del icono de éxito (usar el elemento nativo) =====
+       - Eliminamos la estrategia de pseudo-elemento para evitar problemas de posicionamiento.
+       - Cubrimos tanto versiones que usan DIVs/lines como las que usan SVG.
+    */
+
+    /* Popup general (borde y fondo coherente con resto de modales) */
+    html.dark-mode .swal2-popup {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        background-color: #161623 !important;
+        color: #ffffff !important;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
+    }
+
+    html.dark-mode .swal2-title,
+    html.dark-mode .swal2-content {
+        color: #e6e9f2 !important;
+    }
+
+    /* Si la versión de SweetAlert2 usa líneas/divs para dibujar el check */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-tip,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-long {
+        background-color: #ffffff !important; /* chulito blanco */
+        box-shadow: none !important;
+    }
+
+    /* Si la versión usa el anillo circular */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-ring,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-left,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-right {
+        border-color: rgba(255,255,255,0.12) !important;
+        background: transparent !important;
+    }
+
+    /* Si la versión usa SVG: forzamos stroke/fill para que el trazo sea blanco */
+    html.dark-mode .swal2-icon.swal2-success svg path,
+    html.dark-mode .swal2-icon.swal2-success svg circle,
+    html.dark-mode .swal2-icon.swal2-success svg {
+        stroke: #ffffff !important;
+        fill: none !important;
+        opacity: 1 !important;
+    }
+
+    /* No anulamos las transformaciones nativas de SweetAlert2: permitimos que la librería
+       rote y posicione las líneas para formar el chulito correctamente. Solo forzamos
+       visibilidad y colores apropiados en modo oscuro. */
+
+    html.dark-mode .swal2-icon.swal2-success {
+        display: inline-block !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    /* Hacemos que el anillo de éxito tenga un tono verde tenue (como en modo claro) */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-ring,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-left,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-right {
+        border-color: rgba(108,202,123,0.18) !important; /* anillo verde suave */
+        background: transparent !important;
+    }
+
+    /* Forzar el chulito (líneas) a blanco y respetar transformaciones de la librería */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-tip,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-long {
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    /* Mantener color de texto y accesibilidad en elementos swal */
+    html.dark-mode [class*="swal2-"] { color: #ffffff !important; }
+
+    /* ===== Bordes alrededor del CONTENEDOR de eliminación (no en cada botón) =====
+       - El usuario quería el borde alrededor del contenido/modal de eliminar (como en modo claro).
+       - Aplicamos la regla solo a los contenedores con la clase `.modal-delete-content` para
+         no tocar otros botones o componentes que usan .btn-danger.
+    */
+
+    html.dark-mode .modal-delete-content {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        background-color: #161623 !important;
+        color: #ffffff !important;
+        box-shadow: 0 12px 36px rgba(0,0,0,0.6) !important;
+    }
+
+    /* Asegurar contraste del body del modal y mantener header rojo intacto */
+    html.dark-mode .modal-delete-body,
+    html.dark-mode .modal-delete-container {
+        background-color: transparent !important;
+        color: #e6e9f2 !important;
+    }
+
+    /* Si la plantilla no usa .modal-delete-content (algunos templates usan header/body sueltos),
+       simulamos un contenedor con borde continuo aplicando bordes complementarios a header/body */
+
+    html.dark-mode .modal-delete-header {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        border-bottom: none !important;
+        border-radius: 8px 8px 0 0 !important;
+        /* Mantener el encabezado rojo como en modo claro */
+        background: #d32f2f !important;
+        color: #ffffff !important;
+    }
+
+    html.dark-mode .modal-delete-body {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        border-top: none !important;
+        border-radius: 0 0 8px 8px !important;
+        background: #161623 !important;
+        padding: 28px 32px 24px 32px !important;
+    }
+
+    /* Línea separadora fina entre título y contenido (como en modo claro) */
+    html.dark-mode .modal-delete-header + .modal-delete-body {
+        border-top: 1px solid rgba(255,255,255,0.12) !important;
+        padding-top: 20px !important; /* asegurar separación visual */
+    }
+
+    /* Bordes para los botones 'Sí, eliminar' y 'Cancelar' dentro del modal de eliminar */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm,
+    html.dark-mode .modal-delete-footer .btn-delete-cancel {
+        border: 1px solid rgba(255,255,255,0.12) !important;
+        color: #ffffff !important;
+        background-clip: padding-box !important;
+        box-shadow: none !important;
+        padding: 10px 20px !important;
+    }
+
+    /* Mantener el fondo rojo/gris de los botones pero con borde blanco visible */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm {
+        background: #d32f2f !important;
+    }
+
+    html.dark-mode .modal-delete-footer .btn-delete-cancel {
+        background: #757575 !important;
+    }
+
+    /* Iconos dentro de los botones deben permanecer en blanco */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm i,
+    html.dark-mode .modal-delete-footer .btn-delete-cancel i {
+        color: #ffffff !important;
+    }
+
+    /* Iconos dentro de botones blancos para que sean legibles */
+    html.dark-mode .btn-delete-confirm i,
+    html.dark-mode .btn-delete-cancel i,
+    html.dark-mode .btn-eliminar i,
+    html.dark-mode .btn-danger i,
+    html.dark-mode a.btn-danger i {
+        color: #ffffff !important;
+    }
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */

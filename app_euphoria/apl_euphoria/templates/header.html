@@ -3,56 +3,95 @@
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container-fluid">
             <div class="header">
-                <style>
-/* === MODO OSCURO TOTAL - FORZADO EN TODOS LOS NIVELES === */
+<style>
+/* === MODO OSCURO GLOBAL (no forzar a TODOS los elementos) === */
+/* Evitamos usar el selector universal '.dark-mode *' porque rompe
+   componentes que gestionan su propio fondo (dropdowns, modals, etc.)
+   Especialmente en móvil ese selector provoca mezclas de fondos.
+   Aquí aplicamos la paleta dark a contenedores principales sólo. */
+   
+/* Evita el selector universal problemático */
 html.dark-mode,
 body.dark-mode,
-.dark-mode,
-.dark-mode * {
+.dark-mode {
     background-color: #1a1a2e !important;
     color: #e0e0e0 !important;
-    border-color: #16213e !important;
 }
+
+/* NOTA: no aplicamos '.dark-mode *' global. Si algún componente necesita
+   fondo/colores específicos (dropdowns, tooltips, modals), lo controlan
+   por separado con reglas más concretas para evitar 'parches' visuales. */
 
 /* === MEJORAS RESPONSIVAS PARA DROPDOWNS === */
 @media (max-width: 767px) {
+     /* Base mobile dropdown: neutral (transparent) so class-based rules
+       control the full-card appearance. Keep sizing and overflow only. */
     .dropdown-menu {
-        position: fixed !important;
-        top: var(--navbar-height, 60px) !important;
-        left: 0 !important;
-        right: 0 !important;
+        position: absolute !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
         width: auto !important;
         max-height: calc(100vh - var(--navbar-height, 60px) - 16px) !important;
         margin: 8px !important;
-        overflow-y: auto !important;
         transform: none !important;
         border-radius: 8px !important;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06) !important;
         z-index: 2050 !important;
+        background: #2a2a4e !important;
+        border: #2a2a4e !important;
     }
 
-    .dark-mode .dropdown-menu {
-        background-color: #1a1a2e !important;
-        border: 1px solid #2a2a4e !important;
-    }
-    
     .dropdown-menu .dropdown-item {
+        background: transparent !important;
         padding: 12px 16px !important;
+        color: inherit !important;
     }
-    
-    .dark-mode .dropdown-menu .dropdown-item:hover,
-    .dark-mode .dropdown-menu .dropdown-item:focus {
-        background-color: #2a2a5e !important;
-    }
-    
+
     .dropdown-menu .dropdown-header {
         padding: 12px 16px !important;
         font-weight: 600 !important;
+        background: transparent !important;
+        border-bottom: none !important;
     }
-    
-    .dark-mode .dropdown-menu .dropdown-header {
+
+    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable 
+    tiene la clase adicional mobile-dropdown-open*/
+    .dropdown-menu.mobile-dropdown-open {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 36px #2a2a4e !important;
+    }
+
+    .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dropdown-menu.mobile-dropdown-open .notification-footer {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-bottom: 1px solid #1d1d3bff !important;
+    }
+
+    /* Variantes del modo oscuro para los mismos elementos */
+    .dark-mode .dropdown-menu.mobile-dropdown-open {
+        background-color: #16213e  !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #16213e  !important;
+        box-shadow: 0 12px 36px #16213e  !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
         background-color: #16213e !important;
-        border-bottom: 1px solid #2a2a4e !important;
+        color: #e0e0e0 !important; 
+        border-bottom: 1px solid #191934ff !important;
+    }
+
+    /* Make the 'Cerrar Sesión' item red on mobile (class-based) */
+    .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #dc3545 !important;
+    }
+    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #ff6b6b !important;
     }
 }
 
@@ -191,65 +230,76 @@ body.dark-mode,
     color: #ff6b6b !important;
 }
 
-/* Dropdown de notificaciones en modo oscuro */
+/* Dropdown de notificaciones en modo oscuro - unificado para escritorio y móvil */
 .dark-mode .notification-dropdown {
-    background-color: #1a1a2e !important;
-    border-color: #2a2a4e !important;
+    background-color: #16213e !important; /* azul-oscuro del tema */
+    color: #e6e8ff !important;
+    border: 1px solid rgba(8,10,28,0.6) !important;
+    box-shadow: 0 10px 30px rgba(8,10,28,0.6) !important;
 }
 
 .dark-mode .notification-header {
     background-color: #16213e !important;
-    border-bottom-color: #2a2a4e !important;
+    color: #e6e8ff !important;
+    border-bottom: 1px solid rgba(255,255,255,0.03) !important;
 }
 
 .dark-mode .notification-header h6 {
-    color: #e0e0e0 !important;
+    color: #ffffff !important;
 }
 
 .dark-mode .btn-mark-read {
-    color: #9b6cc7 !important;
+    color: #6c63ff !important; /* acento primario */
 }
 
 .dark-mode .btn-mark-read:hover {
-    color: #b084d6 !important;
+    color: #8b82ff !important;
+}
+
+.dark-mode .notification-list {
+    background-color: #1a1a2e !important; /* superficie de items */
 }
 
 .dark-mode .notification-item {
-    border-bottom-color: #2a2a4e !important;
+    border-bottom: 1px solid rgba(255,255,255,0.02) !important;
+    background-color: transparent !important;
 }
 
 .dark-mode .notification-item:hover {
-    background-color: #2a2a5e !important;
+    background-color: rgba(255,255,255,0.02) !important;
 }
 
 .dark-mode .notification-item.unread {
-    background: linear-gradient(90deg, #1e1e2e 0%, #1a1a2e 100%) !important;
+    background: linear-gradient(90deg, #151628 0%, #16162e 100%) !important;
 }
 
 .dark-mode .notification-title {
-    color: #e0e0e0 !important;
+    color: #bcd2ff !important; /* título con matiz azulado */
 }
 
 .dark-mode .notification-time {
-    color: #8a8a9e !important;
+    color: #98a0c8 !important; /* tiempo en tono tenue */
 }
 
+.dark-mode .notification-content{
+    background-color: #16213e !important;
+}
 .dark-mode .notification-footer {
     background-color: #16213e !important;
-    border-top-color: #2a2a4e !important;
+    
 }
 
 .dark-mode .notification-footer a {
-    color: #9b6cc7 !important;
+    color: #b0b8ff !important;
 }
 
 .dark-mode .notification-footer a:hover {
-    color: #b084d6 !important;
+    color: #d0d6ff !important;
 }
                 </style>
                 <!-- Sección izquierda: Toggle y título de página -->
                 <div class="page-title">
-                    <button class="btn btn-menu-toggle" id="sidebarToggle" aria-label="Menú">
+                    <button class="btn btn-menu-toggle" title="Menu" id="sidebarToggle" aria-label="Menú">
                         <i class="fas fa-bars"></i>
                     </button>
                     <div class="page-info">
@@ -267,7 +317,7 @@ body.dark-mode,
 
                     <!-- Notificaciones -->
                     <div class="notification-container">
-                        <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown" aria-label="Notificaciones" aria-expanded="false">
+                        <button class="btn btn-notification" title="Notificaciones" id="notificationBtn" data-bs-toggle="dropdown" aria-label="Notificaciones" aria-expanded="false">
                             <i class="fas fa-bell"></i>
                             <span class="notification-badge">3</span>
                         </button>
@@ -323,7 +373,7 @@ body.dark-mode,
                     <!-- Usuario -->
                     {% if user.is_authenticated %}
                     <div class="user-profile dropdown">
-                        <button class="btn btn-user-profile" data-bs-toggle="dropdown" aria-label="Perfil de usuario" aria-expanded="false">
+                        <button class="btn btn-user-profile" title="Usuario" data-bs-toggle="dropdown" aria-label="Perfil de usuario" aria-expanded="false">
                             <div class="user-avatar">
                                 <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
                             </div>
@@ -550,6 +600,11 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             // Al abrir, posicionar el menú bajo el navbar en móvil
+            // Cuando se muestra el dropdown, en móvil añadimos una clase
+            // y dejamos que el CSS (máxima prioridad en dark-mode-overrides.css)
+            // se encargue de la posición y el aspecto. Evitamos usar estilos
+            // inline que rompen la cascada y dificultan mantener paridad con
+            // la vista de escritorio.
             btn.addEventListener('shown.bs.dropdown', function() {
                 const isMobile = window.matchMedia('(max-width: 767px)').matches;
                 if (!isMobile) return;
@@ -557,28 +612,32 @@ document.addEventListener('DOMContentLoaded', function() {
                 const menu = btn.nextElementSibling;
                 if (!menu || !menu.classList.contains('dropdown-menu')) return;
 
-                const nav = document.querySelector('.navbar-custom');
-                const navRect = nav ? nav.getBoundingClientRect() : { bottom: 0 };
-
-                // Posicionar como overlay fijo bajo el navbar
-                menu.style.position = 'fixed';
-                menu.style.top = (Math.max(navRect.bottom, 0) + 8) + 'px';
-                menu.style.left = '8px';
-                menu.style.right = '8px';
-                menu.style.width = 'auto';
-                menu.style.maxHeight = (window.innerHeight - navRect.bottom - 16) + 'px';
-                menu.style.overflowY = 'auto';
-                menu.style.zIndex = '2050';
+                // Añadir clase que activa las reglas de CSS para dropdown móvil
+                menu.classList.add('mobile-dropdown-open');
+                // Limpieza defensiva: eliminar estilos inline que puedan venir de
+                // otros scripts o reglas y que interfieran con la clase CSS.
+                // Sólo tocamos propiedades relacionadas con fondo/posición.
+                try {
+                    ['background', 'backgroundColor', 'backgroundImage', 'position', 'top', 'left', 'right', 'width', 'maxHeight', 'overflowY', 'transform', 'zIndex', 'border'].forEach(function(prop) {
+                        menu.style[prop] = '';
+                    });
+                    // Si el menú tiene atributo style vacío, lo removemos para limpieza
+                    if (menu.getAttribute('style') && menu.getAttribute('style').trim() === '') {
+                        menu.removeAttribute('style');
+                    }
+                } catch (e) {
+                    // No queremos romper si algún navegador no soporta algo
+                    console.warn('Mobile dropdown cleanup failed:', e);
+                }
             });
 
             // Al cerrar, limpiar estilos inline
             btn.addEventListener('hidden.bs.dropdown', function() {
                 const menu = btn.nextElementSibling;
                 if (!menu) return;
-                
-                ['position', 'top', 'left', 'right', 'width', 'maxHeight', 'overflowY', 'zIndex'].forEach(function(prop) {
-                    menu.style[prop] = '';
-                });
+
+                // Eliminar la clase móvil para que el CSS vuelva al estado original
+                menu.classList.remove('mobile-dropdown-open');
             });
 
             // En móvil, cerrar al hacer click en un item del menú

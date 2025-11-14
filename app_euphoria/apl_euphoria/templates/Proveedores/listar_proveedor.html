@@ -41,7 +41,7 @@
           <td>{{ proveedor.ciudad }}</td>
           <td>{{ proveedor.direccion }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar">
+            <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar" title="Editar">
               <i class='fas fa-edit'></i>
             </a>
             <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" class="btn btn-danger btn-xs" title="Eliminar">
@@ -141,4 +141,5 @@ $(document).ready(function () {
     </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
 {% endblock %}
