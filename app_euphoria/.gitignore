@@ -27,6 +27,6 @@ staticfiles/
 .idea/
 
 # Ignorar archivos que no quieres subir al repo
+*.txt
 *.md
 *.bat
-*.txt

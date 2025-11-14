@@ -581,6 +581,17 @@ html.dark-mode body.dark-mode .asw-menu-header,
     color: #ffffff !important;
 }
 
+html.dark-mode body.dark-mode .asw-menu-close,
+.dark-mode .asw-menu-close{
+    background-color: #16213E !important; /* Encabezado oscuro */
+}
+
+html.dark-mode body.dark-mode .material-icons,
+.dark-mode .span-material-icons{
+      background-color: #16213E !important; /* Encabezado oscuro */
+
+}
+
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
     background-color: #1f2b44 !important; /* Fondo de los botones */
@@ -609,6 +620,12 @@ html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
 .dark-mode .asw-adjust-font div[role=button] {
     background-color: #6c63ff !important; /* Botones + y - */
     color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .asw-reset-btn,
+.dark-mode .asw-reset-btn{
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-footer,
