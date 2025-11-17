@@ -21,11 +21,10 @@
 .bg-readonly { background-color: #f5f7fa !important; }
 .small-muted { font-size: 0.9rem; color: #6c757d; }
 
-/* Badges */
-.badge { font-size: 0.85rem; padding: 0.45em 0.6em; }
-
-/* Buttons spacing in forms */
 .form-actions { margin-top: 18px; }
+
+/* Motivo de cancelación: oculto por defecto */
+#motivo-cancelacion-row { display: none; }
 </style>
 {% endblock %}
 
@@ -40,23 +39,28 @@
         <div class="form-section">
             <h5>Datos del Pedido</h5>
             <div class="row">
-                {# Renderizamos todos los campos del form; JS los marcará readonly si no están permitidos #}
                 {% for field in form %}
-                    <div class="col-md-6 mb-3">
-                        <label><strong>{{ field.label }}</strong></label>
-                        {{ field|add_class:"form-control" }}
-                        {% if field.help_text %}
-                            <div class="small-muted">{{ field.help_text }}</div>
-                        {% endif %}
-                        {% if field.errors %}
-                            <div class="text-danger small">{{ field.errors }}</div>
-                        {% endif %}
-                    </div>
+                    {% if field.name != "motivo_cancelacion" %}
+                        <div class="col-md-6 mb-3">
+                            <label><strong>{{ field.label }}</strong></label>
+                            {% if field.name == "estado" and form.estado_envio %}
+                                {{ form.estado_envio|add_class:"form-control" }}
+                            {% else %}
+                                {{ field|add_class:"form-control" }}
+                            {% endif %}
+                            {% if field.help_text %}
+                                <div class="small-muted">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                 {% endfor %}
             </div>
             <div class="row">
                 <div class="col-md-12 small-muted">
-                    <em>Nota: solo podrá editar los campos indicados por el sistema. Los demás campos se muestran como lectura.</em>
+                    <em>Nota: podrá editar los campos indicados por el sistema. Los demás campos se muestran como lectura.</em>
                 </div>
             </div>
         </div>
@@ -66,12 +70,14 @@
             <h5>Productos del Pedido</h5>
 
             <div class="mb-2">
-                <button type="button" class="btn btn-success btn-sm" id="btn-agregar-detalle">
-                    <i class="fas fa-plus me-1"></i> Agregar Detalle
-                </button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-refrescar-productos">
-                    <i class="fas fa-sync-alt"></i> Refrescar productos disponibles
-                </button>
+                {% if object.estado_envio == 'pendiente' %}
+                    <button type="button" class="btn btn-success btn-sm" id="btn-agregar-detalle">
+                        <i class="fas fa-plus me-1"></i> Agregar Detalle
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-refrescar-productos">
+                        <i class="fas fa-sync-alt"></i> Refrescar productos disponibles
+                    </button>
+                {% endif %}
             </div>
 
             <div id="productos-lista" class="mb-3">
@@ -87,7 +93,14 @@
         </div>
 
         <input type="hidden" id="detalles_data" name="detalles_data" value="">
-        {# Aplicación: detalles_data será llenado por JS si se permite edición de detalles. Por ahora no se persiste en backend. #}
+
+        <!-- MOTIVO DE CANCELACIÓN: SOLO APARECE CUANDO ESTADO = CANCELADO -->
+        <div class="row mb-3" id="motivo-cancelacion-row">
+            <div class="col-md-12">
+                <label><strong>Motivo de cancelación <span class="text-danger">*</span></strong></label>
+                <textarea name="motivo_cancelacion" id="motivo_cancelacion" class="form-control" rows="3" required></textarea>
+            </div>
+        </div>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Actualizar Pedido</button>
@@ -145,49 +158,14 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-/*
-  Template completo para editar pedido carrito.
-  - editableFields se inyecta desde el contexto (campos_editables).
-  - Los productos se muestran en la plantilla; no se reescriben en backend por seguridad.
-*/
-
 document.addEventListener('DOMContentLoaded', function() {
-    // Obtener desde el contexto Django (campos_editables)
     const camposEditables = {{ campos_editables|default:"[]"|safe }};
-
-    // 1) Marcar campos no editables como readonly/disabled
-    (function markReadOnlyFields() {
-        const selectors = 'form#PedidoForm input, form#PedidoForm textarea, form#PedidoForm select';
-        document.querySelectorAll(selectors).forEach(el => {
-            if (el.type === 'hidden' || el.name === 'csrfmiddlewaretoken') return;
-            if (el.name && camposEditables.indexOf(el.name) !== -1) {
-                // Mantener editable
-                el.removeAttribute('readonly');
-                el.removeAttribute('disabled');
-                el.classList.remove('bg-readonly');
-            } else {
-                if (el.tagName.toLowerCase() === 'select') {
-                    el.setAttribute('disabled', 'disabled');
-                } else {
-                    try {
-                        el.setAttribute('readonly', 'readonly');
-                    } catch (e) {
-                        el.setAttribute('disabled', 'disabled');
-                    }
-                }
-                el.classList.add('bg-readonly');
-            }
-        });
-    })();
-
-    // VARIABLES producto/detalles
-    let productos = [];
-    let productosData = [];
-    let contadorProductos = 0;
+    let productos = [], productosData = [], contadorProductos = 0;
 
     try { productos = {{ productos|default:"[]"|safe }}; } catch (e) { productos = []; }
     try { var detallesExistentesRaw = {{ detalles_existentes|default:"[]"|safe }}; } catch(e) { var detallesExistentesRaw = []; }
 
+    // Cargar detalles existentes
     if (detallesExistentesRaw && detallesExistentesRaw.length > 0) {
         productosData = detallesExistentesRaw.map(d => ({
             id: d.id,
@@ -204,6 +182,28 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('no-productos').innerText = 'No hay productos agregados';
     }
 
+    // Marcar campos no editables
+    (function markReadOnlyFields() {
+        const selectors = 'form#PedidoForm input, form#PedidoForm textarea, form#PedidoForm select';
+        document.querySelectorAll(selectors).forEach(el => {
+            if (el.type === 'hidden' || el.name === 'csrfmiddlewaretoken') return;
+            if (el.name && camposEditables.indexOf(el.name) !== -1) {
+                el.removeAttribute('readonly');
+                el.removeAttribute('disabled');
+                el.classList.remove('bg-readonly');
+            } else {
+                if (el.tagName.toLowerCase() === 'select') {
+                    el.setAttribute('disabled', 'disabled');
+                } else {
+                    try { el.setAttribute('readonly', 'readonly'); }
+                    catch (e) { el.setAttribute('disabled', 'disabled'); }
+                }
+                el.classList.add('bg-readonly');
+            }
+        });
+    })();
+
+    // Llenar select productos
     function llenarSelectProductos() {
         const select = document.getElementById('producto-select');
         select.innerHTML = '<option value="">Seleccione un producto</option>';
@@ -218,6 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function mostrarModalProducto(editIndex = null) {
+        if (!document.getElementById('btn-agregar-detalle')) return;
         llenarSelectProductos();
         const modalTitle = document.getElementById('modalTitle');
         const btnConfirm = document.getElementById('btn-confirmar-producto');
@@ -260,10 +261,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function confirmarProducto() {
+        const btnConfirm = $('#btn-confirmar-producto');
+        if (!btnConfirm.length) return;
+
         const prodId = $('#producto-select').val();
         const cant = parseInt($('#cantidad-input').val());
         const prec = parseFloat($('#precio-input').val());
-        const editIndex = $('#btn-confirmar-producto').data('editIndex');
+        const editIndex = btnConfirm.data('editIndex');
 
         if (!prodId || cant <= 0 || prec < 100 || (prec % 100 !== 0)) {
             Swal.fire({ icon: 'warning', title: 'Datos inválidos', text: 'Verifica producto, cantidad y precio (múltiplos de 100).' });
@@ -271,10 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const prodInfo = productos.find(p => p.id_producto == prodId);
-        if (!prodInfo) {
-            Swal.fire({ icon: 'error', title: 'Producto no encontrado' });
-            return;
-        }
+        if (!prodInfo) return Swal.fire({ icon: 'error', title: 'Producto no encontrado' });
 
         const item = {
             id: editIndex !== undefined ? productosData[editIndex].id : ++contadorProductos,
@@ -324,11 +325,11 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#detalles_data').val(JSON.stringify(productosData));
     }
 
-    // Exponer funciones (solo lectura, no permitimos eliminaciones desde aquí por seguridad)
     window.eliminarProducto = function(i) {
+        if (!document.getElementById('btn-agregar-detalle')) return;
         Swal.fire({
             title: 'Eliminar producto',
-            text: '¿Deseas eliminar este producto del pedido? (Nota: no se guardará automáticamente en backend en esta vista)',
+            text: '¿Deseas eliminar este producto del pedido?',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí, eliminar',
@@ -344,41 +345,80 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.editarProducto = function(i) { mostrarModalProducto(i); };
 
-    // Eventos
-    $('#btn-agregar-detalle').click(() => mostrarModalProducto());
-    $('#btn-refrescar-productos').click(() => {
+    const btnAgregar = document.getElementById('btn-agregar-detalle');
+    if (btnAgregar) btnAgregar.addEventListener('click', () => mostrarModalProducto());
+
+    const btnRefrescar = document.getElementById('btn-refrescar-productos');
+    if (btnRefrescar) btnRefrescar.addEventListener('click', () => {
         llenarSelectProductos();
         Swal.fire({ icon: 'success', title: 'Productos actualizados' });
     });
 
-    $('#producto-select').change(actualizarInfoProducto);
-    $('#cantidad-input, #precio-input').on('input', calcularSubtotal);
-    $('#btn-confirmar-producto').click(confirmarProducto);
+    $(document).on('change', '#producto-select', actualizarInfoProducto);
+    $(document).on('input', '#cantidad-input, #precio-input', calcularSubtotal);
+    $(document).on('click', '#btn-confirmar-producto', confirmarProducto);
 
-    // Validación submit: asegurar que hay al menos un producto
+    // --------------------- MOTIVO DE CANCELACIÓN ---------------------
+    function checkEstadoEnvioVisibility() {
+        const select = document.querySelector('select[name="estado_envio"]');
+        const estado = select ? select.value.toLowerCase() : null;
+        const motivoRow = document.getElementById('motivo-cancelacion-row');
+        const motivoField = document.getElementById('motivo_cancelacion');
+
+        if (estado === 'cancelado') {
+            motivoRow.style.display = 'block';
+            motivoField.setAttribute('required', 'required');
+            // Cargar motivo existente si hay
+            const motivoActual = "{{ object.motivo_cancelacion|escapejs }}";
+            if (motivoActual && motivoActual !== 'None') {
+                motivoField.value = motivoActual;
+            }
+        } else {
+            motivoRow.style.display = 'none';
+            motivoField.removeAttribute('required');
+            motivoField.value = '';
+        }
+
+        const prodButtons = document.querySelectorAll('#btn-agregar-detalle, #btn-refrescar-productos');
+        prodButtons.forEach(b => {
+            if (b) b.style.display = (estado === 'pendiente') ? 'inline-block' : 'none';
+        });
+    }
+
+    checkEstadoEnvioVisibility();
+    $(document).on('change', 'select[name="estado_envio"]', checkEstadoEnvioVisibility);
+
+    // Validación al enviar
     $('#PedidoForm').on('submit', function(e) {
-        const detalles = $('#detalles_data').val();
-        try {
-            const parsed = detalles ? JSON.parse(detalles) : [];
-            if (!parsed || parsed.length === 0) {
+        const select = document.querySelector('select[name="estado_envio"]');
+        const estado = select ? select.value.toLowerCase() : null;
+
+        if (estado === 'cancelado') {
+            const motivo = document.getElementById('motivo_cancelacion').value.trim();
+            if (!motivo) {
                 e.preventDefault();
-                Swal.fire({ icon: 'warning', title: 'Agrega productos', text: 'El pedido debe contener al menos un producto.' });
+                Swal.fire({ icon: 'warning', title: 'Motivo requerido', text: 'Debe ingresar el motivo de la cancelación.' });
                 return false;
             }
-            // Clonar selects disabled a campos hidden para asegurar envío de valores readonly
-            const disabledSelects = Array.from(document.querySelectorAll('form#PedidoForm select[disabled]'));
-            disabledSelects.forEach(s => {
-                const hidden = document.createElement('input');
-                hidden.type = 'hidden';
-                hidden.name = s.name;
-                hidden.value = s.value;
-                this.appendChild(hidden);
-            });
-        } catch (err) {
+        }
+
+        const detalles = $('#detalles_data').val();
+        const parsed = detalles ? JSON.parse(detalles) : [];
+        if (!parsed || parsed.length === 0) {
             e.preventDefault();
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Error procesando los productos del pedido.' });
+            Swal.fire({ icon: 'warning', title: 'Agrega productos', text: 'El pedido debe contener al menos un producto.' });
             return false;
         }
+
+        // Enviar selects disabled
+        const disabledSelects = Array.from(document.querySelectorAll('form#PedidoForm select[disabled]'));
+        disabledSelects.forEach(s => {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = s.name;
+            hidden.value = s.value;
+            this.appendChild(hidden);
+        });
     });
 });
 </script>

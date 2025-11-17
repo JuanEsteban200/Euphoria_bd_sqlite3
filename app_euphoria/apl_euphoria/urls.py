@@ -3,12 +3,9 @@ from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas
-from apl_euphoria.Views.pedidos.views import (PedidoListView,PedidoCarritoUpdateView,PedidoCarritoDeleteView,PedidoDetailView,cambiar_estado_ajax)
+from apl_euphoria.Views.pedidos.views import (PedidoListView,PedidoCarritoUpdateView,PedidoCarritoDeleteView,PedidoDetailView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
-from apl_euphoria.Views.pagos.views import (
-    PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView,
-    confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
-)
+from apl_euphoria.Views.pagos.views import (PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView,confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete)
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView, ProductoAutocomplete
@@ -20,6 +17,8 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
+from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
+from apl_euphoria.Views.pedidos.views import EstadoAutocomplete,MetodoPagoAutocomplete
 
 app_name = 'apl_euphoria'
 
@@ -74,7 +73,12 @@ urlpatterns = [
     path('pedidos/<int:pk>/detalle/', PedidoDetailView.as_view(), name='pedido_detalle'),
     path('pedidos/<int:pk>/editar/', PedidoCarritoUpdateView.as_view(), name='pedido_editar'),
     path('pedidos/<int:pk>/eliminar/', PedidoCarritoDeleteView.as_view(), name='pedido_eliminar'),
-    path('pedidos/<int:pedido_id>/cambiar-estado/', cambiar_estado_ajax, name='pedido_cambiar_estado'),
+    #path('pedidos/<int:pedido_id>/cambiar-estado/', cambiar_estado_ajax, name='pedido_cambiar_estado'),
+    path('autocomplete/cliente/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    path('autocomplete/estado/', EstadoAutocomplete.as_view(), name='estado-autocomplete'),
+    path('autocomplete/metodo-pago/', MetodoPagoAutocomplete.as_view(), name='metodo-pago-autocomplete'),
+    path('autocomplete/vendedor/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
+
 
     # Detalle Pedido URLs
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),

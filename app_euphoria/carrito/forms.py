@@ -8,11 +8,17 @@ class CheckoutForm(forms.ModelForm):
     class Meta:
         model = PedidoCarrito
         fields = [
-            'nombre_completo', 'telefono', 'email',
-            'direccion', 'direccion_secundaria',  # ← AGREGADO
-            'ciudad', 'departamento',
-            'codigo_postal', 'notas'
+            'nombre_completo',
+            'telefono',
+            'email',
+            'direccion',
+            'direccion_secundaria',  # ← YA AGREGADO
+            'ciudad',
+            'departamento',
+            'codigo_postal',
+            'notas'
         ]
+
         widgets = {
             'nombre_completo': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -34,7 +40,7 @@ class CheckoutForm(forms.ModelForm):
                 'placeholder': 'Dirección principal',
                 'required': True
             }),
-            'direccion_secundaria': forms.TextInput(attrs={         # ← NUEVO
+            'direccion_secundaria': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Dirección secundaria (opcional)'
             }),
@@ -64,18 +70,25 @@ class CheckoutForm(forms.ModelForm):
             'telefono': 'Teléfono',
             'email': 'Correo Electrónico',
             'direccion': 'Dirección Principal',
-            'direccion_secundaria': 'Dirección Secundaria (opcional)',  # ← NUEVO
+            'direccion_secundaria': 'Dirección Secundaria (opcional)',
             'ciudad': 'Ciudad',
             'departamento': 'Departamento',
             'codigo_postal': 'Código Postal',
             'notas': 'Notas Adicionales',
         }
+
+
+# ============================================================
+# ADMIN FORM — ACTUALIZADO CON LA OPCIÓN CANCELADO
+# ============================================================
+
 class PedidoCarritoAdminForm(forms.ModelForm):
     class Meta:
         model = PedidoCarrito
         fields = [
             'numero_guia',
             'empresa_envio',
-            'estado_envio',
+            'estado_envio',       # incluye cancelado
             'estado_pago',
+            'motivo_cancelacion',  # ← NUEVO CAMPO
         ]

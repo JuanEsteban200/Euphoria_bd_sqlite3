@@ -5,62 +5,78 @@
 
 {% block extra_head %}
 <style>
-/* Badges de estado */
-.badge-pendiente { background-color: #FFA726 !important; }
-.badge-asignado { background-color: #42A5F5 !important; }
-.badge-proceso { background-color: #5C6BC0 !important; }
-.badge-listo { background-color: #66BB6A !important; }
-.badge-transito { background-color: #26A69A !important; }
-.badge-completado { background-color: #4CAF50 !important; }
-.badge-cancelado { background-color: #EF5350 !important; }
+    .badge-pendiente { background-color: #FFA726 !important; }
+    .badge-en-transito { background-color: #26A69A !important; }
+    .badge-entregado { background-color: #4CAF50 !important; }
+    .badge-devuelto { background-color: #6c757d !important; }
+    .badge-cancelado { background-color: #EF5350 !important; }
 
-.pedido-vencido {
-    border-left: 4px solid #F44336 !important;
-    background-color: #FFEBEE !important;
-}
+    .pedido-vencido {
+        border-left: 4px solid #F44336 !important;
+        background-color: #FFEBEE !important;
+    }
 
-.stats-card {
-    border-left: 4px solid;
-    padding: 15px;
-    margin-bottom: 15px;
-    border-radius: 4px;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-.stats-pendientes { border-left-color: #FFA726; }
-.stats-proceso { border-left-color: #5C6BC0; }
-.stats-completados { border-left-color: #4CAF50; }
+    .stats-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
 
-.filtros-container {
-    background: #f8f9fa;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-}
+    .stats-card {
+        flex: 1;
+        min-width: 0;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: bold;
+        color: white;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .stats-card .number { 
+        font-size: 1.8rem; 
+        display: block; 
+    }
+
+    .stats-pendiente { background: #FFA726; }
+    .stats-transito { background: #26A69A; }
+    .stats-entregado { background: #4CAF50; }
+    .stats-devuelto { background: #6c757d; }
+    .stats-cancelado { background: #EF5350; }
+
+    .filtros-container {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid">
+
     <!-- Estadísticas -->
-    <div class="row mb-3">
-        <div class="col-md-4">
-            <div class="stats-card stats-pendientes">
-                <h5>Pendientes</h5>
-                <h2>{{ estadisticas.pendientes }}</h2>
-            </div>
+    <div class="stats-container">
+        <div class="stats-card stats-pendiente">
+            <span class="number">{{ estadisticas.pendiente }}</span>
+            Pendiente
         </div>
-        <div class="col-md-4">
-            <div class="stats-card stats-proceso">
-                <h5>En Proceso</h5>
-                <h2>{{ estadisticas.en_proceso }}</h2>
-            </div>
+        <div class="stats-card stats-transito">
+            <span class="number">{{ estadisticas.en_transito }}</span>
+            En tránsito
         </div>
-        <div class="col-md-4">
-            <div class="stats-card stats-completados">
-                <h5>Completados Hoy</h5>
-                <h2>{{ estadisticas.completados_hoy }}</h2>
-            </div>
+        <div class="stats-card stats-entregado">
+            <span class="number">{{ estadisticas.entregado }}</span>
+            Entregado
+        </div>
+        <div class="stats-card stats-devuelto">
+            <span class="number">{{ estadisticas.devuelto }}</span>
+            Devuelto
+        </div>
+        <div class="stats-card stats-cancelado">
+            <span class="number">{{ estadisticas.cancelado }}</span>
+            Cancelado
         </div>
     </div>
 
@@ -70,103 +86,158 @@
             <h3 class="card-title mb-0">Gestión de Pedidos</h3>
         </div>
         <div class="card-body">
+
             <!-- Filtros -->
             <div class="filtros-container">
                 <form method="get" class="row g-3">
                     <div class="col-md-3">
+                        <label class="form-label">Estado de envío</label>
                         <select name="estado" class="form-select">
                             <option value="">Todos</option>
-                            <option value="P" {% if request.GET.estado == 'P' %}selected{% endif %}>Pendiente</option>
-                            <option value="A" {% if request.GET.estado == 'A' %}selected{% endif %}>Asignado</option>
-                            <option value="E" {% if request.GET.estado == 'E' %}selected{% endif %}>En proceso</option>
-                            <option value="L" {% if request.GET.estado == 'L' %}selected{% endif %}>Listo</option>
-                            <option value="N" {% if request.GET.estado == 'N' %}selected{% endif %}>En tránsito</option>
-                            <option value="C" {% if request.GET.estado == 'C' %}selected{% endif %}>Completado</option>
-                            <option value="X" {% if request.GET.estado == 'X' %}selected{% endif %}>Cancelado</option>
+                            <option value="pendiente" {% if filter_estado_seleccionado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                            <option value="en_transito" {% if filter_estado_seleccionado == 'en_transito' %}selected{% endif %}>En tránsito</option>
+                            <option value="entregado" {% if filter_estado_seleccionado == 'entregado' %}selected{% endif %}>Entregado</option>
+                            <option value="devuelto" {% if filter_estado_seleccionado == 'devuelto' %}selected{% endif %}>Devuelto</option>
+                            <option value="cancelado" {% if filter_estado_seleccionado == 'cancelado' %}selected{% endif %}>Cancelado</option>
                         </select>
                     </div>
+
                     <div class="col-md-3">
-                        <input type="text" name="q" class="form-control" value="{{ request.GET.q }}" placeholder="ID, cliente, teléfono...">
+                        <label class="form-label">Estado de pago</label>
+                        <select name="estado_pago" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="pagado" {% if filter_estado_pago_seleccionado == 'pagado' %}selected{% endif %}>Pagado</option>
+                            <option value="pendiente" {% if filter_estado_pago_seleccionado == 'pendiente' %}selected{% endif %}>No Pagado</option>
+                            <option value="reembolsado" {% if filter_estado_pago_seleccionado == 'reembolsado' %}selected{% endif %}>Reembolsado</option>
+                        </select>
                     </div>
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Búsqueda (ID, cliente, teléfono, empresa envío, guía, método pago)</label>
+                        <input type="text" name="q" class="form-control" value="{{ filter_q }}" placeholder="Buscar...">
                     </div>
+
                     <div class="col-md-2 d-flex align-items-end">
-                        <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary w-100">Limpiar</a>
+                        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
                     </div>
                 </form>
             </div>
 
+            <!-- Tabla -->
             <div class="table-responsive">
                 <table id="tabla-pedidos" class="table table-bordered table-striped">
                     <thead>
-<tr>
-    <th>ID</th>
-    <th>Cliente</th>
-    <th>Fecha Pedido</th>
-    <th>Empresa de envío</th>
-    <th>Número de guía</th>
-    <th>Estado de envío</th>
-    <th>Estado de pago</th> <!-- ✅ NUEVA COLUMNA -->
-    <th>Elementos</th>
-    <th>Total</th>
-    <th>Acciones</th>
-</tr>
-</thead>
-<tbody>
-{% for item in pedidos %}
-<tr>
-    <td><strong>#{{ item.pedido.id }}</strong></td>
-    <td>
-        <strong>{{ item.pedido.nombre_completo }}</strong><br>
-        <small class="text-muted">{{ item.pedido.telefono }}</small>
-    </td>
-    <td>{{ item.pedido.fecha_creacion|date:"d/m/Y H:i" }}</td>
-    <td>{{ item.pedido.empresa_envio|default:"—" }}</td>
-    <td>{{ item.pedido.numero_guia|default:"—" }}</td>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Fecha Pedido</th>
+                            <th>Empresa de envío</th>
+                            <th>Número de guía</th>
+                            <th>Estado de envío</th>
+                            <th>Método de pago</th>
+                            <th>Estado de pago</th>
+                            <th>Elementos</th>
+                            <th>Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pedidos %}
+                        <tr
+                            data-detalles='{{ item.detalles_json|escapejs }}'
+                            data-pedido-id='{{ item.pedido.id }}'
+                            data-total='{{ item.total }}'
+                            {% if item.pedido.esta_vencido %}class="pedido-vencido"{% endif %}
+                        >
+                            <td><strong>#{{ item.pedido.id }}</strong></td>
+                            <td>
+                                <strong>{{ item.pedido.cliente.nombre_completo }}</strong><br>
+                                <small class="text-muted">{{ item.pedido.telefono }}</small>
+                            </td>
+                            <td>{{ item.pedido.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                            <td>{{ item.pedido.empresa_envio|default:"—" }}</td>
+                            <td>{{ item.pedido.numero_guia|default:"—" }}</td>
 
-    <td>
-        <span class="badge bg-info">{{ item.pedido.get_estado_envio_display }}</span>
-    </td>
-    <td>
-        <span class="badge bg-warning text-dark">{{ item.pedido.get_estado_pago_display }}</span>
-    </td>
+                            <td>
+                                {% with estado=item.pedido.estado_envio %}
+                                    {% if estado == 'pendiente' %}
+                                        <span class="badge badge-pendiente">Pendiente</span>
+                                    {% elif estado in 'en_proceso,en_camino,en_transito' %}
+                                        <span class="badge badge-en-transito">En tránsito</span>
+                                    {% elif estado == 'entregado' %}
+                                        <span class="badge badge-entregado">Entregado</span>
+                                    {% elif estado == 'devuelto' %}
+                                        <span class="badge badge-devuelto">Devuelto</span>
+                                    {% elif estado == 'cancelado' %}
+                                        <span class="badge badge-cancelado">Cancelado</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ estado }}</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
 
-    <td class="text-center"><span class="badge bg-primary">{{ item.cantidad_items }}</span></td>
-    <td class="text-end"><strong>${{ item.total|floatformat:2 }}</strong></td>
+                            <td>{{ item.pedido.get_metodo_pago_display|default:"—" }}</td>
 
-    <td class="text-center">
-        <button type="button" class="btn btn-primary btn-sm btn-ver-detalle" title="Ver">
-            <i class="fas fa-eye"></i>
-        </button>
-        <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-sm" title="Editar">
-            <i class="fas fa-edit"></i>
-        </a>
-        <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" class="btn btn-danger btn-sm" title="Eliminar">
-            <i class="fas fa-trash-alt"></i>
-        </a>
-    </td>
-</tr>
-{% empty %}
-<tr><td colspan="10" class="text-center py-5 text-muted">No hay pedidos</td></tr>
-{% endfor %}
-</tbody>
+                            <td>
+                                {% if item.pedido.estado_pago %}
+                                    <span class="badge 
+                                        {% if item.pedido.estado_pago == 'pagado' %}bg-success
+                                        {% elif item.pedido.estado_pago == 'no_pagado' %}bg-warning text-dark
+                                        {% elif item.pedido.estado_pago == 'reembolsado' %}bg-info
+                                        {% endif %}">
+                                        {{ item.pedido.get_estado_pago_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">—</span>
+                                {% endif %}
+                            </td>
 
+                            <td class="text-center"><span class="badge bg-primary">{{ item.cantidad_items }}</span></td>
+                            <td class="text-end"><strong>${{ item.total|floatformat:2 }}</strong></td>
+
+                            <td class="text-center">
+                                <button type="button" class="btn btn-primary btn-sm btn-ver-detalle" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" class="btn btn-danger btn-sm" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <!-- 11 COLUMNAS EXACTAS: DataTables las ve y NO DA ERROR -->
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td class="text-center py-5 text-muted" style="background-color: #f8f9fa;">No hay pedidos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
                 </table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal productos -->
+<!-- Modal de productos -->
 <div class="modal fade" id="modalProductos" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-    <h5 class="modal-title">Elementos del Pedido #<span id="pedidoNumero"></span></h5>
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-</div>
-
+                <h5 class="modal-title">Elementos del Pedido #<span id="pedidoNumero"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
             <div class="modal-body">
                 <div id="listaProductos"></div>
                 <div class="total-general text-end mt-3 p-3 bg-light rounded">
@@ -187,16 +258,20 @@ $(document).ready(function() {
     $('#tabla-pedidos').DataTable({
         responsive: true,
         order: [[0, 'desc']],
-        language: { url: '{% static "json/es-ES.json" %}' }
+        searching: false,
+        language: { url: '{% static "json/es-ES.json" %}' },
+        pageLength: 10,
+        lengthChange: false
     });
 
     $(document).on('click', '.btn-ver-detalle', function() {
-        const detalles = $(this).closest('tr').data('detalles');
-        const total = $(this).closest('tr').find('td:eq(7)').text().trim();
-        const pedidoId = $(this).closest('tr').data('pedido-id');
+        const tr = $(this).closest('tr');
+        const detalles = tr.data('detalles') || [];
+        const total = tr.data('total') || '0.00';
+        const pedidoId = tr.data('pedido-id') || '';
 
         $('#pedidoNumero').text(pedidoId);
-        $('#totalPedido').text(total);
+        $('#totalPedido').text(parseFloat(total).toFixed(2));
 
         let html = '';
         if (detalles && detalles.length > 0) {
@@ -219,7 +294,12 @@ $(document).ready(function() {
 
     {% if messages %}
         {% for message in messages %}
-            Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
+            Swal.fire({
+                icon: '{{ message.tags }}',
+                title: '{{ message|escapejs }}',
+                timer: 3000,
+                showConfirmButton: false
+            });
         {% endfor %}
     {% endif %}
 });

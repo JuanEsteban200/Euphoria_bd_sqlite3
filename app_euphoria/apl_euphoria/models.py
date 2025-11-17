@@ -140,203 +140,139 @@ class DetalleVenta(models.Model):
 
 
 class Pedido(models.Model):
-   
-    
-    ESTADO_CHOICES = [
-        ('P', 'Pendiente'),      # Cliente lo creó, esperando asignación
-        ('A', 'Asignado'),       # Vendedor asignado
-        ('E', 'En proceso'),     # En preparación
-        ('L', 'Listo'),          # Listo para entrega
-        ('N', 'En tránsito'),    # En camino
-        ('C', 'Completado'),     # Entregado
-        ('X', 'Cancelado'),      # Cancelado (con motivo)
+
+    ESTADO_ENVIO_CHOICES = [
+        ('pendiente', 'Pendiente'),
+        ('en_transito', 'En tránsito'),
+        ('entregado', 'Entregado'),
+        ('devuelto', 'Devuelto'),
+        ('cancelado', 'Cancelado'),
     ]
-    
+
     METODO_PAGO_CHOICES = [
         ('EF', 'Efectivo'),
         ('TC', 'Tarjeta de crédito'),
         ('TR', 'Transferencia'),
         ('CO', 'Contra entrega'),
     ]
-    
+
     ORIGEN_CHOICES = [
         ('WEB', 'Página Web'),
         ('ADM', 'Administración'),
         ('TEL', 'Teléfono'),
         ('WSP', 'WhatsApp'),
     ]
-    
+    ESTADO_PAGO_CHOICES = [
+    ('pagado', 'Pagado'),
+    ('pendiente', 'No Pagado'),
+    ('reembolsado', 'Reembolsado'),
+]
+
+    estado_pago = models.CharField(
+    max_length=20,
+    choices=ESTADO_PAGO_CHOICES,
+    default='pendiente',
+    db_index=True
+)
+
     # Campos básicos
     id_pedido = models.AutoField(primary_key=True)
     id_cliente = models.ForeignKey(
-        'Cliente', 
-        on_delete=models.PROTECT,  # No eliminar si hay pedidos
+        'Cliente',
+        on_delete=models.PROTECT,
         related_name='pedidos'
     )
     id_vendedor = models.ForeignKey(
-        'Vendedor', 
-        on_delete=models.SET_NULL, 
-        null=True, 
+        'Vendedor',
+        on_delete=models.SET_NULL,
+        null=True,
         blank=True,
-        related_name='pedidos_asignados',
-        help_text="Vendedor responsable del pedido"
+        related_name='pedidos_asignados'
     )
-    
+
     # Fechas
-    fecha = models.DateTimeField(
-        default=timezone.now,
-        help_text="Fecha de creación del pedido"
-    )
+    fecha = models.DateTimeField(default=timezone.now)
     fecha_actualizacion = models.DateTimeField(auto_now=True)
-    fecha_entrega_estimada = models.DateField(
-        help_text="Fecha estimada de entrega"
-    )
-    fecha_entrega_real = models.DateField(
-        null=True, 
-        blank=True,
-        help_text="Fecha real de entrega (se completa al entregar)"
-    )
-    
-    # Estado y seguimiento
-    estado = models.CharField(
-        max_length=1, 
-        choices=ESTADO_CHOICES, 
-        default='P',
+    fecha_entrega_estimada = models.DateField()
+    fecha_entrega_real = models.DateField(null=True, blank=True)
+
+    # Estado nuevo
+    estado_envio = models.CharField(
+        max_length=20,
+        choices=ESTADO_ENVIO_CHOICES,
+        default='pendiente',
         db_index=True
     )
-    estado_anterior = models.CharField(
-        max_length=1, 
-        choices=ESTADO_CHOICES, 
-        null=True, 
+    estado_envio_anterior = models.CharField(
+        max_length=20,
+        choices=ESTADO_ENVIO_CHOICES,
+        null=True,
         blank=True
     )
-    motivo_cancelacion = models.TextField(
-        blank=True, 
-        null=True,
-        help_text="Requerido si estado es Cancelado"
-    )
-    
-    # Información de entrega
-    direccion_entrega = models.CharField(
-        max_length=255,
-        help_text="Dirección completa de entrega"
-    )
-    telefono_contacto = models.CharField(
-        max_length=20,
-        help_text="Teléfono de contacto para entrega"
-    )
-    referencia_direccion = models.TextField(
-        blank=True,
-        null=True,
-        help_text="Referencias adicionales para encontrar la dirección"
-    )
-    
+    motivo_cancelacion = models.TextField(null=True, blank=True)
+
+    # Datos entrega
+    direccion_entrega = models.CharField(max_length=255)
+    telefono_contacto = models.CharField(max_length=20)
+    referencia_direccion = models.TextField(null=True, blank=True)
+
     # Pago
-    metodo_pago = models.CharField(
-        max_length=2, 
-        choices=METODO_PAGO_CHOICES, 
-        default='CO'
-    )
-    total = models.DecimalField(
-        max_digits=12, 
-        decimal_places=2, 
-        default=0,
-        help_text="Se calcula automáticamente desde los detalles"
-    )
-    
-    # Metadata
-    origen = models.CharField(
-        max_length=3, 
-        choices=ORIGEN_CHOICES, 
-        default='WEB'
-    )
-    observaciones = models.TextField(
-        blank=True, 
-        null=True,
-        help_text="Observaciones del cliente"
-    )
-    notas_internas = models.TextField(
-        blank=True,
-        null=True,
-        help_text="Notas internas del vendedor/admin (no visible para cliente)"
-    )
-    
+    metodo_pago = models.CharField(max_length=2, choices=METODO_PAGO_CHOICES, default='CO')
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    # Meta
+    origen = models.CharField(max_length=3, choices=ORIGEN_CHOICES, default='WEB')
+    observaciones = models.TextField(null=True, blank=True)
+    notas_internas = models.TextField(null=True, blank=True)
+
     # Control
-    activo = models.BooleanField(
-        default=True,
-        help_text="False = archivado/eliminado lógicamente"
-    )
-    requiere_factura = models.BooleanField(
-        default=False,
-        help_text="Cliente solicita factura"
-    )
-    
+    activo = models.BooleanField(default=True)
+    requiere_factura = models.BooleanField(default=False)
+
     class Meta:
         ordering = ['-fecha']
         verbose_name = 'Pedido'
         verbose_name_plural = 'Pedidos'
         indexes = [
-            models.Index(fields=['estado', 'fecha']),
+            models.Index(fields=['estado_envio', 'fecha']),
             models.Index(fields=['id_cliente', 'fecha']),
         ]
-    
+
     def __str__(self):
-        return f"Pedido #{self.id_pedido} - {self.id_cliente.nombre_completo} - {self.get_estado_display()}"
-    
+        return f"Pedido #{self.id_pedido} - {self.id_cliente.nombre_completo} - {self.get_estado_envio_display()}"
+
+    # VALIDACIONES
     def clean(self):
-        """Validaciones a nivel de modelo"""
         errors = {}
-        
-        # Validar fecha de entrega
-        if self.fecha_entrega_estimada:
-            hoy = timezone.localdate()
-            if self.fecha_entrega_estimada < hoy:
-                errors['fecha_entrega_estimada'] = "La fecha de entrega no puede ser anterior a hoy"
-            
-            fecha_pedido = self.fecha.date() if isinstance(self.fecha, timezone.datetime) else self.fecha
-            if self.fecha_entrega_estimada < fecha_pedido:
-                errors['fecha_entrega_estimada'] = "La fecha de entrega no puede ser anterior a la fecha del pedido"
-        
-        # Validar cancelación
-        if self.estado == 'X' and not self.motivo_cancelacion:
+
+        if self.estado_envio == 'cancelado' and not self.motivo_cancelacion:
             errors['motivo_cancelacion'] = "Debe especificar el motivo de cancelación"
-        
-        # Validar teléfono
-        if self.telefono_contacto and not self.telefono_contacto.replace('+', '').replace(' ', '').isdigit():
-            errors['telefono_contacto'] = "El teléfono debe contener solo números"
-        
+
         if errors:
             raise ValidationError(errors)
-    
+
     def save(self, *args, **kwargs):
-        """Override save para auditoría y cálculos automáticos"""
-        # Guardar estado anterior para auditoría
         if self.pk:
-            old_instance = Pedido.objects.get(pk=self.pk)
-            if old_instance.estado != self.estado:
-                self.estado_anterior = old_instance.estado
-        
-        # Marcar fecha real de entrega al completar
-        if self.estado == 'C' and not self.fecha_entrega_real:
+            old = Pedido.objects.get(pk=self.pk)
+            if old.estado_envio != self.estado_envio:
+                self.estado_envio_anterior = old.estado_envio
+
+        if self.estado_envio == 'entregado' and not self.fecha_entrega_real:
             self.fecha_entrega_real = timezone.localdate()
-        
-        # Validar antes de guardar
+
         self.full_clean()
-        
         super().save(*args, **kwargs)
-        
-        # Recalcular total después de guardar
         self.actualizar_total()
-    
+
     def actualizar_total(self):
-        """Calcula el total desde los detalles del pedido"""
-        total_calculado = self.detalles.aggregate(
+        total_calc = self.detalles.aggregate(
             total=Sum(F('cantidad') * F('precio_unitario'))
         )['total'] or Decimal('0.00')
-        
-        if self.total != total_calculado:
-            Pedido.objects.filter(pk=self.pk).update(total=total_calculado)
-            self.total = total_calculado
+
+        if self.total != total_calc:
+            Pedido.objects.filter(pk=self.pk).update(total=total_calc)
+            self.total = total_calc
+
     
     def puede_editarse(self):
         """Determina si el pedido puede editarse"""
@@ -680,3 +616,33 @@ class Pqr(models.Model):
 
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
+
+class Estado(models.Model):
+    ESTADOS_ENVIO = [
+        ('pendiente', 'Pendiente'),
+        ('en_transito', 'En tránsito'),
+        ('entregado', 'Entregado'),
+        ('devuelto', 'Devuelto'),
+        ('cancelado', 'Cancelado'),
+    ]
+
+    nombre = models.CharField(
+        max_length=20,
+        choices=ESTADOS_ENVIO,
+        unique=True
+    )
+
+    descripcion = models.TextField(
+        blank=True,
+        null=True,
+        help_text="Opcional: descripción del estado."
+    )
+
+    class Meta:
+        verbose_name = "Estado de Envío"
+        verbose_name_plural = "Estados de Envío"
+        ordering = ["nombre"]
+
+    def __str__(self):
+        return self.get_nombre_display()
+

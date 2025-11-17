@@ -69,6 +69,7 @@ class PedidoCarrito(models.Model):
         ('en_transito', 'En tránsito'),
         ('entregado', 'Entregado'),
         ('devuelto', 'Devuelto'),
+        ('cancelado', 'Cancelado'),
     ]
 
     # Estado del pago
@@ -76,6 +77,17 @@ class PedidoCarrito(models.Model):
         ('no_pagado', 'No Pagado'),
         ('pagado', 'Pagado'),
         ('reembolsado', 'Reembolsado'),
+    ]
+
+    # 🔹 MÉTODO DE PAGO (NUEVO)
+    METODO_PAGO_CHOICES = [
+        ('EF', 'Efectivo'),
+        ('TC', 'Tarjeta de crédito'),
+        ('TD', 'Tarjeta de débito'),
+        ('TR', 'Transferencia bancaria'),
+        ('NE', 'Nequi'),
+        ('DA', 'Daviplata'),
+        ('CO', 'Contra entrega'),
     ]
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
@@ -102,6 +114,17 @@ class PedidoCarrito(models.Model):
     estado_envio = models.CharField(max_length=20, choices=ESTADO_ENVIO_CHOICES, default='pendiente')
     estado_pago = models.CharField(max_length=20, choices=ESTADO_PAGO_CHOICES, default='no_pagado')
 
+    # 🔹 Nuevo campo método de pago
+    metodo_pago = models.CharField(
+        max_length=5,
+        choices=METODO_PAGO_CHOICES,
+        default='CO',
+        help_text="Método de pago elegido por el cliente"
+    )
+
+    # Motivo de cancelación
+    motivo_cancelacion = models.TextField(blank=True, null=True, help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
+
     # Fechas
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_actualizacion = models.DateTimeField(auto_now=True)
@@ -119,6 +142,7 @@ class PedidoCarrito(models.Model):
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
+
 
 
 class DetallePedidoCarrito(models.Model):
