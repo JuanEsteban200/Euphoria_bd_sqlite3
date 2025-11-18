@@ -244,6 +244,33 @@ html.dark-mode body.dark-mode .modal .btn-primary:hover,
     transform: translateY(-2px) !important;
     box-shadow: 0 8px 25px rgba(108,99,255,0.4) !important;
 }
+/* Boton secondary*/
+html.dark-mode body.dark-mode .btn-secondary,
+.dark-mode .btn-secondary {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton Historial de pagos ventas*/
+html.dark-mode body.dark-mode .btn-warning.btn-xs.btn-historial-pagos,
+.dark-mode .btn-warning.btn-xs.btn-historial-pagos {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles Ventas*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
+.dark-mode .btn-info.btn-xs.btn-ver-detalle {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles pedidos*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
+.dark-mode .btn-info.btn-xs.btn-ver-productos {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
 
 /* Botón Success */
 html.dark-mode body.dark-mode .modal .btn-success,
@@ -560,11 +587,19 @@ html.dark-mode body.dark-mode .modal-dialog .modal-footer {
     background-color: #16213e !important;
 }
 
-/* Ajustar el overlay para que no afecte el contenido principal */
+/* Ajustar el overlay para que no afecte el contenido principal pero siga
+permitiendo detectar clicks fuera del panel de accesibilidad*/
 html.dark-mode body.dark-mode .asw-overlay,
 .dark-mode .asw-overlay {
     background-color: transparent !important;
-    display: none !important;
+    opacity: 1 !important;
+    z-index: 998 !important; /* debajo del panel .asw-menu */
+}
+
+/* Asegurar que el propio panel esté por encima del overlay*/
+html.dark-mode body.dark-mode .asw-menu,
+.dark-mode .asw-menu {
+    z-index: 1000 !important;
 }
 
 /* Estilos del panel de accesibilidad en modo oscuro */
