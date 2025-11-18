@@ -8,8 +8,6 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Tabla de Promociones</h3>
     <a href="{% url 'apl_euphoria:promocion_crear' %}" class="btn btn-primary btn-sm">
-      <link rel="stylesheet" href="{% static 'css/customs.css' %}">
-      
       <i class="fas fa-plus me-1"></i> Agregar promoción
     </a>
   </div>
@@ -58,12 +56,13 @@
          </td>
           <td>
             <a href="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}"
-               class="btn btn-info btn-xs btn-editar"
+               class="btn btn-info btn-xs btn-editar" 
+               title="Editar"
                data-url="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}">
               <i class='fas fa-edit'></i>
             </a>
             <a href="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}"
-               class="btn btn-danger btn-xs btn-eliminar"
+               class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
                data-url="{% url 'apl_euphoria:promocion_eliminar' promocion.id_promocion %}">
               <i class='far fa-trash-alt'></i>
             </a>

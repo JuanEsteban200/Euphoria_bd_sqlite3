@@ -28,11 +28,11 @@
           <td>{{ marca.nombre }}</td>
           <td>{{ marca.detalles }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:marca_editar' marca.id_marca %}" class="btn btn-info btn-xs btn-editar"
+            <a href="{% url 'apl_euphoria:marca_editar' marca.id_marca %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:marca_editar' marca.id_marca %}">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}" class="btn btn-danger btn-xs btn-eliminar"
+            <a href="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
               data-url="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}">
               <i class='far fa-trash-alt'></i>
             </a>

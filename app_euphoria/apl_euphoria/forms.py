@@ -353,8 +353,10 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}) 
+                            
         }
+        
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -545,7 +547,7 @@ class VentaForm(forms.ModelForm):
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
@@ -785,12 +787,10 @@ class PagoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         venta_id = kwargs.pop('venta_id', None)
         super(PagoForm, self).__init__(*args, **kwargs)
-
         # Aplicar clase form-control a todos los campos
         for field in self.fields.values():
             if 'class' not in field.widget.attrs:
                 field.widget.attrs['class'] = 'form-control'
-
         # Si se proporciona una venta específica
         if venta_id:
             try:
@@ -800,7 +800,6 @@ class PagoForm(forms.ModelForm):
                 self.fields['cliente'].initial = venta.id_cliente
                 self.fields['cliente'].widget.attrs['readonly'] = True
                 self.fields['monto_total'].initial = venta.total
-
                 # Filtrar solo ventas pendientes de pago
                 self.fields['venta'].queryset = Venta.objects.filter(
                     id_venta=venta_id
@@ -859,7 +858,6 @@ class PagoForm(forms.ModelForm):
             })
 
         return cleaned_data
-
 
 class PagoRapidoForm(forms.Form):
     """Formulario simplificado para pagos rápidos desde la lista de ventas"""
@@ -933,7 +931,6 @@ class ActualizarEstadoPagoForm(forms.ModelForm):
             'estado': 'Estado del Pago',
             'observaciones': 'Observaciones'
         }
-
 
 # -------------------------------
 # Formulario de Factura

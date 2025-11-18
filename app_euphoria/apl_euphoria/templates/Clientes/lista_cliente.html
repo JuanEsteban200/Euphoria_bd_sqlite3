@@ -15,6 +15,7 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
+                    <th> </th>
                     <th>ID</th>
                     <th>Nombre</th>
                     <th>Tipo de Documento</th>
@@ -28,6 +29,7 @@
                 <tbody>
                   {% for cliente in clientes %}
                   <tr>
+                    <td> </td>
                     <td>{{ cliente.id_cliente }}</td>
                     <td>{{ cliente.nombre_completo }}</td>
                     <td>{{ cliente.Tipo_documento }}</td>
@@ -36,9 +38,9 @@
                     <td>{{ cliente.email }}</td>
                     <td>{{ cliente.fecha_registro }}</td>
                     <td class="text-center">
-                      <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
+                      <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
                         <i class='fas fa-edit'></i></a>
-                      <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
+                      <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
                         <i class='far fa-trash-alt'></i>
                       </a> 
                     </td>
@@ -61,47 +63,46 @@
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Script unificado para DataTable + SweetAlert -->
 <script>
 $(document).ready(function () {
-  // Inicialización general de DataTable
-  $('#tabla-generica').DataTable({
-    responsive: {
-      details: {
-        type: 'column' // Activa el botón “+” de expansión
-      }
-    },
-    columnDefs: [
-      {
-        className: 'control', // Clase para el ícono “+”
-        orderable: false,
-        targets: 0 // Primera columna vacía
-      },
-      {
-        responsivePriority: 1,
-        targets: -1 // Última columna (Acciones)
-      }
-    ],
-    autoWidth: false,
-    dom: '<"top"lf>rt<"bottom"ip><"clear">',
-    lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-    language: {
-      url: '{% static "json/es-ES.json" %}', // Archivo de traducción
-      sProcessing: "Procesando...",
-      sZeroRecords: "No se encontraron resultados",
-      sEmptyTable: "Ningún dato disponible en esta tabla",
-      sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-      sInfoEmpty: "Mostrando 0 de 0 registros",
-      sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-      sSearch: "Buscar:",
-      oPaginate: {
-        sFirst: "Primero",
-        sLast: "Último",
-        sNext: "Siguiente",
-        sPrevious: "Anterior"
-      }
-    }
-  });
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // La última columna (Acciones)
+            }
+        ],
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
+    });
 
   // Confirmaciones con SweetAlert2 para editar
   $(document).on('click', '.btn-editar', function(e) {

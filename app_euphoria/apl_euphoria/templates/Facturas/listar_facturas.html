@@ -15,6 +15,7 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
+          <th> </th>
           <th>Id. Factura</th>
           <th>Fecha</th>
           <th>Cliente</th>
@@ -31,6 +32,7 @@
       <tbody>
         {% for factura in facturas %}
         <tr>
+          <td> </td>
           <td>{{ factura.id_factura }}</td>
           <td>{{ factura.fecha|date:"d/m/Y" }}</td>
           <td>{{ factura.cliente }}</td>
@@ -43,10 +45,10 @@
 </td>
           <td>{{ factura.total }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:factura_editar' factura.id_factura %}" class="btn btn-info btn-xs btn-editar">
+            <a href="{% url 'apl_euphoria:factura_editar' factura.id_factura %}" class="btn btn-info btn-xs btn-editar" title="Editar">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:factura_eliminar' factura.id_factura %}" class="btn btn-danger btn-xs btn-eliminar">
+            <a href="{% url 'apl_euphoria:factura_eliminar' factura.id_factura %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar">
               <i class='far fa-trash-alt'></i>
             </a>
             <button class="btn btn-success btn-xs btn-generar-factura" data-id="{{ factura.id_factura }}">
@@ -95,24 +97,68 @@
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Script para asegurar estilos en inputs tipo fecha -->
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const dateInputs = document.querySelectorAll('input[type="date"]');
-    dateInputs.forEach(input => {
-      input.classList.add('form-control');
-    });
-  });
-
-</script>
-
-<script>
-$(document).ready(function() {
-    // Inicialización de DataTable
+$(document).ready(function () {
+    // Inicializar DataTable con configuración responsive
     $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {url: '../../static/json/es-ES.json'},
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                searchable: false,
+                targets: 0 // Columna de control responsive
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // Id Pedido
+            },
+            {
+                responsivePriority: 2,
+                targets: 2 // Cliente
+            },
+            {
+                responsivePriority: 3,
+                targets: 8 // Acciones
+            },
+            {
+                orderable: false,
+                searchable: false,
+                targets: [10] // Columna Acciones
+            },
+            {
+                targets: [9], // Columna Total
+                type: 'num',
+                render: function(data, type, row) {
+                    if (type === 'display') {
+                        return data;
+                    }
+                    return parseFloat(data.replace(/[\$,]/g, ''));
+                }
+            }
+        ],
+        language: {
+            "decimal": "",
+            "emptyTable": "No hay información",
+            "info": "Mostrando  _END_ de _TOTAL_ Registros",
+            "infoEmpty": "Mostrando 0 de 0 Registros",
+            "infoFiltered": "(Filtrado de _MAX_ total Registros)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "search": "Buscar:",
+            "zeroRecords": "Sin resultados encontrados",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
+            }
+        }
     });
 
     // Confirmación para editar

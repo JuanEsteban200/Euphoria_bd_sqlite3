@@ -21,7 +21,6 @@ from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, Vent
 
 app_name = 'apl_euphoria'
 
-
 urlpatterns = [
 # Dashboard
     path('dashboard/', dashboard, name='dashboard'),
@@ -104,7 +103,7 @@ urlpatterns = [
     path('proveedores/<int:pk>/editar/', ProveedorUpdateView.as_view(), name='proveedor_editar'),
     path('proveedores/<int:pk>/eliminar/', ProveedorDeleteView.as_view(), name='proveedor_eliminar'),
 
-    # # Compra URLs
+    # Compra URLs
     path('compras/', CompraListView.as_view(), name='compra_lista'),
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),

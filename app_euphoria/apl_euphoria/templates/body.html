@@ -19,6 +19,9 @@
     <link href="{% static 'lib/fontawesome/css/all.min.css' %}" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/customs.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+  <!-- Overrides específicos para modo oscuro (carga posterior para tener prioridad) -->
+  <link rel="stylesheet" href="{% static 'css/dark-mode-overrides.css' %}">
+  <link rel="stylesheet" href="{% static 'css/footer.css' %}">
     
     <!-- Select2 CSS -->
     <link href="{% static 'lib/css/select2.min.css' %}" rel="stylesheet">
@@ -52,6 +55,9 @@
 
     <script src="{% static 'lib/js/select2.min.js' %}"></script>
     
+    <!-- CSS de Sienna Accessibility -->
+    <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+    
 <script src="{% static 'lib/js/jquery.dataTables.min.js' %}"></script>
 <script src="{% static 'lib/js/dataTables.bootstrap5.min.js' %}"></script>
 <script src="{% static 'lib/js/dataTables.responsive.min.js' %}"></script>
@@ -64,12 +70,21 @@
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.getElementById("sidebarToggle");
   const mqMobile = window.matchMedia("(max-width: 767px)");
+  
 
-  // Estado inicial: restaurar colapsado en escritorio
-  const saved = localStorage.getItem("sidebarCollapsed");
+
+  // Estado inicial: restaurar colapsado en computadpor y en móvil
+  const saved = localStorage.getItem("sidebarCollapsed")
   if (saved === "true" && !mqMobile.matches) {
     document.body.classList.add("sidebar-collapsed");
     closeAllSubmenus();
+  }
+  
+  // En móvil, asegurar que el sidebar empiece cerrado
+  if (mqMobile.matches) {
+    sidebar.classList.remove("sidebar-open");
+    // No manipulamos backdrop ni overflow aquí; el CSS decide la presentación.
+    document.body.style.overflow = '';
   }
 
   // Funciones utilitarias
@@ -98,13 +113,56 @@
 
   function openSidebarMobile() {
     sidebar.classList.add("sidebar-open");
+    // Evitar scroll del documento cuando el sidebar esté abierto en móvil
     document.body.style.overflow = "hidden";
   }
 
   function closeSidebarMobile() {
     sidebar.classList.remove("sidebar-open");
+    // Restaurar scroll del documento cuando se cierra el sidebar en móvil
     document.body.style.overflow = "";
   }
+
+  //Estilos dinámicos para el sidebar en móviles
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `
+    @media (max-width: 767px) {
+      .sidebar {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important; /* abrir desde el tope del viewport */
+        bottom: 0 !important;
+        width: 280px !important;
+        z-index: 3000 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.28s ease !important;
+        overflow-y: auto !important;
+        background-color: var(--sidebar-bg, #1a1a2e) !important;
+        height: 100vh !important;
+        padding-top: 0 !important;
+      }
+
+      /* Cuando esté abierto, lo ponemos en su posición natural (desde la izquierda) */
+      .sidebar.sidebar-open {
+        transform: translateX(0) !important;
+      }
+
+      .dark-mode .sidebar {
+        background-color: #1a1a2e !important;
+        border-right: 1px solid #2a2a4e !important;
+      }
+
+      .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+
+      .dark-mode .main-content {
+        background-color: #1a1a2e !important;
+      }
+    }
+  `;
+  document.head.appendChild(styleSheet);
 
   // Toggle sidebar (desktop y móvil)
   if (sidebarToggle) {
@@ -253,6 +311,90 @@
 
 
 </script>
+
+<!-- JS de Sienna Accessibility: cargar primero sienna (widget) y luego ajustes locales -->
+<script src="{% static 'Js/sienna.js' %}"></script>
+<script src="{% static 'Js/accesibilidad.js' %}"></script>
+
+<!-- Inicialización segura: sienna.js agrega el widget automáticamente. Evitamos llamar a un constructor inexistente -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof SiennaAccessibility === 'function') {
+      try { new SiennaAccessibility(); } catch (e) { console.warn('SiennaAccessibility init failed:', e); }
+    } else {
+      // sienna.js parece auto-inicializar; solo dejamos un log útil en consola
+      console.info('Sienna widget: no constructor found, assuming script auto-initializes');
+    }
+  });
+
+</script>
+
+<!-- Forzar defaults de Chart.js cuando esté cargado para mejorar contraste en modo oscuro -->
+<script>
+  (function waitForChartDefaults() {
+    var attempts = 0;
+    var maxAttempts = 25; // ~5 segundos si interval 200ms
+    var interval = setInterval(function() {
+      attempts++;
+      if (window.Chart && window.Chart.defaults) {
+        try {
+          // Color global para textos en charts (ejes, ticks, leyenda)
+          window.Chart.defaults.color = '#f7f9fc';
+          // Fuente por defecto (ligeramente mayor para legibilidad)
+          window.Chart.defaults.font = window.Chart.defaults.font || {};
+          window.Chart.defaults.font.size = 12;
+
+          // Escalas: ticks y grid (soportar varias versiones de Chart.js)
+          try {
+            // Si ya hay escalas definidas, ajustar sus ticks
+            if (window.Chart.defaults.scales && Object.keys(window.Chart.defaults.scales).length) {
+              Object.keys(window.Chart.defaults.scales).forEach(function(scaleKey) {
+                var scale = window.Chart.defaults.scales[scaleKey] || {};
+                scale.ticks = scale.ticks || {};
+                scale.ticks.color = '#f7f9fc';
+                scale.grid = scale.grid || {};
+                scale.grid.color = 'rgba(255,255,255,0.04)';
+                window.Chart.defaults.scales[scaleKey] = scale;
+              });
+            }
+
+            // Fallback: forzar configuración común para ejes x/y si no existen (compatibilidad)
+            ['x','y','xAxes','yAxes','xAxis','yAxis'].forEach(function(key){
+              window.Chart.defaults.scales = window.Chart.defaults.scales || {};
+              var s = window.Chart.defaults.scales[key] || {};
+              s.ticks = s.ticks || {};
+              s.ticks.color = '#f7f9fc';
+              s.grid = s.grid || {};
+              s.grid.color = 'rgba(255,255,255,0.04)';
+              window.Chart.defaults.scales[key] = s;
+            });
+
+            // Elementos: puntos y líneas para mejorar contraste en datos
+            window.Chart.defaults.elements = window.Chart.defaults.elements || {};
+            window.Chart.defaults.elements.point = window.Chart.defaults.elements.point || {};
+            window.Chart.defaults.elements.point.backgroundColor = window.Chart.defaults.elements.point.backgroundColor || '#f7f9fc';
+            window.Chart.defaults.elements.point.borderColor = window.Chart.defaults.elements.point.borderColor || '#f7f9fc';
+            window.Chart.defaults.elements.line = window.Chart.defaults.elements.line || {};
+            window.Chart.defaults.elements.line.borderColor = window.Chart.defaults.elements.line.borderColor || 'rgba(247,249,252,0.9)';
+          } catch (e) {
+            console.warn('Chart scales fallback failed:', e);
+          }
+
+          // Leyenda y elementos
+          if (window.Chart.defaults.plugins) {
+            window.Chart.defaults.plugins.legend = window.Chart.defaults.plugins.legend || {};
+            window.Chart.defaults.plugins.legend.labels = window.Chart.defaults.plugins.legend.labels || {};
+            window.Chart.defaults.plugins.legend.labels.color = '#f7f9fc';
+          }
+        } catch (e) { console.warn('Could not apply Chart defaults:', e); }
+        clearInterval(interval);
+      }
+      if (attempts >= maxAttempts) clearInterval(interval);
+    }, 200);
+  })();
+</script>
+
+
 {% include 'footer.html' %}
 </body>
 </html>

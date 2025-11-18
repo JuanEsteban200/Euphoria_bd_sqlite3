@@ -114,7 +114,6 @@ class PqrDeleteView(DeleteView):
         context['titulo'] = 'Eliminar PQR'
         return context
 
-
 class EnviarPqrView(View):
     def post(self, request):
         nombre = request.POST.get("nombre")

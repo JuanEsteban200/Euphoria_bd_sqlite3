@@ -129,6 +129,7 @@ class Venta(models.Model):
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
+
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
     producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
@@ -154,7 +155,6 @@ class DetalleVenta(models.Model):
 
     def __str__(self):
         return f"{self.producto} (x{self.cantidad}) - ${self.subtotal}"
-
 
 
 class Pedido(models.Model):
@@ -205,6 +205,7 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
+    
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -233,12 +234,10 @@ class EstadoVentaPago(models.TextChoices):
     PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
 
-
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='pagos')
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
-
     metodo_pago = models.CharField(
         max_length=20,
         choices=metodoPago.choices,
@@ -290,14 +289,12 @@ class PagoNuevo(models.Model):
         if self.venta:
             pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
             total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
-
             if total_pagado >= self.venta.total:
                 self.venta.estado_pago = EstadoVentaPago.PAGADO
             elif total_pagado > 0:
                 self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
             else:
                 self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
-
             self.venta.save()
 
     @property
@@ -341,7 +338,6 @@ class Compra(models.Model):
     
     def __str__(self):
         return self.nombre
-
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
