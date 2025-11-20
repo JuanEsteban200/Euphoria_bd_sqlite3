@@ -176,7 +176,7 @@ def generar_factura_pdf(request, venta_id):
     styles = getSampleStyleSheet()
 
     # Colores exactos
-    color_morado_header = colors.HexColor("#8B4789")
+    color_morado_header = colors.HexColor("#6A3969")
     color_texto = colors.black
     color_borde = colors.HexColor('#CCCCCC')
 
@@ -694,6 +694,28 @@ def debug_cliente(request):
 
     return HttpResponse("Usuario no autenticado")
 
+def obtener_producto_detalle(request, producto_id):
+    """Vista AJAX para obtener detalles de un producto"""
+    try:
+        producto = get_object_or_404(Producto, id_producto=producto_id)
+
+        data = {
+            'success': True,
+            'id': producto.id_producto,
+            'nombre': producto.nombre,
+            'precio': str(producto.precio),
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'descripcion': producto.descripcion_breve or 'Sin descripción disponible',
+            'imagen_url': producto.imagen.url if producto.imagen else None,
+        }
+        return JsonResponse(data)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': 'Error al obtener el producto'
+        })
 def _mask_email_simple(email):
     """Función auxiliar para enmascarar el email y guardarlo en sesión.
     Muestra los 2 primeros caracteres del usuario y enmascara el resto,

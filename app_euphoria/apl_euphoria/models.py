@@ -42,17 +42,33 @@ class MetodoPago(models.TextChoices):
     DAVIPLATA = 'daviplata', 'Daviplata'
 
 class Producto(models.Model):
+    ESTADO_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+    ]
+
     id_producto = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     precio = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.IntegerField()
+    cantidades = models.IntegerField()
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
-
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
+
+    def tiene_relaciones(self):
+        """Verifica si el producto tiene relaciones con otras tablas"""
+        return (
+            self.detalles.exists() or  # DetalleVenta
+            self.detalles_pedido.exists() or  # DetallePedido
+            self.factura_set.exists() or  # Factura
+            self.compra_set.exists() or  # Compra
+            self.promocion_set.exists()  # Promocion
+        )
 
 class Cliente(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
@@ -132,9 +148,10 @@ class Venta(models.Model):
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
+
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
     cantidad = models.IntegerField(default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
@@ -157,7 +174,6 @@ class DetalleVenta(models.Model):
 
     def __str__(self):
         return f"{self.producto} (x{self.cantidad}) - ${self.subtotal}"
-
 
 
 class Pedido(models.Model):
@@ -196,7 +212,7 @@ class Pedido(models.Model):
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
     id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
     cantidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
@@ -208,6 +224,7 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
+    
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -236,12 +253,10 @@ class EstadoVentaPago(models.TextChoices):
     PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
 
-
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='pagos')
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
-
     metodo_pago = models.CharField(
         max_length=20,
         choices=metodoPago.choices,
@@ -293,14 +308,12 @@ class PagoNuevo(models.Model):
         if self.venta:
             pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
             total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
-
             if total_pagado >= self.venta.total:
                 self.venta.estado_pago = EstadoVentaPago.PAGADO
             elif total_pagado > 0:
                 self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
             else:
                 self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
-
             self.venta.save()
 
     @property
@@ -336,7 +349,7 @@ class Proveedor(models.Model):
 class Compra(models.Model):
     id_compra = models.AutoField(primary_key=True)
     proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
@@ -344,10 +357,9 @@ class Compra(models.Model):
     
     def __str__(self):
         return self.nombre
-
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     fecha = models.DateField()
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
     correo = models.CharField(max_length=100)
@@ -370,7 +382,7 @@ class Promocion(models.Model):
     fecha_inicio = models.DateTimeField(null=True, blank=True)
     fecha_fin = models.DateTimeField(null=True, blank=True)
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     requisitos = models.CharField(max_length=100, blank=True, null=True)
 
     @property

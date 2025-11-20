@@ -19,12 +19,12 @@
   <div class="modal-delete-body">
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta compra?</div>
     <div style="margin-bottom: 10px;"><strong>ID compra:</strong> {{ object.id_compra }}</div>
-    <div style="margin-bottom: 10px;"><strong>Proveedor:</strong> {{ object.id_proveedor }}</div>
+    <div style="margin-bottom: 10px;"><strong>Proveedor:</strong> {{ object.proveedor }}</div>
     <div style="margin-bottom: 10px;"><strong>Cantidad:</strong> {{ object.cantidad }}</div>
-    <div style="margin-bottom: 10px;"><strong>Producto:</strong> {{ object.id_producto }}</div>
+    <div style="margin-bottom: 10px;"><strong>Producto:</strong> {{ object.producto }}</div>
     <div style="margin-bottom: 10px;"><strong>Precio unitario:</strong> {{ object.precio_unitario }}</div>
     <div style="margin-bottom: 10px;"><strong>Fecha de compra:</strong> {{ object.fecha_compra }}</div>
-    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.id_administrador }}</div>
+    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.administrador }}</div>
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}

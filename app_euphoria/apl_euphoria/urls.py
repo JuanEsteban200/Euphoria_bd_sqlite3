@@ -2,7 +2,7 @@ from django.urls import path, include
 from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
 from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
@@ -22,7 +22,6 @@ from apl_euphoria.Views.usuarios.views import (
 )
 
 app_name = 'apl_euphoria'
-
 
 urlpatterns = [
 # Dashboard
@@ -62,11 +61,14 @@ urlpatterns = [
     path('productos/crear/', ProductoCreateView.as_view(), name='producto_crear'),
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
+    path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
     # Autocomplete URLs
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
+    path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
+
 
     #  Pedido URLs
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -103,7 +105,7 @@ urlpatterns = [
     path('proveedores/<int:pk>/editar/', ProveedorUpdateView.as_view(), name='proveedor_editar'),
     path('proveedores/<int:pk>/eliminar/', ProveedorDeleteView.as_view(), name='proveedor_eliminar'),
 
-    # # Compra URLs
+    # Compra URLs
     path('compras/', CompraListView.as_view(), name='compra_lista'),
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
@@ -176,9 +178,10 @@ urlpatterns = [
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
-    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+    path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
     path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
+    path('ubicacion/', ubicacion, name='ubicacion'),
     # User Management URLs
     path('usuarios/', UserListView.as_view(), name='usuarios_lista'),
     path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
