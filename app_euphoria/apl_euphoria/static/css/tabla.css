@@ -7,7 +7,12 @@
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
   margin: 24px 0;
+  min-height: 240px; /* asegura altura mínima cuando no hay filas */
+  position: relative;
+  display: block;
 }
+
+/* Ajustes para contenedor estable aun sin datos */
 
 /* Estilos de la tabla */
 .table,
@@ -102,7 +107,28 @@ table {
   border-bottom: 1px solid #f3f0f8;
   transition: all 0.3s ease;
 }
+/* css */
+.table-container {
+  /* permitir desplazamiento horizontal en pantallas grandes y pequeñas */
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 240px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
+}
 
+/* asegurar ancho de tabla y evitar que una sola celda fuerce overflow */
+.table, table {
+  width: 100%;
+  min-width: 680px; /* ajustar según columnas; o quitar si quieres que sea 100% siempre */
+}
+
+/* ajustar columna inicial si se requiere menos ancho */
+.table thead th:first-child,
+.table tbody td:first-child {
+  min-width: 38px; /* reducir si es necesario para pantallas pequeñas */
+}
 .table tbody tr:hover {
   background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
   transform: translateX(4px);
@@ -409,14 +435,55 @@ table {
 
 .table-empty-icon {
   font-size: 3rem;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   opacity: 0.5;
 }
 
 .table-empty-text {
   font-size: 1.125rem;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+}
+
+/* Centrado y estabilidad cuando la tabla está vacía (DataTables) */
+.table-container .table-empty,
+.table-container .dataTables_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin: 0;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Evita que la celda vacía tenga ancho erróneo y se desborde */
+.dataTables_wrapper table.dataTable td.dataTables_empty {
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #7c5ba8;
+  background: #faf8fc;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none; /* quita animación que a veces compensa ancho */
+  padding: 48px 32px !important;
+  border: none;
+}
+
+/* Asegura que el mensaje vacío no herede transform de hover */
+table.dataTable tbody tr:has(td.dataTables_empty),
+table.dataTable tbody tr:has(td.dataTables_empty):hover {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Evita expansión horizontal inesperada en tablas sin filas */
+table.dataTable,
+.table {
 }
 
 /* Responsive */
