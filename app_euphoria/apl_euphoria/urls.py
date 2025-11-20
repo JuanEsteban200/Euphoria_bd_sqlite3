@@ -172,7 +172,6 @@ urlpatterns = [
     # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
     path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
     # Endpoint de depuración para ver el valor en sesión (temporal)
-    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
@@ -184,5 +183,11 @@ urlpatterns = [
     path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
     path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
     path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
-    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar'),
+
+    # Notificaciones (endpoints usados por header)
+    path('notifications/list/', views.notifications_list, name='notifications_list'),
+    path('notifications/mark-read/', views.notifications_mark_read, name='notifications_mark_read'),
+    path('notifications/mark-one/<int:pk>/', views.notifications_mark_one_read, name='notifications_mark_one_read'),
 ]
+

@@ -19,11 +19,13 @@ from reportlab.lib.units import inch
 import os
 from django.contrib.auth.forms import PasswordResetForm
 from django.views.decorators.http import require_POST
+from django.shortcuts import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.db.models import Q
 
 
 # --- DASHBOARD ---
-def dashboard(request):
+def  dashboard(request):
     # Inicializar variables legibles; serán calculadas más abajo si existen registros
     estado_pedido_legible = None
     estado_pago_venta_legible = None
@@ -783,9 +785,53 @@ def clear_password_reset_email(request):
     request.session.pop('password_reset_email', None)
     request.session.pop('password_reset_email_masked', None)
     return JsonResponse({'status': 'ok'})
-# Vista de debugging para inspeccionar la sesión (temporal)
-def debug_reset_email(request):
-    """Devuelve el valor actual de la clave en sesión (raw y masked). Útil para depurar."""
-    raw = request.session.get('password_reset_email')
-    masked = request.session.get('password_reset_email_masked')
-    return HttpResponse(f"raw={raw!r} masked={masked!r}")
+
+# Notificaciones: endpoints JSON usados por el header
+@login_required
+def notifications_list(request):
+    # Trae notificaciones del usuario y globales (user null)
+    qs = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True)).order_by('-created_at')[:20]
+    data = []
+    for n in qs:
+        data.append({
+            'id': n.id,
+            'title': n.title,
+            'message': n.message,
+            'url': n.url,
+            'icon': n.icon,
+            'level': n.level,
+            'read': n.read,
+            'created_at': n.created_at.isoformat(),
+        })
+    unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
+    return JsonResponse({'notifications': data, 'unread_count': unread_count})
+
+@require_POST
+@login_required
+def notifications_mark_read(request):
+    Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).update(read=True)
+    return JsonResponse({'ok': True})
+
+@require_POST
+@login_required
+def notifications_mark_one_read(request, pk):
+    try:
+        n = Notification.objects.get(pk=pk)
+    except Notification.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+    if n.user is None or n.user == request.user:
+        n.read = True
+        n.save(update_fields=['read'])
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False}, status=403)
+
+# Helper para crear notificaciones desde código
+def create_notification(title, message='', user=None, url='', level='info', icon='fas fa-info-circle'):
+    Notification.objects.create(
+        user=user,
+        title=title,
+        message=message,
+        url=url,
+        level=level,
+        icon=icon
+    )

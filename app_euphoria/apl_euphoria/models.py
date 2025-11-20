@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 from decimal import Decimal
+from django.conf import settings
 
 TIPO_DOCUMENTO_CHOICES = [
     ('', 'Seleccione un tipo de documento'),
@@ -436,3 +437,31 @@ class Pqr(models.Model):
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
 
+class Notification(models.Model):
+    """Notificación simple para in-app notifications.
+    - user = destinatario (null = global)
+    - title, message, url: información básica
+    - level: info/success/warning/danger
+    - read: estado leído
+    """
+    LEVELS = (
+        ('info', 'Info'),
+        ('success', 'Success'),
+        ('warning', 'Warning'),
+        ('danger', 'Danger'),
+    )
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications', null=True, blank=True)
+    title = models.CharField(max_length=200)
+    message = models.TextField(blank=True)
+    url = models.CharField(max_length=255, blank=True)
+    icon = models.CharField(max_length=50, blank=True)
+    level = models.CharField(max_length=20, choices=LEVELS, default='info')
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({'global' if self.user is None else self.user})"

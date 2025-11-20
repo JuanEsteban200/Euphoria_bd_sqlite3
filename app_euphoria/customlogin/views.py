@@ -1,3 +1,4 @@
+from allauth.account.views import email
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.models import User
@@ -8,27 +9,42 @@ from apl_euphoria.forms import ClienteExtraForm
 from .models import UserRole
 
 
+from django.contrib.auth import authenticate, login as auth_login
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.contrib.auth.models import User
+
 def login_view(request):
-    """Vista de login personalizada con soporte para roles"""
     if request.method == "POST":
-        username = request.POST.get("username")
+        identifier = request.POST.get("username")  # Puede ser email o username
         password = request.POST.get("password")
 
-        user = authenticate(request, username=username, password=password)
+        user = None
 
+        # 1. Intentar login por username directo
+        user = authenticate(request, username=identifier, password=password)
+
+        # 2. Si falla, intentar login por email
+        if user is None:
+            try:
+                user_obj = User.objects.get(email=identifier)
+                user = authenticate(request, username=user_obj.username, password=password)
+            except User.DoesNotExist:
+                user = None
+
+        # 3. Si el usuario existe
         if user is not None:
             auth_login(request, user)
 
-            # Si es superusuario, redirigir al dashboard de gestión
+            # Superusuario
             if user.is_superuser:
                 messages.success(request, f"Bienvenido Administrador {user.username}")
                 return redirect("apl_euphoria:dashboard")
 
-            # Obtener el rol del usuario
+            # Roles
             try:
                 user_role = user.role
 
-                # Redirigir según el rol del usuario
                 if user_role.is_admin():
                     messages.success(request, f"Bienvenido Administrador {user.username}")
                     return redirect("apl_euphoria:dashboard")
@@ -43,22 +59,21 @@ def login_view(request):
                     return redirect("apl_euphoria:dashboard")
                 else:
                     return redirect("index")
+
             except UserRole.DoesNotExist:
-                # Si no tiene rol, verificar si es staff/superuser
+                # Crear rol por defecto
                 if user.is_staff or user.is_superuser:
                     UserRole.objects.create(user=user, role='ADMIN')
-                    messages.success(request, f"Bienvenido Administrador {user.username}")
                     return redirect("apl_euphoria:dashboard")
                 else:
-                    # Usuario normal sin rol, crear como CLIENTE
                     UserRole.objects.create(user=user, role='CLIENTE')
-                    messages.success(request, f"Bienvenido {user.username}")
                     return redirect("index")
-        else:
-            messages.error(request, "Usuario o contraseña incorrectos")
-            return render(request, "account/login.html")
-    return render(request, "account/login.html")
 
+        # Si el login falla
+        messages.error(request, "Usuario o contraseña incorrectos")
+        return render(request, "account/login.html")
+
+    return render(request, "account/login.html")
 
 def logout_view(request):
     """Cerrar la sesión del usuario directamente y redirigir al index."""

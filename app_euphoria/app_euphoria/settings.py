@@ -31,8 +31,8 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
-    # Aplicaciones del proyecto
-    'apl_euphoria',
+    # Aplicaciones del proyecto (usar AppConfig para activar signals en ready())
+    'apl_euphoria.apps.AplEuphoriaConfig',
     'customlogin',
     'carrito',
 ]
