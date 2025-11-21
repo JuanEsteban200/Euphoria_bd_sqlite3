@@ -238,46 +238,38 @@ html.dark-mode body.dark-mode .modal .btn-primary,
     box-shadow: 0 6px 20px rgba(108,99,255,0.3) !important;
 }
 
-/* Boton secondary*/
-html.dark-mode body.dark-mode .btn-secondary,
-.dark-mode .btn-secondary {
-    background-color: #16213e !important; /* Pie del panel */
-    border: 1px solid #ffffff !important;   
-}
-
-/* Boton Historial de pagos ventas*/ 
-html.dark-mode body.dark-mode .btn-warning.btn-xs.btn-historial-pagos,
-.dark-mode .btn-warning.btn-xs.btn-historial-pagos {
-    background-color: #3552a2 !important; /* Pie del panel */
-     
-}
-
-/* Boton ver detalles Ventas*/ 
-html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
-.dark-mode .btn-info.btn-xs.btn-ver-detalle {
-    background-color: #9b46bf !important; /* Pie del panel */
-      
-}
-
-/* Boton ver detalles pedidos*/ 
-html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
-.dark-mode .btn-info.btn-xs.btn-ver-productos {
-    background-color: #16213e !important; /* Pie del panel */
-    border: 1px solid #ffffff !important;   
-}
-
-/* Boton ver imagen productos*/ 
-html.dark-mode body.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen,
-.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen {
-    background-color: #16213e !important; /* Pie del panel */
-    border: 1px solid #ffffff !important;   
-}
-
 html.dark-mode body.dark-mode .modal .btn-primary:hover,
 .dark-mode .modal .btn-primary:hover {
     background: linear-gradient(135deg, #7a70ff, #6c63ff) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 8px 25px rgba(108,99,255,0.4) !important;
+}
+/* Boton secondary*/
+html.dark-mode body.dark-mode .btn-secondary,
+.dark-mode .btn-secondary {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton Historial de pagos ventas*/
+html.dark-mode body.dark-mode .btn-warning.btn-xs.btn-historial-pagos,
+.dark-mode .btn-warning.btn-xs.btn-historial-pagos {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles Ventas*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
+.dark-mode .btn-info.btn-xs.btn-ver-detalle {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles pedidos*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
+.dark-mode .btn-info.btn-xs.btn-ver-productos {
+    background-color: #16213e !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
 }
 
 /* Botón Success */
@@ -594,12 +586,6 @@ html.dark-mode body.dark-mode .modal-dialog .modal-header {
 html.dark-mode body.dark-mode .modal-dialog .modal-footer {
     background-color: #16213e !important;
 }
-
-html.dark-mode body.dark-mode .card-body-productos-bg-gradient,
-.dark-mode .card-body-productos-bg-gradient{
-    border: 2px solid #ffffff !important;  
-}
-         
 
 /* Ajustar el overlay para que no afecte el contenido principal pero siga
 permitiendo detectar clicks fuera del panel de accesibilidad*/

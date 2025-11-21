@@ -19,6 +19,7 @@
           <th>Id</th>
           <th>Nombre</th>
           <th>telefono</th>
+          <th>Usuario</th>
           <th>correo</th>
           <th class="text-center">Acciones</th>
         </tr>
@@ -30,7 +31,8 @@
           <td>{{ Administrador.id_administrador}}</td>
           <td>{{ Administrador.nombre }}</td>
           <td>{{ Administrador.telefono }}</td>
-          <td>{{ Administrador.correo }}</td>
+          <td>{{ Administrador.user.username }}</td>
+          <td>{{ Administrador.user.email }}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
               <i class='fas fa-edit'></i>

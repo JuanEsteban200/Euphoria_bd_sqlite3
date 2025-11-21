@@ -15,11 +15,22 @@ TIPO_DOCUMENTO_CHOICES = [
 ]
 
 class Administrador(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador")
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
-    correo = models.CharField(max_length=100)
+    tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=20, unique=True)
+    direccion = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
-    
+
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
+
     def __str__(self):
         return self.nombre
 
@@ -31,39 +42,57 @@ class MetodoPago(models.TextChoices):
     DAVIPLATA = 'daviplata', 'Daviplata'
 
 class Producto(models.Model):
+    ESTADO_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+    ]
+
     id_producto = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     precio = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.IntegerField()
+    cantidades = models.IntegerField()
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
+    descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
-
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
 
+    def tiene_relaciones(self):
+        """Verifica si el producto tiene relaciones con otras tablas"""
+        return (
+            self.detalles.exists() or  # DetalleVenta
+            self.detalles_pedido.exists() or  # DetallePedido
+            self.factura_set.exists() or  # Factura
+            self.compra_set.exists() or  # Compra
+            self.promocion_set.exists()  # Promocion
+        )
+
 class Cliente(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
     id_cliente = models.AutoField(primary_key=True)
-    username = models.CharField(max_length=150, unique=True)
-    email = models.EmailField(unique=True)
-    nombre_completo = models.CharField(max_length=200, unique=True)
-    Tipo_documento = models.CharField( max_length=3, choices= TIPO_DOCUMENTO_CHOICES)
-    numero_documento = models.CharField(
-        max_length=50,
-        unique=True,
-        null=True,
-        blank=True
-    )
+    nombre_completo = models.CharField(max_length=200, blank=True, null=True)  # <--- asegúrate de esto
+    Tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
+    numero_documento = models.CharField(max_length=50, unique=True, null=True, blank=True)
     numero_telefono = models.CharField(max_length=20)
     fecha_registro = models.DateField(auto_now_add=True)
 
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
+
     def __str__(self):
-        return self.nombre_completo or self.username
+        return self.user.get_full_name() or self.user.username
 
 
 class Vendedor(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="vendedor")
     ESTADOV_CHOICES = [
         ('A', 'Activo'),
         ('I', 'Inactivo'),
@@ -77,10 +106,16 @@ class Vendedor(models.Model):
     )
     numero_documento = models.CharField(max_length=20, unique=True)
     telefono = models.CharField(max_length=20)
-    correo = models.CharField(max_length=100)
     direccion = models.CharField(max_length=255)
     estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
 
+    def delete(self, *args, **kwargs):
+        # Primero eliminamos el usuario
+        user = self.user
+        super().delete(*args, **kwargs)
+        # Luego eliminamos el User de Django
+        if user:
+            user.delete()
 
     def __str__(self):
         return self.nombre_completo
@@ -116,7 +151,7 @@ class Venta(models.Model):
 
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
     cantidad = models.IntegerField(default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
@@ -177,7 +212,7 @@ class Pedido(models.Model):
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
     id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
     cantidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
@@ -314,7 +349,7 @@ class Proveedor(models.Model):
 class Compra(models.Model):
     id_compra = models.AutoField(primary_key=True)
     proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
@@ -324,7 +359,7 @@ class Compra(models.Model):
         return self.nombre
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     fecha = models.DateField()
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
     correo = models.CharField(max_length=100)
@@ -347,7 +382,7 @@ class Promocion(models.Model):
     fecha_inicio = models.DateTimeField(null=True, blank=True)
     fecha_fin = models.DateTimeField(null=True, blank=True)
     descuento = models.DecimalField(max_digits=10, decimal_places=2)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     requisitos = models.CharField(max_length=100, blank=True, null=True)
 
     @property
@@ -402,6 +437,7 @@ class MarcaCosmetico(models.Model):
 
 
 class Pqr(models.Model):
+    id_pqr = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     correo_cliente = models.EmailField()
     calificacion = models.IntegerField(
@@ -411,3 +447,4 @@ class Pqr(models.Model):
 
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
+

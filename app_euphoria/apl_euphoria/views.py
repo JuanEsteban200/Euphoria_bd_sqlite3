@@ -1,14 +1,14 @@
 from django.db.models import Count, Sum
 from apl_euphoria.models import *
 from django.contrib.auth.models import User
+from django.contrib.auth import logout
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from apl_euphoria.forms import ClienteExtraForm
-from django.db.models import Count, Sum
 from django.utils import timezone
 from django.db.models.functions import TruncMonth
 from datetime import timedelta
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.contrib.auth.decorators import login_required
 from io import BytesIO
 from reportlab.lib.pagesizes import letter
@@ -17,21 +17,33 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.units import inch
 import os
+from django.contrib.auth.forms import PasswordResetForm
+from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
 
 
 # --- DASHBOARD ---
 def dashboard(request):
-    # Estado legible del pedido (solo si existe)
+    # Inicializar variables legibles; serán calculadas más abajo si existen registros
     estado_pedido_legible = None
-    if 'ultimo_pedido' in locals() and ultimo_pedido:
+    estado_pago_venta_legible = None
+    ultimo_pedido = None
+    ultima_venta = None
+
+    # Últimos registros
+    ultimo_cliente = Cliente.objects.order_by('-id_cliente').first()
+    ultimo_producto = Producto.objects.order_by('-id_producto').first()
+    ultima_venta = Venta.objects.order_by('-id_venta').first()
+    ultimo_pedido = Pedido.objects.order_by('-id_pedido').first()
+
+    # Si existen, derive estados legibles
+    if ultimo_pedido:
         try:
             estado_pedido_legible = dict(Pedido.ESTADO_CHOICES).get(ultimo_pedido.estado, 'No disponible')
         except Exception:
             estado_pedido_legible = 'No disponible'
 
-    # Estado legible del pago de la última venta (solo si existe)
-    estado_pago_venta_legible = None
-    if 'ultima_venta' in locals() and ultima_venta:
+    if ultima_venta:
         try:
             pagos = ultima_venta.pagos.all()
             if pagos.exists():
@@ -46,12 +58,6 @@ def dashboard(request):
     total_productos = Producto.objects.count()
     total_ventas = Venta.objects.count()
     total_pedidos = Pedido.objects.count()
-
-    # Últimos registros
-    ultimo_cliente = Cliente.objects.order_by('-id_cliente').first()
-    ultimo_producto = Producto.objects.order_by('-id_producto').first()
-    ultima_venta = Venta.objects.order_by('-id_venta').first()
-    ultimo_pedido = Pedido.objects.order_by('-id_pedido').first()
 
     # Gráfica: Ventas por mes (últimos 6 meses) - MODIFICADO
     hoy = timezone.now().date()
@@ -114,7 +120,7 @@ def dashboard(request):
     # Productos más vendidos (por cantidad en DetalleVenta)
     productos_mas_vendidos = (
         DetalleVenta.objects.values('producto__nombre')
-        .annotate(cantidad=models.Sum('cantidad'))
+        .annotate(cantidad=Sum('cantidad'))
         .order_by('-cantidad')[:4]
     )
 
@@ -338,7 +344,11 @@ Vencimiento: {fecha_vencimiento}
     elements.append(Spacer(1, 4))
 
     cliente_nombre = venta.id_cliente.nombre_completo if venta.id_cliente else "jose gomez"
-    cliente_email = venta.id_cliente.email if venta.id_cliente else "jose@jhjsad"
+    # El modelo Cliente no tiene necesariamente un campo 'email'.
+    # Obtener el email desde la relación con User si está disponible.
+    cliente_email = "jose@jhjsad"
+    if venta.id_cliente and hasattr(venta.id_cliente, 'user') and venta.id_cliente.user:
+        cliente_email = getattr(venta.id_cliente.user, 'email', cliente_email) or cliente_email
 
     if venta.id_cliente:
         if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.numero_telefono:
@@ -502,39 +512,40 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
-        # Buscar cliente vinculado
+        # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
-        if not cliente:
-            cliente = Cliente.objects.filter(email=request.user.email).first()
+
+        # Si no existe, intentar buscar por el email del User en la relación
+        if not cliente and getattr(request.user, 'email', None):
+            cliente = Cliente.objects.filter(user__email=request.user.email).first()
 
         if cliente:
-            # Actualizar datos básicos
+            # Asegurar la relación con el User y sincronizar nombre
             cliente.user = request.user
-            cliente.username = request.user.username
             cliente.nombre_completo = request.user.get_full_name() or request.user.username
-            cliente.email = request.user.email or cliente.email
+            # No tocar atributos que no existen en el modelo Cliente (como email o username)
             cliente.save()
         else:
-            # Crear uno nuevo solo si no existe
+            # Crear uno nuevo solo con los campos que sí existen en Cliente
             cliente = Cliente.objects.create(
                 user=request.user,
-                username=request.user.username,
                 nombre_completo=request.user.get_full_name() or request.user.username,
-                email=request.user.email or f"user{request.user.id}@temporal.com",
                 Tipo_documento='',
                 numero_documento=f"TEMP-{request.user.id}",
                 numero_telefono='',
             )
 
+        # Actualizar nombre completo si cambió en el User
+        nuevo_nombre = request.user.get_full_name() or request.user.username
+        if cliente.nombre_completo != nuevo_nombre:
+            cliente.nombre_completo = nuevo_nombre
+            cliente.save()
+
         # Procesar formulario solo si está logeado
         if request.method == 'POST':
             form = ClienteExtraForm(request.POST, instance=cliente)
             if form.is_valid():
-                cliente_actualizado = form.save()
-                # Sincronizar email con User
-                if cliente_actualizado.email and cliente_actualizado.email != request.user.email:
-                    request.user.email = cliente_actualizado.email
-                    request.user.save()
+                form.save()
                 messages.success(request, "¡Datos actualizados correctamente!")
                 return redirect('index')
             else:
@@ -569,6 +580,100 @@ def comentario_view(request):
     return render(request, 'Pagina_ventas/comentarios.html')
 
 
+def registro(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        password_confirm = request.POST.get('password_confirm')
+
+        if password != password_confirm:
+            return render(request, 'account/login.html', {
+                'error': 'Las contraseñas no coinciden',
+                'show_register': True
+            })
+
+        if User.objects.filter(username=username).exists():
+            return render(request, 'account/login.html', {
+                'error': 'El nombre de usuario ya está en uso',
+                'show_register': True
+            })
+
+        if User.objects.filter(email=email).exists():
+            return render(request, 'account/login.html', {
+                'error': 'El correo electrónico ya está registrado',
+                'show_register': True
+            })
+
+        # Crear el User (el signal se encarga de crear el Cliente)
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password
+        )
+
+        messages.success(request, 'Registro exitoso. Ahora puedes iniciar sesión.')
+        return redirect('login/')
+
+    return render(request, 'account/login.html', {'show_register': True})
+
+
+@login_required
+def completar_datos_cliente(request):
+    """
+    Vista dedicada solo para completar datos (opcional)
+    Puedes usar esta si quieres una página separada
+    """
+    # obtiene o crea el perfil cliente si no existe
+    cliente, created = Cliente.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'nombre_completo': request.user.get_full_name() or request.user.username,
+            'Tipo_documento': '',
+            'numero_documento': f"TEMP-{request.user.id}",
+            'numero_telefono': '',
+        }
+    )
+
+    if request.method == 'POST':
+        form = ClienteExtraForm(request.POST, instance=cliente)
+        if form.is_valid():
+            cliente_actualizado = form.save()
+
+            # Sincronizar con User solo si el modelo Cliente tiene 'email'
+            if hasattr(cliente_actualizado, 'email') and cliente_actualizado.email and cliente_actualizado.email != getattr(request.user, 'email', None):
+                request.user.email = cliente_actualizado.email
+                request.user.save()
+
+            messages.success(request, "Datos actualizados correctamente.")
+            return redirect('index')
+        else:
+            messages.error(request, "Por favor corrige los errores.")
+    else:
+        form = ClienteExtraForm(instance=cliente)
+
+    return render(request, 'Pagina_Ventas/completar_datos.html', {
+        'form': form,
+        'cliente': cliente
+    })
+
+
+def logout_view(request):
+    """Cerrar la sesión del usuario y redirigir al index sin requerir login.
+
+    Esta vista puede vincularse a un enlace GET para permitir un cierre de
+    sesión simple desde la interfaz pública.
+    """
+    # usa la función logout importada al inicio del archivo
+    try:
+        logout(request)
+    except Exception:
+        # No queremos que un error al cerrar sesión impida la redirección
+        pass
+    messages.info(request, "Has cerrado sesión.")
+    # Redirigir al index de la app (usar namespace si la app está incluida así)
+    return redirect('apl_euphoria:index')
+
 # Vista auxiliar para debugging
 def debug_cliente(request):
     """Vista para debug - eliminar en producción"""
@@ -578,8 +683,8 @@ def debug_cliente(request):
             debug_info = {
                 'user_email': request.user.email,
                 'user_username': request.user.username,
-                'cliente_email': cliente.email,
-                'cliente_username': cliente.username,
+                'cliente_email': getattr(cliente.user, 'email', None) if getattr(cliente, 'user', None) else None,
+                'cliente_username': cliente.user.username if getattr(cliente, 'user', None) else None,
                 'cliente_nombre': cliente.nombre_completo,
             }
         except Cliente.DoesNotExist:
@@ -589,5 +694,120 @@ def debug_cliente(request):
 
     return HttpResponse("Usuario no autenticado")
 
+def obtener_producto_detalle(request, producto_id):
+    """Vista AJAX para obtener detalles de un producto"""
+    try:
+        producto = get_object_or_404(Producto, id_producto=producto_id)
 
+        data = {
+            'success': True,
+            'id': producto.id_producto,
+            'nombre': producto.nombre,
+            'precio': str(producto.precio),
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'descripcion': producto.descripcion_breve or 'Sin descripción disponible',
+            'imagen_url': producto.imagen.url if producto.imagen else None,
+        }
+        return JsonResponse(data)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': 'Error al obtener el producto'
+        })
+def _mask_email_simple(email):
+    """Función auxiliar para enmascarar el email y guardarlo en sesión.
+    Muestra los 2 primeros caracteres del usuario y enmascara el resto,
+    enmascara el nombre del dominio manteniendo la extensión.
+    """
+    try:
+        if not email:
+            return ''
+        email = str(email).strip()
+        if '@' not in email:
+            return email
+        user, domain = email.split('@', 1)
+        user = user.strip()
+        domain = domain.strip()
 
+        # Usuario: mostrar los primeros 2 caracteres
+        if len(user) <= 2:
+            if len(user) == 1:
+                masked_user = user[0]
+            else:
+                masked_user = user[:2]
+        else:
+            masked_user = user[:2] + '*' * (len(user) - 2)
+
+        # Dominio: enmascarar el nombre antes del primer punto
+        if '.' in domain:
+            domain_name, domain_rest = domain.split('.', 1)
+            if len(domain_name) <= 1:
+                masked_domain = '*' + '.' + domain_rest
+            else:
+                masked_domain = domain_name[0] + '*' * (len(domain_name) - 1) + '.' + domain_rest
+        else:
+            if len(domain) <= 1:
+                masked_domain = '*'
+            else:
+                masked_domain = domain[0] + '*' * (len(domain) - 1)
+
+        return f"{masked_user}@{masked_domain}"
+    except Exception:
+        return email
+
+@require_POST
+def save_password_reset_email(request):
+    """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
+    Además, guarda una versión enmascarada bajo 'password_reset_email_masked' para asegurar
+    que la plantilla pueda mostrarla incluso si por alguna razón el filtro no se aplica.
+    """
+    email = request.POST.get('email') or request.POST.get('login') or ''
+    if not email:
+        return JsonResponse({'status': 'error', 'message': 'No se proporcionó email'}, status=400)
+    request.session['password_reset_email'] = email
+    request.session['password_reset_email_masked'] = _mask_email_simple(email)
+    return JsonResponse({'status': 'ok'})
+
+@require_POST
+def check_reset_email(request):
+    """
+    Valida si existe un usuario con el email o username proporcionado.
+    Devuelve JSON: { "found": bool, "masked_email": "te**@d**.com" }
+    """
+    email_or_login = (request.POST.get('email') or request.POST.get('login') or '').strip()
+
+    if not email_or_login:
+        return JsonResponse({'found': False, 'masked_email': ''})
+
+    found = False
+    masked = ''
+
+    # Buscar por email o username
+    if '@' in email_or_login:
+        # Es un email
+        user = User.objects.filter(email__iexact=email_or_login).first()
+    else:
+        # Es un username
+        user = User.objects.filter(username__iexact=email_or_login).first()
+
+    if user:
+        found = True
+        # Obtener el email real para enmascarar
+        real_email = user.email if user.email else email_or_login
+        masked = _mask_email_simple(real_email)
+
+    return JsonResponse({'found': found, 'masked_email': masked})
+
+def clear_password_reset_email(request):
+    """Limpia las claves de email de restablecimiento en la sesión."""
+    request.session.pop('password_reset_email', None)
+    request.session.pop('password_reset_email_masked', None)
+    return JsonResponse({'status': 'ok'})
+# Vista de debugging para inspeccionar la sesión (temporal)
+def debug_reset_email(request):
+    """Devuelve el valor actual de la clave en sesión (raw y masked). Útil para depurar."""
+    raw = request.session.get('password_reset_email')
+    masked = request.session.get('password_reset_email_masked')
+    return HttpResponse(f"raw={raw!r} masked={masked!r}")

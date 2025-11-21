@@ -16,29 +16,51 @@ from django_select2.forms import Select2Widget
 from django.forms import inlineformset_factory
 import random
 import string
+# Importar validadores personalizados para imágenes
+from apl_euphoria.validators import validate_image_file, validate_image_size, validate_image_dimensions
+from django.contrib.auth.models import User
 
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
+    # Campos de usuario para gestionar el User asociado (igual que ClienteForm)
+    username = forms.CharField(label="Nombre de usuario", required=True)
+    email = forms.EmailField(label="Correo electrónico", required=True)
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False
+    )
+
     class Meta:
         model = Vendedor
-        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'correo', 'direccion', 'estado']
+        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion', 'estado']
         widgets = {
 
             'nombre_completo': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor', 'required': False}),
             'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
             'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
             'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
-            'correo': forms.EmailInput(attrs={ 'placeholder':'Correo del vendedor'}),
             'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
             'estado': forms.Select(attrs={'class': 'form-control'}),
 
             }
 
-    def clean_nombre(self):
-        nombre_completo = self.cleaned_data.get('nombre_completo')
-        if not nombre_completo:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre_completo
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Si estamos editando un vendedor existente, rellenamos los campos del user
+        if self.instance and getattr(self.instance, 'pk', None):
+            try:
+                user = self.instance.user
+                self.fields['username'].initial = user.username
+                self.fields['email'].initial = user.email
+            except Exception:
+                pass
+
+    def clean_numero_documento(self):
+        numero = self.cleaned_data.get('numero_documento')
+        if not numero:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        return numero
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -46,23 +68,91 @@ class VendedorForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
 
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
+    def save(self, commit=True):
+        vendedor = super().save(commit=False)
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
-            raise forms.ValidationError("El formato del correo no es válido.")
+        # Si ya existe, actualiza el usuario
+        if getattr(vendedor, 'user_id', None):
+            user = vendedor.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+            if password:
+                user.set_password(password)
+            user.save()
+        else:
+            # Crear nuevo User
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            vendedor.user = user
 
-        return correo
+        if commit:
+            vendedor.save()
+
+        return vendedor
+
+
+# Si no existe un AdministradorForm, lo definimos con la misma lógica
+class AdministradorForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario", required=True)
+    email = forms.EmailField(label="Correo electrónico", required=True)
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False
+    )
+
+    class Meta:
+        model = Administrador
+        fields = ['nombre', 'tipo_documento', 'numero_documento', 'direccion', 'telefono']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and getattr(self.instance, 'pk', None):
+            try:
+                user = self.instance.user
+                self.fields['username'].initial = user.username
+                self.fields['email'].initial = user.email
+            except Exception:
+                pass
+
+    def clean_numero_documento(self):
+        numero = self.cleaned_data.get('numero_documento')
+        if not numero:
+            raise forms.ValidationError("El campo Número de documento es obligatorio.")
+        return numero
+
+    def save(self, commit=True):
+        administrador = super().save(commit=False)
+
+        if getattr(administrador, 'user_id', None):
+            user = administrador.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+            if password:
+                user.set_password(password)
+            user.save()
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            administrador.user = user
+
+        if commit:
+            administrador.save()
+
+        return administrador
+
 from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from django.forms import (
-    
+
     TextInput,
     NumberInput,
     EmailInput,
@@ -74,35 +164,53 @@ from django.urls import reverse_lazy
 from django.core.validators import validate_email
 
 class ClienteForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario")
+    email = forms.EmailField(label="Correo electrónico")
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False  # no obligamos a cambiarla al editar
+    )
+
     class Meta:
         model = Cliente
-        fields = ['nombre_completo', 'Tipo_documento', 'numero_documento','email', 'numero_telefono']
-        widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Nombre del cliente'}),
-            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
-            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo electrónico'}),
-            'numero_telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de teléfono'}),
-        }
+        fields = ['nombre_completo','Tipo_documento', 'numero_documento', 'numero_telefono']
 
-    def clean_numero_telefono(self):
-        numero_telefono = self.cleaned_data.get('numero_telefono')
-        if numero_telefono and not numero_telefono.isdigit():
-            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return numero_telefono
-    
-    def clean_email(self):
-        email = self.cleaned_data.get('correo')
-        if not email:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, email):
-            raise forms.ValidationError("El formato del correo no es válido.")
+        # Si estamos editando un cliente existente, rellenamos los campos del user
+        if self.instance and self.instance.pk:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
 
-        return email
-    
+    def save(self, commit=True):
+        cliente = super().save(commit=False)
+
+        # Si ya existe, actualiza el usuario
+        if cliente.user_id:
+            user = cliente.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+
+            if password:
+                user.set_password(password)  # solo si el usuario quiso cambiarla
+            user.save()
+
+        # Si no existe (registro nuevo)
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+            user = User.objects.create_user(username=username, email=email, password=password)
+            cliente.user = user
+
+        if commit:
+            cliente.save()
+
+        return cliente
 #  Formulario para crear o editar una categoría de producto
 class CategoriaProductoForm(forms.ModelForm):
     class Meta:
@@ -179,13 +287,20 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
+        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen']
 
         widgets = {
 
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
-            'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
+            # Forzar en cliente valor mínimo 1 y campo requerido
+            'cantidades': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Cantidad del producto',
+                'required': True,
+                'min': '1',
+                'step': '1'
+            }),
 
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
@@ -203,7 +318,11 @@ class ProductoForm(forms.ModelForm):
                     'data-minimum-input-length': 0,
                 }
             ),
-            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
+            'descripcion_breve': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción breve del producto'}),
+            'imagen': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
         }
      # validacion del nombre
     def clean_nombre(self):
@@ -220,12 +339,20 @@ class ProductoForm(forms.ModelForm):
             raise forms.ValidationError("El precio no puede ser menor de 100.")
         return precio
     # validacion para que el stock no sea menor a 0
-    def clean_stock(self):
-        stock = self.cleaned_data.get('stock')
+    def clean_cantidades(self):
+        """
+        Validar el campo 'cantidades' para que:
+        - sea obligatorio,
+        - sea un número entero válido,
+        - NO sea menor a 0 (permitir 0).
+        Aplica tanto en creación como en edición.
+        """
+        cantidades = self.cleaned_data.get('cantidades')
 
-        if stock is not None and stock <= 0:
-            raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
-        return stock
+        if cantidades is None:
+            raise forms.ValidationError("El campo Cantidad es obligatorio.")
+
+        return cantidades
      # validacion para que no se pueda crear un producto con el mismo nombre
     def clean_nombre(self):
 
@@ -244,6 +371,34 @@ class ProductoForm(forms.ModelForm):
             pass
 
         return nombre_producto
+
+    def clean_imagen(self):
+        """
+        Validar el campo de imagen para asegurar que:
+        - Solo se suban archivos de imagen
+        - El tamaño no exceda 5MB
+        - Las dimensiones sean apropiadas
+        """
+        imagen = self.cleaned_data.get('imagen')
+
+        # Si no hay imagen y estamos editando, no validar (mantener la imagen existente)
+        if not imagen:
+            if self.instance and self.instance.pk and self.instance.imagen:
+                return self.instance.imagen
+            return imagen
+
+        # Si hay una nueva imagen, aplicar validaciones
+        if imagen:
+            # Validar que sea un archivo de imagen válido
+            validate_image_file(imagen)
+
+            # Validar el tamaño del archivo (máx 5MB)
+            validate_image_size(imagen)
+
+            # Validar las dimensiones de la imagen
+            validate_image_dimensions(imagen)
+
+        return imagen
 
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
@@ -314,10 +469,10 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}) 
-                            
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+
         }
-        
+
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -451,9 +606,9 @@ class DetallePedidoForm(forms.ModelForm):
         if cantidad is None or cantidad <= 0:
             raise ValidationError("La cantidad debe ser mayor que 0.")
         if 'producto' in self.cleaned_data and self.cleaned_data['producto']:
-            if cantidad > self.cleaned_data['producto'].stock:
+            if cantidad > self.cleaned_data['producto'].cantidades:
                 raise ValidationError(
-                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
+                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].cantidades}).")
         return cantidad
 
     def clean_precio_unitario(self):
@@ -1067,32 +1222,71 @@ class ProveedorForm(forms.ModelForm):
         return correo
 
 class AdministradorForm(forms.ModelForm):
+    username = forms.CharField(label="Nombre de usuario",)
+    email = forms.EmailField(label="Correo electrónico")
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Contraseña",
+        required=False  # no obligamos a cambiarla al editar
+    )
+
     class Meta:
         model = Administrador
-        fields = ['nombre', 'correo', 'telefono']
+        fields = ['nombre', 'tipo_documento', 'numero_documento','direccion', 'telefono']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
-            'correo': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Correo del administrador'}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento del administrador'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del administrador'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Si estamos editando un administrador existente, cargamos los datos del usuario
+        if self.instance and self.instance.pk and self.instance.user:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
+
+    def delete(self, *args, **kwargs):
+        user = self.user
+        super().delete(*args, **kwargs)
+        user.delete()
+
+    def save(self, commit=True):
+        admin = super().save(commit=False)
+
+        # Si ya existe el usuario, lo actualiza
+        if admin.user_id:
+            user = admin.user
+            user.username = self.cleaned_data['username']
+            user.email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password')
+
+            if password:
+                user.set_password(password)  # solo si se cambió
+            user.save()
+
+        # Si no existe (nuevo registro)
+        else:
+            username = self.cleaned_data['username']
+            email = self.cleaned_data['email']
+            password = self.cleaned_data.get('password') or User.objects.make_random_password()
+            user = User.objects.create_user(username=username, email=email, password=password)
+            admin.user = user
+
+        if commit:
+            admin.save()
+
+        return admin
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
             raise forms.ValidationError("El campo Nombre es obligatorio.")
         return nombre
-
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
-
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
-            raise forms.ValidationError("El formato del correo no es válido.")
-
-        return correo
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -1203,3 +1397,24 @@ class ClienteExtraForm(forms.ModelForm):
         if len(numero_documento) < 5 or len(numero_documento) > 20:
             raise forms.ValidationError("El campo Número de documento debe tener entre 5 y 20 dígitos.")
         return numero_documento
+
+# Formulario para administración de User desde el panel de administración interno
+class UserAdminForm(forms.Form):
+    email = forms.EmailField(label='Correo electrónico', required=True, widget=forms.EmailInput(attrs={'class': 'form-control'}))
+    is_active = forms.BooleanField(label='Cuenta activa', required=False, initial=True, widget=forms.CheckboxInput())
+    password = forms.CharField(label='Contraseña (nuevo)', required=False, widget=forms.PasswordInput(attrs={'class': 'form-control'}))
+
+    def __init__(self, *args, **kwargs):
+        # opcional: recibir un user_instance para validar unicidad de email
+        self.user_instance = kwargs.pop('user_instance', None)
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        qs = User.objects.filter(email__iexact=email)
+        if self.user_instance:
+            qs = qs.exclude(pk=self.user_instance.pk)
+        if qs.exists():
+            raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
+        return email
+

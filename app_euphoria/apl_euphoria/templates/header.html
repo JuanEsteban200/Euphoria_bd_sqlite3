@@ -9,7 +9,7 @@
    componentes que gestionan su propio fondo (dropdowns, modals, etc.)
    Especialmente en móvil ese selector provoca mezclas de fondos.
    Aquí aplicamos la paleta dark a contenedores principales sólo. */
-   
+
 /* Evita el selector universal problemático */
 html.dark-mode,
 body.dark-mode,
@@ -55,7 +55,7 @@ body.dark-mode,
         border-bottom: none !important;
     }
 
-    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable 
+    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable
     tiene la clase adicional mobile-dropdown-open*/
     .dropdown-menu.mobile-dropdown-open {
         background-color: #ffffff !important;
@@ -82,7 +82,7 @@ body.dark-mode,
     .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
     .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
         background-color: #16213e !important;
-        color: #e0e0e0 !important; 
+        color: #e0e0e0 !important;
         border-bottom: 1px solid #191934ff !important;
     }
 
@@ -286,7 +286,7 @@ body.dark-mode,
 }
 .dark-mode .notification-footer {
     background-color: #16213e !important;
-    
+
 }
 
 .dark-mode .notification-footer a {
@@ -370,65 +370,77 @@ body.dark-mode,
                         </div>
                     </div>
 
-                    <!-- Usuario -->
-                    {% if user.is_authenticated %}
-                    <div class="user-profile dropdown">
-                        <button class="btn btn-user-profile" title="Usuario" data-bs-toggle="dropdown" aria-label="Perfil de usuario" aria-expanded="false">
-                            <div class="user-avatar">
+                <!-- Usuario -->
+                {% if user.is_authenticated %}
+                <div class="user-profile dropdown">
+                    <button class="btn btn-user-profile" data-bs-toggle="dropdown">
+                        <div class="user-avatar">
+                            <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">{{ user.username }}</span>
+                            <span class="user-role">{% if user.is_superuser %}Superusuario
+          {% elif user.is_staff %}Administrador
+          {% else %}
+            {% with groups=user.groups.all %}
+              {% if groups %}
+                {{ groups.0.name }}
+              {% else %}
+                Vendedor
+              {% endif %}
+            {% endwith %}
+          {% endif %}</span>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                        <li class="dropdown-header">
+                            <div class="user-avatar-large">
                                 <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
                             </div>
-                            <div class="user-info">
-                                <span class="user-name">{{ user.username }}</span>
-                                <span class="user-role">Administrador</span>
+                            <div class="user-details">
+                                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                <small>{{ user.email }}</small>
                             </div>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end user-dropdown">
-                            <li class="dropdown-header">
-                                <div class="user-avatar-large">
-                                    <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                                </div>
-                                <div class="user-details">
-                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
-                                    <small>{{ user.email }}</small>
-                                </div>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-user me-2"></i>Mi Perfil
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-cog me-2"></i>Configuración
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="/admin/">
-                                    <i class="fas fa-shield-alt me-2"></i>Panel Admin
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item text-danger" href="{% url 'admin:logout' %}">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    {% else %}
-                    <a class="btn btn-login" href="/admin/">
-                        <i class="fas fa-sign-in-alt me-2"></i>
-                        <span class="login-text">Iniciar Sesión</span>
-                    </a>
-                    {% endif %}
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-user me-2"></i>Mi Perfil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-cog me-2"></i>Configuración
+                            </a>
+                        </li>
+                         <!-- Nueva opción añadida: ir a la página pública -->
+                        <li>
+                            <a class="dropdown-item" href="/">
+                                <i class="fas fa-external-link-alt me-2"></i>Ir a la página
+                            </a>
+                        <li>
+                            <a class="dropdown-item" href="/admin/">
+                                <i class="fas fa-shield-alt me-2"></i>Panel Admin
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+                {% else %}
+                <a class="btn btn-login" href="/login/">
+                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                </a>
+                {% endif %}
             </div>
         </div>
-    </nav>
-</header>
-
+    </div>
+</nav>
 <script>
 // Sistema de detección de título de página
 document.addEventListener('DOMContentLoaded', function() {
@@ -575,7 +587,7 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function() {
     const markReadBtn = document.querySelector('.btn-mark-read');
     const notificationBadge = document.querySelector('.notification-badge');
-    
+
     if (markReadBtn) {
         markReadBtn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -646,7 +658,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 menu.addEventListener('click', function(e) {
                     const isMobile = window.matchMedia('(max-width: 767px)').matches;
                     if (!isMobile) return;
-                    
+
                     // Si es un enlace o botón dentro del menú, cerrar después de un momento
                     const clickedItem = e.target.closest('a, button');
                     if (clickedItem && !clickedItem.classList.contains('btn-mark-read')) {

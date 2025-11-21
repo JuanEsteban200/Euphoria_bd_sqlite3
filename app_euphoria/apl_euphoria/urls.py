@@ -2,7 +2,7 @@ from django.urls import path, include
 from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
 from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
@@ -17,7 +17,9 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
-
+from apl_euphoria.Views.usuarios.views import (
+    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
+)
 
 app_name = 'apl_euphoria'
 
@@ -59,11 +61,14 @@ urlpatterns = [
     path('productos/crear/', ProductoCreateView.as_view(), name='producto_crear'),
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
+    path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
     # Autocomplete URLs
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
+    path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
+
 
     #  Pedido URLs
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -159,9 +164,28 @@ urlpatterns = [
    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
+    #path('login/', views.login, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+
+    # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
+    path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),
+    # Endpoint para validar si existe el email/usuario
+    path('accounts/check-reset-email/', views.check_reset_email, name='check_reset_email'),
+    # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
+    path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
+    # Endpoint de depuración para ver el valor en sesión (temporal)
+    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
+
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
-    path('ubicacion_pag/', views.ubicacion, name='ubicacion-pagina'),
+    path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
     path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
+    path('ubicacion/', ubicacion, name='ubicacion'),
+    # User Management URLs
+    path('usuarios/', UserListView.as_view(), name='usuarios_lista'),
+    path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
+    path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
+    path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
 ]

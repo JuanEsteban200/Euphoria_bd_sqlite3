@@ -47,10 +47,10 @@ def agregar_al_carrito(request, producto_id):
         cantidad = int(request.POST.get('cantidad', 1))
 
         # Validar stock
-        if cantidad > producto.stock:
+        if cantidad > producto.cantidades:
             return JsonResponse({
                 'success': False,
-                'message': f'Stock insuficiente. Solo hay {producto.stock} unidades disponibles.'
+                'message': f'Stock insuficiente. Solo hay {producto.cantidades} unidades disponibles.'
             })
 
         carrito = obtener_o_crear_carrito(request)
@@ -65,10 +65,10 @@ def agregar_al_carrito(request, producto_id):
         if not created:
             # Si ya existía, aumentar la cantidad
             nueva_cantidad = item.cantidad + cantidad
-            if nueva_cantidad > producto.stock:
+            if nueva_cantidad > producto.cantidades:
                 return JsonResponse({
                     'success': False,
-                    'message': f'No puedes agregar más. Stock máximo: {producto.stock}'
+                    'message': f'No puedes agregar más. Stock máximo: {producto.cantidades}'
                 })
             item.cantidad = nueva_cantidad
             item.save()
@@ -145,10 +145,10 @@ def actualizar_cantidad(request, item_id):
                 'carrito_total': str(carrito.get_total())
             })
 
-        if nueva_cantidad > item.producto.stock:
+        if nueva_cantidad > item.producto.cantidades:
             return JsonResponse({
                 'success': False,
-                'message': f'Stock insuficiente. Solo hay {item.producto.stock} unidades disponibles.'
+                'message': f'Stock insuficiente. Solo hay {item.producto.cantidades} unidades disponibles.'
             })
 
         item.cantidad = nueva_cantidad
@@ -244,7 +244,7 @@ def checkout(request):
                     # Crear los detalles del pedido y actualizar stock
                     for item in items:
                         # Verificar stock nuevamente
-                        if item.cantidad > item.producto.stock:
+                        if item.cantidad > item.producto.cantidades:
                             raise ValueError(f'Stock insuficiente para {item.producto.nombre}')
 
                         DetallePedidoCarrito.objects.create(
@@ -256,7 +256,7 @@ def checkout(request):
                         )
 
                         # Actualizar stock del producto
-                        item.producto.stock -= item.cantidad
+                        item.producto.cantidades -= item.cantidad
                         item.producto.save()
 
                     # Vaciar el carrito
@@ -276,7 +276,7 @@ def checkout(request):
         initial_data = {
             'nombre_completo': cliente.nombre_completo,
             'telefono': cliente.numero_telefono,
-            'email': cliente.email,
+            'email': getattr(getattr(cliente, 'user', None), 'email', ''),
         }
         form = CheckoutForm(initial=initial_data)
 
@@ -319,4 +319,3 @@ def mis_pedidos(request):
     }
 
     return render(request, 'carrito/mis_pedidos.html', context)
-
