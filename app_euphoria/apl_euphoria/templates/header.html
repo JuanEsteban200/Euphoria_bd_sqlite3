@@ -9,7 +9,7 @@
    componentes que gestionan su propio fondo (dropdowns, modals, etc.)
    Especialmente en móvil ese selector provoca mezclas de fondos.
    Aquí aplicamos la paleta dark a contenedores principales sólo. */
-   
+
 /* Evita el selector universal problemático */
 html.dark-mode,
 body.dark-mode,
@@ -55,7 +55,7 @@ body.dark-mode,
         border-bottom: none !important;
     }
 
-    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable 
+    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable
     tiene la clase adicional mobile-dropdown-open*/
     .dropdown-menu.mobile-dropdown-open {
         background-color: #ffffff !important;
@@ -82,7 +82,7 @@ body.dark-mode,
     .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
     .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
         background-color: #16213e !important;
-        color: #e0e0e0 !important; 
+        color: #e0e0e0 !important;
         border-bottom: 1px solid #191934ff !important;
     }
 
@@ -286,7 +286,7 @@ body.dark-mode,
 }
 .dark-mode .notification-footer {
     background-color: #16213e !important;
-    
+
 }
 
 .dark-mode .notification-footer a {
@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function() {
     const markReadBtn = document.querySelector('.btn-mark-read');
     const notificationBadge = document.querySelector('.notification-badge');
-    
+
     if (markReadBtn) {
         markReadBtn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 menu.addEventListener('click', function(e) {
                     const isMobile = window.matchMedia('(max-width: 767px)').matches;
                     if (!isMobile) return;
-                    
+
                     // Si es un enlace o botón dentro del menú, cerrar después de un momento
                     const clickedItem = e.target.closest('a, button');
                     if (clickedItem && !clickedItem.classList.contains('btn-mark-read')) {

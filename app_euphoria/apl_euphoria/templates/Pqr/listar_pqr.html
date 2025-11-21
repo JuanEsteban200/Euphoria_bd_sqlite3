@@ -16,23 +16,23 @@
             <thead>
                 <tr>
                     <th></th> <th>Id pqr</th>
-                    <th>Cliente</th>
-                    <th>Dirreccion_cliente</th>
-                    <th>Telefono_cliente</th>
-                    <th>Descripcion</th>
-                    <th>Administrador</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Calificación</th>
+
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for pqr in pqr_list %}
                 <tr>
-                    <td></td> <td>{{ pqr.id_pqr }}</td>
-                    <td>{{ pqr.cliente }}</td>
-                    <td>{{ pqr.direccion_cliente }}</td>
-                    <td>{{ pqr.telefono_cliente }}</td>
-                    <td>{{ pqr.descripcion }}</td>
-                    <td>{{ pqr.administrador }}</td>
+                    <td></td><td>{{ pqr.id_pqr }}</td>
+                    <td>{{ pqr.nombre }}</td>
+                    <td>{{ pqr.correo_cliente }}</td>
+
+
+                    <td>{{ pqr.calificacion }}</td>
+
                     <td class="text-center">
                         <a href="{% url 'apl_euphoria:pqr_editar' pqr.id_pqr %}" 
                             class="btn btn-info btn-sm btn-editar" 

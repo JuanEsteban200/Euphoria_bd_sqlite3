@@ -25,12 +25,12 @@
     border: 1px solid #dee2e6;
     border-radius: 5px;
     padding: 15px;
-    margin-bottom: 15px;
+    margin-bottom: 15px; /* Aumentamos el margen inferior para separar mejor los ítems */
     position: relative;
 }
 
 .btn-actions {
-    margin-right: 10px;
+    margin-right: 10px; /* Espacio entre los botones */
 }
 
 .modal-header {
@@ -43,7 +43,6 @@
 {% block content %}
 <div class="form-container">
     <h2><i class="fas fa-plus"></i> Crear nuevo pedido</h2>
-    
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -52,11 +51,9 @@
             </div>
         {% endfor %}
     {% endif %}
-    
     <form method="post" id="PedidoForm">
         {% csrf_token %}
         {{ form.non_field_errors }}
-        
         <div class="row">
             <div class="col-md-6">
                 {% for field in form %}
@@ -68,7 +65,6 @@
                         {% endif %}
                     </div>
                 {% endfor %}
-                
                 <!-- Total del pedido -->
                 <div class="mb-3">
                     <label class="form-label"><strong>Total del Pedido</strong></label>
@@ -77,20 +73,17 @@
                     </div>
                 </div>
             </div>
-            
             <div class="col-md-6">
                 <div class="productos-section">
                     <h4>Productos del Pedido</h4>
-                    
                     <div id="productos-lista">
                         <p class="text-muted text-center" id="no-productos">No hay productos agregados</p>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <input type="hidden" id="detalles_data" name="detalles_data" value="">
-        
         <div class="botones-container mt-4">
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-save"></i> Guardar
@@ -159,7 +152,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let productos = [];
     let productosData = [];
     let contadorProductos = 0;
-    let productosUsados = new Set(); // Conjunto para rastrear productos usados
     
     try {
         productos = {{ productos|safe }};
@@ -173,7 +165,6 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             productosData = JSON.parse('{{ detalles_preservados|escapejs }}');
             console.log('Datos preservados cargados:', productosData);
-            productosData.forEach(item => productosUsados.add(item.producto.toString()));
             actualizarVistaProductos();
             calcularTotal();
         } catch (e) {
@@ -181,23 +172,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     {% endif %}
     
-    // Establecer la fecha de hoy en el campo 'fecha' al cargar el formulario
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('id_fecha').value = today;
-
     function llenarSelectProductos() {
         const select = document.getElementById('producto-select');
         select.innerHTML = '<option value="">Seleccione un producto</option>';
         
         productos.forEach(function(producto) {
-            if (!productosUsados.has(producto.id_producto.toString())) {
-                const option = document.createElement('option');
-                option.value = producto.id_producto;
-                option.setAttribute('data-precio', producto.precio);
-                option.setAttribute('data-stock', producto.stock);
-                option.textContent = `${producto.nombre} - Stock: ${producto.stock}`;
-                select.appendChild(option);
-            }
+            const option = document.createElement('option');
+            option.value = producto.id_producto;
+            option.setAttribute('data-precio', producto.precio);
+            option.setAttribute('data-stock', producto.stock);
+            option.textContent = `${producto.nombre} - Stock: ${producto.stock}`;
+            select.appendChild(option);
         });
     }
     
@@ -302,11 +287,9 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         
         if (editIndex !== null) {
-            productosUsados.delete(productosData[parseInt(editIndex)].producto.toString()); // Quitar el producto anterior si se edita
             productosData[parseInt(editIndex)] = nuevoItem;
         } else {
             productosData.push(nuevoItem);
-            productosUsados.add(productoId.toString()); // Agregar el producto usado al conjunto
         }
         
         actualizarVistaProductos();
@@ -319,7 +302,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (productosData.length === 0) {
             container.innerHTML = '<p class="text-muted text-center" id="no-productos">No hay productos agregados</p>';
-            productosUsados.clear(); // Limpiar productos usados si no hay productos
             return;
         }
         
@@ -366,9 +348,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     window.eliminarProducto = function(index) {
         if (confirm('¿Está seguro de eliminar este producto?')) {
-            const productoEliminado = productosData[index].producto.toString();
             productosData.splice(index, 1);
-            productosUsados.delete(productoEliminado); // Quitar el producto del conjunto de usados al eliminarlo
             actualizarVistaProductos();
             calcularTotal();
         }
@@ -405,6 +385,13 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('Enviando datos:', JSON.stringify(productosData));
     });
     
+    // asegurar que la fecha del pedido y la entrega no sean anteriores a hoy
+    const today = new Date().toISOString().split('T')[0];
+    const fechaInput = document.getElementById('id_fecha');
+    if (fechaInput) fechaInput.min = today;
+    const entregaInput = document.getElementById('id_fecha_entrega');
+    if (entregaInput) entregaInput.min = today;
+
     console.log('JavaScript inicializado correctamente');
 });
 </script>

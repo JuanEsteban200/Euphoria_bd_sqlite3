@@ -23,6 +23,7 @@
                     <th>Teléfono</th>
                     <th>Correo</th>
                     <th>Fecha de Registro</th>
+                    <th>Usuario</th>
                     <th class="text-center">Acciones</th>
                   </tr>
                 </thead>
@@ -35,8 +36,9 @@
                     <td>{{ cliente.Tipo_documento }}</td>
                     <td>{{ cliente.numero_documento }}</td>
                     <td>{{ cliente.numero_telefono }}</td>
-                    <td>{{ cliente.email }}</td>
+                    <td>{{ cliente.user.email }}</td>
                     <td>{{ cliente.fecha_registro }}</td>
+                       <td>{{ cliente.user.username}}</td>
                     <td class="text-center">
                       <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
                         <i class='fas fa-edit'></i></a>
