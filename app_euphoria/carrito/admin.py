@@ -1,5 +1,22 @@
 from django.contrib import admin
 from .models import Carrito, ItemCarrito, PedidoCarrito, DetallePedidoCarrito
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib import messages
+
+
+@admin.action(description="Aprobar pago con comprobante")
+def aprobar_pago(modeladmin, request, queryset):
+    for pedido in queryset.filter(estado_pago='pendiente_aprobacion'):
+        pedido.estado_pago = 'pagado'
+        pedido.save()
+        send_mail(
+            '¡Pago aprobado!',
+            f'Tu pedido #{pedido.numero_pedido} ha sido aprobado.',
+            settings.DEFAULT_FROM_EMAIL,
+            [pedido.email],
+        )
+    messages.success(request, f"{queryset.count()} pagos aprobados")
 
 
 # -----------------------------
@@ -75,7 +92,9 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         ('Notas y Fechas', {
             'fields': ('notas', 'fecha_creacion', 'fecha_actualizacion')
         }),
+        
     )
+    actions = [aprobar_pago]
 
 
 # -----------------------------

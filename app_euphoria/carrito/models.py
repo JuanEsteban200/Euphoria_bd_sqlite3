@@ -72,23 +72,38 @@ class PedidoCarrito(models.Model):
         ('cancelado', 'Cancelado'),
     ]
 
-    # Estado del pago
+    # 🔹 ESTADO DE PAGO MEJORADO
     ESTADO_PAGO_CHOICES = [
         ('no_pagado', 'No Pagado'),
+        ('pendiente_aprobacion', 'Pendiente Aprobación'),
         ('pagado', 'Pagado'),
         ('reembolsado', 'Reembolsado'),
     ]
+    estado_pago = models.CharField(
+        max_length=20,
+        choices=ESTADO_PAGO_CHOICES,
+        default='no_pagado'
+    )
 
     # 🔹 MÉTODO DE PAGO (NUEVO)
     METODO_PAGO_CHOICES = [
         ('EF', 'Efectivo'),
+        ('CO', 'Contra entrega'),
         ('TC', 'Tarjeta de crédito'),
         ('TD', 'Tarjeta de débito'),
         ('TR', 'Transferencia bancaria'),
         ('NE', 'Nequi'),
         ('DA', 'Daviplata'),
-        ('CO', 'Contra entrega'),
+        ('PSE', 'PSE'),
     ]
+    
+    # 🔹 NUEVOS CAMPOS
+    comprobante = models.FileField(
+        upload_to='comprobantes/',
+        null=True,
+        blank=True,
+        help_text="Comprobante de pago (transferencia, Nequi, Daviplata)"
+    )
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
     numero_pedido = models.CharField(max_length=20, unique=True, editable=False)

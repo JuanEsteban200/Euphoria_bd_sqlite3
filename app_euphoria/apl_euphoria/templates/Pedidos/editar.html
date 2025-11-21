@@ -390,35 +390,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Validación al enviar
     $('#PedidoForm').on('submit', function(e) {
-        const select = document.querySelector('select[name="estado_envio"]');
+        const formEl = this;
+        const select = formEl.querySelector('select[name="estado_envio"]');
         const estado = select ? select.value.toLowerCase() : null;
 
+        // Si cancelado, exigir motivo
         if (estado === 'cancelado') {
-            const motivo = document.getElementById('motivo_cancelacion').value.trim();
-            if (!motivo) {
+            const motivo = (document.getElementById('motivo_cancelacion') || {}).value || '';
+            if (!motivo.trim()) {
                 e.preventDefault();
                 Swal.fire({ icon: 'warning', title: 'Motivo requerido', text: 'Debe ingresar el motivo de la cancelación.' });
                 return false;
             }
         }
 
-        const detalles = $('#detalles_data').val();
-        const parsed = detalles ? JSON.parse(detalles) : [];
+        // Validar que haya productos en detalles_data
+        const detallesRaw = document.getElementById('detalles_data') ? document.getElementById('detalles_data').value : '';
+        let parsed = [];
+        try { parsed = detallesRaw ? JSON.parse(detallesRaw) : []; } catch (err) { parsed = []; }
         if (!parsed || parsed.length === 0) {
             e.preventDefault();
             Swal.fire({ icon: 'warning', title: 'Agrega productos', text: 'El pedido debe contener al menos un producto.' });
             return false;
         }
 
-        // Enviar selects disabled
-        const disabledSelects = Array.from(document.querySelectorAll('form#PedidoForm select[disabled]'));
+        // Añadir inputs ocultos para selects disabled (evitar duplicados)
+        const disabledSelects = Array.from(formEl.querySelectorAll('select[disabled]'));
         disabledSelects.forEach(s => {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = s.name;
-            hidden.value = s.value;
-            this.appendChild(hidden);
+            if (!formEl.querySelector(`input[name="${s.name}"]`)) {
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = s.name;
+                hidden.value = s.value;
+                formEl.appendChild(hidden);
+            } else {
+                formEl.querySelector(`input[name="${s.name}"]`).value = s.value;
+            }
         });
+
+        // Permitir envío normal para que la vista haga redirect y muestre mensajes
+        return true;
     });
 });
 </script>

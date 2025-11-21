@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from .views import subir_comprobante
 
 app_name = 'carrito'
 
@@ -15,6 +16,9 @@ urlpatterns = [
     # Checkout
     path('checkout/', views.checkout, name='checkout'),
     path('confirmacion/<int:pedido_id>/', views.confirmacion_pedido, name='confirmacion_pedido'),
+    
+    # NUEVA RUTA
+    path('subir-comprobante/', subir_comprobante, name='subir_comprobante'),
 
     # Mis pedidos
     path('mis-pedidos/', views.mis_pedidos, name='mis_pedidos'),

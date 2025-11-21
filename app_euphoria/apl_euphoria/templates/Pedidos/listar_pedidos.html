@@ -4,27 +4,57 @@
 {% block title %}Gestión de Pedidos - Euphoria{% endblock %}
 
 {% block extra_head %}
+<!-- DataTables CSS LOCAL -->
+<link rel="stylesheet" href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/responsive.bootstrap5.min.css' %}"/>
+
 <style>
     .badge-pendiente { background-color: #FFA726 !important; }
     .badge-en-transito { background-color: #26A69A !important; }
     .badge-entregado { background-color: #4CAF50 !important; }
     .badge-devuelto { background-color: #6c757d !important; }
     .badge-cancelado { background-color: #EF5350 !important; }
+    .badge-no-pagado { background-color: #dc3545 !important; color: white !important; }
 
     .pedido-vencido {
         border-left: 4px solid #F44336 !important;
         background-color: #FFEBEE !important;
     }
 
+    .btn-xs {
+        padding: 0.4rem 0.55rem !important;
+        font-size: 0.8rem !important;
+        line-height: 1.3;
+        border-radius: 0.4rem;
+        min-width: 36px;
+        height: 36px;
+    }
+
+    .btn-xs i { font-size: 0.95rem; }
+
+    @media (max-width: 576px) {
+        .acciones-movil {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 0;
+        }
+        .btn-xs {
+            width: 42px !important;
+            margin: 0 auto !important;
+        }
+    }
+
     .stats-container {
         display: flex;
         gap: 10px;
         margin-bottom: 20px;
+        flex-wrap: wrap;
     }
 
     .stats-card {
         flex: 1;
-        min-width: 0;
+        min-width: 150px;
         padding: 15px;
         border-radius: 8px;
         text-align: center;
@@ -33,10 +63,7 @@
         box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
 
-    .stats-card .number { 
-        font-size: 1.8rem; 
-        display: block; 
-    }
+    .stats-card .number { font-size: 1.8rem; display: block; }
 
     .stats-pendiente { background: #FFA726; }
     .stats-transito { background: #26A69A; }
@@ -49,6 +76,177 @@
         padding: 15px;
         border-radius: 8px;
         margin-bottom: 20px;
+    }
+
+    .btn-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        width: 40px;
+        height: 40px;
+        font-weight: 200;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-gradient-primary:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        color: white;
+    }
+
+    .btn-gradient-primary:active { transform: translateY(0); }
+
+    .btn-filtro-mismo-tamano {
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0.5rem 1rem !important;
+        font-size: 0.875rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .filtros-container .form-control.form-control-sm,
+    .filtros-container .form-select.form-select-sm {
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: .45rem .75rem !important;
+        font-size: 0.95rem !important;
+        line-height: 1.2 !important;
+        box-sizing: border-box !important;
+        border-radius: .55rem !important;
+    }
+
+    @media (max-width: 576px) {
+        .filtros-container .form-control.form-control-sm,
+        .filtros-container .form-select.form-select-sm {
+            height: 40px !important;
+            min-height: 40px !important;
+        }
+    }
+
+    /* ======= botón + responsive: versión muy compacta (botón pequeño, + blanco y sombra blanca exterior) ======= */
+    td.control {
+        text-align: center;
+        cursor: pointer;
+        width: 46px;            /* espacio para el control (no afecta al círculo) */
+        vertical-align: middle;
+        padding: 6px 0;
+    }
+
+    /* ocultar cualquier icono que DataTables inyecte dentro de la celda */
+    td.control > * { display: none !important; }
+
+    /* círculo pequeño con + destacado en blanco y glow blanco exterior */
+    td.control:before {
+        content: '+' !important;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        line-height: 1;
+        background: #4fb0ff !important;     /* azul */
+        color: #ffffff !important;          /* + blanco */
+        border-radius: 50% !important;
+        font-weight: 700;
+        font-size: 14px;
+        /* sombra blanca exterior y sombra negra suave */
+        box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
+        border: 1px solid rgba(255,255,255,0.85);
+        transition: transform .12s ease, box-shadow .12s ease;
+        margin-left: 4px;
+    }
+
+    td.control:hover:before { transform: translateY(-2px); }
+
+    tr.parent td.control:before,
+    tr.shown td.control:before {
+        content: '−' !important;
+        background: #343a40 !important;
+        color: #fff !important;
+        box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.12);
+        border-color: rgba(255,255,255,0.08) !important;
+    }
+    /* ======= fin botón + responsive ======= */
+
+    .detalle-pedido-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .detalle-pedido-section h6 {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label { font-weight: 600; color: #6c757d; }
+    .info-value { color: #212529; text-align: right; }
+
+    .table-responsive { 
+        overflow-x: hidden !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate,
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info { 
+        display: none !important; 
+    }
+
+    /* PAGINACIÓN BONITA */
+    nav[aria-label="Paginación"] { text-align: center; margin-top: 20px; }
+    nav[aria-label="Paginación"] .pagination {
+        display: inline-flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    nav[aria-label="Paginación"] .page-link {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        color: #5b4974;
+        padding: 0.5rem 0.85rem;
+        border-radius: 8px;
+        min-width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    nav[aria-label="Paginación"] .page-link:hover {
+        background: #f8f9fa;
+        transform: translateY(-2px);
+    }
+    nav[aria-label="Paginación"] .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+    }
+    nav[aria-label="Paginación"] .page-link.btn-prev,
+    nav[aria-label="Paginación"] .page-link.btn-next {
+        background: linear-gradient(135deg, #764ba2, #667eea);
+        color: white;
+        min-width: 100px;
+        font-weight: 600;
     }
 </style>
 {% endblock %}
@@ -80,19 +278,28 @@
         </div>
     </div>
 
-    <!-- Tabla -->
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h3 class="card-title mb-0">Gestión de Pedidos</h3>
         </div>
         <div class="card-body">
 
-            <!-- Filtros -->
             <div class="filtros-container">
-                <form method="get" class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">Estado de envío</label>
-                        <select name="estado" class="form-select">
+                <form method="get" id="formFiltros" class="row g-3">
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Por página</label>
+                        <select name="per_page" id="selectPerPage" class="form-select form-select-sm">
+                            <option value="5" {% if per_page == '5' %}selected{% endif %}>5</option>
+                            <option value="10" {% if per_page == '10' or not per_page %}selected{% endif %}>10</option>
+                            <option value="25" {% if per_page == '25' %}selected{% endif %}>25</option>
+                            <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+                            <option value="100" {% if per_page == '100' %}selected{% endif %}>100</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Estado envío</label>
+                        <select name="estado" class="form-select form-select-sm">
                             <option value="">Todos</option>
                             <option value="pendiente" {% if filter_estado_seleccionado == 'pendiente' %}selected{% endif %}>Pendiente</option>
                             <option value="en_transito" {% if filter_estado_seleccionado == 'en_transito' %}selected{% endif %}>En tránsito</option>
@@ -102,32 +309,38 @@
                         </select>
                     </div>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Estado de pago</label>
-                        <select name="estado_pago" class="form-select">
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Estado pago</label>
+                        <select name="estado_pago" class="form-select form-select-sm">
                             <option value="">Todos</option>
+                            <option value="no_pagado" {% if filter_estado_pago_seleccionado == 'no_pagado' %}selected{% endif %}>No pagado</option>
+                            <option value="pendiente_aprobacion" {% if filter_estado_pago_seleccionado == 'pendiente_aprobacion' %}selected{% endif %}>Pendiente</option>
                             <option value="pagado" {% if filter_estado_pago_seleccionado == 'pagado' %}selected{% endif %}>Pagado</option>
-                            <option value="pendiente" {% if filter_estado_pago_seleccionado == 'pendiente' %}selected{% endif %}>No Pagado</option>
                             <option value="reembolsado" {% if filter_estado_pago_seleccionado == 'reembolsado' %}selected{% endif %}>Reembolsado</option>
                         </select>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Búsqueda (ID, cliente, teléfono, empresa envío, guía, método pago)</label>
-                        <input type="text" name="q" class="form-control" value="{{ filter_q }}" placeholder="Buscar...">
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Búsqueda</label>
+                        <input type="text" name="q" class="form-control form-control-sm" value="{{ filter_q }}" placeholder="ID, cliente, teléfono...">
                     </div>
 
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary btn-filtro-mismo-tamano flex-fill">
+                            <i class="fas fa-filter me-1"></i>Filtrar
+                        </button>
+                        <a href="{% url 'apl_euphoria:pedido_lista' %}" id="btnLimpiar" class="btn btn-secondary btn-filtro-mismo-tamano flex-fill">
+                            <i class="fas fa-eraser me-1"></i>Limpiar
+                        </a>
                     </div>
                 </form>
             </div>
 
-            <!-- Tabla -->
             <div class="table-responsive">
-                <table id="tabla-pedidos" class="table table-bordered table-striped">
+                <table id="tabla-pedidos" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
                     <thead>
                         <tr>
+                            <th></th>
                             <th>ID</th>
                             <th>Cliente</th>
                             <th>Fecha Pedido</th>
@@ -143,12 +356,8 @@
                     </thead>
                     <tbody>
                         {% for item in pedidos %}
-                        <tr
-                            data-detalles='{{ item.detalles_json|escapejs }}'
-                            data-pedido-id='{{ item.pedido.id }}'
-                            data-total='{{ item.total }}'
-                            {% if item.pedido.esta_vencido %}class="pedido-vencido"{% endif %}
-                        >
+                        <tr {% if item.pedido.esta_vencido %}class="pedido-vencido"{% endif %}>
+                            <td class="control"></td>
                             <td><strong>#{{ item.pedido.id }}</strong></td>
                             <td>
                                 <strong>{{ item.pedido.cliente.nombre_completo }}</strong><br>
@@ -157,7 +366,6 @@
                             <td>{{ item.pedido.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td>{{ item.pedido.empresa_envio|default:"—" }}</td>
                             <td>{{ item.pedido.numero_guia|default:"—" }}</td>
-
                             <td>
                                 {% with estado=item.pedido.estado_envio %}
                                     {% if estado == 'pendiente' %}
@@ -171,78 +379,154 @@
                                     {% elif estado == 'cancelado' %}
                                         <span class="badge badge-cancelado">Cancelado</span>
                                     {% else %}
-                                        <span class="badge bg-secondary">{{ estado }}</span>
+                                        <span class="badge bg-secondary">{{ estado|capfirst }}</span>
                                     {% endif %}
                                 {% endwith %}
                             </td>
-
                             <td>{{ item.pedido.get_metodo_pago_display|default:"—" }}</td>
-
                             <td>
-                                {% if item.pedido.estado_pago %}
-                                    <span class="badge 
-                                        {% if item.pedido.estado_pago == 'pagado' %}bg-success
-                                        {% elif item.pedido.estado_pago == 'no_pagado' %}bg-warning text-dark
-                                        {% elif item.pedido.estado_pago == 'reembolsado' %}bg-info
-                                        {% endif %}">
-                                        {{ item.pedido.get_estado_pago_display }}
-                                    </span>
+                                {% if item.pedido.estado_pago == 'pagado' %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% elif item.pedido.estado_pago == 'no_pagado' %}
+                                    <span class="badge badge-no-pagado">No pagado</span>
+                                {% elif item.pedido.estado_pago == 'pendiente_aprobacion' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif item.pedido.estado_pago == 'reembolsado' %}
+                                    <span class="badge bg-info">Reembolsado</span>
                                 {% else %}
                                     <span class="badge bg-secondary">—</span>
                                 {% endif %}
                             </td>
-
                             <td class="text-center"><span class="badge bg-primary">{{ item.cantidad_items }}</span></td>
-                            <td class="text-end"><strong>${{ item.total|floatformat:2 }}</strong></td>
-
+                            <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
                             <td class="text-center">
-                                <button type="button" class="btn btn-primary btn-sm btn-ver-detalle" title="Ver">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-sm" title="Editar">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" class="btn btn-danger btn-sm" title="Eliminar">
-                                    <i class="fas fa-trash-alt"></i>
-                                </a>
+                                <div class="acciones-movil">
+                                    <button type="button" 
+                                            class="btn btn-gradient-primary btn-xs btn-ver-detalle"
+                                            title="Ver detalles"
+                                            data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" class="btn btn-danger btn-xs" title="Eliminar">
+                                        <i class="far fa-trash-alt"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                         {% empty %}
-                        <!-- 11 COLUMNAS EXACTAS: DataTables las ve y NO DA ERROR -->
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td class="text-center py-5 text-muted" style="background-color: #f8f9fa;">No hay pedidos</td>
-                        </tr>
+                            <!-- Evitar colspan: renderear una fila con 12 celdas cuando no hay resultados -->
+                            <tr class="text-center text-muted">
+                                <td colspan="1">No hay pedidos</td>
+                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+
+            {% if is_paginated %}
+            <nav aria-label="Paginación" class="mt-3">
+                <ul class="pagination pagination-sm justify-content-center align-items-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link btn-prev" href="?page={{ page_obj.previous_page_number }}" data-page="{{ page_obj.previous_page_number }}">Anterior</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link btn-prev">Anterior</span></li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}" data-page="{{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link btn-next" href="?page={{ page_obj.next_page_number }}" data-page="{{ page_obj.next_page_number }}">Siguiente</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link btn-next">Siguiente</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            <div class="text-center text-muted small">
+                Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} pedidos
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>
 
-<!-- Modal de productos -->
-<div class="modal fade" id="modalProductos" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+<!-- MODAL DETALLES -->
+<div class="modal fade" id="modalDetallePedido" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Elementos del Pedido #<span id="pedidoNumero"></span></h5>
+                <h5 class="modal-title">Detalles del Pedido #<span id="numeroPedido"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div id="listaProductos"></div>
-                <div class="total-general text-end mt-3 p-3 bg-light rounded">
-                    <h5>Total: $<span id="totalPedido">0.00</span></h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detalle-pedido-section">
+                            <h6>Información del Cliente</h6>
+                            <div class="info-row"><span class="info-label">Nombre:</span><span class="info-value" id="nombreCompleto"></span></div>
+                            <div class="info-row"><span class="info-label">Teléfono:</span><span class="info-value" id="telefono"></span></div>
+                            <div class="info-row"><span class="info-label">Correo:</span><span class="info-value" id="email"></span></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detalle-pedido-section">
+                            <h6>Dirección de Envío</h6>
+                            <div class="info-row"><span class="info-label">Dirección:</span><span class="info-value" id="direccion"></span></div>
+                            <div class="info-row"><span class="info-label">Secundaria:</span><span class="info-value" id="direccionSecundaria"></span></div>
+                            <div class="info-row"><span class="info-label">Ciudad:</span><span class="info-value" id="ciudad"></span></div>
+                            <div class="info-row"><span class="info-label">Departamento:</span><span class="info-value" id="departamento"></span></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detalle-pedido-section">
+                            <h6>Información del Pedido</h6>
+                            <div class="info-row"><span class="info-label">Fecha:</span><span class="info-value" id="fechaPedido"></span></div>
+                            <div class="info-row"><span class="info-label">Método pago:</span><span class="info-value" id="metodoPago"></span></div>
+                            <div class="info-row"><span class="info-label">Estado pago:</span><span class="info-value" id="estadoPago"></span></div>
+                            <div class="info-row"><span class="info-label">Total:</span><span class="info-value fw-bold text-success" id="totalPedido"></span></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detalle-pedido-section">
+                            <h6>Notas</h6>
+                            <p id="notas" class="mb-0 text-muted">Sin notas</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="detalle-pedido-section">
+                            <h6>Productos</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th class="text-center">Cant.</th>
+                                            <th class="text-end">Precio</th>
+                                            <th class="text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="listaProductos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
@@ -250,56 +534,154 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}">
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'Js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'Js/dataTables.bootstrap5.min.js' %}"></script>
+<script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'Js/responsive.bootstrap5.min.js' %}"></script>
+<script src="{% static 'Js/sweetalert2.min.js' %}"></script>
+
 <script>
 $(document).ready(function() {
-    $('#tabla-pedidos').DataTable({
-        responsive: true,
-        order: [[0, 'desc']],
+    var tableSelector = '#tabla-pedidos';
+
+    // Destruir instancia previa si existe
+    if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableSelector)) {
+        try {
+            $(tableSelector).DataTable().destroy();
+            $(tableSelector).find('thead th, tbody td').removeAttr('data-dt-row data-dt-column');
+        } catch(e) { console.warn(e); }
+    }
+
+    // Definimos columnas explícitas (12 columnas: control + 11)
+    var columnas = [
+        { defaultContent: '', orderable: false, className: 'control dtr-control' }, // 0 control
+        null, // 1 ID
+        null, // 2 Cliente
+        null, // 3 Fecha Pedido
+        null, // 4 Empresa de envío
+        null, // 5 Número de guía
+        null, // 6 Estado de envío
+        null, // 7 Método de pago
+        null, // 8 Estado de pago
+        null, // 9 Elementos
+        null, // 10 Total
+        null  // 11 Acciones
+    ];
+
+    // Inicializar DataTable con responsive.details en la columna 0 (control)
+    var table = $(tableSelector).DataTable({
+        columns: columnas,
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
+        },
+        columnDefs: [
+            { className: 'control dtr-control', orderable: false, searchable: false, targets: 0 },
+            { responsivePriority: 1, targets: 1 }, // ID
+            { responsivePriority: 2, targets: 2 }, // Cliente
+            { responsivePriority: 3, targets: 3 },
+            { responsivePriority: 4, targets: 4 },
+            { responsivePriority: 5, targets: 5 },
+            { responsivePriority: 6, targets: 6 },
+            { responsivePriority: 7, targets: 7 },
+            { responsivePriority: 8, targets: 8 },
+            { responsivePriority: 9, targets: 9 },
+            { responsivePriority: 10, targets: 10 }, // Total
+            { responsivePriority: 10000, targets: 11 }, // Acciones siempre visibles
+            { orderable: false, searchable: false, targets: [11] },
+            {
+                targets: [10], // Total
+                type: 'num',
+                render: function(data, type) {
+                    if (type === 'display') return data;
+                    return parseFloat(String(data).replace(/[\$,\sCOP\.]/g, '').replace(/,/g, '')) || 0;
+                }
+            }
+        ],
+        paging: false,
+        info: false,
         searching: false,
+        ordering: true,
+        order: [[1, 'desc']],
+        autoWidth: false,
         language: { url: '{% static "json/es-ES.json" %}' },
-        pageLength: 10,
-        lengthChange: false
+        drawCallback: function() {
+            // recalcular responsivo
+            try { table.columns.adjust().responsive.recalc(); } catch(e){ console.warn(e); }
+        }
     });
 
-    $(document).on('click', '.btn-ver-detalle', function() {
-        const tr = $(this).closest('tr');
-        const detalles = tr.data('detalles') || [];
-        const total = tr.data('total') || '0.00';
-        const pedidoId = tr.data('pedido-id') || '';
+    // Forzar un recálculo inicial
+    try { table.columns.adjust().responsive.recalc(); } catch(e){}
 
-        $('#pedidoNumero').text(pedidoId);
-        $('#totalPedido').text(parseFloat(total).toFixed(2));
+    // Cambio de por página
+    $('#selectPerPage').off('change').on('change', function(){ $('#formFiltros').submit(); });
 
-        let html = '';
-        if (detalles && detalles.length > 0) {
-            detalles.forEach(d => {
-                html += `<div class="border-bottom py-2">
-                    <div class="row">
-                        <div class="col-md-5"><strong>${d.producto.nombre}</strong></div>
-                        <div class="col-md-2 text-center">${d.cantidad}</div>
-                        <div class="col-md-2 text-end">$${parseFloat(d.precio_unitario).toFixed(2)}</div>
-                        <div class="col-md-3 text-end"><strong>$${parseFloat(d.subtotal).toFixed(2)}</strong></div>
-                    </div>
-                </div>`;
-            });
-        } else {
-            html = '<p class="text-muted text-center">No hay productos</p>';
-        }
-        $('#listaProductos').html(html);
-        $('#modalProductos').modal('show');
+    // Manejar correctamente los clicks de paginación (preservando otros parámetros GET)
+    $(document).off('click.paginacion', 'nav[aria-label="Paginación"] a.page-link[data-page]');
+    $(document).on('click.paginacion', 'nav[aria-label="Paginación"] a.page-link[data-page]', function(e){
+        e.preventDefault();
+        var page = $(this).data('page');
+        if (!page) return;
+        var params = new URLSearchParams(window.location.search);
+        params.set('page', page);
+        window.location.search = params.toString();
+    });
+
+    // Ver detalle (mantener igual)
+    $(document).off('click.verdetalle', '.btn-ver-detalle');
+    $(document).on('click.verdetalle', '.btn-ver-detalle', function(e){
+        e.preventDefault();
+        const url = $(this).data('url');
+        if (!url) return console.error('Falta data-url en btn-ver-detalle');
+
+        // carga...
+        $('#numeroPedido').text('Cargando...');
+        $('#listaProductos').html('<tr><td colspan="4" class="text-center">Cargando productos...</td></tr>');
+        fetch(url)
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(data => {
+                const p = data.pedido || {};
+                const d = data.detalles || [];
+                $('#numeroPedido').text(p.id || '—');
+                $('#nombreCompleto').text(p.nombre_completo || '—');
+                $('#telefono').text(p.telefono || '—');
+                $('#email').text(p.email || '—');
+                $('#direccion').text(p.direccion || '—');
+                $('#direccionSecundaria').text(p.direccion_secundaria || 'No especificada');
+                $('#ciudad').text(p.ciudad || '—');
+                $('#departamento').text(p.departamento || '—');
+                $('#fechaPedido').text(p.fecha_creacion || '—');
+                $('#metodoPago').text(p.metodo_pago_display || p.metodo_pago || '—');
+                var estadoPago = p.estado_pago === 'no_pagado' ? 'No pagado' :
+                                 p.estado_pago === 'pendiente_aprobacion' ? 'Pendiente' :
+                                 p.estado_pago === 'pagado' ? 'Pagado' : (p.estado_pago || '—');
+                $('#estadoPago').text(estadoPago);
+                $('#totalPedido').text(p.total ? ('$' + Number(p.total).toLocaleString('es-CO') + ' COP') : '—');
+                $('#notas').text(p.notas || 'Sin notas');
+
+                var filas = '';
+                if (!d.length) filas = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
+                else d.forEach(function(item){
+                    var nombre = (item.producto && item.producto.nombre) || item.producto_nombre || item.nombre || '—';
+                    var cant = item.cantidad || 0;
+                    var precio = parseFloat(item.precio_unitario || item.precio || 0) || 0;
+                    var subtotal = parseFloat(item.subtotal || (cant * precio)) || 0;
+                    filas += '<tr><td><strong>'+nombre+'</strong></td><td class="text-center">'+cant+'</td><td class="text-end">'+precio.toLocaleString('es-CO')+'</td><td class="text-end"><strong>'+subtotal.toLocaleString('es-CO')+'</strong></td></tr>';
+                });
+                $('#listaProductos').html(filas);
+                new bootstrap.Modal(document.getElementById('modalDetallePedido')).show();
+            })
+            .catch(err => { console.error(err); Swal.fire('Error', 'No se pudo cargar el detalle del pedido', 'error'); });
     });
 
     {% if messages %}
         {% for message in messages %}
-            Swal.fire({
-                icon: '{{ message.tags }}',
-                title: '{{ message|escapejs }}',
-                timer: 3000,
-                showConfirmButton: false
-            });
+            Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
         {% endfor %}
     {% endif %}
 });

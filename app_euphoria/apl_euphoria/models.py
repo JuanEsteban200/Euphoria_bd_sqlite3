@@ -30,10 +30,12 @@ class Administrador(models.Model):
 
 class MetodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
+    CONTRAENTREGA = 'contraentrega', 'Contra entrega'  
     TARJETA = 'tarjeta', 'Tarjeta'
     TRANSFERENCIA = 'transferencia', 'Transferencia'
     NEQUI = 'nequi', 'Nequi'
     DAVIPLATA = 'daviplata', 'Daviplata'
+    PSE = 'pse', 'PSE'  
 
 class Producto(models.Model):
     id_producto = models.AutoField(primary_key=True)
@@ -306,8 +308,8 @@ class Pedido(models.Model):
             'E': ['L', 'X'],           # En proceso -> Listo o Cancelado
             'L': ['N', 'X'],           # Listo -> En tránsito o Cancelado
             'N': ['C', 'X'],           # En tránsito -> Completado o Cancelado
-            'C': [],                   # Completado (final)
-            'X': [],                   # Cancelado (final)
+            'C': [],                   # Completado 
+            'X': [],                   # Cancelado 
         }
         
         if nuevo_estado not in transiciones_validas.get(self.estado, []):

@@ -3,7 +3,19 @@ from .models import PedidoCarrito
 
 
 class CheckoutForm(forms.ModelForm):
-    """Formulario para el proceso de checkout"""
+  
+    METODOS_PAGO = [
+        ('CO', 'Contraentrega (pago al recibir)'),
+        ('TR', 'Transferencia / Nequi / Daviplata'),
+    ]
+
+    metodo_pago = forms.ChoiceField(
+        choices=METODOS_PAGO,
+        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
+        label="Método de Pago",
+        initial='CO',
+        required=True
+    )
 
     class Meta:
         model = PedidoCarrito
@@ -12,57 +24,24 @@ class CheckoutForm(forms.ModelForm):
             'telefono',
             'email',
             'direccion',
-            'direccion_secundaria',  # ← YA AGREGADO
+            'direccion_secundaria',
             'ciudad',
             'departamento',
             'codigo_postal',
-            'notas'
+            'notas',
+            'metodo_pago'
         ]
 
         widgets = {
-            'nombre_completo': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Nombre completo',
-                'required': True
-            }),
-            'telefono': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Teléfono de contacto',
-                'required': True
-            }),
-            'email': forms.EmailInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'correo@ejemplo.com',
-                'required': True
-            }),
-            'direccion': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Dirección principal',
-                'required': True
-            }),
-            'direccion_secundaria': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Dirección secundaria (opcional)'
-            }),
-            'ciudad': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Ciudad',
-                'required': True
-            }),
-            'departamento': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Departamento',
-                'required': True
-            }),
-            'codigo_postal': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Código postal (opcional)'
-            }),
-            'notas': forms.Textarea(attrs={
-                'class': 'form-control',
-                'placeholder': 'Notas adicionales (opcional)',
-                'rows': 3
-            }),
+            'nombre_completo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre completo', 'required': True}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono de contacto', 'required': True}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'required': True}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección principal', 'required': True}),
+            'direccion_secundaria': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección secundaria (opcional)'}),
+            'ciudad': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ciudad', 'required': True}),
+            'departamento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Departamento', 'required': True}),
+            'codigo_postal': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Código postal (opcional)'}),
+            'notas': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Notas adicionales (opcional)', 'rows': 3}),
         }
 
         labels = {
@@ -81,14 +60,13 @@ class CheckoutForm(forms.ModelForm):
 # ============================================================
 # ADMIN FORM — ACTUALIZADO CON LA OPCIÓN CANCELADO
 # ============================================================
-
 class PedidoCarritoAdminForm(forms.ModelForm):
     class Meta:
         model = PedidoCarrito
         fields = [
             'numero_guia',
             'empresa_envio',
-            'estado_envio',       # incluye cancelado
+            'estado_envio',
             'estado_pago',
-            'motivo_cancelacion',  # ← NUEVO CAMPO
+            'motivo_cancelacion',
         ]
