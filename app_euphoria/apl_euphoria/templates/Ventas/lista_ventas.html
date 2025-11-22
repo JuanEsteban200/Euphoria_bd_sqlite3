@@ -2,7 +2,30 @@
 {% load static %}
 
 {% block title %}Lista de Ventas - Euphoria{% endblock %}
+{% block extra_head %}
+<style>
+  /* ESTILO DEGRADADO PARA BOTÓN VER DETALLES (IGUAL QUE PEDIDOS) */
+  .btn-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
 
+  .btn-gradient-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    color: white;
+  }
+
+  .btn-gradient-primary:active {
+    transform: translateY(0);
+  }
+</style>
+{% endblock %}
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -116,7 +139,7 @@
               </button>
             </td>
             <td class="text-center">
-              <button type="button" class="btn btn-info btn-xs btn-ver-detalle me-1"
+              <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
                       data-venta-id="{{ item.venta.id_venta }}" title="Ver detalles">
                 <i class="fas fa-eye"></i>
               </button>
