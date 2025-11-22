@@ -76,8 +76,8 @@
                 <div class="click-indicator">
                 </div>
                 <i class="fas fa-user me-2"></i>
-                Último cliente: <strong>{{ ultimo_cliente.nombre_completo }}</strong><br>
-                <small>{{ ultimo_cliente.email }}</small>
+                Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
+                <small>{{ ultimo_cliente.Tipo_documento }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                    <span class="click-text">Has clic para ver detalles</span></center>
               </div>
@@ -202,7 +202,7 @@
       <div class="modal-body">
         <ul class="list-group">
            <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
-          <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.nombre_completo }}</li>
+          <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.user }}</li>
           <li class="list-group-item"><strong>Correo:</strong> {{ ultimo_cliente.email }}</li>
           <li class="list-group-item"><strong>Teléfono:</strong> {{ ultimo_cliente.numero_telefono }}</li>
         </ul>

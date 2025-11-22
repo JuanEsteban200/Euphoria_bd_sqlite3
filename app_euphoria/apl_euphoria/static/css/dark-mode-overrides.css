@@ -80,7 +80,7 @@ html.dark-mode body.dark-mode .modal-header .btn-close:focus,
     opacity: 1 !important;
     box-shadow: none !important;
 }
-/* Icono de x*/
+/* Icono de x de ultimos registros */
 html.dark-mode body.dark-mode .modal-header .btn-close,
 .dark-mode .modal-header .btn-close {
     background-image: none !important;
@@ -103,7 +103,7 @@ html.dark-mode body.dark-mode .modal-header .btn-close::after,
     line-height: 1 !important;
     position: absolute !important;
     top: 30% !important;
-    left: 30% !important;
+    left: 50% !important;
     transform: translate(-50%,-50%) !important;
     pointer-events: none !important; /* evitar interferir con el click */
 }
@@ -270,6 +270,18 @@ html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
 .dark-mode .btn-info.btn-xs.btn-ver-productos {
     background-color: #16213e !important; /* Pie del panel */
     border: 1px solid #ffffff !important;
+}
+
+/* Boton bloquear usuario*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-warning,
+.dark-mode .btn.btn-sm.btn-warning {
+    background-color: #ffc107 !important; /* Pie del panel */
+}
+
+/* Boton llave usuario*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-info,
+.dark-mode .btn.btn-sm.btn-info {
+    background-color: #0dcaf0 !important; /* Pie del panel */
 }
 
 /* Botón Success */
