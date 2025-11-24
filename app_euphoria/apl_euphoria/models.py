@@ -16,6 +16,7 @@ TIPO_DOCUMENTO_CHOICES = [
     ('PA', 'Pasaporte'),
 ]
 
+
 class Administrador(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador")
     id_administrador = models.AutoField(primary_key=True)
@@ -36,14 +37,16 @@ class Administrador(models.Model):
     def __str__(self):
         return self.nombre
 
+
 class MetodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
-    CONTRAENTREGA = 'contraentrega', 'Contra entrega'  
+    CONTRAENTREGA = 'contraentrega', 'Contra entrega'
     TARJETA = 'tarjeta', 'Tarjeta'
     TRANSFERENCIA = 'transferencia', 'Transferencia'
     NEQUI = 'nequi', 'Nequi'
     DAVIPLATA = 'daviplata', 'Daviplata'
-    PSE = 'pse', 'PSE'  
+    PSE = 'pse', 'PSE'
+
 
 class Producto(models.Model):
     ESTADO_CHOICES = [
@@ -66,13 +69,15 @@ class Producto(models.Model):
 
     def tiene_relaciones(self):
         """Verifica si el producto tiene relaciones con otras tablas"""
+        # Usando los nombres correctos de relaciones
         return (
-            self.detalles.exists() or  # DetalleVenta
-            self.detalles_pedido.exists() or  # DetallePedido
-            self.factura_set.exists() or  # Factura
-            self.compra_set.exists() or  # Compra
-            self.promocion_set.exists()  # Promocion
+            hasattr(self, 'detalleventa_set') and self.detalleventa_set.exists() or  # Relación con DetalleVenta
+            hasattr(self, 'detallepedido_set') and self.detallepedido_set.exists() or  # Relación con DetallePedido
+            hasattr(self, 'factura_set') and self.factura_set.exists() or  # Relación con Factura
+            hasattr(self, 'compra_set') and self.compra_set.exists() or  # Relación con Compra
+            hasattr(self, 'promocion_set') and self.promocion_set.exists()  # Relación con Promocion
         )
+
 
 class Cliente(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
@@ -100,7 +105,7 @@ class Vendedor(models.Model):
     ESTADOV_CHOICES = [
         ('A', 'Activo'),
         ('I', 'Inactivo'),
-        ('S', 'Suspendido'),   # opcional: útil si luego quieres bloquear sin borrar
+        ('S', 'Suspendido'),  # opcional: útil si luego quieres bloquear sin borrar
     ]
     id_vendedor = models.AutoField(primary_key=True)
     nombre_completo = models.CharField(max_length=100)
@@ -129,6 +134,7 @@ class Vendedor(models.Model):
         """Para acceder al nombre del estado en templates: vendedor.estado_display"""
         return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
 
+
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
     id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
@@ -152,10 +158,9 @@ class Venta(models.Model):
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
-
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
+    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
     cantidad = models.IntegerField(default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
@@ -181,7 +186,6 @@ class DetalleVenta(models.Model):
 
 
 class Pedido(models.Model):
-
     ESTADO_ENVIO_CHOICES = [
         ('pendiente', 'Pendiente'),
         ('en_transito', 'En tránsito'),
@@ -204,17 +208,17 @@ class Pedido(models.Model):
         ('WSP', 'WhatsApp'),
     ]
     ESTADO_PAGO_CHOICES = [
-    ('pagado', 'Pagado'),
-    ('pendiente', 'No Pagado'),
-    ('reembolsado', 'Reembolsado'),
-]
+        ('pagado', 'Pagado'),
+        ('pendiente', 'No Pagado'),
+        ('reembolsado', 'Reembolsado'),
+    ]
 
     estado_pago = models.CharField(
-    max_length=20,
-    choices=ESTADO_PAGO_CHOICES,
-    default='pendiente',
-    db_index=True
-)
+        max_length=20,
+        choices=ESTADO_PAGO_CHOICES,
+        default='pendiente',
+        db_index=True
+    )
 
     # Campos básicos
     id_pedido = models.AutoField(primary_key=True)
@@ -314,15 +318,14 @@ class Pedido(models.Model):
             Pedido.objects.filter(pk=self.pk).update(total=total_calc)
             self.total = total_calc
 
-    
     def puede_editarse(self):
         """Determina si el pedido puede editarse"""
         return self.estado in ['P', 'A']
-    
+
     def puede_cancelarse(self):
         """Determina si el pedido puede cancelarse"""
         return self.estado not in ['C', 'X']
-    
+
     def asignar_vendedor(self, vendedor):
         """Asigna un vendedor y cambia estado a Asignado"""
         if self.estado == 'P':
@@ -331,45 +334,45 @@ class Pedido(models.Model):
             self.save()
             return True
         return False
-    
+
     def cambiar_estado(self, nuevo_estado, usuario=None, motivo=None):
         """
         Cambia el estado del pedido con validaciones
-        
+
         Args:
             nuevo_estado: Nuevo estado del pedido
             usuario: Usuario que realiza el cambio (para auditoría)
             motivo: Motivo del cambio (requerido para cancelación)
         """
         transiciones_validas = {
-            'P': ['A', 'X'],           # Pendiente -> Asignado o Cancelado
-            'A': ['E', 'X'],           # Asignado -> En proceso o Cancelado
-            'E': ['L', 'X'],           # En proceso -> Listo o Cancelado
-            'L': ['N', 'X'],           # Listo -> En tránsito o Cancelado
-            'N': ['C', 'X'],           # En tránsito -> Completado o Cancelado
-            'C': [],                   # Completado 
-            'X': [],                   # Cancelado 
+            'P': ['A', 'X'],  # Pendiente -> Asignado o Cancelado
+            'A': ['E', 'X'],  # Asignado -> En proceso o Cancelado
+            'E': ['L', 'X'],  # En proceso -> Listo o Cancelado
+            'L': ['N', 'X'],  # Listo -> En tránsito o Cancelado
+            'N': ['C', 'X'],  # En tránsito -> Completado o Cancelado
+            'C': [],  # Completado
+            'X': [],  # Cancelado
         }
-        
+
         if nuevo_estado not in transiciones_validas.get(self.estado, []):
             raise ValidationError(
                 f"No se puede cambiar de {self.get_estado_display()} a {dict(self.ESTADO_CHOICES)[nuevo_estado]}"
             )
-        
+
         if nuevo_estado == 'X' and not motivo:
             raise ValidationError("Debe proporcionar un motivo de cancelación")
-        
+
         self.estado_anterior = self.estado
         self.estado = nuevo_estado
-        
+
         if nuevo_estado == 'X':
             self.motivo_cancelacion = motivo
-        
+
         self.save()
-        
+
         # Aquí podrías agregar lógica de notificación al cliente
         # self.notificar_cambio_estado()
-    
+
     def validar_stock_disponible(self):
         """Valida que haya stock suficiente para todos los productos"""
         for detalle in self.detalles.all():
@@ -378,47 +381,46 @@ class Pedido(models.Model):
                     f"Stock insuficiente para {detalle.producto.nombre}. "
                     f"Disponible: {detalle.producto.stock}, Solicitado: {detalle.cantidad}"
                 )
-    
+
     def reservar_stock(self):
         """Reserva el stock de los productos (al cambiar a 'En proceso')"""
         for detalle in self.detalles.all():
             producto = detalle.producto
             if producto.stock < detalle.cantidad:
                 raise ValidationError(f"Stock insuficiente para {producto.nombre}")
-            
+
             producto.stock -= detalle.cantidad
             producto.save()
-    
+
     def liberar_stock(self):
         """Libera el stock reservado (si se cancela el pedido)"""
         for detalle in self.detalles.all():
             producto = detalle.producto
             producto.stock += detalle.cantidad
             producto.save()
-    
+
     @property
     def esta_vencido(self):
         """Verifica si el pedido está vencido (no completado después de fecha estimada)"""
         if self.estado in ['C', 'X']:
             return False
         return timezone.localdate() > self.fecha_entrega_estimada
-    
+
     @property
     def dias_desde_creacion(self):
         """Días transcurridos desde la creación"""
         return (timezone.now() - self.fecha).days
-    
+
     @property
     def tiene_vendedor_asignado(self):
         """Verifica si tiene vendedor asignado"""
         return self.id_vendedor is not None
 
 
-
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
     id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')
     cantidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
@@ -430,7 +432,8 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
-    
+
+
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -458,6 +461,7 @@ class EstadoVentaPago(models.TextChoices):
     PAGADO = 'PA', 'Pagado'
     PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
+
 
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
@@ -537,6 +541,7 @@ class PagoNuevo(models.Model):
     def __str__(self):
         return f"Pago #{self.id_pago} - Venta #{self.venta.id_venta} - {self.get_estado_display()}"
 
+
 class Proveedor(models.Model):
     id_proveedor = models.AutoField(primary_key=True)
     nombre_Empresa = models.CharField(max_length=100)
@@ -550,7 +555,7 @@ class Proveedor(models.Model):
 
     def __str__(self):
         return self.nombre_Empresa
-    
+
 
 class Compra(models.Model):
     id_compra = models.AutoField(primary_key=True)
@@ -560,9 +565,11 @@ class Compra(models.Model):
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
     administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
-    
+
     def __str__(self):
         return self.nombre
+
+
 class Factura(models.Model):
     id_factura = models.AutoField(primary_key=True)
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
@@ -581,6 +588,7 @@ class Factura(models.Model):
 
     def __str__(self):
         return f"Factura {self.id_factura}"
+
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
@@ -610,7 +618,7 @@ class Promocion(models.Model):
         if ahora < self.fecha_inicio:
             return 'inactiva'  # Aún no ha iniciado
         elif self.fecha_inicio <= ahora <= self.fecha_fin:
-            return 'activa'    # Está activa
+            return 'activa'  # Está activa
         else:
             return 'expirada'  # Ya terminó
 
@@ -624,20 +632,21 @@ class Promocion(models.Model):
         }.get(estado, 'Sin fecha')
         return f"{self.descripcion[:50]} ({estado_texto})"
 
+
 class CategoriaProducto(models.Model):
     id_categoria = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     descripcion = models.TextField()
-    
+
     def __str__(self):
         return self.nombre
-    
+
+
 class MarcaCosmetico(models.Model):
     id_marca = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     detalles = models.TextField()
 
-    
     def __str__(self):
         return self.nombre
 
@@ -654,8 +663,8 @@ class Pqr(models.Model):
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
 
-<<<<<<< HEAD
-=======
+
+
 class Estado(models.Model):
     ESTADOS_ENVIO = [
         ('pendiente', 'Pendiente'),
@@ -685,4 +694,3 @@ class Estado(models.Model):
     def __str__(self):
         return self.get_nombre_display()
 
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20

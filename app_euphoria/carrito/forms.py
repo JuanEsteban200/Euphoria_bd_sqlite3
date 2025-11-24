@@ -3,7 +3,6 @@ from .models import PedidoCarrito
 
 
 class CheckoutForm(forms.ModelForm):
-  
     METODOS_PAGO = [
         ('CO', 'Contraentrega (pago al recibir)'),
         ('TR', 'Transferencia / Nequi / Daviplata'),
@@ -33,15 +32,23 @@ class CheckoutForm(forms.ModelForm):
         ]
 
         widgets = {
-            'nombre_completo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre completo', 'required': True}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono de contacto', 'required': True}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'required': True}),
-            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección principal', 'required': True}),
-            'direccion_secundaria': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección secundaria (opcional)'}),
+            'nombre_completo': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Nombre completo', 'required': True}),
+            'telefono': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Teléfono de contacto', 'required': True}),
+            'email': forms.EmailInput(
+                attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'required': True}),
+            'direccion': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Dirección principal', 'required': True}),
+            'direccion_secundaria': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Dirección secundaria (opcional)'}),
             'ciudad': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ciudad', 'required': True}),
-            'departamento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Departamento', 'required': True}),
-            'codigo_postal': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Código postal (opcional)'}),
-            'notas': forms.Textarea(attrs={'class': 'form-control', 'placeholder': 'Notas adicionales (opcional)', 'rows': 3}),
+            'departamento': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Departamento', 'required': True}),
+            'codigo_postal': forms.TextInput(
+                attrs={'class': 'form-control', 'placeholder': 'Código postal (opcional)'}),
+            'notas': forms.Textarea(
+                attrs={'class': 'form-control', 'placeholder': 'Notas adicionales (opcional)', 'rows': 3}),
         }
 
         labels = {

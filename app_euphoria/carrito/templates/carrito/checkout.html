@@ -472,18 +472,18 @@ const datosCuentas = {
 document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
     const esPedidoPendiente = {{ pedido_pendiente|yesno:"true,false" }};
-    
+
     // Si es pedido pendiente O contraentrega → enviar formulario normal
     if (esPedidoPendiente || metodoPago === 'CO') {
         return true; // Dejar que el formulario se envíe normalmente
     }
-    
+
     // Si es transferencia → interceptar con AJAX
     if (metodoPago === 'TR') {
         e.preventDefault(); // Evitar envío normal del formulario
-        
+
         const formData = new FormData(this);
-        
+
         fetch('', {
             method: 'POST',
             body: formData,
@@ -498,7 +498,7 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
                 // Guardar pedido_id y total para el modal
                 document.getElementById('pedido_id_input').value = data.pedido_id;
                 document.getElementById('monto').textContent = data.total;
-                
+
                 // Mostrar modal de pago
                 new bootstrap.Modal(document.getElementById('modalPagoQR')).show();
             } else {
@@ -532,7 +532,7 @@ function mostrarQR(banco) {
 $('#form-comprobante').on('submit', function(e) {
     e.preventDefault();
     const formData = new FormData(this);
-    
+
     $.ajax({
         url: "{% url 'carrito:subir_comprobante' %}",
         method: 'POST',
@@ -556,7 +556,7 @@ $('#form-comprobante').on('submit', function(e) {
 function cerrarModalYVolver() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
     if (modal) modal.hide();
-    
+
     setTimeout(() => {
         window.location.href = "{% url 'carrito:checkout' %}?de_comprobante=1";
     }, 300);

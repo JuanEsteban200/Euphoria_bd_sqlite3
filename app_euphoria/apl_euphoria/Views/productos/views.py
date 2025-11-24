@@ -2,7 +2,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
-from django.shortcuts import redirect,render, get_object_or_404
+from django.shortcuts import redirect, render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
 from dal import autocomplete
 from apl_euphoria.forms import ProductoForm
@@ -14,12 +14,13 @@ from django.urls import reverse_lazy
 from django.db.models import Exists, OuterRef
 from django.db.models.deletion import ProtectedError
 
+
 # Vista para listar productos
-class ProductoListView(ListView): 
+class ProductoListView(ListView):
     model = Producto
     template_name = "Productos/lista_productos.html"
-    context_object_name = 'productos'   
-    
+    context_object_name = 'productos'
+
     def get_queryset(self):
         # Anotar cada producto con un indicador de si tiene relaciones
         from apl_euphoria.models import DetalleVenta, DetallePedido, Factura, Compra, Promocion
@@ -33,22 +34,24 @@ class ProductoListView(ListView):
         )
         return queryset
 
-    
-    #@method_decorator(login_required)
+    # @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
+        print("Interceptando en dispatch")
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Lista de Productos'
-       
-       return context
-   
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Lista de Productos'
+
+        return context
+
+
 def pagina_ventas(request):
     productos = Producto.objects.all()
     return render(request, "Pagina_Ventas/Pagina-Ventas.html", {"productos": productos})
+
+
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto
@@ -56,36 +59,37 @@ class ProductoCreateView(CreateView):
     template_name = "Productos/crear.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.add_producto"
-    
-    #formato del mensaje de swetalert2
+
+    # formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡Producto creado con éxito!')
         return super().form_valid(form)
 
-    #@method_decorator(login_required)
+    # @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
+        print("Interceptando en dispatch")
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Crear Producto'
-       
-       return context
-   
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Crear Producto'
+
+        return context
+
     def crear_producto(request):
-      if request.method == 'POST':
-        form = ProductoForm(request.POST, request.FILES) 
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Producto creado exitosamente.')
-            return redirect('apl_euphoria:producto_lista')
-      else:
-        form = ProductoForm()
-    
-      return render(request, 'apl_euphoria/crear.html', {'form': form})
-   
+        if request.method == 'POST':
+            form = ProductoForm(request.POST, request.FILES)
+            if form.is_valid():
+                form.save()
+                messages.success(request, 'Producto creado exitosamente.')
+                return redirect('apl_euphoria:producto_lista')
+        else:
+            form = ProductoForm()
+
+        return render(request, 'apl_euphoria/crear.html', {'form': form})
+
+
 class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = CategoriaProducto.objects.all()
@@ -101,43 +105,45 @@ class MarcaAutocomplete(autocomplete.Select2QuerySetView):
         if self.q:
             qs = qs.filter(nombre__icontains=self.q)
         return qs
-#   
+
+
+#
 class ProductoUpdateView(UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
     form_class = ProductoForm
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.change_producto"
-    
-    #formato del mensaje de swetalert2
+
+    # formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡Producto editado con éxito!')
         return super().form_valid(form)
-    
-    
-    #@method_decorator(login_required)
+
+    # @method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
+        print("Interceptando en dispatch")
+
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Editar Producto'
-       
-       return context
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Editar Producto'
+
+        return context
+
     def editar_producto(request, id_producto):
-       producto = get_object_or_404(Producto, id_producto=id_producto)
-       if request.method == 'POST':
-        form = ProductoForm(request.POST, request.FILES, instance=producto) # <-- AÑADE request.FILES AQUÍ
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Producto actualizado exitosamente.')
-            return redirect('apl_euphoria:producto_lista')
-       else:
-        form = ProductoForm(instance=producto)
-    
-        return render(request, 'apl_euphoria/editar.html', {'form': form})
+        producto = get_object_or_404(Producto, id_producto=id_producto)
+        if request.method == 'POST':
+            form = ProductoForm(request.POST, request.FILES, instance=producto)  # <-- AÑADE request.FILES AQUÍ
+            if form.is_valid():
+                form.save()
+                messages.success(request, 'Producto actualizado exitosamente.')
+                return redirect('apl_euphoria:producto_lista')
+        else:
+            form = ProductoForm(instance=producto)
+
+            return render(request, 'apl_euphoria/editar.html', {'form': form})
 
 
 class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
@@ -145,25 +151,32 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
     template_name = "Productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.delete_producto"
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Eliminar Producto'
+
         # Verificar si tiene relaciones
         producto = self.get_object()
         context['tiene_relaciones'] = producto.tiene_relaciones()
 
-        # Detallar qué relaciones tiene
+        # Detallar qué relaciones tiene usando los nombres correctos
         relaciones = []
-        if producto.detalles.exists():
-            relaciones.append(f"Ventas ({producto.detalles.count()})")
-        if producto.detalles_pedido.exists():
-            relaciones.append(f"Pedidos ({producto.detalles_pedido.count()})")
-        if producto.factura_set.exists():
+
+        # Verificar cada relación posible
+        if hasattr(producto, 'detalleventa_set') and producto.detalleventa_set.exists():
+            relaciones.append(f"Detalles de Venta ({producto.detalleventa_set.count()})")
+
+        if hasattr(producto, 'detallepedido_set') and producto.detallepedido_set.exists():
+            relaciones.append(f"Detalles de Pedido ({producto.detallepedido_set.exists()})")
+
+        if hasattr(producto, 'factura_set') and producto.factura_set.exists():
             relaciones.append(f"Facturas ({producto.factura_set.count()})")
-        if producto.compra_set.exists():
+
+        if hasattr(producto, 'compra_set') and producto.compra_set.exists():
             relaciones.append(f"Compras ({producto.compra_set.count()})")
-        if producto.promocion_set.exists():
+
+        if hasattr(producto, 'promocion_set') and producto.promocion_set.exists():
             relaciones.append(f"Promociones ({producto.promocion_set.count()})")
 
         context['relaciones'] = relaciones
@@ -199,24 +212,21 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
             self.object.save()
             return redirect(self.success_url)
 
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
 
 def producto_detalle_json(request, id_producto):
-        producto = Producto.objects.get(id_producto=id_producto)
-        data = {
-            'nombre': producto.nombre,
-            'precio': producto.precio,
-            'descripcion': producto.descripcion_breve,
-            'imagen_url': producto.imagen.url if producto.imagen else '',
-            'cantidades': producto.cantidades,
-            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
-            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
-            'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
-            # puedes personalizarlo
-        }
-        return JsonResponse(data)
+    producto = Producto.objects.get(id_producto=id_producto)
+    data = {
+        'nombre': producto.nombre,
+        'precio': producto.precio,
+        'descripcion': producto.descripcion_breve,
+        'imagen_url': producto.imagen.url if producto.imagen else '',
+        'cantidades': producto.cantidades,
+        'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+        'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+        'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
+        # puedes personalizarlo
+    }
+    return JsonResponse(data)
 
 
 @login_required
