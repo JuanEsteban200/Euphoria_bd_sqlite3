@@ -792,7 +792,25 @@ def notifications_list(request):
     # Trae notificaciones del usuario y globales (user null)
     qs = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True)).order_by('-created_at')[:20]
     data = []
+    from urllib.parse import urlparse, parse_qs
     for n in qs:
+        # Extraer parámetros de query si la url los tiene (convención: highlight_pk, highlight_model)
+        highlight_pk = None
+        highlight_model = None
+        try:
+            if n.url:
+                parsed = urlparse(n.url)
+                qs_parsed = parse_qs(parsed.query)
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id')
+                if hp:
+                    highlight_pk = hp[0]
+                hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
+                if hm:
+                    highlight_model = hm[0]
+        except Exception:
+            highlight_pk = None
+            highlight_model = None
+
         data.append({
             'id': n.id,
             'title': n.title,
@@ -802,6 +820,8 @@ def notifications_list(request):
             'level': n.level,
             'read': n.read,
             'created_at': n.created_at.isoformat(),
+            'highlight_pk': highlight_pk,
+            'highlight_model': highlight_model,
         })
     unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
     return JsonResponse({'notifications': data, 'unread_count': unread_count})

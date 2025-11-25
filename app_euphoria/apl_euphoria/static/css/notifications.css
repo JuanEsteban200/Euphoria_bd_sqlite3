@@ -1,0 +1,13 @@
+/* Estilos para notificaciones y resalte */
+.notification-item{ padding:10px; display:block; border-bottom:1px solid rgba(0,0,0,0.05); }
+.notification-item.unread{ background: rgba(139,71,137,0.05); }
+.notification-icon{ width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; }
+.notification-content{ flex:1; }
+.notification-badge{ background:#dc3545; color:#fff; border-radius:50%; padding:2px 6px; font-size:0.75rem; position:relative; top:-8px; left:-6px; }
+
+/* Highlight en tablas */
+.notification-highlight{ animation: highlightPulse 1s ease 0s 3; background: linear-gradient(90deg, rgba(255,250,230,0.7), rgba(255,245,220,0.6)); border: 2px solid rgba(255,193,7,0.8); }
+@keyframes highlightPulse{ 0%{ box-shadow: 0 0 0 rgba(255,193,7,0.0);} 50%{ box-shadow: 0 6px 18px rgba(255,193,7,0.18);} 100%{ box-shadow: 0 0 0 rgba(255,193,7,0.0);} }
+
+.notification-unhighlight-btn{ margin-left:8px; }
+

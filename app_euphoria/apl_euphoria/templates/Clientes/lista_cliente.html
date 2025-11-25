@@ -106,7 +106,7 @@
                 </thead>
                 <tbody>
                 {% for cliente in clientes %}
-                    <tr>
+                    <tr data-model="Cliente" data-pk="{{ cliente.id_cliente }}" id="Cliente-{{ cliente.id_cliente }}">
                         <td>{{ cliente.id_cliente }}</td>
                         <td>{{ cliente.user.username }}</td>
                         <td>{{ cliente.Tipo_documento }}</td>

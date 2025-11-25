@@ -16,59 +16,7 @@
             <!-- Sección derecha: Notificaciones y usuario -->
             <div class="header-actions">
                 <!-- Notificaciones -->
-                <div class="notification-container">
-                    <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-badge">3</span>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end notification-dropdown">
-                        <div class="notification-header">
-                            <h6>Notificaciones</h6>
-                            <button class="btn-mark-read">Marcar todas como leídas</button>
-                        </div>
-                        <div class="notification-list">
-                            <a href="#" class="notification-item unread">
-                                <div class="notification-icon bg-success">
-                                    <i class="fas fa-shopping-cart"></i>
-                                </div>
-                                <div class="notification-content">
-                                    <div class="notification-title">Nueva venta realizada</div>
-                                    <div class="notification-time">Hace 5 minutos</div>
-                                </div>
-                            </a>
-                            <a href="#" class="notification-item unread">
-                                <div class="notification-icon bg-warning">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                </div>
-                                <div class="notification-content">
-                                    <div class="notification-title">Stock bajo en productos</div>
-                                    <div class="notification-time">Hace 1 hora</div>
-                                </div>
-                            </a>
-                            <a href="#" class="notification-item unread">
-                                <div class="notification-icon bg-info">
-                                    <i class="fas fa-user-plus"></i>
-                                </div>
-                                <div class="notification-content">
-                                    <div class="notification-title">Nuevo cliente registrado</div>
-                                    <div class="notification-time">Hace 2 horas</div>
-                                </div>
-                            </a>
-                            <a href="#" class="notification-item">
-                                <div class="notification-icon bg-primary">
-                                    <i class="fas fa-info-circle"></i>
-                                </div>
-                                <div class="notification-content">
-                                    <div class="notification-title">Actualización del sistema</div>
-                                    <div class="notification-time">Hace 1 día</div>
-                                </div>
-                            </a>
-                        </div>
-                        <div class="notification-footer">
-                            <a href="#">Ver todas las notificaciones</a>
-                        </div>
-                    </div>
-                </div>
+                {% include 'partials/notifications_js.html' %}
 
                 <!-- Usuario -->
                 {% if user.is_authenticated %}
@@ -248,6 +196,3 @@
         if (pageNameElement) pageNameElement.textContent = pageTitle;
     });
 </script>
-
-{# Incluimos el JS de notificaciones - usa los endpoints en apl_euphoria/urls.py #}
-{% include 'partials/notifications_js.html' %}

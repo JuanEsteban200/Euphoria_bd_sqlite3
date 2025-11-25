@@ -455,7 +455,8 @@ class Notification(models.Model):
     title = models.CharField(max_length=200)
     message = models.TextField(blank=True)
     url = models.CharField(max_length=255, blank=True)
-    icon = models.CharField(max_length=50, blank=True)
+    # Aceptar NULL para compatibilidad con DB existentes y permitir longitudes mayores
+    icon = models.CharField(max_length=255, blank=True, null=True)
     level = models.CharField(max_length=20, choices=LEVELS, default='info')
     read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
