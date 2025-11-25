@@ -461,21 +461,9 @@
 
 <script>
 const datosCuentas = {
-    bancolombia: { 
-        titular: "Euphoria SAS", 
-        numero: "123-456789-0", 
-        qr: "/static/img/qr/bancolombia.png"
-    },
-    nequi: { 
-        titular: "Euphoria Store", 
-        numero: "3012345678", 
-        qr: "/static/img/qr/nequi.png"
-    },
-    daviplata: { 
-        titular: "Euphoria", 
-        numero: "3019876543", 
-        qr: "/static/img/qr/daviplata.png"
-    }
+    bancolombia: { titular: "Euphoria SAS", numero: "123-456789-0", qr: "{% static 'qr/bancolombia.png' %}" },
+    nequi: { titular: "Euphoria Store", numero: "3012345678", qr: "{% static 'qr/nequi.png' %}" },
+    daviplata: { titular: "Euphoria", numero: "3019876543", qr: "{% static 'qr/daviplata.png' %}" }
 };
 
 // ============================================================
@@ -485,12 +473,14 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
     const esPedidoPendiente = {{ pedido_pendiente|yesno:"true,false" }};
     
+    // Si es pedido pendiente O contraentrega → enviar formulario normal
     if (esPedidoPendiente || metodoPago === 'CO') {
-        return true;
+        return true; // Dejar que el formulario se envíe normalmente
     }
     
+    // Si es transferencia → interceptar con AJAX
     if (metodoPago === 'TR') {
-        e.preventDefault();
+        e.preventDefault(); // Evitar envío normal del formulario
         
         const formData = new FormData(this);
         
@@ -505,9 +495,11 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
+                // Guardar pedido_id y total para el modal
                 document.getElementById('pedido_id_input').value = data.pedido_id;
                 document.getElementById('monto').textContent = data.total;
                 
+                // Mostrar modal de pago
                 new bootstrap.Modal(document.getElementById('modalPagoQR')).show();
             } else {
                 Swal.fire('Error', data.error || 'No se pudo crear el pedido', 'error');
@@ -525,29 +517,17 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
 // ============================================================
 function mostrarQR(banco) {
     const d = datosCuentas[banco];
-    if (!d) return;
-
-    document.getElementById('banco-titulo').textContent = {
-        bancolombia: 'Bancolombia',
-        nequi: 'Nequi',
-        daviplata: 'Daviplata'
-    }[banco];
-
+    document.getElementById('banco-titulo').textContent = banco.charAt(0).toUpperCase() + banco.slice(1);
     document.getElementById('titular').textContent = d.titular;
     document.getElementById('numero').textContent = d.numero;
-    document.getElementById('monto').textContent = document.getElementById('monto').textContent || '0'; // ya viene del total
-    document.getElementById('qr-img').src = d.qr + '?v=' + new Date().getTime(); // cache busting
-
+    document.getElementById('qr-img').src = d.qr + '?v=' + new Date().getTime();
     document.getElementById('seleccion-cuenta').style.display = 'none';
     document.getElementById('qr-container').style.display = 'block';
-    
-    setTimeout(() => {
-        document.getElementById('subir-comprobante').style.display = 'block';
-    }, 800);
+    setTimeout(() => document.getElementById('subir-comprobante').style.display = 'block', 1200);
 }
 
 // ============================================================
-// SUBIR COMPROBANTE
+// SUBIR COMPROBANTE DE PAGO
 // ============================================================
 $('#form-comprobante').on('submit', function(e) {
     e.preventDefault();
@@ -570,9 +550,13 @@ $('#form-comprobante').on('submit', function(e) {
     });
 });
 
+// ============================================================
+// CERRAR MODAL Y VOLVER AL CHECKOUT
+// ============================================================
 function cerrarModalYVolver() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
     if (modal) modal.hide();
+    
     setTimeout(() => {
         window.location.href = "{% url 'carrito:checkout' %}?de_comprobante=1";
     }, 300);

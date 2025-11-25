@@ -474,6 +474,19 @@ class PedidoForm(forms.ModelForm):
 
     class Meta:
         model = Pedido
+<<<<<<< HEAD
+        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']
+        widgets = {
+            'id_cliente': Select2Widget(attrs={'class': 'form-control'}),
+            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
+            'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'estado': Select2Widget(attrs={'class': 'form-control'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+
+        }
+
+=======
         fields = [
             'id_cliente',
             'fecha',
@@ -486,6 +499,7 @@ class PedidoForm(forms.ModelForm):
             'id_vendedor',
             'motivo_cancelacion',  # NUEVO
         ]
+>>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
 
         widgets = {
             'id_cliente': autocomplete.ModelSelect2(
@@ -857,53 +871,40 @@ class DetalleVentaForm(forms.ModelForm):
         fields = ['producto', 'cantidad', 'precio_unitario']
         widgets = {
             'producto': forms.Select(attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={
-                'class': 'form-control', 
-                'min': '1',
-                'value': '1'
-            }),
-            'precio_unitario': forms.NumberInput(attrs={
-                'class': 'form-control', 
-                'step': '0.01', 
-                'min': '0'
-            }),
+            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
+            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
         }
 
 
 class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
-        fields = [
-            'id_vendedor', 'id_cliente', 'metodo_pago',
-            'origen', 'estado_pago',          # ← NUEVOS CAMPOS AÑADIDOS
-            'fecha', 'id_pedido', 'notas_internas'
-        ]
+        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
             'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
-            'origen': forms.Select(attrs={'class': 'form-control'}),
-            'estado_pago': forms.Select(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
-            'notas_internas': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notas internas...'}),
         }
 
     def __init__(self, *args, **kwargs):
         self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
         super().__init__(*args, **kwargs)
 
-        # TUS VALIDACIONES ORIGINALES 100% INTACTAS
+        # CORREGIDO: Configurar campos según tipo de venta
         self.fields['id_cliente'].required = self.es_venta_pedido
         self.fields['id_pedido'].required = self.es_venta_pedido
 
-        # Query de pedidos disponibles (adaptada a tu modelo Pedido)
+        # CORREGIDO: Query de pedidos disponibles sin campo 'activo'
         pedidos_disponibles = Pedido.objects.filter(
-            estado_envio__in=['P', 'C']
+            estado__in=['P', 'C']
         ).exclude(
-            id_pedido__in=Venta.objects.filter(id_pedido__isnull=False)
-                                        .exclude(id_venta=self.instance.id_venta if self.instance.pk else None)
-                                        .values_list('id_pedido', flat=True)
+            id_pedido__in=Venta.objects.filter(
+                id_pedido__isnull=False
+            ).exclude(
+                id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
+            ).values_list('id_pedido', flat=True)
         ).order_by('-fecha')
 
         self.fields['id_pedido'].queryset = pedidos_disponibles
@@ -911,16 +912,13 @@ class VentaForm(forms.ModelForm):
         self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
 
+        # CORREGIDO: Preservar valor inicial del pedido
         if self.es_venta_pedido and self.instance and self.instance.id_pedido:
             self.initial['id_pedido'] = self.instance.id_pedido
 
+        # CORREGIDO: Manejar fecha inicial
         if self.instance and self.instance.fecha:
             self.initial['fecha'] = self.instance.fecha.strftime('%Y-%m-%d')
-
-        # Valores por defecto para origen y estado_pago
-        if not self.instance.pk:  # Solo en creación
-            self.fields['origen'].initial = 'WEB' if self.es_venta_pedido else 'PRESENCIAL'
-            self.fields['estado_pago'].initial = 'pendiente'
 
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
@@ -936,31 +934,39 @@ class VentaForm(forms.ModelForm):
         id_cliente = cleaned_data.get('id_cliente')
         id_pedido = cleaned_data.get('id_pedido')
 
-        tipo_venta = self.data.get('tipo_venta_hidden')
-        es_venta_pedido_field = self.data.get('es_venta_pedido')
+        # CORREGIDO: Detectar tipo de venta desde diferentes fuentes de forma más robusta
+        tipo_venta = self.data.get('tipo_venta_hidden')  # Template crear
+        es_venta_pedido_field = self.data.get('es_venta_pedido')  # Template editar
 
-        if tipo_venta:
+        # Determinar si es venta por pedido con múltiples verificaciones
+        if tipo_venta:  # Viene del template crear
             es_venta_pedido = tipo_venta == 'pedido'
-        elif es_venta_pedido_field:
+        elif es_venta_pedido_field:  # Viene del template editar
             es_venta_pedido = es_venta_pedido_field == 'true'
-        else:
+        else:  # Fallback: usar el parámetro del constructor
             es_venta_pedido = self.es_venta_pedido
 
-        print(f"DEBUG: VentaForm.clean - tipo_venta={tipo_venta}, es_venta_pedido_field={es_venta_pedido_field}, es_venta_pedido={es_venta_pedido}")
+        print(
+            f"DEBUG: VentaForm.clean - tipo_venta={tipo_venta}, es_venta_pedido_field={es_venta_pedido_field}, es_venta_pedido={es_venta_pedido}")
         print(f"DEBUG: VentaForm.clean - id_pedido={id_pedido}, id_cliente={id_cliente}")
 
         if es_venta_pedido:
+            # Validaciones para venta por pedido
             if not id_pedido:
                 self.add_error('id_pedido', 'Debe seleccionar un pedido para este tipo de venta.')
             if not id_cliente:
                 self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
-            if id_pedido and id_pedido.estado_envio not in ['P', 'C']:
-                self.add_error('id_pedido', f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
+            if id_pedido and id_pedido.estado not in ['P', 'C']:
+                self.add_error('id_pedido',
+                               f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
             if id_pedido:
-                venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(id_venta=self.instance.id_venta if self.instance.pk else None).first()
+                venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(
+                    id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
+                ).first()
                 if venta_existente:
-                    self.add_error('id_pedido', f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
-        else:
+                    self.add_error('id_pedido',
+                                   f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
+        else:  # Venta presencial
             if id_pedido:
                 self.add_error('id_pedido', 'Las ventas presenciales no deben tener pedido asociado.')
 
@@ -969,7 +975,8 @@ class VentaForm(forms.ModelForm):
 
 # Formsets
 DetalleVentaFormSet = forms.inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True)
-DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1,  can_delete=True)
+DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=DetallePedidoForm, extra=1,
+                                                   can_delete=True)
 
 
 # Formulario básico para Factura (ajusta según necesites)
