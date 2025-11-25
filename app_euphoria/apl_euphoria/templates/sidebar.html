@@ -88,7 +88,7 @@
 
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
-            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="nav-icon"><i class='fas fa-address-book'></i></span>
             <span class="sidebar-text">Usuarios</span>
         </a>
     </li>
@@ -100,6 +100,14 @@
             <span class="sidebar-text">PQR</span>
         </a>
     </li>
+ <!-- respaldo -->
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="#">
+            <span class="nav-icon"><i class="material-icons" style="font-size:20px">cloud_done</i></span>
+            <span class="sidebar-text">Respaldo</span>
+        </a>
+    </li>
+
 </ul>
 
 <!-- Añadido: estilos pequeños para el mensaje de 'no results' -->

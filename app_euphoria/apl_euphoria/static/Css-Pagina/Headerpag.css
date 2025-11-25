@@ -16,8 +16,12 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     gap: 12px; /* Reducido de 15px a 12px */
     min-height: 70px;
+    border: none; /* Sin borde */
+    outline: none; /* Sin outline */
 }
-
+.dropdown-menu {
+    border: none !important;
+}
 .logo img {
     height: 60px;
     width: auto;
@@ -1474,4 +1478,5 @@
       right: -20px;
     }
   }
+
 

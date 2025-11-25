@@ -47,7 +47,8 @@ class ProductoListView(ListView):
        return context
    
 def pagina_ventas(request):
-    productos = Producto.objects.all()
+    # Solo mostrar productos activos en la tienda
+    productos = Producto.objects.filter(estado='A')
     return render(request, "Pagina_Ventas/Pagina-Ventas.html", {"productos": productos})
 # crear producto
 class ProductoCreateView(CreateView):

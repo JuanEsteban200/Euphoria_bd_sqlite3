@@ -16,3 +16,4 @@ def reparar_clientes_sin_email():
             reparados += 0  # No hay campo en Cliente para actualizar, nada que hacer
 
     print(f"Clientes reparados: {reparados}")
+

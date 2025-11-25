@@ -558,7 +558,7 @@ def index(request):
             'cliente': cliente,
         })
 
-    productos = Producto.objects.all()
+    productos = Producto.objects.filter(estado='A')
     context['productos'] = productos
     return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
 
@@ -569,7 +569,8 @@ def gestion(request):
 
 
 def productos(request):
-    productos = Producto.objects.all()
+    # Solo mostrar productos activos en la tienda
+    productos = Producto.objects.filter(estado='A')
     return render(request,'Pagina_ventas/productos.html',{'productos': productos})
 
 

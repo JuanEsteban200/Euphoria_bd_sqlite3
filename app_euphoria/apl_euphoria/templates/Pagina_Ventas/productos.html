@@ -5,13 +5,13 @@
 <title>Productos Cosméticos</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-<link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}">
 <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
+<link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
 
-{%  include "Secciones/headerpag.html"%}
 
+{% include 'Secciones/headerpag.html' %}
 <!-- Sección de Productos -->
-<div id="productos">
+<div id="productos" class="product-section">
   <div class="products-header">
     <h1>Nuestros Productos</h1>
     <p>Descubre nuestra colección completa de productos de belleza</p>
@@ -119,9 +119,38 @@
     </div>
   </div>
 
-</div> <!-- cierre de #productos -->
+</div>
+
 <!-- Estilos específicos de productos (sin afectar header) -->
 <style>
+
+ /* Fondo para la página de productos (aplica porque document.body.classList.add('productos-page') en la plantilla) */
+body.productos-page {
+
+
+  /* O degradado */
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* Si prefieres una imagen de fondo */
+/*
+body.productos-page {
+  background-image: url("/static/img-pagina/fondo.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+*/
+/* Mantener .product-section para el padding y estructura, pero transparente para permitir que el body muestre el gradiente */
+.product-section {
+  padding: 60px 20px;
+  background: transparent; /* ahora el gradiente está en el body */
+  min-height: calc(100vh - 0px); /* asegurar que ocupe al menos la ventana */
+}
 
 #productos {
   margin-top: 125px; /* Ajustado para el header  */
@@ -315,13 +344,15 @@
 .btn-view {
     background: white;
     color: #667eea;
-    border: 2px solid #667eea;
+    border: 1px solid #667eea; /* Borde más sutil */
+    outline: none; /* Sin outline */
 }
 
 .btn-view:hover {
     background: #667eea;
     color: white;
     transform: translateY(-2px);
+    border-color: #667eea; /* Mantener borde al hover */
 }
 
 .no-products {
@@ -412,6 +443,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  border: none; /* Sin borde */
+  outline: none; /* Sin outline */
 }
 
 .close-btn {
@@ -442,6 +475,7 @@
   flex-wrap: nowrap;
   padding: 20px 18px;
   gap: 20px;
+  border: none; /* Sin borde */
   align-items: center;
   overflow: hidden;
 }
@@ -449,6 +483,7 @@
 .modal-image {
   flex: 0 0 320px;
   max-width: 320px;
+  border: none; /* Sin borde */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -456,12 +491,15 @@
 
 .modal-image img {
   width: 100%;
+  border: none; /* Sin borde */
+  outline: none; /* Sin outline */
   max-height: 300px;
   border-radius: 10px;
   object-fit: cover;
 }
 
 .modal-info {
+  border: none; /* Sin borde */
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -626,6 +664,7 @@
 
 .cantidad input {
   width: 45px;
+  outline: none; /* Sin outline al hacer focus */
   height: 32px;
   text-align: center;
   font-size: 15px;
@@ -768,6 +807,14 @@
 }
 
 </style>
+
+<!-- Agregar clase al body solo en esta plantilla -->
+<script>
+  // Aplicar el fondo a toda la página sin afectar otras vistas
+  document.addEventListener('DOMContentLoaded', function() {
+    document.body.classList.add('productos-page');
+  });
+</script>
 
 <!-- Scripts (mantener al final) -->
 <script>
