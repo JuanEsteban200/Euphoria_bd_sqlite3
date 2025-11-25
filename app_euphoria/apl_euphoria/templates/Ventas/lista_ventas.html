@@ -2,6 +2,25 @@
 {% load static %}
 
 {% block title %}Lista de Ventas - Euphoria{% endblock %}
+{% block extra_head %}
+<style>
+  .btn-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+  .btn-gradient-primary:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    color: white;
+  }
+  .btn-gradient-primary:active { transform: translateY(0); }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="card">
@@ -20,126 +39,102 @@
             <th>Vendedor</th>
             <th>Cliente</th>
             <th>Método Pago</th>
-            <th>Tipo de Venta</th>
+            <th>Origen</th>
             <th>Estado Pago</th>
             <th>Fecha</th>
             <th>Total</th>
-            <th>Detalles</th>
+            <th>Pagos</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {% for item in ventas %}
           <tr data-productos='{{ item.detalles_json|safe }}'
-              data-tipo-venta='{{ item.tipo_venta }}'
-              data-venta-id='{{ item.venta.id_venta }}'
-              data-estado-pago='{{ item.venta.estado_pago|default:"PP" }}'>
-            <td class="text-center">
-              {{ item.venta.id_venta }}
-            </td>
+              data-origen='{{ item.venta.origen }}'
+              data-venta-id='{{ item.venta.id_venta }}'>
+            <td class="text-center">{{ item.venta.id_venta }}</td>
+
             <td>
-              <div class="d-flex align-items-center">
-                <div>
-                  <div class="fw-bold">{{ item.venta.id_vendedor.nombre_completo|default:"Sin nombre" }}</div>
-                  <small class="text-muted">ID: {{ item.venta.id_vendedor.id_vendedor }}</small>
-                </div>
-              </div>
+              {% if item.venta.id_vendedor %}
+                <div class="fw-bold">{{ item.venta.id_vendedor.nombre_completo }}</div>
+                <small class="text-muted">ID: {{ item.venta.id_vendedor.id_vendedor }}</small>
+              {% else %}
+                <span class="text-muted">Venta Web</span>
+              {% endif %}
             </td>
+
             <td>
               {% if item.venta.id_cliente %}
-                <div class="d-flex align-items-center">
-                  <div>
-                    <div class="fw-bold">{{ item.venta.id_cliente.nombre_completo }}</div>
-                    <small class="text-muted">{{ item.venta.id_cliente.user.email|default:"Sin email" }}</small>
-                  </div>
-                </div>
+                <div class="fw-bold">{{ item.venta.id_cliente.nombre_completo }}</div>
+                <small class="text-muted">{{ item.venta.id_cliente.user.email|default:"Sin email" }}</small>
               {% else %}
                 <span class="text-muted">Sin cliente</span>
               {% endif %}
             </td>
+
             <td class="text-center">
-              {% if item.venta.metodo_pago %}
-                {{ item.venta.get_metodo_pago_display }}
+              {{ item.venta.get_metodo_pago_display|default:"—" }}
+            </td>
+
+            <!-- ORIGEN: Web o Presencial -->
+            <td class="text-center">
+              {% if item.venta.origen == 'WEB' %}
+                <span class="badge bg-success">Web</span>
               {% else %}
-                <span class="text-muted">Sin método</span>
+                <span class="badge bg-info">Presencial</span>
               {% endif %}
             </td>
+
+            <!-- ESTADO PAGO: igual que en pedidos -->
             <td class="text-center">
-              {% if item.venta.id_pedido %}
-                <span class="fw-bold">Venta por Pedido</span>
+              {% if item.venta.estado_pago == 'pagado' %}
+                <span class="badge bg-success">Pagado</span>
+              {% elif item.venta.estado_pago == 'reembolsado' %}
+                <span class="badge bg-warning text-dark">Reembolsado</span>
               {% else %}
-                <span class="fw-bold">Venta Presencial</span>
+                <span class="badge bg-danger">Pendiente</span>
               {% endif %}
             </td>
-            <td class="text-center">
-              {% if item.venta.estado_pago == 'PA' %}
-                <span class="badge bg-success">
-                  <i class="fas fa-check-circle me-1"></i>Pagado
-                </span>
-              {% elif item.venta.estado_pago == 'PC' %}
-                <span class="badge bg-warning">
-                  <i class="fas fa-clock me-1"></i>Pago Parcial
-                </span>
-              {% elif item.venta.estado_pago == 'CA' %}
-                <span class="badge bg-danger">
-                  <i class="fas fa-times-circle me-1"></i>Cancelado
-                </span>
-              {% else %}
-                <span class="badge bg-secondary">
-                  <i class="fas fa-hourglass-half me-1"></i>Pendiente de Pago
-                </span>
-              {% endif %}
-            </td>
+
             <td class="text-center">
               <div class="fw-bold">{{ item.venta.fecha|date:"d/m/Y" }}</div>
               <small class="text-muted">{{ item.venta.fecha|date:"l" }}</small>
             </td>
+
             <td class="text-end">
               <div class="fw-bold text-success fs-6">${{ item.venta.total|floatformat:2 }}</div>
             </td>
-            <!-- CELDA - Detalles de Pago -->
-            <td class="text-center">
-              <!-- Botón Procesar Pago -->
-              {% if item.venta.estado_pago != 'PA' and item.venta.estado_pago != 'CA' %}
-              <button type="button" class="btn btn-success btn-xs btn-procesar-pago me-1"
-                      data-venta-id="{{ item.venta.id_venta }}"
-                      title="Procesar Pago">
-                <i class="fas fa-credit-card"></i>
-              </button>
-              {% endif %}
 
-              <!-- Botón Ver Historial de Pagos -->
+            <!-- BOTONES DE PAGO -->
+            <td class="text-center">
+              {% if item.venta.estado_pago != 'pagado' and item.venta.estado_pago != 'reembolsado' %}
+                <button type="button" class="btn btn-success btn-xs btn-procesar-pago me-1"
+                        data-venta-id="{{ item.venta.id_venta }}" title="Procesar Pago">
+                  <i class="fas fa-credit-card"></i>
+                </button>
+              {% endif %}
               <button type="button" class="btn btn-warning btn-xs btn-historial-pagos"
-                      data-venta-id="{{ item.venta.id_venta }}"
-                      title="Ver Historial de Pagos">
+                      data-venta-id="{{ item.venta.id_venta }}" title="Historial de Pagos">
                 <i class="fas fa-history"></i>
               </button>
             </td>
+
+            <!-- ACCIONES -->
             <td class="text-center">
-              <button type="button" class="btn btn-info btn-xs btn-ver-detalle me-1"
+              <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
                       data-venta-id="{{ item.venta.id_venta }}" title="Ver detalles">
                 <i class="fas fa-eye"></i>
               </button>
-
               <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
-                 class="btn btn-warning btn-xs btn-editar me-1"
-                 data-url="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
-                 title="Editar">
+                 class="btn btn-warning btn-xs" title="Editar">
                 <i class="fas fa-edit"></i>
               </a>
-
-              <!-- BOTÓN PDF CORREGIDO -->
               <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                 class="btn btn-success btn-xs me-1"
-                 target="_blank"
-                 title="Generar Factura PDF">
+                 class="btn btn-success btn-xs mx-1" target="_blank" title="Factura PDF">
                 <i class="fas fa-file-invoice"></i>
               </a>
-
               <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
-                 class="btn btn-danger btn-xs btn-eliminar"
-                 data-url="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
-                 title="Eliminar">
+                 class="btn btn-danger btn-xs" title="Eliminar">
                 <i class="far fa-trash-alt"></i>
               </a>
             </td>
@@ -147,11 +142,9 @@
           {% empty %}
           <tr>
             <td colspan="10" class="text-center py-5">
-              <div class="text-muted">
-                <i class="fas fa-inbox fa-3x mb-3"></i>
-                <h5>No hay ventas registradas</h5>
-                <p>Crea tu primera venta haciendo clic en "Agregar Venta"</p>
-              </div>
+              <i class="fas fa-inbox fa-3x mb-3 text-muted"></i>
+              <h5>No hay ventas registradas</h5>
+              <p>¡Empieza creando tu primera venta!</p>
             </td>
           </tr>
           {% endfor %}
@@ -321,65 +314,48 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+    <!-- DataTables -->
+    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
+    <link rel="stylesheet"
+          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
+    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- SweetAlert2 -->
-<script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
-// Variable global para manejar el modal de pago
-let ventaSeleccionadaPago = null;
-
-$(document).ready(function () {
-    // Inicializar DataTables con configuración mejorada
-    const table = $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-        pageLength: 10,
-        order: [[0, 'desc']],
-        columnDefs: [
-            {
-                targets: [7], // Columna de total
-                type: 'num',
-                render: function(data, type, row) {
-                    if (type === 'display') {
-                        return data;
-                    }
-                    return parseFloat(data.replace(/[\$,]/g, ''));
+    <!-- Script unificado para DataTable + SweetAlert -->
+    <script>
+    $(document).ready(function () {
+        // INICIALIZACIÓN CORRECTA DE DATATABLES PARA LA TABLA DE VENTAS
+        $('#tabla-ventas').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, "Todos"]],
+            order: [[0, 'desc']], // Ordenar por ID descendente (ventas más recientes primero)
+            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip',
+            language: {
+                url: '{% static "json/es-ES.json" %}',
+                sProcessing: "Procesando...",
+                sLengthMenu: "Mostrar _MENU_ registros",
+                sZeroRecords: "No se encontraron resultados",
+                sEmptyTable: "No hay ventas registradas",
+                sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+                sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+                sSearch: "Buscar:",
+                oPaginate: {
+                    sFirst: "Primero",
+                    sLast: "Último",
+                    sNext: "Siguiente",
+                    sPrevious: "Anterior"
                 }
-            },
-            {
-                targets: [8, 9], // Columnas Detalles y Acciones
-                orderable: false,
-                searchable: false
             }
-        ],
-        language: {
-            "decimal": "",
-            "emptyTable": "No hay información",
-            "info": "Mostrando _START_ a _END_ de _TOTAL_ Entradas",
-            "infoEmpty": "Mostrando 0 a 0 de 0 Entradas",
-            "infoFiltered": "(Filtrado de _MAX_ total entradas)",
-            "infoPostFix": "",
-            "thousands": ",",
-            "lengthMenu": "Mostrar _MENU_ registros",
-            "search": "Buscar:",
-            "zeroRecords": "Sin resultados encontrados",
-            "paginate": {
-                "first": "Primero",
-                "last": "Último",
-                "next": "Siguiente",
-                "previous": "Anterior"
-            }
-        }
-    });
+        });
+
+
 
     // Event handler para el botón "Ver detalles"
     $(document).on('click', '.btn-ver-detalle', function(e) {

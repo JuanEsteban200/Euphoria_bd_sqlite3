@@ -166,7 +166,7 @@ class VentaCreateView(CreateView):
             pedidos_queryset = Pedido.objects.select_related('id_cliente').prefetch_related(
                 'detalles__producto'
             ).filter(
-                estado__in=['P', 'E']  # Pendiente y En proceso
+                estado_pago__in=['P', 'E']  # Pendiente y En proceso
             ).exclude(
                 id_pedido__in=pedidos_ya_procesados
             ).order_by('-fecha')

@@ -3,7 +3,7 @@ from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
-from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
+from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
@@ -17,6 +17,8 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
+from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
+from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
@@ -69,12 +71,17 @@ urlpatterns = [
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
 
-
-    #  Pedido URLs
+    # Pedidos del Carrito (CORREGIDOS)
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
-    path('pedidos/crear/', PedidoCreateView.as_view(), name='pedido_crear'),
-    path('pedidos/<int:pk>/editar/', PedidoUpdateView.as_view(), name='pedido_editar'),
-    path('pedidos/<int:pk>/eliminar/', PedidoDeleteView.as_view(), name='pedido_eliminar'),
+    path('pedidos/<int:pk>/detalle/', PedidoDetailView.as_view(), name='pedido_detalle'),
+    path('pedidos/<int:pk>/editar/', PedidoCarritoUpdateView.as_view(), name='pedido_editar'),
+    path('pedidos/<int:pk>/eliminar/', PedidoCarritoDeleteView.as_view(), name='pedido_eliminar'),
+    # path('pedidos/<int:pedido_id>/cambiar-estado/', cambiar_estado_ajax, name='pedido_cambiar_estado'),
+    path('autocomplete/cliente/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    path('autocomplete/estado/', EstadoAutocomplete.as_view(), name='estado-autocomplete'),
+    path('autocomplete/metodo-pago/', MetodoPagoAutocomplete.as_view(), name='metodo-pago-autocomplete'),
+    path('autocomplete/vendedor/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
+
 
     # Detalle Pedido URLs
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),
@@ -82,14 +89,12 @@ urlpatterns = [
     path('detalles-pedido/<int:pk>/editar/', Detalle_PedidoUpdateView.as_view(), name='detalle_pedido_editar'),
     path('detalles-pedido/<int:pk>/eliminar/', Detalle_PedidoDeleteView.as_view(), name='detalle_pedido_eliminar'),
 
-
     # Pago URLs
     path('pagos/', PagoListView.as_view(), name='pago_lista'),
     path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),
     path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),
     path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),
     path('pago/procesar/<int:venta_id>/', PagoCreateView.as_view(), name='pago_procesar'),
-
     path('pago/confirmar-ajax/', confirmar_pago_ajax, name='confirmar_pago_ajax'),
     path('pago/actualizar/<int:pago_id>/', actualizar_estado_pago, name='pago_actualizar'),
     path('pago/detalle/<int:pago_id>/', detalle_pago, name='pago_detalle'),
@@ -174,6 +179,7 @@ urlpatterns = [
     # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
     path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
     # Endpoint de depuración para ver el valor en sesión (temporal)
+    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
@@ -193,4 +199,6 @@ urlpatterns = [
     path('notifications/mark-read/', views.notifications_mark_read, name='notifications_mark_read'),
     path('notifications/mark-one/<int:pk>/', views.notifications_mark_one_read, name='notifications_mark_one_read'),
 ]
-
+urlpatterns += [
+    path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),
+]
