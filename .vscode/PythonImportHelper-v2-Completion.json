@@ -201,22 +201,6 @@
         "documentation": {}
     },
     {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
         "label": "models",
         "importPath": "django.db",
         "description": "django.db",
@@ -4016,6 +4000,22 @@
         "documentation": {}
     },
     {
+        "label": "OperationalError",
+        "importPath": "django.db.utils",
+        "description": "django.db.utils",
+        "isExtraImport": true,
+        "detail": "django.db.utils",
+        "documentation": {}
+    },
+    {
+        "label": "ProgrammingError",
+        "importPath": "django.db.utils",
+        "description": "django.db.utils",
+        "isExtraImport": true,
+        "detail": "django.db.utils",
+        "documentation": {}
+    },
+    {
         "label": "views",
         "importPath": "customlogin",
         "description": "customlogin",
@@ -5663,7 +5663,16 @@
         "kind": 5,
         "importPath": "app_euphoria.app_euphoria.settings",
         "description": "app_euphoria.app_euphoria.settings",
-        "peekOfCode": "MESSAGE_TAGS = {\n    messages.DEBUG: 'debug',\n    messages.INFO: 'info',\n    messages.SUCCESS: 'success',\n    messages.WARNING: 'warning',\n    messages.ERROR: 'danger',\n}",
+        "peekOfCode": "MESSAGE_TAGS = {\n    messages.DEBUG: 'debug',\n    messages.INFO: 'info',\n    messages.SUCCESS: 'success',\n    messages.WARNING: 'warning',\n    messages.ERROR: 'danger',\n}\n# Controla si la señal debe intentar crear/actualizar UserRole al guardar User\n# Poner a False temporalmente si necesitas evitar la lógica durante migraciones\nCREATE_USERROLE_ON_USER_SAVE = True",
+        "detail": "app_euphoria.app_euphoria.settings",
+        "documentation": {}
+    },
+    {
+        "label": "CREATE_USERROLE_ON_USER_SAVE",
+        "kind": 5,
+        "importPath": "app_euphoria.app_euphoria.settings",
+        "description": "app_euphoria.app_euphoria.settings",
+        "peekOfCode": "CREATE_USERROLE_ON_USER_SAVE = True",
         "detail": "app_euphoria.app_euphoria.settings",
         "documentation": {}
     },
@@ -5929,15 +5938,6 @@
         "documentation": {}
     },
     {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.customlogin.migrations.0001_initial",
-        "description": "app_euphoria.customlogin.migrations.0001_initial",
-        "peekOfCode": "class Migration(migrations.Migration):\n    initial = True\n    dependencies = [\n        migrations.swappable_dependency(settings.AUTH_USER_MODEL),\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='UserRole',\n            fields=[\n                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),",
-        "detail": "app_euphoria.customlogin.migrations.0001_initial",
-        "documentation": {}
-    },
-    {
         "label": "has_role",
         "kind": 2,
         "importPath": "app_euphoria.customlogin.templatetags.role_tags",
@@ -6140,7 +6140,7 @@
         "kind": 2,
         "importPath": "app_euphoria.customlogin.models",
         "description": "app_euphoria.customlogin.models",
-        "peekOfCode": "def create_user_role(sender, instance, created, **kwargs):\n    \"\"\"\n    Signal para crear automáticamente un rol de usuario cuando se crea un User\n    - Superusuarios y staff → ADMIN\n    - Usuarios normales → CLIENTE\n    \"\"\"\n    if created:\n        # Si es superusuario o staff, asignar rol de ADMIN\n        if instance.is_superuser or instance.is_staff:\n            role = 'ADMIN'",
+        "peekOfCode": "def create_user_role(sender, instance, created, **kwargs):\n    # Evitar ejecutar la lógica si está deshabilitado por configuración\n    if not getattr(settings, 'CREATE_USERROLE_ON_USER_SAVE', True):\n        return\n    if created:\n        try:\n            # Si es superusuario o staff, asignar rol de ADMIN\n            if instance.is_superuser or instance.is_staff:\n                role = 'ADMIN'\n            else:",
         "detail": "app_euphoria.customlogin.models",
         "documentation": {}
     },
@@ -6149,7 +6149,7 @@
         "kind": 2,
         "importPath": "app_euphoria.customlogin.models",
         "description": "app_euphoria.customlogin.models",
-        "peekOfCode": "def save_user_role(sender, instance, **kwargs):\n    \"\"\"\n    Signal para actualizar el rol del usuario\n    Si un usuario se convierte en superuser o staff, cambiar su rol a ADMIN\n    \"\"\"\n    if hasattr(instance, 'role'):\n        # Si es superusuario o staff y no tiene rol ADMIN, actualizar\n        if (instance.is_superuser or instance.is_staff) and instance.role.role != 'ADMIN':\n            instance.role.role = 'ADMIN'\n            instance.role.save()",
+        "peekOfCode": "def save_user_role(sender, instance, **kwargs):\n    \"\"\"\n    Signal para actualizar el rol del usuario\n    Si un usuario se convierte en superuser o staff, cambiar su rol a ADMIN\n    Protegido contra errores de BD si la tabla customlogin_userrole no existe aún.\n    \"\"\"\n    # Respetar flag de settings para evitar ejecutar durante migraciones si está deshabilitado\n    if not getattr(settings, 'CREATE_USERROLE_ON_USER_SAVE', True):\n        return\n    try:",
         "detail": "app_euphoria.customlogin.models",
         "documentation": {}
     },

@@ -137,3 +137,7 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
+
+# Controla si la señal debe intentar crear/actualizar UserRole al guardar User
+# Poner a False temporalmente si necesitas evitar la lógica durante migraciones
+CREATE_USERROLE_ON_USER_SAVE = True
