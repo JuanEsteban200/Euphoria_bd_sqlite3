@@ -22,9 +22,11 @@
           <th></th> <th>Id</th>
           <th>Nombre</th>
           <th>Precio</th>
-          <th>Stock</th>
+          <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
+          <th>Descripcion</th>
+          <th>Estado</th>
           <th>Imagen</th>
           <th>Acciones</th>
         </tr>
@@ -35,9 +37,17 @@
           <td></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
-          <td>{{ producto.stock }}</td>
+          <td>{{ producto.cantidades }}</td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
+          <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
+          <td class="text-center">
+            {% if producto.estado == 'A' %}
+              <span class="badge bg-success">Activo</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactivo</span>
+            {% endif %}
+          </td>
           <td class="text-center">
             {% if producto.imagen %}
               <button class="btn btn-outline-info btn-xs btn-ver-imagen" 
@@ -55,17 +65,48 @@
             {% if perms.apl_euphoria.change_producto %}
             <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" 
                class="btn btn-info btn-xs btn-editar" 
-               data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}">
+               data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
+               title="Editar producto">
               <i class="fas fa-edit"></i>
             </a>
+
+            <!-- Botón para cambiar estado -->
+            {% if producto.estado == 'A' %}
+              <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
+                 class="btn btn-warning btn-xs btn-cambiar-estado"
+                 data-nombre="{{ producto.nombre }}"
+                 data-estado="A"
+                 title="Desactivar producto">
+                <i class="fas fa-toggle-on"></i>
+              </a>
+            {% else %}
+              <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
+                 class="btn btn-success btn-xs btn-cambiar-estado"
+                 data-nombre="{{ producto.nombre }}"
+                 data-estado="I"
+                 title="Activar producto">
+                <i class="fas fa-toggle-off"></i>
+              </a>
+            {% endif %}
             {% endif %}
 
             {% if perms.apl_euphoria.delete_producto %}
-            <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" 
-               class="btn btn-danger btn-xs btn-eliminar" 
-               data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}">
-              <i class="far fa-trash-alt"></i>
-            </a>
+              {% if producto.tiene_detalles_venta or producto.tiene_detalles_pedido or producto.tiene_facturas or producto.tiene_compras or producto.tiene_promociones %}
+                <button class="btn btn-secondary btn-xs btn-eliminar-bloqueado"
+                        data-nombre="{{ producto.nombre }}"
+                        data-relaciones="Este producto tiene registros en: {% if producto.tiene_detalles_venta %}Ventas{% endif %}{% if producto.tiene_detalles_pedido %}, Pedidos{% endif %}{% if producto.tiene_facturas %}, Facturas{% endif %}{% if producto.tiene_compras %}, Compras{% endif %}{% if producto.tiene_promociones %}, Promociones{% endif %}"
+                        title="No se puede eliminar: producto con relaciones activas"
+                        data-bs-toggle="tooltip">
+                  <i class="far fa-trash-alt"></i>
+                </button>
+              {% else %}
+                <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}"
+                   class="btn btn-danger btn-xs btn-eliminar"
+                   data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}"
+                   title="Eliminar producto">
+                  <i class="far fa-trash-alt"></i>
+                </a>
+              {% endif %}
             {% endif %}
 
           </td>
@@ -99,6 +140,7 @@
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
@@ -106,7 +148,7 @@
 
 <script>
 $(document).ready(function () {
-    $('#tabla-generica').DataTable({
+    var table = $('#tabla-generica').DataTable({
         responsive: {
             details: { type: 'column' }
         },
@@ -115,12 +157,18 @@ $(document).ready(function () {
             { responsivePriority: 1, targets: 1 },
             { responsivePriority: 2, targets: 2 },
             { responsivePriority: 3, targets: 1 },
-            { orderable: false, searchable: false, targets: [7, 8] }
+            { orderable: false, searchable: false, targets: [8, 9, 10] }
         ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
         language: { url: '../../static/json/es-ES.json' }
+    });
+
+    // Inicializar tooltips de Bootstrap
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
     // Modal de imagen
@@ -146,14 +194,60 @@ $(document).ready(function () {
         });
     });
 
-    // Mensajes flash
+    // Confirmación cambiar estado
+    $(document).on('click', '.btn-cambiar-estado', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var nombreProducto = $(this).data('nombre');
+        var estadoActual = $(this).data('estado');
+        var accion = estadoActual === 'A' ? 'desactivar' : 'activar';
+        var icono = estadoActual === 'A' ? 'warning' : 'success';
+        var textoAccion = estadoActual === 'A' ? 'Desactivar' : 'Activar';
+
+        Swal.fire({
+            title: textoAccion + ' Producto',
+            html: '¿Estás seguro de ' + accion + ' el producto <strong>"' + nombreProducto + '"</strong>?',
+            icon: icono,
+            showCancelButton: true,
+            confirmButtonText: 'Sí, ' + accion,
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: estadoActual === 'A' ? '#ffc107' : '#28a745'
+        }).then(result => {
+            if (result.isConfirmed) window.location.href = url;
+        });
+    });
+
+    // Alerta cuando intentan eliminar producto con relaciones
+    $(document).on('click', '.btn-eliminar-bloqueado', function(e) {
+        e.preventDefault();
+        var nombreProducto = $(this).data('nombre');
+        var relaciones = $(this).data('relaciones');
+
+        Swal.fire({
+            icon: 'error',
+            title: '⚠️ No se puede eliminar',
+            html: '<p>El producto <strong>"' + nombreProducto + '"</strong> está relacionado con otros registros en el sistema.</p>' +
+                  '<p class="text-muted small">' + relaciones + '</p>' +
+                  '<hr>' +
+                  '<p class="mb-0"><i class="fas fa-info-circle"></i> Puedes desactivar el producto usando el botón <strong>Cambiar Estado</strong> <i class="fas fa-toggle-on text-warning"></i>.</p>',
+            showConfirmButton: true,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#6c757d'
+        });
+    });
+
+    // Mensajes flash con iconos apropiados
     {% if messages %}
       {% for message in messages %}
+        var messageType = '{% if "error" in message.tags or "⚠️" in message.message %}error{% elif "success" in message.tags or "✓" in message.message %}success{% else %}info{% endif %}';
+
         Swal.fire({
-            icon: 'success',
+            icon: messageType,
             title: '{{ message|escapejs }}',
-            showConfirmButton: false,
-            timer: 2000
+            showConfirmButton: messageType === 'error',  // Solo mostrar botón en errores
+            confirmButtonText: 'Entendido',
+            timer: messageType === 'success' ? 2000 : undefined,  // 2 segundos para éxito
+            timerProgressBar: messageType === 'success'
         });
       {% endfor %}
     {% endif %}

@@ -121,8 +121,8 @@ class PedidoCreateView(CreateView):
                 for detalle_data in detalles_data:
                     producto = Producto.objects.get(id_producto=detalle_data['producto'])
                     
-                    if detalle_data['cantidad'] > producto.stock:
-                        messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
+                    if detalle_data['cantidad'] > producto.cantidades:
+                        messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.cantidades}')
                         return self.form_invalid(form)
                     
                     detalle = DetallePedido(
@@ -224,8 +224,8 @@ class PedidoUpdateView(UpdateView):
             for detalle_data in detalles_data:
                 producto = get_object_or_404(Producto, id_producto=detalle_data['producto'])
                 
-                if detalle_data['cantidad'] > producto.stock:
-                    messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.stock}')
+                if detalle_data['cantidad'] > producto.cantidades:
+                    messages.error(self.request, f'No hay suficiente stock para {producto.nombre}. Stock disponible: {producto.cantidades}')
                     return self.form_invalid(form)
                 
                 detalle = DetallePedido(

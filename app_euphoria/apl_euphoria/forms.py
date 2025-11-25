@@ -16,6 +16,8 @@ from django_select2.forms import Select2Widget
 from django.forms import inlineformset_factory
 import random
 import string
+# Importar validadores personalizados para imágenes
+from apl_euphoria.validators import validate_image_file, validate_image_size, validate_image_dimensions
 from django.contrib.auth.models import User
 
 # Formulario para crear o editar un vendedor
@@ -285,13 +287,20 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'stock', 'categoria', 'marca', 'imagen']
+        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen']
 
         widgets = {
 
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'precio': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Precio del producto'}),
-            'stock': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock del producto'}),
+            # Forzar en cliente valor mínimo 1 y campo requerido
+            'cantidades': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Cantidad del producto',
+                'required': True,
+                'min': '1',
+                'step': '1'
+            }),
 
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
@@ -309,7 +318,11 @@ class ProductoForm(forms.ModelForm):
                     'data-minimum-input-length': 0,
                 }
             ),
-            'imagen': forms.FileInput(attrs={'class': 'form-control'}),
+            'descripcion_breve': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción breve del producto'}),
+            'imagen': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
         }
      # validacion del nombre
     def clean_nombre(self):
@@ -326,12 +339,20 @@ class ProductoForm(forms.ModelForm):
             raise forms.ValidationError("El precio no puede ser menor de 100.")
         return precio
     # validacion para que el stock no sea menor a 0
-    def clean_stock(self):
-        stock = self.cleaned_data.get('stock')
+    def clean_cantidades(self):
+        """
+        Validar el campo 'cantidades' para que:
+        - sea obligatorio,
+        - sea un número entero válido,
+        - NO sea menor a 0 (permitir 0).
+        Aplica tanto en creación como en edición.
+        """
+        cantidades = self.cleaned_data.get('cantidades')
 
-        if stock is not None and stock <= 0:
-            raise forms.ValidationError("El stock no puede ser menor o igual a 0.")
-        return stock
+        if cantidades is None:
+            raise forms.ValidationError("El campo Cantidad es obligatorio.")
+
+        return cantidades
      # validacion para que no se pueda crear un producto con el mismo nombre
     def clean_nombre(self):
 
@@ -350,6 +371,34 @@ class ProductoForm(forms.ModelForm):
             pass
 
         return nombre_producto
+
+    def clean_imagen(self):
+        """
+        Validar el campo de imagen para asegurar que:
+        - Solo se suban archivos de imagen
+        - El tamaño no exceda 5MB
+        - Las dimensiones sean apropiadas
+        """
+        imagen = self.cleaned_data.get('imagen')
+
+        # Si no hay imagen y estamos editando, no validar (mantener la imagen existente)
+        if not imagen:
+            if self.instance and self.instance.pk and self.instance.imagen:
+                return self.instance.imagen
+            return imagen
+
+        # Si hay una nueva imagen, aplicar validaciones
+        if imagen:
+            # Validar que sea un archivo de imagen válido
+            validate_image_file(imagen)
+
+            # Validar el tamaño del archivo (máx 5MB)
+            validate_image_size(imagen)
+
+            # Validar las dimensiones de la imagen
+            validate_image_dimensions(imagen)
+
+        return imagen
 
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
@@ -420,8 +469,10 @@ class PedidoForm(forms.ModelForm):
             'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
             'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+
         }
+
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -555,9 +606,9 @@ class DetallePedidoForm(forms.ModelForm):
         if cantidad is None or cantidad <= 0:
             raise ValidationError("La cantidad debe ser mayor que 0.")
         if 'producto' in self.cleaned_data and self.cleaned_data['producto']:
-            if cantidad > self.cleaned_data['producto'].stock:
+            if cantidad > self.cleaned_data['producto'].cantidades:
                 raise ValidationError(
-                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].stock}).")
+                    f"La cantidad no puede exceder el stock disponible ({self.cleaned_data['producto'].cantidades}).")
         return cantidad
 
     def clean_precio_unitario(self):
@@ -612,7 +663,7 @@ class VentaForm(forms.ModelForm):
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
@@ -852,12 +903,10 @@ class PagoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         venta_id = kwargs.pop('venta_id', None)
         super(PagoForm, self).__init__(*args, **kwargs)
-
         # Aplicar clase form-control a todos los campos
         for field in self.fields.values():
             if 'class' not in field.widget.attrs:
                 field.widget.attrs['class'] = 'form-control'
-
         # Si se proporciona una venta específica
         if venta_id:
             try:
@@ -867,7 +916,6 @@ class PagoForm(forms.ModelForm):
                 self.fields['cliente'].initial = venta.id_cliente
                 self.fields['cliente'].widget.attrs['readonly'] = True
                 self.fields['monto_total'].initial = venta.total
-
                 # Filtrar solo ventas pendientes de pago
                 self.fields['venta'].queryset = Venta.objects.filter(
                     id_venta=venta_id
@@ -926,7 +974,6 @@ class PagoForm(forms.ModelForm):
             })
 
         return cleaned_data
-
 
 class PagoRapidoForm(forms.Form):
     """Formulario simplificado para pagos rápidos desde la lista de ventas"""
@@ -1000,7 +1047,6 @@ class ActualizarEstadoPagoForm(forms.ModelForm):
             'estado': 'Estado del Pago',
             'observaciones': 'Observaciones'
         }
-
 
 # -------------------------------
 # Formulario de Factura

@@ -31,12 +31,11 @@
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#ventasSubmenu" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
             <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
-            <span class="sidebar-text">Ventas</span>
+            <span class="sidebar-text">Sistema Comercial</span>
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="ventasSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
-            <li><a class="nav-link {% if request.resolver_match.url_name == 'detalle_pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">Detalles de Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
@@ -62,7 +61,7 @@
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
             <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
-            <span class="sidebar-text">Compras</span>
+            <span class="sidebar-text">Negociación</span>
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="comprasSubmenu">

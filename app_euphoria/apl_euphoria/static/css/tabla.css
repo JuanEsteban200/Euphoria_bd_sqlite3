@@ -7,7 +7,12 @@
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
   margin: 24px 0;
+  min-height: 240px; /* asegura altura mínima cuando no hay filas */
+  position: relative;
+  display: block;
 }
+
+/* Ajustes para contenedor estable aun sin datos */
 
 /* Estilos de la tabla */
 .table,
@@ -19,33 +24,32 @@ table {
   border-spacing: 0;
   border: none;
 }
+
 .dataTables_wrapper > .top {
   display: flex;
-  justify-content: space-between; /* izquierda y derecha */
-  align-items: center;             /* verticalmente centrados */
-  gap: 0.75rem;                    /* espacio entre controles */
-  padding: 0.5rem 0.75rem;         /* opcional: mismo fondo/espaciado */
-  flex-wrap: wrap;                 /* que se ajusten en pantallas pequeñas */
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  flex-wrap: wrap;
 }
 
-/* Opcional: asegurar que los controles internos no rompan el layout */
 .dataTables_length,
 .dataTables_filter {
-  margin: 0;               /* quitar márgenes por defecto */
+  margin: 0;
   display: flex;
   align-items: center;
 }
 
-/* Ajustes para que el input de búsqueda no ocupe demasiado */
 .dataTables_filter input {
   min-width: 160px;
   max-width: 320px;
 }
 
-/* Si quieres que la zona izquierda tenga prioridad de ancho */
 .dataTables_length {
   flex: 0 0 auto;
 }
+
 .dataTables_filter {
   flex: 0 0 auto;
 }
@@ -59,8 +63,7 @@ table {
 .table thead th {
   background: transparent;
   color: #fdfdfe;
-  text-decoration: #0f0f0f;
-  font-weight: Bold;
+  font-weight: bold;
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -104,7 +107,28 @@ table {
   border-bottom: 1px solid #f3f0f8;
   transition: all 0.3s ease;
 }
+/* css */
+.table-container {
+  /* permitir desplazamiento horizontal en pantallas grandes y pequeñas */
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 240px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
+}
 
+/* asegurar ancho de tabla y evitar que una sola celda fuerce overflow */
+.table, table {
+  width: 100%;
+  min-width: 680px; /* ajustar según columnas; o quitar si quieres que sea 100% siempre */
+}
+
+/* ajustar columna inicial si se requiere menos ancho */
+.table thead th:first-child,
+.table tbody td:first-child {
+  min-width: 38px; /* reducir si es necesario para pantallas pequeñas */
+}
 .table tbody tr:hover {
   background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
   transform: translateX(4px);
@@ -131,14 +155,17 @@ table {
   text-align: center;
   order: 1;
 }
+
 .table tbody td:first-child .btn-circle {
-  flex-shrink: 0; /* evita que el botón empuje el número */
+  flex-shrink: 0;
 }
+
 .table tbody td:first-child span {
-  order: 1; /* o 2 */
+  order: 1;
 }
+
 .table tbody td:first-child .btn-circle {
-  order: 2; /* o 1 */
+  order: 2;
 }
 
 
@@ -171,6 +198,7 @@ table {
   min-width: 40px;
   height: 40px;
 }
+
 /* boton agregar */
 .btn.btn-primary.btn-sm {
   border: none;
@@ -185,23 +213,22 @@ table {
 }
 
 .btn.btn-primary.btn-sm:hover {
- background-position: right center;
- background-size: 100% auto;
- -webkit-animation: pulse 2s infinite;
- animation: pulse512 1.5s infinite;
+  background-position: right center;
+  background-size: 100% auto;
+  -webkit-animation: pulse 2s infinite;
+  animation: pulse512 1.5s infinite;
 }
+
 @keyframes pulse512 {
- 0% {
-  box-shadow: 0 0 0 0 #05bada66;
- }
-
- 70% {
-  box-shadow: 0 0 0 10px rgb(218 103 68 / 0%);
- }
-
- 100% {
-  box-shadow: 0 0 0 0 rgb(218 103 68 / 0%);
- }
+  0% {
+    box-shadow: 0 0 0 0 #05bada66;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(218 103 68 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(218 103 68 / 0%);
+  }
 }
 
 /* Botón editar */
@@ -352,12 +379,7 @@ table {
   padding: 10px 16px;
   font-size: 0.938rem;
   transition: all 0.3s ease;
-/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
-.form-select:focus {
-  border-color: #9b6cc7;
-  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
-  outline: none;
-
+}
 
 .form-control:focus {
   border-color: #9b6cc7;
@@ -365,7 +387,7 @@ table {
   outline: none;
 }
 
-/* Select personalizado */
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
 .form-select {
   border: 1.5px solid #e9e4f0;
   border-radius: 10px;
@@ -381,12 +403,6 @@ table {
   outline: none;
 }
 
-/* Animaciones de entrada */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
 
 /* Animaciones de entrada */
 @keyframes fadeInUp {
@@ -419,14 +435,55 @@ table {
 
 .table-empty-icon {
   font-size: 3rem;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   opacity: 0.5;
 }
 
 .table-empty-text {
   font-size: 1.125rem;
   font-weight: 500;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+}
+
+/* Centrado y estabilidad cuando la tabla está vacía (DataTables) */
+.table-container .table-empty,
+.table-container .dataTables_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin: 0;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Evita que la celda vacía tenga ancho erróneo y se desborde */
+.dataTables_wrapper table.dataTable td.dataTables_empty {
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #7c5ba8;
+  background: #faf8fc;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none; /* quita animación que a veces compensa ancho */
+  padding: 48px 32px !important;
+  border: none;
+}
+
+/* Asegura que el mensaje vacío no herede transform de hover */
+table.dataTable tbody tr:has(td.dataTables_empty),
+table.dataTable tbody tr:has(td.dataTables_empty):hover {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Evita expansión horizontal inesperada en tablas sin filas */
+table.dataTable,
+.table {
 }
 
 /* Responsive */
@@ -529,4 +586,116 @@ table {
 }
 
 
+/* === ESTILO UNIFICADO DE FORMULARIO CON BORDE GRIS PERMANENTE === */
 
+/* Inputs, textareas y selects normales */
+.form-control,
+.form-select {
+  height: 44px;
+  line-height: 1.5;
+  color: #24282f;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  background-color: #fff;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: none !important;
+}
+
+/* Sin cambios al hacer hover o focus */
+.form-control:hover,
+.form-select:hover,
+.form-control:focus,
+.form-select:focus {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: #fff !important;
+}
+
+/* === Select2 === */
+.select2-container--default .select2-selection--single {
+  background-color: #fff !important;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  height: 44px !important;
+  padding: 6px 12px !important;
+  font-size: 0.938rem !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Texto dentro del select2 */
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: #000000 !important;
+  line-height: 28px !important;
+  padding-left: 0 !important;
+}
+
+/* --- Select2: Ajuste del menú de opciones (dropdown) --- */
+
+/* Contenedor principal del menú desplegable */
+.select2-container--default .select2-dropdown {
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  margin-top: -1px;
+}
+
+/* Menú desplegable del select2 (ya lo tienes, pero confirmamos el fondo) */
+.select2-container--default .select2-results > .select2-results__options {
+    background: #fff !important;
+    padding: 0;
+}
+
+
+/* Sin cambios en hover ni focus */
+.select2-container--default .select2-selection--single:hover,
+.select2-container--default .select2-selection--single:focus,
+.select2-container--default.select2-container--open .select2-selection--single {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* === ESTILO PARA EL CAMPO DE BÚSQUEDA DENTRO DEL MENÚ DESPLEGABLE === */
+
+/* Contenedor del campo de búsqueda */
+.select2-container--default .select2-search--dropdown {
+  padding: 10px 10px 0 10px !important;
+}
+
+/* El campo de input (donde el usuario escribe) */
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  height: 44px !important;
+  line-height: 1.5 !important;
+  color: #24282f !important;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  background-color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 6px 12px !important;
+  width: 100% !important;
+}
+
+/* Evita que cambie de color o borde al hacer focus */
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background: #d9b5f6 !important;
+  color: #222121 !important;
+  font-size: 15px;
+}
+
+/* Ancho total del select2 */
+.select2-container {
+  width: 100% !important;
+}

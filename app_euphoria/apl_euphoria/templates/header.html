@@ -1,17 +1,312 @@
 {% load static %}
-<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
-    <div class="container-fluid">
-        <div class="header">
-            <!-- Sección izquierda: Toggle y título de página -->
-            <div class="page-title">
-                <button class="btn btn-menu-toggle" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="page-info">
-                    <span class="page-breadcrumb">Gestión</span>
-                    <h1 class="page-name" id="pageName">Dashboard</h1>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid">
+            <div class="header">
+<style>
+/* === MODO OSCURO GLOBAL (no forzar a TODOS los elementos) === */
+/* Evitamos usar el selector universal '.dark-mode *' porque rompe
+   componentes que gestionan su propio fondo (dropdowns, modals, etc.)
+   Especialmente en móvil ese selector provoca mezclas de fondos.
+   Aquí aplicamos la paleta dark a contenedores principales sólo. */
+
+/* Evita el selector universal problemático */
+html.dark-mode,
+body.dark-mode,
+.dark-mode {
+    background-color: #1a1a2e !important;
+    color: #e0e0e0 !important;
+}
+
+/* NOTA: no aplicamos '.dark-mode *' global. Si algún componente necesita
+   fondo/colores específicos (dropdowns, tooltips, modals), lo controlan
+   por separado con reglas más concretas para evitar 'parches' visuales. */
+
+/* === MEJORAS RESPONSIVAS PARA DROPDOWNS === */
+@media (max-width: 767px) {
+     /* Base mobile dropdown: neutral (transparent) so class-based rules
+       control the full-card appearance. Keep sizing and overflow only. */
+    .dropdown-menu {
+        position: absolute !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: auto !important;
+        max-height: calc(100vh - var(--navbar-height, 60px) - 16px) !important;
+        margin: 8px !important;
+        transform: none !important;
+        border-radius: 8px !important;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06) !important;
+        z-index: 2050 !important;
+        background: #2a2a4e !important;
+        border: #2a2a4e !important;
+    }
+
+    .dropdown-menu .dropdown-item {
+        background: transparent !important;
+        padding: 12px 16px !important;
+        color: inherit !important;
+    }
+
+    .dropdown-menu .dropdown-header {
+        padding: 12px 16px !important;
+        font-weight: 600 !important;
+        background: transparent !important;
+        border-bottom: none !important;
+    }
+
+    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable
+    tiene la clase adicional mobile-dropdown-open*/
+    .dropdown-menu.mobile-dropdown-open {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 36px #2a2a4e !important;
+    }
+
+    .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dropdown-menu.mobile-dropdown-open .notification-footer {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-bottom: 1px solid #1d1d3bff !important;
+    }
+
+    /* Variantes del modo oscuro para los mismos elementos */
+    .dark-mode .dropdown-menu.mobile-dropdown-open {
+        background-color: #16213e  !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #16213e  !important;
+        box-shadow: 0 12px 36px #16213e  !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
+        background-color: #16213e !important;
+        color: #e0e0e0 !important;
+        border-bottom: 1px solid #191934ff !important;
+    }
+
+    /* Make the 'Cerrar Sesión' item red on mobile (class-based) */
+    .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #dc3545 !important;
+    }
+    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #ff6b6b !important;
+    }
+}
+
+/* HEADER (Navbar) */
+.dark-mode .navbar,
+.dark-mode .navbar-custom,
+.dark-mode .header,
+.dark-mode .page-title,
+.dark-mode .header-actions,
+.dark-mode .container-fluid .row,
+.dark-mode .sticky-top {
+    background-color: #16213e !important;
+    color: #b0b0ff !important;
+}
+
+/* TABLAS - FORZAR CADA FILA */
+.dark-mode table,
+.dark-mode .table,
+.dark-mode thead,
+.dark-mode tbody,
+.dark-mode tr,
+.dark-mode th,
+.dark-mode td {
+    background-color: #1e1e2e !important;
+    color: #e0e0e0 !important;
+    border-color: #2a2a4e !important;
+}
+
+.dark-mode .table thead th {
+    background-color: #16213e !important;
+    color: #b0b0ff !important;
+    font-weight: 600 !important;
+}
+
+.dark-mode .table tbody tr:hover {
+    background-color: #2a2a5e !important;
+}
+
+/* FOOTER - FORZAR POR CLASE O ETIQUETA */
+.dark-mode footer,
+.dark-mode .footer,
+.dark-mode .page-footer,
+.dark-mode .text-center small {
+    background-color: #16213e !important;
+    color: #b0b0e0 !important;
+    border-top: 1px solid #2a2a4e !important;
+}
+
+/* CONTENEDORES */
+.dark-mode .container,
+.dark-mode .container-fluid,
+.dark-mode .content,
+.dark-mode .main-content,
+.dark-mode .card,
+.dark-mode .card-body {
+    background-color: #1a1a2e !important;
+}
+
+/* INPUTS Y BOTONES */
+.dark-mode .form-control,
+.dark-mode .form-select,
+.dark-mode input,
+.dark-mode select {
+    background-color: #2a2a4e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+}
+
+.dark-mode .form-control:focus {
+    background-color: #33335e !important;
+    border-color: #6c63ff !important;
+    box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.25) !important;
+}
+
+/* BOTONES */
+.dark-mode .btn {
+    filter: brightness(0.9) !important;
+}
+
+.dark-mode .btn-primary { background-color: #6c63ff !important; }
+.dark-mode .btn-success { background-color: #28a745 !important; }
+.dark-mode .btn-danger  { background-color: #dc3545 !important; }
+
+/* PAGINACIÓN */
+.dark-mode .pagination .page-link {
+    background-color: #2a2a4e !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+    background-color: #6c63ff !important;
+    color: #fff !important;
+}
+
+/* ICONOS */
+.dark-mode i,
+.dark-mode .fas,
+.dark-mode .fa {
+    color: #b0b0ff !important;
+}
+
+/* TRANSICIONES */
+* { transition: all 0.3s ease !important; }
+
+/* ICONO LUNA → SOL */
+#accessDarkToggle i::before { content: "\f186" !important; }
+.dark-mode #accessDarkToggle i::before { content: "\f185" !important; }
+
+/* Menú de usuario en modo oscuro */
+.dark-mode .user-dropdown {
+    background-color: #1a1a2e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #2a2a4e !important;
+}
+
+.dark-mode .user-dropdown .dropdown-header {
+    background-color: #16213e !important;
+    color: #e0e0e0 !important;
+}
+
+.dark-mode .user-dropdown .dropdown-item {
+    color: #e0e0e0 !important;
+}
+
+.dark-mode .user-dropdown .dropdown-item:hover {
+    background-color: #2a2a5e !important;
+    color: #ffffff !important;
+}
+
+.dark-mode .user-dropdown .dropdown-divider {
+    border-color: #2a2a4e !important;
+}
+
+.dark-mode .user-dropdown .text-danger {
+    color: #ff6b6b !important;
+}
+
+/* Dropdown de notificaciones en modo oscuro - unificado para escritorio y móvil */
+.dark-mode .notification-dropdown {
+    background-color: #16213e !important; /* azul-oscuro del tema */
+    color: #e6e8ff !important;
+    border: 1px solid rgba(8,10,28,0.6) !important;
+    box-shadow: 0 10px 30px rgba(8,10,28,0.6) !important;
+}
+
+.dark-mode .notification-header {
+    background-color: #16213e !important;
+    color: #e6e8ff !important;
+    border-bottom: 1px solid rgba(255,255,255,0.03) !important;
+}
+
+.dark-mode .notification-header h6 {
+    color: #ffffff !important;
+}
+
+.dark-mode .btn-mark-read {
+    color: #6c63ff !important; /* acento primario */
+}
+
+.dark-mode .btn-mark-read:hover {
+    color: #8b82ff !important;
+}
+
+.dark-mode .notification-list {
+    background-color: #1a1a2e !important; /* superficie de items */
+}
+
+.dark-mode .notification-item {
+    border-bottom: 1px solid rgba(255,255,255,0.02) !important;
+    background-color: transparent !important;
+}
+
+.dark-mode .notification-item:hover {
+    background-color: rgba(255,255,255,0.02) !important;
+}
+
+.dark-mode .notification-item.unread {
+    background: linear-gradient(90deg, #151628 0%, #16162e 100%) !important;
+}
+
+.dark-mode .notification-title {
+    color: #bcd2ff !important; /* título con matiz azulado */
+}
+
+.dark-mode .notification-time {
+    color: #98a0c8 !important; /* tiempo en tono tenue */
+}
+
+.dark-mode .notification-content{
+    background-color: #16213e !important;
+}
+.dark-mode .notification-footer {
+    background-color: #16213e !important;
+
+}
+
+.dark-mode .notification-footer a {
+    color: #b0b8ff !important;
+}
+
+.dark-mode .notification-footer a:hover {
+    color: #d0d6ff !important;
+}
+                </style>
+                <!-- Sección izquierda: Toggle y título de página -->
+                <div class="page-title">
+                    <button class="btn btn-menu-toggle" title="Menu" id="sidebarToggle" aria-label="Menú">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="page-info">
+                        <span class="page-breadcrumb">GESTIÓN</span>
+                        <h1 class="page-name" id="pageName">Dashboard</h1>
+                    </div>
                 </div>
-            </div>
 
             <!-- Sección derecha: Notificaciones y usuario -->
             <div class="header-actions">
@@ -20,179 +315,327 @@
 
                 <!-- Usuario -->
                 {% if user.is_authenticated %}
-                    <div class="user-profile dropdown">
-                        <button class="btn btn-user-profile" data-bs-toggle="dropdown">
-                            <span class="user-avatar">
+                <div class="user-profile dropdown">
+                    <button class="btn btn-user-profile" data-bs-toggle="dropdown">
+                        <div class="user-avatar">
+                            <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">{{ user.username }}</span>
+                            <span class="user-role">{% if user.is_superuser %}Superusuario
+          {% elif user.is_staff %}Administrador
+          {% else %}
+            {% with groups=user.groups.all %}
+              {% if groups %}
+                {{ groups.0.name }}
+              {% else %}
+                Vendedor
+              {% endif %}
+            {% endwith %}
+          {% endif %}</span>
+                        </div>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                        <li class="dropdown-header">
+                            <div class="user-avatar-large">
                                 <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                            </span>
-                            <span class="user-info">
-                                <span class="user-name">{{ user.username }}</span>
-                                <span class="user-role">{% if user.is_superuser %}Superusuario
-                                {% elif user.is_staff %}Administrador
-                                {% else %}
-                                    {% with groups=user.groups.all %}
-                                        {% if groups %}
-                                            {{ groups.0.name }}
-                                        {% else %}
-                                            Vendedor
-                                        {% endif %}
-                                    {% endwith %}
-                                {% endif %}</span>
-                            </span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end user-dropdown">
-                            <li class="dropdown-header">
-                                <div class="user-avatar-large">
-                                    <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                                </div>
-                                <div class="user-details">
-                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
-                                    <small>{{ user.email }}</small>
-                                </div>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-user me-2"></i>Mi Perfil
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-cog me-2"></i>Configuración
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="/admin/">
-                                    <i class="fas fa-shield-alt me-2"></i>Panel Admin
-                                </a>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                            </div>
+                            <div class="user-details">
+                                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                <small>{{ user.email }}</small>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-user me-2"></i>Mi Perfil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-cog me-2"></i>Configuración
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/admin/">
+                                <i class="fas fa-shield-alt me-2"></i>Panel Admin
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                            </a>
+                        </li>
+                    </ul>
+                </div>
                 {% else %}
-                    <a class="btn btn-login" href="/login/">
-                        <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
-                    </a>
+                <a class="btn btn-login" href="/login/">
+                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                </a>
                 {% endif %}
             </div>
         </div>
     </div>
 </nav>
 <script>
-    // Reemplaza el bloque de búsqueda de título en `app_euphoria/apl_euphoria/templates/header.html`
-    document.addEventListener('DOMContentLoaded', function () {
-        const pageNameElement = document.getElementById('pageName');
-        const rawPath = window.location.pathname || '/';
-        const path = rawPath.endsWith('/') ? rawPath : rawPath + '/';
+// Reemplaza el bloque de búsqueda de título en `app_euphoria/apl_euphoria/templates/header.html`
+document.addEventListener('DOMContentLoaded', function() {
+  const pageNameElement = document.getElementById('pageName');
+  const rawPath = window.location.pathname || '/';
+  const path = rawPath.endsWith('/') ? rawPath : rawPath + '/';
 
-        const routeTitles = {
-            '/': 'Dashboard',
-            '/dashboard/': 'Dashboard',
+const routeTitles = {
+  '/': 'Dashboard',
+  '/dashboard/': 'Dashboard',
 
-            // Gestión de clientes y personas
-            '/clientes/': 'Clientes',
-            '/clientes/crear/': 'Nuevo Cliente',
-            '/clientes/editar/': 'Editar Cliente',
+  // Gestión de clientes y personas
+  '/clientes/': 'Clientes',
+  '/clientes/crear/': 'Nuevo Cliente',
+  '/clientes/editar/': 'Editar Cliente',
 
-            '/administradores/': 'Administradores',
-            '/administradores/crear/': 'Nuevo Administrador',
-            '/administradores/editar/': 'Editar Administrador',
+  '/administradores/': 'Administradores',
+  '/administradores/crear/': 'Nuevo Administrador',
+  '/administradores/editar/': 'Editar Administrador',
 
-            '/vendedores/': 'Vendedores',
-            '/vendedores/crear/': 'Nuevo Vendedor',
-            '/vendedores/editar/': 'Editar Vendedor',
+  '/vendedores/': 'Vendedores',
+  '/vendedores/crear/': 'Nuevo Vendedor',
+  '/vendedores/editar/': 'Editar Vendedor',
 
-            // Ventas
-            '/ventas/': 'Ventas',
-            '/ventas/crear/': 'Nueva Venta',
-            '/ventas/editar/': 'Editar Venta',
+  // Ventas
+  '/ventas/': 'Ventas',
+  '/ventas/crear/': 'Nueva Venta',
+  '/ventas/editar/': 'Editar Venta',
 
-            // Inventario y productos
-            '/productos/': 'Productos',
-            '/productos/crear/': 'Nuevo Producto',
-            '/productos/editar/': 'Editar Producto',
+  // Inventario y productos
+  '/productos/': 'Productos',
+  '/productos/crear/': 'Nuevo Producto',
+  '/productos/editar/': 'Editar Producto',
 
-            '/categorias/': 'Categorías',
-            '/categorias/crear/': 'Nueva Categoría',
-            '/categorias/editar/': 'Editar Categoría',
+  '/categorias/': 'Categorías',
+  '/categorias/crear/': 'Nueva Categoría',
+  '/categorias/editar/': 'Editar Categoría',
 
-            '/marcas/': 'Marcas de Cosméticos',
-            '/marcas/crear/': 'Nueva Marca',
-            '/marcas/editar/': 'Editar Marca',
+  '/marcas/': 'Marcas de Cosméticos',
+  '/marcas/crear/': 'Nueva Marca',
+  '/marcas/editar/': 'Editar Marca',
 
-            // Compras y proveedores
-            '/compras/': 'Compras',
-            '/compras/crear/': 'Nueva Compra',
-            '/compras/editar/': 'Editar Compra',
+  // Compras y proveedores
+  '/compras/': 'Compras',
+  '/compras/crear/': 'Nueva Compra',
+  '/compras/editar/': 'Editar Compra',
 
-            '/proveedores/': 'Proveedores',
-            '/proveedores/crear/': 'Nuevo Proveedor',
-            '/proveedores/editar/': 'Editar Proveedor',
+  '/proveedores/': 'Proveedores',
+  '/proveedores/crear/': 'Nuevo Proveedor',
+  '/proveedores/editar/': 'Editar Proveedor',
 
-            // Pedidos y detalles
-            '/pedidos/': 'Pedidos',
-            '/pedidos/crear/': 'Nuevo Pedido',
-            '/pedidos/editar/': 'Editar Pedido',
+  // Pedidos y detalles
+  '/pedidos/': 'Pedidos',
+  '/pedidos/crear/': 'Nuevo Pedido',
+  '/pedidos/editar/': 'Editar Pedido',
 
-            '/detalles-pedido/': 'Detalles del Pedido',
+  '/detalles-pedido/': 'Detalles del Pedido',
 
-            // Pagos y facturas
-            '/pagos/': 'Pagos',
-            '/pagos/crear/': 'Nuevo Pago',
-            '/pagos/editar/': 'Editar Pago',
+  // Pagos y facturas
+  '/pagos/': 'Pagos',
+  '/pagos/crear/': 'Nuevo Pago',
+  '/pagos/editar/': 'Editar Pago',
 
-            '/facturas/': 'Facturas',
-            '/facturas/crear/': 'Nueva Factura',
-            '/facturas/editar/': 'Editar Factura',
+  '/facturas/': 'Facturas',
+  '/facturas/crear/': 'Nueva Factura',
+  '/facturas/editar/': 'Editar Factura',
 
-            // Promociones
-            '/promociones/': 'Promociones',
-            '/promociones/crear/': 'Nueva Promoción',
-            '/promociones/editar/': 'Editar Promoción',
+  // Promociones
+  '/promociones/': 'Promociones',
+  '/promociones/crear/': 'Nueva Promoción',
+  '/promociones/editar/': 'Editar Promoción',
 
-            // PQR
-            '/pqrs/': 'PQR',
-            '/pqrs/crear/': 'Nuevo PQR',
-            '/pqrs/editar/': 'Editar PQR',
+  // PQR
+  '/pqrs/': 'PQR',
+  '/pqrs/crear/': 'Nuevo PQR',
+  '/pqrs/editar/': 'Editar PQR',
 
-            // Otras páginas
-            '/productos_pag/': 'Catálogo de Productos',
-            '/ubicacion_pag/': 'Ubicación',
-            '/comentarios_pag/': 'Comentarios',
+  // Otras páginas
+  '/productos_pag/': 'Catálogo de Productos',
+  '/ubicacion_pag/': 'Ubicación',
+  '/comentarios_pag/': 'Comentarios',
 
-            // Configuración y autenticación
-            '/configuracion/': 'Configuración',
-            '/login/': 'Iniciar Sesión',
-            '/logout/': 'Cerrar Sesión',
-        };
+  // Configuración y autenticación
+  '/configuracion/': 'Configuración',
+  '/login/': 'Iniciar Sesión',
+  '/logout/': 'Cerrar Sesión',
+};
 
 
-        // Ordenar por longitud de la ruta (las más específicas primero)
-        const entries = Object.entries(routeTitles).sort((a, b) => b[0].length - a[0].length);
+  // Ordenar por longitud de la ruta (las más específicas primero)
+  const entries = Object.entries(routeTitles).sort((a, b) => b[0].length - a[0].length);
 
-        let pageTitle = 'Gestión';
-        for (const [route, title] of entries) {
-            const normalizedRoute = route.endsWith('/') ? route : route + '/';
-            if (normalizedRoute === '/' && path === '/') {
-                pageTitle = title;
-                break;
-            }
-            if (path === normalizedRoute || (normalizedRoute !== '/' && path.startsWith(normalizedRoute))) {
-                pageTitle = title;
-                break;
-            }
+  let pageTitle = 'Gestión';
+  for (const [route, title] of entries) {
+    const normalizedRoute = route.endsWith('/') ? route : route + '/';
+    if (normalizedRoute === '/' && path === '/') {
+      pageTitle = title;
+      break;
+    }
+    if (path === normalizedRoute || (normalizedRoute !== '/' && path.startsWith(normalizedRoute))) {
+      pageTitle = title;
+      break;
+    }
+  }
+
+    if (pageNameElement) pageNameElement.textContent = pageTitle;
+});
+
+// Sistema de Modo Oscuro
+document.addEventListener('DOMContentLoaded', function () {
+    const darkModeToggle = document.getElementById('accessDarkToggle');
+    const html = document.documentElement;
+    const body = document.body;
+    const icon = darkModeToggle.querySelector('i');
+
+    function applyDarkTheme() {
+        document.documentElement.style.setProperty('--color-fondo', '#1a1a2e');
+        document.documentElement.style.setProperty('--sidebar-bg', '#16213e');
+        document.documentElement.style.setProperty('--text-primary', '#e0e0e0');
+        document.documentElement.style.setProperty('--border-color', '#2a2a4e');
+    }
+
+    function applyLightTheme() {
+        document.documentElement.style.removeProperty('--color-fondo');
+        document.documentElement.style.removeProperty('--color-texto');
+        document.documentElement.style.removeProperty('--sidebar-bg');
+        document.documentElement.style.removeProperty('--sidebar-hover');
+        document.documentElement.style.removeProperty('--text-primary');
+        document.documentElement.style.removeProperty('--text-secondary');
+        document.documentElement.style.removeProperty('--border-color');
+    }
+
+    function enableDarkMode() {
+        html.classList.add('dark-mode');
+        body.classList.add('dark-mode');
+        applyDarkTheme();
+        localStorage.setItem('darkMode', 'enabled');
+        icon.classList.remove('fa-moon');
+        icon.classList.add('fa-sun');
+        darkModeToggle.setAttribute('aria-pressed', 'true');
+    }
+
+    function disableDarkMode() {
+        html.classList.remove('dark-mode');
+        body.classList.remove('dark-mode');
+        applyLightTheme();
+        localStorage.setItem('darkMode', 'disabled');
+        icon.classList.remove('fa-sun');
+        icon.classList.add('fa-moon');
+        darkModeToggle.setAttribute('aria-pressed', 'false');
+    }
+
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        enableDarkMode();
+    } else {
+        disableDarkMode();
+    }
+
+    darkModeToggle.addEventListener('click', function () {
+        if (html.classList.contains('dark-mode')) {
+            disableDarkMode();
+        } else {
+            enableDarkMode();
         }
-
-        if (pageNameElement) pageNameElement.textContent = pageTitle;
     });
+
+    if (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        enableDarkMode();
+    }
+});
+
+// Funcionalidad para marcar notificaciones como leídas
+document.addEventListener('DOMContentLoaded', function() {
+    const markReadBtn = document.querySelector('.btn-mark-read');
+    const notificationBadge = document.querySelector('.notification-badge');
+
+    if (markReadBtn) {
+        markReadBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const unreadItems = document.querySelectorAll('.notification-item.unread');
+            unreadItems.forEach(item => item.classList.remove('unread'));
+            if (notificationBadge) {
+                notificationBadge.style.display = 'none';
+            }
+        });
+    }
+});
+
+// Inicializar dropdowns usando el API de Bootstrap directamente
+document.addEventListener('DOMContentLoaded', function() {
+    const btns = document.querySelectorAll('.btn-notification, .btn-user-profile');
+    btns.forEach(function(btn) {
+        try {
+            // Crear un dropdown de Bootstrap programáticamente
+            const bsDropdown = new bootstrap.Dropdown(btn, {
+                autoClose: true,      // cerrar al hacer click fuera
+                display: 'static'     // evitar que el menú se posicione automáticamente
+            });
+
+            // Al abrir, posicionar el menú bajo el navbar en móvil
+            // Cuando se muestra el dropdown, en móvil añadimos una clase
+            // y dejamos que el CSS (máxima prioridad en dark-mode-overrides.css)
+            // se encargue de la posición y el aspecto. Evitamos usar estilos
+            // inline que rompen la cascada y dificultan mantener paridad con
+            // la vista de escritorio.
+            btn.addEventListener('shown.bs.dropdown', function() {
+                const isMobile = window.matchMedia('(max-width: 767px)').matches;
+                if (!isMobile) return;
+
+                const menu = btn.nextElementSibling;
+                if (!menu || !menu.classList.contains('dropdown-menu')) return;
+
+                // Añadir clase que activa las reglas de CSS para dropdown móvil
+                menu.classList.add('mobile-dropdown-open');
+                // Limpieza defensiva: eliminar estilos inline que puedan venir de
+                // otros scripts o reglas y que interfieran con la clase CSS.
+                // Sólo tocamos propiedades relacionadas con fondo/posición.
+                try {
+                    ['background', 'backgroundColor', 'backgroundImage', 'position', 'top', 'left', 'right', 'width', 'maxHeight', 'overflowY', 'transform', 'zIndex', 'border'].forEach(function(prop) {
+                        menu.style[prop] = '';
+                    });
+                    // Si el menú tiene atributo style vacío, lo removemos para limpieza
+                    if (menu.getAttribute('style') && menu.getAttribute('style').trim() === '') {
+                        menu.removeAttribute('style');
+                    }
+                } catch (e) {
+                    // No queremos romper si algún navegador no soporta algo
+                    console.warn('Mobile dropdown cleanup failed:', e);
+                }
+            });
+
+            // Al cerrar, limpiar estilos inline
+            btn.addEventListener('hidden.bs.dropdown', function() {
+                const menu = btn.nextElementSibling;
+                if (!menu) return;
+
+                // Eliminar la clase móvil para que el CSS vuelva al estado original
+                menu.classList.remove('mobile-dropdown-open');
+            });
+
+            // En móvil, cerrar al hacer click en un item del menú
+            const menu = btn.nextElementSibling;
+            if (menu) {
+                menu.addEventListener('click', function(e) {
+                    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+                    if (!isMobile) return;
+
+                    // Si es un enlace o botón dentro del menú, cerrar después de un momento
+                    const clickedItem = e.target.closest('a, button');
+                    if (clickedItem && !clickedItem.classList.contains('btn-mark-read')) {
+                        setTimeout(function() { bsDropdown.hide(); }, 150);
+                    }
+                });
+            }
+        } catch (e) {
+            console.warn('Error initializing dropdown for', btn, e);
+        }
+    });
+});
 </script>

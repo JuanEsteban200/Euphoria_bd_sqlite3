@@ -12,17 +12,15 @@
 body {
     font-family: 'Arial', sans-serif;
     margin: 0;
-    padding: 20px;
+    padding: 0;
     background-color: #f9f3f3;
     color: #333;
 }
 
-
-
 .back-button:hover {
     color: #d14d8b; /* Color rosa más oscuro al hacer hover */
     transform: scale(1.05);
-    text-shadow: 0 5px 15px rgba(209, 77, 139, 0.4);
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 .back-button:hover::before {
@@ -39,11 +37,13 @@ body {
     color: #d14d8b;
     font-size: 2.5rem;
     margin-bottom: 10px;
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 .products-header p {
     color: #666;
     font-size: 1.1rem;
+    text-shadow: none; /* SIN SOMBRA */
 }
 
 /* Filtros de categoría */
@@ -241,7 +241,7 @@ body {
             max-width: 1800px;
             margin: 0 auto;
         }
-        
+
         .section-title {
             font-family: 'Montserrat', sans-serif;
             color: var(--primary-color);
@@ -250,7 +250,7 @@ body {
             text-align: center;
             position: relative;
         }
-        
+
         .section-title::after {
             content: '';
             display: block;
@@ -259,14 +259,14 @@ body {
             background: var(--primary-color);
             margin: 15px auto 0;
         }
-        
+
         .section-subtitle {
             color: var(--gray-color);
             margin-bottom: 50px;
             text-align: center;
             font-size: 1.1rem;
         }
-        
+
         /* Grid de productos */
         .product-grid {
             display: grid;
@@ -274,7 +274,7 @@ body {
             gap: 30px;
             margin-bottom: 50px;
         }
-        
+
         /* Tarjeta de producto */
         .product-card {
             background: white;
@@ -284,12 +284,12 @@ body {
             transition: transform 0.3s, box-shadow 0.3s;
             position: relative;
         }
-        
+
         .product-card:hover {
             transform: translateY(-10px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
-        
+
         .product-badge {
             position: absolute;
             top: 0px;
@@ -302,69 +302,69 @@ body {
             font-weight: bold;
             z-index: 2;
         }
-        
+
         .product-badge.new {
             background: var(--primary-color);
         }
-        
+
         .product-badge.sale {
             background: #e74c3c;
         }
-        
+
         .product-img-container {
             position: relative;
             overflow: hidden;
             height: 250px;
         }
-        
-        
-        
+
+
+
         .product-card:hover .product-img {
             transform: scale(1.05);
         }
-        
+
         .product-info {
             padding: 20px;
         }
-        
+
         .product-name {
             font-family: 'Montserrat', sans-serif;
             color: var(--dark-color);
             margin-bottom: 10px;
             font-size: 1.3rem;
         }
-        
+
         .product-desc {
             color: var(--gray-color);
             margin-bottom: 15px;
             font-size: 0.95rem;
             line-height: 1.5;
         }
-        
+
         .product-price-container {
             margin: 15px 0;
         }
-        
+
         .product-price {
             font-weight: bold;
             color: var(--secondary-color);
             font-size: 1.4rem;
         }
-        
+
         .old-price {
             text-decoration: line-through;
             color: var(--gray-color);
             font-size: 1rem;
             margin-right: 10px;
         }
-        
+
         /* Controles de cantidad */
         .quantity-controls {
             display: flex;
             align-items: center;
             margin: 15px 0;
         }
-        
+
         .quantity-btn {
             width: 35px;
             height: 35px;
@@ -378,12 +378,12 @@ body {
             justify-content: center;
             transition: var(--transition);
         }
-        
+
         .quantity-btn:hover {
             background: var(--secondary-color);
             color: white;
         }
-        
+
         .quantity-input {
             width: 50px;
             text-align: center;
@@ -393,7 +393,7 @@ body {
             border-radius: 5px;
             padding: 5px;
         }
-        
+
 /* Botones de acción */
 .product-actions {
     display: flex;
@@ -413,7 +413,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     font-size: 0.9rem;
 }
 
@@ -619,15 +619,15 @@ body {
     .modal-body {
         flex-direction: row;
     }
-    
+
     .modal-img-container {
         flex: 1;
     }
-    
+
     .modal-info {
         flex: 1;
     }
-    
+
     .modal-img {
         max-height: 400px;
     }
@@ -637,46 +637,46 @@ body {
     .products-header h1 {
         font-size: 1.8rem;
     }
-    
+
     .products-header p {
         font-size: 1rem;
     }
-    
+
     .category-buttons button {
         padding: 6px 15px;
         font-size: 0.8rem;
     }
-    
+
     .products-container {
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
         gap: 15px;
     }
-    
+
     .product-img-container {
         height: 200px;
     }
-    
+
     .product-info {
         padding: 15px;
     }
-    
+
     .product-name, .product-title {
         font-size: 1.1rem;
     }
-    
+
     .btn {
         font-size: 0.8rem;
         padding: 8px;
     }
-    
+
     .modal-content {
         margin: 20px auto;
     }
-    
+
     .modal-title {
         font-size: 1.3rem;
     }
-    
+
     .modal-price {
         font-size: 1.4rem;
     }
@@ -686,35 +686,35 @@ body {
     .products-container {
         grid-template-columns: 1fr;
     }
-    
+
     .product-actions {
         flex-direction: column;
     }
-    
+
     .btn {
         width: 100%;
     }
-    
+
     .modal-header {
         padding: 10px 15px;
     }
-    
+
     .modal-title {
         font-size: 1.2rem;
     }
-    
+
     .close-modal {
         font-size: 1.5rem;
     }
-    
+
     .modal-img-container {
         padding: 15px;
     }
-    
+
     .modal-info {
         padding: 15px;
     }
-    
+
     .modal-actions {
         flex-direction: column;
     }
