@@ -242,7 +242,7 @@ $(document).ready(function() {
             pedidos.forEach(function(pedido) {
                 const option = $('<option>', {
                     value: pedido.id_pedido,
-                    text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre_completo || 'Sin cliente'} - ${pedido.estado}`
+                    text: `Pedido #${pedido.id_pedido} - ${pedido.cliente_nombre_completo || 'Sin cliente'} - ${pedido.estado_pago}`
                 });
                 $pedidoField.append(option);
             });
@@ -338,7 +338,7 @@ $(document).ready(function() {
                                 <p><strong>Fecha:</strong> ${pedido.fecha}</p>
                             </div>
                             <div class="col-md-6">
-                                <p><strong>Estado:</strong> ${pedido.estado}</p>
+                                <p><strong>Estado:</strong> ${pedido.estado_pago}</p>
                                 <p><strong>Total:</strong> $${parseFloat(pedido.total || 0).toFixed(2)}</p>
                             </div>
                         </div>

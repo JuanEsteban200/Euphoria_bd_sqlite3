@@ -130,54 +130,74 @@ class Vendedor(models.Model):
         return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
 
 class Venta(models.Model):
+    # === ORIGEN: solo Web o Presencial ===
+    ORIGEN_CHOICES = [
+        ('PRESENCIAL', 'Presencial'),
+        ('WEB', 'Web'),
+    ]
+
+   
+    ESTADO_PAGO_CHOICES = [
+        ('pagado', 'Pagado'),
+        ('pendiente', 'Pendiente'),
+        ('reembolsado', 'Reembolsado'),
+    ]
+
     id_venta = models.AutoField(primary_key=True)
-    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
+    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE, null=True, blank=True)
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
     metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
-    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    fecha = models.DateField()
-    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)  # Permitir nulos
+    
+  
+    origen = models.CharField(max_length=11, choices=ORIGEN_CHOICES, default='PRESENCIAL')
+    estado_pago = models.CharField(max_length=12, choices=ESTADO_PAGO_CHOICES, default='pendiente')
+
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fecha = models.DateField(default=timezone.now)
+    id_pedido = models.ForeignKey('carrito.PedidoCarrito', on_delete=models.SET_NULL, null=True, blank=True)
+    notas_internas = models.TextField(blank=True, null=True)
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-fecha', '-id_venta']
+        verbose_name = 'Venta'
+        verbose_name_plural = 'Ventas'
 
     def __str__(self):
-        return f"Venta {self.id_venta}"
+        origen = self.get_origen_display()
+        return f"Venta #{self.id_venta} - {origen} - ${self.total}"
 
     def save(self, *args, **kwargs):
-        # CORRECCIÓN: No calcular total automáticamente en save()
-        # El total se calculará manualmente en las views
+        if not self.fecha:
+            self.fecha = timezone.now().date()
         super().save(*args, **kwargs)
 
     def calcular_total(self):
-        """Método separado para calcular el total"""
-        if self.pk:  # Solo si ya tiene ID
+        if self.pk:
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
 
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles_venta')
     cantidad = models.IntegerField(default=1)
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
-    subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
+    precio_unitario = models.DecimalField(max_digits=12, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=12, decimal_places=2, editable=False)
 
     def save(self, *args, **kwargs):
-        # Calcular subtotal antes de guardar
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
-
-        # CORRECCIÓN: Actualizar el total de la venta DESPUÉS de guardar el detalle
         if self.venta_id:
             self.actualizar_total_venta()
 
     def actualizar_total_venta(self):
-        """Actualiza el total de la venta asociada"""
         if self.venta and self.venta.pk:
-            total = sum(detalle.subtotal for detalle in self.venta.detalles.all())
-            # Usar update() para evitar llamar save() recursivo
+            total = sum(d.subtotal for d in self.venta.detalles.all())
             Venta.objects.filter(pk=self.venta.pk).update(total=total)
 
     def __str__(self):
-        return f"{self.producto} (x{self.cantidad}) - ${self.subtotal}"
+        return f"{self.producto.nombre} x{self.cantidad} - ${self.subtotal}"
 
 
 class Pedido(models.Model):
@@ -654,8 +674,6 @@ class Pqr(models.Model):
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
 
-<<<<<<< HEAD
-=======
 class Estado(models.Model):
     ESTADOS_ENVIO = [
         ('pendiente', 'Pendiente'),
@@ -685,4 +703,3 @@ class Estado(models.Model):
     def __str__(self):
         return self.get_nombre_display()
 
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
