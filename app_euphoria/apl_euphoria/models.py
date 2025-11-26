@@ -449,3 +449,46 @@ class Pqr(models.Model):
         return f"{self.nombre} - {self.calificacion}"
 
 
+class Backup(models.Model):
+    ESTADO_CHOICES = [
+        ('P', 'Pendiente'),
+        ('C', 'Completado'),
+        ('F', 'Fallido'),
+    ]
+
+    TIPO_CHOICES = [
+        ('M', 'Manual'),
+        ('A', 'Automático'),
+    ]
+
+    id_backup = models.AutoField(primary_key=True)
+    nombre_archivo = models.CharField(max_length=255)
+    ruta_archivo = models.CharField(max_length=500)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    tamanio = models.BigIntegerField(help_text="Tamaño en bytes")
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
+    tipo = models.CharField(max_length=1, choices=TIPO_CHOICES, default='M')
+    usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
+    descripcion = models.TextField(blank=True, null=True)
+    mensaje_error = models.TextField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['-fecha_creacion']
+        verbose_name = 'Backup'
+        verbose_name_plural = 'Backups'
+
+    def __str__(self):
+        return f"Backup {self.id_backup} - {self.nombre_archivo} ({self.get_estado_display()})"
+
+    @property
+    def tamanio_mb(self):
+        """Retorna el tamaño en MB"""
+        return round(self.tamanio / (1024 * 1024), 2)
+
+    @property
+    def es_antiguo(self):
+        """Verifica si el backup tiene más de 30 días"""
+        from datetime import timedelta
+        return timezone.now() - self.fecha_creacion > timedelta(days=30)
+
+

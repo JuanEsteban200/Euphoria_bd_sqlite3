@@ -18,3 +18,5 @@ from .models import *
 (admin.site.register(Administrador))
 (admin.site.register(Promocion))
 (admin.site.register(Pqr))
+(admin.site.register(Backup))
+

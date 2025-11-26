@@ -100,13 +100,16 @@
             <span class="sidebar-text">PQR</span>
         </a>
     </li>
- <!-- respaldo -->
+
+    <!-- Respaldo (Solo para Administradores) -->
+    {% if user.is_authenticated and user.administrador %}
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="#">
-            <span class="nav-icon"><i class="material-icons" style="font-size:20px">cloud_done</i></span>
+        <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
+            <span class="nav-icon"><i class="fas fa-database"></i></span>
             <span class="sidebar-text">Respaldo</span>
         </a>
     </li>
+    {% endif %}
 
 </ul>
 

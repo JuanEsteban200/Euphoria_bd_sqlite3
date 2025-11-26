@@ -82,10 +82,18 @@ WSGI_APPLICATION = 'app_euphoria.wsgi.application'
 # Base de datos
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'euphoria_db',    # Nombre que creaste en la base de datos
+        'USER': 'root',           # el usuario que uses
+        'PASSWORD': 'ju@n12082006',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        }
     }
 }
+
 
 # Validadores de contraseñas
 AUTH_PASSWORD_VALIDATORS = [

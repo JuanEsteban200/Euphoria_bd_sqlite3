@@ -20,6 +20,10 @@ from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, Vent
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
+from apl_euphoria.Views.respaldos.views import (
+    BackupListView, crear_backup, descargar_backup, eliminar_backup,
+    restaurar_backup, limpiar_backups_manual
+)
 
 app_name = 'apl_euphoria'
 
@@ -187,5 +191,13 @@ urlpatterns = [
     path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
     path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
     path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
-    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar'),
+
+    # Backup URLs
+    path('backups/', BackupListView.as_view(), name='backup_lista'),
+    path('backups/crear/', crear_backup, name='backup_crear'),
+    path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
+    path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
+    path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
+    path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 ]

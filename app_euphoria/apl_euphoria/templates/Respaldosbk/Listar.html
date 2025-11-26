@@ -1,0 +1,399 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Gestión de Backups - Euphoria{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Gestión de Copias de Seguridad</h3>
+            <div>
+                <button id="btn-crear-backup" class="btn btn-crear-backup btn-sm me-2">
+    <i class="fas fa-database me-1"></i> Crear Backup
+</button>
+                <a href="{% url 'apl_euphoria:backup_limpiar' %}"
+       class="btn btn-limpiar-antiguos btn-sm"
+       onclick="return confirm('¿Desea eliminar backups con más de 30 días?')">
+        <i class="fas fa-broom me-1"></i> Limpiar Antiguos
+    </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Filtros -->
+            <div class="filtros-container mb-3">
+                <form method="get" class="row g-3" id="filtro-form">
+                    <!-- Filtro por estado -->
+                    <div class="col-md-3">
+                        <select name="estado" class="form-select auto-submit">
+                            <option value="">Todos los estados</option>
+                            <option value="P" {% if request.GET.estado == 'P' %}selected{% endif %}>Pendiente</option>
+                            <option value="C" {% if request.GET.estado == 'C' %}selected{% endif %}>Completado</option>
+                            <option value="F" {% if request.GET.estado == 'F' %}selected{% endif %}>Fallido</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por tipo -->
+                    <div class="col-md-3">
+                        <select name="tipo" class="form-select auto-submit">
+                            <option value="">Todos los tipos</option>
+                            <option value="M" {% if request.GET.tipo == 'M' %}selected{% endif %}>Manual</option>
+                            <option value="A" {% if request.GET.tipo == 'A' %}selected{% endif %}>Automático</option>
+                        </select>
+                    </div>
+
+                    <!-- Fecha desde -->
+                    <div class="col-md-2">
+                        <input type="date" name="desde" class="form-control auto-submit"
+                               value="{{ request.GET.desde }}" placeholder="Desde">
+                    </div>
+
+                    <!-- Fecha hasta -->
+                    <div class="col-md-2">
+                        <input type="date" name="hasta" class="form-control auto-submit"
+                               value="{{ request.GET.hasta }}" placeholder="Hasta">
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="col-md-2">
+                        <a href="{% url 'apl_euphoria:backup_lista' %}" class="btn btn-secondary w-100">
+                            <i class="fas fa-times me-1"></i> Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabla de backups -->
+            <table id="tabla-backups" class="table table-bordered table-striped dt-responsive nowrap"
+                   style="width:100%">
+                <thead>
+                <tr>
+                     <th></th><th>ID</th>
+                    <th>Nombre Archivo</th>
+                    <th>Fecha Creación</th>
+                    <th>Tamaño (MB)</th>
+                    <th>Estado</th>
+                    <th>Tipo</th>
+                    <th>Usuario</th>
+                    <th>Descripción</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for backup in backups %}
+                    <tr data-backup-id="{{ backup.id_backup }}">
+                        <td> </td><td>{{ backup.id_backup }}</td>
+                        <td>
+                            <i class="fas fa-file-archive text-info"></i>
+                            {{ backup.nombre_archivo }}
+                        </td>
+                        <td>{{ backup.fecha_creacion|date:"d/m/Y H:i:s" }}</td>
+                        <td>
+                            {% if backup.tamanio_mb %}
+                                {{ backup.tamanio_mb }} MB
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if backup.estado == 'C' %}
+                                <span class="badge bg-success">Completado</span>
+                            {% elif backup.estado == 'P' %}
+                                <span class="badge bg-warning">Pendiente</span>
+                            {% elif backup.estado == 'F' %}
+                                <span class="badge bg-danger">Fallido</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if backup.tipo == 'M' %}
+                                <span class="badge bg-primary">Manual</span>
+                            {% else %}
+                                <span class="badge bg-info">Automático</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if backup.usuario %}
+                                {{ backup.usuario.nombre }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if backup.descripcion %}
+                                {{ backup.descripcion|truncatewords:10 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if backup.estado == 'C' %}
+                                <a href="{% url 'apl_euphoria:backup_descargar' backup.id_backup %}"
+                                   class="btn btn-info btn-xs"
+                                   title="Descargar">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <button class="btn btn-success btn-xs btn-restaurar"
+                                        data-backup-id="{{ backup.id_backup }}"
+                                        data-backup-nombre="{{ backup.nombre_archivo }}"
+                                        title="Restaurar">
+                                    <i class="fas fa-undo"></i>
+                                </button>
+                            {% endif %}
+                            <button class="btn btn-danger btn-xs btn-eliminar"
+                                    data-backup-id="{{ backup.id_backup }}"
+                                    data-backup-nombre="{{ backup.nombre_archivo }}"
+                                    title="Eliminar">
+                                <i class="far fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+{% block extra_scripts %}
+    <!-- DataTables -->
+    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
+    <link rel="stylesheet"
+          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
+    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+
+     <style>
+        .btn-crear-backup {
+            border: none;
+            color: #fff;
+            background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%);
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0.6em 1.5em;
+            transition: scale 0.2s ease;
+        }
+
+        .btn-crear-backup:hover {
+            scale: 1.05;
+        }
+
+        .btn-crear-backup:active {
+            scale: 0.95;
+        }
+
+    /* Botón Limpiar Antiguos */
+    .btn-limpiar-antiguos {
+        border: none;
+        color: #fff;
+        background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%);
+        border-radius: 20px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 0.6em 1.5em;
+        transition: scale 0.2s ease;
+    }
+
+    .btn-limpiar-antiguos:hover {
+        scale: 1.05;
+    }
+
+    .btn-limpiar-antiguos:active {
+        scale: 0.95;
+    }
+    </style>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Inicializar DataTable
+            $('#tabla-backups').DataTable({
+                responsive: {
+      details: {
+        type: 'column'
+      }
+    },
+    columnDefs: [
+      {
+        className: 'control',
+        orderable: false,
+        targets: 0
+      },
+      {
+        responsivePriority: 1,
+        targets: 1 // Acciones (la última columna)
+      }
+    ],
+
+                autoWidth: false,
+                order: [[2, 'desc']], // Ordenar por fecha descendente
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+                language: {
+                    url: '{% static "json/es-ES.json" %}',
+                    sProcessing: "Procesando...",
+                    sZeroRecords: "No se encontraron backups",
+                    sEmptyTable: "No hay backups disponibles",
+                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ backups",
+                    sInfoEmpty: "Mostrando 0 de 0 backups",
+                    sInfoFiltered: "(filtrado de _MAX_ backups totales)",
+                    sSearch: "Buscar:",
+                    oPaginate: {
+                        sFirst: "Primero",
+                        sLast: "Último",
+                        sNext: "Siguiente",
+                        sPrevious: "Anterior"
+                    }
+                }
+            });
+
+            // Auto-submit en filtros
+            $('.auto-submit').on('change', function () {
+                $('#filtro-form').submit();
+            });
+
+            // Crear backup
+            $('#btn-crear-backup').on('click', function () {
+                const btn = $(this);
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Creando...');
+
+                $.ajax({
+                    url: '{% url "apl_euphoria:backup_crear" %}',
+                    type: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        Swal.fire({
+                            title: '¡Éxito!',
+                            text: response.message,
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire({
+                            title: 'Error',
+                            text: response ? response.message : 'Error al crear el backup',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false).html('<i class="fas fa-database me-1"></i> Crear Backup');
+                    }
+                });
+            });
+
+            // Eliminar backup
+            $(document).on('click', '.btn-eliminar', function () {
+                const backupId = $(this).data('backup-id');
+                const backupNombre = $(this).data('backup-nombre');
+
+                Swal.fire({
+                    title: '¿Eliminar backup?',
+                    text: `¿Está seguro de eliminar el backup "${backupNombre}"? Esta acción no se puede deshacer.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `/backups/${backupId}/eliminar/`,
+                            type: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            success: function (response) {
+                                Swal.fire({
+                                    title: '¡Eliminado!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    confirmButtonText: 'OK'
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function (xhr) {
+                                const response = xhr.responseJSON;
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: response ? response.message : 'Error al eliminar el backup',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Restaurar backup
+            $(document).on('click', '.btn-restaurar', function () {
+                const backupId = $(this).data('backup-id');
+                const backupNombre = $(this).data('backup-nombre');
+
+                Swal.fire({
+                    title: '¿Restaurar backup?',
+                    html: `<p>¿Está seguro de restaurar el backup <strong>"${backupNombre}"</strong>?</p>
+                           <p class="text-danger"><i class="fas fa-exclamation-triangle"></i>
+                           <strong>ADVERTENCIA:</strong> Esta acción sobrescribirá todos los datos actuales de la base de datos.</p>
+                           <p>Se recomienda crear un backup actual antes de restaurar.</p>`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, restaurar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Restaurando...',
+                            text: 'Por favor espere, esto puede tomar varios minutos.',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
+                        $.ajax({
+                            url: `/backups/${backupId}/restaurar/`,
+                            type: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            success: function (response) {
+                                Swal.fire({
+                                    title: '¡Restaurado!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    confirmButtonText: 'OK'
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function (xhr) {
+                                const response = xhr.responseJSON;
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: response ? response.message : 'Error al restaurar el backup',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
