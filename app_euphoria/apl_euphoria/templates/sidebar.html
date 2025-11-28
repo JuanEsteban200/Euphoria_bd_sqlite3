@@ -15,13 +15,13 @@
         
         <div class="search-container">
             <i class="fas fa-search"></i>
-            <input type="text" class="sidebar-search-input" placeholder="Search...">
+            <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
         </div>
         
 <ul class="sidebar-menu">
     <!-- Dashboard -->
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/dashboard/">
             <span class="nav-icon"><i class="fas fa-home"></i></span>
             <span class="sidebar-text">Dashboard</span>
         </a>
@@ -31,12 +31,11 @@
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#ventasSubmenu" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
             <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
-            <span class="sidebar-text">Ventas</span>
+            <span class="sidebar-text">Sistema Comercial</span>
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="ventasSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
-            <li><a class="nav-link {% if request.resolver_match.url_name == 'detalle_pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:detalle_pedido_lista' %}">Detalles de Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
@@ -62,7 +61,7 @@
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
             <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
-            <span class="sidebar-text">Compras</span>
+            <span class="sidebar-text">Negociación</span>
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="comprasSubmenu">
@@ -85,6 +84,15 @@
         </ul>
     </li>
 
+    <!-- usuarios -->
+
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
+            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="sidebar-text">Usuarios</span>
+        </a>
+    </li>
+
     <!-- Otros -->
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">
@@ -94,10 +102,19 @@
     </li>
 </ul>
 
-
+<!-- Añadido: estilos pequeños para el mensaje de 'no results' -->
+<style>
+    .sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
+    .sidebar-search-input{ width: calc(100% - 40px); }
+    /* Resaltado de resultado de búsqueda */
+    .sidebar .search-match {
+        background: rgba(155,108,199,0.07);
+        border-left: 4px solid #9b6cc7;
+        color: #2d3748;
+    }
+</style>
 
     </div>
 
-
-   
-    
+<!-- Añadido: script que gestiona la búsqueda en el sidebar -->
+<script src="{% static 'Js/sidebar-search.js' %}"></script>

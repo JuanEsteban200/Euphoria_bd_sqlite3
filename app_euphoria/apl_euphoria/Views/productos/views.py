@@ -11,6 +11,8 @@ from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
+from django.db.models import Exists, OuterRef
+from django.db.models.deletion import ProtectedError
 
 # Vista para listar productos
 class ProductoListView(ListView): 
@@ -19,8 +21,18 @@ class ProductoListView(ListView):
     context_object_name = 'productos'   
     
     def get_queryset(self):
-        return self.model.objects.all()
-    
+        # Anotar cada producto con un indicador de si tiene relaciones
+        from apl_euphoria.models import DetalleVenta, DetallePedido, Factura, Compra, Promocion
+
+        queryset = self.model.objects.annotate(
+            tiene_detalles_venta=Exists(DetalleVenta.objects.filter(producto=OuterRef('pk'))),
+            tiene_detalles_pedido=Exists(DetallePedido.objects.filter(producto=OuterRef('pk'))),
+            tiene_facturas=Exists(Factura.objects.filter(producto=OuterRef('pk'))),
+            tiene_compras=Exists(Compra.objects.filter(producto=OuterRef('pk'))),
+            tiene_promociones=Exists(Promocion.objects.filter(producto=OuterRef('pk')))
+        )
+        return queryset
+
     
     #@method_decorator(login_required)
     def dispatch(self, request, *args, **kwargs):
@@ -134,21 +146,95 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.delete_producto"
     
-    #formato del mensaje de swetalert2
-    def form_valid(self, form):
-        messages.success(self.request, '¡Producto eliminado con éxito!')
-        return super().form_valid(form)
-    
-    
-
-    #@method_decorator(login_required)
-    def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Eliminar Producto'
-       
-       return context
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Eliminar Producto'
+        # Verificar si tiene relaciones
+        producto = self.get_object()
+        context['tiene_relaciones'] = producto.tiene_relaciones()
+
+        # Detallar qué relaciones tiene
+        relaciones = []
+        if producto.detalles.exists():
+            relaciones.append(f"Ventas ({producto.detalles.count()})")
+        if producto.detalles_pedido.exists():
+            relaciones.append(f"Pedidos ({producto.detalles_pedido.count()})")
+        if producto.factura_set.exists():
+            relaciones.append(f"Facturas ({producto.factura_set.count()})")
+        if producto.compra_set.exists():
+            relaciones.append(f"Compras ({producto.compra_set.count()})")
+        if producto.promocion_set.exists():
+            relaciones.append(f"Promociones ({producto.promocion_set.count()})")
+
+        context['relaciones'] = relaciones
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+
+        # Si el producto tiene relaciones, no permitir eliminación
+        if self.object.tiene_relaciones():
+            messages.error(
+                request,
+                f'⚠️ No se puede eliminar el producto "{self.object.nombre}" porque está relacionado con otros registros. '
+                'El producto ha sido desactivado en su lugar.'
+            )
+            # Desactivar en lugar de eliminar
+            self.object.estado = 'I'
+            self.object.save()
+            return redirect(self.success_url)
+
+        # Si no tiene relaciones, proceder con eliminación normal
+        try:
+            response = super().delete(request, *args, **kwargs)
+            messages.success(request, f'✓ Producto "{self.object.nombre}" eliminado correctamente.')
+            return response
+        except ProtectedError as e:
+            messages.error(
+                request,
+                f'⚠️ No se puede eliminar el producto "{self.object.nombre}" porque está protegido por el sistema. '
+                'El producto ha sido desactivado en su lugar.'
+            )
+            self.object.estado = 'I'
+            self.object.save()
+            return redirect(self.success_url)
+
+    def dispatch(self, request, *args, **kwargs):
+        print("Interceptando en dispatch")
+        return super().dispatch(request, *args, **kwargs)
+
+def producto_detalle_json(request, id_producto):
+        producto = Producto.objects.get(id_producto=id_producto)
+        data = {
+            'nombre': producto.nombre,
+            'precio': producto.precio,
+            'descripcion': producto.descripcion_breve,
+            'imagen_url': producto.imagen.url if producto.imagen else '',
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
+            # puedes personalizarlo
+        }
+        return JsonResponse(data)
+
+
+@login_required
+def producto_cambiar_estado(request, pk):
+    """Vista para alternar el estado del producto entre Activo/Inactivo"""
+    producto = get_object_or_404(Producto, pk=pk)
+
+    if producto.estado == 'A':
+        producto.estado = 'I'
+        messages.success(request, f'✓ Producto "{producto.nombre}" desactivado correctamente.')
+    else:
+        producto.estado = 'A'
+        messages.success(request, f'✓ Producto "{producto.nombre}" activado correctamente.')
+
+    producto.save()
+    return redirect('apl_euphoria:producto_lista')
+
+
+def ubicacion(request):
+    """Vista para mostrar la página de ubicación"""
+    return render(request, 'Pagina_Ventas/ubicacion.html')

@@ -52,15 +52,58 @@ class ItemCarrito(models.Model):
 
 
 class PedidoCarrito(models.Model):
-    """Modelo para los pedidos/órdenes de compra"""
+    """Modelo para los pedidos/órdenes de compra desde el carrito"""
+
+    # Estado general del pedido
     ESTADO_CHOICES = [
-        ('pendiente', 'Pendiente de Pago'),
-        ('pagado', 'Pagado'),
+        ('pendiente', 'Pendiente'),
         ('procesando', 'Procesando'),
         ('enviado', 'Enviado'),
         ('entregado', 'Entregado'),
         ('cancelado', 'Cancelado'),
     ]
+
+    # Estado del envío
+    ESTADO_ENVIO_CHOICES = [
+        ('pendiente', 'Pendiente'),
+        ('en_transito', 'En tránsito'),
+        ('entregado', 'Entregado'),
+        ('devuelto', 'Devuelto'),
+        ('cancelado', 'Cancelado'),
+    ]
+
+    # 🔹 ESTADO DE PAGO MEJORADO
+    ESTADO_PAGO_CHOICES = [
+        ('no_pagado', 'No Pagado'),
+        ('pendiente_aprobacion', 'Pendiente Aprobación'),
+        ('pagado', 'Pagado'),
+        ('reembolsado', 'Reembolsado'),
+    ]
+    estado_pago = models.CharField(
+        max_length=20,
+        choices=ESTADO_PAGO_CHOICES,
+        default='no_pagado'
+    )
+
+    # 🔹 MÉTODO DE PAGO (NUEVO)
+    METODO_PAGO_CHOICES = [
+        ('EF', 'Efectivo'),
+        ('CO', 'Contra entrega'),
+        ('TC', 'Tarjeta de crédito'),
+        ('TD', 'Tarjeta de débito'),
+        ('TR', 'Transferencia bancaria'),
+        ('NE', 'Nequi'),
+        ('DA', 'Daviplata'),
+        ('PSE', 'PSE'),
+    ]
+    
+    # 🔹 NUEVOS CAMPOS
+    comprobante = models.FileField(
+        upload_to='comprobantes/',
+        null=True,
+        blank=True,
+        help_text="Comprobante de pago (transferencia, Nequi, Daviplata)"
+    )
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
     numero_pedido = models.CharField(max_length=20, unique=True, editable=False)
@@ -70,6 +113,7 @@ class PedidoCarrito(models.Model):
     telefono = models.CharField(max_length=20)
     email = models.EmailField()
     direccion = models.CharField(max_length=255)
+    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True, help_text="Dirección secundaria (opcional)")
     ciudad = models.CharField(max_length=100)
     departamento = models.CharField(max_length=100)
     codigo_postal = models.CharField(max_length=10, blank=True, null=True)
@@ -78,6 +122,23 @@ class PedidoCarrito(models.Model):
     # Información del pedido
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    # 🔹 Nuevos campos de envío y pago
+    empresa_envio = models.CharField(max_length=100, blank=True, null=True)
+    numero_guia = models.CharField(max_length=50, blank=True, null=True)
+    estado_envio = models.CharField(max_length=20, choices=ESTADO_ENVIO_CHOICES, default='pendiente')
+    estado_pago = models.CharField(max_length=20, choices=ESTADO_PAGO_CHOICES, default='no_pagado')
+
+    # 🔹 Nuevo campo método de pago
+    metodo_pago = models.CharField(
+        max_length=5,
+        choices=METODO_PAGO_CHOICES,
+        default='CO',
+        help_text="Método de pago elegido por el cliente"
+    )
+
+    # Motivo de cancelación
+    motivo_cancelacion = models.TextField(blank=True, null=True, help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
 
     # Fechas
     fecha_creacion = models.DateTimeField(auto_now_add=True)
@@ -93,7 +154,6 @@ class PedidoCarrito(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.numero_pedido:
-            # Generar número de pedido único
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
@@ -118,4 +178,3 @@ class DetallePedidoCarrito(models.Model):
         # Calcular subtotal automáticamente
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
-

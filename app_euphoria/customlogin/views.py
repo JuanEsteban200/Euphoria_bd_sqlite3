@@ -164,15 +164,15 @@ def perfil_cliente(request):
     """
     Vista del panel de perfil del cliente
     """
-    # Obtener o crear el perfil del cliente
+    user = request.user
+
+    # Crear o obtener el cliente usando el campo correcto (user)
     cliente, created = Cliente.objects.get_or_create(
-        user=request.user,
+        user=user,
         defaults={
-            'username': request.user.username,
-            'nombre_completo': request.user.get_full_name() or request.user.username,
-            'email': request.user.email or '',
+            'nombre_completo': user.get_full_name() or user.username,
             'Tipo_documento': '',
-            'numero_documento': f"TEMP-{request.user.id}",
+            'numero_documento': f"TEMP-{user.id}",
             'numero_telefono': '',
         }
     )
@@ -189,7 +189,7 @@ def perfil_cliente(request):
     context = {
         'cliente': cliente,
         'perfil_completo': perfil_completo,
-        'user': request.user,
+        'user': user,
     }
 
     return render(request, 'customlogin/perfil_cliente.html', context)

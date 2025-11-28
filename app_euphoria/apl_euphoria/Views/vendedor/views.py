@@ -59,6 +59,7 @@ class VendedorCreateView(CreateView):
 
     # Mensaje de éxito que se mostrará con SweetAlert2
     def form_valid(self, form):
+        # No forzamos asignar el user actual: el formulario se encarga de crear/actualizar el User
         messages.success(self.request, '¡Vendedor creado con éxito!')
         return super().form_valid(form)
 

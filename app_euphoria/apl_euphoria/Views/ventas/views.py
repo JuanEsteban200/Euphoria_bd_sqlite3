@@ -121,14 +121,14 @@ class VentaCreateView(CreateView):
 
         # Cargar productos para el formulario
         try:
-            productos = Producto.objects.select_related('categoria', 'marca').filter(stock__gt=0)
+            productos = Producto.objects.select_related('categoria', 'marca').filter(cantidades__gt=0)
             productos_list = []
             for producto in productos:
                 producto_dict = {
                     'id_producto': producto.id_producto,
                     'nombre': producto.nombre,
                     'precio': float(producto.precio),
-                    'stock': producto.stock,
+                    'cantidades': producto.cantidades,
                     'categoria': producto.categoria.nombre if producto.categoria else '',
                     'marca': producto.marca.nombre if producto.marca else ''
                 }
@@ -166,7 +166,7 @@ class VentaCreateView(CreateView):
             pedidos_queryset = Pedido.objects.select_related('id_cliente').prefetch_related(
                 'detalles__producto'
             ).filter(
-                estado__in=['P', 'E']  # Pendiente y En proceso
+                estado_pago__in=['P', 'E']  # Pendiente y En proceso
             ).exclude(
                 id_pedido__in=pedidos_ya_procesados
             ).order_by('-fecha')
@@ -242,7 +242,7 @@ class VentaCreateView(CreateView):
                     producto = Producto.objects.get(id_producto=detalle_data['producto'])
 
                     # Verificar stock disponible
-                    if producto.stock < detalle_data['cantidad']:
+                    if producto.cantidades < detalle_data['cantidad']:
                         raise ValueError(f'Stock insuficiente para {producto.nombre}')
 
                     detalle = DetalleVenta(
@@ -255,7 +255,7 @@ class VentaCreateView(CreateView):
                     total_calculado += detalle.subtotal
 
                     # Actualizar stock del producto
-                    producto.stock -= detalle_data['cantidad']
+                    producto.cantidades -= detalle_data['cantidad']
                     producto.save()
 
                 venta.total = total_calculado
@@ -292,7 +292,7 @@ class VentaCreateView(CreateView):
                 total_calculado = Decimal('0.00')
                 for detalle_pedido in venta.id_pedido.detalles.all():
                     # Verificar stock
-                    if detalle_pedido.producto.stock < detalle_pedido.cantidad:
+                    if detalle_pedido.producto.cantidades < detalle_pedido.cantidad:
                         raise ValueError(f'Stock insuficiente para {detalle_pedido.producto.nombre}')
 
                     detalle_venta = DetalleVenta(
@@ -305,7 +305,7 @@ class VentaCreateView(CreateView):
                     total_calculado += detalle_venta.subtotal
 
                     # Actualizar stock
-                    detalle_pedido.producto.stock -= detalle_pedido.cantidad
+                    detalle_pedido.producto.cantidades -= detalle_pedido.cantidad
                     detalle_pedido.producto.save()
 
                 venta.total = total_calculado
@@ -353,7 +353,7 @@ class VentaUpdateView(UpdateView):
                     'id_producto': p.id_producto,
                     'nombre': p.nombre,
                     'precio': float(p.precio),
-                    'stock': p.stock
+                    'cantidades': p.cantidades
                 } for p in productos
             ]
             context['productos_json'] = json.dumps(productos_list, cls=DecimalEncoder)
@@ -387,7 +387,7 @@ class VentaUpdateView(UpdateView):
                         ):
                             # Este detalle fue eliminado, restaurar stock
                             producto = detalle_original.producto
-                            producto.stock += detalle_original.cantidad
+                            producto.cantidades += detalle_original.cantidad
                             producto.save()
 
                     # Guardar detalles y calcular total
@@ -434,7 +434,7 @@ class VentaDeleteView(DeleteView):
                 # Restaurar stock de productos
                 for detalle in venta.detalles.all():
                     producto = detalle.producto
-                    producto.stock += detalle.cantidad
+                    producto.cantidades += detalle.cantidad
                     producto.save()
 
                 # Si la venta está asociada a un pedido, cambiar estado del pedido

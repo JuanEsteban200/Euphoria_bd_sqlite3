@@ -195,7 +195,11 @@ body.preload * {
 .main-content {
     margin-left: var(--sidebar-w);
     padding: 34px 16px;
+<<<<<<< HEAD
     background-color: #ffffff;
+=======
+    background: linear-gradient(135deg, #e6ecf4 0%, #cfc7f5 100%);
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     min-height: 100vh;
     transition: margin-left 0.3s ease;
 }
@@ -232,21 +236,36 @@ body.preload * {
 }
 
 /* =================== HEADER =================== */
+<<<<<<< HEAD
 /* === NAVBAR MODERNO === */
 .navbar-custom {
   background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
+=======
+.navbar-custom {
+    background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     border-bottom: 1px solid #e9e4f0;
     box-shadow: 0 2px 12px rgba(124, 91, 168, 0.08);
     padding: 14px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+<<<<<<< HEAD
     margin-left: var(--sidebar-w);
     transition: margin-left 0.3s ease, background 0.3s ease;
     z-index: 1000;
 }
 .sidebar-collapsed .navbar-custom {
     margin-left: var(--sidebar-w-collapsed);
+=======
+    margin-left: var(--sidebar-w, 0);
+    transition: margin-left 0.3s ease, background 0.3s ease;
+    z-index: 1000;
+}
+
+.sidebar-collapsed .navbar-custom {
+    margin-left: var(--sidebar-w-collapsed, 0);
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .navbar-custom .container-fluid {
@@ -255,6 +274,10 @@ body.preload * {
 
 .header {
     display: flex;
+<<<<<<< HEAD
+=======
+    color: #3699ff !important;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     justify-content: space-between;
     align-items: center;
     width: 100%;
@@ -279,6 +302,10 @@ body.preload * {
     justify-content: center;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(124, 91, 168, 0.3);
+<<<<<<< HEAD
+=======
+    flex-shrink: 0;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .btn-menu-toggle:hover {
@@ -316,7 +343,38 @@ body.preload * {
 .header-actions {
     display: flex;
     align-items: center;
+<<<<<<< HEAD
     gap: 1rem;
+=======
+    gap: 0.75rem;
+}
+
+/* === BOTÓN DE ACCESIBILIDAD (Modo Oscuro) === */
+.btn-accessibility {
+    background: #ffffff;
+    border: 1.5px solid #e9e4f0;
+    color: #4a5568;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.btn-accessibility:hover {
+    background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
+}
+
+.btn-accessibility i {
+    font-size: 1.125rem;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 /* === NOTIFICACIONES === */
@@ -336,6 +394,10 @@ body.preload * {
     justify-content: center;
     transition: all 0.3s ease;
     position: relative;
+<<<<<<< HEAD
+=======
+    flex-shrink: 0;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .btn-notification:hover {
@@ -378,7 +440,10 @@ body.preload * {
     }
 }
 
+<<<<<<< HEAD
 /* Dropdown de notificaciones */
+=======
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 .notification-dropdown {
     width: 380px;
     padding: 0;
@@ -558,6 +623,13 @@ body.preload * {
     font-weight: 600;
     color: #2d3748;
     line-height: 1;
+<<<<<<< HEAD
+=======
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .user-role {
@@ -571,6 +643,31 @@ body.preload * {
     font-size: 0.75rem;
 }
 
+<<<<<<< HEAD
+=======
+/* Botón de login */
+.btn-login {
+    background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+    border: none;
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.4);
+    color: #ffffff;
+}
+
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 /* Dropdown de usuario */
 .user-dropdown {
     width: 280px;
@@ -652,6 +749,516 @@ body.preload * {
     margin: 0;
     border-color: #e9e4f0;
 }
+<<<<<<< HEAD
+=======
+
+/* =================== MEDIA QUERIES RESPONSIVAS =================== */
+
+/* Tablets (768px - 991px) */
+@media (max-width: 991px) {
+    .navbar-custom {
+        margin-left: 0;
+        padding: 10px 16px;
+    }
+
+    .notification-dropdown {
+        width: 340px;
+        right: 0 !important;
+    }
+
+    .user-dropdown {
+        width: 260px;
+        right: 0 !important;
+    }
+}
+
+/* Móviles grandes (576px - 767px) */
+@media (max-width: 767px) {
+    .navbar-custom {
+        padding: 10px 14px;
+    }
+
+    .header {
+        gap: 0.75rem;
+    }
+
+    .page-title {
+        gap: 0.65rem;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .btn-menu-toggle {
+        width: 40px;
+        height: 40px;
+    }
+
+    .page-info {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    /* GESTIÓN SIEMPRE VISIBLE */
+    .page-breadcrumb {
+        font-size: 0.688rem;
+        letter-spacing: 0.4px;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .page-name {
+        font-size: 1.125rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* BOTONES EN HORIZONTAL */
+    .header-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        flex-shrink: 0;
+        flex-wrap: nowrap !important;
+    }
+
+    .btn-accessibility,
+    .btn-notification {
+        width: 40px;
+        height: 40px;
+    }
+
+    .btn-accessibility i,
+    .btn-notification i {
+        font-size: 1.05rem;
+    }
+
+    .notification-badge {
+        width: 17px;
+        height: 17px;
+        font-size: 0.563rem;
+        top: -3px;
+        right: -3px;
+    }
+
+    /* USUARIO COMPLETO CON ROL */
+    .btn-user-profile {
+        padding: 0.4rem 0.65rem !important;
+        gap: 0.5rem !important;
+        height: 40px;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* MOSTRAR INFO DEL USUARIO */
+    .user-info {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.1rem !important;
+    }
+
+    .user-name {
+        font-size: 0.813rem;
+        max-width: 100px;
+    }
+
+    .user-role {
+        font-size: 0.688rem;
+        display: block !important;
+    }
+
+    .btn-user-profile .fa-chevron-down {
+        display: block !important;
+        font-size: 0.688rem;
+    }
+
+    /* LOGIN BUTTON */
+    .btn-login {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.813rem;
+        height: 40px;
+    }
+
+    .btn-login .me-2 {
+        margin-right: 0.4rem !important;
+    }
+
+    .btn-login .login-text {
+        display: inline !important;
+    }
+
+    /* DROPDOWNS RESPONSIVOS */
+    .notification-dropdown,
+    .user-dropdown {
+        width: 92vw !important;
+        max-width: 380px !important;
+        position: fixed !important;
+        right: 4vw !important;
+        left: auto !important;
+        z-index: 9999 !important;
+        display: none;
+    }
+
+    .notification-dropdown.show,
+    .user-dropdown.show {
+        display: block !important;
+    }
+
+    /* Overlay oscuro opcional */
+    .dropdown-menu.show::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }
+
+    /* CONTENIDO NOTIFICACIONES RESPONSIVO */
+    .notification-header {
+        padding: 0.875rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    .notification-header h6 {
+        font-size: 0.938rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .btn-mark-read {
+        font-size: 0.688rem;
+        white-space: nowrap;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .notification-list {
+        max-height: 320px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .notification-item {
+        padding: 0.875rem 1rem;
+        gap: 0.75rem;
+    }
+
+    .notification-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .notification-icon i {
+        font-size: 0.938rem;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-title {
+        font-size: 0.85rem;
+        line-height: 1.3;
+        word-wrap: break-word;
+    }
+
+    .notification-time {
+        font-size: 0.725rem;
+    }
+
+    .notification-footer {
+        padding: 0.75rem 1rem;
+    }
+
+    .notification-footer a {
+        font-size: 0.813rem;
+    }
+
+    /* USER DROPDOWN */
+    .user-dropdown .dropdown-header {
+        padding: 1rem;
+    }
+
+    .user-avatar-large {
+        width: 50px;
+        height: 50px;
+    }
+
+    .user-avatar-large .user-initials {
+        font-size: 1.125rem;
+    }
+
+    .user-details strong {
+        font-size: 0.875rem;
+    }
+
+    .user-details small {
+        font-size: 0.7rem;
+    }
+
+    .user-dropdown .dropdown-item {
+        padding: 0.688rem 1rem;
+        font-size: 0.838rem;
+    }
+}
+
+/* Móviles pequeños (menos de 576px) */
+@media (max-width: 575px) {
+    .navbar-custom {
+        padding: 10px 12px;
+    }
+
+    .page-title {
+        gap: 0.55rem;
+    }
+
+    .btn-menu-toggle {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* GESTIÓN VISIBLE */
+    .page-breadcrumb {
+        font-size: 0.625rem;
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    .page-name {
+        font-size: 1.063rem;
+    }
+
+    /* BOTONES HORIZONTALES */
+    .header-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 0.45rem !important;
+    }
+
+    .btn-accessibility,
+    .btn-notification {
+        width: 38px;
+        height: 38px;
+    }
+
+    .notification-badge {
+        width: 15px;
+        height: 15px;
+        font-size: 0.525rem;
+    }
+
+    /* USUARIO COMPLETO */
+    .btn-user-profile {
+        padding: 0.35rem 0.55rem !important;
+        height: 38px;
+    }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .user-initials {
+        font-size: 0.725rem;
+    }
+
+    .user-info {
+        display: flex !important;
+    }
+
+    .user-name {
+        font-size: 0.725rem;
+        max-width: 80px;
+    }
+
+    .user-role {
+        font-size: 0.638rem;
+        display: block !important;
+    }
+
+    .btn-user-profile .fa-chevron-down {
+        display: block !important;
+        font-size: 0.638rem;
+    }
+
+    .btn-login {
+        padding: 0.4rem 0.7rem;
+        font-size: 0.725rem;
+        height: 38px;
+    }
+
+    .btn-login .login-text {
+        display: inline !important;
+    }
+
+    /* DROPDOWNS */
+    .notification-dropdown,
+    .user-dropdown {
+        width: 94vw !important;
+        max-width: 360px !important;
+        right: 3vw !important;
+    }
+
+    .notification-header {
+        padding: 0.75rem 0.875rem;
+    }
+
+    .notification-header h6 {
+        font-size: 0.875rem;
+    }
+
+    .btn-mark-read {
+        font-size: 0.663rem;
+    }
+
+    .notification-list {
+        max-height: 280px;
+    }
+
+    .notification-item {
+        padding: 0.75rem 0.875rem;
+    }
+
+    .notification-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .notification-title {
+        font-size: 0.813rem;
+    }
+
+    .user-dropdown .dropdown-header {
+        padding: 0.875rem;
+    }
+
+    .user-avatar-large {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+/* Móviles muy pequeños (menos de 375px) */
+@media (max-width: 374px) {
+    .navbar-custom {
+        padding: 8px 10px;
+    }
+
+    .btn-menu-toggle {
+        width: 34px;
+        height: 34px;
+    }
+
+    /* GESTIÓN VISIBLE */
+    .page-breadcrumb {
+        font-size: 0.588rem;
+        display: block !important;
+    }
+
+    .page-name {
+        font-size: 0.975rem;
+    }
+
+    /* BOTONES HORIZONTALES */
+    .header-actions {
+        gap: 0.35rem !important;
+    }
+
+    .btn-accessibility,
+    .btn-notification {
+        width: 34px;
+        height: 34px;
+    }
+
+    .notification-badge {
+        width: 14px;
+        height: 14px;
+        font-size: 0.5rem;
+    }
+
+    /* USUARIO COMPLETO */
+    .btn-user-profile {
+        padding: 0.3rem 0.5rem !important;
+        height: 34px;
+    }
+
+    .user-avatar {
+        width: 30px;
+        height: 30px;
+    }
+
+    .user-initials {
+        font-size: 0.688rem;
+    }
+
+    .user-info {
+        display: flex !important;
+    }
+
+    .user-name {
+        font-size: 0.688rem;
+        max-width: 65px;
+    }
+
+    .user-role {
+        font-size: 0.6rem;
+        display: block !important;
+    }
+
+    .btn-user-profile .fa-chevron-down {
+        display: block !important;
+        font-size: 0.6rem;
+    }
+
+    .btn-login {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.688rem;
+        height: 34px;
+    }
+
+    .btn-login .login-text {
+        display: inline !important;
+    }
+
+    /* DROPDOWNS */
+    .notification-dropdown,
+    .user-dropdown {
+        width: 96vw !important;
+        max-width: 340px !important;
+        right: 2vw !important;
+    }
+}
+
+/* Animaciones y mejoras */
+@media (max-width: 767px) {
+    .dropdown-menu {
+        animation: slideDown 0.2s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 /* =================== FOOTER =================== */
 .footer-custom {
    background: linear-gradient(145deg, #A66DD4, #364F6B);
@@ -1047,6 +1654,16 @@ body.preload * {
   font-size: 14px;
 }
 
+<<<<<<< HEAD
+=======
+.estado.inactiva {
+  color: #715603;
+  background-color: #ffda71;
+  border: 1px solid #ffeeba;
+}
+
+
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 .estado.activa {
   color: #155724;
   background-color: #d4edda;
@@ -1058,3 +1675,636 @@ body.preload * {
   background-color: #f8d7da;
   border: 1px solid #f5c6cb;
 }
+<<<<<<< HEAD
+=======
+
+
+/* === MODO OSCURO - SOBREESCRIBIR TUS GRADIENTES === */
+.dark-mode .navbar-custom {
+    background: #16213e !important;
+    border-bottom: 1px solid #16213e !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark-mode .main-content {
+    background: #1a1a2e !important;
+}
+
+.dark-mode .footer-custom {
+    background: #16213e !important;
+    border-top: 1px solid #16213e !important;
+}
+
+.dark-mode .footer-custom a {
+    color: #b0b0ff !important;
+}
+
+.dark-mode .footer-custom a:hover {
+    color: #ffffff !important;
+}
+
+/* === TABLAS (Bootstrap + tus estilos) === */
+.dark-mode .table,
+.dark-mode table,
+.dark-mode thead,
+.dark-mode tbody,
+.dark-mode tr,
+.dark-mode th,
+.dark-mode td {
+    background-color: #1e1e2e !important;
+    color: #e0e0e0 !important;
+    border-color: #16213e !important;
+}
+
+.dark-mode .table thead th {
+    background-color: #16213e !important;
+    color: #b0b0ff !important;
+    font-weight: 600 !important;
+}
+
+.dark-mode .table tbody tr:hover {
+    background-color: #16213e !important;
+}
+
+/* === BOTONES E INPUTS === */
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: #2a2a4e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+}
+
+.dark-mode .form-control:focus {
+    background-color: #16213e !important;
+    border-color: #16213e !important;
+    box-shadow: 0 0 0 0.2rem rgba(22, 20, 71, 0.25) !important;
+}
+
+.dark-mode .btn {
+    filter: brightness(0.9) !important;
+     background-color: #ebedf1 !important;
+}
+
+.dark-mode .btn-primary,
+.dark-mode .btn-success,
+.dark-mode .btn-danger {
+    opacity: 0.9;
+}
+
+/* === ICONOS === */
+.dark-mode i,
+.dark-mode .fas,
+.dark-mode .fa {
+    color: #b0b0ff !important;
+}
+
+/* === PAGINACIÓN === */
+.dark-mode .pagination .page-link {
+    background-color: #16213e !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+    background-color: #6c63ff !important;
+    color: #fff !important;
+}
+
+/* === TRANSICIONES === */
+* { transition: all 0.3s ease !important; }
+
+/* === ICONO LUNA → SOL === */
+#accessDarkToggle i::before { content: "\f186" !important; }
+.dark-mode #accessDarkToggle i::before { content: "\f185" !important; }
+
+/* ====================================================== */
+/* BLOQUE FINAL: UNIFICAR MODO OSCURO (COLOR ÚNICO #16213e)
+   - Forzar color único en header, sidebar, main y footer
+   - Mantener inputs y select visibles y accesibles
+   - Evitar gradientes y pseudo-elementos que generen franjas
+*/
+
+html.dark-mode body.dark-mode .navbar-custom,
+html.dark-mode body.dark-mode .sidebar,
+html.dark-mode body.dark-mode .main-content,
+html.dark-mode body.dark-mode .footer-custom,
+html.dark-mode body.dark-mode .content-wrapper,
+html.dark-mode body.dark-mode .container-fluid {
+    background-image: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: #e6e9f2 !important;
+}
+
+/* Asegurar que los hijos no introduzcan franjas de color distintas */
+html.dark-mode body.dark-mode .navbar-custom *,
+html.dark-mode body.dark-mode .sidebar *,
+html.dark-mode body.dark-mode .main-content *,
+html.dark-mode body.dark-mode .footer-custom * {
+    background-image: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Forzar contenedores internos del header a heredar el color */
+html.dark-mode body.dark-mode .navbar-custom .container-fluid,
+html.dark-mode body.dark-mode .navbar-custom .header,
+html.dark-mode body.dark-mode .navbar-custom .page-title,
+html.dark-mode body.dark-mode .navbar-custom .header-actions {
+    background-color: #16213e !important;
+    background-image: none !important;
+}
+
+/* Sidebar: links y estados */
+html.dark-mode body.dark-mode .sidebar {
+    border-right: none !important;
+}
+html.dark-mode body.dark-mode .sidebar .nav-link {
+    background: transparent !important;
+    color: #dfe6ff !important;
+}
+html.dark-mode body.dark-mode .sidebar .nav-link.active {
+    background: rgba(255,255,255,0.03) !important;
+    border-left-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Inputs y selects: superficie diferenciada para no confundirse con fondo */
+html.dark-mode body.dark-mode .form-control,
+html.dark-mode body.dark-mode .form-select,
+html.dark-mode body.dark-mode input,
+html.dark-mode body.dark-mode select,
+html.dark-mode body.dark-mode textarea {
+    background-color: #1f2b44 !important; /* contraste con #16213e */
+    color: #eef3ff !important;
+    border: 1px solid rgba(255,255,255,0.06) !important;
+}
+html.dark-mode body.dark-mode .form-control::placeholder {
+    color: rgba(230,235,255,0.6) !important;
+}
+html.dark-mode body.dark-mode .form-control:focus,
+html.dark-mode body.dark-mode .form-select:focus,
+html.dark-mode body.dark-mode textarea:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 4px rgba(108,99,255,0.12) !important; /* anillo accesible */
+    border-color: #6c63ff !important;
+}
+
+/* Select2: adaptar a modo oscuro sin perder legibilidad */
+html.dark-mode body.dark-mode .select2-container--default .select2-selection--single {
+    background-color: #1f2b44 !important;
+    color: #eef3ff !important;
+    border: 1px solid rgba(255,255,255,0.06) !important;
+}
+html.dark-mode body.dark-mode .select2-container--default .select2-dropdown {
+    background-color: #16213e !important;
+    color: #eef3ff !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+}
+html.dark-mode body.dark-mode .select2-results__option {
+    color: #e6e9f2 !important;
+}
+html.dark-mode body.dark-mode .select2-results__option--highlighted[aria-selected] {
+    background-color: #16213e !important;
+    color: #fff !important;
+}
+
+/* Tablas: fondo uniforme y cabecera con el color único */
+html.dark-mode body.dark-mode .table-container {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html.dark-mode body.dark-mode .table thead {
+    background: #16213e !important;
+    background-image: none !important;
+}
+html.dark-mode body.dark-mode .table tbody tr {
+    background: transparent !important;
+}
+
+/* Botones: texto blanco y buen contraste; botones de formulario no pierden foco */
+html.dark-mode body.dark-mode .btn,
+html.dark-mode body.dark-mode .btn * {
+    color: #ffffff !important;
+}
+html.dark-mode body.dark-mode .btn-primary {
+    background: linear-gradient(135deg,#6c63ff,#5a52d5) !important;
+    color: #fff !important;
+    border: none !important;
+}
+html.dark-mode body.dark-mode .btn-danger {
+    background: linear-gradient(135deg,#e04b4b,#c93939) !important;
+    color: #fff !important;
+}
+html.dark-mode body.dark-mode .btn-success {
+    background: linear-gradient(135deg,#28a745,#1f8a3a) !important;
+    color: #fff !important;
+}
+
+/* Botones circulares de acciones en tablas: superficie más marcada */
+html.dark-mode body.dark-mode .table .btn-circle {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+}
+
+/* Enlaces y textos secundarios: tonos suaves que mantienen contraste */
+html.dark-mode body.dark-mode a,
+html.dark-mode body.dark-mode .page-breadcrumb,
+html.dark-mode body.dark-mode .user-role,
+html.dark-mode body.dark-mode .notification-time {
+    color: rgba(230,235,255,0.9) !important;
+}
+
+/* Accesibilidad: acento de foco y tamaños legibles */
+html.dark-mode body.dark-mode :focus {
+    outline: none !important;
+    box-shadow: 0 0 0 4px rgba(108,99,255,0.12) !important;
+}
+
+/* Ultimo recurso: si algún elemento sigue mostrando un gradiente, eliminarlo */
+html.dark-mode body.dark-mode [style*="gradient"] {
+    background-image: none !important;
+}
+
+/* Nota: Mantener reglas específicas de tabla/select2 sobreescritas por estas reglas de alta prioridad */
+
+
+/* ====================================================== */
+/* STRONG OVERRIDES PARA MODO OSCURO - GARANTIZAR UN SOLO COLOR */
+/* Alta especificidad para vencer gradientes/shadows existentes */
+html.dark-mode body.dark-mode .navbar-custom,
+html.dark-mode body.dark-mode .navbar,
+html.dark-mode body.dark-mode header,
+html.dark-mode body.dark-mode .header,
+html.dark-mode body.dark-mode .sticky-top {
+    background-color: #16213e !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+
+
+/* Botones del header (más contrastados) */
+html.dark-mode body.dark-mode .btn-notification,
+html.dark-mode body.dark-mode .btn-user-profile,
+html.dark-mode body.dark-mode .btn-menu-toggle,
+html.dark-mode body.dark-mode .btn-accessibility {
+    background-color: #1f2b44 !important; /* slightly lighter than header for button surface */
+    border: 1px solid rgba(255,255,255,0.04) !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .btn-notification i,
+html.dark-mode body.dark-mode .btn-user-profile i,
+html.dark-mode body.dark-mode .btn-menu-toggle i,
+html.dark-mode body.dark-mode .btn-accessibility i {
+    color: #ffffff !important;
+}
+
+/* Botones de acción (tabla) más visibles */
+html.dark-mode body.dark-mode .table .btn-primary,
+html.dark-mode body.dark-mode .table .btn-success,
+html.dark-mode body.dark-mode .table .btn-danger {
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35) !important;
+}
+
+/* Forzar iconos blancos dentro de botones de tabla (segundo refuerzo) */
+html.dark-mode body.dark-mode .table .btn i,
+html.dark-mode body.dark-mode .table .btn .fa,
+html.dark-mode body.dark-mode .table .btn .fas,
+html.dark-mode body.dark-mode .table .btn .far {
+    color: #ffffff !important;
+}
+
+/* Mejorar visibilidad: hacer botones de acción sólidos y contrastados en tablas (modo oscuro) */
+html.dark-mode body.dark-mode .table .btn-primary {
+    background: #6c63ff !important; /* solid purple */
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 18px rgba(108,99,255,0.18) !important;
+}
+html.dark-mode body.dark-mode .table .btn-success {
+    background: #28a745 !important; /* green */
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 18px rgba(40,167,69,0.12) !important;
+}
+html.dark-mode body.dark-mode .table .btn-danger {
+    background: #e04b4b !important; /* red */
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 18px rgba(224,75,75,0.12) !important;
+}
+
+/* Botones circulares (íconos) más visibles */
+html.dark-mode body.dark-mode .table .btn-circle {
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+}
+
+/* Forzar iconos blancos en botones circulares */
+html.dark-mode body.dark-mode .table .btn-circle i {
+    color: #ffffff !important;
+}
+
+/* Pequeño efecto 'surprise' para botones del header: glow sutil morado en hover */
+html.dark-mode body.dark-mode .btn-menu-toggle:hover,
+html.dark-mode body.dark-mode .btn-notification:hover,
+html.dark-mode body.dark-mode .btn-user-profile:hover,
+html.dark-mode body.dark-mode .btn-accessibility:hover {
+    box-shadow: 0 6px 24px rgba(108,99,255,0.18) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Paginación activa con glow para destacar */
+html.dark-mode body.dark-mode .pagination .page-item.active .page-link {
+    box-shadow: 0 8px 28px rgba(108,99,255,0.16) !important;
+}
+
+/* Evitar que gradients de .table thead (tabla.css) se muestren en header */
+html.dark-mode body.dark-mode .table thead {
+    background-image: none !important;
+}
+
+/* Transición suave pero no para background (evitar parpadeos) */
+html.dark-mode body.dark-mode * {
+    transition: color 0.2s ease !important;
+}
+/* ====================================================== */
+
+
+/* === MODO OSCURO - ARMONÍA TOTAL (UN SOLO COLOR) === */
+.dark-mode,
+.dark-mode * {
+    background-color: #1a1a2e !important;
+    color: #e0e0e0 !important;
+    border-color: #16213e !important;
+}
+
+/* === UNIFICAR HEADER, SIDEBAR, MAIN, FOOTER === */
+.dark-mode .navbar-custom,
+.dark-mode .sidebar,
+.dark-mode .main-content,
+.dark-mode .footer-custom,
+.dark-mode .content-wrapper,
+.dark-mode .container-fluid {
+    background-color: #16213e !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+
+
+/* === HEADER: TEXTO Y BOTONES === */
+.dark-mode .page-breadcrumb,
+.dark-mode .page-name {
+    color: #b0b0ff !important;
+}
+
+.dark-mode .btn-menu-toggle,
+.dark-mode .btn-notification,
+.dark-mode .btn-user-profile {
+    background: #16213e !important;
+    border: 1px solid #444 !important;
+    color: #b0b0ff !important;
+}
+
+.dark-mode .btn-menu-toggle:hover,
+.dark-mode .btn-notification:hover,
+.dark-mode .btn-user-profile:hover {
+    background: #16213e !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* === TABLAS: FONDO UNIFORME === */
+.dark-mode .table,
+.dark-mode table,
+.dark-mode thead,
+.dark-mode tbody,
+.dark-mode tr,
+.dark-mode th,
+.dark-mode td {
+    background-color: #1e1e2e !important;
+    color: #e0e0e0 !important;
+    border-color: #16213e  !important;
+}
+
+.dark-mode .table thead th {
+    background-color: #16213e !important;
+    color: #b0b0ff !important;
+    font-weight: 600 !important;
+}
+
+.dark-mode .table tbody tr:hover {
+    background-color: #2a2a5e !important;
+}
+
+/* === FOOTER: TEXTO Y ENLACES === */
+.dark-mode .footer-custom {
+    background-color: #16213e !important;
+    color: #b0b0e0 !important;
+    padding: 16px 24px !important;
+}
+
+.dark-mode .footer-links a {
+    color: #b0b0ff !important;
+    font-weight: 500;
+}
+
+.dark-mode .footer-links a:hover {
+    color: #ffffff !important;
+    text-decoration: underline;
+}
+
+/* === INPUTS Y SELECTS === */
+.dark-mode .form-control,
+.dark-mode .form-select,
+.dark-mode input,
+.dark-mode select {
+    background-color: #16213e  !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+    border-radius: 8px !important;
+}
+
+.dark-mode .form-control:focus,
+.dark-mode .form-select:focus {
+    background-color: #16213e  !important;
+    border-color: #6c63ff !important;
+    box-shadow: 0 0 0 0.2rem rgba(17, 15, 68, 0.25) !important;
+    color: #fff !important;
+}
+
+/* === BOTONES PRINCIPALES === */
+.dark-mode .btn-primary,
+.dark-mode .btn-success {
+    background: linear-gradient(135deg, #6c63ff, #5a52d5) !important;
+    border: none !important;
+    color: #fff !important;
+}
+
+.dark-mode .btn-primary:hover,
+.dark-mode .btn-success:hover {
+    background: linear-gradient(135deg, #16213e , #6c63ff) !important;
+    transform: translateY(-1px);
+}
+
+/* === PAGINACIÓN === */
+.dark-mode .pagination .page-link {
+    background-color: #2a2a4e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+    background: #6c63ff !important;
+    color: #fff !important;
+    border-color: #6c63ff !important;
+}
+
+/* === ICONOS === */
+.dark-mode i,
+.dark-mode .fas,
+.dark-mode .fa {
+    color: #b0b0ff !important;
+}
+
+/* === TRANSICIONES SUAVES === */
+* {
+    transition: all 0.3s ease !important;
+}
+
+/* === ICONO LUNA → SOL === */
+#accessDarkToggle i::before { content: "\f186" !important; }
+.dark-mode #accessDarkToggle i::before { content: "\f185" !important; }
+
+/* ====================================================== */
+/* AJUSTES FINOS PEDIDOS POR EL USUARIO */
+/* 1) Dropdown de usuario: fondo sólido (igual que notificaciones) */
+html.dark-mode body.dark-mode .user-dropdown,
+html.dark-mode body.dark-mode .user-dropdown .dropdown-header {
+    background-color: #16213e !important;
+    background-image: none !important;
+    color: #eef3ff !important;
+    border: 1px solid rgba(255,255,255,0.03) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45) !important;
+}
+html.dark-mode body.dark-mode .user-dropdown .dropdown-header {
+    border-bottom: 1px solid rgba(255,255,255,0.02) !important;
+}
+html.dark-mode body.dark-mode .user-avatar-large,
+html.dark-mode body.dark-mode .user-avatar {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)) !important;
+}
+
+/* 2) Quitar el azul que resalta textos del header/footer (usar tono neutro) */
+html.dark-mode body.dark-mode .page-breadcrumb,
+html.dark-mode body.dark-mode .page-name,
+html.dark-mode body.dark-mode .footer-custom a,
+html.dark-mode body.dark-mode .footer-links a {
+    color: #e6e9f2 !important; /* tono neutro, legible */
+}
+
+/* 3) Borde visible para botón Editar (mejorar contraste) */
+html.dark-mode body.dark-mode .table .btn-editar,
+html.dark-mode body.dark-mode .table .btn-primary.edit,
+html.dark-mode body.dark-mode .table .btn-primary.btn-editar {
+    border: 1px solid rgba(255,255,255,0.10) !important;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4) !important;
+    background: linear-gradient(135deg,#5b7ab0,#47608f) !important;
+    color: #fff !important;
+}
+html.dark-mode body.dark-mode .table .btn-editar:hover,
+html.dark-mode body.dark-mode .table .btn-primary.edit:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5) !important;
+}
+
+/* 4) Selector 'Mostrar N registros' → forzar flecha blanca y contraste */
+html.dark-mode body.dark-mode .dataTables_length select,
+html.dark-mode body.dark-mode .dataTables_length .form-select {
+    background-color: #1f2b44 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.06) !important;
+    padding-right: 2.25rem !important; /* espacio para la flecha */
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'><path fill='%23FFFFFF' d='M5 7l5 5 5-5z'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 8px center !important;
+    background-size: 14px 14px !important;
+}
+
+/* Asegurar que el icono nativo no muestre color transparente */
+html.dark-mode body.dark-mode select::-ms-expand { display: none; }
+
+/* 5) Asegurar que los items del dropdown de notificaciones y user tengan texto y botones visibles */
+html.dark-mode body.dark-mode .notification-dropdown,
+html.dark-mode body.dark-mode .notification-item,
+html.dark-mode body.dark-mode .notification-header {
+    background-color: #16213e !important;
+    color: #eef3ff !important;
+}
+html.dark-mode body.dark-mode .notification-item.unread {
+    background: rgba(255,255,255,0.02) !important;
+}
+
+/* Remover transparencia accidental en la cabecera de usuario (cuando se usa .btn-user-profile) */
+html.dark-mode body.dark-mode .btn-user-profile {
+    background-color: rgba(255,255,255,0.02) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+    color: #eef3ff !important;
+}
+
+/* ====================================================== */
+/* REMOVER ACENTO AZUL (HEADER / TABLA / FOOTER / USUARIO)
+   - Forzar color neutro legible (#e6e9f2) en elementos que mostraban azul
+   - Alta especificidad y !important para evitar interferencias
+*/
+html.dark-mode body.dark-mode .page-breadcrumb,
+html.dark-mode body.dark-mode .page-name,
+html.dark-mode body.dark-mode .card-title,
+html.dark-mode body.dark-mode .table thead th,
+html.dark-mode body.dark-mode .notification-title,
+html.dark-mode body.dark-mode .notification-time {
+    color: #e6e9f2 !important;
+}
+
+/* Botón de notificaciones: icono y fondo neutro */
+html.dark-mode body.dark-mode .btn-notification {
+    background-color: rgba(255,255,255,0.02) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+    color: #e6e9f2 !important;
+}
+html.dark-mode body.dark-mode .btn-notification i {
+    color: #e6e9f2 !important;
+}
+
+/* Nombre del usuario y rol: quitar azul */
+html.dark-mode body.dark-mode .user-name,
+html.dark-mode body.dark-mode .user-role {
+    color: #e6e9f2 !important;
+}
+
+/* Footer: enlaces neutrales */
+html.dark-mode body.dark-mode .footer-custom a,
+html.dark-mode body.dark-mode .footer-links a {
+    color: #e6e9f2 !important;
+}
+
+/* Asegurar iconos del navbar y dropdown sean neutrales */
+html.dark-mode body.dark-mode .navbar-custom i,
+html.dark-mode body.dark-mode .navbar-custom .fa,
+html.dark-mode body.dark-mode .user-dropdown .dropdown-item i {
+    color: #e6e9f2 !important;
+}
+
+/* Refinamiento: si aún hay reglas que hacen texto #b0b0ff, sobreescribirlas */
+.dark-mode .page-breadcrumb, .dark-mode .page-name, .dark-mode .footer-links a, .dark-mode .user-role, .dark-mode .user-name {
+    color: #e6e9f2 !important;
+}
+
+
+
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62

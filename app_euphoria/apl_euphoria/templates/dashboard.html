@@ -63,7 +63,6 @@
       </div>
     </div>
   </div>
-
   <!-- Últimos registros -->
   <div class="row mt-4">
     <div class="col-12">
@@ -73,37 +72,53 @@
           <div class="row g-3">
             {% if ultimo_cliente %}
             <div class="col-lg-3 col-md-6 col-sm-6">
-              <div class="alert alert-primary mb-0 pointer" data-bs-toggle="modal" data-bs-target="#modalCliente">
+              <div class="alert alert-primary mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalCliente">
+                <div class="click-indicator">
+                </div>
                 <i class="fas fa-user me-2"></i>
-                Último cliente: <strong>{{ ultimo_cliente.nombre_completo }}</strong><br>
-                <small>{{ ultimo_cliente.email }}</small>
+                Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
+                <small>{{ ultimo_cliente.Tipo_documento }}</small>
+                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                   <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultimo_producto %}
             <div class="col-lg-3 col-md-6 col-sm-6">
-              <div class="alert alert-success mb-0 pointer" data-bs-toggle="modal" data-bs-target="#modalProducto">
+              <div class="alert alert-success mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalProducto">
+                <div class="click-indicator">
+                </div>
                 <i class="fas fa-box me-2"></i>
                 Último producto: <strong>{{ ultimo_producto.nombre }}</strong><br>
                 <small>${{ ultimo_producto.precio }}</small>
+                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                   <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultima_venta %}
             <div class="col-lg-3 col-md-6 col-sm-6">
-              <div class="alert alert-warning mb-0 pointer" data-bs-toggle="modal" data-bs-target="#modalVenta">
+              <div class="alert alert-warning mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalVenta">
+                <div class="click-indicator">
+                </div>
                 <i class="fas fa-shopping-cart me-2"></i>
                 Última venta: <strong>ID {{ ultima_venta.id_venta }}</strong><br>
                 <small>Fecha: {{ ultima_venta.fecha }}</small>
+                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                   <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultimo_pedido %}
             <div class="col-lg-3 col-md-6 col-sm-6">
-              <div class="alert alert-danger mb-0 pointer" data-bs-toggle="modal" data-bs-target="#modalPedido">
+              <div class="alert alert-danger mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalPedido">
+                <div class="click-indicator">
+                </div>
                 <i class="fas fa-file-invoice me-2"></i>
                 Último pedido: <strong>ID {{ ultimo_pedido.id_pedido }}</strong><br>
                 <small>Fecha: {{ ultimo_pedido.fecha }}</small>
+                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                  <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
@@ -126,7 +141,6 @@
         </div>
       </div>
     </div>
-
     <!-- Columna derecha -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-blue productos-bg-gradient h-100">
@@ -138,7 +152,6 @@
         </div>
       </div>
     </div>
-
     <!-- Segunda fila de gráficas -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-bar h-100">
@@ -150,7 +163,6 @@
         </div>
       </div>
     </div>
-
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow productos-mas-vendidos-card-responsive h-100">
         <div class="chart-title-blue chart-title-full">Productos mas vendidos</div>
@@ -190,8 +202,8 @@
       <div class="modal-body">
         <ul class="list-group">
            <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
-          <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.nombre }}</li>
-          <li class="list-group-item"><strong>Correo:</strong> {{ ultimo_cliente.correo }}</li>
+          <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.user }}</li>
+          <li class="list-group-item"><strong>Correo:</strong> {{ ultimo_cliente.email }}</li>
           <li class="list-group-item"><strong>Teléfono:</strong> {{ ultimo_cliente.numero_telefono }}</li>
         </ul>
       </div>
@@ -269,6 +281,8 @@
 
 {% block extra_scripts %}
 {{ block.super }}
+{{ block.super }}
+{{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   let ventasChart, pagosChart, productosCatChart;
@@ -281,7 +295,24 @@
     return window.innerWidth < 576 ? 10 : window.innerWidth < 768 ? 12 : window.innerWidth < 992 ? 14 : 16;
   }
 
-  // Total de las ventas poor mes y sus ganancias
+  // Detectar modo oscuro dinámicamente
+  function isDarkMode() {
+    return document.body.classList.contains('dark-mode');
+  }
+
+  // Obtener color de texto según modo
+  function getTextColor() {
+    return isDarkMode() ? '#ffffff' : '#333333'; // Blanco en modo oscuro, negro en modo claro
+  }
+
+  // Función para re-renderizar todas las gráficas
+  function renderAllCharts() {
+    renderVentasChart();
+    renderPagosChart();
+    renderProductosCatChart();
+  }
+
+  // Total de las ventas por mes y sus ganancias
   function renderVentasChart() {
     const ctx = document.getElementById('ventasMesChart');
     if (!ctx) return;
@@ -322,7 +353,6 @@
                 const value = context.parsed.y;
                 const monthIndex = context.dataIndex;
                 const ganancias = {{ ganancias_mes|safe }};
-
                 if (ganancias && ganancias[monthIndex] !== undefined) {
                   const ganancia = ganancias[monthIndex];
                   return [
@@ -338,9 +368,9 @@
         layout: { padding: isMobile() ? 10 : 18 },
         scales: {
           x: {
-            grid: { color: 'rgba(30, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(30, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
             ticks: {
-              color: '#302e2eff',
+              color: getTextColor(),
               font: { weight: 'bold', size: getFontSize() },
               padding: 10,
               maxRotation: 45,
@@ -348,9 +378,9 @@
             }
           },
           y: {
-            grid: { color: 'rgba(32, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(32, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
             ticks: {
-              color: '#363434ff',
+              color: getTextColor(),
               font: { weight: 'bold', size: getFontSize() },
               padding: 10,
               stepSize: 1,
@@ -369,7 +399,6 @@
     const ctx = document.getElementById('pagosVentasChart');
     if (!ctx) return;
     if (pagosChart) pagosChart.destroy();
-
     pagosChart = new Chart(ctx, {
       type: 'bar',
       data: {
@@ -389,17 +418,17 @@
         layout: { padding: 16 },
         scales: {
           x: {
-            grid: { color: 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
             ticks: {
-              color: '#49494b',
+              color: getTextColor(),
               font: { weight: 'bold', size: getFontSize() },
               maxRotation: 45
             }
           },
           y: {
-            grid: { color: 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
             ticks: {
-              color: '#49494b',
+              color: getTextColor(),
               font: { weight: 'bold', size: getFontSize() },
               stepSize: 1,
               callback: value => Number.isInteger(value) ? value : null
@@ -443,7 +472,8 @@
             labels: {
               font: { size: window.innerWidth < 576 ? 9 : window.innerWidth < 768 ? 10 : 11 },
               boxWidth: 12,
-              padding: window.innerWidth < 576 ? 5 : 10
+              padding: window.innerWidth < 576 ? 5 : 10,
+              color: getTextColor() // Ajustar color de leyenda
             }
           }
         },
@@ -453,20 +483,34 @@
   }
 
   // Inicializar
-  renderVentasChart();
-  renderPagosChart();
-  renderProductosCatChart();
+  renderAllCharts();
 
-  // Redimensionar
+  // Redimensionar y actualizar al cambiar modo
   let resizeTimeout;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
-      renderVentasChart();
-      renderPagosChart();
-      renderProductosCatChart();
+      renderAllCharts();
     }, 250);
   });
+
+  // Escuchar cambios de modo oscuro con MutationObserver
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.attributeName === 'class') {
+        renderAllCharts(); // Forzar re-renderizado completo
+      }
+    });
+  });
+  observer.observe(document.body, { attributes: true });
+
+  // Escuchar evento personalizado (si tu toggle usa un evento)
+  document.addEventListener('darkModeToggle', () => {
+    renderAllCharts();
+  });
+
+  // Iniciar observador
+  observer.observe(document.body, { attributes: true });
 </script>
 
 <style>
@@ -477,7 +521,6 @@
   .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 7px !important; }
   .chart-card-blue { background: #0d42d2ff !important; border-radius: 12px; color: #1a191aff !important; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: none; }
   .chart-card-bar { background: #b3c6ff !important; border-radius: 12px; color: #49494b; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: none; }
-
   .chart-title-blue, .chart-title-full, .chart-title-bar {
     background: #b3c6ff;
     color: #504949ff;
@@ -502,7 +545,6 @@
     width: 100%;
     height: 220px;
   }
-
   .chart-canvas-wrapper {
     width: 100%;
     max-width: 480px;
@@ -512,7 +554,6 @@
     justify-content: center;
     margin: 0 auto;
   }
-
   #productosCatChart {
     width: 100% !important;
     height: 100% !important;
@@ -521,7 +562,6 @@
     background: transparent;
     border-radius: 12px;
   }
-
   /* Tabla productos más vendidos */
   .productos-mas-vendidos-card-responsive {
     background: #b3c6ff !important;
@@ -536,7 +576,6 @@
     align-items: stretch;
     overflow: hidden;
   }
-
   .tabla-mas-vendidos-responsive-wrapper {
     width: 100%;
     overflow-y: auto;
@@ -552,7 +591,6 @@
     .chart-responsive-wrapper {
       height: 280px;
     }
-
     .chart-canvas-wrapper {
       height: 280px;
       max-width: 500px;
@@ -566,17 +604,14 @@
       font-size: 1.25rem;
       padding: 14px 20px 12px 20px;
     }
-
     /* Asegurar que todas las tarjetas tengan la misma altura */
     .row.mt-4 > div {
       display: flex;
     }
-
     .row.mt-4 > div > .card {
       flex: 1;
     }
   }
-
   /* Responsividad para tablets */
   @media (max-width: 991.98px) {
     .chart-responsive-wrapper { height: 220px; }

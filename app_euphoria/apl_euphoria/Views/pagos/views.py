@@ -14,7 +14,6 @@ from dal import autocomplete
 from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, EstadoVentaPago
 from apl_euphoria.forms import PagoForm, PagoRapidoForm, ActualizarEstadoPagoForm
 
-
 # Vista para listar pagos
 class PagoListView(ListView):
     model = PagoNuevo
@@ -40,7 +39,6 @@ class PagoListView(ListView):
             )
         return queryset.order_by('-fecha_creacion')
 
-
 # Vista para crear pagos
 class PagoCreateView(CreateView):
     model = PagoNuevo
@@ -59,7 +57,6 @@ class PagoCreateView(CreateView):
         try:
             with transaction.atomic():
                 pago = form.save(commit=False)
-
                 # Si el método es efectivo, marcar como completado automáticamente
                 if pago.metodo_pago == 'efectivo':
                     pago.estado = EstadoPago.COMPLETADO
@@ -93,7 +90,6 @@ class PagoCreateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Procesar Pago'
-
         venta_id = self.kwargs.get('venta_id')
         if venta_id:
             try:
@@ -117,7 +113,6 @@ class ClienteAutocomplete(autocomplete.Select2QuerySetView):
             qs = qs.filter(nombre__icontains=self.q)
         return qs
 
-
 # Vista para editar pagos
 class PagoUpdateView(UpdateView):
     model = PagoNuevo
@@ -138,7 +133,6 @@ class PagoUpdateView(UpdateView):
         context['titulo'] = 'Actualizar Estado de Pago'
         context['mensaje'] = 'Modifique el estado y observaciones del pago'
         return context
-
 
 # Vista para eliminar pagos (solo si están pendientes)
 class PagoDeleteView(DeleteView):
@@ -165,7 +159,6 @@ class PagoDeleteView(DeleteView):
         context['titulo'] = 'Eliminar Pago'
         return context
 
-
 # Vista AJAX para confirmar pagos rápidos
 @csrf_exempt
 @require_http_methods(["POST"])
@@ -174,7 +167,6 @@ def confirmar_pago_ajax(request):
         data = json.loads(request.body)
         venta_id = data.get('venta_id')
         metodo_pago = data.get('metodo_pago')
-
         if not venta_id or not metodo_pago:
             return JsonResponse({
                 'success': False,
@@ -231,6 +223,12 @@ def actualizar_estado_pago(request, pago_id):
         'titulo': 'Actualizar Estado de Pago'
     })
 
+    return JsonResponse({
+                'success': True,
+                'message': f'Pago #{pago.id_pago} procesado exitosamente',
+                'pago_id': pago.id_pago,
+                'estado': pago.get_estado_display()
+            })
 
 # Vista para mostrar detalle de un pago
 def detalle_pago(request, pago_id):
@@ -241,6 +239,24 @@ def detalle_pago(request, pago_id):
         'titulo': f'Detalle del Pago #{pago.id_pago}'
     })
 
+# Vista para actualizar estado de pago
+def actualizar_estado_pago(request, pago_id):
+    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
+    
+    if request.method == 'POST':
+        form = ActualizarEstadoPagoForm(request.POST, instance=pago)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Estado del pago actualizado correctamente')
+            return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
+    else:
+        form = ActualizarEstadoPagoForm(instance=pago)
+    
+    return render(request, 'Pagos/actualizar_estado.html', {
+        'form': form,
+        'pago': pago,
+        'titulo': 'Actualizar Estado de Pago'
+    })
 
 # Vista para mostrar historial de pagos de una venta
 def lista_pagos(request, venta_id=None):

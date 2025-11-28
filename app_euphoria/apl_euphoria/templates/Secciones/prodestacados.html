@@ -16,30 +16,35 @@
                     {% else %}
                         <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
                     {% endif %}
-                    {% if producto.stock <= 0 %}
+                    {% if producto.cantidades <= 0 %}
                         <span class="badge-agotado">Agotado</span>
-                    {% elif producto.stock <= 5 %}
+                    {% elif producto.cantidades <= 5 %}
                         <span class="badge-pocas">Pocas unidades</span>
                     {% endif %}
                 </div>
                 <div class="product-info">
                     <h3 class="product-name">{{ producto.nombre }}</h3>
-                    <p class="product-category">{{ producto.categoria.nombre }}</p>
-                    <p class="product-marca">{{ producto.marca.nombre }}</p>
-                    <div class="product-price">
-                        <span class="price">${{ producto.precio|floatformat:0 }}</span>
-                        <span class="currency">COP</span>
+                    <div class="product-meta">
+                      <span class="meta-inline">
+                        <span class="product-brand">{{ producto.marca }}</span>
+                        <span class="meta-sep">-</span>
+                        <span class="product-category">{{ producto.categoria }}</span>
+                      </span>
                     </div>
-                    <p class="product-stock">Stock: {{ producto.stock }} unidades</p>
+                    <div class="product-price">
+                      <span class="amount">{{ producto.precio }}</span>
+                      <span class="currency">COP</span>
+                    </div>
+                    <p class="product-stock">cantidades: {{ producto.cantidades }} unidades</p>
                 </div>
                 <div class="product-actions">
-                    {% if producto.stock > 0 %}
+                    {% if producto.cantidades > 0 %}
                         <button class="btn btn-add-cart" onclick="agregarAlCarrito({{ producto.id_producto }})">
                             <i class="fas fa-shopping-cart"></i> Agregar al Carrito
                         </button>
                     {% else %}
                         <button class="btn btn-add-cart" disabled>
-                            <i class="fas fa-times-circle"></i> Sin Stock
+                            <i class="fas fa-times-circle"></i> Sin Cantidades
                         </button>
                     {% endif %}
                     <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
@@ -55,6 +60,50 @@
             </div>
         {% endif %}
     </div>
+
+<!-- Modal Detalles del Producto -->
+<div id="modalProducto" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="cerrarModal()">&times;</span>
+    <div class="modal-body">
+      <div class="modal-image">
+        <img id="modalImagen" src="" alt="Imagen del producto">
+      </div>
+      <div class="modal-info">
+        <h2 id="modalNombre"></h2>
+        <div class="modal-meta">
+          <span class="product-brand" id="modalMarca"></span>
+          <span class="meta-sep">-</span>
+          <span class="product-category" id="modalCategoria"></span>
+        </div>
+        <p id="modalPrecio" class="precio"></p>
+        <div id="modalcantidades" class="cantidades-info"></div>
+        <p id="modalDescripcion" class="descripcion-modal"></p>
+        <div class="beneficios-section">
+          <h3>Beneficios:</h3>
+          <ul id="modalBeneficios"></ul>
+        </div>
+        <div class="cantidad-wrapper">
+          <label for="cantidadInput">Cantidad:</label>
+          <div class="cantidad">
+            <button id="btnDisminuir" onclick="cambiarCantidadModal(-1)">-</button>
+            <input type="text" id="cantidadInput" value="1" readonly>
+            <button id="btnAumentar" onclick="cambiarCantidadModal(1)">+</button>
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button id="btnAgregarModal" class="btn-add-cart" onclick="agregarAlCarritoDesdeModal()">
+            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+          </button>
+          <button class="btn-view" onclick="cerrarModal()">
+            <i class="fas fa-eye"></i> Seguir viendo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 </section>
 
 <style>
@@ -153,31 +202,46 @@
     line-height: 1.3;
 }
 
-.product-category, .product-marca {
-    font-size: 0.9em;
-    color: #888;
-    margin-bottom: 5px;
+.product-meta {
+    margin-bottom: 10px;
 }
 
+.meta-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.meta-inline .meta-sep {
+    margin: 0 0.25rem;
+    color: #999;
+}
+
+/* Precio centrado, un poco más pequeño y con color azul consistente */
 .product-price {
-    margin: 15px 0;
     display: flex;
-    align-items: baseline;
-    gap: 5px;
+    justify-content: center;
+    align-items: baseline; /* alinea cifra y moneda por la línea base */
+    font-size: 0.98rem; /* ligeramente más pequeño */
+    font-weight: 600;
+     color: #667eea; /* mantener el azul original del precio */
 }
 
-.price {
-    font-size: 1.8em;
-    font-weight: 700;
-    color: #667eea;
+.product-price .amount {
+    line-height: 1;
+    color: inherit; /* hereda el azul */
 }
 
-.currency {
-    font-size: 0.9em;
-    color: #888;
+.product-price .currency {
+    font-size: 0.78em; /* moneda más pequeña */
+    margin-left: 0.35rem;
+    color: inherit; /* misma tonalidad azul */
+    opacity: 0.95;
 }
 
-.product-stock {
+.product-cantidades {
     font-size: 0.9em;
     color: #666;
     margin-top: 10px;
@@ -269,11 +333,399 @@
         width: 100%;
     }
 }
+
+@media (max-width: 420px) {
+    .meta-inline { font-size: 0.9rem; }
+    .product-price { font-size: 0.88rem; }
+}
+
+/* === MODAL DETALLES DE PRODUCTO (FIJO SIN SCROLL) === */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* Sin scroll en el overlay */
+  padding: 0;
+}
+
+.modal-content {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 850px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: hidden; /* Sin scroll interno */
+  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+  animation: fadeIn 0.3s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.close-btn {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #888;
+  background: #f3f4f6;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+  z-index: 10;
+}
+
+.close-btn:hover {
+  background: #667eea;
+  color: white;
+}
+
+.modal-body {
+  display: flex;
+  flex-wrap: nowrap;
+  padding: 20px 18px;
+  gap: 20px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.modal-image {
+  flex: 0 0 320px;
+  max-width: 320px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-image img {
+  width: 100%;
+  max-height: 300px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.modal-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.modal-info h2 {
+  color: #333;
+  font-size: 1.5em;
+  font-weight: 700;
+  margin: 0 0 3px 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.modal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.85em;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.modal-meta .product-brand {
+  font-weight: 600;
+  color: #667eea;
+}
+
+.modal-meta .meta-sep {
+  color: #999;
+}
+
+.modal-meta .product-category {
+  font-weight: 500;
+}
+
+.precio {
+  color: #667eea;
+  font-size: 1.3em;
+  font-weight: 700;
+  margin: 2px 0;
+  text-align: center;
+}
+
+.catidades-info {
+  font-size: 0.8em;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin: 2px auto 3px auto;
+  display: inline-block;
+  text-align: center;
+}
+
+.cantidades-disponible {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.cantidades-limitado {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.catidades-agotado {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.descripcion-modal {
+  color: #555;
+  font-size: 0.82em;
+  line-height: 1.3;
+  margin: 3px 0;
+  text-align: center;
+  max-height: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.beneficios-section {
+  margin: 4px 0;
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+.beneficios-section h3 {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 3px 0;
+  text-align: center;
+}
+
+#modalBeneficios {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.75em;
+  color: #555;
+  line-height: 1.3;
+}
+
+#modalBeneficios li {
+  margin-bottom: 1px;
+}
+
+/* Contenedor para centrar los controles de cantidad */
+.cantidad-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 6px 0;
+}
+
+.cantidad-wrapper label {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.85em;
+}
+
+.cantidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cantidad button {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #667eea;
+  background: white;
+  color: #667eea;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.cantidad button:hover:not(:disabled) {
+  background: #667eea;
+  color: white;
+}
+
+.cantidad button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cantidad input {
+  width: 45px;
+  height: 32px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  color: #333;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  justify-content: center;
+}
+
+.modal-buttons .btn-add-cart,
+.modal-buttons .btn-view {
+  flex: 0 1 auto;
+  padding: 8px 16px;
+  font-size: 0.82em;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.modal-buttons .btn-add-cart {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+}
+
+.modal-buttons .btn-add-cart:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  transform: translateY(-2px);
+}
+
+.modal-buttons .btn-add-cart:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.modal-buttons .btn-view {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+}
+
+.modal-buttons .btn-view:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-content {
+    max-width: 95%;
+    max-height: 95vh;
+    width: 95%;
+  }
+
+  .modal-body {
+    flex-direction: column;
+    padding: 18px 15px;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .modal-image {
+    flex: 0 0 auto;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .modal-image img {
+    max-height: 220px;
+  }
+
+  .modal-info {
+    justify-content: flex-start;
+  }
+
+  .modal-info h2 {
+    font-size: 1.3em;
+  }
+
+  .precio {
+    font-size: 1.2em;
+  }
+
+  .descripcion-modal {
+    font-size: 0.8em;
+  }
+
+  .beneficios-section {
+    max-height: 60px;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .modal-buttons .btn-add-cart,
+  .modal-buttons .btn-view {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-body {
+    padding: 15px 12px;
+  }
+
+  .modal-info h2 {
+    font-size: 1.2em;
+  }
+
+  .precio {
+    font-size: 1.1em;
+  }
+}
+
 </style>
 
 <script>
-function agregarAlCarrito(productoId) {
-    // Obtener el token CSRF
+function agregarAlCarrito(productoId, cantidad = 1) {
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
     fetch(`/carrito/agregar/${productoId}/`, {
@@ -282,26 +734,23 @@ function agregarAlCarrito(productoId) {
             'Content-Type': 'application/x-www-form-urlencoded',
             'X-CSRFToken': csrftoken
         },
-        body: 'cantidad=1'
+        body: `cantidad=${cantidad}`
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Actualizar contador del carrito
             const cartCount = document.querySelector('.cart-count');
             if (cartCount) {
                 cartCount.textContent = data.carrito_count;
             }
+            mostrarMensaje(data.message || '¡Producto agregado al carrito!', 'success');
 
-            // Mostrar mensaje de éxito
-            mostrarMensaje(data.message, 'success');
-
-            // Actualizar el carrito en el modal si está abierto
+            // Actualizar el carrito del header si existe
             if (typeof actualizarCarritoModal === 'function') {
                 actualizarCarritoModal();
             }
         } else {
-            mostrarMensaje(data.message, 'error');
+            mostrarMensaje(data.message || 'Error al agregar al carrito', 'error');
         }
     })
     .catch(error => {
@@ -311,18 +760,191 @@ function agregarAlCarrito(productoId) {
 }
 
 function verProducto(productoId) {
-    // Aquí puedes implementar la lógica para mostrar los detalles del producto
-    alert('Ver detalles del producto ID: ' + productoId);
-    // Podrías abrir un modal, redirigir a otra página, etc.
+  fetch(`/productos/detalle/${productoId}/`)
+    .then(response => {
+      if (!response.ok) throw new Error('Error al cargar producto');
+      return response.json();
+    })
+    .then(data => {
+      console.log('Datos del producto:', data);
+
+      // Actualizar información básica
+      document.getElementById('modalNombre').textContent = data.nombre;
+      document.getElementById('modalPrecio').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
+      document.getElementById('modalDescripcion').textContent = data.descripcion || 'Sin descripción disponible';
+      document.getElementById('modalImagen').src = data.imagen_url;
+
+      // Mostrar marca y categoría
+      const marcaElement = document.getElementById('modalMarca');
+      const categoriaElement = document.getElementById('modalCategoria');
+
+      if (marcaElement) {
+        marcaElement.textContent = data.marca || 'Sin marca';
+      }
+
+      if (categoriaElement) {
+        categoriaElement.textContent = data.categoria || 'Sin categoría';
+      }
+
+      // Obtener stock del producto
+      const cantidades = data.cantidades !== undefined && data.cantidades !== null ? parseInt(data.cantidades) : 0;
+      console.log('Stock recibido:', cantidades);
+
+      // Mostrar indicador de stock
+      const cantidadesElement = document.getElementById('modalcantidades');
+      if (cantidadesElement) {
+        cantidadesElement.className = 'cantidades-info';
+        if (cantidades > 5) {
+          cantidadesElement.classList.add('cantidades-disponible');
+          cantidadesElement.textContent = `✓ Disponible (${cantidades} unidades)`;
+        } else if (cantidades > 0) {
+          cantidadesElement.classList.add('catidades-limitado');
+          cantidadesElement.textContent = `⚠ Pocas unidades (${cantidades} disponibles)`;
+        } else {
+          cantidadesElement.classList.add('cantidades-agotado');
+          cantidadesElement.textContent = '✕ Agotado';
+        }
+      }
+
+      // Beneficios
+      const lista = document.getElementById('modalBeneficios');
+      lista.innerHTML = '';
+      if (data.beneficios && data.beneficios.length > 0) {
+        data.beneficios.forEach(b => {
+          const li = document.createElement('li');
+          li.textContent = b;
+          lista.appendChild(li);
+        });
+      } else {
+        lista.innerHTML = '<li>No hay beneficios registrados</li>';
+      }
+
+      // Configurar cantidad inicial
+      const cantidadInput = document.getElementById('cantidadInput');
+      cantidadInput.value = cantidades > 0 ? 1 : 0;
+      cantidadInput.max = cantidades;
+
+      // Obtener botones
+      const btnDisminuir = document.getElementById('btnDisminuir');
+      const btnAumentar = document.getElementById('btnAumentar');
+      const btnAgregarModal = document.getElementById('btnAgregarModal');
+
+      // Guardar datos en el modal
+      const modal = document.getElementById('modalProducto');
+      modal.dataset.productoId = productoId;
+      modal.dataset.cantidades = cantidades;
+
+      // Controlar estado de botones según stock
+      if (cantidades > 0) {
+        // Habilitar botones si hay stock
+        btnDisminuir.disabled = false;
+        btnAumentar.disabled = false;
+        btnAgregarModal.disabled = false;
+        btnDisminuir.style.opacity = '1';
+        btnAumentar.style.opacity = '1';
+        btnAgregarModal.style.opacity = '1';
+        btnAgregarModal.style.cursor = 'pointer';
+      } else {
+        // Deshabilitar botones si no hay stock
+        btnDisminuir.disabled = true;
+        btnAumentar.disabled = true;
+        btnAgregarModal.disabled = true;
+        btnDisminuir.style.opacity = '0.5';
+        btnAumentar.style.opacity = '0.5';
+        btnAgregarModal.style.opacity = '0.5';
+        btnAgregarModal.style.cursor = 'not-allowed';
+        cantidadInput.value = 0;
+      }
+
+      // Mostrar modal
+      modal.style.display = 'flex';
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      mostrarMensaje('Error al cargar los detalles del producto', 'error');
+    });
+}
+
+function cerrarModal() {
+  document.getElementById('modalProducto').style.display = 'none';
+}
+
+// Renombrar esta función para evitar conflicto con la del header
+function cambiarCantidadModal(valor) {
+  const input = document.getElementById('cantidadInput');
+  const modal = document.getElementById('modalProducto');
+  const btnDisminuir = document.getElementById('btnDisminuir');
+  const btnAumentar = document.getElementById('btnAumentar');
+  const cantidades = parseInt(modal.dataset.cantidades) || 0;
+
+  // Si no hay stock, no permitir cambios
+  if (cantidades <= 0) {
+    mostrarMensaje('Producto sin stock disponible', 'error');
+    return;
+  }
+
+  let cantidad = parseInt(input.value) || 1;
+  cantidad += valor;
+
+  // Validar límite inferior
+  if (cantidad < 1) {
+    cantidad = 1;
+    mostrarMensaje('La cantidad mínima es 1', 'error');
+  }
+
+  // Validar límite superior (stock)
+  if (cantidad > cantidades) {
+    cantidad = cantidades;
+    mostrarMensaje(`Solo hay ${cantidades} unidades disponibles`, 'error');
+  }
+
+  // Actualizar valor
+  input.value = cantidad;
+
+  // Controlar estado de botones según la cantidad actual
+  btnDisminuir.style.opacity = cantidad <= 1 ? '0.5' : '1';
+  btnDisminuir.style.cursor = cantidad <= 1 ? 'not-allowed' : 'pointer';
+
+  btnAumentar.style.opacity = cantidad >= cantidades ? '0.5' : '1';
+  btnAumentar.style.cursor = cantidad >= cantidades ? 'not-allowed' : 'pointer';
+}
+
+function agregarAlCarritoDesdeModal() {
+  const modal = document.getElementById('modalProducto');
+  const productoId = modal.dataset.productoId;
+  const cantidades = parseInt(modal.dataset.cantidades) || 0;
+  const cantidad = parseInt(document.getElementById('cantidadInput').value) || 0;
+
+  // Validar que hay stock
+  if (cantidades <= 0) {
+    mostrarMensaje('Este producto no tiene stock disponible', 'error');
+    return;
+  }
+
+  // Validar cantidad
+  if (cantidad <= 0) {
+    mostrarMensaje('Selecciona una cantidad válida', 'error');
+    return;
+  }
+
+  // Validar que no se exceda el stock
+  if (cantidad > cantidades) {
+    mostrarMensaje(`Solo hay ${cantidades} unidades disponibles`, 'error');
+    document.getElementById('cantidadInput').value = cantidades;
+    return;
+  }
+
+  if (productoId) {
+    agregarAlCarrito(productoId, cantidad);
+    cerrarModal();
+  }
 }
 
 function mostrarMensaje(mensaje, tipo) {
-    // Crear elemento de mensaje
     const mensajeDiv = document.createElement('div');
     mensajeDiv.className = `msg ${tipo}`;
     mensajeDiv.textContent = mensaje;
 
-    // Buscar o crear contenedor de mensajes
     let container = document.querySelector('.messages-container');
     if (!container) {
         container = document.createElement('div');
@@ -331,10 +953,19 @@ function mostrarMensaje(mensaje, tipo) {
     }
 
     container.appendChild(mensajeDiv);
-
-    // Eliminar mensaje después de 5 segundos
-    setTimeout(() => {
-        mensajeDiv.remove();
-    }, 5000);
+    setTimeout(() => mensajeDiv.remove(), 5000);
 }
+
+window.onclick = function(event) {
+  const modal = document.getElementById('modalProducto');
+  if (event.target === modal) {
+    cerrarModal();
+  }
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    cerrarModal();
+  }
+});
 </script>

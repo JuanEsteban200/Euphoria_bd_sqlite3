@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 _pycache_/
 =======
@@ -42,12 +43,18 @@ _pycache_/
 >>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
 *.py[cod]
 *.pyc
+=======
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 *$py.class
 
 # Virtual environments
 .venv/
 venv/
 
+<<<<<<< HEAD
 # Django stuff:
 *.log
 db.sqlite3
@@ -78,3 +85,32 @@ staticfiles/
 
 et --hard HEAD@{11}
 >>>>>>> uni
+=======
+# Django
+*.log
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+.env
+
+# Media de Django (específico de tu proyecto)
+
+
+# Migrations (ignorar todas excepto __init__.py)
+**/migrations/
+!**/migrations/__init__.py
+
+# IDEs y configuraciones
+.vscode/
+.idea/
+
+# Ignorar archivos que no quieres subir al repo
+*.md
+*.bat
+<<<<<<< HEAD
+*.txt
+=======
+*.txt
+>>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
