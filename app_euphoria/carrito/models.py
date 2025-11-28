@@ -96,7 +96,7 @@ class PedidoCarrito(models.Model):
         ('DA', 'Daviplata'),
         ('PSE', 'PSE'),
     ]
-    
+
     # 🔹 NUEVOS CAMPOS
     comprobante = models.FileField(
         upload_to='comprobantes/',
@@ -113,7 +113,8 @@ class PedidoCarrito(models.Model):
     telefono = models.CharField(max_length=20)
     email = models.EmailField()
     direccion = models.CharField(max_length=255)
-    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True, help_text="Dirección secundaria (opcional)")
+    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True,
+                                            help_text="Dirección secundaria (opcional)")
     ciudad = models.CharField(max_length=100)
     departamento = models.CharField(max_length=100)
     codigo_postal = models.CharField(max_length=10, blank=True, null=True)
@@ -138,7 +139,8 @@ class PedidoCarrito(models.Model):
     )
 
     # Motivo de cancelación
-    motivo_cancelacion = models.TextField(blank=True, null=True, help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
+    motivo_cancelacion = models.TextField(blank=True, null=True,
+                                          help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
 
     # Fechas
     fecha_creacion = models.DateTimeField(auto_now_add=True)

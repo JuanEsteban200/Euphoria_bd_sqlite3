@@ -393,18 +393,12 @@ Método de pago: Transferencia (pendiente de aprobación)
                     # Si es contraentrega, enviar correo inmediatamente
                     if metodo_pago == 'CO':
                         notificar_pedido_admin(pedido)
-                        
-                        crear_venta_desde_pedido(pedido)
-                        
                         messages.success(request,
                                          f'¡Pedido {pedido.numero_pedido} realizado exitosamente! Pagarás al recibir.')
                         return redirect('carrito:confirmacion_pedido', pedido_id=pedido.id)
 
                     # Si es transferencia, devolver JSON para modal de pago
                     else:
-                        
-                        crear_venta_desde_pedido(pedido)
-                        
                         return JsonResponse({
                             'success': True,
                             'pedido_id': pedido.id,

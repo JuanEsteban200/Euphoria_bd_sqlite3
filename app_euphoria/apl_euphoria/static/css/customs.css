@@ -195,11 +195,7 @@ body.preload * {
 .main-content {
     margin-left: var(--sidebar-w);
     padding: 34px 16px;
-<<<<<<< HEAD
-    background-color: #ffffff;
-=======
     background: linear-gradient(135deg, #e6ecf4 0%, #cfc7f5 100%);
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     min-height: 100vh;
     transition: margin-left 0.3s ease;
 }
@@ -236,28 +232,14 @@ body.preload * {
 }
 
 /* =================== HEADER =================== */
-<<<<<<< HEAD
-/* === NAVBAR MODERNO === */
-.navbar-custom {
-  background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
-=======
 .navbar-custom {
     background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     border-bottom: 1px solid #e9e4f0;
     box-shadow: 0 2px 12px rgba(124, 91, 168, 0.08);
     padding: 14px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-<<<<<<< HEAD
-    margin-left: var(--sidebar-w);
-    transition: margin-left 0.3s ease, background 0.3s ease;
-    z-index: 1000;
-}
-.sidebar-collapsed .navbar-custom {
-    margin-left: var(--sidebar-w-collapsed);
-=======
     margin-left: var(--sidebar-w, 0);
     transition: margin-left 0.3s ease, background 0.3s ease;
     z-index: 1000;
@@ -265,7 +247,6 @@ body.preload * {
 
 .sidebar-collapsed .navbar-custom {
     margin-left: var(--sidebar-w-collapsed, 0);
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .navbar-custom .container-fluid {
@@ -274,10 +255,7 @@ body.preload * {
 
 .header {
     display: flex;
-<<<<<<< HEAD
-=======
     color: #3699ff !important;
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     justify-content: space-between;
     align-items: center;
     width: 100%;
@@ -302,10 +280,7 @@ body.preload * {
     justify-content: center;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(124, 91, 168, 0.3);
-<<<<<<< HEAD
-=======
     flex-shrink: 0;
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .btn-menu-toggle:hover {
@@ -343,9 +318,6 @@ body.preload * {
 .header-actions {
     display: flex;
     align-items: center;
-<<<<<<< HEAD
-    gap: 1rem;
-=======
     gap: 0.75rem;
 }
 
@@ -374,7 +346,6 @@ body.preload * {
 
 .btn-accessibility i {
     font-size: 1.125rem;
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 /* === NOTIFICACIONES === */
@@ -394,10 +365,7 @@ body.preload * {
     justify-content: center;
     transition: all 0.3s ease;
     position: relative;
-<<<<<<< HEAD
-=======
     flex-shrink: 0;
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .btn-notification:hover {
@@ -440,10 +408,6 @@ body.preload * {
     }
 }
 
-<<<<<<< HEAD
-/* Dropdown de notificaciones */
-=======
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 .notification-dropdown {
     width: 380px;
     padding: 0;
@@ -623,13 +587,10 @@ body.preload * {
     font-weight: 600;
     color: #2d3748;
     line-height: 1;
-<<<<<<< HEAD
-=======
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 120px;
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .user-role {
@@ -643,8 +604,6 @@ body.preload * {
     font-size: 0.75rem;
 }
 
-<<<<<<< HEAD
-=======
 /* Botón de login */
 .btn-login {
     background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
@@ -667,7 +626,6 @@ body.preload * {
     color: #ffffff;
 }
 
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 /* Dropdown de usuario */
 .user-dropdown {
     width: 280px;
@@ -749,8 +707,6 @@ body.preload * {
     margin: 0;
     border-color: #e9e4f0;
 }
-<<<<<<< HEAD
-=======
 
 /* =================== MEDIA QUERIES RESPONSIVAS =================== */
 
@@ -1258,7 +1214,6 @@ body.preload * {
         }
     }
 }
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 /* =================== FOOTER =================== */
 .footer-custom {
    background: linear-gradient(145deg, #A66DD4, #364F6B);
@@ -1654,8 +1609,6 @@ body.preload * {
   font-size: 14px;
 }
 
-<<<<<<< HEAD
-=======
 .estado.inactiva {
   color: #715603;
   background-color: #ffda71;
@@ -1663,7 +1616,6 @@ body.preload * {
 }
 
 
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 .estado.activa {
   color: #155724;
   background-color: #d4edda;
@@ -2307,4 +2259,3 @@ html.dark-mode body.dark-mode .user-dropdown .dropdown-item i {
 
 
 
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62

@@ -12,11 +12,7 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-<<<<<<< HEAD
   background: linear-gradient(135deg, #1d0c2c 0%, #c863de 100%);
-=======
-  background: linear-gradient(135deg, #3d0066 0%, #1a001f 100%);
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 /* =================== CONTENEDOR =================== */

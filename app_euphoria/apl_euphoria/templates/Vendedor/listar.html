@@ -15,10 +15,7 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
       <tr>
-<<<<<<< HEAD
-=======
                     <th> </th>
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
                     <th>Id vendedor</th>
                     <th>Nombre</th>
                     <th>Tipo de Documento</th>
@@ -32,31 +29,25 @@
                 <tbody>
                   {% for vendedor in vendedores %}
                   <tr>
-<<<<<<< HEAD
-=======
                     <td> </td>
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
                     <td>{{ vendedor.id_vendedor }}</td>
                     <td>{{ vendedor.nombre_completo }}</td>
                     <td>{{ vendedor.tipo_documento }}</td>
                     <td>{{ vendedor.numero_documento }}</td>
                     <td>{{ vendedor.telefono }}</td>
                     <td>{{ vendedor.get_estado_display }}</td>
-<<<<<<< HEAD
                     <td>{{ vendedor.correo }}</td>
                     <td>{{ vendedor.direccion }}</td>
                     <td class="text-center">
                      <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}">
                         <i class='fas fa-edit'></i></a>
                      <a href="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}">
-=======
                     <td>{{ vendedor.user.email }}</td>
                     <td>{{ vendedor.direccion }}</td>
                     <td class="text-center">
                      <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}">
                         <i class='fas fa-edit'></i></a>
                      <a href="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}">
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
                         <i class='far fa-trash-alt'></i>
                       </a>
                     </td>
@@ -139,7 +130,6 @@
   });
 </script>
 
-<<<<<<< HEAD
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 <script>
@@ -154,8 +144,4 @@ $(document).ready(function() {
     });
 });
 </script>
-=======
-
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 {% endblock %}

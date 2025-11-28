@@ -86,7 +86,7 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         ('Notas y Fechas', {
             'fields': ('notas', 'fecha_creacion', 'fecha_actualizacion')
         }),
-        
+
     )
     actions = [aprobar_pago]
 
