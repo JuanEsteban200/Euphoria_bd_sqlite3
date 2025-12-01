@@ -6,201 +6,182 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 - la plantilla espera que `notifications_list` devuelva `highlight_pk` y `highlight_model` si corresponde
 {% endcomment %}
 
-<div class="notification-container" id="headerNotifications" data-url="{% url 'apl_euphoria:notifications_list' %}">
-  <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown">
+<div class="notifications" id="headerNotifications"
+     data-url="{% url 'apl_euphoria:notifications_list' %}"
+     data-url-mark-read="{% url 'apl_euphoria:notifications_mark_read' %}"
+     data-url-mark-one="{% url 'apl_euphoria:notifications_mark_one_read' 0 %}">
+
+  <!-- Botón -->
+  <button class="btn-notification" id="notificationBtn">
     <i class="fas fa-bell"></i>
     <span class="notification-badge" id="notificationBadge">0</span>
   </button>
-  <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationBtn" id="notificationDropdown">
-    <div class="notification-header">
+
+  <!-- Dropdown -->
+  <div class="notifications-dropdown" id="notificationDropdown">
+
+    <div class="notifications-header">
       <h6>Notificaciones</h6>
-      <button class="btn-mark-read btn btn-sm btn-link" id="markAllRead">Marcar todas como leídas</button>
+      <button class="btn-mark-read" id="markAllRead">Marcar todas como leídas</button>
     </div>
-    <div class="notification-list" id="notificationList">
-      <div class="text-muted p-2">Cargando...</div>
+
+    <div class="notifications-list" id="notificationList">
+      <div class="notifications-empty">Cargando...</div>
     </div>
-    <div class="notification-footer p-2 text-center">
+
+    <div class="notifications-footer">
       <a href="#" id="viewAllNotifications">Ver todas las notificaciones</a>
     </div>
+
   </div>
 </div>
 
+
+
+
 <script>
-(function(){
-  const endpoint = document.getElementById('headerNotifications').dataset.url;
+(function () {
+  const header = document.getElementById('headerNotifications');
+  const endpoint = header.dataset.url;
+  const urlMarkRead = header.dataset.urlMarkRead;
+  const urlMarkOneTemplate = header.dataset.urlMarkOne;
   const badge = document.getElementById('notificationBadge');
   const list = document.getElementById('notificationList');
   const markAllBtn = document.getElementById('markAllRead');
+  const dropdown = document.getElementById('notificationDropdown');
+  const btn = document.getElementById('notificationBtn');
 
-  async function fetchNotifications(){
-    try{
-      const res = await fetch(endpoint, {credentials: 'same-origin'});
-      // Si el servidor devolvió HTML (posible redirección al login), detectarlo
-      const contentType = res.headers.get('content-type') || '';
-      if(!res.ok){
-        if(res.status === 401 || res.status === 403){
-          list.innerHTML = '<div class="text-warning p-2">No autorizado. Inicia sesión para ver notificaciones.</div>';
-          badge.textContent = '0';
-          console.warn('Notificaciones: no autorizado', res.status);
-          return;
-        }
-        list.innerHTML = '<div class="text-danger p-2">No se pudieron cargar las notificaciones (error '+res.status+').</div>';
-        badge.textContent = '0';
-        console.error('Notificaciones: respuesta no OK', res);
-        return;
-      }
+  /* ------------------ FETCH NOTIFICATIONS ------------------ */
+  async function fetchNotifications() {
+    try {
+      const res = await fetch(endpoint, { credentials: 'same-origin' });
 
-      if(!contentType.includes('application/json')){
-        // Probablemente una redirección a login que devolvió HTML
-        const text = await res.text();
-        console.warn('Notificaciones: respuesta no JSON. Posible redirección al login. Texto de respuesta:', text.substring(0,300));
-        list.innerHTML = '<div class="text-muted p-2">Inicia sesión para ver notificaciones</div>';
-        badge.textContent = '0';
+      if (!res.ok) {
+        list.innerHTML = `<div class="notifications-empty">Error ${res.status}</div>`;
+        badge.textContent = "0";
         return;
       }
 
       const data = await res.json();
       renderNotifications(data.notifications, data.unread_count);
-    }catch(e){
-      console.error('Error al cargar notificaciones:', e);
-      list.innerHTML = '<div class="text-danger p-2">No se pudieron cargar las notificaciones</div>';
-      badge.textContent = '0';
+    } catch (e) {
+      list.innerHTML = `<div class="notifications-empty">Error al cargar</div>`;
+      badge.textContent = "0";
     }
   }
 
-  function renderNotifications(items, unread_count){
+  /* ------------------ RENDER ------------------ */
+  function renderNotifications(items, unread_count) {
     badge.textContent = unread_count || 0;
-    console.debug('Notificaciones recibidas:', items);
-    if(!items || items.length===0){
-      list.innerHTML = '<div class="text-muted p-2">Sin notificaciones</div>';
+
+    if (!items || items.length === 0) {
+      list.innerHTML = `<div class="notifications-empty">Sin notificaciones</div>`;
       return;
     }
-    list.innerHTML = '';
 
-    // mapping simple model -> list path (ajusta según tus URLs)
-    const modelToPath = {
-      'Cliente': '/clientes/',
-      'Producto': '/productos/',
-      'Venta': '/ventas/',
-      'Pedido': '/pedidos/',
-      'Compra': '/compras/',
-      'Proveedor': '/proveedores/',
-      'Promocion': '/promociones/',
-      'Pqr': '/pqrs/'
+    list.innerHTML = "";
+
+    const modelPaths = {
+      Cliente: "/clientes/",
+      Producto: "/productos/",
+      Venta: "/ventas/",
+      Pedido: "/pedidos/",
+      Compra: "/compras/",
+      Proveedor: "/proveedores/",
+      Promocion: "/promociones/",
+      Pqr: "/pqrs/"
     };
 
     items.forEach(n => {
-      const a = document.createElement('a');
-      // fallback: si no hay url y hay highlight, construir una url al listado
-      let href = n.url || '';
-      if(!href && n.highlight_pk){
-        const base = modelToPath[n.highlight_model] || ('/' + (n.highlight_model||'') .toLowerCase()+ 's/');
-        href = base + '?highlight_pk=' + encodeURIComponent(n.highlight_pk) + '&highlight_model=' + encodeURIComponent(n.highlight_model||'');
-      }
+      const base = modelPaths[n.highlight_model] || "/";
+      const href = n.url ||
+        (n.highlight_pk
+          ? `${base}?highlight_pk=${n.highlight_pk}&highlight_model=${n.highlight_model}`
+          : "#");
 
-      a.href = href || '#';
-      a.className = 'notification-item d-flex align-items-start' + (n.read? '':' unread');
-      a.dataset.notificationId = n.id;
-      if(n.highlight_pk) a.dataset.highlightPk = n.highlight_pk;
-      if(n.highlight_model) a.dataset.highlightModel = n.highlight_model;
+      const el = document.createElement("a");
+      el.href = href;
+      el.className = "notification-item" + (n.read ? "" : " unread");
+      el.dataset.notificationId = n.id;
 
-      const iconDiv = document.createElement('div');
-      iconDiv.className = 'notification-icon me-2 ' + (n.level? 'bg-'+n.level : 'bg-info');
-      iconDiv.innerHTML = '<i class="'+(n.icon||'fas fa-info-circle')+'"></i>';
+      // icon
+      const icon = document.createElement("div");
+      icon.className = "notification-icon " + (n.level || "info");
+      icon.innerHTML = `<i class="${n.icon || "fas fa-info-circle"}"></i>`;
 
-      const content = document.createElement('div');
-      content.className = 'notification-content';
-      content.innerHTML = '<div class="notification-title">'+escapeHtml(n.title)+'</div>'+
-                          '<div class="notification-time text-muted small">'+timeAgo(new Date(n.created_at))+'</div>'+
-                          '<div class="notification-message small">'+escapeHtml(n.message)+'</div>';
+      // content
+      const content = document.createElement("div");
+      content.className = "notification-content";
+      content.innerHTML = `
+        <div class="notification-title">${escapeHtml(n.title)}</div>
+        <div class="notification-time">${timeAgo(new Date(n.created_at))}</div>
+        <div class="notification-message">${escapeHtml(n.message)}</div>
+      `;
 
-      a.appendChild(iconDiv);
-      a.appendChild(content);
+      el.appendChild(icon);
+      el.appendChild(content);
 
-      // Click handler: marcar leída y redirigir con highlight info guardada
-      a.addEventListener('click', async function(ev){
+      // CLICK → mark read + redirect
+      el.addEventListener("click", async (ev) => {
         ev.preventDefault();
-        const nid = this.dataset.notificationId;
-        console.debug('Click notificación', nid, 'url=', this.href, 'highlight=', this.dataset.highlightPk, this.dataset.highlightModel);
-        // marca una
-        try{
-          const markOneTemplate = '{% url "apl_euphoria:notifications_mark_one_read" 0 %}';
-          // generar URL sustituyendo el 0 final de forma robusta
-          const markOneUrl = markOneTemplate.replace(/\/(0)\/?$/, '/' + nid + '/');
-          await fetch(markOneUrl, {method:'POST', credentials:'same-origin', headers:{'X-CSRFToken': getCsrfToken()}});
-        }catch(e){
-          console.warn('No se pudo marcar notificación como leída:', e);
-        }
 
-        // Guardar highlight en sessionStorage para que la página destino lo procese
-        const highlight = { pk: this.dataset.highlightPk || null, model: this.dataset.highlightModel || null };
-        if(highlight.pk || highlight.model){
-          try{ sessionStorage.setItem('notification_highlight', JSON.stringify(highlight)); console.debug('Guardado highlight en sessionStorage', highlight);}catch(e){console.warn(e)}
-        }
+        const markUrl = urlMarkOneTemplate.replace(/0\/?$/, n.id + "/");
 
-        // Preparar URL final: si hay highlight y la href no lo contiene, append params
-        let finalHref = this.href || '';
-        if(finalHref && finalHref !== '#'){
-          try{
-            const urlObj = new URL(finalHref, window.location.origin);
-            const hasHighlight = urlObj.searchParams.has('highlight_pk') || urlObj.searchParams.has('highlight_id');
-            if((highlight.pk || highlight.model) && !hasHighlight){
-              if(highlight.pk) urlObj.searchParams.set('highlight_pk', highlight.pk);
-              if(highlight.model) urlObj.searchParams.set('highlight_model', highlight.model);
-              finalHref = urlObj.toString();
-            } else {
-              finalHref = urlObj.toString();
-            }
-          }catch(e){
-            // si new URL falla (href relativo), construir manualmente
-            const sep = finalHref.includes('?') ? '&' : '?';
-            if((highlight.pk || highlight.model) && !finalHref.includes('highlight_pk')){
-              finalHref = finalHref + sep + (highlight.pk? 'highlight_pk='+encodeURIComponent(highlight.pk): '') + (highlight.model? '&highlight_model='+encodeURIComponent(highlight.model): '');
-            }
-          }
+        await fetch(markUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
 
-          // redirigir
-          window.location.href = finalHref;
-        } else {
-          // si no hay url, solo recargar la página
-          location.reload();
-        }
+        window.location.href = el.href;
       });
 
-      list.appendChild(a);
+      list.appendChild(el);
     });
   }
 
-  // Helpers
-  function getCsrfToken(){
-    const cookie = document.cookie.split(';').map(c=>c.trim()).find(c=>c.startsWith('csrftoken='));
-    return cookie ? cookie.split('=')[1] : '';
-  }
-  function escapeHtml(s){
-    if(!s) return '';
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }
-  function timeAgo(d){
-    try{
-      const now = new Date();
-      const diff = Math.floor((now - d)/1000);
-      if(diff < 60) return `${diff}s`;
-      if(diff < 3600) return `${Math.floor(diff/60)}m`;
-      if(diff < 86400) return `${Math.floor(diff/3600)}h`;
-      return `${Math.floor(diff/86400)}d`;
-    }catch(e){return ''}
+  /* ------------------ HELPERS ------------------ */
+  function getCsrfToken() {
+    const cookie = document.cookie.split(";").find(c => c.trim().startsWith("csrftoken="));
+    return cookie ? cookie.split("=")[1] : "";
   }
 
-  // marcar todas como leidas
-  markAllBtn.addEventListener('click', async function(ev){
-    ev.preventDefault();
-    try{
-      await fetch('{% url "apl_euphoria:notifications_mark_read" %}', {method:'POST', credentials:'same-origin', headers:{'X-CSRFToken':getCsrfToken()}});
-      fetchNotifications();
-    }catch(e){/* ignore */}
+  function escapeHtml(s) {
+    return (s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function timeAgo(date) {
+    const diff = (Date.now() - date.getTime()) / 1000;
+    if (diff < 60) return `${Math.floor(diff)}s`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+    return `${Math.floor(diff / 86400)}d`;
+  }
+
+  /* ------------------ MARK ALL ------------------ */
+  markAllBtn.addEventListener("click", async () => {
+    await fetch(urlMarkRead, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-CSRFToken": getCsrfToken() }
+    });
+    fetchNotifications();
   });
 
-  // Inicial
+  /* ------------------ DROPDOWN ------------------ */
+  btn.addEventListener("click", () => dropdown.classList.toggle("show"));
+
+  document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.classList.remove("show");
+    }
+  });
+
+  /* ------------------ INIT ------------------ */
   fetchNotifications();
 })();
 </script>
+

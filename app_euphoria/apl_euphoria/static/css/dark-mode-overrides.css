@@ -970,6 +970,214 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     html.dark-mode a.btn-danger i {
         color: #ffffff !important;
     }
+    /* AJUSTES NOTIFICACIONES DROPDOWN EN MODO OSCURO */
+
+/* ================================================================
+   SISTEMA DE NOTIFICACIONES - MODO OSCURO
+   Paleta adaptada para legibilidad y coherencia visual
+   ================================================================ */
+
+/* ========== BOTÓN DE NOTIFICACIÓN ========== */
+html.dark-mode body.dark-mode .btn-notification {
+    background: transparent !important;
+}
+
+html.dark-mode body.dark-mode .btn-notification:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark-mode body.dark-mode .btn-notification i {
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .btn-notification:hover i {
+    color: none !important;
+}
+
+/* ========== BADGE DE CONTADOR ========== */
+html.dark-mode body.dark-mode .notification-badge {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    border: 2px solid #1a1a2e !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* ========== DROPDOWN DE NOTIFICACIONES ========== */
+html.dark-mode body.dark-mode .notifications-dropdown {
+    background: #1a1a2e !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+html.dark-mode body.dark-mode .notifications-dropdown.show {
+    z-index: 9999 !important;
+}
+
+/* ========== HEADER DEL DROPDOWN ========== */
+html.dark-mode body.dark-mode .notifications-header {
+    background: #16213e !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-mode body.dark-mode .notifications-header h6 {
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .btn-mark-read {
+    color: #b88dd9 !important;
+    background: transparent !important;
+}
+
+html.dark-mode body.dark-mode .btn-mark-read:hover {
+    background: rgba(184, 141, 217, 0.15) !important;
+    color: #c59ee0 !important;
+}
+
+/* ========== LISTA DE NOTIFICACIONES ========== */
+html.dark-mode body.dark-mode .notifications-list {
+    background: #1a1a2e !important;
+}
+
+/* Scrollbar personalizada */
+html.dark-mode body.dark-mode .notifications-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.dark-mode body.dark-mode .notifications-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* ========== ITEMS DE NOTIFICACIÓN ========== */
+html.dark-mode body.dark-mode .notification-item {
+    background: transparent !important;
+    color: #e6e9f2 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark-mode body.dark-mode .notification-item:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.dark-mode body.dark-mode .notification-item:not(:last-child) {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Items no leídos */
+html.dark-mode body.dark-mode .notification-item.unread {
+    background: rgba(184, 141, 217, 0.08) !important;
+    border-left: 3px solid #b88dd9 !important;
+}
+
+html.dark-mode body.dark-mode .notification-item.unread::before {
+    background: linear-gradient(180deg, #b88dd9 0%, #a975c9 100%) !important;
+}
+
+/* ========== ICONOS DE NOTIFICACIÓN ========== */
+html.dark-mode body.dark-mode .notification-icon {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+html.dark-mode body.dark-mode .notification-icon i {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+html.dark-mode body.dark-mode .notification-item:hover .notification-icon::before {
+    opacity: 1 !important;
+}
+
+/* Info - Azul brillante */
+html.dark-mode body.dark-mode .notification-icon.info {
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%) !important;
+    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.5) !important;
+}
+
+/* Success - Verde saturado */
+html.dark-mode body.dark-mode .notification-icon.success {
+    background: linear-gradient(135deg, #5cd98f 0%, #34d399 100%) !important;
+    box-shadow: 0 4px 12px rgba(92, 217, 143, 0.5) !important;
+}
+
+/* Warning - Amarillo/naranja */
+html.dark-mode body.dark-mode .notification-icon.warning {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.5) !important;
+}
+
+/* Danger - Rojo claro */
+html.dark-mode body.dark-mode .notification-icon.danger {
+    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
+    box-shadow: 0 4px 12px rgba(248, 113, 113, 0.5) !important;
+}
+
+/* ========== CONTENIDO DE NOTIFICACIÓN ========== */
+html.dark-mode body.dark-mode .notification-content {
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .notification-title {
+    color: #e6e9f2 !important;
+    font-weight: 600 !important;
+}
+
+html.dark-mode body.dark-mode .notification-message {
+    color: #a0aec0 !important;
+}
+
+html.dark-mode body.dark-mode .notification-time {
+    color: #a0aec0 !important;
+    opacity: 0.8 !important;
+}
+
+/* ========== ESTADO VACÍO ========== */
+html.dark-mode body.dark-mode .notifications-empty {
+    color: #a0aec0 !important;
+    background: transparent !important;
+}
+
+html.dark-mode body.dark-mode .notifications-empty i {
+    color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.dark-mode body.dark-mode .notifications-empty p {
+    color: #a0aec0 !important;
+}
+
+/* ========== FOOTER DEL DROPDOWN ========== */
+html.dark-mode body.dark-mode .notifications-footer {
+    background: #16213e !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark-mode body.dark-mode .notifications-footer a {
+    color: #b88dd9 !important;
+}
+
+html.dark-mode body.dark-mode .notifications-footer a:hover {
+    color: #c59ee0 !important;
+    background: rgba(184, 141, 217, 0.15) !important;
+}
+
+/* ========== RESPONSIVE - MÓVILES ========== */
+@media (max-width: 768px) {
+    html.dark-mode body.dark-mode .notifications-dropdown {
+        background: #1a1a2e !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7) !important;
+        width: calc(100vw - 32px) !important;
+        right: -16px !important;
+    }
+
+    html.dark-mode body.dark-mode .notifications-list {
+        max-height: calc(70vh - 120px) !important;
+    }
+}
+
+/* ================================================================
+   FIN SISTEMA DE NOTIFICACIONES - MODO OSCURO
+   ================================================================ */
+
+
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */

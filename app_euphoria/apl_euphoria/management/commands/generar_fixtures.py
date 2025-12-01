@@ -82,14 +82,14 @@ class Command(BaseCommand):
             for i in range(productos_n):
                 nombre = fake.word().capitalize() + f" Prod{i}"
                 precio = Decimal(str(round(random.uniform(5.0, 200.0), 2)))
-                stock = random.randint(0, 200)
+                cantidades = random.randint(0, 200)
                 categoria = random.choice(categorias)
                 marca = random.choice(marcas)
                 prod, created_flag = Producto.objects.get_or_create(
                     nombre=nombre,
                     defaults={
                         'precio': precio,
-                        'stock': stock,
+                        'cantidades': cantidades,
                         'categoria': categoria,
                         'marca': marca
                     }

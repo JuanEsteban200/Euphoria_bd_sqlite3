@@ -179,7 +179,7 @@ urlpatterns = [
     # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
     path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
     # Endpoint de depuración para ver el valor en sesión (temporal)
-    path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
+    #path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
 
     # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
