@@ -654,8 +654,6 @@ class Pqr(models.Model):
     def __str__(self):
         return f"{self.nombre} - {self.calificacion}"
 
-<<<<<<< HEAD
-=======
 class Estado(models.Model):
     ESTADOS_ENVIO = [
         ('pendiente', 'Pendiente'),
@@ -685,4 +683,3 @@ class Estado(models.Model):
     def __str__(self):
         return self.get_nombre_display()
 
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20

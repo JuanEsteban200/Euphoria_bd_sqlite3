@@ -102,6 +102,18 @@
         <span class="info-value"><strong style="color: #28a745; font-size: 1.1rem;">${{ object.total|floatformat:0 }} COP</strong></span>
       </div>
 
+      <!-- AQUÍ ESTÁ EL CAMPO QUE QUERÍAS: ESTADO (ACTIVO / INACTIVO) -->
+      <div class="info-row" style="background:#f8f9fa; padding:10px; border-radius:6px; margin:10px 0;">
+        <span class="info-label"><strong>Estado:</strong></span>
+        <span class="info-value">
+          {% if object.activo %}
+            <span style="color:#28a745; font-weight:bold; font-size:1.1rem;">ACTIVO</span>
+          {% else %}
+            <span style="color:#dc3545; font-weight:bold; font-size:1.1rem;">INACTIVO</span>
+          {% endif %}
+        </span>
+      </div>
+
       <div class="info-row">
         <span class="info-label">Método de Pago:</span>
         <span class="info-value">{{ object.get_metodo_pago_display }}</span>
@@ -165,14 +177,8 @@
       {% endif %}
     </div>
 
-    {% if object.estado_envio in 'en_transito,entregado' %}
-    <div class="alert alert-warning" style="margin-bottom: 15px; padding: 10px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px;">
-      <strong>⚠️ Advertencia:</strong> Este pedido está en estado "{{ object.get_estado_envio_display }}". ¿Estás seguro de eliminarlo?
-    </div>
-    {% endif %}
-
     <div class="modal-delete-footer">
-      <form method="post" class="form-eliminar-clean" id="formEliminar">
+      <form method="post" class="form-eliminar-clean">
         {% csrf_token %}
         <div class="botones-centrados">
           <button type="submit" class="btn btn-danger">Sí, eliminar</button>
@@ -180,29 +186,8 @@
         </div>
       </form>
     </div>
+  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEliminar');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      Swal.fire({
-        title: '¿Estás seguro?',
-        text: 'Esta acción no se puede deshacer. El pedido #{{ object.numero_pedido }} será eliminado permanentemente.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
-      });
-    });
-  });
-</script>
+<!-- YA NO HAY SWEETALERT → ELIMINA DIRECTO AL TOCAR EL BOTÓN -->
 {% endblock %}

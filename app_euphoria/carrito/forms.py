@@ -16,6 +16,11 @@ class CheckoutForm(forms.ModelForm):
         initial='CO',
         required=True
     )
+    requiere_factura_fisica = forms.BooleanField(
+        required=False,
+        label="¿Deseas factura física?",
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+    )
 
     class Meta:
         model = PedidoCarrito
@@ -29,7 +34,8 @@ class CheckoutForm(forms.ModelForm):
             'departamento',
             'codigo_postal',
             'notas',
-            'metodo_pago'
+            'metodo_pago',
+            'requiere_factura_fisica'
         ]
 
         widgets = {

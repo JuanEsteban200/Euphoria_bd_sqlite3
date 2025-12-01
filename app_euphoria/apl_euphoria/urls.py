@@ -2,15 +2,10 @@ from django.urls import path, include
 from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-<<<<<<< HEAD
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
-from apl_euphoria.Views.pedidos.views import PedidoListView, PedidoCreateView, PedidoUpdateView, PedidoDeleteView
-=======
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas
-from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView)
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
+from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
-from apl_euphoria.Views.pagos.views import (PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete)
+from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView, ProductoAutocomplete
@@ -22,31 +17,26 @@ from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateVi
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
 from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
-<<<<<<< HEAD
+from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
+from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
-=======
-from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
-from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
 
 app_name = 'apl_euphoria'
 
 urlpatterns = [
-    # Dashboard
+# Dashboard
     path('dashboard/', dashboard, name='dashboard'),
-    
-    # Generar Factura PDF
-    path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),
-
-    # Administrador URLs
+# Generar Factura PDF
+    path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
+    #  Administrador URLs
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),
     path('administradores/crear/', AdministradorCreateView.as_view(), name='administrador_crear'),
     path('administradores/<int:pk>/editar/', AdministradorUpdateView.as_view(), name='administrador_editar'),
     path('administradores/<int:pk>/eliminar/', AdministradorDeleteView.as_view(), name='administrador_eliminar'),
 
-    # Vendedor URLs
+    # # Vendedor URLs
     path('vendedores/', VendedorListView.as_view(), name='vendedor_lista'),
     path('vendedores/crear/', VendedorCreateView.as_view(), name='vendedor_crear'),
     path('vendedores/<int:pk>/editar/', VendedorUpdateView.as_view(), name='vendedor_editar'),
@@ -57,6 +47,9 @@ urlpatterns = [
     path('ventas/crear/', VentaCreateView.as_view(), name='venta_crear'),
     path('ventas/<int:id_venta>/editar/', VentaUpdateView.as_view(), name='venta_editar'),
     path('ventas/<int:id_venta>/eliminar/', VentaDeleteView.as_view(), name='venta_eliminar'),
+
+    #Ventas Autocomplete
+    #path('vendedor-autocomplete/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
 
     # Cliente URLs
     path('clientes/', ClienteListView.as_view(), name='cliente_lista'),
@@ -69,36 +62,25 @@ urlpatterns = [
     path('productos/crear/', ProductoCreateView.as_view(), name='producto_crear'),
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
-<<<<<<< HEAD
     path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
     # Autocomplete URLs
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
-=======
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
-
-
-    # Autocomplete URLs 
-    path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
-    path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
-    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
-    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
-    path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
-    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
     # Pedidos del Carrito (CORREGIDOS)
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
     path('pedidos/<int:pk>/detalle/', PedidoDetailView.as_view(), name='pedido_detalle'),
     path('pedidos/<int:pk>/editar/', PedidoCarritoUpdateView.as_view(), name='pedido_editar'),
     path('pedidos/<int:pk>/eliminar/', PedidoCarritoDeleteView.as_view(), name='pedido_eliminar'),
-    #path('pedidos/<int:pedido_id>/cambiar-estado/', cambiar_estado_ajax, name='pedido_cambiar_estado'),
+    # path('pedidos/<int:pedido_id>/cambiar-estado/', cambiar_estado_ajax, name='pedido_cambiar_estado'),
     path('autocomplete/cliente/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
     path('autocomplete/estado/', EstadoAutocomplete.as_view(), name='estado-autocomplete'),
     path('autocomplete/metodo-pago/', MetodoPagoAutocomplete.as_view(), name='metodo-pago-autocomplete'),
     path('autocomplete/vendedor/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
+    path('pedido/<int:pk>/toggle-activo/', PedidoToggleActivoView.as_view(), name='pedido_toggle_activo'),
 
 
     # Detalle Pedido URLs
@@ -117,6 +99,10 @@ urlpatterns = [
     path('pago/actualizar/<int:pago_id>/', actualizar_estado_pago, name='pago_actualizar'),
     path('pago/detalle/<int:pago_id>/', detalle_pago, name='pago_detalle'),
     path('pago/historial/<int:venta_id>/', lista_pagos, name='pago_historial'),
+    #Pago Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+
+
 
     # Proveedor URLs
     path('proveedores/', ProveedorListView.as_view(), name='proveedor_lista'),
@@ -130,17 +116,36 @@ urlpatterns = [
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
     path('compras/eliminar/<int:pk>/', CompraDeleteView.as_view(), name='compra_eliminar'),
 
-    # Factura URLs
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
+    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
+    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+
+    #  Factura URLs
     path('facturas/', FacturaListView.as_view(), name='factura_lista'),
     path('facturas/crear/', FacturaCreateView.as_view(), name='factura_crear'),
     path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),
     path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
 
-    # Promocion URLs
+    #Factura Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+
+
+
+
+    #  Promocion URLs
     path('promociones/', PromocionListView.as_view(), name='promocion_lista'),
     path('promociones/crear/', PromocionCreateView.as_view(), name='promocion_crear'),
     path('promociones/<int:pk>/editar/', PromocionUpdateView.as_view(), name='promocion_editar'),
     path('promociones/<int:pk>/eliminar/', PromocionDeleteView.as_view(), name='promocion_eliminar'),
+
+
+    # Producto autocompletado
+    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
 
     # Categoria Producto URLs
     path('categorias/', CategoriaProductoListView.as_view(), name='categoria_lista'),
@@ -148,7 +153,7 @@ urlpatterns = [
     path('categorias/<int:pk>/editar/', CategoriaProductoUpdateView.as_view(), name='categoria_editar'),
     path('categorias/<int:pk>/eliminar/', CategoriaProductoDeleteView.as_view(), name='categoria_eliminar'),
 
-    # Marca Cosmetico URLs
+    #  Marca Cosmetico URLs
     path('marcas/', MarcaCosmeticoListView.as_view(), name='marca_lista'),
     path('marcas/crear/', MarcaCosmeticoCreateView.as_view(), name='marca_crear'),
     path('marcas/<int:pk>/editar/', MarcaCosmeticoUpdateView.as_view(), name='marca_editar'),
@@ -160,22 +165,27 @@ urlpatterns = [
     path('pqrs/<int:pk>/editar/', PqrUpdateView.as_view(), name='pqr_editar'),
     path('pqrs/<int:pk>/eliminar/', PqrDeleteView.as_view(), name='pqr_eliminar'),
 
-    # Autenticación y páginas públicas
+    # Autocomplete URLs
+   path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+   path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
+
+    #path('login/', views.login, name='login'),
     path('logout/', views.logout_view, name='logout'),
+
+    # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
     path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),
-<<<<<<< HEAD
     # Endpoint para validar si existe el email/usuario
     path('accounts/check-reset-email/', views.check_reset_email, name='check_reset_email'),
     # Endpoint para limpiar el email guardado en sesión (usado por password_reset_done.html)
-=======
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
     path('accounts/clear-reset-email/', views.clear_password_reset_email, name='clear_reset_email'),
+    # Endpoint de depuración para ver el valor en sesión (temporal)
     path('accounts/debug-reset-email/', views.debug_reset_email, name='debug_reset_email'),
+
+    # Páginas públicas
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
     path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
-<<<<<<< HEAD
     path('ubicacion/', ubicacion, name='ubicacion'),
     # User Management URLs
     path('usuarios/', UserListView.as_view(), name='usuarios_lista'),
@@ -183,10 +193,7 @@ urlpatterns = [
     path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
     path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
     path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
-=======
 ]
-
 urlpatterns += [
     path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
 ]

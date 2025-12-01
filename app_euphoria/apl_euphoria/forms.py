@@ -474,19 +474,6 @@ class PedidoForm(forms.ModelForm):
 
     class Meta:
         model = Pedido
-<<<<<<< HEAD
-        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']
-        widgets = {
-            'id_cliente': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
-            'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
-
-        }
-
-=======
         fields = [
             'id_cliente',
             'fecha',
@@ -499,7 +486,6 @@ class PedidoForm(forms.ModelForm):
             'id_vendedor',
             'motivo_cancelacion',  # NUEVO
         ]
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
 
         widgets = {
             'id_cliente': autocomplete.ModelSelect2(
