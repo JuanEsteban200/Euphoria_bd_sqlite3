@@ -3,216 +3,437 @@
 
 {% block title %}Lista de Usuarios - Euphoria{% endblock %}
 
+{% block extra_css %}
+    <style>
+        .filtros-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        html.dark-mode .filtros-container,
+        body.dark-mode .filtros-container {
+            background-color: #2d2d2d;
+        }
+
+        .filtros-container .form-label {
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .filtros-container .form-control,
+        .filtros-container .form-select {
+            border-radius: 6px;
+        }
+
+        /* Estilos para la alerta de filtros aplicados */
+        .alert-light {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+        }
+
+        html.dark-mode .alert-light,
+        body.dark-mode .alert-light {
+            background-color: #2d2d2d;
+            border-color: #404040;
+            color: #e0e0e0;
+        }
+
+        html.dark-mode .alert-light .text-muted,
+        body.dark-mode .alert-light .text-muted {
+            color: #b0b0b0 !important;
+        }
+
+        html.dark-mode .alert-light .text-primary,
+        body.dark-mode .alert-light .text-primary {
+            color: #6ea8fe !important;
+        }
+
+        /* Estilos para badges en modo oscuro */
+        html.dark-mode .badge,
+        body.dark-mode .badge {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-mode .badge.bg-warning,
+        body.dark-mode .badge.bg-warning {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+
+        html.dark-mode .badge.bg-secondary,
+        body.dark-mode .badge.bg-secondary {
+            background-color: #6c757d !important;
+            color: #fff !important;
+        }
+
+    /* Ajuste del botón close en modo oscuro */
+    html.dark-mode .btn-close,
+    body.dark-mode .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    /* Estilos para la tabla de usuarios */
+    #tabla-generica tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    #tabla-generica tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+        transform: scale(1.01);
+    }
+
+    html.dark-mode #tabla-generica tbody tr:hover,
+    body.dark-mode #tabla-generica tbody tr:hover {
+        background-color: rgba(110, 168, 254, 0.1);
+    }
+
+    /* Estilos para badges en la tabla */
+    #tabla-generica .badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+        font-weight: 500;
+    }
+
+    #tabla-generica .badge i {
+        font-size: 0.9rem;
+    }
+
+    /* Botones de acción */
+    #tabla-generica .btn-group .btn {
+        transition: all 0.2s ease;
+    }
+
+    #tabla-generica .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    /* CAMBIO 1: Alineación perfecta del botón Limpiar */
+.btn-secondary {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h3 class="card-title mb-0">Lista de Usuarios</h3>
-    <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar Usuario
-    </a>
-  </div>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Lista de Usuarios</h3>
+            <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Agregar Usuario
+            </a>
+        </div>
 
-  <div class="card-body">
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Usuario</th>
-          <th>Correo</th>
-          <th>Perfil</th>
-          <th>Activo</th>
-          <th class="text-center">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in rows %}
-        <tr>
-          <td>{{ item.user.id }}</td>
-          <td>{{ item.user.username }}</td>
-          <td>{{ item.user.email }}</td>
-          <td>
-            <span class="badge
-              {% if item.profile == 'Administrador' %}bg-danger
-              {% elif item.profile == 'Vendedor' %}bg-info
-              {% elif item.profile == 'Cliente' %}bg-success
-              {% else %}bg-secondary{% endif %}">
-              {{ item.profile }}
-            </span>
-          </td>
-          <td class="text-center">
-            {% if item.user.is_active %}
-              <span class="badge bg-success">Activo</span>
-            {% else %}
-              <span class="badge bg-danger">Inactivo</span>
-            {% endif %}
-          </td>
-          <td class="text-center">
-            <div class="btn-group" role="group">
-              <a class="btn btn-sm btn-primary"
-                 href="{% url 'apl_euphoria:usuario_editar' item.user.pk %}"
-                 title="Editar usuario">
-                <i class="fas fa-edit"></i>
-              </a>
+        <div class="card-body">
 
-              <a class="btn btn-sm {% if item.user.is_active %}btn-warning{% else %}btn-success{% endif %}"
-                 href="{% url 'apl_euphoria:usuario_toggle_active' item.user.pk %}"
-                 title="{% if item.user.is_active %}Desactivar{% else %}Activar{% endif %} usuario">
-                <i class="fas {% if item.user.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
-              </a>
 
-              <a class="btn btn-sm btn-info"
-                 href="{% url 'apl_euphoria:usuario_reset_password' item.user.pk %}"
-                 title="Restablecer contraseña">
-                <i class="fas fa-key"></i>
-              </a>
+            <div class="filtros-container mb-4">
+                <form method="get" class="row g-3 align-items-end" id="filtro-form">
+                    {% csrf_token %}
 
-              <button class="btn btn-sm btn-danger btn-eliminar"
-                      data-url="{% url 'apl_euphoria:usuario_eliminar' item.user.pk %}"
-                      title="Eliminar usuario">
-                <i class="fas fa-trash"></i>
-              </button>
+                    <!-- 1. Búsqueda general (username, nombre, apellido o email) -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-muted">Buscar usuario</label>
+                        <input type="text" name="q" class="form-control auto-submit"
+                               value="{{ request.GET.q|default:'' }}"
+                               placeholder="Nombre, apellido, username o correo...">
+                    </div>
+
+                    <!-- 2. Filtro por perfil (Cliente / Vendedor / Administrador) -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold text-muted">Perfil</label>
+                        <select name="perfil" class="form-select auto-submit">
+                            <option value="">Todos los perfiles</option>
+                            <option value="Administrador"
+                                    {% if request.GET.perfil == 'Administrador' %}selected{% endif %}>
+                                Administrador
+                            </option>
+                            <option value="Vendedor" {% if request.GET.perfil == 'Vendedor' %}selected{% endif %}>
+                                Vendedor
+                            </option>
+                            <option value="Cliente" {% if request.GET.perfil == 'Cliente' %}selected{% endif %}>
+                                Cliente
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Filtro por estado activo/inactivo -->
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold text-muted">Estado</label>
+                        <select name="activo" class="form-select auto-submit">
+                            <option value="">Todos</option>
+                            <option value="1" {% if request.GET.activo == '1' %}selected{% endif %}>Activo</option>
+                            <option value="0" {% if request.GET.activo == '0' %}selected{% endif %}>Inactivo</option>
+                        </select>
+                    </div>
+
+                    <!-- Botones: Buscar y Limpiar -->
+                    <div class="col-md-1 d-flex align-items-center ">
+                        <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn btn-secondary w-100"
+                           title="Limpiar filtros">
+                            <i class="fas fa-undo"></i>
+                        </a>
+                    </div>
+
+                </form>
             </div>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="6" class="text-center">No hay usuarios registrados</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+
+            <!-- Información de filtros aplicados -->
+            {% if request.GET.q or request.GET.perfil or request.GET.activo or request.GET.staff %}
+                <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <i class="fas fa-filter text-primary me-1"></i>
+                            <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+
+                            {% if request.GET.q %}
+                                <span class="badge bg-primary">
+                                <i class="fas fa-search me-1"></i>Búsqueda: "{{ request.GET.q }}"
+                            </span>
+                            {% endif %}
+
+                            {% if request.GET.perfil %}
+                                <span class="badge
+                                {% if request.GET.perfil == 'Administrador' %}bg-danger
+                                {% elif request.GET.perfil == 'Vendedor' %}bg-info
+                                {% elif request.GET.perfil == 'Cliente' %}bg-success
+                                {% endif %}">
+                                <i class="fas fa-user-tag me-1"></i>Perfil: {{ request.GET.perfil }}
+                            </span>
+                            {% endif %}
+
+                            {% if request.GET.activo %}
+                                <span class="badge {% if request.GET.activo == '1' %}bg-success{% else %}bg-danger{% endif %}">
+                                <i class="fas fa-toggle-{% if request.GET.activo == '1' %}on{% else %}off{% endif %} me-1"></i>
+                                Estado: {% if request.GET.activo == '1' %}Activo{% else %}Inactivo{% endif %}
+                            </span>
+                            {% endif %}
+
+                            {% if request.GET.staff %}
+                                <span class="badge {% if request.GET.staff == '1' %}bg-warning{% else %}bg-secondary{% endif %} text-dark">
+                                <i class="fas fa-user-shield me-1"></i>
+                                Tipo: {% if request.GET.staff == '1' %}Staff{% else %}Usuario Normal{% endif %}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn-close" aria-label="Limpiar filtros"
+                           title="Limpiar todos los filtros"></a>
+                    </div>
+                </div>
+            {% endif %}
+
+
+            <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
+                   style="width:100%">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Perfil</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                    <!-- DataTables llenará esta sección dinámicamente vía AJAX -->
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+    <!-- DataTables -->
+    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
+    <link rel="stylesheet"
+          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
+    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Estilos personalizados -->
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-<!-- Script para DataTable + SweetAlert -->
-<script>
-$(document).ready(function () {
-  // Inicialización de DataTable
-  var table = $('#tabla-generica').DataTable({
-    responsive: true,
-    autoWidth: false,
-    dom: '<"top"lf>rt<"bottom"ip><"clear">',
-    lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-    pageLength: 10,
-    order: [[0, 'desc']], // Ordenar por ID descendente
-    columnDefs: [
-      {
-        targets: -1, // Última columna (Acciones)
-        orderable: false,
-        searchable: false
-      }
-    ],
-    language: {
-      url: '{% static "json/es-ES.json" %}',
-      sProcessing: "Procesando...",
-      sZeroRecords: "No se encontraron resultados",
-      sEmptyTable: "Ningún dato disponible en esta tabla",
-      sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
-      sInfoEmpty: "Mostrando 0 de 0 usuarios",
-      sInfoFiltered: "(filtrado de _MAX_ usuarios totales)",
-      sSearch: "Buscar:",
-      sLengthMenu: "Mostrar _MENU_ usuarios",
-      oPaginate: {
-        sFirst: "Primero",
-        sLast: "Último",
-        sNext: "Siguiente",
-        sPrevious: "Anterior"
-      }
-    }
-  });
+    <!-- Script para DataTable + SweetAlert -->
+    <script>
+        $(document).ready(function () {
+            console.log('=== Inicializando DataTable ===');
 
-  // Confirmación para eliminar con SweetAlert2
-  $(document).on('click', '.btn-eliminar', function(e) {
-    e.preventDefault();
-    var url = $(this).data('url');
-    var username = $(this).closest('tr').find('td:eq(1)').text();
+            // Inicialización de DataTable con server-side processing
+            var table = $('#tabla-generica').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '{% url "apl_euphoria:usuarios_datatable_json" %}',
+                    type: 'GET',
+                    data: function(d) {
+                        console.log('Enviando petición AJAX con parámetros:', d);
+                        // Agregar filtros personalizados a la petición AJAX
+                        d.q = $('input[name="q"]').val();
+                        d.perfil = $('select[name="perfil"]').val();
+                        d.activo = $('select[name="activo"]').val();
+                        d.staff = $('select[name="staff"]').val();
+                        console.log('Filtros agregados:', {q: d.q, perfil: d.perfil, activo: d.activo, staff: d.staff});
+                    },
+                    dataSrc: function(json) {
+                        console.log('Respuesta recibida del servidor:', json);
+                        return json.data;
+                    },
+                    error: function(xhr, error, thrown) {
+                        console.error('Error al cargar datos:', error);
+                        console.error('XHR:', xhr);
+                        console.error('Response Text:', xhr.responseText);
+                    }
+                },
+                responsive: true,
+                autoWidth: false,
+                searching: false, // Desactivar búsqueda interna de DataTables
+                paging: true,
+                info: true,
+                lengthChange: false,
+                dom: 'rt<"bottom"ip><"clear">',
+                pageLength: 10,
+                order: [[0, 'desc']], // Ordenar por ID descendente
+                columns: [
+                    { data: 0, name: 'id' },
+                    { data: 1, name: 'username' },
+                    { data: 2, name: 'email' },
+                    { data: 3, name: 'perfil', orderable: false },
+                    { data: 4, name: 'estado', orderable: false },
+                    { data: 5, name: 'acciones', orderable: false, searchable: false }
+                ],
+                columnDefs: [
+                    {
+                        targets: [3, 4, 5], // Columnas Perfil, Estado y Acciones
+                        orderable: false
+                    }
+                ],
+                language: {
+                    processing: '<i class="fas fa-spinner fa-spin fa-2x"></i><br>Cargando...',
+                    sZeroRecords: "No se encontraron usuarios con los filtros aplicados",
+                    sEmptyTable: "No hay usuarios registrados en el sistema",
+                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
+                    sInfoEmpty: "Mostrando 0 de 0 usuarios",
+                    sInfoFiltered: "(filtrado de _MAX_ usuarios totales)",
+                    oPaginate: {
+                        sFirst: "Primero",
+                        sLast: "Último",
+                        sNext: "Siguiente",
+                        sPrevious: "Anterior"
+                    }
+                }
+            });
 
-    Swal.fire({
-      title: '¿Eliminar usuario?',
-      html: `¿Estás seguro de eliminar al usuario <strong>${username}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: '<i class="fas fa-trash me-1"></i> Sí, eliminar',
-      cancelButtonText: '<i class="fas fa-times me-1"></i> Cancelar',
-      reverseButtons: true,
-      focusCancel: true
-    }).then((result) => {
-      if (result.isConfirmed) {
-        // Mostrar loading
-        Swal.fire({
-          title: 'Eliminando...',
-          text: 'Por favor espera',
-          allowOutsideClick: false,
-          allowEscapeKey: false,
-          showConfirmButton: false,
-          willOpen: () => {
-            Swal.showLoading();
-          }
+            console.log('DataTable inicializado correctamente');
+            console.log('Variable table:', table);
+
+            // Auto-reload de tabla con filtros usando AJAX (sin recargar la página)
+            let searchTimeout;
+
+            // Para campos select (cambio inmediato)
+            $('select.auto-submit').on('change', function () {
+                table.ajax.reload(null, false); // false = mantener la página actual
+            });
+
+            // Para campos de texto (con debounce)
+            $('input.auto-submit').on('keyup', function () {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(function () {
+                    table.ajax.reload(null, false);
+                }, 500); // Espera 500ms después de que el usuario deje de escribir
+            });
+
+            // Manejar activar/desactivar con AJAX
+            $(document).on('click', '.btn-group a[href*="toggle-active"]', function(e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                var $btn = $(this);
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Estado actualizado',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                            table.ajax.reload(null, false); // Recargar tabla sin cambiar de página
+                        }
+                    },
+                    error: function(xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo cambiar el estado del usuario',
+                        });
+                    }
+                });
+            });
+
+            // Manejar eliminación con AJAX
+            $(document).on('click', '.btn-eliminar', function(e) {
+                e.preventDefault();
+                var url = $(this).data('url');
+                var username = $(this).data('username');
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    html: `¿Deseas eliminar al usuario <strong>${username}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer</small>`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Realizar petición AJAX para eliminar
+                        $.ajax({
+                            url: url,
+                            type: 'POST',
+                            headers: {
+                                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val(),
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            success: function(response) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Usuario eliminado',
+                                    text: 'El usuario ha sido eliminado correctamente',
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                table.ajax.reload(null, false); // Recargar tabla sin cambiar de página
+                            },
+                            error: function(xhr) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'No se pudo eliminar el usuario',
+                                });
+                            }
+                        });
+                    }
+                });
+            });
         });
-
-        // Redirigir a la URL de eliminación
-        window.location.href = url;
-      }
-    });
-  });
-
-  // Confirmación para cambiar estado (activar/desactivar)
-  $(document).on('click', '.btn-warning, .btn-success', function(e) {
-    var isActive = $(this).hasClass('btn-warning');
-    var username = $(this).closest('tr').find('td:eq(1)').text();
-    var action = isActive ? 'desactivar' : 'activar';
-    var actionCapitalized = isActive ? 'Desactivar' : 'Activar';
-
-    e.preventDefault();
-    var url = $(this).attr('href');
-
-    Swal.fire({
-      title: `¿${actionCapitalized} usuario?`,
-      html: `¿Estás seguro de ${action} al usuario <strong>${username}</strong>?`,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: isActive ? '#ffc107' : '#28a745',
-      cancelButtonColor: '#6c757d',
-      confirmButtonText: `<i class="fas fa-check me-1"></i> Sí, ${action}`,
-      cancelButtonText: '<i class="fas fa-times me-1"></i> Cancelar',
-      reverseButtons: true
-    }).then((result) => {
-      if (result.isConfirmed) {
-        window.location.href = url;
-      }
-    });
-  });
-
-  // Mostrar mensajes flash con SweetAlert2
-  {% if messages %}
-    {% for message in messages %}
-      Swal.fire({
-        icon: '{% if message.tags == "success" %}success{% elif message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% else %}info{% endif %}',
-        title: '{{ message.tags|title }}',
-        text: '{{ message|escapejs }}',
-        showConfirmButton: true,
-        timer: 3000,
-        timerProgressBar: true
-      });
-    {% endfor %}
-  {% endif %}
-});
-</script>
+    </script>
 {% endblock %}

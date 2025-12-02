@@ -20,7 +20,7 @@ from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, Vent
 from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
 from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
 from apl_euphoria.Views.usuarios.views import (
-    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
+    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete, usuarios_datatable_json
 )
 
 app_name = 'apl_euphoria'
@@ -189,6 +189,7 @@ urlpatterns = [
     path('ubicacion/', ubicacion, name='ubicacion'),
     # User Management URLs
     path('usuarios/', UserListView.as_view(), name='usuarios_lista'),
+    path('usuarios/datatable-json/', usuarios_datatable_json, name='usuarios_datatable_json'),
     path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
     path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
     path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
