@@ -43,7 +43,7 @@ def login_view(request):
 
             # Roles
             try:
-                user_role = user.role
+                user_role = UserRole.objects.get(user=user)
 
                 if user_role.is_admin():
                     messages.success(request, f"Bienvenido Administrador {user.username}")
@@ -54,9 +54,6 @@ def login_view(request):
                 elif user_role.is_cliente():
                     messages.success(request, f"Bienvenido {user.username}")
                     return redirect("index")
-                elif user_role.is_proveedor():
-                    messages.success(request, f"Bienvenido Proveedor {user.username}")
-                    return redirect("apl_euphoria:dashboard")
                 else:
                     return redirect("index")
 
