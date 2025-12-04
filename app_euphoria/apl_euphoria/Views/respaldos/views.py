@@ -100,7 +100,7 @@ def crear_backup(request):
     if not hasattr(request.user, 'administrador'):
         return JsonResponse({
             'success': False,
-            'message': 'Solo los administradores pueden crear backups.'
+            'message': 'Solo los administradores pueden crear respaldos.'
         }, status=403)
 
     try:
@@ -181,7 +181,7 @@ def crear_backup(request):
 
             return JsonResponse({
                 'success': True,
-                'message': f'Backup creado exitosamente. Tamaño: {backup.tamanio_mb} MB',
+                'message': f'respaldo creado exitosamente. Tamaño: {backup.tamanio_mb} MB',
                 'backup_id': backup.id_backup,
                 'filename': filename,
                 'size_mb': backup.tamanio_mb
@@ -194,7 +194,7 @@ def crear_backup(request):
 
             return JsonResponse({
                 'success': False,
-                'message': f'Error al crear backup: {result.stderr}'
+                'message': f'Error al crear respaldo: {result.stderr}'
             }, status=500)
 
     except Exception as e:
@@ -216,13 +216,13 @@ def descargar_backup(request, backup_id):
 
     # Verificar que el usuario es administrador
     if not hasattr(request.user, 'administrador'):
-        messages.error(request, 'Solo los administradores pueden descargar backups.')
+        messages.error(request, 'Solo los administradores pueden descargar respaldos.')
         return redirect('apl_euphoria:backup_lista')
 
     backup = get_object_or_404(Backup, id_backup=backup_id)
 
     if not os.path.exists(backup.ruta_archivo):
-        messages.error(request, 'El archivo de backup no existe.')
+        messages.error(request, 'El archivo de respaldo no existe.')
         return redirect('apl_euphoria:backup_lista')
 
     try:
@@ -233,7 +233,7 @@ def descargar_backup(request, backup_id):
         )
         return response
     except Exception as e:
-        messages.error(request, f'Error al descargar el backup: {str(e)}')
+        messages.error(request, f'Error al descargar el respaldo: {str(e)}')
         return redirect('apl_euphoria:backup_lista')
 
 
@@ -246,7 +246,7 @@ def eliminar_backup(request, backup_id):
     if not hasattr(request.user, 'administrador'):
         return JsonResponse({
             'success': False,
-            'message': 'Solo los administradores pueden eliminar backups.'
+            'message': 'Solo los administradores pueden eliminar respaldos.'
         }, status=403)
 
     backup = get_object_or_404(Backup, id_backup=backup_id)
@@ -262,12 +262,12 @@ def eliminar_backup(request, backup_id):
 
         return JsonResponse({
             'success': True,
-            'message': f'Backup {nombre} eliminado exitosamente.'
+            'message': f'respaldo {nombre} eliminado exitosamente.'
         })
     except Exception as e:
         return JsonResponse({
             'success': False,
-            'message': f'Error al eliminar backup: {str(e)}'
+            'message': f'Error al eliminar el respaldo: {str(e)}'
         }, status=500)
 
 
@@ -280,7 +280,7 @@ def restaurar_backup(request, backup_id):
     if not hasattr(request.user, 'administrador'):
         return JsonResponse({
             'success': False,
-            'message': 'Solo los administradores pueden restaurar backups.'
+            'message': 'Solo los administradores pueden restaurar respaldos.'
         }, status=403)
 
     backup = get_object_or_404(Backup, id_backup=backup_id)
@@ -288,7 +288,7 @@ def restaurar_backup(request, backup_id):
     if not os.path.exists(backup.ruta_archivo):
         return JsonResponse({
             'success': False,
-            'message': 'El archivo de backup no existe.'
+            'message': 'El archivo de respaldo no existe.'
         }, status=404)
 
     try:
@@ -337,7 +337,7 @@ def restaurar_backup(request, backup_id):
         else:
             return JsonResponse({
                 'success': False,
-                'message': f'Error al restaurar backup: {result.stderr}'
+                'message': f'Error al restaurar respaldo: {result.stderr}'
             }, status=500)
 
     except Exception as e:
@@ -364,10 +364,10 @@ def limpiar_backups_antiguos():
                 backup.delete()
                 contador += 1
             except Exception as e:
-                print(f"Error al eliminar backup {backup.id_backup}: {str(e)}")
+                print(f"Error al eliminar respaldo {backup.id_backup}: {str(e)}")
 
         if contador > 0:
-            print(f"Se eliminaron {contador} backups antiguos.")
+            print(f"Se eliminaron {contador} respaldos antiguos.")
 
         return contador
     except Exception as e:
@@ -387,9 +387,9 @@ def limpiar_backups_manual(request):
     contador = limpiar_backups_antiguos()
 
     if contador > 0:
-        messages.success(request, f'Se eliminaron {contador} backups antiguos (más de 30 días).')
+        messages.success(request, f'Se eliminaron {contador} respaldos antiguos (más de 30 días).')
     else:
-        messages.info(request, 'No se encontraron backups antiguos para eliminar.')
+        messages.info(request, 'No se encontraron respaldos antiguos para eliminar.')
 
     return redirect('apl_euphoria:backup_lista')
 

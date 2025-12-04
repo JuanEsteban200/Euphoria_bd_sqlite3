@@ -9,11 +9,11 @@
             <h3 class="card-title mb-0">Gestión de Copias de Seguridad</h3>
             <div>
                 <button id="btn-crear-backup" class="btn btn-crear-backup btn-sm me-2">
-    <i class="fas fa-database me-1"></i> Crear Backup
+    <i class="fas fa-database me-1"></i> Crear Respaldo
 </button>
                 <a href="{% url 'apl_euphoria:backup_limpiar' %}"
        class="btn btn-limpiar-antiguos btn-sm"
-       onclick="return confirm('¿Desea eliminar backups con más de 30 días?')">
+       onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
         <i class="fas fa-broom me-1"></i> Limpiar Antiguos
     </a>
             </div>
@@ -234,11 +234,11 @@
                 language: {
                     url: '{% static "json/es-ES.json" %}',
                     sProcessing: "Procesando...",
-                    sZeroRecords: "No se encontraron backups",
-                    sEmptyTable: "No hay backups disponibles",
-                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ backups",
-                    sInfoEmpty: "Mostrando 0 de 0 backups",
-                    sInfoFiltered: "(filtrado de _MAX_ backups totales)",
+                    sZeroRecords: "No se encontraron respaldos",
+                    sEmptyTable: "No hay respaldos disponibles",
+                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ respaldos",
+                    sInfoEmpty: "Mostrando 0 de 0 respaldos",
+                    sInfoFiltered: "(filtrado de _MAX_ respaldos totales)",
                     sSearch: "Buscar:",
                     oPaginate: {
                         sFirst: "Primero",
@@ -279,7 +279,7 @@
                         const response = xhr.responseJSON;
                         Swal.fire({
                             title: 'Error',
-                            text: response ? response.message : 'Error al crear el backup',
+                            text: response ? response.message : 'Error al crear el respaldo',
                             icon: 'error',
                             confirmButtonText: 'OK'
                         });
@@ -297,7 +297,7 @@
 
                 Swal.fire({
                     title: '¿Eliminar backup?',
-                    text: `¿Está seguro de eliminar el backup "${backupNombre}"? Esta acción no se puede deshacer.`,
+                    text: `¿Está seguro de eliminar el respaldo "${backupNombre}"? Esta acción no se puede deshacer.`,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',
@@ -326,7 +326,7 @@
                                 const response = xhr.responseJSON;
                                 Swal.fire({
                                     title: 'Error',
-                                    text: response ? response.message : 'Error al eliminar el backup',
+                                    text: response ? response.message : 'Error al eliminar el respaldo',
                                     icon: 'error',
                                     confirmButtonText: 'OK'
                                 });
@@ -346,7 +346,7 @@
                     html: `<p>¿Está seguro de restaurar el backup <strong>"${backupNombre}"</strong>?</p>
                            <p class="text-danger"><i class="fas fa-exclamation-triangle"></i>
                            <strong>ADVERTENCIA:</strong> Esta acción sobrescribirá todos los datos actuales de la base de datos.</p>
-                           <p>Se recomienda crear un backup actual antes de restaurar.</p>`,
+                           <p>Se recomienda crear un respaldo actual antes de restaurar.</p>`,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',
@@ -384,7 +384,7 @@
                                 const response = xhr.responseJSON;
                                 Swal.fire({
                                     title: 'Error',
-                                    text: response ? response.message : 'Error al restaurar el backup',
+                                    text: response ? response.message : 'Error al restaurar el respaldo',
                                     icon: 'error',
                                     confirmButtonText: 'OK'
                                 });
