@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 from django.contrib.messages import constants as messages
+from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -83,14 +84,11 @@ WSGI_APPLICATION = 'app_euphoria.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'euphoria_db',    # Nombre que creaste en la base de datos
-        'USER': 'root',           # el usuario que uses
-        'PASSWORD': 'ju@n12082006',
-        'HOST': 'localhost',
-        'PORT': '3306',
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-        }
+        'NAME': config('DB_NAME'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
+        'HOST': config('DB_HOST'),
+        'PORT': config('DB_PORT'),
     }
 }
 
