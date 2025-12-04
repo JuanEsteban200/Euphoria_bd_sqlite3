@@ -46,13 +46,19 @@ def create_user_role(sender, instance, created, **kwargs):
     """
     Signal para crear automáticamente un rol de usuario cuando se crea un User
     - Superusuarios y staff → ADMIN
-    - Usuarios normales → CLIENTE
+    - Si ya tiene un UserRole, no lo sobrescribe (permite asignación manual)
+    - Por defecto → CLIENTE (solo si no existe UserRole)
     """
     if created:
+        # NO crear automáticamente si ya existe un UserRole (permite asignación manual desde formularios)
+        if UserRole.objects.filter(user=instance).exists():
+            return
+
         # Si es superusuario o staff, asignar rol de ADMIN
         if instance.is_superuser or instance.is_staff:
             role = 'ADMIN'
         else:
+            # Por defecto CLIENTE (pero los formularios pueden cambiar esto antes)
             role = 'CLIENTE'
 
         UserRole.objects.get_or_create(user=instance, defaults={'role': role})

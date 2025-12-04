@@ -71,6 +71,7 @@ class VendedorForm(forms.ModelForm):
         return telefono
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
         vendedor = super().save(commit=False)
 
         # Datos del formulario
@@ -86,6 +87,12 @@ class VendedorForm(forms.ModelForm):
             if password:
                 user.set_password(password)
             user.save()
+
+            # Asegurar que tiene rol VENDEDOR
+            user_role, created = UserRole.objects.get_or_create(user=user)
+            if user_role.role != 'VENDEDOR':
+                user_role.role = 'VENDEDOR'
+                user_role.save()
         else:
             # Crear nuevo usuario → VALIDAR QUE EL USERNAME NO EXISTA
             if User.objects.filter(username=username).exists():
@@ -93,12 +100,17 @@ class VendedorForm(forms.ModelForm):
                     f"¡Error! El nombre de usuario '{username}' ya está registrado. "
                     "Prueba con otro o usa tu correo como nombre de usuario."
                 )
+
+            # Crear usuario
             user = User.objects.create_user(
                 username=username,
                 email=email,
                 password=password
             )
             vendedor.user = user
+
+            # Asignar rol VENDEDOR INMEDIATAMENTE (antes de que la señal lo procese)
+            UserRole.objects.create(user=user, role='VENDEDOR')
 
         if commit:
             vendedor.save()
@@ -136,6 +148,7 @@ class AdministradorForm(forms.ModelForm):
         return numero
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
         administrador = super().save(commit=False)
 
         if getattr(administrador, 'user_id', None):
@@ -146,12 +159,29 @@ class AdministradorForm(forms.ModelForm):
             if password:
                 user.set_password(password)
             user.save()
+
+            # Asegurar que tiene rol ADMIN
+            user_role, created = UserRole.objects.get_or_create(user=user)
+            if user_role.role != 'ADMIN':
+                user_role.role = 'ADMIN'
+                user_role.save()
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password') or User.objects.make_random_password()
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(
+                    f"¡Error! El nombre de usuario '{username}' ya está registrado."
+                )
+
+            # Crear usuario
             user = User.objects.create_user(username=username, email=email, password=password)
             administrador.user = user
+
+            # Asignar rol ADMIN INMEDIATAMENTE (antes de que la señal lo procese)
+            UserRole.objects.create(user=user, role='ADMIN')
 
         if commit:
             administrador.save()
@@ -197,6 +227,7 @@ class ClienteForm(forms.ModelForm):
             self.fields['email'].initial = user.email
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
         cliente = super().save(commit=False)
 
         # Si ya existe, actualiza el usuario
@@ -210,13 +241,30 @@ class ClienteForm(forms.ModelForm):
                 user.set_password(password)  # solo si el usuario quiso cambiarla
             user.save()
 
+            # Asegurar que tiene rol CLIENTE
+            user_role, created = UserRole.objects.get_or_create(user=user)
+            if user_role.role != 'CLIENTE':
+                user_role.role = 'CLIENTE'
+                user_role.save()
+
         # Si no existe (registro nuevo)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password')
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(
+                    f"¡Error! El nombre de usuario '{username}' ya está registrado."
+                )
+
+            # Crear usuario
             user = User.objects.create_user(username=username, email=email, password=password)
             cliente.user = user
+
+            # Asignar rol CLIENTE INMEDIATAMENTE (antes de que la señal lo procese)
+            UserRole.objects.create(user=user, role='CLIENTE')
 
         if commit:
             cliente.save()
