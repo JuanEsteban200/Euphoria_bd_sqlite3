@@ -104,22 +104,6 @@
         "documentation": {}
     },
     {
-        "label": "settings",
-        "importPath": "django.conf",
-        "description": "django.conf",
-        "isExtraImport": true,
-        "detail": "django.conf",
-        "documentation": {}
-    },
-    {
-        "label": "settings",
-        "importPath": "django.conf",
-        "description": "django.conf",
-        "isExtraImport": true,
-        "detail": "django.conf",
-        "documentation": {}
-    },
-    {
         "label": "django.core.validators",
         "kind": 6,
         "isExtraImport": true,
@@ -177,38 +161,6 @@
         "documentation": {}
     },
     {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
         "label": "transaction",
         "importPath": "django.db",
         "description": "django.db",
@@ -242,22 +194,6 @@
     },
     {
         "label": "IntegrityError",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "migrations",
-        "importPath": "django.db",
-        "description": "django.db",
-        "isExtraImport": true,
-        "detail": "django.db",
-        "documentation": {}
-    },
-    {
-        "label": "models",
         "importPath": "django.db",
         "description": "django.db",
         "isExtraImport": true,
@@ -4695,26 +4631,8 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.migrations.0001_initial",
         "description": "app_euphoria.apl_euphoria.migrations.0001_initial",
-        "peekOfCode": "class Migration(migrations.Migration):\n    initial = True\n    dependencies = [\n        migrations.swappable_dependency(settings.AUTH_USER_MODEL),\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='Administrador',\n            fields=[\n                ('id_administrador', models.AutoField(primary_key=True, serialize=False)),",
+        "peekOfCode": "class Migration(migrations.Migration):\n    initial = True\n    dependencies = [\n        ('carrito', '__first__'),\n        migrations.swappable_dependency(settings.AUTH_USER_MODEL),\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='Administrador',\n            fields=[",
         "detail": "app_euphoria.apl_euphoria.migrations.0001_initial",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0002_estado_alter_pedido_options_alter_venta_options_and_more",
-        "description": "app_euphoria.apl_euphoria.migrations.0002_estado_alter_pedido_options_alter_venta_options_and_more",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        migrations.swappable_dependency(settings.AUTH_USER_MODEL),\n        ('apl_euphoria', '0001_initial'),\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='Estado',\n            fields=[\n                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),",
-        "detail": "app_euphoria.apl_euphoria.migrations.0002_estado_alter_pedido_options_alter_venta_options_and_more",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.apl_euphoria.migrations.0003_alter_venta_id_pedido_alter_venta_id_vendedor_and_more",
-        "description": "app_euphoria.apl_euphoria.migrations.0003_alter_venta_id_pedido_alter_venta_id_vendedor_and_more",
-        "peekOfCode": "class Migration(migrations.Migration):\n    dependencies = [\n        ('apl_euphoria', '0002_estado_alter_pedido_options_alter_venta_options_and_more'),\n        ('carrito', '0001_initial'),\n    ]\n    operations = [\n        migrations.AlterField(\n            model_name='venta',\n            name='id_pedido',\n            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='carrito.pedidocarrito'),",
-        "detail": "app_euphoria.apl_euphoria.migrations.0003_alter_venta_id_pedido_alter_venta_id_vendedor_and_more",
         "documentation": {}
     },
     {
@@ -5235,7 +5153,7 @@
         "kind": 6,
         "importPath": "app_euphoria.apl_euphoria.Views.pqr.views",
         "description": "app_euphoria.apl_euphoria.Views.pqr.views",
-        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request, *args, **kwargs):\n        nombre = request.POST.get(\"nombre\")\n        correo_cliente = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        # Carga plantilla HTML\n        html_content = render_to_string('emails/pqr_template.html', {\n            'nombre': nombre,\n            'correo_cliente': correo_cliente,",
+        "peekOfCode": "class EnviarPqrView(View):\n    def post(self, request, *args, **kwargs):\n        nombre = request.POST.get(\"nombre\")\n        correo_cliente = request.POST.get(\"correo_cliente\")\n        calificacion = request.POST.get(\"calificacion\")\n        comentario = request.POST.get(\"comentario\")\n        # Carga plantilla HTML\n        html_content = render_to_string('emails/email_pqr.html', {\n            'nombre': nombre,\n            'correo_cliente': correo_cliente,",
         "detail": "app_euphoria.apl_euphoria.Views.pqr.views",
         "documentation": {}
     },
@@ -6668,15 +6586,6 @@
         "description": "app_euphoria.app_euphoria.wsgi",
         "peekOfCode": "application = get_wsgi_application()",
         "detail": "app_euphoria.app_euphoria.wsgi",
-        "documentation": {}
-    },
-    {
-        "label": "Migration",
-        "kind": 6,
-        "importPath": "app_euphoria.carrito.migrations.0001_initial",
-        "description": "app_euphoria.carrito.migrations.0001_initial",
-        "peekOfCode": "class Migration(migrations.Migration):\n    initial = True\n    dependencies = [\n        ('apl_euphoria', '0002_estado_alter_pedido_options_alter_venta_options_and_more'),\n        migrations.swappable_dependency(settings.AUTH_USER_MODEL),\n    ]\n    operations = [\n        migrations.CreateModel(\n            name='Carrito',\n            fields=[",
-        "detail": "app_euphoria.carrito.migrations.0001_initial",
         "documentation": {}
     },
     {

@@ -27,7 +27,7 @@ class EnviarPqrView(View):
         comentario = request.POST.get("comentario")
 
         # Carga plantilla HTML
-        html_content = render_to_string('emails/pqr_template.html', {
+        html_content = render_to_string('emails/email_pqr.html', {
             'nombre': nombre,
             'correo_cliente': correo_cliente,
             'calificacion': calificacion,
@@ -147,4 +147,3 @@ class PqrDeleteView(DeleteView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Eliminar PQR'
         return context
-
