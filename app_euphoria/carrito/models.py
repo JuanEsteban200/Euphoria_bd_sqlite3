@@ -79,11 +79,7 @@ class PedidoCarrito(models.Model):
         ('pagado', 'Pagado'),
         ('reembolsado', 'Reembolsado'),
     ]
-    estado_pago = models.CharField(
-        max_length=20,
-        choices=ESTADO_PAGO_CHOICES,
-        default='no_pagado'
-    )
+    
 
     # 🔹 MÉTODO DE PAGO (NUEVO)
     METODO_PAGO_CHOICES = [
@@ -116,6 +112,9 @@ class PedidoCarrito(models.Model):
 )
 
     activo = models.BooleanField(default=True, verbose_name='activo', help_text="Si está desactivado, no aparece en el listado principal")
+    
+    
+    guia_enviada = models.BooleanField(default=False, verbose_name="Correo de envío enviado")
 
     correo_factura_enviado = models.BooleanField(
     default=False,

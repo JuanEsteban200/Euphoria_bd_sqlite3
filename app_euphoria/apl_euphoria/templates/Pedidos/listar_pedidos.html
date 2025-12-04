@@ -403,16 +403,14 @@
                                             </button>
                                             <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
 
-                                            {% if item.pedido.estado_pago != 'pagado' %}
-                                                {% if item.pedido.activo %}
-                                                    <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
-                                                        <i class="fas fa-power-off"></i>
-                                                    </button>
-                                                {% else %}
-                                                    <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
-                                                        <i class="fas fa-check-circle"></i>
-                                                    </button>
-                                                {% endif %}
+                                            {% if item.pedido.activo %}
+                                             <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
+                                             <i class="fas fa-power-off"></i>
+                                             </button>
+                                            {% else %}
+                                            <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
+                                            <i class="fas fa-check-circle"></i>
+                                            </button>
                                             {% endif %}
 
                                             <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" 

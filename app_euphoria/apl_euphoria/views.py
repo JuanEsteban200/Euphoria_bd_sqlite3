@@ -20,6 +20,9 @@ import os
 from django.contrib.auth.forms import PasswordResetForm
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
+import tempfile
+from io import BytesIO
+from PIL import Image
 
 
 # --- DASHBOARD ---
@@ -811,3 +814,79 @@ def debug_reset_email(request):
     raw = request.session.get('password_reset_email')
     masked = request.session.get('password_reset_email_masked')
     return HttpResponse(f"raw={raw!r} masked={masked!r}")
+
+
+
+
+
+
+# ========= FACTURA PDF PARA PEDIDOS (igual que ventas pero para PedidoCarrito) =========
+def generar_factura_pedido_pdf(request, pedido_id):
+    from apl_euphoria.models import PedidoCarrito as Pedido  # Cambia si tu modelo tiene otro nombre
+    
+    pedido = get_object_or_404(Pedido, id_pedido=pedido_id)
+    
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
+    elements = []
+    styles = getSampleStyleSheet()
+
+    color_morado = colors.HexColor("#6A3969")
+
+    # === LOGO (mismo código que usas en ventas) ===
+    logo_path = os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png')
+    logo_found = False
+    for path in [logo_path, "static/img-pagina/logo index.png"]:
+        if os.path.exists(path):
+            try:
+                img = Image(path, width=200, height=65)
+                img.hAlign = 'CENTER'
+                elements.append(img)
+                elements.append(Spacer(1, 10))
+                logo_found = True
+                break
+            except:
+                pass
+    if not logo_found:
+        elements.append(Paragraph("EUPHORIA", ParagraphStyle('Title', fontSize=28, alignment=1, textColor=colors.HexColor("#8148c0"))))
+
+    elements.append(Paragraph("FACTURA DE PEDIDO", ParagraphStyle('Title', fontSize=20, alignment=1, spaceAfter=20)))
+    elements.append(Paragraph(f"PED-{str(pedido.id_pedido).zfill(6)} | {pedido.fecha_creacion.strftime('%d/%m/%Y')}", styles['Normal']))
+
+    # Cliente
+    elements.append(Paragraph(f"<b>Cliente:</b> {pedido.nombre_completo}", styles['Normal']))
+    elements.append(Paragraph(f"< گسترb>Email:</b> {pedido.email} | <b>Tel:</b> {pedido.telefono}", styles['Normal']))
+    elements.append(Paragraph(f"<b>Dirección:</b> {pedido.direccion}, {pedido.ciudad} - {pedido.departamento}", styles['Normal']))
+    elements.append(Spacer(1, 15))
+
+    # Tabla de productos
+    data = [['PRODUCTO', 'CANT.', 'PRECIO', 'SUBTOTAL']]
+    for d in pedido.detalles.all():
+        data.append([
+            d.producto.nombre,
+            str(d.cantidad),
+            f"${d.precio_unitario:,.0f}",
+            f"${d.subtotal:,.0f}"
+        ])
+    data.append(['', '', 'TOTAL:', f"${pedido.total:,.0f} COP"])
+
+    table = Table(data, colWidths=[280, 60, 80, 80])
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), color_morado),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+        ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
+        ('BACKGROUND', (0,-1), (-1,-1), colors.HexColor("#f0e6ff")),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0,0), (-1,-1), 10),
+        ('ALIGN', (2,-1), (-1,-1), 'RIGHT'),
+    ]))
+    elements.append(table)
+    elements.append(Spacer(1, 30))
+    elements.append(Paragraph("Gracias por tu compra en EUPHORIA", ParagraphStyle('Normal', alignment=1, fontSize=12)))
+
+    doc.build(elements)
+    buffer.seek(0)
+
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="factura_pedido_{pedido.id_pedido}.pdf"'
+    return response

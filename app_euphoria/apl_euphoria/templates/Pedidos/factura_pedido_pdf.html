@@ -1,0 +1,247 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Factura EUPHORIA #{{ pedido.numero_pedido|default:pedido.id }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 25px 40px;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.2;
+            color: #000;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 100%;
+        }
+        
+        /* Borde rosado clarito alrededor de toda la hoja */
+        .border {
+            position: fixed;
+            top: 20px; 
+            left: 20px; 
+            right: 20px; 
+            bottom: 20px;
+            border: 2px solid #ffc9e3;
+            border-radius: 8px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .header {
+            text-align:center;
+            margin-bottom:8px;
+        }
+        
+        .logo {
+            width:140px;
+            margin-bottom:4px;
+        }
+        
+        .title {
+            font-size:16pt;
+            font-weight:bold;
+            margin:2px 0;
+            color:#6A3969;
+        }
+        
+        .subtitle {
+            font-size:8.5pt;
+            color:#555;
+            margin-top:2px;
+            line-height:1.2;
+        }
+
+        .info-header {
+            display:flex;
+            justify-content:space-between;
+            align-items: flex-start;
+            margin:8px 0 10px;
+            font-size:9pt;
+            line-height:1.3;
+        }
+
+        .info-left {
+            flex: 1;
+        }
+
+        .info-right {
+            text-align:right;
+            flex: 1;
+        }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            margin:8px 0 10px;
+            font-size:9pt;
+        }
+        
+        th {
+            background:#6A3969;
+            color:white;
+            padding:6px 5px;
+            text-align:center;
+            font-weight:600;
+            font-size:9pt;
+        }
+        
+        td {
+            padding:5px 5px;
+            border:1px solid #ddd;
+            text-align:center;
+            font-size:9pt;
+        }
+        
+        td:nth-child(1), td:nth-child(2) {
+            text-align:left;
+        }
+        
+        tr:nth-child(even) {
+            background:#fdf8ff;
+        }
+        
+        .total-line {
+            text-align:right;
+            font-size:11pt;
+            margin:8px 0 10px;
+        }
+        
+        .total-amount {
+            font-size:12.5pt;
+            color:#6A3969;
+            font-weight:bold;
+        }
+
+        .footer {
+            display:flex;
+            justify-content:space-between;
+            font-size:8.5pt;
+            color:#666;
+            margin-top:15px;
+            line-height:1.3;
+        }
+        
+        .footer-notes {
+            width:60%;
+        }
+        
+        .footer-company {
+            width:38%; 
+            text-align:right; 
+            color:#8B4789;
+            line-height:1.3;
+        }
+
+        @page {
+            size: A4; 
+            margin: 0;
+        }
+        
+        @media print {
+            body {
+                padding: 30px 45px;
+            }
+            
+            .border {
+                position: absolute;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="border"></div>
+    
+    <div class="content-wrapper">
+        <div class="header">
+            <img src="/static/img-pagina/logo index.png" class="logo" alt="EUPHORIA">
+            <div class="title">FACTURA DEL PEDIDO</div>
+            <div class="subtitle">
+                Número: <strong>{{ pedido.numero_pedido|default:pedido.id }}</strong> |
+                Fecha: <strong>{{ pedido.fecha_creacion|date:"d/m/Y" }}</strong><br>
+                Tipo: Pedido por Tienda Online
+            </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #ddd;margin:8px 0;">
+
+        <div class="info-header">
+            <div class="info-left">
+                <strong>DATOS DEL PEDIDO</strong><br>
+                Número: {{ pedido.numero_pedido|default:pedido.id }}<br>
+                Fecha: {{ pedido.fecha_creacion|date:"d/m/Y" }}<br>
+                Vendedor: EUPHORIA Online
+            </div>
+            <div class="info-right">
+                <strong>FORMA DE PAGO:</strong> {{ pedido.get_metodo_pago_display|default:"Contra entrega" }}<br>
+                <strong>ESTADO:</strong> {{ pedido.get_estado_display }}
+            </div>
+        </div>
+
+        <div style="margin-bottom:10px; line-height:1.3; font-size:9pt;">
+            <strong>DATOS DEL CLIENTE</strong><br>
+            {{ pedido.nombre_completo|title }}<br>
+            Email: {{ pedido.email|default:"[Email del cliente]" }}<br>
+            Teléfono: {{ pedido.telefono|default:"[Teléfono del cliente]" }}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>PRODUCTO</th>
+                    <th>DESCRIPCIÓN</th>
+                    <th>CANTIDAD</th>
+                    <th>PRECIO UNITARIO</th>
+                    <th>SUBTOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in detalles %}
+                <tr>
+                    <td>{{ d.producto.nombre }}</td>
+                    <td>Producto de belleza natural</td>
+                    <td>{{ d.cantidad }}</td>
+                    <td>${{ d.precio_unitario|floatformat:2|intcomma }}</td>
+                    <td>${{ d.subtotal|floatformat:2|intcomma }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center;color:#999;">Sin productos</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="total-line">
+            <strong>Total:</strong> <span class="total-amount">${{ pedido.total|floatformat:2|intcomma }}</span>
+        </div>
+
+        <div class="footer">
+            <div class="footer-notes">
+                <strong>Notas:</strong><br>
+                • Todos nuestros productos son 100% naturales y cruelty-free.<br>
+                • Plazo de devolución: 30 días desde la fecha de compra.<br>
+                • Gracias por confiar en Euphoria.<br>
+                • <i>Vuelve pronto</i>
+            </div>
+            <div class="footer-company">
+                <strong>EUPHORIA</strong><br>
+                Cl. 11 #13-01<br>
+                Sogamoso-Boyacá<br>
+                Tel: +57 320 4890878<br>
+                IG: @euphoria.tienda_belleza<br>
+                Tik Tok: @euphoria
+            </div>
+        </div>
+    </div>
+</body>
+</html>

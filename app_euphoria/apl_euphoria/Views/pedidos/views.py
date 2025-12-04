@@ -1,6 +1,4 @@
 # apl_euphoria/Views/pedidos/views.py
-
-# === IMPORTS ===
 from django.views.generic import ListView, UpdateView, DeleteView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, get_object_or_404
@@ -29,7 +27,9 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils.html import strip_tags
 from django.conf import settings
 from xhtml2pdf import pisa
-from datetime import timezone as dt_timezone
+from django.utils import timezone
+
+
 
 # === MODELOS ===
 from apl_euphoria.models import Cliente, Vendedor, MetodoPago, Estado, Producto
@@ -91,7 +91,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
         if fecha_inicio:
             try:
                 day, month, year = map(int, fecha_inicio.split('/'))
-                from_date = timezone.datetime(year, month, day, 0, 0, 0, tzinfo=dt_timezone.utc)
+                from_date = timezone.datetime(year, month, day, 0, 0, 0, tzinfo=timezone.utc)
                 queryset = queryset.filter(fecha_creacion__gte=from_date)
             except (ValueError, TypeError):
                 pass
@@ -99,7 +99,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
         if fecha_fin:
             try:
                 day, month, year = map(int, fecha_fin.split('/'))
-                to_date = timezone.datetime(year, month, day, 23, 59, 59, tzinfo=dt_timezone.utc)
+                to_date = timezone.datetime(year, month, day, 23, 59, 59, tzinfo=timezone.utc)
                 queryset = queryset.filter(fecha_creacion__lte=to_date)
             except (ValueError, TypeError):
                 pass
@@ -231,7 +231,7 @@ class PedidoDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-# ===================== EDITAR - VERSIÓN COMBINADA Y CORREGIDA =====================
+# ===================== EDITAR PEDIDO - VERSIÓN FINAL QUE SÍ ENVÍA CORREO + FACTURA =====================
 class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
     model = PedidoCarrito
     form_class = PedidoCarritoAdminForm
@@ -242,10 +242,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = f'Editar Pedido #{self.object.id}'
 
-        # Productos disponibles con stock
-        productos = Producto.objects.filter(cantidades__gt=0).values(
-            'id_producto', 'nombre', 'precio', 'cantidades'
-        )
+        productos = Producto.objects.filter(cantidades__gt=0).values('id_producto', 'nombre', 'precio', 'cantidades')
         productos_list = []
         for p in productos:
             productos_list.append({
@@ -256,7 +253,6 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
             })
         context['productos'] = json.dumps(productos_list, cls=DecimalEncoder)
 
-        # Detalles actuales del pedido
         if self.object.pk:
             detalles = self.object.detalles.all().select_related('producto')
             context['detalles_existentes'] = json.dumps([{
@@ -270,12 +266,9 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         else:
             context['detalles_existentes'] = json.dumps([], cls=DecimalEncoder)
 
-        # Campos editables según estado
-        campos_editables = []
+        campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia', 'estado_pago']
         if self.object.estado_envio == 'pendiente':
-            campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia', 'estado_pago']
-        else:
-            campos_editables = ['estado_envio', 'motivo_cancelacion', 'empresa_envio', 'numero_guia', 'estado_pago']
+            campos_editables.append('detalles')
         context['campos_editables'] = json.dumps(campos_editables)
 
         return context
@@ -285,21 +278,6 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
             with transaction.atomic():
                 pedido = form.save(commit=False)
 
-              # === ANTIGUO BOTÓN ANULAR (ya no se usa, pero lo dejamos por si acaso) ===
-                # if self.request.POST.get('anular_pedido'):
-                #     if pedido.estado_pago == 'pagado':
-                #         messages.error(self.request, "No se puede anular un pedido ya pagado.")
-                #         return self.form_invalid(form)
-                #     pedido.anulado = True
-                #     pedido.estado_pago = 'cancelado'
-                #     pedido.estado_envio = 'cancelado'
-                #     pedido.motivo_cancelacion = self.request.POST.get('motivo_anulacion', 'Anulado por administrador')
-                #     pedido.correo_factura_enviado = True
-                #     pedido.save()
-                #     messages.success(self.request, f"Pedido {pedido.numero_pedido} ANULADO correctamente.")
-                #     return redirect(self.get_success_url())
-
-                # === CANCELACIÓN NORMAL (requiere motivo) ===
                 if pedido.estado_envio == 'cancelado':
                     motivo = self.request.POST.get('motivo_cancelacion', '').strip()
                     if not motivo:
@@ -307,11 +285,11 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         return self.form_invalid(form)
                     pedido.motivo_cancelacion = motivo
 
-                # === ACTUALIZAR DETALLES Y STOCK ===
+                # === ACTUALIZAR DETALLES Y STOCK (solo si está pendiente) ===
                 detalles_raw = self.request.POST.get('detalles_data', '[]')
                 try:
                     detalles_data = json.loads(detalles_raw)
-                except json.JSONDecodeError:
+                except:
                     detalles_data = []
 
                 if not detalles_data:
@@ -319,21 +297,19 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                     return self.form_invalid(form)
 
                 if self.object.estado_envio == 'pendiente':
-                    # Restaurar stock de productos eliminados
-                    for detalle_existente in self.object.detalles.all():
-                        if not any(d.get('id') == detalle_existente.id for d in detalles_data):
-                            producto = detalle_existente.producto
-                            producto.cantidades += detalle_existente.cantidad
-                            producto.save()
+                    for detalle in self.object.detalles.all():
+                        if not any(d.get('id') == detalle.id for d in detalles_data):
+                            producto = detalle.producto
+                            producto.c
 
-                    # Eliminar detalles antiguos y crear nuevos
+                            producto.save()
                     self.object.detalles.all().delete()
+
                     total_nuevo = Decimal('0.00')
                     for item in detalles_data:
                         producto = Producto.objects.get(id_producto=item['producto'])
                         if item['cantidad'] > producto.cantidades:
-                            raise ValueError(f'Stock insuficiente para {producto.nombre}. Disponible: {producto.cantidades}')
-
+                            raise ValueError(f'Stock insuficiente para {producto.nombre}')
                         DetallePedidoCarrito.objects.create(
                             pedido=pedido,
                             producto=producto,
@@ -346,96 +322,94 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         total_nuevo += Decimal(str(item['subtotal']))
                     pedido.total = total_nuevo
 
-                # === GUARDAR PEDIDO ===
                 pedido.save()
 
-                # === CREAR VENTA + ENVIAR FACTURA ===
-                if (pedido.estado_pago == 'pagado' and
-                    pedido.empresa_envio and pedido.empresa_envio.strip() and
-                    pedido.numero_guia and pedido.numero_guia.strip() and
-                    not pedido.correo_factura_enviado):
+                # DEBUG COMPLETO
+                print("\n" + "="*80)
+                print("DEBUG ENVÍO DE CORREO")
+                print(f"Guía: '{pedido.numero_guia}'")
+                print(f"Empresa: '{pedido.empresa_envio}'")
+                print(f"Estado pago: '{pedido.estado_pago}'")
+                print(f"guia_enviada: {pedido.guia_enviada}")
+                print(f"Email: '{pedido.email}'")
+                print("="*80)
 
-                    # 1. Crear venta
-                    venta = Venta.objects.create(
-                        cliente=pedido.cliente,
-                        total=pedido.total,
-                        metodo_pago=pedido.metodo_pago,
-                        estado='completada',
-                        origen='WEB',
-                        fecha=timezone.now()
-                    )
-                    for det in pedido.detalles.all():
-                        DetalleVenta.objects.create(
-                            venta=venta,
-                            producto=det.producto,
-                            cantidad=det.cantidad,
-                            precio_unitario=det.precio_unitario
-                        )
+                # ENVÍO DE CORREO → USANDO UN SOLO TEMPLATE
+                if (pedido.numero_guia and pedido.empresa_envio and 
+                    pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
-                    # 2. Generar HTML del correo
-                    html_content = render_to_string('Pedidos/emails/factura_pedido_enviado.html', {
-                        'pedido': pedido,
-                        'detalles': pedido.detalles.all(),
-                        'now': timezone.now(),
-                    })
+                    print("ENTRO AL IF → ENVIANDO CORREO CON GUÍA Y FACTURA")
 
-                    # 3. Generar PDF
-                    pdf_data = render_to_pdf('Pedidos/pdf/factura_pdf.html', {
-                        'pedido': pedido,
-                        'detalles': pedido.detalles.all(),
-                        'now': timezone.now(),
-                    })
+                    try:
+                        # === 1. CORREO BONITO (con factura visible) ===
+                        html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', {
+                            'pedido': pedido,
+                            'detalles': pedido.detalles.all(),
+                            'es_envio_guia': True,
+                            'now': timezone.now(),
+                        })
 
-                    if pdf_data:
-                        # 4. Enviar correo
+                        # === 2. PDF USANDO EL MISMO TEMPLATE (sin mensaje de envío) ===
+                        pdf_buffer = BytesIO()
+                        html_pdf = render_to_string('pedidos/factura_pedido_pdf.html', {
+                            'pedido': pedido,
+                            'detalles': pedido.detalles.all(),
+                            'es_envio_guia': False,
+                            'now': timezone.now(),
+                        })
+                        pdf = pisa.pisaDocument(BytesIO(html_pdf.encode("UTF-8")), pdf_buffer)
+                        pdf_data = pdf_buffer.getvalue() if not pdf.err else None
+                        pdf_buffer.close()
+
+                        # === 3. ENVIAR CORREO CON PDF ADJUNTO ===
                         email = EmailMultiAlternatives(
-                            f"¡Tu pedido #{pedido.numero_pedido} ha sido enviado! - EUPHORIA",
-                            strip_tags(html_content),
-                            settings.DEFAULT_FROM_EMAIL,
-                            [pedido.email]
+                            subject=f"¡Tu pedido {pedido.numero_pedido or pedido.id} ya va en camino! - EUPHORIA",
+                            body=strip_tags(html_correo),
+                            from_email=settings.DEFAULT_FROM_EMAIL,
+                            to=[pedido.email],
                         )
-                        email.attach_alternative(html_content, "text/html")
-                        email.attach(f"Factura_{pedido.numero_pedido}.pdf", pdf_data, "application/pdf")
-                        email.send()
+                        email.attach_alternative(html_correo, "text/html")
+                        if pdf_data:
+                            email.attach(
+                                f"Factura_EUPHORIA_{pedido.numero_pedido or pedido.id}.pdf",
+                                pdf_data,
+                                "application/pdf"
+                            )
 
-                        pedido.correo_factura_enviado = True
-                        pedido.save()
-                        messages.success(self.request, f"Venta creada y factura PDF enviada a {pedido.email}")
-                    else:
-                        messages.warning(self.request, "Venta creada pero no se pudo generar el PDF de la factura")
+                        email.send(fail_silently=False)
+                        print("CORREO + PDF ENVIADO CON ÉXITO")
 
-                messages.success(self.request, f"Pedido {pedido.numero_pedido} actualizado correctamente.")
+                        pedido.guia_enviada = True
+                        pedido.save(update_fields=['guia_enviada'])
+                        messages.success(self.request, f"Correo con guía y factura enviado a {pedido.email}")
+
+                    except Exception as e:
+                        print(f"ERROR ENVIANDO CORREO: {e}")
+                        messages.warning(self.request, f"Pedido guardado, pero error al enviar correo: {e}")
+                else:
+                    print("NO se envió correo → condiciones no cumplidas o ya enviado")
+
+                messages.success(self.request, "Pedido actualizado correctamente.")
                 return redirect(self.get_success_url())
 
-        except ValueError as e:
-            logger.error(f"Error de validación: {e}")
-            messages.error(self.request, str(e))
-            return self.form_invalid(form)
         except Exception as e:
-            logger.exception(f"Error inesperado al actualizar pedido: {e}")
-            messages.error(self.request, "Ocurrió un error al guardar el pedido. Inténtalo de nuevo.")
+            print(f"ERROR GRAVE: {e}")
+            messages.error(self.request, "Error inesperado.")
             return self.form_invalid(form)
 
     def get_success_url(self):
         return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(timezone.now().timestamp())}"
-    
-# === VISTA ESPECIAL PARA ACTIVAR/DESACTIVAR SIN VALIDAR FORMULARIO ===
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
         
-        if pedido.estado_pago == 'pagado':
-            messages.error(request, "No se puede modificar un pedido ya pagado.")
-            return redirect('apl_euphoria:pedido_lista')
-        
+        # Cambiamos el estado activo
         pedido.activo = not pedido.activo
-        pedido.save()
+        pedido.save(update_fields=['activo'])
         
         accion = "reactivado" if pedido.activo else "desactivado"
-        messages.success(request, f"Pedido #{pedido.id} {accion} correctamente.")
+        messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')
-
-
 # ===================== ELIMINAR =====================
 class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
     model = PedidoCarrito
