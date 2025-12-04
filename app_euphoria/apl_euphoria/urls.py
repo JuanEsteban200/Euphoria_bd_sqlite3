@@ -22,7 +22,7 @@ from apl_euphoria.Views.usuarios.views import (
 )
 from apl_euphoria.Views.respaldos.views import (
     BackupListView, crear_backup, descargar_backup, eliminar_backup,
-    restaurar_backup, limpiar_backups_manual
+    restaurar_backup, limpiar_backups_manual, subir_backup
 )
 
 app_name = 'apl_euphoria'
@@ -196,6 +196,7 @@ urlpatterns = [
     # Backup URLs
     path('backups/', BackupListView.as_view(), name='backup_lista'),
     path('backups/crear/', crear_backup, name='backup_crear'),
+    path('backups/subir/', subir_backup, name='backup_subir'),
     path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
     path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
     path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),

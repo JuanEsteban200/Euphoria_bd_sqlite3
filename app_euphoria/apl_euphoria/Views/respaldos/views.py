@@ -131,6 +131,7 @@ def crear_backup(request):
             ruta_archivo=filepath,
             estado='P',
             tipo='M',
+            origen='C',  # Creado
             usuario=administrador,
             descripcion=f'Backup manual creado por {administrador.nombre}',
             tamanio=0
@@ -392,4 +393,72 @@ def limpiar_backups_manual(request):
         messages.info(request, 'No se encontraron respaldos antiguos para eliminar.')
 
     return redirect('apl_euphoria:backup_lista')
+
+
+@login_required
+def subir_backup(request):
+    """Vista para subir un archivo de backup existente"""
+    from apl_euphoria.forms import SubirBackupForm
+
+    # Verificar que el usuario es administrador
+    if not hasattr(request.user, 'administrador'):
+        messages.error(request, 'Solo los administradores pueden subir respaldos.')
+        return redirect('apl_euphoria:backup_lista')
+
+    if request.method == 'POST':
+        form = SubirBackupForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                archivo = request.FILES['archivo_backup']
+                descripcion = form.cleaned_data.get('descripcion', '')
+                administrador = request.user.administrador
+
+                # Crear directorio de backups si no existe
+                backup_dir = os.path.join(settings.BASE_DIR, 'backups')
+                os.makedirs(backup_dir, exist_ok=True)
+
+                # Generar nombre único para el archivo
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                nombre_original = os.path.splitext(archivo.name)[0]
+                filename = f'backup_subido_{timestamp}_{nombre_original}.sql'
+                filepath = os.path.join(backup_dir, filename)
+
+                # Guardar el archivo
+                with open(filepath, 'wb+') as destination:
+                    for chunk in archivo.chunks():
+                        destination.write(chunk)
+
+                # Obtener tamaño del archivo
+                file_size = os.path.getsize(filepath)
+
+                # Crear registro de backup
+                backup = Backup.objects.create(
+                    nombre_archivo=filename,
+                    ruta_archivo=filepath,
+                    estado='C',
+                    tipo='M',
+                    origen='S',  # Subido
+                    usuario=administrador,
+                    descripcion=descripcion or f'Backup subido por {administrador.nombre}',
+                    tamanio=file_size
+                )
+
+                messages.success(
+                    request,
+                    f'Copia de seguridad subida exitosamente. Tamaño: {backup.tamanio_mb} MB'
+                )
+                return redirect('apl_euphoria:backup_lista')
+
+            except Exception as e:
+                messages.error(request, f'Error al subir la copia de seguridad: {str(e)}')
+        else:
+            # Mostrar errores del formulario
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{error}')
+    else:
+        form = SubirBackupForm()
+
+    return redirect('apl_euphoria:backup_lista')
+
 

@@ -1418,3 +1418,40 @@ class UserAdminForm(forms.Form):
             raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
         return email
 
+
+# Formulario para subir copias de seguridad
+class SubirBackupForm(forms.Form):
+    archivo_backup = forms.FileField(
+        label='Archivo de copia de seguridad',
+        required=True,
+        help_text='Seleccione un archivo .sql para subir',
+        widget=forms.FileInput(attrs={
+            'class': 'form-control',
+            'accept': '.sql'
+        })
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Descripción opcional del respaldo (ej: Backup antes de actualización)'
+        })
+    )
+
+    def clean_archivo_backup(self):
+        archivo = self.cleaned_data.get('archivo_backup')
+        if archivo:
+            # Validar extensión
+            if not archivo.name.endswith('.sql'):
+                raise forms.ValidationError('Solo se permiten archivos con extensión .sql')
+
+            # Validar tamaño (máximo 500MB)
+            max_size = 500 * 1024 * 1024  # 500MB en bytes
+            if archivo.size > max_size:
+                raise forms.ValidationError(f'El archivo es demasiado grande. Tamaño máximo: 500MB')
+
+        return archivo
+
+

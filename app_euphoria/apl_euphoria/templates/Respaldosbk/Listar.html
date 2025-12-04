@@ -11,6 +11,9 @@
                 <button id="btn-crear-backup" class="btn btn-crear-backup btn-sm me-2">
     <i class="fas fa-database me-1"></i> Crear Respaldo
 </button>
+                <button id="btn-subir-backup" class="btn btn-primary btn-sm me-2" data-bs-toggle="modal" data-bs-target="#modalSubirBackup">
+    <i class="fas fa-upload me-1"></i> Subir Respaldo
+</button>
                 <a href="{% url 'apl_euphoria:backup_limpiar' %}"
        class="btn btn-limpiar-antiguos btn-sm"
        onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
@@ -73,6 +76,7 @@
                     <th>Tamaño (MB)</th>
                     <th>Estado</th>
                     <th>Tipo</th>
+                    <th>Origen</th>
                     <th>Usuario</th>
                     <th>Descripción</th>
                     <th class="text-center">Acciones</th>
@@ -108,6 +112,19 @@
                                 <span class="badge bg-primary">Manual</span>
                             {% else %}
                                 <span class="badge bg-info">Automático</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if backup.origen == 'C' %}
+                                <span class="badge bg-secondary">
+                                    <i class="fas fa-database"></i> Creado
+                                </span>
+                            {% elif backup.origen == 'S' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-upload"></i> Subido
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">-</span>
                             {% endif %}
                         </td>
                         <td>
@@ -149,6 +166,48 @@
                 {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal para Subir Respaldo -->
+    <div class="modal fade" id="modalSubirBackup" tabindex="-1" aria-labelledby="modalSubirBackupLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalSubirBackupLabel">
+                        <i class="fas fa-upload me-2"></i>Subir Copia de Seguridad
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'apl_euphoria:backup_subir' %}" enctype="multipart/form-data" id="formSubirBackup">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="archivo_backup" class="form-label">Archivo de respaldo (.sql) <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" id="archivo_backup" name="archivo_backup" accept=".sql" required>
+                            <div class="form-text">Seleccione un archivo .sql de respaldo. Tamaño máximo: 500MB</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción (Opcional)</label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
+                                      placeholder="Ej: Respaldo antes de actualización del sistema"></textarea>
+                            <div class="form-text">Agregue una descripción para identificar este respaldo</div>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            El archivo se guardará en el sistema y estará disponible para descargar o restaurar.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-1"></i>Subir Respaldo
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 {% endblock %}
@@ -252,6 +311,102 @@
             // Auto-submit en filtros
             $('.auto-submit').on('change', function () {
                 $('#filtro-form').submit();
+            });
+
+            // Validar archivo antes de subir
+            $('#archivo_backup').on('change', function() {
+                const archivo = this.files[0];
+                if (archivo) {
+                    // Validar extensión
+                    if (!archivo.name.endsWith('.sql')) {
+                        Swal.fire({
+                            title: 'Archivo inválido',
+                            text: 'Solo se permiten archivos con extensión .sql',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        this.value = '';
+                        return;
+                    }
+
+                    // Validar tamaño (500MB)
+                    const maxSize = 500 * 1024 * 1024;
+                    if (archivo.size > maxSize) {
+                        Swal.fire({
+                            title: 'Archivo muy grande',
+                            text: 'El archivo no puede superar los 500MB',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        this.value = '';
+                        return;
+                    }
+
+                    // Mostrar tamaño del archivo
+                    const sizeMB = (archivo.size / (1024 * 1024)).toFixed(2);
+                    console.log(`Archivo seleccionado: ${archivo.name} (${sizeMB} MB)`);
+                }
+            });
+
+            // Manejar envío del formulario de subir
+            $('#formSubirBackup').on('submit', function(e) {
+                e.preventDefault();
+
+                const formData = new FormData(this);
+                const archivo = $('#archivo_backup')[0].files[0];
+
+                if (!archivo) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Debe seleccionar un archivo',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                // Mostrar progreso
+                Swal.fire({
+                    title: 'Subiendo respaldo...',
+                    html: 'Por favor espere, esto puede tomar algunos minutos.<br><b></b>',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Enviar formulario
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        $('#modalSubirBackup').modal('hide');
+                        Swal.fire({
+                            title: '¡Éxito!',
+                            text: 'La copia de seguridad se ha subido correctamente',
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Error al subir la copia de seguridad',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+
+            // Limpiar formulario al cerrar modal
+            $('#modalSubirBackup').on('hidden.bs.modal', function () {
+                $('#formSubirBackup')[0].reset();
             });
 
             // Crear backup

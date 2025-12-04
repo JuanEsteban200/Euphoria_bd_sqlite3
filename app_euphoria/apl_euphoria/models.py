@@ -461,6 +461,11 @@ class Backup(models.Model):
         ('A', 'Automático'),
     ]
 
+    ORIGEN_CHOICES = [
+        ('C', 'Creado'),
+        ('S', 'Subido'),
+    ]
+
     id_backup = models.AutoField(primary_key=True)
     nombre_archivo = models.CharField(max_length=255)
     ruta_archivo = models.CharField(max_length=500)
@@ -468,6 +473,7 @@ class Backup(models.Model):
     tamanio = models.BigIntegerField(help_text="Tamaño en bytes")
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
     tipo = models.CharField(max_length=1, choices=TIPO_CHOICES, default='M')
+    origen = models.CharField(max_length=1, choices=ORIGEN_CHOICES, default='C', help_text="Origen del backup: Creado o Subido")
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     descripcion = models.TextField(blank=True, null=True)
     mensaje_error = models.TextField(blank=True, null=True)
