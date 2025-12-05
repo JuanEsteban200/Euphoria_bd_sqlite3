@@ -355,8 +355,7 @@
                 <!-- Sección derecha: Notificaciones y usuario -->
                 <div class="header-actions">
 
-                    <button id="accessDarkToggle" class="btn btn-accessibility" title="Alternar modo oscuro"
-                            type="button" aria-pressed="false">
+                    <button id="accessDarkToggle" class="btn btn-accessibility" title="Alternar modo oscuro" type="button" aria-pressed="false">
                         <i class="fas fa-moon"></i>
                     </button>
                     <!-- Notificaciones -->
@@ -371,13 +370,17 @@
                                 </div>
                                 <div class="user-info">
                                     <span class="user-name">{{ user.username }}</span>
-                                    <span class="user-role">
-                                        {% if user.role %}
-                                            {{ user.role.get_role_display }}
-                                        {% else %}
-                                            Usuario
-                                        {% endif %}
-                                    </span>
+                                    <span class="user-role">{% if user.is_superuser %}Superusuario
+                                    {% elif user.is_staff %}Administrador
+                                    {% else %}
+                                        {% with groups=user.groups.all %}
+                                            {% if groups %}
+                                                {{ groups.0.name }}
+                                            {% else %}
+                                                Vendedor
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% endif %}</span>
                                 </div>
                                 <i class="fas fa-chevron-down"></i>
                             </button>

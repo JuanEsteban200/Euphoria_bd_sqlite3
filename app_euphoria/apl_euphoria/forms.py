@@ -193,7 +193,6 @@ from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from django.forms import (
-
     TextInput,
     NumberInput,
     EmailInput,
@@ -929,9 +928,7 @@ class VentaForm(forms.ModelForm):
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
-            'origen': forms.Select(attrs={'class': 'form-control'}),
-            'estado_pago': forms.Select(attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
             'notas_internas': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notas internas...'}),
@@ -941,21 +938,6 @@ class VentaForm(forms.ModelForm):
         self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
         super().__init__(*args, **kwargs)
 
-        # TUS VALIDACIONES ORIGINALES 100% INTACTAS
-        self.fields['id_cliente'].required = self.es_venta_pedido
-        self.fields['id_pedido'].required = self.es_venta_pedido
-
-        # Query de pedidos disponibles (adaptada a tu modelo Pedido)
-        pedidos_disponibles = Pedido.objects.filter(
-            estado_envio__in=['P', 'C']
-        ).exclude(
-            id_pedido__in=Venta.objects.filter(id_pedido__isnull=False)
-                                        .exclude(id_venta=self.instance.id_venta if self.instance.pk else None)
-                                        .values_list('id_pedido', flat=True)
-        ).order_by('-fecha')
-
-        self.fields['id_pedido'].queryset = pedidos_disponibles
-        self.fields['id_pedido'].empty_label = "Seleccione un pedido"
         self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
 
@@ -967,7 +949,6 @@ class VentaForm(forms.ModelForm):
 
         # Valores por defecto para origen y estado_pago
         if not self.instance.pk:  # Solo en creación
-            self.fields['origen'].initial = 'WEB' if self.es_venta_pedido else 'PRESENCIAL'
             self.fields['estado_pago'].initial = 'pendiente'
 
     def clean_fecha(self):
@@ -1065,6 +1046,7 @@ class FacturaForm(forms.ModelForm):
         if total is not None and total <= 0:
             raise forms.ValidationError("El total debe ser mayor que 0.")
         return total
+
 
 
 # -------------------------------

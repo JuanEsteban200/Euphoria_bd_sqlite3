@@ -41,22 +41,16 @@ class CarritoAdmin(admin.ModelAdmin):
 
 
 # -----------------------------
-# Admin de los Items del Carrito
-# -----------------------------
 @admin.register(ItemCarrito)
 class ItemCarritoAdmin(admin.ModelAdmin):
-    list_display = ('id', 'carrito', 'producto', 'cantidad', 'get_subtotal', 'fecha_agregado')
     list_filter = ('fecha_agregado',)
     search_fields = ('producto__nombre', 'carrito__user__username')
     readonly_fields = ('fecha_agregado',)
 
 
 # -----------------------------
-# Inline de Detalles dentro del Pedido
-# -----------------------------
 class DetallePedidoCarritoInline(admin.TabularInline):
     model = DetallePedidoCarrito
-    extra = 0
     readonly_fields = ('subtotal',)
 
 
@@ -92,7 +86,7 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         ('Notas y Fechas', {
             'fields': ('notas', 'fecha_creacion', 'fecha_actualizacion')
         }),
-        
+
     )
     actions = [aprobar_pago]
 

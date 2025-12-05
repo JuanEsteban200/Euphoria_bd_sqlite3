@@ -15,11 +15,19 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
+
+
+
+          <th>Id</th>
+          <th>Nombre</th>
+          <th>telefono</th>
+
           <th> </th>
           <th>Id</th>
           <th>Nombre</th>
           <th>telefono</th>
           <th>Usuario</th>
+
           <th>correo</th>
           <th class="text-center">Acciones</th>
         </tr>
@@ -27,6 +35,17 @@
       <tbody>
         {% for Administrador in object_list %}
         <tr>
+
+          <td>{{ Administrador.id_administrador}}</td>
+          <td>{{ Administrador.nombre }}</td>
+          <td>{{ Administrador.telefono }}</td>
+          <td>{{ Administrador.correo }}</td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" class="btn btn-info btn-xs btn-editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
+              <i class='fas fa-edit'></i>
+            </a>
+            <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" title="Eliminar">
+
           <td> </td>
           <td>{{ Administrador.id_administrador}}</td>
           <td>{{ Administrador.nombre }}</td>
@@ -38,6 +57,7 @@
               <i class='fas fa-edit'></i>
             </a>
             <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" title="Eliminar">
+
               <i class='far fa-trash-alt'></i>
             </a> 
           </td>
@@ -64,6 +84,30 @@
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 <script>
+
+  $(document).ready(function () {
+    $('#tabla-pago').DataTable({
+      responsive: true,
+      autoWidth: false,
+      dom: '<"top"lf>rt<"bottom"ip><"clear">',
+      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+      language: {
+        sProcessing: "Procesando...",
+        sLengthMenu: "Mostrar MENU registros",
+        sZeroRecords: "No se encontraron resultados",
+        sEmptyTable: "Ningún dato disponible en esta tabla",
+        sInfo: "Mostrando START a END de TOTAL registros",
+        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+        sInfoFiltered: "(filtrado de MAX registros totales)",
+        sSearch: "Buscar:",
+        oPaginate: {
+          sFirst: "Primero",
+          sLast: "Último",
+          sNext: "Siguiente",
+          sPrevious: "Anterior"
+        },
+      }
+
 $(document).ready(function () {
     $('#tabla-generica').DataTable({
         responsive: {
@@ -102,6 +146,7 @@ $(document).ready(function () {
                 sPrevious: "Anterior"
             }
         }
+
     });
 
     // Confirmaciones con SweetAlert2 para editar
@@ -138,5 +183,18 @@ $(document).on('click', '.btn-editar', function(e) {
 
 </script>
 
+
+<script>
+$(document).ready(function() {
+    $('#tabla-generica').DataTable({
+        responsive: true,
+        autoWidth: false,
+        language: {
+           url: '../../static/json/es-ES.json',
+            
+        },
+    });
+});
+</script>
 
 {% endblock %}

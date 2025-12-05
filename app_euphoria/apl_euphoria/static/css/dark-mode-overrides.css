@@ -268,8 +268,26 @@ html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
 /* Boton ver detalles pedidos*/
 html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
 .dark-mode .btn-info.btn-xs.btn-ver-productos {
-    background-color: #16213e !important; /* Pie del panel */
-    border: 1px solid #ffffff !important;
+     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Boton activar y desactivar productos*/
+html.dark-mode body.dark-mode .btn-xs.btn-cambiar-estado,
+.dark-mode .btn-xs.btn-cambiar-estado {
+    background-color: #ffc107 !important; /* Pie del panel */
+}
+
+/* Boton editar pedidos*/
+html.dark-mode body.dark-mode .btn.btn-warning.btn-xs,
+.dark-mode .btn.btn-warning.btn-xs {
+background-color: #ffc107 !important; /* Pie del panel */
+
+}
+
+/* Boton ver detalles pedidos*/
+html.dark-mode body.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle,
+.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle {
+     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
 }
 
 /* Boton bloquear usuario*/
@@ -283,6 +301,7 @@ html.dark-mode body.dark-mode .btn.btn-sm.btn-info,
 .dark-mode .btn.btn-sm.btn-info {
     background-color: #0dcaf0 !important; /* Pie del panel */
 }
+
 
 /* Botón Success */
 html.dark-mode body.dark-mode .modal .btn-success,

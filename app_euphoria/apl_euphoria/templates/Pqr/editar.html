@@ -1,10 +1,12 @@
 {% extends "body.html" %}
-
+{% load static %}
 {% load widget_tweaks %}
 
-{% block content %}
+{% block content %} 
+<link rel="stylesheet" href="{% static 'formularioscss/Editar.css' %}">
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> EDITAR PQRS </h2>
+  <h2> EDITAR PETICION QUEJA O RECLAMO </h2>
+   
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -30,8 +32,7 @@
       <a href="{% url 'apl_euphoria:pqr_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
     </div>
   </form>
-</div>
+</div> 
 {% endblock %}
-
 
 

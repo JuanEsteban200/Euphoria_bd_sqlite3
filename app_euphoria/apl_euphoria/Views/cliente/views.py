@@ -67,7 +67,6 @@ class ClienteCreateView(CreateView):
         messages.success(self.request, "Cliente agregado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
 
-
 class ClienteUpdateView(UpdateView):
     model = Cliente
     template_name = "Clientes/editar.html"

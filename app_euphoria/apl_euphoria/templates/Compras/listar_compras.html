@@ -37,13 +37,13 @@
                     <td>{{ compra.administrador }}</td>
                     <td class="text-center">
                         <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
-                            class="btn btn-info btn-sm btn-editar" title="Editar"
+                            class="btn btn-info btn-sm btn-editar" 
                             data-url="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
                             title="Editar">
                             <i class='fas fa-edit'></i>
                         </a>
                         <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}" 
-                            class="btn btn-danger btn-sm btn-eliminar" title="Eliminar"
+                            class="btn btn-danger btn-sm btn-eliminar" 
                             data-url="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}" 
                             title="Eliminar">
                             <i class='far fa-trash-alt'></i>
@@ -106,6 +106,8 @@
                 }
             });
         });
+
+       
 
         // Mostrar mensajes
         {% if messages %}

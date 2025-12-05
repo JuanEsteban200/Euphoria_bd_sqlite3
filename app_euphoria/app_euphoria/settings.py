@@ -26,7 +26,7 @@ INSTALLED_APPS = [
     'dal',
     'dal_select2',
     'widget_tweaks',
-    'django_bootstrap5',
+    'bootstrap5',  # cambiado desde 'django_bootstrap5' a 'bootstrap5'
 
     # Autenticación
     'django.contrib.sites',
@@ -152,3 +152,7 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
+
+# Controla si la señal debe intentar crear/actualizar UserRole al guardar User
+# Poner a False temporalmente si necesitas evitar la lógica durante migraciones/createsuperuser
+CREATE_USERROLE_ON_USER_SAVE = True
