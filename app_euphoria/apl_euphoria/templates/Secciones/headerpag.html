@@ -1,9 +1,11 @@
 {% block header %}
 {% load static %}
 {% load role_tags %}
+
 <header class="header">
   <div class="logo">
     <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
+      <link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
   </div>
   <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
     <i class="fas fa-bars"></i>
@@ -298,6 +300,7 @@
   </div>
 </div>
 {% endif %}
+
 
 
   <script>
@@ -779,5 +782,4 @@
     });
   }
 </script>
-{% endblock %}
-
+{% endblock header %}
