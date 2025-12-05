@@ -21,12 +21,23 @@ from django.template.loader import render_to_string
 class EnviarPqrView(View):
 
     def post(self, request, *args, **kwargs):
+
         nombre = request.POST.get("nombre")
         correo_cliente = request.POST.get("correo_cliente")
         calificacion = request.POST.get("calificacion")
         comentario = request.POST.get("comentario")
 
-        # Carga plantilla HTML
+        # GUARDAR EN BD 👇
+        from apl_euphoria.models import Pqr
+        Pqr.objects.create(
+            nombre=nombre,
+            correo_cliente=correo_cliente,
+            calificacion=calificacion,
+            comentario=comentario
+        )
+        
+
+        # Enviar correo
         html_content = render_to_string('emails/email_pqr.html', {
             'nombre': nombre,
             'correo_cliente': correo_cliente,
@@ -34,18 +45,19 @@ class EnviarPqrView(View):
             'comentario': comentario
         })
 
-        asunto = "Nueva solicitud PQR"
         correo_html = EmailMultiAlternatives(
-            asunto,
-            '',  # texto plano
+            "Nueva solicitud PQR",
+            '',
             'soporteuphoria@gmail.com',
             ['soporteuphoria@gmail.com'],
         )
-
         correo_html.attach_alternative(html_content, "text/html")
         correo_html.send()
 
-        return redirect('comentarios_pag')
+        # Mensaje de éxito
+        messages.success(request, "¡Tu PQR fue enviado con éxito!")
+
+        return redirect('apl_euphoria:pagina_ventas')
 
 
 class PqrListView(ListView):
