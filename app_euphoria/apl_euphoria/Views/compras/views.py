@@ -33,7 +33,7 @@ class CompraListView(ListView):
 class CompraCreateView(CreateView):
     model = Compra
     template_name = "Compras/crear.html"
-<<<<<<< HEAD
+
     form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
     
@@ -41,10 +41,10 @@ class CompraCreateView(CreateView):
     def form_valid(self, form):
         messages.success(self.request, '¡Compra creada con éxito!')
         return super().form_valid(form)
-=======
+
     fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:compra_Lista')
->>>>>>> origin/jhon
+
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -79,7 +79,7 @@ class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 class CompraUpdateView(UpdateView):
     model = Compra
-<<<<<<< HEAD
+
     template_name = "Compras/editar.html"
     form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
@@ -88,11 +88,10 @@ class CompraUpdateView(UpdateView):
     def form_valid(self, form):
         messages.success(self.request, '¡Compra editada con éxito!')
         return super().form_valid(form)
-=======
+
     template_name = "compra/editar.html"
     fields = '__all__'
     success_url = reverse_lazy('apl_euphoria:compra_Lista')
->>>>>>> origin/jhon
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):

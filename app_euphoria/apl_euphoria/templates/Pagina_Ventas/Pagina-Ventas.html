@@ -33,22 +33,9 @@
 
     <!-- Scripts necesarios -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<!-- Footer -->
-{% include "Secciones/footerpag.html" %}
 
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Mensajes de Django con SweetAlert2 -->
 
-{% if messages %}
-<script>
-    {% for message in messages %}
-        Swal.fire({
-            icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
-            title: "{{ message }}",
-            confirmButtonColor: "#8d55e1ff",
-        });
-    {% endfor %}
-</script>
-{% endif %}
 </body>
+
 </html>
