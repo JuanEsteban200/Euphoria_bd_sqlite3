@@ -817,6 +817,141 @@ def debug_reset_email(request):
 
 
 
+def generar_factura_pedido_web_pdf(request, venta_id):
+    """
+    Factura PDF para pedidos web → 100% igual al diseño original pero con datos de PEDIDO
+    """
+    venta = get_object_or_404(Venta, id_venta=venta_id)
+    pedido_web = venta.id_pedido_web
+    if not pedido_web:
+        return HttpResponse("Error: esta venta no proviene de un pedido web", status=400)
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
+    elements = []
+    styles = getSampleStyleSheet()
+
+    color_morado_header = colors.HexColor("#6A3969")
+    color_borde = colors.HexColor('#CCCCCC')
+
+    style_factura_title = ParagraphStyle('FacturaTitle', parent=styles['Title'], fontSize=20, textColor=colors.black, spaceAfter=7, alignment=1, fontName='Helvetica-Bold')
+    style_factura_info = ParagraphStyle('FacturaInfo', parent=styles['Normal'], fontSize=10, textColor=colors.black, spaceAfter=2, alignment=1)
+    style_section_title = ParagraphStyle('SectionTitle', parent=styles['Normal'], fontSize=11, textColor=colors.black, spaceAfter=8, spaceBefore=10, fontName='Helvetica-Bold')
+    style_normal = ParagraphStyle('NormalStyle', parent=styles['Normal'], fontSize=10, textColor=colors.black, spaceAfter=3)
+    style_total = ParagraphStyle('TotalStyle', parent=styles['Normal'], fontSize=12, textColor=colors.black, spaceAfter=12, alignment=2, fontName='Helvetica-Bold')
+    style_notes = ParagraphStyle('NotesStyle', parent=styles['Normal'], fontSize=9, leading=12)
+    style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
+
+    # LOGO
+    logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
+    if os.path.exists(logo_path):
+        img = Image(logo_path, width=200, height=65).hAlign = 'CENTER'
+        elements.append(img)
+        elements.append(Spacer(1, 8))
+
+    # TÍTULO
+    elements.append(Paragraph("FACTURA DE PEDIDO", style_factura_title))
+    numero_factura = f"F-{str(venta.id_venta).zfill(6)}"
+    fecha_formateada = venta.fecha.strftime('%d/%m/%Y')
+    elements.append(Paragraph(f"Número: {numero_factura} | Fecha: {fecha_formateada}", style_factura_info))
+    elements.append(Paragraph("<b>Tipo:</b> Pedido por Página Web", style_factura_info))
+    elements.append(Spacer(1, 15))
+
+    # LÍNEA DIVISORIA
+    elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0,0), (0,0), 1, color_borde)]))
+    elements.append(Spacer(1, 12))
+
+    # DATOS DEL PEDIDO
+    elements.append(Paragraph("DATOS DEL PEDIDO", style_section_title))
+    elements.append(Spacer(1, 4))
+
+    pedido_info = f"""
+Número Pedido: {pedido_web.numero_pedido}<br/>
+Fecha Pedido: {pedido_web.fecha_creacion.strftime('%d/%m/%Y %H:%M')}<br/>
+Vendedor: EUPHORIA - Venta Online
+    """
+    pedido_info_derecha = f"""
+Método de pago: {pedido_web.get_metodo_pago_display()}<br/>
+Empresa de envío: {pedido_web.empresa_envio or '—'}<br/>
+Número de guía: {pedido_web.numero_guia or 'Pendiente'}
+    """
+
+    table_data = [[Paragraph(pedido_info.strip(), style_normal), Paragraph(pedido_info_derecha.strip(), style_normal)]]
+    table = Table(table_data, colWidths=[250, 250])
+    table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP')]))
+    elements.append(table)
+    elements.append(Spacer(1, 15))
+
+    # DATOS DEL CLIENTE
+    elements.append(Paragraph("DATOS DEL CLIENTE", style_section_title))
+    elements.append(Spacer(1, 4))
+
+    cliente_info = f"""
+Nombre: {pedido_web.cliente.nombre_completo}<br/>
+Email: {pedido_web.email}<br/>
+Teléfono: {pedido_web.telefono}
+    """
+    elements.append(Paragraph(cliente_info.strip(), style_normal))
+    elements.append(Spacer(1, 15))
+
+    # PRODUCTOS
+    productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
+    for d in pedido_web.detalles.all():
+        productos_data.append([
+            d.producto.nombre,
+            'Producto de belleza natural',
+            str(d.cantidad),
+            f"{d.precio_unitario:.2f}",
+            f"{d.subtotal:.2f}"
+        ])
+
+    productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
+    productos_table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), color_morado_header),
+        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
+        ('GRID', (0,0), (-1,-1), 0.5, color_borde),
+        ('ALIGN', (2,1), (-1,-1), 'RIGHT'),
+    ]))
+    elements.append(productos_table)
+    elements.append(Spacer(1, 15))
+
+    # TOTAL
+    total_table = Table([['', ''], ['Total:', f"${venta.total:,.2f}"]], colWidths=[400, 100])
+    total_table.setStyle(TableStyle([
+        ('LINEABOVE', (1,1), (1,1), 1, color_borde),
+        ('ALIGN', (1,1), (1,1), 'RIGHT'),
+        ('FONTNAME', (0,1), (1,1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0,1), (1,1), 12),
+    ]))
+    elements.append(total_table)
+    elements.append(Spacer(1, 25))
+
+    # NOTAS Y EMPRESA
+    notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
+    empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
+
+    footer = Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220])
+    footer.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP'), ('ALIGN', (1,0), (1,0), 'RIGHT')]))
+    elements.append(footer)
+
+    # BORDE ROSA DELGADO (solo 2px)
+    def _draw_border(canvas, doc):
+        canvas.saveState()
+        canvas.setStrokeColor(colors.HexColor('#ffe9e3'))
+        canvas.setLineWidth(2)  # ← delgado como debe ser
+        canvas.rect(30, 30, 522, 728, stroke=1, fill=0)
+        canvas.restoreState()
+
+    doc.build(elements, onFirstPage=_draw_border, onLaterPages=_draw_border)
+
+    buffer.seek(0)
+    response = HttpResponse(buffer, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="factura_pedido_{numero_factura}.pdf"'
+    return response
+
+
+
 
 
 

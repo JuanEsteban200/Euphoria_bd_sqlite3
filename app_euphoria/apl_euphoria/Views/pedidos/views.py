@@ -28,6 +28,8 @@ from django.utils.html import strip_tags
 from django.conf import settings
 from xhtml2pdf import pisa
 from django.utils import timezone
+import time
+import os
 
 
 
@@ -300,8 +302,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                     for detalle in self.object.detalles.all():
                         if not any(d.get('id') == detalle.id for d in detalles_data):
                             producto = detalle.producto
-                            producto.c
-
+                            producto.cantidades += detalle.cantidad
                             producto.save()
                     self.object.detalles.all().delete()
 
@@ -324,24 +325,142 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
 
                 pedido.save()
 
-                # DEBUG COMPLETO
+                # ===================================================================
+                # DEBUG
+                # ===================================================================
                 print("\n" + "="*80)
-                print("DEBUG ENVÍO DE CORREO")
+                print("DEBUG ENVÍO DE CORREO Y FACTURACIÓN")
                 print(f"Guía: '{pedido.numero_guia}'")
                 print(f"Empresa: '{pedido.empresa_envio}'")
                 print(f"Estado pago: '{pedido.estado_pago}'")
                 print(f"guia_enviada: {pedido.guia_enviada}")
-                print(f"Email: '{pedido.email}'")
+                print(f"venta_generada: {pedido.venta_generada}")
+                print(f"Email cliente: '{pedido.email}'")
+                print(f"Número pedido: '{pedido.numero_pedido}'")
                 print("="*80)
 
-                # ENVÍO DE CORREO → USANDO UN SOLO TEMPLATE
+                # ===================================================================
+                # FACTURA AUTOMÁTICA + CORREO (FACTURA 100% IGUAL A LA DE VENTAS)
+                # ===================================================================
                 if (pedido.numero_guia and pedido.empresa_envio and 
                     pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
-                    print("ENTRO AL IF → ENVIANDO CORREO CON GUÍA Y FACTURA")
+                    print("→ CONDICIONES CUMPLIDAS → GENERANDO FACTURA AUTOMÁTICA")
 
+                    if not pedido.venta_generada:
+                        try:
+                            crear_venta_desde_pedido(pedido)
+                            messages.success(self.request, f"Factura {pedido.numero_factura} generada automáticamente!")
+                            print(f"FACTURA GENERADA: {pedido.numero_factura}")
+                        except Exception as e:
+                            messages.error(self.request, f"Error generando factura: {e}")
+                            print(f"ERROR CRÍTICO: {e}")
+
+                    # === GENERAR PDF CON REPORTLAB (EXACTAMENTE IGUAL QUE EN VENTAS) ===
                     try:
-                        # === 1. CORREO BONITO (con factura visible) ===
+                        from io import BytesIO
+                        from reportlab.lib.pagesizes import letter
+                        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
+                        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+                        from reportlab.lib import colors
+
+                        pdf_buffer = BytesIO()
+                        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
+                        elements = []
+                        styles = getSampleStyleSheet()
+
+                        color_morado_header = colors.HexColor("#6A3969")
+                        color_borde = colors.HexColor('#CCCCCC')
+
+                        style_title = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, alignment=1, spaceAfter=7, fontName='Helvetica-Bold')
+                        style_info = ParagraphStyle('Info', parent=styles['Normal'], fontSize=10, alignment=1, spaceAfter=2)
+                        style_section = ParagraphStyle('Section', parent=styles['Normal'], fontSize=11, fontName='Helvetica-Bold', spaceBefore=10, spaceAfter=8)
+                        style_normal = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=10, spaceAfter=3)
+                        style_total = ParagraphStyle('Total', parent=styles['Normal'], fontSize=12, alignment=2, fontName='Helvetica-Bold')
+                        style_notes = ParagraphStyle('Notes', parent=styles['Normal'], fontSize=9, leading=12)
+                        style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
+
+                        # Logo
+                        logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
+                        if os.path.exists(logo_path):
+                            img = Image(logo_path, width=200, height=65)
+                            img.hAlign = 'CENTER'
+                            elements.append(img)
+                            elements.append(Spacer(1, 8))
+
+                        # Título
+                        elements.append(Paragraph("FACTURA DE PEDIDO", style_title))
+                        numero_factura = pedido.numero_factura or 'PROFORMA'
+                        fecha = pedido.fecha_creacion.strftime('%d/%m/%Y')
+                        elements.append(Paragraph(f"Número: {numero_factura} | Fecha: {fecha}", style_info))
+                        elements.append(Paragraph("<b>Tipo:</b> Pedido por Página Web", style_info))
+                        elements.append(Spacer(1, 15))
+
+                        # Línea divisoria
+                        elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0,0), (0,0), 1, color_borde)]))
+                        elements.append(Spacer(1, 12))
+
+                        # Datos del pedido
+                        elements.append(Paragraph("DATOS DEL PEDIDO", style_section))
+                        info_izq = f"Número Pedido: {pedido.numero_pedido}<br/>Fecha: {fecha}<br/>Vendedor: EUPHORIA - Venta Online"
+                        info_der = f"Método de pago: {pedido.get_metodo_pago_display()}<br/>Empresa envío: {pedido.empresa_envio or '—'}<br/>Guía: {pedido.numero_guia or 'Pendiente'}"
+                        elements.append(Table([[Paragraph(info_izq, style_normal), Paragraph(info_der, style_normal)]], colWidths=[250, 250]))
+                        elements.append(Spacer(1, 15))
+
+                        # Cliente
+                        elements.append(Paragraph("DATOS DEL CLIENTE", style_section))
+                        cliente_info = f"Nombre: {pedido.cliente.nombre_completo}<br/>Email: {pedido.email}<br/>Teléfono: {pedido.telefono}"
+                        elements.append(Paragraph(cliente_info, style_normal))
+                        elements.append(Spacer(1, 15))
+
+                        # Productos
+                        data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
+                        for d in pedido.detalles.all():
+                            data.append([
+                                d.producto.nombre,
+                                'Producto de belleza natural',
+                                str(d.cantidad),
+                                f"{d.precio_unitario:.2f}",
+                                f"{d.subtotal:.2f}"
+                            ])
+
+                        table = Table(data, colWidths=[90, 140, 70, 100, 100])
+                        table.setStyle(TableStyle([
+                            ('BACKGROUND', (0,0), (-1,0), color_morado_header),
+                            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+                            ('GRID', (0,0), (-1,-1), 0.5, color_borde),
+                            ('ALIGN', (2,1), (-1,-1), 'RIGHT'),
+                        ]))
+                        elements.append(table)
+                        elements.append(Spacer(1, 15))
+
+                        # Total
+                        elements.append(Table([['', ''], ['Total:', f"${pedido.total:,.2f}"]], colWidths=[400, 100], style=TableStyle([
+                            ('LINEABOVE', (1,1), (1,1), 1, color_borde),
+                            ('ALIGN', (1,1), (1,1), 'RIGHT'),
+                            ('FONTNAME', (0,1), (1,1), 'Helvetica-Bold'),
+                            ('FONTSIZE', (0,1), (1,1), 12),
+                        ])))
+                        elements.append(Spacer(1, 25))
+
+                        # Footer
+                        notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
+                        empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
+                        elements.append(Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220]))
+
+                        # Borde rosa delgado
+                        def draw_border(canvas, doc):
+                            canvas.saveState()
+                            canvas.setStrokeColor(colors.HexColor('#ffe9e3'))
+                            canvas.setLineWidth(2)
+                            canvas.rect(30, 30, 522, 728, stroke=1, fill=0)
+                            canvas.restoreState()
+
+                        doc.build(elements, onFirstPage=draw_border, onLaterPages=draw_border)
+                        pdf_data = pdf_buffer.getvalue()
+                        pdf_buffer.close()
+
+                        # === ENVIAR CORREO ===
                         html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', {
                             'pedido': pedido,
                             'detalles': pedido.detalles.all(),
@@ -349,45 +468,23 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                             'now': timezone.now(),
                         })
 
-                        # === 2. PDF USANDO EL MISMO TEMPLATE (sin mensaje de envío) ===
-                        pdf_buffer = BytesIO()
-                        html_pdf = render_to_string('pedidos/factura_pedido_pdf.html', {
-                            'pedido': pedido,
-                            'detalles': pedido.detalles.all(),
-                            'es_envio_guia': False,
-                            'now': timezone.now(),
-                        })
-                        pdf = pisa.pisaDocument(BytesIO(html_pdf.encode("UTF-8")), pdf_buffer)
-                        pdf_data = pdf_buffer.getvalue() if not pdf.err else None
-                        pdf_buffer.close()
-
-                        # === 3. ENVIAR CORREO CON PDF ADJUNTO ===
                         email = EmailMultiAlternatives(
-                            subject=f"¡Tu pedido {pedido.numero_pedido or pedido.id} ya va en camino! - EUPHORIA",
-                            body=strip_tags(html_correo),
-                            from_email=settings.DEFAULT_FROM_EMAIL,
-                            to=[pedido.email],
-                        )
+    subject=f"¡Tu pedido {pedido.numero_pedido} ya va en camino! - EUPHORIA",
+    body=strip_tags(html_correo),  # ← AQUÍ ESTABA EL ERROR
+    from_email=settings.DEFAULT_FROM_EMAIL,
+    to=[pedido.email],
+)
                         email.attach_alternative(html_correo, "text/html")
-                        if pdf_data:
-                            email.attach(
-                                f"Factura_EUPHORIA_{pedido.numero_pedido or pedido.id}.pdf",
-                                pdf_data,
-                                "application/pdf"
-                            )
-
-                        email.send(fail_silently=False)
-                        print("CORREO + PDF ENVIADO CON ÉXITO")
+                        email.attach(f"Factura_{numero_factura}.pdf", pdf_data, "application/pdf")
+                        email.send()
 
                         pedido.guia_enviada = True
                         pedido.save(update_fields=['guia_enviada'])
-                        messages.success(self.request, f"Correo con guía y factura enviado a {pedido.email}")
+                        messages.success(self.request, "Correo con factura enviado al cliente")
 
                     except Exception as e:
                         print(f"ERROR ENVIANDO CORREO: {e}")
-                        messages.warning(self.request, f"Pedido guardado, pero error al enviar correo: {e}")
-                else:
-                    print("NO se envió correo → condiciones no cumplidas o ya enviado")
+                        messages.warning(self.request, "Factura generada, pero error al enviar correo")
 
                 messages.success(self.request, "Pedido actualizado correctamente.")
                 return redirect(self.get_success_url())
@@ -398,7 +495,42 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
             return self.form_invalid(form)
 
     def get_success_url(self):
-        return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(timezone.now().timestamp())}"
+        return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(time.time())}"
+
+
+# FUNCIÓN MÁGICA 100% CORREGIDA
+def crear_venta_desde_pedido(pedido_carrito):
+    if pedido_carrito.venta_generada:
+        return
+
+    with transaction.atomic():
+        ultima = Venta.objects.all().order_by('-id_venta').first()
+        num = (ultima.id_venta + 1) if ultima else 1
+        factura = f"F-{str(num).zfill(6)}"
+
+        venta = Venta.objects.create(
+            id_vendedor=None,  # ← ahora permite nulos
+            id_cliente=pedido_carrito.cliente,
+            metodo_pago=pedido_carrito.metodo_pago,
+            total=pedido_carrito.total,
+            fecha=timezone.now().date(),
+            id_pedido_web=pedido_carrito
+        )
+
+        for d in pedido_carrito.detalles.all():
+            DetalleVenta.objects.create(
+                venta=venta,
+                producto=d.producto,
+                cantidad=d.cantidad,
+                precio_unitario=d.precio_unitario,
+                subtotal=d.subtotal
+            )
+
+        pedido_carrito.venta_generada = True
+        pedido_carrito.numero_factura = factura
+        pedido_carrito.fecha_facturacion = timezone.now().date()
+        pedido_carrito.guia_enviada = True
+        pedido_carrito.save()
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)

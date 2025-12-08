@@ -57,7 +57,7 @@ class VentaListView(ListView):
         for venta in context['ventas']:
             item_dict = {
                 'venta': venta,  # El objeto venta completo
-                'tipo_venta': 'pedido' if venta.id_pedido else 'presencial',
+                'tipo_venta': 'pedido' if venta.id_pedido_web else ('pedido_presencial' if venta.id_pedido else 'presencial'),
                 'detalles_json': json.dumps([
                     {
                         'id': detalle.id,

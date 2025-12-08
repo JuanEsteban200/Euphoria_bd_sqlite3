@@ -131,24 +131,37 @@ class Vendedor(models.Model):
 
 class Venta(models.Model):
     id_venta = models.AutoField(primary_key=True)
-    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
+    
+    # ← AQUÍ ESTABA EL ERROR: no permitía nulos
+    id_vendedor = models.ForeignKey(
+        'Vendedor',
+        on_delete=models.SET_NULL,   # ← cambiado
+        null=True,                   # ← agregado
+        blank=True                   # ← agregado
+    )
+    
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
     metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     fecha = models.DateField()
-    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)  # Permitir nulos
+    
+    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)
+    id_pedido_web = models.ForeignKey(
+        'carrito.PedidoCarrito', 
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Pedido web origen"
+    )
 
     def __str__(self):
         return f"Venta {self.id_venta}"
 
     def save(self, *args, **kwargs):
-        # CORRECCIÓN: No calcular total automáticamente en save()
-        # El total se calculará manualmente en las views
         super().save(*args, **kwargs)
 
     def calcular_total(self):
-        """Método separado para calcular el total"""
-        if self.pk:  # Solo si ya tiene ID
+        if self.pk:
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
@@ -269,6 +282,10 @@ class Pedido(models.Model):
     # Control
     activo = models.BooleanField(default=True)
     requiere_factura = models.BooleanField(default=False)
+    
+    
+    
+    
 
     class Meta:
         ordering = ['-fecha']

@@ -115,6 +115,9 @@ class PedidoCarrito(models.Model):
     
     
     guia_enviada = models.BooleanField(default=False, verbose_name="Correo de envío enviado")
+    venta_generada = models.BooleanField(default=False, help_text="Indica si ya se creó la venta/factura")
+    numero_factura = models.CharField(max_length=20, blank=True, null=True, help_text="Ej: F-000123")
+    fecha_facturacion = models.DateField(null=True, blank=True, help_text="Fecha en que se generó la factura")
 
     correo_factura_enviado = models.BooleanField(
     default=False,
