@@ -3,96 +3,106 @@
 
 {% block title %}Lista de Clientes - Euphoria{% endblock %}
 
-
-
 {% block content %}
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Clientes</h3>
-            <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus me-1"></i> Agregar cliente
-            </a>
-        </div>
-        <div class="card-body">
-            <div class="filtros-container">
-                <form method="get" class="row g-3" id="filtro-form">
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">Clientes</h3>
+        <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> Agregar cliente
+        </a>
+    </div>
 
-                    <!-- Filtro por tipo de documento -->
-                    <div class="col-md-3">
-                        <select name="tipo_documento" class="form-select auto-submit">
-                            <option value="">Tipo de documento</option>
-                            <option value="CC" {% if request.GET.tipo_documento == 'CC' %}selected{% endif %}>Cédula
-                            </option>
-                            <option value="CE" {% if request.GET.tipo_documento == 'CE' %}selected{% endif %}>Cédula
-                                Extranjería
-                            </option>
-                            <option value="NIT" {% if request.GET.tipo_documento == 'NIT' %}selected{% endif %}>NIT
-                            </option>
-                            <option value="PA" {% if request.GET.tipo_documento == 'PA' %}selected{% endif %}>
-                                Pasaporte
-                            </option>
-                        </select>
-                    </div>
-
-                    <!-- Buscar por nombre, doc o teléfono -->
-                    <div class="col-md-3">
-                        <input type="text" name="q" class="form-control auto-submit"
-                               value="{{ request.GET.q }}"
-                               placeholder="Nombre, doc., teléfono...">
-                    </div>
-
-                    <!-- Teléfono específico -->
-                    <div class="col-md-2">
-                        <input type="text" name="telefono" class="form-control auto-submit"
-                               value="{{ request.GET.telefono }}"
-                               placeholder="Teléfono">
-                    </div>
-
-                    <!-- Fecha desde -->
-                    <div class="col-md-2">
-                        <input type="date" name="desde" class="form-control auto-submit"
-                               value="{{ request.GET.desde }}">
-                    </div>
-
-                    <!-- Fecha hasta -->
-                    <div class="col-md-2">
-                        <input type="date" name="hasta" class="form-control auto-submit"
-                               value="{{ request.GET.hasta }}">
-                    </div>
-
-                    <!-- Botones -->
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
-                    </div>
-
-                    <div class="col-md-2 d-flex align-items-end">
-                        <a href="{% url 'apl_euphoria:cliente_lista' %}" class="btn btn-secondary w-100">Limpiar</a>
-                    </div>
-
-                </form>
+    <!-- SECCIÓN DE FILTROS -->
+    <div class="card-body bg-light py-3">
+        <form method="get" class="row g-3 align-items-center" id="filtro-form">
+            <!-- Filtro por Tipo de Documento -->
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tipo de Documento</label>
+                <select name="tipo_documento" class="form-select auto-submit">
+                    <option value="">Todos los tipos</option>
+                    <option value="CC" {% if request.GET.tipo_documento == 'CC' %}selected{% endif %}>Cédula</option>
+                    <option value="CE" {% if request.GET.tipo_documento == 'CE' %}selected{% endif %}>Cédula Extranjería</option>
+                    <option value="NIT" {% if request.GET.tipo_documento == 'NIT' %}selected{% endif %}>NIT</option>
+                    <option value="PA" {% if request.GET.tipo_documento == 'PA' %}selected{% endif %}>Pasaporte</option>
+                </select>
             </div>
 
-            <!-- SCRIPT búsqueda en tiempo real -->
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                    const inputs = document.querySelectorAll('.auto-submit');
-                    const form = document.getElementById("filtro-form");
+            <!-- Teléfono Específico -->
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Teléfono</label>
+                <input type="text" name="telefono" class="form-control"
+                       value="{{ request.GET.telefono }}"
+                       placeholder="Buscar por teléfono">
+            </div>
 
-                    inputs.forEach(input => {
-                        input.addEventListener('input', function () {
-                            clearTimeout(window.delayBusqueda);
-                            window.delayBusqueda = setTimeout(() => {
-                                form.submit();
-                            }, 400); // espera 400ms para evitar recargas innecesarias
-                        });
-                    });
-                });
-            </script>
+            <!-- Fecha Desde -->
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Desde</label>
+                <input type="date" name="desde" class="form-control auto-submit"
+                       value="{{ request.GET.desde }}">
+            </div>
 
-            <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
-                   style="width:100%">
-                <thead>
+            <!-- Fecha Hasta -->
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Hasta</label>
+                <input type="date" name="hasta" class="form-control auto-submit"
+                       value="{{ request.GET.hasta }}">
+            </div>
+
+            <!-- Botón limpiar -->
+            <div class="col-md-1">
+                <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+                <a href="{% url 'apl_euphoria:cliente_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
+                    <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card-body">
+    <!-- Información de filtros aplicados -->
+    {% if request.GET.tipo_documento or request.GET.telefono or request.GET.desde or request.GET.hasta %}
+    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <i class="fas fa-filter text-primary me-1"></i>
+                <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+                {% if request.GET.tipo_documento %}
+                    <span class="badge bg-primary">
+                        Tipo Doc:
+                        {% if request.GET.tipo_documento == 'CC' %}Cédula
+                        {% elif request.GET.tipo_documento == 'CE' %}Cédula Extranjería
+                        {% elif request.GET.tipo_documento == 'NIT' %}NIT
+                        {% elif request.GET.tipo_documento == 'PA' %}Pasaporte
+                        {% endif %}
+                    </span>
+                {% endif %}
+                {% if request.GET.telefono %}
+                    <span class="badge bg-warning text-dark">Teléfono: {{ request.GET.telefono }}</span>
+                {% endif %}
+                {% if request.GET.desde %}
+                    <span class="badge bg-info">Desde: {{ request.GET.desde }}</span>
+                {% endif %}
+                {% if request.GET.hasta %}
+                    <span class="badge bg-info">Hasta: {{ request.GET.hasta }}</span>
+                {% endif %}
+            </div>
+               <!-- Ícono FUERA del flex container -->
+    <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+       style="right: 1rem; top: 50%; transform: translateY(-50%);"
+       data-bs-dismiss="alert"
+       aria-label="Close"
+       role="button"
+       tabindex="0"></i>
+</div>
+        </div>
+    </div>
+    {% endif %}
+
+        <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+            <thead>
                 <tr>
+                    <th></th>
                     <th>ID</th>
                     <th>Nombre</th>
                     <th>Tipo de Documento</th>
@@ -103,140 +113,258 @@
                     <th>Usuario</th>
                     <th class="text-center">Acciones</th>
                 </tr>
-                </thead>
-                <tbody>
+            </thead>
+            <tbody>
                 {% for cliente in clientes %}
-                    <tr>
-                        <td>{{ cliente.id_cliente }}</td>
-                        <td>{{ cliente.user.username }}</td>
-                        <td>{{ cliente.Tipo_documento }}</td>
-                        <td>{{ cliente.numero_documento }}</td>
-                        <td>{{ cliente.numero_telefono }}</td>
-                        <td>{{ cliente.user.email }}</td>
-                        <td>{{ cliente.fecha_registro }}</td>
-                        <td>{{ cliente.nombre_completo }}</td>
-                        <td class="text-center">
-                            <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"
-                               class="btn btn-info btn-xs btn-editar"
-                               data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
-                                <i class='fas fa-edit'></i></a>
-                            <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}"
-                               class="btn btn-danger btn-xs btn-eliminar"
-                               data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
-                                <i class='far fa-trash-alt'></i>
-                            </a>
-                        </td>
-                    </tr>
+                <tr>
+                    <td></td>
+                    <td>{{ cliente.id_cliente }}</td>
+                    <td>{{ cliente.user.username }}</td>
+                    <td class="text-center">
+                        <span class="badge
+                            {% if cliente.Tipo_documento == 'CC' %}bg-primary
+                            {% elif cliente.Tipo_documento == 'CE' %}bg-info
+                            {% elif cliente.Tipo_documento == 'NIT' %}bg-success
+                            {% elif cliente.Tipo_documento == 'PA' %}bg-warning text-dark
+                            {% endif %}">
+                            {{ cliente.Tipo_documento }}
+                        </span>
+                    </td>
+                    <td>{{ cliente.numero_documento }}</td>
+                    <td>{{ cliente.numero_telefono }}</td>
+                    <td>{{ cliente.user.email }}</td>
+                    <td>{{ cliente.fecha_registro|date:"d/m/Y" }}</td>
+                    <td>{{ cliente.nombre_completo }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"
+                           class="btn btn-info btn-xs btn-editar"
+                           data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
+                            <i class='fas fa-edit'></i>
+                        </a>
+                        <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}"
+                           class="btn btn-danger btn-xs btn-eliminar"
+                           data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
+                            <i class='far fa-trash-alt'></i>
+                        </a>
+                    </td>
+                </tr>
                 {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            </tbody>
+        </table>
     </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
-    <link rel="stylesheet"
-          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
-    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
+<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- Script unificado para DataTable + SweetAlert -->
-    <script>
-        $(document).ready(function () {
-            // Inicialización general de DataTable
-            $('#tabla-generica').DataTable({
-                responsive: {
-                    details: {
-                        type: 'column' // Activa el botón “+” de expansión
-                    }
+<script>
+    $(document).ready(function () {
+        // Inicialización general de DataTable
+        $('#tabla-generica').DataTable({
+            responsive: {
+                details: {
+                    type: 'column'
+                }
+            },
+            columnDefs: [
+                {
+                    className: 'control',
+                    orderable: false,
+                    targets: 0
                 },
-                columnDefs: [
-                    {
-                        className: 'control', // Clase para el ícono “+”
-                        orderable: false,
-                        targets: 0 // Primera columna vacía
-                    },
-                    {
-                        responsivePriority: 1,
-                        targets: -1 // Última columna (Acciones)
-                    }
-                ],
-                autoWidth: false,
-                dom: '<"top"lf>rt<"bottom"ip><"clear">',
-                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-                language: {
-                    url: '{% static "json/es-ES.json" %}', // Archivo de traducción
-                    sProcessing: "Procesando...",
-                    sZeroRecords: "No se encontraron resultados",
-                    sEmptyTable: "Ningún dato disponible en esta tabla",
-                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                    sInfoEmpty: "Mostrando 0 de 0 registros",
-                    sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-                    sSearch: "Buscar:",
-                    oPaginate: {
-                        sFirst: "Primero",
-                        sLast: "Último",
-                        sNext: "Siguiente",
-                        sPrevious: "Anterior"
-                    }
+                {
+                    responsivePriority: 1,
+                    targets: -1
+                },
+                { orderable: false, searchable: false, targets: [9] }
+            ],
+            autoWidth: false,
+            dom: '<"top"lf>rt<"bottom"ip><"clear">',
+            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+            language: {
+                url: '{% static "json/es-ES.json" %}',
+                sProcessing: "Procesando...",
+                sZeroRecords: "No se encontraron resultados",
+                sEmptyTable: "Ningún dato disponible en esta tabla",
+                sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                sInfoEmpty: "Mostrando 0 de 0 registros",
+                sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+                sSearch: "Buscar:",
+                oPaginate: {
+                    sFirst: "Primero",
+                    sLast: "Último",
+                    sNext: "Siguiente",
+                    sPrevious: "Anterior"
+                }
+            }
+        });
+
+        // AUTO-SUBMIT para select y fechas
+        $('.auto-submit').on('change', function () {
+            $('#filtro-form').submit();
+        });
+
+        // Búsqueda en tiempo real para teléfono SIN recargar la página
+        let searchTimeout;
+        let telefonoInput = $('input[name="telefono"]');
+
+        telefonoInput.on('input', function() {
+            let valorTelefono = $(this).val();
+
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                // Obtener valores actuales de los filtros
+                let tipoDoc = $('select[name="tipo_documento"]').val();
+                let desde = $('input[name="desde"]').val();
+                let hasta = $('input[name="hasta"]').val();
+
+                // Construir URL con parámetros
+                let params = new URLSearchParams();
+                if (tipoDoc) params.append('tipo_documento', tipoDoc);
+                if (valorTelefono) params.append('telefono', valorTelefono);
+                if (desde) params.append('desde', desde);
+                if (hasta) params.append('hasta', hasta);
+
+                // Cambiar URL sin recargar
+                let newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+                window.history.pushState({}, '', newUrl);
+
+                // Recargar solo la tabla manteniendo el foco
+                window.location.reload();
+            }, 1000); // Espera 1 segundo después de que el usuario deje de escribir
+        });
+
+        // Restaurar foco después de la recarga si había búsqueda de teléfono
+        let urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('telefono')) {
+            telefonoInput.focus();
+            // Mover cursor al final del texto
+            let valorActual = telefonoInput.val();
+            telefonoInput.val('').val(valorActual);
+        }
+
+        // Confirmaciones con SweetAlert2 para editar
+        $(document).on('click', '.btn-editar', function (e) {
+            e.preventDefault();
+            var url = $(this).data('url');
+            Swal.fire({
+                title: 'Editar Cliente',
+                text: '¿Deseas editar este cliente?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, editar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
                 }
             });
-
-            // Confirmaciones con SweetAlert2 para editar
-            $(document).on('click', '.btn-editar', function (e) {
-                e.preventDefault();
-                var url = $(this).data('url');
-                Swal.fire({
-                    title: 'Editar Cliente',
-                    text: '¿Deseas editar este cliente?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, editar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        window.location.href = url;
-                    }
-                });
-            });
-
-            // Confirmación para eliminar
-            $(document).on('click', '.btn-eliminar', function (e) {
-                e.preventDefault();
-                var url = $(this).data('url');
-                Swal.fire({
-                    title: 'Eliminar Cliente',
-                    text: '¿Estás seguro de eliminar este cliente?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        window.location.href = url;
-                    }
-                });
-            });
-
-            // Mostrar mensajes flash con SweetAlert2
-            {% if messages %}
-                {% for message in messages %}
-                    Swal.fire({
-                        icon: 'success',
-                        title: '{{ message|escapejs }}',
-                        showConfirmButton: false,
-                        timer: 2000
-                    });
-                {% endfor %}
-            {% endif %}
         });
-    </script>
 
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+        // Confirmación para eliminar
+        $(document).on('click', '.btn-eliminar', function (e) {
+            e.preventDefault();
+            var url = $(this).data('url');
+            Swal.fire({
+                title: 'Eliminar Cliente',
+                text: '¿Estás seguro de eliminar este cliente?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#d33'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        });
+
+        // Mostrar mensajes flash con SweetAlert2
+        {% if messages %}
+            {% for message in messages %}
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ message|escapejs }}',
+                    showConfirmButton: false,
+                    timer: 2000
+                });
+            {% endfor %}
+        {% endif %}
+    });
+</script>
+
+<!-- ESTILOS CSS PARA FILTROS -->
+<style>
+.auto-submit {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.form-label {
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+/* Estilos para mejorar el diseño de los filtros */
+.card-body.bg-light {
+    padding: 1rem 1.25rem;
+}
+
+.form-select {
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+}
+
+/* CAMBIO 1: Alineación perfecta del botón Limpiar */
+.btn-secondary {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+}
+
+.close-filter-icon {
+    padding: 0.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 1.25rem;
+    color: #000;
+    z-index: 10;
+}
+
+.close-filter-icon:hover {
+    opacity: 0.75;
+}
+
+.dark-mode .close-filter-icon {
+    color: #ffffff !important;
+}
+
+/* CAMBIO 4: Asegurar centrado de badges en columna cantidad */
+td.text-center {
+    vertical-align: middle;
+}
+
+.alert-light {
+    display: flex;
+    align-items: center;
+}
+</style>
+
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

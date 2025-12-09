@@ -107,8 +107,7 @@ $(document).ready(function () {
     responsive: true,
     autoWidth: false,
     dom: '<"top"lf>rt<"bottom"ip><"clear">',
-    lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-    pageLength: 10,
+    lengthMenu: [[8, 14, 24, 50, -1], [8, 14, 24, 50, "Todos"]],
     order: [[0, 'desc']], // Ordenar por ID descendente
     columnDefs: [
       {
@@ -121,6 +120,7 @@ $(document).ready(function () {
       url: '{% static "json/es-ES.json" %}',
       sProcessing: "Procesando...",
       sZeroRecords: "No se encontraron resultados",
+
       sEmptyTable: "Ningún dato disponible en esta tabla",
       sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
       sInfoEmpty: "Mostrando 0 de 0 usuarios",

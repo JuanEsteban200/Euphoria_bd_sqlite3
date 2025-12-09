@@ -22,6 +22,7 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 
 
+
 # --- DASHBOARD ---
 def dashboard(request):
     # Inicializar variables legibles; serán calculadas más abajo si existen registros
@@ -811,3 +812,8 @@ def debug_reset_email(request):
     raw = request.session.get('password_reset_email')
     masked = request.session.get('password_reset_email_masked')
     return HttpResponse(f"raw={raw!r} masked={masked!r}")
+
+
+
+
+

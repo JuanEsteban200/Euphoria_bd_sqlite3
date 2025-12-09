@@ -108,6 +108,21 @@ class PedidoCarrito(models.Model):
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
     numero_pedido = models.CharField(max_length=20, unique=True, editable=False)
 
+    # === AGREGA ESTOS 2 CAMPOS AL MODELO PedidoCarrito ===
+    requiere_factura_fisica = models.BooleanField(
+        default=False,
+        verbose_name="Requiere factura física",
+        help_text="El cliente quiere factura en papel al recibir el pedido"
+    )
+
+    activo = models.BooleanField(default=True, verbose_name='activo',
+                                 help_text="Si está desactivado, no aparece en el listado principal")
+
+    correo_factura_enviado = models.BooleanField(
+        default=False,
+        help_text="Indica si ya se envió el correo con factura al cliente"
+    )
+
     # Datos de envío
     nombre_completo = models.CharField(max_length=200)
     telefono = models.CharField(max_length=20)
