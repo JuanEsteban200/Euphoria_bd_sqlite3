@@ -331,20 +331,77 @@ def restaurar_backup(request, backup_id):
             )
 
         if result.returncode == 0:
+            # Actualizar el estado del backup a Completado
+            backup.estado = 'C'
+            backup.mensaje_error = None
+            backup.save()
+
             return JsonResponse({
                 'success': True,
                 'message': f'Backup {backup.nombre_archivo} restaurado exitosamente.'
             })
         else:
+            # Actualizar el estado del backup a Fallido
+            backup.estado = 'F'
+            backup.mensaje_error = result.stderr
+            backup.save()
+
             return JsonResponse({
                 'success': False,
                 'message': f'Error al restaurar respaldo: {result.stderr}'
             }, status=500)
 
     except Exception as e:
+        # Actualizar el estado del backup a Fallido
+        try:
+            backup.estado = 'F'
+            backup.mensaje_error = str(e)
+            backup.save()
+        except:
+            pass
+
         return JsonResponse({
             'success': False,
             'message': f'Error inesperado al restaurar: {str(e)}'
+        }, status=500)
+
+
+@login_required
+@require_POST
+def cambiar_estado_backup(request, backup_id):
+    """Vista para cambiar el estado de un backup"""
+
+    # Verificar que el usuario es administrador
+    if not hasattr(request.user, 'administrador'):
+        return JsonResponse({
+            'success': False,
+            'message': 'Solo los administradores pueden cambiar el estado de respaldos.'
+        }, status=403)
+
+    backup = get_object_or_404(Backup, id_backup=backup_id)
+    nuevo_estado = request.POST.get('estado')
+
+    if nuevo_estado not in ['P', 'C', 'F']:
+        return JsonResponse({
+            'success': False,
+            'message': 'Estado inválido.'
+        }, status=400)
+
+    try:
+        backup.estado = nuevo_estado
+        backup.save()
+
+        estados_texto = {'P': 'Pendiente', 'C': 'Completado', 'F': 'Fallido'}
+        mensaje = f'Estado del respaldo cambiado a {estados_texto.get(nuevo_estado, "desconocido")}.'
+
+        return JsonResponse({
+            'success': True,
+            'message': mensaje
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': f'Error al cambiar el estado: {str(e)}'
         }, status=500)
 
 
@@ -420,7 +477,7 @@ def subir_backup(request):
                 # Generar nombre único para el archivo
                 timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
                 nombre_original = os.path.splitext(archivo.name)[0]
-                filename = f'backup_subido_{timestamp}_{nombre_original}.sql'
+                filename = f'backup_subido_{timestamp}.sql'
                 filepath = os.path.join(backup_dir, filename)
 
                 # Guardar el archivo
@@ -460,5 +517,3 @@ def subir_backup(request):
         form = SubirBackupForm()
 
     return redirect('apl_euphoria:backup_lista')
-
-

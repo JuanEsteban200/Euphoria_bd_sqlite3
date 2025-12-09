@@ -5,20 +5,20 @@
 
 {% block content %}
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
             <h3 class="card-title mb-0">Gestión de Copias de Seguridad</h3>
-            <div>
-                <button id="btn-crear-backup" class="btn btn-crear-backup btn-sm me-2">
-    <i class="fas fa-database me-1"></i> Crear Respaldo
-</button>
-                <button id="btn-subir-backup" class="btn btn-primary btn-sm me-2" data-bs-toggle="modal" data-bs-target="#modalSubirBackup">
-    <i class="fas fa-upload me-1"></i> Subir Respaldo
-</button>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <button id="btn-crear-backup" class="btn btn-crear-backup btn-sm">
+                    <i class="fas fa-database me-1"></i> Crear Respaldo
+                </button>
+                <button id="btn-subir-backup" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalSubirBackup">
+                    <i class="fas fa-upload me-1"></i> Subir Respaldo
+                </button>
                 <a href="{% url 'apl_euphoria:backup_limpiar' %}"
-       class="btn btn-limpiar-antiguos btn-sm"
-       onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
-        <i class="fas fa-broom me-1"></i> Limpiar Antiguos
-    </a>
+                   class="btn btn-limpiar-antiguos btn-sm"
+                   onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
+                    <i class="fas fa-broom me-1"></i> Limpiar Antiguos
+                </a>
             </div>
         </div>
         <div class="card-body">
@@ -154,6 +154,21 @@
                                         title="Restaurar">
                                     <i class="fas fa-undo"></i>
                                 </button>
+                            {% elif backup.estado == 'P' %}
+                                <button class="btn btn-warning btn-xs btn-cambiar-estado"
+                                        data-backup-id="{{ backup.id_backup }}"
+                                        data-backup-nombre="{{ backup.nombre_archivo }}"
+                                        data-nuevo-estado="C"
+                                        title="Marcar como completado">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn btn-secondary btn-xs btn-cambiar-estado"
+                                        data-backup-id="{{ backup.id_backup }}"
+                                        data-backup-nombre="{{ backup.nombre_archivo }}"
+                                        data-nuevo-estado="F"
+                                        title="Cancelar respaldo">
+                                    <i class="fas fa-times"></i>
+                                </button>
                             {% endif %}
                             <button class="btn btn-danger btn-xs btn-eliminar"
                                     data-backup-id="{{ backup.id_backup }}"
@@ -221,6 +236,7 @@
     <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
      <style>
+        /* Botón Crear Backup */
         .btn-crear-backup {
             border: none;
             color: #fff;
@@ -235,32 +251,125 @@
 
         .btn-crear-backup:hover {
             scale: 1.05;
+            color: #fff;
         }
 
         .btn-crear-backup:active {
             scale: 0.95;
         }
 
-    /* Botón Limpiar Antiguos */
-    .btn-limpiar-antiguos {
-        border: none;
-        color: #fff;
-        background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%);
-        border-radius: 20px;
-        font-family: inherit;
-        font-size: 14px;
-        font-weight: bold;
-        padding: 0.6em 1.5em;
-        transition: scale 0.2s ease;
-    }
+        /* Botón Limpiar Antiguos */
+        .btn-limpiar-antiguos {
+            border: none;
+            color: #fff;
+            background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%);
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0.6em 1.5em;
+            transition: scale 0.2s ease;
+        }
 
-    .btn-limpiar-antiguos:hover {
-        scale: 1.05;
-    }
+        .btn-limpiar-antiguos:hover {
+            scale: 1.05;
+            color: #fff;
+        }
 
-    .btn-limpiar-antiguos:active {
-        scale: 0.95;
-    }
+        .btn-limpiar-antiguos:active {
+            scale: 0.95;
+        }
+
+        /* Estilos para responsividad */
+        @media screen and (max-width: 768px) {
+            .card-header {
+                padding: 1rem;
+            }
+
+            .card-header h3 {
+                font-size: 1.2rem;
+                text-align: center;
+                margin-bottom: 0.5rem;
+            }
+
+            .btn-crear-backup,
+            .btn-limpiar-antiguos {
+                font-size: 12px;
+                padding: 0.5em 1em;
+            }
+
+            .filtros-container .col-md-3,
+            .filtros-container .col-md-2 {
+                margin-bottom: 0.5rem;
+            }
+
+            /* Mejorar tabla en móviles */
+            table.dataTable.dtr-inline.collapsed > tbody > tr > td.child,
+            table.dataTable.dtr-inline.collapsed > tbody > tr > th.child,
+            table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty {
+                cursor: default !important;
+            }
+
+            table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > td:first-child:before,
+            table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > th:first-child:before {
+                top: 50%;
+                transform: translateY(-50%);
+                line-height: 1;
+            }
+
+            /* Ajustar botones de acción en móvil */
+            .btn-xs {
+                padding: 0.25rem 0.4rem;
+                font-size: 0.75rem;
+            }
+
+            /* Estilos para badges en móvil */
+            .badge {
+                font-size: 0.7rem;
+                padding: 0.3em 0.5em;
+            }
+        }
+
+        /* Estilos para el control de expansión de DataTables Responsive */
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty {
+            cursor: default !important;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > td:first-child:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > th:first-child:before {
+            background-color: #28a745;
+            border-radius: 3px;
+            box-shadow: 0 0 3px rgba(0,0,0,0.3);
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td:first-child:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th:first-child:before {
+            background-color: #dc3545;
+        }
+
+        /* Ajustes para la tabla */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Mejorar visualización de acciones */
+        .text-center .btn {
+            margin: 2px;
+        }
+
+        /* Estilos para el modal */
+        @media screen and (max-width: 576px) {
+            .modal-dialog {
+                margin: 0.5rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+        }
     </style>
 
     <!-- SweetAlert2 -->
@@ -271,21 +380,31 @@
             // Inicializar DataTable
             $('#tabla-backups').DataTable({
                 responsive: {
-      details: {
-        type: 'column'
-      }
-    },
-    columnDefs: [
-      {
-        className: 'control',
-        orderable: false,
-        targets: 0
-      },
-      {
-        responsivePriority: 1,
-        targets: 1 // Acciones (la última columna)
-      }
-    ],
+                    details: {
+                        type: 'column',
+                        target: 0
+                    }
+                },
+                columnDefs: [
+                    {
+                        className: 'control',
+                        orderable: false,
+                        targets: 0,
+                        responsivePriority: 1
+                    },
+                    {
+                        responsivePriority: 2,
+                        targets: 2 // Nombre del archivo
+                    },
+                    {
+                        responsivePriority: 3,
+                        targets: 5 // Estado
+                    },
+                    {
+                        responsivePriority: 1,
+                        targets: -1 // Acciones
+                    }
+                ],
 
                 autoWidth: false,
                 order: [[2, 'desc']], // Ordenar por fecha descendente
@@ -323,7 +442,7 @@
                             title: 'Archivo inválido',
                             text: 'Solo se permiten archivos con extensión .sql',
                             icon: 'error',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         });
                         this.value = '';
                         return;
@@ -336,7 +455,7 @@
                             title: 'Archivo muy grande',
                             text: 'El archivo no puede superar los 500MB',
                             icon: 'error',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         });
                         this.value = '';
                         return;
@@ -360,7 +479,7 @@
                         title: 'Error',
                         text: 'Debe seleccionar un archivo',
                         icon: 'error',
-                        confirmButtonText: 'OK'
+                        confirmButtonText: 'Aceptar'
                     });
                     return;
                 }
@@ -388,7 +507,7 @@
                             title: '¡Éxito!',
                             text: 'La copia de seguridad se ha subido correctamente',
                             icon: 'success',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         }).then(() => {
                             location.reload();
                         });
@@ -398,7 +517,7 @@
                             title: 'Error',
                             text: 'Error al subir la copia de seguridad',
                             icon: 'error',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         });
                     }
                 });
@@ -425,7 +544,7 @@
                             title: '¡Éxito!',
                             text: response.message,
                             icon: 'success',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         }).then(() => {
                             location.reload();
                         });
@@ -436,11 +555,76 @@
                             title: 'Error',
                             text: response ? response.message : 'Error al crear el respaldo',
                             icon: 'error',
-                            confirmButtonText: 'OK'
+                            confirmButtonText: 'Aceptar'
                         });
                     },
                     complete: function () {
                         btn.prop('disabled', false).html('<i class="fas fa-database me-1"></i> Crear Backup');
+                    }
+                });
+            });
+
+            // Cambiar estado de backup pendiente a completado o cancelado
+            $(document).on('click', '.btn-cambiar-estado', function () {
+                const backupId = $(this).data('backup-id');
+                const backupNombre = $(this).data('backup-nombre');
+                const nuevoEstado = $(this).data('nuevo-estado');
+
+                let config = {};
+                if (nuevoEstado === 'C') {
+                    config = {
+                        title: '¿Marcar como completado?',
+                        text: `¿Desea marcar el respaldo "${backupNombre}" como completado?`,
+                        confirmButtonText: 'Sí, marcar completado',
+                        confirmButtonColor: '#28a745',
+                        icon: 'question'
+                    };
+                } else { // 'F'
+                    config = {
+                        title: '¿Cancelar respaldo?',
+                        text: `¿Desea cancelar el respaldo pendiente "${backupNombre}"? Se marcará como fallido.`,
+                        confirmButtonText: 'Sí, cancelar',
+                        confirmButtonColor: '#d33',
+                        icon: 'warning'
+                    };
+                }
+
+                Swal.fire({
+                    ...config,
+                    showCancelButton: true,
+                    cancelButtonColor: '#6c757d',
+                    cancelButtonText: 'No, volver'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `/backups/${backupId}/cambiar-estado/`,
+                            type: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            data: {
+                                estado: nuevoEstado
+                            },
+                            success: function (response) {
+                                Swal.fire({
+                                    title: '¡Actualizado!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    confirmButtonText: 'Aceptar'
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function (xhr) {
+                                const response = xhr.responseJSON;
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: response ? response.message : 'Error al cambiar el estado',
+                                    icon: 'error',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                            }
+                        });
                     }
                 });
             });
@@ -472,7 +656,7 @@
                                     title: '¡Eliminado!',
                                     text: response.message,
                                     icon: 'success',
-                                    confirmButtonText: 'OK'
+                                    confirmButtonText: 'Aceptar'
                                 }).then(() => {
                                     location.reload();
                                 });
@@ -483,7 +667,7 @@
                                     title: 'Error',
                                     text: response ? response.message : 'Error al eliminar el respaldo',
                                     icon: 'error',
-                                    confirmButtonText: 'OK'
+                                    confirmButtonText: 'Aceptar'
                                 });
                             }
                         });
@@ -530,7 +714,7 @@
                                     title: '¡Restaurado!',
                                     text: response.message,
                                     icon: 'success',
-                                    confirmButtonText: 'OK'
+                                    confirmButtonText: 'Aceptar'
                                 }).then(() => {
                                     location.reload();
                                 });
@@ -541,7 +725,7 @@
                                     title: 'Error',
                                     text: response ? response.message : 'Error al restaurar el respaldo',
                                     icon: 'error',
-                                    confirmButtonText: 'OK'
+                                    confirmButtonText: 'Aceptar'
                                 });
                             }
                         });
@@ -551,4 +735,3 @@
         });
     </script>
 {% endblock %}
-

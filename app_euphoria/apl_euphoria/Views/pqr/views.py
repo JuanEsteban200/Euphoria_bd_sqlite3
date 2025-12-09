@@ -12,6 +12,39 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from django.views import View
 from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.views import View
+from django.shortcuts import render, redirect
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+
+class EnviarPqrView(View):
+
+    def post(self, request, *args, **kwargs):
+        nombre = request.POST.get("nombre")
+        correo_cliente = request.POST.get("correo_cliente")
+        calificacion = request.POST.get("calificacion")
+        comentario = request.POST.get("comentario")
+
+        # Carga plantilla HTML
+        html_content = render_to_string('emails/email_pqr.html', {
+            'nombre': nombre,
+            'correo_cliente': correo_cliente,
+            'calificacion': calificacion,
+            'comentario': comentario
+        })
+
+        asunto = "Nueva solicitud PQR"
+        correo_html = EmailMultiAlternatives(
+            asunto,
+            '',  # texto plano
+            'soporteuphoria@gmail.com',
+            ['soporteuphoria@gmail.com'],
+        )
+
+        correo_html.attach_alternative(html_content, "text/html")
+        correo_html.send()
+        return redirect('apl_euphoria:pagina_ventas')
 
 
 class PqrListView(ListView):
@@ -113,34 +146,3 @@ class PqrDeleteView(DeleteView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Eliminar PQR'
         return context
-
-class EnviarPqrView(View):
-    def post(self, request):
-        nombre = request.POST.get("nombre")
-        correo = request.POST.get("correo_cliente")
-        calificacion = request.POST.get("calificacion")
-        comentario = request.POST.get("comentario")
-
-        if nombre and correo and calificacion and comentario:
-            # Guardar en BD
-            Pqr.objects.create(
-                nombre=nombre,
-                correo_cliente=correo,
-                calificacion=calificacion,
-                comentario=comentario
-            )
-
-            # Enviar correo
-            send_mail(
-                f"Nuevo comentario de {nombre}",
-                f"Correo: {correo}\nCalificación: {calificacion}\n\nComentario:\n{comentario}",
-                "soporteuphoria@gmail.com",
-                ["soporteuphoria@gmail.com"],
-                fail_silently=False,
-            )
-
-            messages.success(request, "¡Tu comentario fue enviado con éxito! 🎉")
-        else:
-            messages.error(request, "Hubo un error al enviar tu comentario. Verifica los campos.")
-
-        return redirect('apl_euphoria:pagina_ventas')
