@@ -8,10 +8,8 @@
 
 {% block content %}
 <div class="form-container">
-  <h2 class="text-center mb-4">CREAR NUEVO PAGO</h2>
-   <div class="card mb-9">
-  <div class="card-body">
-   <div class="d-flex gap-3 flex-wrap">
+  <h2 class="text-center mb-3">CREAR NUEVO PAGO</h2> <div class="card mb-3 p-3">
+  <div class="card-body p-3"> <div class="d-flex gap-3 flex-wrap">
 
   {% if messages %}
     {% for message in messages %}
@@ -22,62 +20,53 @@
     {% endfor %}
   {% endif %}
 
-  <form method="post" id="PagoForm">
-    {% csrf_token %}
+  <form method="post" id="PagoForm" class="w-100"> {% csrf_token %}
     {{ form.non_field_errors }}
 
-    <div class="container">
-      <div class="row">
-        <!-- Primera fila -->
-        <div class="col-md-6 mb-4">
-          <label for="{{ form.venta.id_for_label }}" class="form-label"><strong>{{ form.venta.label }}</strong></label>
+    <div class="container p-0"> <div class="row g-3"> <div class="col-md-6"> <label for="{{ form.venta.id_for_label }}" class="form-label"><strong>{{ form.venta.label }}</strong></label>
           {{ form.venta|add_class:'form-control' }}
           {{ form.venta.errors }}
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.cliente.id_for_label }}" class="form-label"><strong>{{ form.cliente.label }}</strong></label>
           {{ form.cliente|add_class:'form-control' }}
           {{ form.cliente.errors }}
         </div>
 
-        <!-- Segunda fila -->
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.metodo_pago.id_for_label }}" class="form-label"><strong>{{ form.metodo_pago.label }}</strong></label>
           {{ form.metodo_pago|add_class:'form-control' }}
           {{ form.metodo_pago.errors }}
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.monto_total.id_for_label }}" class="form-label"><strong>{{ form.monto_total.label }}</strong></label>
           {{ form.monto_total|add_class:'form-control' }}
           {{ form.monto_total.errors }}
         </div>
 
-        <!-- Tercera fila -->
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.fecha_pago.id_for_label }}" class="form-label"><strong>{{ form.fecha_pago.label }}</strong></label>
           {{ form.fecha_pago|add_class:'form-control' }}
           {{ form.fecha_pago.errors }}
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.numero_transaccion.id_for_label }}" class="form-label"><strong>{{ form.numero_transaccion.label }}</strong></label>
           {{ form.numero_transaccion|add_class:'form-control' }}
           {{ form.numero_transaccion.errors }}
         </div>
 
-        <!-- Cuarta fila -->
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.banco_origen.id_for_label }}" class="form-label"><strong>{{ form.banco_origen.label }}</strong></label>
           {{ form.banco_origen|add_class:'form-control' }}
           {{ form.banco_origen.errors }}
         </div>
-        <div class="col-md-6 mb-4">
+        <div class="col-md-6">
           <label for="{{ form.ultimos_digitos_cuenta.id_for_label }}" class="form-label"><strong>{{ form.ultimos_digitos_cuenta.label }}</strong></label>
           {{ form.ultimos_digitos_cuenta|add_class:'form-control' }}
           {{ form.ultimos_digitos_cuenta.errors }}
         </div>
 
-        <!-- Observaciones ocupa toda la fila -->
-        <div class="col-md-12 mb-4">
+        <div class="col-md-12">
           <label for="{{ form.observaciones.id_for_label }}" class="form-label"><strong>{{ form.observaciones.label }}</strong></label>
           {{ form.observaciones|add_class:'form-control' }}
           {{ form.observaciones.errors }}
@@ -85,8 +74,7 @@
       </div>
     </div>
 
-    <div class="botones-container text-center mt-4">
-      <button type="submit" class="btn btn-primary btn-agregar me-2">
+    <div class="botones-container text-center mt-3"> <button type="submit" class="btn btn-primary btn-agregar me-2">
         <i class="fas fa-save"></i> Guardar
       </button>
       <a href="{% url 'apl_euphoria:pago_lista' %}" class="btn btn-secondary">
@@ -95,7 +83,6 @@
     </div>
   </form>
 </div>
-<!-- 🔥 Alerta elegante Bootstrap -->
 <div id="alerta-documento" class="alert alert-warning fade show"
      role="alert"
      style="display:none; position: fixed; top: 20px; right: 20px; z-index:9999;">

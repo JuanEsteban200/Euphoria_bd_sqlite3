@@ -15,87 +15,78 @@
       </div>
     {% endfor %}
   {% endif %}
-  
- <div class="mb-4">
-    <label class="form-label fw-bold">Tipo de Venta</label>
-    <div class="btn-group w-100" role="group">
-      <input type="radio" class="btn-check" name="tipo_venta" id="venta_presencial" value="presencial" autocomplete="off"
-             {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
-      <label class="btn btn-outline-primary" for="venta_presencial">
-        <i class="fas fa-store me-1"></i> Venta Presencial
-      </label>
 
-      <input type="radio" class="btn-check" name="tipo_venta" id="venta_pedido" value="pedido" autocomplete="off"
-             {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
-      <label class="btn btn-outline-primary" for="venta_pedido">
-        <i class="fas fa-clipboard-list me-1"></i> Venta por Pedido
-      </label>
-    </div>
-    <small class="text-muted d-block mt-1">
-      <span id="tipo_venta_descripcion">
-        {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}
-          Seleccionar un pedido existente
-        {% else %}
-          Agregar productos manualmente
-        {% endif %}
-      </span>
-    </small>
-  </div>
-  
   <form method="post" id="VentaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    
-    <!-- Campo oculto para enviar datos de detalles -->
+
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
     <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}">
-    
-    <!-- Campos de la Venta Principal -->
-   <div class="row g-3">
-      {% for field in form %}
-        <div class="col-md-6 col-lg-4 campo-formulario"
-             {% if field.name == 'id_pedido' %}id="campo_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}"{% endif %}>
-          <label for="{{ field.id_for_label }}" class="form-label">
-            <strong>{{ field.label }}</strong>
-            {% if field.name == 'id_cliente' %}<span class="cliente-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
-            {% if field.name == 'id_pedido' %}<span class="pedido-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
-          </label>
-          {% if field.name == 'id_cliente' %}
-            {{ field|add_class:'form-control cliente-field' }}
-            <small class="text-muted cliente-opcional" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">Opcional para ventas presenciales</small>
-          {% elif field.name == 'id_pedido' %}
-            {{ field|add_class:'form-control pedido-field' }}
-            <small class="text-muted">Seleccionar pedido para procesar</small>
-          {% else %}
-            {{ field|add_class:'form-control' }}
-          {% endif %}
-          {% if field.errors %}
-            <div class="text-danger small">{{ field.errors }}</div>
-          {% endif %}
+
+    <div class="form-inputs-box">
+
+        <div class="mb-2"> <label class="form-label fw-bold">Tipo de Venta</label>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="tipo_venta" id="venta_presencial" value="presencial" autocomplete="off"
+                    {% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value %}checked{% endif %}>
+              <label class="btn btn-outline-primary" for="venta_presencial">
+                <i class="fas fa-store me-1"></i> Venta Presencial
+              </label>
+
+              <input type="radio" class="btn-check" name="tipo_venta" id="venta_pedido" value="pedido" autocomplete="off"
+                    {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}checked{% endif %}>
+              <label class="btn btn-outline-primary" for="venta_pedido">
+                <i class="fas fa-clipboard-list me-1"></i> Venta por Pedido
+              </label>
+            </div>
+            <small class="text-muted d-block mt-1">
+              <span id="tipo_venta_descripcion">
+                {% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}
+                  Seleccionar un pedido existente
+                {% else %}
+                  Agregar productos manualmente
+                {% endif %}
+              </span>
+            </small>
         </div>
-      {% endfor %}
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="col-md-6 col-lg-4 campo-formulario"
+                 {% if field.name == 'id_pedido' %}id="campo_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}"{% endif %}>
+              <label for="{{ field.id_for_label }}" class="form-label">
+                <strong>{{ field.label }}</strong>
+                {% if field.name == 'id_cliente' %}<span class="cliente-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
+                {% if field.name == 'id_pedido' %}<span class="pedido-requerido text-danger" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">*</span>{% endif %}
+              </label>
+              {% if field.name == 'id_cliente' %}
+                {{ field|add_class:'form-control cliente-field' }}
+                <small class="text-muted cliente-opcional" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">Opcional para ventas presenciales</small>
+              {% elif field.name == 'id_pedido' %}
+                {{ field|add_class:'form-control pedido-field' }}
+                <small class="text-muted">Seleccionar pedido para procesar</small>
+              {% else %}
+                {{ field|add_class:'form-control' }}
+              {% endif %}
+              {% if field.errors %}
+                <div class="text-danger small">{{ field.errors }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
     </div>
-
-    <hr>
-
-    
-    <!-- Sección para venta presencial -->
     <div id="seccion_presencial" style="{% if tipo_venta_preservado == 'pedido' or form.id_pedido.value or pedido_id_preservado %}display: none;{% endif %}">
       <h4>Detalles de Productos</h4>
       <div id="detalle-list">
-        <!-- Los detalles se añadirán aquí dinámicamente -->
-      </div>
-      
-      <!-- Campo Total (solo lectura) -->
+        </div>
+
       <div class="row">
-        <div class="col-md-4 mb-4">
-          <label for="id_total_display" class="form-label"><strong>Total</strong></label>
+        <div class="col-md-4 mb-2"> <label for="id_total_display" class="form-label"><strong>Total</strong></label>
           <input type="text" class="form-control" id="id_total_display" readonly value="$0.00">
         </div>
       </div>
     </div>
-    
-    <!-- Sección para venta por pedido -->
+
     <div id="seccion_pedido" style="{% if tipo_venta_preservado == 'presencial' or not tipo_venta_preservado and not form.id_pedido.value and not pedido_id_preservado %}display: none;{% endif %}">
       <h4>Información del Pedido</h4>
       <div id="info_pedido_seleccionado">
@@ -103,7 +94,6 @@
       </div>
     </div>
 
-    <!-- Formset management form (oculto) -->
     {% if detalle_formset %}
       {{ detalle_formset.management_form }}
       <div style="display: none;">
@@ -128,7 +118,6 @@
   </form>
 </div>
 
-<!-- Modal para agregar producto -->
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -168,7 +157,6 @@
   </div>
 </div>
 
-<!-- Scripts -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -180,7 +168,7 @@ $(document).ready(function() {
     let detallesVenta = [];
     let productos = [];
     let pedidos = [];
-    
+
     // Determinar tipo inicial desde el template
     let tipoVentaActual = '{% if tipo_venta_preservado %}{{ tipo_venta_preservado }}{% elif form.id_pedido.value or pedido_id_preservado %}pedido{% else %}presencial{% endif %}';
     let pedidoSeleccionadoId = '{{ pedido_id_preservado|default:"" }}{% if not pedido_id_preservado %}{{ form.id_pedido.value|default:"" }}{% endif %}';
@@ -640,16 +628,16 @@ $(document).ready(function() {
             cargarInfoPedido(pedidoSeleccionadoId);
         }
     }
-    
+
     // Siempre restaurar datos y preservar estado
     restaurarDatosFromPost();
     preservarEstadoFormulario();
-    
+
     if (tipoVentaActual === 'presencial') {
         llenarSelectProductos();
         actualizarTotal();
     }
-    
+
     console.log('=== APLICACIÓN INICIALIZADA ===');
 });
 </script>

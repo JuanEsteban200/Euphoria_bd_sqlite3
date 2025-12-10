@@ -3,46 +3,49 @@
 {% load static %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
+
 <div class="form-container">
-  <h2>CREAR VENDEDOR</h2>
+    <h2>CREAR VENDEDOR</h2>
 
-  <div class="card mb-9">
-    <div class="card-body">
-      {% if messages %}
+    {% if messages %}
+        <div style="margin-bottom: 10px;">
         {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-          </div>
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
         {% endfor %}
-      {% endif %}
+        </div>
+    {% endif %}
 
-      <form method="post" id="VendedorForm" novalidate>
+    <form method="post" id="VendedorForm" novalidate>
         {% csrf_token %}
         {{ form.non_field_errors }}
-        
-        <div class="row">
-          {% for field in form %}
-            <div class="col-md-6 mb-4">
-              <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-              {{ field|append_attr:"class=form-control" }}
-              {% if field.errors %}
-                <div class="text-danger small">{{ field.errors }}</div>
-              {% endif %}
-            </div>
-          {% endfor %}
-        </div>
 
-        <div class="botones-container mt-4">
-          <button type="submit" class="btn btn-primary btn-agregar">
-            <i class="fas fa-save"></i> GUARDAR
-          </button>
-          <a href="{% url 'apl_euphoria:vendedor_lista' %}" class="btn btn-secondary">
-            <i class="fas fa-times"></i> CANCELAR
-          </a>
+        <div class="form-inputs-box">
+            <div class="row">
+                {% for field in form %}
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            <strong>{{ field.label }}</strong>
+                        </label>
+                        {{ field|add_class:"form-control" }}
+
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
         </div>
-      </form>
-    </div>
-  </div>
+        <div class="botones-container">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> GUARDAR
+            </button>
+            <a href="{% url 'apl_euphoria:vendedor_lista' %}" class="btn-secondary">
+                <i class="fas fa-times"></i> CANCELAR
+            </a>
+        </div>
+    </form>
 </div>
 {% endblock %}
