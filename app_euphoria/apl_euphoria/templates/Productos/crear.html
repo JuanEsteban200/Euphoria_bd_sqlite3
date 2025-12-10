@@ -1,10 +1,13 @@
 {% extends "body.html" %}
 {% load widget_tweaks %}
 {% load static %}
+
 {% block content %}
-    <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 <div class="form-container">
-    <h2> Crear nuevo producto</h2>
+
+    <h2>Crear nuevo producto</h2>
+
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -13,209 +16,137 @@
             </div>
         {% endfor %}
     {% endif %}
-    
+
     <form method="post" id="ProductoForm" enctype="multipart/form-data">
-        {% csrf_token %}    
+        {% csrf_token %}
         {{ form.non_field_errors }}
-        
-        {% for field in form %}
-            <div class="mb-3">
-                <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-                {{ field|add_class:"form-control" }}
-                {% if field.errors %}
-                    <div class="text-danger small">{{ field.errors }}</div>
-                {% endif %}
-                
-                {# Solo mostramos el preview debajo del campo de imagen #}
-                {% if field.name == "imagen" %}
-                    <div style="margin-top:10px;">
-                        <img id="preview" src="" alt="Vista previa" style="max-width:200px; display:none; border:1px solid #ccc; padding:3px;">
+
+        <div class="row g-3">
+
+            {% for field in form %}
+
+                {# --- IMAGEN (OCUPA LA FILA COMPLETA) --- #}
+                {% if field.name == 'imagen' %}
+                    <div class="col-12">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            <strong>{{ field.label }}</strong>
+                        </label>
+
+                        {{ field|add_class:"form-control" }}
+
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+
+                        <div class="mt-2">
+                            <img id="preview" src="" alt="Vista previa"
+                                 style="max-width:200px; display:none; border:1px solid #ccc; padding:3px;">
+                        </div>
+                    </div>
+                {% else %}
+
+                {# --- CAMPOS NORMALES (2 COLUMNAS) --- #}
+                    <div class="col-md-6">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            <strong>{{ field.label }}</strong>
+                        </label>
+
+                        {{ field|add_class:"form-control" }}
+
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
                     </div>
                 {% endif %}
-            </div>
-        {% endfor %}
-            
-        {# mensaje de que debe volver a selecionar una imagen #}
+
+            {% endfor %}
+
+        </div>
+
         {% if form.errors and form.errors.imagen is None %}
-            <div class="alert alert-warning">
+            <div class="alert alert-warning mt-3">
                 Si seleccionaste una imagen, debes volver a cargarla después de corregir los errores.
             </div>
         {% endif %}
-        
-        <div class="botones-container">
-            <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
-            <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+
+        <div class="botones-container mt-3">
+            <button type="submit" class="btn btn-primary btn-agregar">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
         </div>
+
     </form>
 </div>
-
 {% endblock %}
 
+
 {% block extra_scripts %}
-    {{ block.super }}
+{{ block.super }}
 
-    <script>
-        // Función para mostrar mensajes estilizados
-        function mostrarMensaje(texto, tipo = 'danger') {
-            // Mapear tipos a clases de Bootstrap
-            const tipoClase = {
-                'error': 'danger',
-                'warning': 'warning',
-                'success': 'success',
-                'info': 'info'
-            };
+<script>
+    // === SISTEMA DE MENSAJES DINÁMICOS ===
+    function mostrarMensaje(texto, tipo = 'danger') {
+        const tipoClase = {
+            'error': 'danger',
+            'warning': 'warning',
+            'success': 'success',
+            'info': 'info'
+        };
+        const claseAlerta = tipoClase[tipo] || tipo;
 
-            const claseAlerta = tipoClase[tipo] || tipo;
-
-            // Crear el contenedor si no existe
-            let container = document.querySelector('.alert-container-custom');
-            if (!container) {
-                container = document.createElement('div');
-                container.className = 'alert-container-custom';
-                container.style.cssText = `
-                    position: fixed;
-                    top: 20px;
-                    right: 20px;
-                    z-index: 9999;
-                    max-width: 400px;
-                `;
-                document.body.appendChild(container);
-            }
-
-            // Crear la alerta
-            const alerta = document.createElement('div');
-            alerta.className = `alert alert-${claseAlerta} alert-dismissible fade show`;
-            alerta.setAttribute('role', 'alert');
-            alerta.style.cssText = `
-                margin-bottom: 10px;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                animation: slideInRight 0.3s ease-out;
+        let cont = document.querySelector('.alert-container-custom');
+        if (!cont) {
+            cont = document.createElement('div');
+            cont.className = 'alert-container-custom';
+            cont.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                max-width: 400px;
             `;
-
-            alerta.innerHTML = `
-                ${texto}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            `;
-
-            container.appendChild(alerta);
-
-            // Auto-cerrar después de 5 segundos
-            setTimeout(() => {
-                alerta.style.animation = 'slideOutRight 0.3s ease-in';
-                setTimeout(() => {
-                    alerta.remove();
-                    // Eliminar contenedor si está vacío
-                    if (container.children.length === 0) {
-                        container.remove();
-                    }
-                }, 300);
-            }, 5000);
+            document.body.appendChild(cont);
         }
 
-        // Agregar estilos de animación
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideInRight {
-                from {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-
-            @keyframes slideOutRight {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-            }
+        const alerta = document.createElement('div');
+        alerta.className = `alert alert-${claseAlerta} alert-dismissible fade show`;
+        alerta.style.cssText = `
+            margin-bottom: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease-out;
         `;
-        document.head.appendChild(style);
+        alerta.innerHTML = `
+            ${texto}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        cont.appendChild(alerta);
 
-        document.addEventListener("DOMContentLoaded", function() {
-            let inputFile = document.getElementById("id_imagen");
-            let previewImg = document.getElementById("preview");
+        setTimeout(() => {
+            alerta.style.animation = 'slideOutRight 0.3s ease-in';
+            setTimeout(() => alerta.remove(), 300);
+        }, 5000);
+    }
 
-            if (inputFile) {
-                inputFile.addEventListener("change", function(event) {
-                    let file = event.target.files[0];
+    // === VISTA PREVIA Y VALIDACIONES DE IMAGEN ===
+    document.addEventListener("DOMContentLoaded", function() {
+        let input = document.getElementById("id_imagen");
+        let preview = document.getElementById("preview");
 
-                    if (file) {
-                        // Validar tipo de archivo
-                        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
-                        if (!validTypes.includes(file.type)) {
-                            mostrarMensaje('⚠️ Tipo de archivo no válido. Solo se permiten imágenes (JPG, PNG, GIF, WEBP, BMP).', 'error');
-                            inputFile.value = '';
-                            previewImg.src = "";
-                            previewImg.style.display = "none";
-                            return;
-                        }
+        if (!input) return;
 
-                        // Validar tamaño del archivo (5MB máximo)
-                        const maxSize = 5 * 1024 * 1024;
-                        if (file.size > maxSize) {
-                            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-                            mostrarMensaje(`⚠️ La imagen es demasiado grande (${sizeMB} MB). El tamaño máximo permitido es 5 MB.`, 'error');
-                            inputFile.value = '';
-                            previewImg.src = "";
-                            previewImg.style.display = "none";
-                            return;
-                        }
-
-                        // Crear un objeto temporal para validar dimensiones SIN mostrar la imagen
-                        let reader = new FileReader();
-                        reader.onload = function(e) {
-                            let tempImg = new Image();
-
-                            tempImg.onload = function() {
-                                const width = this.naturalWidth;
-                                const height = this.naturalHeight;
-
-                                // Validar dimensiones mínimas
-                                if (width < 100 || height < 100) {
-                                    mostrarMensaje(`⚠️ La imagen es demasiado pequeña (${width}x${height} px). Las dimensiones mínimas son 100x100 px.`, 'warning');
-                                    inputFile.value = '';
-                                    previewImg.src = "";
-                                    previewImg.style.display = "none";
-                                    return;
-                                }
-
-                                // Validar dimensiones máximas
-                                if (width > 4000 || height > 4000) {
-                                    mostrarMensaje(`⚠️ La imagen es demasiado grande (${width}x${height} px). Las dimensiones máximas son 4000x4000 px.`, 'error');
-                                    inputFile.value = '';
-                                    previewImg.src = "";
-                                    previewImg.style.display = "none";
-                                    return;
-                                }
-
-                                // SI PASÓ TODAS LAS VALIDACIONES, AHORA SÍ mostrar la imagen
-                                previewImg.src = e.target.result;
-                                previewImg.style.display = "block";
-
-                                // Y mostrar el mensaje de éxito
-                                console.log(`✓ Imagen válida: ${file.name} (${(file.size / 1024).toFixed(2)} KB, ${width}x${height} px)`);
-                                mostrarMensaje(`✓ Imagen cargada correctamente: ${file.name}`, 'success');
-                            };
-
-                            // Cargar la imagen temporal solo para validar
-                            tempImg.src = e.target.result;
-                        };
-
-                        reader.readAsDataURL(file);
-                    } else {
-                        previewImg.src = "";
-                        previewImg.style.display = "none";
-                    }
-                });
+        input.addEventListener("change", function(e) {
+            let file = e.target.files[0];
+            if (!file) {
+                preview.style.display = "none";
+                return;
             }
-        });
-    </script>
+
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+            if (!validTypes.includes(file.type)) {
+                mostrarMensaje("⚠️ Archivo no
+</script>
+
 {% endblock %}

@@ -1,5 +1,4 @@
 {% extends 'body.html' %}
-<<<<<<< HEAD
 {% load static %}
 
 {% block title %}Lista de Compras - Euphoria{% endblock %}
@@ -7,16 +6,18 @@
 {% block content %}
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title mb-0">Tabla de compras</h3>
+        <h3 class="card-title mb-0">Tabla de Compras</h3>
         <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-primary btn-sm">
             <i class="fas fa-plus me-1"></i> Agregar compra
         </a>
     </div>
+
     <div class="card-body">
         <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
             <thead>
                 <tr>
-                    <th></th> <th>ID</th>
+                    <th></th>
+                    <th>ID</th>
                     <th>Proveedor</th>
                     <th>Cantidad</th>
                     <th>Producto</th>
@@ -26,74 +27,79 @@
                     <th>Acciones</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for compra in object_list %}
                 <tr>
-                    <td></td> <td>{{ compra.id_compra }}</td>
+                    <td></td>
+                    <td>{{ compra.id_compra }}</td>
                     <td>{{ compra.proveedor }}</td>
                     <td>{{ compra.cantidad }}</td>
-                    <td>{{ compra.producto}}</td>
+                    <td>{{ compra.producto }}</td>
                     <td>{{ compra.precio_unitario }}</td>
                     <td>{{ compra.fecha_compra }}</td>
                     <td>{{ compra.administrador }}</td>
+
                     <td class="text-center">
-                        <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
-                            class="btn btn-info btn-sm btn-editar" 
-                            data-url="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" 
-                            title="Editar">
-                            <i class='fas fa-edit'></i>
+                        <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}"
+                           class="btn btn-info btn-sm btn-editar"
+                           data-url="{% url 'apl_euphoria:compra_editar' compra.id_compra %}"
+                           title="Editar">
+                            <i class="fas fa-edit"></i>
                         </a>
-                        <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}" 
-                            class="btn btn-danger btn-sm btn-eliminar" 
-                            data-url="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}" 
-                            title="Eliminar">
-                            <i class='far fa-trash-alt'></i>
-                        </a> 
+
+                        <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}"
+                           class="btn btn-danger btn-sm btn-eliminar"
+                           data-url="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}"
+                           title="Eliminar">
+                            <i class="far fa-trash-alt"></i>
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
+
         </table>
     </div>
 </div>
 {% endblock %}
 
+
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}">
+
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
+<!-- SweetAlert -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Script tabla -->
 <script>
     $(document).ready(function () {
-        // Inicialización de la DataTable
+
+        // Inicialización DataTable
         $('#tabla-generica').DataTable({
             responsive: {
-                details: {
-                    type: 'column'
-                }
+                details: { type: 'column' }
             },
             columnDefs: [
-                {
-                    className: 'control',
-                    orderable: false,
-                    targets: 0
-                }
+                { className: 'control', orderable: false, targets: 0 }
             ],
             autoWidth: false,
             dom: '<"top"lf>rt<"bottom"ip><"clear">',
-            language: {
-                url: '../../static/json/es-ES.json',
-            }
+            language: { url: '../../static/json/es-ES.json' }
         });
 
-        // Confirmaciones con SweetAlert2
+        // Confirmación para editar
         $(document).on('click', '.btn-editar', function(e) {
             e.preventDefault();
             var url = $(this).data('url');
+
             Swal.fire({
                 title: 'Editar Compra',
                 text: '¿Deseas editar esta compra?',
@@ -108,89 +114,19 @@
             });
         });
 
-       
-
-        // Mostrar mensajes
+        // Mostrar mensajes Django en SweetAlert
         {% if messages %}
-        {% for message in messages %}
-        Swal.fire({
-            icon: 'success',
-            title: '{{ message|escapejs }}',
-            showConfirmButton: false,
-            timer: 2000
-        });
-        {% endfor %}
+            {% for message in messages %}
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ message|escapejs }}',
+                    showConfirmButton: false,
+                    timer: 2000
+                });
+            {% endfor %}
         {% endif %}
     });
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-=======
-
-{% load static %}
-
-{% block content %}
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h3 class="card-title mb-0">Tabla de Compras</h3>
-    <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar compra
-    </a>
-    
-  </div>
-  <div class="card-body">
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-      <thead>
-        <tr>
-          <th>Id</th>
-          <th>Nombre</th>
-          <th>Proveedor</th>
-          <th>Producto</th>
-          <th>Cantidad</th>
-          <th>Fecha</th>
-          <th>Precio</th>
-          <th>Administrador</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for compra in compra_list %}
-        <tr>
-          <td>{{compra.id_compra }}</td>
-          <td>{{compra.nombre }}</td>
-          <td>{{compra.proveedor }}</td>
-          <td>{{compra.producto }}</td>
-          <td>${{compra.precio|floatformat:2 }}</td>
-          <td>{{compra.cantidad }}</td>
-          <td>{{compra.fecha }}</td>
-          <td>{{compra.administrador}}</td>
-          <td class="text-center">
-            <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}" class="btn btn-info btn-sm" title="Editar">
-              <i class='fas fa-edit'></i>
-            </a>
-            <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}" class="btn btn-danger btn-sm" title="Eliminar">
-              <i class='far fa-trash-alt'></i>
-            </a> 
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  
-{% endblock %}
-
-{% block extra_scripts %}
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
-        },
-    });
-});
-</script>
->>>>>>> origin/jhon
 {% endblock %}

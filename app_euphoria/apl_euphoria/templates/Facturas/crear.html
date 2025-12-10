@@ -21,60 +21,71 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
 
-    <!-- Fecha -->
-    <div class="mb-3">
-      <label for="{{ form.fecha.id_for_label }}" class="form-label"><strong>{{ form.fecha.label }}</strong></label>
-      {{ form.fecha|add_class:'form-control' }}
-      {% if form.fecha.errors %}<div class="text-danger small">{{ form.fecha.errors }}</div>{% endif %}
-    </div>
+    <div class="row g-3">
 
-    <!-- Cliente -->
-    <div class="mb-3">
-      <label for="{{ form.cliente.id_for_label }}" class="form-label"><strong>{{ form.cliente.label }}</strong></label>
-      {{ form.cliente|add_class:'form-control' }}
-      {% if form.cliente.errors %}<div class="text-danger small">{{ form.cliente.errors }}</div>{% endif %}
-    </div>
+      <!-- COLUMNA 1 -->
+      <!-- Fecha -->
+      <div class="col-md-6">
+        <label for="{{ form.fecha.id_for_label }}" class="form-label"><strong>{{ form.fecha.label }}</strong></label>
+        {{ form.fecha|add_class:'form-control' }}
+        {% if form.fecha.errors %}<div class="text-danger small">{{ form.fecha.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Correo -->
-    <div class="mb-3">
-      <label for="{{ form.correo.id_for_label }}" class="form-label"><strong>{{ form.correo.label }}</strong></label>
-      {{ form.correo|add_class:'form-control' }}
-      {% if form.correo.errors %}<div class="text-danger small">{{ form.correo.errors }}</div>{% endif %}
-    </div>
+      <!-- Cliente -->
+      <div class="col-md-6">
+        <label for="{{ form.cliente.id_for_label }}" class="form-label"><strong>{{ form.cliente.label }}</strong></label>
+        {{ form.cliente|add_class:'form-control' }}
+        {% if form.cliente.errors %}<div class="text-danger small">{{ form.cliente.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Producto -->
-    <div class="mb-3">
-      <label for="{{ form.producto.id_for_label }}" class="form-label"><strong>{{ form.producto.label }}</strong></label>
-      {{ form.producto|add_class:'form-control' }}
-      {% if form.producto.errors %}<div class="text-danger small">{{ form.producto.errors }}</div>{% endif %}
-    </div>
+      <!-- Correo -->
+      <div class="col-md-6">
+        <label for="{{ form.correo.id_for_label }}" class="form-label"><strong>{{ form.correo.label }}</strong></label>
+        {{ form.correo|add_class:'form-control' }}
+        {% if form.correo.errors %}<div class="text-danger small">{{ form.correo.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Descripción -->
-    <div class="mb-3">
-      <label for="{{ form.descripcion.id_for_label }}" class="form-label"><strong>{{ form.descripcion.label }}</strong></label>
-      {{ form.descripcion|add_class:'form-control' }}
-      {% if form.descripcion.errors %}<div class="text-danger small">{{ form.descripcion.errors }}</div>{% endif %}
-    </div>
+      <!-- Producto -->
+      <div class="col-md-6">
+        <label for="{{ form.producto.id_for_label }}" class="form-label"><strong>{{ form.producto.label }}</strong></label>
+        {{ form.producto|add_class:'form-control' }}
+        {% if form.producto.errors %}<div class="text-danger small">{{ form.producto.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Método de pago -->
-    <div class="mb-3">
-      <label for="{{ form.metodo_pago.id_for_label }}" class="form-label"><strong>{{ form.metodo_pago.label }}</strong></label>
-      {{ form.metodo_pago|add_class:'form-control' }}
-      {% if form.metodo_pago.errors %}<div class="text-danger small">{{ form.metodo_pago.errors }}</div>{% endif %}
-    </div>
+      <!-- Descripción - Ocupa toda la fila -->
+      <div class="col-12">
+        <label for="{{ form.descripcion.id_for_label }}" class="form-label"><strong>{{ form.descripcion.label }}</strong></label>
+        {{ form.descripcion|add_class:'form-control' }}
+        {% if form.descripcion.errors %}<div class="text-danger small">{{ form.descripcion.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Cantidad -->
-    <div class="mb-3">
-      <label for="{{ form.cantidad.id_for_label }}" class="form-label"><strong>{{ form.cantidad.label }}</strong></label>
-      {{ form.cantidad|add_class:'form-control' }}
-      {% if form.cantidad.errors %}<div class="text-danger small">{{ form.cantidad.errors }}</div>{% endif %}
-    </div>
+      <!-- Método de pago -->
+      <div class="col-md-6">
+        <label for="{{ form.metodo_pago.id_for_label }}" class="form-label"><strong>{{ form.metodo_pago.label }}</strong></label>
+        {{ form.metodo_pago|add_class:'form-control' }}
+        {% if form.metodo_pago.errors %}<div class="text-danger small">{{ form.metodo_pago.errors }}</div>{% endif %}
+      </div>
 
-    <!-- Precio unitario -->
-    <div class="mb-3">
-      <label for="{{ form.precio_unitario.id_for_label }}" class="form-label"><strong>{{ form.precio_unitario.label }}</strong></label>
-      {{ form.precio_unitario|add_class:'form-control' }}
-      {% if form.precio_unitario.errors %}<div class="text-danger small">{{ form.precio_unitario.errors }}</div>{% endif %}
+      <!-- Cantidad -->
+      <div class="col-md-6">
+        <label for="{{ form.cantidad.id_for_label }}" class="form-label"><strong>{{ form.cantidad.label }}</strong></label>
+        {{ form.cantidad|add_class:'form-control' }}
+        {% if form.cantidad.errors %}<div class="text-danger small">{{ form.cantidad.errors }}</div>{% endif %}
+      </div>
+
+      <!-- Precio unitario -->
+      <div class="col-md-6">
+        <label for="{{ form.precio_unitario.id_for_label }}" class="form-label"><strong>{{ form.precio_unitario.label }}</strong></label>
+        {{ form.precio_unitario|add_class:'form-control' }}
+        {% if form.precio_unitario.errors %}<div class="text-danger small">{{ form.precio_unitario.errors }}</div>{% endif %}
+      </div>
+
+      <!-- Total (solo lectura) -->
+      <div class="col-md-6">
+        <label class="form-label"><strong>Total</strong></label>
+        <input type="text" id="total_mostrado" class="form-control" readonly value="$ 0">
+      </div>
+
     </div>
 
     <!-- Campo oculto TOTAL -->

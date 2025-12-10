@@ -19,6 +19,14 @@
   transform: translateY(-3px);
 }
 
+/* ===== MODO OSCURO - CONTENEDOR ===== */
+[data-theme="dark"] .form-container,
+.dark .form-container,
+body.dark-mode .form-container {
+  background: #2c3142;
+  border: 1px solid #3d4157;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
 
 /* ===== TÍTULO ELEGANTE EN TONOS MORADOS ===== */
 .form-container h2 {
@@ -37,6 +45,16 @@
     0 0 10px rgba(177, 151, 252, 0.4),
     0 0 20px rgba(138, 43, 226, 0.2);
   animation: shimmer 3s infinite linear;
+}
+
+/* ===== MODO OSCURO - TÍTULO ===== */
+[data-theme="dark"] .form-container h2,
+.dark .form-container h2,
+body.dark-mode .form-container h2 {
+  background: none;
+  -webkit-text-fill-color: #a78bca;
+  color: #a78bca;
+  text-shadow: 0 0 15px rgba(167, 139, 202, 0.3);
 }
 
 /* 🔹 Línea brillante debajo del título */
@@ -74,9 +92,17 @@
   font-size: 1.05rem;
 }
 
+/* ===== MODO OSCURO - ETIQUETAS ===== */
+[data-theme="dark"] .form-container label,
+.dark .form-container label,
+body.dark-mode .form-container label {
+  color: #e8e9f0;
+}
+
 /* ===== CAMPOS DE TEXTO Y SELECT ===== */
 .form-container input,
-.form-container select {
+.form-container select,
+.form-container textarea {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid #d1b3f0;
@@ -86,13 +112,57 @@
   font-size: 1rem;
   transition: all 0.3s ease;
   appearance: none;
+  background-color: #ffffff;
+  color: #333;
 }
 
 .form-container input:focus,
-.form-container select:focus {
+.form-container select:focus,
+.form-container textarea:focus {
   border-color: #8148c0;
   box-shadow: 0 0 8px rgba(129, 72, 192, 0.3);
   outline: none;
+}
+
+/* ===== MODO OSCURO - CAMPOS ===== */
+[data-theme="dark"] .form-container input,
+[data-theme="dark"] .form-container select,
+[data-theme="dark"] .form-container textarea,
+.dark .form-container input,
+.dark .form-container select,
+.dark .form-container textarea,
+body.dark-mode .form-container input,
+body.dark-mode .form-container select,
+body.dark-mode .form-container textarea {
+  background: #3d4458;
+  border: 1px solid #4a5066;
+  color: #c5c9d8;
+}
+
+[data-theme="dark"] .form-container input:focus,
+[data-theme="dark"] .form-container select:focus,
+[data-theme="dark"] .form-container textarea:focus,
+.dark .form-container input:focus,
+.dark .form-container select:focus,
+.dark .form-container textarea:focus,
+body.dark-mode .form-container input:focus,
+body.dark-mode .form-container select:focus,
+body.dark-mode .form-container textarea:focus {
+  border-color: #9b6fd4;
+  box-shadow: 0 0 12px rgba(155, 111, 212, 0.5);
+}
+
+/* ===== PLACEHOLDERS EN MODO OSCURO ===== */
+[data-theme="dark"] .form-container input::placeholder,
+[data-theme="dark"] .form-container select::placeholder,
+[data-theme="dark"] .form-container textarea::placeholder,
+.dark .form-container input::placeholder,
+.dark .form-container select::placeholder,
+.dark .form-container textarea::placeholder,
+body.dark-mode .form-container input::placeholder,
+body.dark-mode .form-container select::placeholder,
+body.dark-mode .form-container textarea::placeholder {
+  color: #7a8099;
 }
 
 /* ===== DISTRIBUCIÓN DE COLUMNAS ===== */
@@ -203,5 +273,4 @@
     width: 100%;
     justify-content: center;
   }
-
-
+}

@@ -33,17 +33,14 @@ class CompraListView(ListView):
 class CompraCreateView(CreateView):
     model = Compra
     template_name = "Compras/crear.html"
-
     form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
-    
-    #formato del mensaje de swetalert2
+
+    # Mensaje de SweetAlert2
     def form_valid(self, form):
         messages.success(self.request, '¡Compra creada con éxito!')
         return super().form_valid(form)
 
-    fields = '__all__'
-    success_url = reverse_lazy('apl_euphoria:compra_Lista')
 
 
     @method_decorator(csrf_exempt)

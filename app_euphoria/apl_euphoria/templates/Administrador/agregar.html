@@ -1,12 +1,13 @@
 {% extends "body.html" %}
 {% load widget_tweaks %}
 {% load static %}
+
 {% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
-<div class="form-container">
-  <h2> Crear nuevo Administrador</h2>
 
-   
+<div class="form-container">
+  <h2>Crear nuevo Administrador</h2>
+
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -15,25 +16,46 @@
       </div>
     {% endfor %}
   {% endif %}
+
   <form method="post" id="clienteForm" novalidate>
     {% csrf_token %}
+
     {{ form.non_field_errors }}
-    {% for field in form %}
-      <div class="mb-3">
-        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
-        {% if field.errors %}
-          <div class="text-danger small">{{ field.errors }}</div>
+
+    <div class="row g-4">
+
+      {% for field in form %}
+      <div class="col-md-6">
+
+        <label for="{{ field.id_for_label }}" class="form-label fw-bold">
+          {{ field.label }}
+        </label>
+
+        {% if field.field.widget.input_type == "select" %}
+          {{ field|add_class:"form-select" }}
+        {% else %}
+          {{ field|add_class:"form-control" }}
         {% endif %}
+
+        {% if field.errors %}
+          <div class="text-danger small mt-1">{{ field.errors }}</div>
+        {% endif %}
+
       </div>
-    {% endfor %}
-    <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
-      <a href="{% url 'apl_euphoria:lista_administrador' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+      {% endfor %}
+
+    </div>
+
+    <div class="botones-container mt-4">
+      <button type="submit" class="btn btn-primary btn-agregar">
+        <i class="fas fa-save"></i> Guardar
+      </button>
+
+      <a href="{% url 'apl_euphoria:lista_administrador' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Cancelar
+      </a>
     </div>
   </form>
 </div>
 
-
 {% endblock %}
-
