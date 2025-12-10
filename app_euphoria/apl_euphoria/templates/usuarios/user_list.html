@@ -147,18 +147,11 @@
                     <!-- 2. Filtro por perfil (Cliente / Vendedor / Administrador) -->
                     <div class="col-md-3">
                         <label class="form-label fw-bold text-muted">Perfil</label>
-                        <select name="perfil" class="form-select auto-submit">
+                        <select name="rol" class="form-select auto-submit">
                             <option value="">Todos los perfiles</option>
-                            <option value="Administrador"
-                                    {% if request.GET.perfil == 'Administrador' %}selected{% endif %}>
-                                Administrador
-                            </option>
-                            <option value="Vendedor" {% if request.GET.perfil == 'Vendedor' %}selected{% endif %}>
-                                Vendedor
-                            </option>
-                            <option value="Cliente" {% if request.GET.perfil == 'Cliente' %}selected{% endif %}>
-                                Cliente
-                            </option>
+                            <option value="ADMIN" {% if request.GET.rol == 'ADMIN' %}selected{% endif %}>Administrador</option>
+                            <option value="VENDEDOR" {% if request.GET.rol == 'VENDEDOR' %}selected{% endif %}>Vendedor</option>
+                            <option value="CLIENTE" {% if request.GET.rol == 'CLIENTE' %}selected{% endif %}>Cliente</option>
                         </select>
                     </div>
 
@@ -184,7 +177,7 @@
             </div>
 
             <!-- Información de filtros aplicados -->
-            {% if request.GET.q or request.GET.perfil or request.GET.activo or request.GET.staff %}
+            {% if request.GET.q or request.GET.rol or request.GET.activo or request.GET.staff %}
                 <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center flex-wrap gap-2">
@@ -197,14 +190,19 @@
                             </span>
                             {% endif %}
 
-                            {% if request.GET.perfil %}
+                            {% if request.GET.rol %}
                                 <span class="badge
-                                {% if request.GET.perfil == 'Administrador' %}bg-danger
-                                {% elif request.GET.perfil == 'Vendedor' %}bg-info
-                                {% elif request.GET.perfil == 'Cliente' %}bg-success
+                                {% if request.GET.rol == 'ADMIN' %}bg-danger
+                                {% elif request.GET.rol == 'VENDEDOR' %}bg-info
+                                {% elif request.GET.rol == 'CLIENTE' %}bg-success
                                 {% endif %}">
-                                <i class="fas fa-user-tag me-1"></i>Perfil: {{ request.GET.perfil }}
-                            </span>
+                                    <i class="fas fa-user-tag me-1"></i>
+                                    Perfil:
+                                    {% if request.GET.rol == 'ADMIN' %}Administrador
+                                    {% elif request.GET.rol == 'VENDEDOR' %}Vendedor
+                                    {% elif request.GET.rol == 'CLIENTE' %}Cliente
+                                    {% else %}{{ request.GET.rol }}{% endif %}
+                                </span>
                             {% endif %}
 
                             {% if request.GET.activo %}
@@ -223,13 +221,13 @@
                         </div>
                         <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn-close" aria-label="Limpiar filtros"
                            title="Limpiar todos los filtros"></a>
-                    </div>
-                </div>
-            {% endif %}
+                     </div>
+                 </div>
+             {% endif %}
 
 
-            <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
-                   style="width:100%">
+             <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
+                    style="width:100%">
                 <thead>
                 <tr>
                     <th>ID</th>
@@ -243,12 +241,12 @@
                 <tbody>
                     <!-- DataTables llenará esta sección dinámicamente vía AJAX -->
                 </tbody>
-            </table>
-        </div>
-    </div>
-{% endblock %}
+             </table>
+         </div>
+     </div>
+ {% endblock %}
 
-{% block extra_scripts %}
+ {% block extra_scripts %}
     <!-- DataTables -->
     <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
     <link rel="stylesheet"
@@ -279,10 +277,10 @@
                         console.log('Enviando petición AJAX con parámetros:', d);
                         // Agregar filtros personalizados a la petición AJAX
                         d.q = $('input[name="q"]').val();
-                        d.perfil = $('select[name="perfil"]').val();
+                        d.rol = $('select[name="rol"]').val();
                         d.activo = $('select[name="activo"]').val();
                         d.staff = $('select[name="staff"]').val();
-                        console.log('Filtros agregados:', {q: d.q, perfil: d.perfil, activo: d.activo, staff: d.staff});
+                        console.log('Filtros agregados:', {q: d.q, rol: d.rol, activo: d.activo, staff: d.staff});
                     },
                     dataSrc: function(json) {
                         console.log('Respuesta recibida del servidor:', json);
