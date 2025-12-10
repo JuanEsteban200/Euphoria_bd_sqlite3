@@ -1,7 +1,7 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Lista de Administradores - Euphoria{% endblock %}
+{% block title %}Lista de Proveedores - Euphoria{% endblock %}
 
 {% block content %}
 <div class="card">
@@ -11,11 +11,89 @@
       <i class="fas fa-plus me-1"></i> Agregar proveedor
     </a>
   </div>
+
+  <!-- SECCIÓN DE FILTROS -->
+  <div class="card-body bg-light py-3">
+    <form method="get" class="row g-3 align-items-center" id="filtro-form">
+      <!-- Filtro por Ciudad -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Ciudad</label>
+        <select name="ciudad" class="form-select auto-submit">
+          <option value="">Todas las ciudades</option>
+          {% for ciudad in ciudades %}
+            <option value="{{ ciudad }}" {% if request.GET.ciudad == ciudad %}selected{% endif %}>
+              {{ ciudad }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Filtro por Categoría -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Productos/Servicios</label>
+        <select name="categoria" class="form-select auto-submit">
+          <option value="">Todas las categorías</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.id }}" {% if request.GET.categoria == categoria.id|stringformat:"s" %}selected{% endif %}>
+              {{ categoria.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Búsqueda General -->
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">Buscar</label>
+        <input type="text" name="buscar" class="form-control"
+               value="{{ request.GET.buscar }}"
+               placeholder="Empresa, NIT o representante...">
+      </div>
+
+      <!-- Botón limpiar -->
+      <div class="col-md-1">
+        <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+        <a href="{% url 'apl_euphoria:proveedor_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
+          <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+        </a>
+      </div>
+    </form>
+  </div>
+
   <div class="card-body">
+    <!-- Información de filtros aplicados -->
+    {% if request.GET.ciudad or request.GET.categoria or request.GET.buscar %}
+    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <i class="fas fa-filter text-primary me-1"></i>
+          <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+          {% if request.GET.ciudad %}
+            <span class="badge bg-primary">CIUDAD: {{ request.GET.ciudad }}</span>
+          {% endif %}
+          {% if request.GET.categoria %}
+            <span class="badge bg-primary">
+              CATEGORÍA: {% for cat in categorias %}{% if cat.id|stringformat:"s" == request.GET.categoria %}{{ cat.nombre }}{% endif %}{% endfor %}
+            </span>
+          {% endif %}
+          {% if request.GET.buscar %}
+            <span class="badge bg-primary">BÚSQUEDA: {{ request.GET.buscar }}</span>
+          {% endif %}
+        </div>
+        <!-- Ícono FUERA del flex container -->
+        <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+           style="right: 1rem; top: 50%; transform: translateY(-50%);"
+           data-bs-dismiss="alert"
+           aria-label="Close"
+           role="button"
+           tabindex="0"></i>
+      </div>
+    </div>
+    {% endif %}
+
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th> </th>
+          <th></th>
           <th>Id</th>
           <th>Nombre Empresa</th>
           <th>NIT</th>
@@ -25,12 +103,13 @@
           <th>Productos/Servicios</th>
           <th>Ciudad</th>
           <th>Dirección</th>
-          <th>Acciones</th>    
+          <th>Acciones</th>
+        </tr>
       </thead>
       <tbody>
         {% for proveedor in proveedores %}
         <tr>
-          <td> </td>
+          <td></td>
           <td>{{ proveedor.id_proveedor }}</td>
           <td>{{ proveedor.nombre_Empresa }}</td>
           <td>{{ proveedor.Nit }}</td>
@@ -41,12 +120,18 @@
           <td>{{ proveedor.ciudad }}</td>
           <td>{{ proveedor.direccion }}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar" title="Editar">
+            <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}"
+               data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}"
+               class="btn btn-info btn-xs btn-editar"
+               title="Editar">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" class="btn btn-danger btn-xs" title="Eliminar">
+            <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
+               data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
+               class="btn btn-danger btn-xs"
+               title="Eliminar">
               <i class='far fa-trash-alt'></i>
-            </a> 
+            </a>
           </td>
         </tr>
         {% endfor %}
@@ -58,17 +143,19 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
+<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 $(document).ready(function () {
+    // Inicialización general de DataTable
     $('#tabla-generica').DataTable({
         responsive: {
             details: {
@@ -83,12 +170,12 @@ $(document).ready(function () {
             },
             {
                 responsivePriority: 1,
-                targets: 1 // La última columna (Acciones)
+                targets: 1
             }
         ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
         language: {
             url: '../../static/json/es-ES.json',
             sProcessing: "Procesando...",
@@ -108,38 +195,139 @@ $(document).ready(function () {
         }
     });
 
+    // AUTO-SUBMIT para select
+    $('.auto-submit').on('change', function () {
+        $('#filtro-form').submit();
+    });
+
+    // Búsqueda en tiempo real SIN recargar la página (igual que clientes)
+    let searchTimeout;
+    let buscarInput = $('input[name="buscar"]');
+
+    buscarInput.on('input', function() {
+        let valorBuscar = $(this).val();
+
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(function() {
+            // Obtener valores actuales de los filtros
+            let ciudad = $('select[name="ciudad"]').val();
+            let categoria = $('select[name="categoria"]').val();
+
+            // Construir URL con parámetros
+            let params = new URLSearchParams();
+            if (ciudad) params.append('ciudad', ciudad);
+            if (categoria) params.append('categoria', categoria);
+            if (valorBuscar) params.append('buscar', valorBuscar);
+
+            // Cambiar URL sin recargar
+            let newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+            window.history.pushState({}, '', newUrl);
+
+            // Recargar solo la tabla manteniendo el foco
+            window.location.reload();
+        }, 1000); // Espera 1 segundo después de que el usuario deje de escribir
+    });
+
+    // Restaurar foco después de la recarga si había búsqueda
+    let urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('buscar')) {
+        buscarInput.focus();
+        // Mover cursor al final del texto
+        let valorActual = buscarInput.val();
+        buscarInput.val('').val(valorActual);
+    }
+
     // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Editar Proveedor',
-        text: '¿Deseas editar este Proveedor?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Editar Proveedor',
+            text: '¿Deseas editar este Proveedor?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, editar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
     });
 
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
         Swal.fire({
-          icon: 'success',
-          title: '{{ message|escapejs }}',
-          showConfirmButton: false,
-          timer: 2000
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
         });
       {% endfor %}
     {% endif %}
-  });
-    </script>
+});
+</script>
+
+<!-- ESTILOS CSS PARA FILTROS -->
+<style>
+.auto-submit {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.form-label {
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.card-body.bg-light {
+    padding: 1rem 1.25rem;
+}
+
+.form-select {
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+}
+
+.btn-secondary {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+}
+
+.close-filter-icon {
+    padding: 0.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 1.25rem;
+    color: #000;
+    z-index: 10;
+}
+
+.close-filter-icon:hover {
+    opacity: 0.75;
+}
+
+.dark-mode .close-filter-icon {
+    color: #ffffff !important;
+}
+
+td.text-center {
+    vertical-align: middle;
+}
+
+.alert-light {
+    display: flex;
+    align-items: center;
+}
+</style>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
 {% endblock %}

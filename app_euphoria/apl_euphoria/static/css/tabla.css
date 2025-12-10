@@ -387,57 +387,418 @@ table {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* Paginación moderna */
-.pagination {
-  margin-top: 32px;
-  margin-bottom: 16px;
-  justify-content: center;
-  display: flex;
-  gap: 6px;
-  align-items: center;
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 32px 0 16px 0;
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
 }
 
+/* Wrapper para controlar el ancho máximo */
+.pagination-wrapper {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+    overflow: visible !important;
+}
+
+/* ===== PAGINACIÓN ===== */
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 0;
+    width: auto;
+    max-width: 100%;
+    position: relative;
+}
+
+.pagination-list {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0 auto;
+    list-style: none;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow: visible;
+}
+
+/* ===== ELEMENTOS DE PÁGINA ===== */
 .page-item {
-  list-style: none;
+    list-style: none;
+    flex-shrink: 0;
+    margin: 0;
 }
 
 .page-link {
-  color: #7c5ba8;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1.5px solid #e9e4f0;
-  font-weight: 600;
-  font-size: 0.875rem;
-  transition: all 0.25s ease;
-  cursor: pointer;
-  min-width: 42px;
-  text-align: center;
-  display: inline-block;
+    color: #7c5ba8;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1.5px solid #e9e4f0;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    min-width: 42px;
+    height: 42px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
 }
 
+/* Texto en botones Anterior/Siguiente */
+.page-link .pagination-text {
+    display: inline-block;
+}
+
+/* Hover y estados */
 .page-link:hover {
-  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
-  color: #ffffff;
-  border-color: transparent;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
+    background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
 }
 
 .page-item.active .page-link {
-  background: #3b2849;
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
+    background: #3b2849;
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
 }
 
 .page-item.disabled .page-link {
-  color: #cbd5e0;
-  background: #f7fafc;
-  border-color: #e2e8f0;
-  cursor: not-allowed;
-  pointer-events: none;
+    color: #cbd5e0;
+    background: #f7fafc;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+    pointer-events: none;
 }
+
+/* ===== INFORMACIÓN DE REGISTROS ===== */
+.pagination-info {
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 8px;
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+    word-break: break-word;
+}
+
+/* ===== RESPONSIVIDAD ===== */
+
+/* Para pantallas medianas (hasta 992px) */
+@media (max-width: 992px) {
+    .pagination-wrapper {
+        width: 90%;
+    }
+
+    .pagination-list {
+        gap: 4px;
+    }
+
+    .page-link {
+        padding: 8px 14px;
+        min-width: 38px;
+        height: 38px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Para tablets (hasta 768px) */
+@media (max-width: 768px) {
+    .pagination-container {
+        margin: 24px 0 12px 0;
+    }
+
+    .pagination-wrapper {
+        width: 95%;
+        overflow-x: auto;
+        padding: 10px 0;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pagination {
+        min-width: min-content; /* Permite que crezca según contenido */
+    }
+
+    .pagination-list {
+        padding: 0 15px; /* Espacio para scroll */
+        justify-content: center;
+    }
+
+    .page-link {
+        padding: 8px 12px;
+        min-width: 36px;
+        height: 36px;
+        font-size: 0.82rem;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.82rem;
+    }
+}
+
+/* Para móviles (hasta 480px) */
+@media (max-width: 480px) {
+    .pagination-container {
+        margin: 20px 0 10px 0;
+    }
+
+    .pagination-wrapper {
+        width: 100%;
+        padding: 8px 0;
+    }
+
+    .pagination-list {
+        gap: 3px;
+        padding: 0 20px;
+    }
+
+    .page-link {
+        padding: 6px 10px;
+        min-width: 34px;
+        height: 34px;
+        font-size: 0.78rem;
+        border-radius: 8px;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.78rem;
+    }
+
+    .pagination-info {
+        font-size: 0.8rem;
+        margin-top: 6px;
+        padding: 0 15px;
+    }
+}
+
+/* Para móviles muy pequeños (hasta 360px) */
+@media (max-width: 360px) {
+    .pagination-list {
+        gap: 2px;
+        padding: 0 15px;
+    }
+
+    .page-link {
+        padding: 5px 8px;
+        min-width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.75rem;
+        max-width: 50px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Asegurar que siempre se vean los números */
+    .page-item:not(.previous):not(.next) .page-link {
+        min-width: 30px;
+        padding: 5px 6px;
+    }
+}
+
+/* Para pantallas extremadamente pequeñas (hasta 320px) */
+@media (max-width: 320px) {
+    .pagination-list {
+        gap: 1px;
+        padding: 0 10px;
+    }
+
+    .page-link {
+        padding: 4px 6px;
+        min-width: 28px;
+        height: 28px;
+        font-size: 0.72rem;
+    }
+
+    /* Reducir solo los botones de texto */
+    .page-item.previous .page-link,
+    .page-item.next .page-link {
+        min-width: 70px;
+        padding: 4px 8px;
+    }
+
+    .pagination-info {
+        font-size: 0.75rem;
+        padding: 0 10px;
+    }
+}
+
+/* ===== ESTILOS ESPECÍFICOS PARA DATATABLES PAGINACIÓN ===== */
+.dataTables_wrapper .bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 1px 0 0 0 !important;
+    width: 100% !important;
+    order: 1;
+    overflow: visible !important;
+    position: relative;
+}
+
+.dataTables_wrapper .dataTables_paginate .pagination {
+    margin: 0 auto !important;
+    display: inline-flex !important;
+}
+
+.dataTables_wrapper .dataTables_info {
+    text-align: center !important;
+    display: block !important;
+    width: 100% !important;
+    margin: 8px 0 3px 0 !important;
+    padding: 5px 15px !important;
+    color: #6b7280;
+    font-size: 0.875rem;
+    order: 2;
+    box-sizing: border-box;
+    word-break: break-word;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    margin: 0 1px !important;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Asegurar que la paginación de DataTables esté centrada */
+.dataTables_wrapper .dataTables_paginate > .paginate_button {
+    display: inline-flex !important;
+}
+
+/* Forzar alineación centrada */
+.dataTables_wrapper .dataTables_paginate{
+    display: flex !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+
+/* ===== Contenedor y comportamiento general de los botones de exportar ===== */
+.card-header { padding: 10px; }
+
+/* Agrupador de botones */
+.action-buttons { gap: 8px; }
+
+/* Botón responsivo base */
+.btn-responsive {
+  display: inline-flex;/* icono arriba, texto abajo en desktop */
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 100px;                 /* ancho razonable en desktop */
+  height: 44px;
+  padding: 5px 5px;
+  border-radius: 15px;
+  font-weight: 500;
+  text-align: center;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+  white-space: normal;
+}
+
+/* Icono dentro del botón */
+.btn-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Texto */
+.btn-text { font-size: 14px; line-height: 1; }
+.btn-text small { font-size: 11px; font-weight: 600; display:block; }
+
+/* Colores personalizados (puedes ajustar) */
+.btn-excel { background: #1f8a3a; color: #fff; border: none; }
+.btn-excel:hover { background: #15702e; transform: translateY(-4px); box-shadow: 0 8px 18px rgba(21,112,46,0.12); }
+
+.btn-pdf { background: #d3222a; color: #fff; border: none; }
+.btn-pdf:hover { background: #a81a20; transform: translateY(-4px); box-shadow: 0 8px 18px rgba(168,26,32,0.12); }
+
+.btn-add { background: linear-gradient(90deg, #0cb2c9, #3b2d99); color: #fff; border: none; border-radius: 22px; }
+.btn-add:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(59,45,153,0.12); }
+
+/* ===== Responsividad ===== */
+/* Tablet: reducir tamaño y ancho */
+@media (max-width: 992px) {
+  .btn-responsive {
+    min-width: 100px;
+    height: 56px;
+    padding: 6px 8px;
+  }
+  .btn-icon { font-size: 16px; }
+  .btn-text { font-size: 12px; }
+}
+
+/* Móvil pequeño: pasar a fila compacta o apilar horizontalmente con texto a la derecha */
+@media (max-width: 576px) {
+  /* Hacer que el header organice en columna (título arriba, botones abajo) */
+  .card-header { align-items: flex-start; gap: 6px; }
+
+  /* botones ocupan el 100% de ancho en filas y se alinean a la izquierda
+     o podemos hacer que cada botón sea flex:1 para que ocupen todo el ancho proporcionalmente */
+  .action-buttons {
+    width: 100%;
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  /* Botones en fila pero más compactos: icono a la izquierda y texto a la derecha */
+  .btn-responsive {
+    flex-direction: row;/* icono a la izquierda */
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 40px;
+    padding: 6px 8px;
+  }
+  .btn-icon { font-size: 16px; margin-right: 8px; }
+  .btn-text { font-size: 14px; }
+  .btn-text small { display: inline; font-size: 12px; margin-left: 4px; }
+
+ /* Si prefieres que los botones ocupen todo el ancho y se apilen, descomenta lo siguiente */
+  .btn-responsive { display:block; width:100%; }
+}
+
+
 
 /* Card title */
 .card-title {

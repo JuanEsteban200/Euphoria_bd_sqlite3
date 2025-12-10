@@ -5,8 +5,11 @@
 
 {% block extra_head %}
 <!-- DataTables CSS LOCAL -->
+<script src="https://unpkg.com/htmx.org@1.9.10"></script>
 <link rel="stylesheet" href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
 <link rel="stylesheet" href="{% static 'css/responsive.bootstrap5.min.css' %}"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
     .badge-pendiente { background-color: #FFA726 !important; }
@@ -71,13 +74,6 @@
     .stats-devuelto { background: #6c757d; }
     .stats-cancelado { background: #EF5350; }
 
-    .filtros-container {
-        background: #f8f9fa;
-        padding: 15px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-    }
-
     .btn-gradient-primary {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
@@ -98,48 +94,17 @@
 
     .btn-gradient-primary:active { transform: translateY(0); }
 
-    .btn-filtro-mismo-tamano {
-        height: 38px !important;
-        min-height: 38px !important;
-        padding: 0.5rem 1rem !important;
-        font-size: 0.875rem !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    .filtros-container .form-control.form-control-sm,
-    .filtros-container .form-select.form-select-sm {
-        height: 42px !important;
-        min-height: 42px !important;
-        padding: .45rem .75rem !important;
-        font-size: 0.95rem !important;
-        line-height: 1.2 !important;
-        box-sizing: border-box !important;
-        border-radius: .55rem !important;
-    }
-
-    @media (max-width: 576px) {
-        .filtros-container .form-control.form-control-sm,
-        .filtros-container .form-select.form-select-sm {
-            height: 40px !important;
-            min-height: 40px !important;
-        }
-    }
-
-    /* ======= botón + responsive: versión muy compacta (botón pequeño, + blanco y sombra blanca exterior) ======= */
+    /* BOTÓN + RESPONSIVE EXACTAMENTE COMO TENÍAS */
     td.control {
         text-align: center;
         cursor: pointer;
-        width: 46px;            /* espacio para el control (no afecta al círculo) */
+        width: 46px;
         vertical-align: middle;
         padding: 6px 0;
     }
 
-    /* ocultar cualquier icono que DataTables inyecte dentro de la celda */
     td.control > * { display: none !important; }
 
-    /* círculo pequeño con + destacado en blanco y glow blanco exterior */
     td.control:before {
         content: '+' !important;
         display: inline-flex !important;
@@ -148,12 +113,11 @@
         width: 22px;
         height: 22px;
         line-height: 1;
-        background: #4fb0ff !important;     /* azul */
-        color: #ffffff !important;          /* + blanco */
+        background: #4fb0ff !important;
+        color: #ffffff !important;
         border-radius: 50% !important;
         font-weight: 700;
         font-size: 14px;
-        /* sombra blanca exterior y sombra negra suave */
         box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
         border: 1px solid rgba(255,255,255,0.85);
         transition: transform .12s ease, box-shadow .12s ease;
@@ -170,7 +134,6 @@
         box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.12);
         border-color: rgba(255,255,255,0.08) !important;
     }
-    /* ======= fin botón + responsive ======= */
 
     .detalle-pedido-section {
         margin-bottom: 20px;
@@ -199,18 +162,8 @@
     .info-label { font-weight: 600; color: #6c757d; }
     .info-value { color: #212529; text-align: right; }
 
-    .table-responsive {
-        overflow-x: hidden !important;
-    }
+    .table-responsive { overflow-x: hidden !important; }
 
-    .dataTables_wrapper .dataTables_paginate,
-    .dataTables_wrapper .dataTables_length,
-    .dataTables_wrapper .dataTables_filter,
-    .dataTables_wrapper .dataTables_info {
-        display: none !important;
-    }
-
-    /* PAGINACIÓN BONITA */
     nav[aria-label="Paginación"] { text-align: center; margin-top: 20px; }
     nav[aria-label="Paginación"] .pagination {
         display: inline-flex;
@@ -248,97 +201,443 @@
         min-width: 100px;
         font-weight: 600;
     }
+
+    /* Flatpickr */
+    .flatpickr-input {
+        height: 38px !important;
+        border-radius: 0.375rem !important;
+        border: 1px solid #ced4da !important;
+        font-size: 0.9rem !important;
+        padding: 0.375rem 0.75rem !important;
+    }
+
+    /* ===== FILTROS COMO SEGUNDA IMAGEN - TODOS JUNTOS EN UNA LÍNEA ===== */
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+
+    .card-body.bg-light {
+        padding: 1.25rem !important;
+    }
+
+    /* Formulario de filtros - TODOS EN UNA LÍNEA */
+    .form-row-filtros {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    .form-label.small.text-muted {
+        font-size: 0.85rem;
+        color: #6c757d !important;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+    }
+
+    /* FILTROS MÁS ANCHOS PERO JUNTOS */
+    .filtro-item {
+        flex: 1;
+        min-width: 160px !important; /* MÁS ANCHO */
+    }
+
+    /* SELECTS Y INPUTS MÁS ANCHOS */
+    .form-select, .form-control {
+        border-radius: 0.475rem !important;
+        border: 1px solid #ced4da !important;
+        font-size: 0.9rem !important;
+        padding: 0.5rem 0.75rem !important;
+        height: 46px !important;
+        min-width: 160px !important; /* MÁS ANCHO */
+        width: 100% !important;
+    }
+
+    .auto-submit {
+        font-size: 0.9rem !important;
+    }
+
+    /* Botón Limpiar - MÁS PEQUEÑO PARA QUE QUEPA */
+    .btn-limpiar-pedidos {
+        height: 45px !important;
+        min-width: 90px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0.5rem 0.75rem !important;
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: white !important;
+        font-size: 0.9rem !important;
+        border-radius: 0.375rem !important;
+    }
+
+    .btn-limpiar-pedidos:hover {
+        background-color: #5a6268 !important;
+        border-color: #545b62 !important;
+    }
+
+    .btn-limpiar-pedidos i {
+        transform: rotate(180deg);
+        margin-right: 5px;
+    }
+
+    /* Alert de filtros aplicados */
+    .alert-light.alert-dismissible {
+        padding: 8px 12px !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 0.375rem !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .alert-light .d-flex {
+        align-items: center !important;
+    }
+
+    /* Badges de filtros */
+    .badge.bg-primary,
+    .badge.bg-warning,
+    .badge.bg-info {
+        font-size: 0.70rem;
+        padding: 0.55rem 0.98rem;
+    }
+
+    /* ===== TOP CONTROLES IDÉNTICO A TABLA PRODUCTOS ===== */
+    /* Ocultar controles nativos de DataTables */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        display: none !important;
+    }
+
+    /* CONTENEDOR SUPERIOR - EXACTO COMO TABLA PRODUCTOS */
+    .top-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding: 8px 0;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    /* MOSTRAR REGISTROS - IDÉNTICO A PRODUCTOS */
+    .mostrar-registros-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .mostrar-registros-container label {
+        font-size: 0.95rem !important;
+        color: #495057 !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+    }
+
+    .mostrar-registros-container select {
+        height: 43px !important;
+        padding: 0.375rem 1.75rem 0.375rem 0.75rem !important;
+        font-size: 0.9rem !important;
+        border-radius: 0.375rem !important;
+        border: 1px solid #ced4da !important;
+        background-color: white !important;
+        color: #495057 !important;
+        min-width: 80px !important;
+        cursor: pointer;
+    }
+
+    .mostrar-registros-container select:focus {
+        outline: none;
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+
+    /* BUSCAR - IDÉNTICO A PRODUCTOS */
+    .buscar-container {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .buscar-container label {
+        font-size: 0.95rem !important;
+        color: #495057 !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+    }
+
+    .buscar-container input {
+        height: 43px !important;
+        padding: 0.375rem 0.75rem !important;
+        font-size: 0.9rem !important;
+        border-radius: 0.375rem !important;
+        border: 1px solid #ced4da !important;
+        width: 250px !important;
+        background-color: white !important;
+        transition: all 0.2s ease;
+    }
+
+    .buscar-container input:focus {
+        outline: none;
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+
+    
+
+    /* RESPONSIVE PARA FILTROS */
+    @media (max-width: 1200px) {
+        .form-row-filtros {
+            gap: 10px;
+        }
+
+        .filtro-item {
+            min-width: 140px !important;
+        }
+
+        .form-select, .form-control {
+            min-width: 140px !important;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .form-row-filtros {
+            flex-wrap: wrap;
+        }
+
+        .filtro-item {
+            flex: 0 0 calc(33.333% - 10px);
+            min-width: 140px !important;
+        }
+
+        .buscar-container input {
+            width: 200px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .form-row-filtros {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filtro-item {
+            flex: 1;
+            min-width: 100% !important;
+        }
+
+        .top-controls {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .mostrar-registros-container,
+        .buscar-container {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .buscar-container input {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .mostrar-registros-container {
+            order: 2;
+        }
+
+        .buscar-container {
+            order: 1;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .mostrar-registros-container,
+        .buscar-container {
+            flex-wrap: wrap;
+        }
+
+        .mostrar-registros-container label,
+        .buscar-container label {
+            flex: 0 0 auto;
+        }
+
+        .mostrar-registros-container select,
+        .buscar-container input {
+            flex: 1 1 auto;
+        }
+    }
+
+    /* Asegurar que no se solapen los elementos */
+    .card-body.bg-light {
+        padding: 1.25rem 1.5rem !important;
+    }
+
+    /* Ajuste para las fechas */
+    .flatpickr-input {
+        min-width: 160px !important;
+    }
+
+    /* Centrado de contenido */
+    td.text-center {
+        vertical-align: middle;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid">
 
-    <!-- Estadísticas -->
     <div class="stats-container">
-        <div class="stats-card stats-pendiente">
-            <span class="number">{{ estadisticas.pendiente }}</span>
-            Pendiente
-        </div>
-        <div class="stats-card stats-transito">
-            <span class="number">{{ estadisticas.en_transito }}</span>
-            En tránsito
-        </div>
-        <div class="stats-card stats-entregado">
-            <span class="number">{{ estadisticas.entregado }}</span>
-            Entregado
-        </div>
-        <div class="stats-card stats-devuelto">
-            <span class="number">{{ estadisticas.devuelto }}</span>
-            Devuelto
-        </div>
-        <div class="stats-card stats-cancelado">
-            <span class="number">{{ estadisticas.cancelado }}</span>
-            Cancelado
-        </div>
+        <div class="stats-card stats-pendiente"><span class="number">{{ estadisticas.pendiente }}</span>Pendiente</div>
+        <div class="stats-card stats-transito"><span class="number">{{ estadisticas.en_transito }}</span>En tránsito</div>
+        <div class="stats-card stats-entregado"><span class="number">{{ estadisticas.entregado }}</span>Entregado</div>
+        <div class="stats-card stats-devuelto"><span class="number">{{ estadisticas.devuelto }}</span>Devuelto</div>
+        <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
     </div>
 
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <!-- CARD HEADER SOLO CON EL TÍTULO -->
+        <div class="card-header">
             <h3 class="card-title mb-0">Gestión de Pedidos</h3>
         </div>
+
+        <!-- SECCIÓN DE FILTROS - TODOS JUNTOS EN UNA LÍNEA -->
+        <div class="card-body bg-light py-3">
+            <form method="get" class="form-row-filtros" id="formFiltros">
+                <!-- Estado envío -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1">Estado envío</label>
+                    <select name="estado" class="form-select auto-submit filtro-select">
+                        <option value="">Todos</option>
+                        <option value="pendiente" {% if request.GET.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="en_transito" {% if request.GET.estado == 'en_transito' %}selected{% endif %}>En tránsito</option>
+                        <option value="entregado" {% if request.GET.estado == 'entregado' %}selected{% endif %}>Entregado</option>
+                        <option value="devuelto" {% if request.GET.estado == 'devuelto' %}selected{% endif %}>Devuelto</option>
+                        <option value="cancelado" {% if request.GET.estado == 'cancelado' %}selected{% endif %}>Cancelado</option>
+                    </select>
+                </div>
+
+                <!-- Estado pago -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1">Estado pago</label>
+                    <select name="estado_pago" class="form-select auto-submit filtro-select">
+                        <option value="">Todos</option>
+                        <option value="no_pagado" {% if request.GET.estado_pago == 'no_pagado' %}selected{% endif %}>No pagado</option>
+                        <option value="pendiente_aprobacion" {% if request.GET.estado_pago == 'pendiente_aprobacion' %}selected{% endif %}>Pendiente</option>
+                        <option value="pagado" {% if request.GET.estado_pago == 'pagado' %}selected{% endif %}>Pagado</option>
+                        <option value="reembolsado" {% if request.GET.estado_pago == 'reembolsado' %}selected{% endif %}>Reembolsado</option>
+                    </select>
+                </div>
+
+                <!-- Visibilidad -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1">Visibilidad</label>
+                    <select name="visibilidad" class="form-select auto-submit filtro-select">
+                        <option value="activos" {% if not request.GET.visibilidad or request.GET.visibilidad == 'activos' %}selected{% endif %}>Activos</option>
+                        <option value="inactivos" {% if request.GET.visibilidad == 'inactivos' %}selected{% endif %}>Inactivos</option>
+                        <option value="todos" {% if request.GET.visibilidad == 'todos' %}selected{% endif %}>Todos</option>
+                    </select>
+                </div>
+
+                <!-- Fecha inicio -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1">Fecha inicio</label>
+                    <input type="text" name="fecha_inicio" class="form-control flatpickr auto-submit"
+                           value="{{ request.GET.fecha_inicio }}" placeholder="dd/mm/aaaa">
+                </div>
+
+                <!-- Fecha fin -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1">Fecha fin</label>
+                    <input type="text" name="fecha_fin" class="form-control flatpickr auto-submit"
+                           value="{{ request.GET.fecha_fin }}" placeholder="dd/mm/aaaa">
+                </div>
+
+                <!-- Botón limpiar -->
+                <div class="filtro-item">
+                    <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+                    <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary w-100 btn-limpiar-pedidos">
+                        <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+
         <div class="card-body">
-
-            <div class="filtros-container">
-                <form method="get" id="formFiltros" class="row g-3">
-                    <div class="col-md-2 col-6">
-                        <label class="form-label">Por página</label>
-                        <select name="per_page" id="selectPerPage" class="form-select form-select-sm">
-                            <option value="5" {% if per_page == '5' %}selected{% endif %}>5</option>
-                            <option value="10" {% if per_page == '10' or not per_page %}selected{% endif %}>10</option>
-                            <option value="25" {% if per_page == '25' %}selected{% endif %}>25</option>
-                            <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
-                            <option value="100" {% if per_page == '100' %}selected{% endif %}>100</option>
-                        </select>
+            <!-- Información de filtros aplicados -->
+            {% if request.GET.estado or request.GET.estado_pago or request.GET.visibilidad != 'activos' or request.GET.fecha_inicio or request.GET.fecha_fin %}
+            <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <i class="fas fa-filter text-primary me-1"></i>
+                        <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+                        {% if request.GET.estado %}
+                            <span class="badge bg-primary">
+                                Estado envío:
+                                {% if request.GET.estado == 'pendiente' %}Pendiente
+                                {% elif request.GET.estado == 'en_transito' %}En tránsito
+                                {% elif request.GET.estado == 'entregado' %}Entregado
+                                {% elif request.GET.estado == 'devuelto' %}Devuelto
+                                {% elif request.GET.estado == 'cancelado' %}Cancelado
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                        {% if request.GET.estado_pago %}
+                            <span class="badge bg-warning text-dark">
+                                Estado pago:
+                                {% if request.GET.estado_pago == 'no_pagado' %}No pagado
+                                {% elif request.GET.estado_pago == 'pendiente_aprobacion' %}Pendiente
+                                {% elif request.GET.estado_pago == 'pagado' %}Pagado
+                                {% elif request.GET.estado_pago == 'reembolsado' %}Reembolsado
+                                {% endif %}
+                            </span>
+                        {% endif %}
+                        {% if request.GET.visibilidad and request.GET.visibilidad != 'activos' %}
+                            <span class="badge bg-info">
+                                Visibilidad: {{ request.GET.visibilidad|title }}
+                            </span>
+                        {% endif %}
                     </div>
+                    <!-- Ícono FUERA del flex container -->
+                    <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+                       style="right: 1rem; top: 50%; transform: translateY(-50%);"
+                       data-bs-dismiss="alert"
+                       aria-label="Close"
+                       role="button"
+                       tabindex="0"></i>
+                </div>
+            </div>
+            {% endif %}
 
-                    <div class="col-md-2 col-6">
-                        <label class="form-label">Estado envío</label>
-                        <select name="estado" class="form-select form-select-sm">
-                            <option value="">Todos</option>
-                            <option value="pendiente" {% if filter_estado_seleccionado == 'pendiente' %}selected{% endif %}>Pendiente</option>
-                            <option value="en_transito" {% if filter_estado_seleccionado == 'en_transito' %}selected{% endif %}>En tránsito</option>
-                            <option value="entregado" {% if filter_estado_seleccionado == 'entregado' %}selected{% endif %}>Entregado</option>
-                            <option value="devuelto" {% if filter_estado_seleccionado == 'devuelto' %}selected{% endif %}>Devuelto</option>
-                            <option value="cancelado" {% if filter_estado_seleccionado == 'cancelado' %}selected{% endif %}>Cancelado</option>
-                        </select>
-                    </div>
+            <!-- CONTROLES SUPERIORES - IDÉNTICO A TABLA PRODUCTOS -->
+            <div class="top-controls">
+                <!-- Mostrar registros - LADO IZQUIERDO -->
+                <div class="mostrar-registros-container">
+                    <label>Mostrar</label>
+                    <select name="length" id="dataTableLength" class="form-select">
+                        <option value="8">8</option>
+                        <option value="15">15</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="-1">Todos</option>
+                    </select>
+                    <label>registros</label>
+                </div>
 
-                    <div class="col-md-2 col-6">
-                        <label class="form-label">Estado pago</label>
-                        <select name="estado_pago" class="form-select form-select-sm">
-                            <option value="">Todos</option>
-                            <option value="no_pagado" {% if filter_estado_pago_seleccionado == 'no_pagado' %}selected{% endif %}>No pagado</option>
-                            <option value="pendiente_aprobacion" {% if filter_estado_pago_seleccionado == 'pendiente_aprobacion' %}selected{% endif %}>Pendiente</option>
-                            <option value="pagado" {% if filter_estado_pago_seleccionado == 'pagado' %}selected{% endif %}>Pagado</option>
-                            <option value="reembolsado" {% if filter_estado_pago_seleccionado == 'reembolsado' %}selected{% endif %}>Reembolsado</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-3 col-6">
-                        <label class="form-label">Búsqueda</label>
-                        <input type="text" name="q" class="form-control form-control-sm" value="{{ filter_q }}" placeholder="ID, cliente, teléfono...">
-                    </div>
-
-                    <div class="col-md-3 d-flex align-items-end gap-2">
-                        <button type="submit" class="btn btn-primary btn-filtro-mismo-tamano flex-fill">
-                            <i class="fas fa-filter me-1"></i>Filtrar
-                        </button>
-                        <a href="{% url 'apl_euphoria:pedido_lista' %}" id="btnLimpiar" class="btn btn-secondary btn-filtro-mismo-tamano flex-fill">
-                            <i class="fas fa-eraser me-1"></i>Limpiar
-                        </a>
-                    </div>
-                </form>
+                <!-- Buscar - LADO DERECHO (IDÉNTICO A PRODUCTOS) -->
+                <div class="buscar-container">
+                    <label>Buscar:</label>
+                    <input type="text" id="dataTableSearch">
+                </div>
             </div>
 
+            <!-- TABLA -->
             <div class="table-responsive">
                 <table id="tabla-pedidos" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-                    <thead>
+                    <thead class="table-dark">
                         <tr>
                             <th></th>
                             <th>ID</th>
@@ -350,120 +649,97 @@
                             <th>Método de pago</th>
                             <th>Estado de pago</th>
                             <th>Elementos</th>
+                            <th>Estado</th>
                             <th>Total</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for item in pedidos %}
-                        <tr {% if item.pedido.esta_vencido %}class="pedido-vencido"{% endif %}>
+                        <tr {% if not item.pedido.activo %}class="table-secondary" style="opacity: 0.7;"{% endif %}>
                             <td class="control"></td>
                             <td><strong>#{{ item.pedido.id }}</strong></td>
-                            <td>
-                                <strong>{{ item.pedido.cliente.nombre_completo }}</strong><br>
-                                <small class="text-muted">{{ item.pedido.telefono }}</small>
-                            </td>
+                            <td><strong>{{ item.pedido.cliente.nombre_completo }}</strong><br><small class="text-muted">{{ item.pedido.telefono }}</small></td>
                             <td>{{ item.pedido.fecha_creacion|date:"d/m/Y H:i" }}</td>
                             <td>{{ item.pedido.empresa_envio|default:"—" }}</td>
                             <td>{{ item.pedido.numero_guia|default:"—" }}</td>
                             <td>
                                 {% with estado=item.pedido.estado_envio %}
-                                    {% if estado == 'pendiente' %}
-                                        <span class="badge badge-pendiente">Pendiente</span>
-                                    {% elif estado in 'en_proceso,en_camino,en_transito' %}
-                                        <span class="badge badge-en-transito">En tránsito</span>
-                                    {% elif estado == 'entregado' %}
-                                        <span class="badge badge-entregado">Entregado</span>
-                                    {% elif estado == 'devuelto' %}
-                                        <span class="badge badge-devuelto">Devuelto</span>
-                                    {% elif estado == 'cancelado' %}
-                                        <span class="badge badge-cancelado">Cancelado</span>
-                                    {% else %}
-                                        <span class="badge bg-secondary">{{ estado|capfirst }}</span>
-                                    {% endif %}
+                                    {% if estado == 'pendiente' %}<span class="badge badge-pendiente">Pendiente</span>
+                                    {% elif estado in 'en_proceso,en_camino,en_transito' %}<span class="badge badge-en-transito">En tránsito</span>
+                                    {% elif estado == 'entregado' %}<span class="badge badge-entregado">Entregado</span>
+                                    {% elif estado == 'devuelto' %}Devuelto<span class="badge badge-devuelto">Devuelto</span>
+                                    {% elif estado == 'cancelado' %}<span class="badge badge-cancelado">Cancelado</span>
+                                    {% else %}<span class="badge bg-secondary">{{ estado|capfirst }}</span>{% endif %}
                                 {% endwith %}
                             </td>
                             <td>{{ item.pedido.get_metodo_pago_display|default:"—" }}</td>
                             <td>
-                                {% if item.pedido.estado_pago == 'pagado' %}
-                                    <span class="badge bg-success">Pagado</span>
-                                {% elif item.pedido.estado_pago == 'no_pagado' %}
-                                    <span class="badge badge-no-pagado">No pagado</span>
-                                {% elif item.pedido.estado_pago == 'pendiente_aprobacion' %}
-                                    <span class="badge bg-warning text-dark">Pendiente</span>
-                                {% elif item.pedido.estado_pago == 'reembolsado' %}
-                                    <span class="badge bg-info">Reembolsado</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">—</span>
-                                {% endif %}
+                                {% if item.pedido.estado_pago == 'pagado' %}<span class="badge bg-success">Pagado</span>
+                                {% elif item.pedido.estado_pago == 'no_pagado' %}<span class="badge badge-no-pagado">No pagado</span>
+                                {% elif item.pedido.estado_pago == 'pendiente_aprobacion' %}<span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif item.pedido.estado_pago == 'reembolsado' %}<span class="badge bg-info">Reembolsado</span>
+                                {% else %}<span class="badge bg-secondary">—</span>{% endif %}
                             </td>
                             <td class="text-center"><span class="badge bg-primary">{{ item.cantidad_items }}</span></td>
-                            <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
+
+                            <!-- COLUMNA ESTADO -->
                             <td class="text-center">
-                                <div class="acciones-movil">
-                                    <button type="button"
-                                            class="btn btn-gradient-primary btn-xs btn-ver-detalle"
-                                            title="Ver detalles"
-                                            data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
+                                {% if item.pedido.activo %}
+                                    <span class="badge bg-success fw-bold">ACTIVO</span>
+                                {% else %}
+                                    <span class="badge bg-secondary fw-bold">INACTIVO</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
+
+                            <!-- ACCIONES -->
+                            <td class="text-center">
+                                <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
+                                    <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
                                         <i class="fas fa-eye"></i>
                                     </button>
-                                    <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" class="btn btn-danger btn-xs" title="Eliminar">
-                                        <i class="far fa-trash-alt"></i>
+                                    <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
+
+                                    {% if item.pedido.estado_pago != 'pagado' %}
+                                        {% if item.pedido.activo %}
+                                            <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
+                                                <i class="fas fa-power-off"></i>
+                                            </button>
+                                        {% else %}
+                                            <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
+                                                <i class="fas fa-check-circle"></i>
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}"
+                                     class="btn btn-danger btn-xs"
+                                 title="Eliminar">
+                                    <i class="far fa-trash-alt"></i>
                                     </a>
                                 </div>
                             </td>
                         </tr>
                         {% empty %}
-                            <!-- Evitar colspan: renderear una fila con 12 celdas cuando no hay resultados -->
-                            <tr class="text-center text-muted">
-                                <td colspan="1">No hay pedidos</td>
-                                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                            </tr>
+                        <tr class="table-secondary" style="opacity: 0.8;">
+                            <td colspan="13" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i><br>
+                                    <strong>No se encontraron pedidos</strong><br>
+                                    <small>Intenta con otros filtros</small>
+                                </div>
+                            </td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-
-            {% if is_paginated %}
-            <nav aria-label="Paginación" class="mt-3">
-                <ul class="pagination pagination-sm justify-content-center align-items-center">
-                    {% if page_obj.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link btn-prev" href="?page={{ page_obj.previous_page_number }}" data-page="{{ page_obj.previous_page_number }}">Anterior</a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled"><span class="page-link btn-prev">Anterior</span></li>
-                    {% endif %}
-
-                    {% for num in page_obj.paginator.page_range %}
-                        {% if page_obj.number == num %}
-                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
-                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                            <li class="page-item"><a class="page-link" href="?page={{ num }}" data-page="{{ num }}">{{ num }}</a></li>
-                        {% endif %}
-                    {% endfor %}
-
-                    {% if page_obj.has_next %}
-                        <li class="page-item">
-                            <a class="page-link btn-next" href="?page={{ page_obj.next_page_number }}" data-page="{{ page_obj.next_page_number }}">Siguiente</a>
-                        </li>
-                    {% else %}
-                        <li class="page-item disabled"><span class="page-link btn-next">Siguiente</span></li>
-                    {% endif %}
-                </ul>
-            </nav>
-            <div class="text-center text-muted small">
-                Mostrando {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ page_obj.paginator.count }} pedidos
-            </div>
-            {% endif %}
         </div>
     </div>
-</div>
 
-<!-- MODAL DETALLES -->
+<!-- MODAL DETALLE COMPLETO (CON FACTURA FÍSICA) -->
 <div class="modal fade" id="modalDetallePedido" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -479,6 +755,7 @@
                             <div class="info-row"><span class="info-label">Nombre:</span><span class="info-value" id="nombreCompleto"></span></div>
                             <div class="info-row"><span class="info-label">Teléfono:</span><span class="info-value" id="telefono"></span></div>
                             <div class="info-row"><span class="info-label">Correo:</span><span class="info-value" id="email"></span></div>
+                            <div class="info-row"><span class="info-label">Requiere factura física:</span><span class="info-value fw-bold" id="requiereFactura"></span></div>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -532,7 +809,6 @@
     </div>
 </div>
 {% endblock %}
-
 {% block extra_scripts %}
 <script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
 <script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
@@ -540,148 +816,199 @@
 <script src="{% static 'Js/dataTables.bootstrap5.min.js' %}"></script>
 <script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'Js/responsive.bootstrap5.min.js' %}"></script>
-<script src="{% static 'Js/sweetalert2.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+
 
 <script>
 $(document).ready(function() {
     var tableSelector = '#tabla-pedidos';
+    var $table = $(tableSelector);
+    var $form = $('#formFiltros');
+    var $dataTableLength = $('#dataTableLength');
+    var $dataTableSearch = $('#dataTableSearch');
 
-    // Destruir instancia previa si existe
-    if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableSelector)) {
-        try {
-            $(tableSelector).DataTable().destroy();
-            $(tableSelector).find('thead th, tbody td').removeAttr('data-dt-row data-dt-column');
-        } catch(e) { console.warn(e); }
+    // === INICIALIZACIÓN DE DATATABLES COMPLETA ===
+    if ($table.find('tbody tr').length > 0 && !$table.find('tbody tr td[colspan]').length) {
+        if ($.fn.DataTable.isDataTable(tableSelector)) {
+            $table.DataTable().destroy();
+        }
+
+        // Configuración de DataTables CON búsqueda personalizada
+        dataTable = $table.DataTable({
+            columns: [
+                { defaultContent: '', orderable: false, className: 'control dtr-control' },
+                null, null, null, null, null, null, null, null, null,
+                null, // Estado (columna 11)
+                null, // Total (columna 12)
+                null  // Acciones (columna 13)
+            ],
+            responsive: {
+                details: {
+                    type: 'column',
+                    target: 0,
+                    display: $.fn.dataTable.Responsive.display.childRowImmediate
+                }
+            },
+             responsive: { details: { type: 'column', target: 0 } },
+            columnDefs: [
+                { className: 'control dtr-control', orderable: false, searchable: false, targets: 0 },
+                { responsivePriority: 1, targets: 1 },
+                { responsivePriority: 2, targets: 2 },
+                { responsivePriority: 10000, targets: 11 },
+                { orderable: false, searchable: false, targets: [11, 12] }
+            ],
+
+            paging: true,
+            pageLength: 8, // Por defecto 8 registros
+            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+            info: true,
+            searching: true,
+            ordering: true,
+            autoWidth: false,
+            dom: 'rt<"bottom"ip><"clear">', // Sin controles superiores nativos
+            language: {
+                url: '{% static "json/es-ES.json" %}',
+                sProcessing: "Procesando...",
+                sLengthMenu: "Mostrar _MENU_ registros",
+                sZeroRecords: "No se encontraron resultados",
+                sEmptyTable: "Ningún dato disponible en esta tabla",
+                sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                sInfoEmpty: "Mostrando 0 de 0 registros",
+                sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+                sSearch: "Buscar:",
+                oPaginate: {
+                    sFirst: "Primero",
+                    sLast: "Último",
+                    sNext: "Siguiente",
+                    sPrevious: "Anterior"
+                }
+            },
+            drawCallback: function() {
+                this.api().columns.adjust().responsive.recalc();
+            }
+        });
+
+        // Sincronizar nuestro select "Mostrar registros" con DataTables
+        var currentLength = dataTable.page.len();
+        $dataTableLength.val(currentLength);
+
+        $dataTableLength.on('change', function() {
+            var selectedValue = $(this).val();
+            if (selectedValue === "-1") {
+                dataTable.page.len(-1).draw();
+            } else {
+                dataTable.page.len(parseInt(selectedValue)).draw();
+            }
+        });
+
+        // Sincronizar nuestro input "Buscar" con DataTables
+        $dataTableSearch.on('keyup', function() {
+            dataTable.search(this.value).draw();
+        });
     }
 
-    // Definimos columnas explícitas (12 columnas: control + 11)
-    var columnas = [
-        { defaultContent: '', orderable: false, className: 'control dtr-control' }, // 0 control
-        null, // 1 ID
-        null, // 2 Cliente
-        null, // 3 Fecha Pedido
-        null, // 4 Empresa de envío
-        null, // 5 Número de guía
-        null, // 6 Estado de envío
-        null, // 7 Método de pago
-        null, // 8 Estado de pago
-        null, // 9 Elementos
-        null, // 10 Total
-        null  // 11 Acciones
-    ];
-
-    // Inicializar DataTable con responsive.details en la columna 0 (control)
-    var table = $(tableSelector).DataTable({
-        columns: columnas,
-        responsive: {
-            details: {
-                type: 'column',
-                target: 0
-            }
-        },
-        columnDefs: [
-            { className: 'control dtr-control', orderable: false, searchable: false, targets: 0 },
-            { responsivePriority: 1, targets: 1 }, // ID
-            { responsivePriority: 2, targets: 2 }, // Cliente
-            { responsivePriority: 3, targets: 3 },
-            { responsivePriority: 4, targets: 4 },
-            { responsivePriority: 5, targets: 5 },
-            { responsivePriority: 6, targets: 6 },
-            { responsivePriority: 7, targets: 7 },
-            { responsivePriority: 8, targets: 8 },
-            { responsivePriority: 9, targets: 9 },
-            { responsivePriority: 10, targets: 10 }, // Total
-            { responsivePriority: 10000, targets: 11 }, // Acciones siempre visibles
-            { orderable: false, searchable: false, targets: [11] },
-            {
-                targets: [10], // Total
-                type: 'num',
-                render: function(data, type) {
-                    if (type === 'display') return data;
-                    return parseFloat(String(data).replace(/[\$,\sCOP\.]/g, '').replace(/,/g, '')) || 0;
-                }
-            }
-        ],
-        paging: false,
-        info: false,
-        searching: false,
-        ordering: true,
-        order: [[1, 'desc']],
-        autoWidth: false,
-        language: { url: '{% static "json/es-ES.json" %}' },
-        drawCallback: function() {
-            // recalcular responsivo
-            try { table.columns.adjust().responsive.recalc(); } catch(e){ console.warn(e); }
-        }
+    // === AUTO-SUBMIT para selects y fechas ===
+    $('.auto-submit').on('change', function () {
+        $form.submit();
     });
 
-    // Forzar un recálculo inicial
-    try { table.columns.adjust().responsive.recalc(); } catch(e){}
-
-    // Cambio de por página
-    $('#selectPerPage').off('change').on('change', function(){ $('#formFiltros').submit(); });
-
-    // Manejar correctamente los clicks de paginación (preservando otros parámetros GET)
-    $(document).off('click.paginacion', 'nav[aria-label="Paginación"] a.page-link[data-page]');
-    $(document).on('click.paginacion', 'nav[aria-label="Paginación"] a.page-link[data-page]', function(e){
-        e.preventDefault();
-        var page = $(this).data('page');
-        if (!page) return;
-        var params = new URLSearchParams(window.location.search);
-        params.set('page', page);
-        window.location.search = params.toString();
+    // === Flatpickr con configuración en español ===
+    flatpickr(".flatpickr", {
+        dateFormat: "d/m/Y",
+        locale: "es",
+        allowInput: true
     });
 
-    // Ver detalle (mantener igual)
-    $(document).off('click.verdetalle', '.btn-ver-detalle');
-    $(document).on('click.verdetalle', '.btn-ver-detalle', function(e){
-        e.preventDefault();
+    // === BOTÓN DESACTIVAR / REACTIVAR ===
+    $(document).on('click', '.btn-desactivar', function() {
+        const id = $(this).data('id');
+        const accion = $(this).data('accion');
+        const texto = accion === 'desactivar' ? 'desactivar' : 'reactivar';
+        const titulo = texto.charAt(0).toUpperCase() + texto.slice(1) + ' pedido';
+
+        Swal.fire({
+            title: `¿${titulo} #${id}?`,
+            text: accion === 'desactivar'
+                ? "El pedido quedará oculto del listado principal"
+                : "El pedido volverá a aparecer en el listado activo",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: `Sí, ${texto}`,
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: accion === 'desactivar' ? '#dc3545' : '#28a745'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('<form>', {
+                    method: 'POST',
+                    action: `/pedido/${id}/toggle-activo/`
+                }).append(
+                    $('<input>', { type: 'hidden', name: 'csrfmiddlewaretoken', value: '{{ csrf_token }}' })
+                ).appendTo('body').submit();
+            }
+        });
+    });
+
+    // === VER DETALLE PEDIDO ===
+    $(document).on('click', '.btn-ver-detalle', function() {
         const url = $(this).data('url');
-        if (!url) return console.error('Falta data-url en btn-ver-detalle');
-
-        // carga...
-        $('#numeroPedido').text('Cargando...');
-        $('#listaProductos').html('<tr><td colspan="4" class="text-center">Cargando productos...</td></tr>');
         fetch(url)
-            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(r => r.json())
             .then(data => {
                 const p = data.pedido || {};
                 const d = data.detalles || [];
+
                 $('#numeroPedido').text(p.id || '—');
                 $('#nombreCompleto').text(p.nombre_completo || '—');
                 $('#telefono').text(p.telefono || '—');
                 $('#email').text(p.email || '—');
+                $('#requiereFactura').html(p.requiere_factura_fisica
+                    ? '<span class="badge bg-success">SÍ</span>'
+                    : '<span class="badge bg-secondary">No</span>');
                 $('#direccion').text(p.direccion || '—');
                 $('#direccionSecundaria').text(p.direccion_secundaria || 'No especificada');
                 $('#ciudad').text(p.ciudad || '—');
                 $('#departamento').text(p.departamento || '—');
                 $('#fechaPedido').text(p.fecha_creacion || '—');
                 $('#metodoPago').text(p.metodo_pago_display || p.metodo_pago || '—');
-                var estadoPago = p.estado_pago === 'no_pagado' ? 'No pagado' :
-                                 p.estado_pago === 'pendiente_aprobacion' ? 'Pendiente' :
-                                 p.estado_pago === 'pagado' ? 'Pagado' : (p.estado_pago || '—');
-                $('#estadoPago').text(estadoPago);
-                $('#totalPedido').text(p.total ? ('$' + Number(p.total).toLocaleString('es-CO') + ' COP') : '—');
+                $('#estadoPago').text(
+                    p.estado_pago === 'pagado' ? 'Pagado' :
+                    p.estado_pago === 'no_pagado' ? 'No pagado' :
+                    p.estado_pago === 'pendiente_aprobacion' ? 'Pendiente' : (p.estado_pago || '—')
+                );
+                $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') + ' COP' : '—');
                 $('#notas').text(p.notas || 'Sin notas');
 
-                var filas = '';
-                if (!d.length) filas = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
-                else d.forEach(function(item){
-                    var nombre = (item.producto && item.producto.nombre) || item.producto_nombre || item.nombre || '—';
-                    var cant = item.cantidad || 0;
-                    var precio = parseFloat(item.precio_unitario || item.precio || 0) || 0;
-                    var subtotal = parseFloat(item.subtotal || (cant * precio)) || 0;
-                    filas += '<tr><td><strong>'+nombre+'</strong></td><td class="text-center">'+cant+'</td><td class="text-end">'+precio.toLocaleString('es-CO')+'</td><td class="text-end"><strong>'+subtotal.toLocaleString('es-CO')+'</strong></td></tr>';
-                });
+                let filas = '';
+                if (!d.length) {
+                    filas = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
+                } else {
+                    d.forEach(item => {
+                        const precio = parseFloat(item.precio_unitario || item.precio || 0);
+                        const subtotal = parseFloat(item.subtotal || (item.cantidad * precio));
+                        filas += `<tr>
+                            <td><strong>${item.producto?.nombre || item.producto_nombre || '—'}</strong></td>
+                            <td class="text-center">${item.cantidad}</td>
+                            <td class="text-end">${precio.toLocaleString('es-CO')}</td>
+                            <td class="text-end"><strong>${subtotal.toLocaleString('es-CO')}</strong></td>
+                        </tr>`;
+                    });
+                }
                 $('#listaProductos').html(filas);
-                new bootstrap.Modal(document.getElementById('modalDetallePedido')).show();
-            })
-            .catch(err => { console.error(err); Swal.fire('Error', 'No se pudo cargar el detalle del pedido', 'error'); });
+                new bootstrap.Modal('#modalDetallePedido').show();
+            });
     });
 
+    // === MENSAJES FLASH ===
     {% if messages %}
         {% for message in messages %}
-            Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
+            Swal.fire({
+                icon: '{{ message.tags }}',
+                title: '{{ message|escapejs }}',
+                timer: 3000,
+                showConfirmButton: false
+            });
         {% endfor %}
     {% endif %}
 });

@@ -461,6 +461,7 @@
 
 <script>
 const datosCuentas = {
+<<<<<<< HEAD
     bancolombia: { 
         titular: "Euphoria SAS", 
         numero: "123-456789-0", 
@@ -474,6 +475,21 @@ const datosCuentas = {
     daviplata: { 
         titular: "Euphoria", 
         numero: "3019876543", 
+=======
+    bancolombia: {
+        titular: "Euphoria SAS",
+        numero: "123-456789-0",
+        qr: "/static/img/qr/bancolombia.png"
+    },
+    nequi: {
+        titular: "Euphoria Store",
+        numero: "3012345678",
+        qr: "/static/img/qr/nequi.png"
+    },
+    daviplata: {
+        titular: "Euphoria",
+        numero: "3019876543",
+>>>>>>> 21c2b30632582a2bd1a9b614b39debc8b1cc9467
         qr: "/static/img/qr/daviplata.png"
     }
 };
@@ -485,14 +501,12 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
     const esPedidoPendiente = {{ pedido_pendiente|yesno:"true,false" }};
 
-    // Si es pedido pendiente O contraentrega → enviar formulario normal
     if (esPedidoPendiente || metodoPago === 'CO') {
         return true;
     }
 
-    // Si es transferencia → interceptar con AJAX
     if (metodoPago === 'TR') {
-        e.preventDefault(); // Evitar envío normal del formulario
+        e.preventDefault();
 
         const formData = new FormData(this);
 
@@ -510,7 +524,6 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
                 document.getElementById('pedido_id_input').value = data.pedido_id;
                 document.getElementById('monto').textContent = data.total;
 
-                // Mostrar modal de pago
                 new bootstrap.Modal(document.getElementById('modalPagoQR')).show();
             } else {
                 Swal.fire('Error', data.error || 'No se pudo crear el pedido', 'error');
@@ -543,7 +556,11 @@ function mostrarQR(banco) {
 
     document.getElementById('seleccion-cuenta').style.display = 'none';
     document.getElementById('qr-container').style.display = 'block';
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> 21c2b30632582a2bd1a9b614b39debc8b1cc9467
     setTimeout(() => {
         document.getElementById('subir-comprobante').style.display = 'block';
     }, 800);
@@ -576,7 +593,6 @@ $('#form-comprobante').on('submit', function(e) {
 function cerrarModalYVolver() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
     if (modal) modal.hide();
-
     setTimeout(() => {
         window.location.href = "{% url 'carrito:checkout' %}?de_comprobante=1";
     }, 300);

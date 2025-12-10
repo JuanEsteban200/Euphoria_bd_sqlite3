@@ -54,6 +54,60 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+    $(document).ready(function () {
+        // Inicialización de la DataTable
+        $('#tabla-generica').DataTable({
+            responsive: {
+                details: {
+                    type: 'column'
+                }
+            },
+            columnDefs: [
+                {
+                    className: 'control',
+                    orderable: false,
+                    targets: 0
+                }
+            ],
+            autoWidth: false,
+            dom: '<"top"lf>rt<"bottom"ip><"clear">',
+            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+            language: {
+                url: '../../static/json/es-ES.json',
+            }
+        });
+
+        // Confirmaciones con SweetAlert2 para editar y eliminar
+        $(document).on('click', '.btn-editar', function(e) {
+            e.preventDefault();
+            var url = $(this).data('url');
+            Swal.fire({
+                title: 'Editar PQR',
+                text: '¿Deseas editar este PQR?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, editar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        });
+
+        
+        // Mostrar mensajes
+        {% if messages %}
+        {% for message in messages %}
+        Swal.fire({
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        {% endfor %}
+        {% endif %}
+    });
 $(document).ready(function() {
     $('#tabla-generica').DataTable({
         responsive: true,
