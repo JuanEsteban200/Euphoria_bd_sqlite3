@@ -17,6 +17,49 @@
     <p>Descubre nuestra colección completa de productos de belleza</p>
   </div>
 
+  <!-- Barra de filtros -->
+  <form id="filtrosForm" method="get" class="container mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="marca" class="form-label">Marca</label>
+        <select id="marca" name="marca" class="form-select">
+          <option value="">Todas las marcas</option>
+          {% for m in marcas %}
+            <option value="{{ m.id_marca }}" {% if marca_seleccionada == m.id_marca %}selected{% endif %}>{{ m.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="categoria" class="form-label">Categoría</label>
+        <select id="categoria" name="categoria" class="form-select">
+          <option value="">Todas las categorías</option>
+          {% for c in categorias %}
+            <option value="{{ c.id_categoria }}" {% if categoria_seleccionada == c.id_categoria %}selected{% endif %}>{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="orden" class="form-label">Ordenar por</label>
+        <select id="orden" name="orden" class="form-select">
+          <option value="recientes" {% if orden_seleccionado == 'recientes' %}selected{% endif %}>Más recientes</option>
+          <option value="precio_asc" {% if orden_seleccionado == 'precio_asc' %}selected{% endif %}>Precio: menor a mayor</option>
+          <option value="precio_desc" {% if orden_seleccionado == 'precio_desc' %}selected{% endif %}>Precio: mayor a menor</option>
+          <option value="nombre_asc" {% if orden_seleccionado == 'nombre_asc' %}selected{% endif %}>Nombre: A-Z</option>
+          <option value="nombre_desc" {% if orden_seleccionado == 'nombre_desc' %}selected{% endif %}>Nombre: Z-A</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4 d-flex gap-2">
+        <!-- Botón de aplicar filtros eliminado; filtrado es automático -->
+        <a href="{% url 'apl_euphoria:productos' %}" class="btn btn-view w-100">Limpiar</a>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-12 text-end text-muted">
+        <small>{{ total_resultados }} resultados</small>
+      </div>
+    </div>
+  </form>
+
   <!-- Token CSRF para AJAX -->
   {% csrf_token %}
 
@@ -41,9 +84,9 @@
           <h3 class="product-name">{{ producto.nombre }}</h3>
           <div class="product-meta">
             <span class="meta-inline">
-              <span class="product-brand">{{ producto.marca }}</span>
+              <span class="product-brand">{{ producto.marca.nombre }}</span>
               <span class="meta-sep">-</span>
-              <span class="product-category">{{ producto.categoria }}</span>
+              <span class="product-category">{{ producto.categoria.nombre }}</span>
             </span>
           </div>
           <div class="product-price">
@@ -179,7 +222,7 @@ body.productos-page {
 /* Estilos de tarjetas de productos */
 .products-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 30px;
     max-width: 1200px;
     margin: 0 auto;
@@ -814,6 +857,20 @@ body.productos-page {
   document.addEventListener('DOMContentLoaded', function() {
     document.body.classList.add('productos-page');
   });
+
+  // Aplicar filtro automáticamente al cambiar selects
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('filtrosForm');
+    const marca = document.getElementById('marca');
+    const categoria = document.getElementById('categoria');
+    const orden = document.getElementById('orden');
+
+    function submitAuto() { form.submit(); }
+
+    if (marca) marca.addEventListener('change', submitAuto);
+    if (categoria) categoria.addEventListener('change', submitAuto);
+    if (orden) orden.addEventListener('change', submitAuto);
+  });
 </script>
 
 <!-- Scripts (mantener al final) -->
@@ -1064,4 +1121,3 @@ document.addEventListener('keydown', function(event) {
 
 </script>
 {% include 'Secciones/footerpag.html' %}
-

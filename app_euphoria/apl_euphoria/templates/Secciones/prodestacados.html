@@ -5,10 +5,20 @@
     <h2 class="section-title">Productos Destacados</h2>
     <p class="section-subtitle">Descubre nuestra selección de productos más populares</p>
 
-    <!-- Contenedor de productos -->
-    <div class="products-container">
-        {% if productos %}
-            {% for producto in productos %}
+    <!-- Controles de alternancia -->
+    <div class="toggle-controls">
+        <button class="toggle-btn active" onclick="mostrarLista('destacados')">
+            <i class="fas fa-star"></i> Destacados
+        </button>
+        <button class="toggle-btn" onclick="mostrarLista('mas-vendidos')">
+            <i class="fas fa-fire"></i> Más Vendidos
+        </button>
+    </div>
+
+    <!-- Contenedor de productos destacados -->
+    <div id="lista-destacados" class="products-container active-list">
+        {% if productos_destacados %}
+            {% for producto in productos_destacados %}
             <div class="product-card">
                 <div class="product-image">
                     {% if producto.imagen %}
@@ -56,7 +66,66 @@
         {% else %}
             <div class="no-products">
                 <i class="fas fa-box-open"></i>
-                <p>No hay productos disponibles en este momento</p>
+                <p>No hay productos destacados disponibles en este momento</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Contenedor de productos más vendidos -->
+    <div id="lista-mas-vendidos" class="products-container">
+        {% if productos_mas_vendidos %}
+            {% for producto in productos_mas_vendidos %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                    {% else %}
+                        <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
+                    {% endif %}
+                    <span class="badge-vendido">
+                        <i class="fas fa-fire"></i> {{ producto.total_vendido|floatformat:0 }} vendidos
+                    </span>
+                    {% if producto.cantidades <= 0 %}
+                        <span class="badge-agotado">Agotado</span>
+                    {% elif producto.cantidades <= 5 %}
+                        <span class="badge-pocas">Pocas unidades</span>
+                    {% endif %}
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ producto.nombre }}</h3>
+                    <div class="product-meta">
+                      <span class="meta-inline">
+                        <span class="product-brand">{{ producto.marca }}</span>
+                        <span class="meta-sep">-</span>
+                        <span class="product-category">{{ producto.categoria }}</span>
+                      </span>
+                    </div>
+                    <div class="product-price">
+                      <span class="amount">{{ producto.precio }}</span>
+                      <span class="currency">COP</span>
+                    </div>
+                    <p class="product-stock">cantidades: {{ producto.cantidades }} unidades</p>
+                </div>
+                <div class="product-actions">
+                    {% if producto.cantidades > 0 %}
+                        <button class="btn btn-add-cart" onclick="agregarAlCarrito({{ producto.id_producto }})">
+                            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
+                        </button>
+                    {% else %}
+                        <button class="btn btn-add-cart" disabled>
+                            <i class="fas fa-times-circle"></i> Sin Cantidades
+                        </button>
+                    {% endif %}
+                    <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
+                        <i class="fas fa-eye"></i> Ver
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-products">
+                <i class="fas fa-box-open"></i>
+                <p>No hay productos vendidos disponibles en este momento</p>
             </div>
         {% endif %}
     </div>
@@ -113,6 +182,7 @@
 }
 
 .section-title {
+    font-family: 'poppins', sans-serif;
     text-align: center;
     font-size: 2.5em;
     color: #333;
@@ -124,15 +194,89 @@
     text-align: center;
     font-size: 1.1em;
     color: #666;
-    margin-bottom: 50px;
+    margin-bottom: 30px;
 }
 
+/* Controles de alternancia */
+.toggle-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.toggle-btn {
+    padding: 12px 30px;
+    border: 2px solid #667eea;
+    background: white;
+    color: #667eea;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toggle-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.toggle-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #764ba2;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.toggle-btn i {
+    font-size: 1.1em;
+}
+
+/* Ocultar listas inactivas */
 .products-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 30px;
-    max-width: 1200px;
+    display: none;
+    grid-template-columns: repeat(4, 1fr); /* 4 columnas: 4 arriba, 4 abajo */
+    gap: 40px; /* Mayor separación entre productos */
+    max-width: 1500px; /* Aumentado para acomodar el mayor gap */
     margin: 0 auto;
+    padding: 0 30px; /* Más padding para mejor presentación */
+}
+
+.products-container.active-list {
+    display: grid;
+}
+
+/* Para pantallas medianas: 3 columnas */
+@media (max-width: 1300px) {
+    .products-container {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        padding: 0 25px;
+    }
+}
+
+/* Para tablets pequeñas: 2 columnas */
+@media (max-width: 900px) {
+    .products-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        padding: 0 20px;
+    }
+}
+
+/* Para móviles: 1 columna */
+@media (max-width: 550px) {
+    .products-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 0 15px;
+    }
 }
 
 .product-card {
@@ -169,7 +313,7 @@
     transform: scale(1.1);
 }
 
-.badge-agotado, .badge-pocas {
+.badge-agotado, .badge-pocas, .badge-vendido {
     position: absolute;
     top: 10px;
     right: 10px;
@@ -187,6 +331,27 @@
 .badge-pocas {
     background: #ffc107;
     color: #333;
+    top: 45px;
+}
+
+.badge-vendido {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.badge-vendido i {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
 }
 
 .product-info {
@@ -313,25 +478,6 @@
 
 .no-products p {
     font-size: 1.2em;
-}
-
-@media (max-width: 768px) {
-    .products-container {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 20px;
-    }
-
-    .section-title {
-        font-size: 2em;
-    }
-
-    .product-actions {
-        flex-direction: column;
-    }
-
-    .btn {
-        width: 100%;
-    }
 }
 
 @media (max-width: 420px) {
@@ -591,24 +737,24 @@
 
 .modal-buttons {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 12px;
+  margin-top: 15px;
   justify-content: center;
 }
 
 .modal-buttons .btn-add-cart,
 .modal-buttons .btn-view {
   flex: 0 1 auto;
-  padding: 8px 16px;
-  font-size: 0.82em;
-  border-radius: 6px;
+  padding: 12px 24px;
+  font-size: 0.9em;
+  border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -725,6 +871,26 @@
 </style>
 
 <script>
+// Función para alternar entre listas
+function mostrarLista(tipo) {
+    const listaDestacados = document.getElementById('lista-destacados');
+    const listaMasVendidos = document.getElementById('lista-mas-vendidos');
+    const botones = document.querySelectorAll('.toggle-btn');
+    
+    // Remover clase active de todos los botones
+    botones.forEach(btn => btn.classList.remove('active'));
+    
+    if (tipo === 'destacados') {
+        listaDestacados.classList.add('active-list');
+        listaMasVendidos.classList.remove('active-list');
+        botones[0].classList.add('active');
+    } else if (tipo === 'mas-vendidos') {
+        listaMasVendidos.classList.add('active-list');
+        listaDestacados.classList.remove('active-list');
+        botones[1].classList.add('active');
+    }
+}
+
 function agregarAlCarrito(productoId, cantidad = 1) {
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 

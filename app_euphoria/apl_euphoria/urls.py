@@ -202,4 +202,7 @@ urlpatterns = [
     path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
     path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
+
+    # Página pública de productos (tienda)
+    path('productos/tienda/', views.productos, name='productos'),
 ]

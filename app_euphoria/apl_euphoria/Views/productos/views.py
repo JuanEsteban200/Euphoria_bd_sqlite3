@@ -47,9 +47,33 @@ class ProductoListView(ListView):
        return context
    
 def pagina_ventas(request):
-    # Solo mostrar productos activos en la tienda
-    productos = Producto.objects.filter(estado='A')
-    return render(request, "Pagina_Ventas/Pagina-Ventas.html", {"productos": productos})
+    from django.db.models import Sum, FloatField
+    from django.db.models.functions import Coalesce
+    
+    # Productos destacados: máximo 8 más recientes activos (4 arriba, 4 abajo)
+    productos_destacados = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
+    
+    # Productos más vendidos: agregación por cantidad vendida
+    productos_mas_vendidos = (
+        Producto.objects.filter(estado='A')
+        .annotate(
+            total_vendido=Coalesce(
+                Sum('detalles__cantidad'),
+                0,
+                output_field=FloatField()
+            )
+        )
+        .filter(total_vendido__gt=0)
+        .order_by('-total_vendido')[:8]
+    )
+
+    context = {
+        'productos': productos_destacados,  # Para compatibilidad con template actual
+        'productos_destacados': productos_destacados,
+        'productos_mas_vendidos': productos_mas_vendidos,
+    }
+
+    return render(request, "Pagina_Ventas/Pagina-Ventas.html", context)
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto

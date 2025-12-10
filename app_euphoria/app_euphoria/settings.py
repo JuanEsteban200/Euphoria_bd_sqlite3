@@ -3,6 +3,7 @@ import os
 from django.contrib.messages import constants as messages
 from decouple import config
 
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-krr1%%)cu2a$gfkcds4y8)qo0_j9%lkvfxqzc6uf)4!=p8+!f^'
@@ -61,7 +62,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'app_euphoria.urls'
 
-# ✅ Bloque TEMPLATES corregido
+# Bloque TEMPLATES corregido
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
