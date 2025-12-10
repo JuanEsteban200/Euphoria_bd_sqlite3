@@ -10,30 +10,37 @@ from django.db.models import Q
 from django.http import JsonResponse
 
 
-def staff_required(user):
-    return user.is_active and user.is_staff
+def superuser_or_admin_required(user):
+    """
+    Verifica que el usuario sea superusuario o tenga rol de administrador
+    """
+    if not user.is_authenticated:
+        return False
+
+    # Permitir superusuarios
+    if user.is_superuser:
+        return True
+
+    # Verificar si tiene rol de administrador
+    try:
+        return hasattr(user, 'role') and user.role.is_admin()
+    except Exception:
+        return False
 
 
 def get_profile_type(user):
+    """
+    Obtiene el tipo de perfil del usuario desde UserRole
+    """
     try:
-        if hasattr(user, 'administrador') and user.administrador:
-            return 'Administrador'
+        if hasattr(user, 'role'):
+            return user.role.get_role_display()
     except Exception:
         pass
-    try:
-        if hasattr(user, 'vendedor') and user.vendedor:
-            return 'Vendedor'
-    except Exception:
-        pass
-    try:
-        if hasattr(user, 'cliente') and user.cliente:
-            return 'Cliente'
-    except Exception:
-        pass
-    return 'Ninguno'
+    return 'Sin rol asignado'
 
 
-@method_decorator([login_required, user_passes_test(staff_required)], name='dispatch')
+@method_decorator([login_required, user_passes_test(superuser_or_admin_required)], name='dispatch')
 class UserListView(ListView):
     model = User
     template_name = 'usuarios/user_list.html'
@@ -42,9 +49,7 @@ class UserListView(ListView):
     ordering = '-date_joined'
 
     def get_queryset(self):
-        queryset = User.objects.select_related(
-            'administrador', 'vendedor', 'cliente'
-        ).all()
+        queryset = User.objects.select_related('role').all()
 
         # --- FILTRO DE BÚSQUEDA GENERAL ---
         q = self.request.GET.get('q', '').strip()
@@ -56,15 +61,10 @@ class UserListView(ListView):
                 Q(email__icontains=q)
             )
 
-        # --- FILTRO POR PERFIL ---
-        perfil = self.request.GET.get('perfil')
-        if perfil:
-            if perfil == 'Administrador':
-                queryset = queryset.filter(administrador__isnull=False)
-            elif perfil == 'Vendedor':
-                queryset = queryset.filter(vendedor__isnull=False)
-            elif perfil == 'Cliente':
-                queryset = queryset.filter(cliente__isnull=False)
+        # --- FILTRO POR ROL ---
+        rol = self.request.GET.get('rol')
+        if rol:
+            queryset = queryset.filter(role__role=rol)
 
         # --- FILTRO POR ESTADO ACTIVO ---
         activo = self.request.GET.get('activo')
@@ -76,31 +76,40 @@ class UserListView(ListView):
         if staff in ('0', '1'):
             queryset = queryset.filter(is_staff=bool(int(staff)))
 
-        return queryset.distinct()  # Importante si usas select_related con relaciones múltiples
+        return queryset.distinct()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         rows = []
         for user in context['users']:
-            profile = 'Cliente'  # Valor por defecto
-            if hasattr(user, 'administrador') and user.administrador:
-                profile = 'Administrador'
-            elif hasattr(user, 'vendedor') and user.vendedor:
-                profile = 'Vendedor'
-            elif hasattr(user, 'cliente') and user.cliente:
-                profile = 'Cliente'
+            # Obtener rol desde UserRole
+            rol_display = 'Sin rol'
+            rol_value = None
+
+            try:
+                if hasattr(user, 'role'):
+                    rol_display = user.role.get_role_display()
+                    rol_value = user.role.role
+            except Exception:
+                pass
 
             rows.append({
                 'user': user,
-                'profile': profile
+                'rol_display': rol_display,
+                'rol_value': rol_value
             })
 
         context['rows'] = rows
+
+        # Agregar opciones de roles para los filtros
+        from customlogin.models import UserRole  # Ajusta el import
+        context['role_choices'] = UserRole.ROLE_CHOICES
+
         return context
 
 
-@method_decorator([login_required, user_passes_test(staff_required)], name='dispatch')
+@method_decorator([login_required, user_passes_test(superuser_or_admin_required)], name='dispatch')
 class UserUpdateView(FormView):
     template_name = 'usuarios/user_form.html'
     form_class = UserAdminForm
@@ -110,38 +119,65 @@ class UserUpdateView(FormView):
         return super().dispatch(request, *args, **kwargs)
 
     def get_initial(self):
-        return {'email': self.user_obj.email, 'is_active': self.user_obj.is_active}
+        return {
+            'email': self.user_obj.email,
+            'is_active': self.user_obj.is_active
+        }
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        # pasar la instancia para validaciones de unicidad
         kwargs.update({'user_instance': self.user_obj})
         return kwargs
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['user_obj'] = self.user_obj
-        # mostrar contraseña temporal si existe en sesión
+
+        # Mostrar contraseña temporal si existe en sesión
         key = f'last_reset_user_{self.user_obj.pk}'
         ctx['last_reset_password'] = self.request.session.pop(key, None)
+
+        # Obtener rol desde UserRole
         ctx['profile'] = get_profile_type(self.user_obj)
+
+        # Información adicional del rol
+        try:
+            if hasattr(self.user_obj, 'role'):
+                ctx['user_role'] = self.user_obj.role
+        except Exception:
+            ctx['user_role'] = None
+
         return ctx
 
     def form_valid(self, form):
         self.user_obj.email = form.cleaned_data['email']
         self.user_obj.is_active = form.cleaned_data['is_active']
+
         password = form.cleaned_data.get('password')
         if password:
             self.user_obj.set_password(password)
+
         self.user_obj.save()
+
         messages.success(self.request, 'Usuario actualizado correctamente.')
         return redirect(reverse_lazy('apl_euphoria:usuarios_lista'))
 
 
 @login_required
-@user_passes_test(staff_required)
+@user_passes_test(superuser_or_admin_required)
 def toggle_user_active(request, pk):
     user = get_object_or_404(User, pk=pk)
+
+    # Prevenir que se desactive a sí mismo
+    if user == request.user:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': False,
+                'message': 'No puedes desactivar tu propia cuenta.'
+            }, status=400)
+        messages.error(request, 'No puedes desactivar tu propia cuenta.')
+        return redirect('apl_euphoria:usuarios_lista')
+
     user.is_active = not user.is_active
     user.save()
 
@@ -158,22 +194,38 @@ def toggle_user_active(request, pk):
 
 
 @login_required
-@user_passes_test(staff_required)
+@user_passes_test(superuser_or_admin_required)
 def reset_user_password(request, pk):
     user = get_object_or_404(User, pk=pk)
     new_pwd = User.objects.make_random_password()
     user.set_password(new_pwd)
     user.save()
+
     # Guardar contraseña temporal en sesión para mostrar al admin una vez
     request.session[f'last_reset_user_{user.pk}'] = new_pwd
-    messages.success(request, 'Contraseña restablecida. Se mostrará temporalmente en la edición del usuario.')
+
+    messages.success(
+        request,
+        'Contraseña restablecida. Se mostrará temporalmente en la edición del usuario.'
+    )
     return redirect('apl_euphoria:usuario_editar', pk=pk)
 
 
 @login_required
-@user_passes_test(staff_required)
+@user_passes_test(superuser_or_admin_required)
 def user_delete(request, pk):
     user = get_object_or_404(User, pk=pk)
+
+    # Prevenir que se elimine a sí mismo
+    if user == request.user:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': False,
+                'message': 'No puedes eliminar tu propia cuenta.'
+            }, status=400)
+        messages.error(request, 'No puedes eliminar tu propia cuenta.')
+        return redirect('apl_euphoria:usuarios_lista')
+
     if request.method == 'POST':
         username = user.username
         user.delete()
@@ -187,11 +239,12 @@ def user_delete(request, pk):
 
         messages.success(request, 'Usuario eliminado correctamente.')
         return redirect('apl_euphoria:usuarios_lista')
+
     return render(request, 'usuarios/user_confirm_delete.html', {'user_obj': user})
 
 
 @login_required
-@user_passes_test(staff_required)
+@user_passes_test(superuser_or_admin_required)
 def usuarios_datatable_json(request):
     """
     Vista que devuelve datos JSON para DataTables con server-side processing
@@ -199,12 +252,12 @@ def usuarios_datatable_json(request):
     import logging
     logger = logging.getLogger(__name__)
     logger.info("=== Iniciando usuarios_datatable_json ===")
-    
+
     # Parámetros de DataTables
     draw = int(request.GET.get('draw', 1))
     start = int(request.GET.get('start', 0))
     length = int(request.GET.get('length', 10))
-    
+
     logger.info(f"Parámetros: draw={draw}, start={start}, length={length}")
     search_value = request.GET.get('search[value]', '').strip()
     order_column_index = int(request.GET.get('order[0][column]', 0))
@@ -212,12 +265,12 @@ def usuarios_datatable_json(request):
 
     # Filtros personalizados
     q = request.GET.get('q', '').strip()
-    perfil = request.GET.get('perfil', '')
+    rol = request.GET.get('rol', '')
     activo = request.GET.get('activo', '')
     staff = request.GET.get('staff', '')
 
-    # Construir queryset base
-    queryset = User.objects.all()
+    # Construir queryset base con select_related para optimizar
+    queryset = User.objects.select_related('role').all()
 
     # Aplicar filtros personalizados
     if q:
@@ -228,13 +281,8 @@ def usuarios_datatable_json(request):
             Q(email__icontains=q)
         )
 
-    if perfil:
-        if perfil == 'Administrador':
-            queryset = queryset.filter(administrador__isnull=False)
-        elif perfil == 'Vendedor':
-            queryset = queryset.filter(vendedor__isnull=False)
-        elif perfil == 'Cliente':
-            queryset = queryset.filter(cliente__isnull=False)
+    if rol:
+        queryset = queryset.filter(role__role=rol)
 
     if activo in ('0', '1'):
         queryset = queryset.filter(is_active=bool(int(activo)))
@@ -256,7 +304,7 @@ def usuarios_datatable_json(request):
     records_filtered = queryset.count()
 
     # Ordenamiento
-    order_columns = ['id', 'username', 'email', '', '', '']  # Columnas ordenables
+    order_columns = ['id', 'username', 'email', '', '', '']
     order_column = order_columns[order_column_index] if order_column_index < len(order_columns) else 'id'
 
     if order_column:
@@ -270,31 +318,35 @@ def usuarios_datatable_json(request):
     # Construir datos para DataTables
     data = []
     for user in users:
-        # Determinar perfil
-        profile = 'Ninguno'
-        profile_badge_class = 'bg-secondary'
-        profile_icon = 'fa-user-circle'
+        # Determinar rol desde UserRole
+        rol_display = 'Sin rol'
+        rol_badge_class = 'bg-secondary'
+        rol_icon = 'fa-user-circle'
 
         try:
-            if hasattr(user, 'administrador') and user.administrador:
-                profile = 'Administrador'
-                profile_badge_class = 'bg-danger'
-                profile_icon = 'fa-user-shield'
-            elif hasattr(user, 'vendedor') and user.vendedor:
-                profile = 'Vendedor'
-                profile_badge_class = 'bg-info'
-                profile_icon = 'fa-user-tie'
-            elif hasattr(user, 'cliente') and user.cliente:
-                profile = 'Cliente'
-                profile_badge_class = 'bg-success'
-                profile_icon = 'fa-user'
-        except Exception:
-            pass  # Mantener perfil como 'Ninguno'
+            if hasattr(user, 'role') and user.role:
+                rol_display = user.role.get_role_display()
 
-        # Badge de perfil
-        profile_html = f'''
-            <span class="badge {profile_badge_class}">
-                <i class="fas {profile_icon} me-1"></i>{profile}
+                # Asignar colores e iconos según el rol
+                if user.role.role == 'ADMIN':
+                    rol_badge_class = 'bg-danger'
+                    rol_icon = 'fa-user-shield'
+                elif user.role.role == 'VENDEDOR':
+                    rol_badge_class = 'bg-info'
+                    rol_icon = 'fa-user-tie'
+                elif user.role.role == 'CLIENTE':
+                    rol_badge_class = 'bg-success'
+                    rol_icon = 'fa-user'
+                elif user.role.role == 'PROVEEDOR':
+                    rol_badge_class = 'bg-warning'
+                    rol_icon = 'fa-truck'
+        except Exception as e:
+            logger.warning(f"Error al obtener rol del usuario {user.username}: {e}")
+
+        # Badge de rol
+        rol_html = f'''
+            <span class="badge {rol_badge_class}">
+                <i class="fas {rol_icon} me-1"></i>{rol_display}
             </span>
         '''
 
@@ -335,22 +387,20 @@ def usuarios_datatable_json(request):
             user.id,
             user.username,
             user.email,
-            profile_html,
+            rol_html,
             estado_html,
             acciones_html
         ])
 
     # Respuesta JSON para DataTables
     logger.info(f"Devolviendo {len(data)} usuarios. Total: {records_total}, Filtrados: {records_filtered}")
-    
+
     response_data = {
         'draw': draw,
         'recordsTotal': records_total,
         'recordsFiltered': records_filtered,
         'data': data
     }
-    
+
     logger.info("=== Fin usuarios_datatable_json ===")
     return JsonResponse(response_data)
-
-

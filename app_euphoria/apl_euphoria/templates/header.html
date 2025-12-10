@@ -362,71 +362,72 @@
                     {% include 'partials/notifications_js.html' %}
 
                     <!-- Usuario -->
-                    {% if user.is_authenticated %}
-                        <div class="user-profile dropdown">
-                            <button class="btn btn-user-profile" data-bs-toggle="dropdown">
-                                <div class="user-avatar">
-                                    <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                                </div>
-                                <div class="user-info">
-                                    <span class="user-name">{{ user.username }}</span>
-                                    <span class="user-role">{% if user.is_superuser %}Superusuario
-                                    {% elif user.is_staff %}Administrador
-                                    {% else %}
-                                        {% with groups=user.groups.all %}
-                                            {% if groups %}
-                                                {{ groups.0.name }}
-                                            {% else %}
-                                                Vendedor
-                                            {% endif %}
-                                        {% endwith %}
-                                    {% endif %}</span>
-                                </div>
-                                <i class="fas fa-chevron-down"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
-                                <li class="dropdown-header">
-                                    <div class="user-avatar-large">
-                                        <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                                    </div>
-                                    <div class="user-details">
-                                        <strong>{{ user.get_full_name|default:user.username }}</strong>
-                                        <small>{{ user.email }}</small>
-                                    </div>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="fas fa-user me-2"></i>Mi Perfil
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="fas fa-cog me-2"></i>Configuración
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="/admin/">
-                                        <i class="fas fa-shield-alt me-2"></i>Panel Admin
-                                    </a>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
-                                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                    <!-- Usuario -->
+{% if user.is_authenticated %}
+    <div class="user-profile dropdown">
+        <button class="btn btn-user-profile" data-bs-toggle="dropdown">
+            <div class="user-avatar">
+                <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+            </div>
+            <div class="user-info">
+                <span class="user-name">{{ user.username }}</span>
+                <span class="user-role">
+                    {% if user.is_superuser %}
+                        Superusuario
+                    {% elif user.role %}
+                        {{ user.role.get_role_display }}
                     {% else %}
-                        <a class="btn btn-login" href="/login/">
-                            <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
-                        </a>
+                        Sin rol asignado
                     {% endif %}
+                </span>
+            </div>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+            <li class="dropdown-header">
+                <div class="user-avatar-large">
+                    <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+                </div>
+                <div class="user-details">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    <small>{{ user.email }}</small>
+                </div>
+            </li>
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+            <li>
+                <a class="dropdown-item" href="#">
+                    <i class="fas fa-user me-2"></i>Mi Perfil
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="#">
+                    <i class="fas fa-cog me-2"></i>Configuración
+                </a>
+            </li>
+            {% if user.is_superuser or user.role.is_admin %}
+            <li>
+                <a class="dropdown-item" href="/admin/">
+                    <i class="fas fa-shield-alt me-2"></i>Panel Admin
+                </a>
+            </li>
+            {% endif %}
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+            <li>
+                <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
+                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                </a>
+            </li>
+        </ul>
+    </div>
+{% else %}
+    <a class="btn btn-login" href="/login/">
+        <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+    </a>
+{% endif %}
                 </div>
             </div>
         </div>

@@ -5,9 +5,6 @@ from django.dispatch import receiver
 
 
 class UserRole(models.Model):
-    """
-    Modelo para manejar roles de usuarios de forma centralizada
-    """
     ROLE_CHOICES = [
         ('ADMIN', 'Administrador'),
         ('VENDEDOR', 'Vendedor'),
@@ -21,13 +18,6 @@ class UserRole(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        verbose_name = 'Rol de Usuario'
-        verbose_name_plural = 'Roles de Usuarios'
-
-    def __str__(self):
-        return f"{self.user.username} - {self.get_role_display()}"
-
     def is_admin(self):
         return self.role == 'ADMIN'
 
@@ -37,52 +27,27 @@ class UserRole(models.Model):
     def is_cliente(self):
         return self.role == 'CLIENTE'
 
-    def is_proveedor(self):
-        return self.role == 'PROVEEDOR'
-
+# ------------------------------------------
+# SIGNAL CORREGIDO Y SIMPLIFICADO
+# ------------------------------------------
 
 @receiver(post_save, sender=User)
 def create_user_role(sender, instance, created, **kwargs):
     """
-    Signal para crear automáticamente un rol de usuario cuando se crea un User
-    - Superusuarios y staff → ADMIN
-    - Si ya tiene un UserRole, no lo sobrescribe (permite asignación manual)
-    - Por defecto → CLIENTE (solo si no existe UserRole)
+    Crea un UserRole SOLO cuando el usuario se crea sin pasar por un formulario
+    del sistema (es decir, cuando lo crea el admin de Django).
+    Los formularios del sistema deben crear el UserRole manualmente.
     """
-    if created:
-        # NO crear automáticamente si ya existe un UserRole (permite asignación manual desde formularios)
-        if UserRole.objects.filter(user=instance).exists():
-            return
 
-        # Si es superusuario o staff, asignar rol de ADMIN
-        if instance.is_superuser or instance.is_staff:
-            role = 'ADMIN'
-        else:
-            # Por defecto CLIENTE (pero los formularios pueden cambiar esto antes)
-            role = 'CLIENTE'
-
-        UserRole.objects.get_or_create(user=instance, defaults={'role': role})
-
-
-@receiver(post_save, sender=User)
-def save_user_role(sender, instance, **kwargs):
-    """
-    Signal para actualizar el rol del usuario
-    Si un usuario se convierte en superuser o staff, cambiar su rol a ADMIN
-    """
+    # Si el rol ya existe, no hacer nada
     if hasattr(instance, 'role'):
-        # Si es superusuario o staff y no tiene rol ADMIN, actualizar
-        if (instance.is_superuser or instance.is_staff) and instance.role.role != 'ADMIN':
-            instance.role.role = 'ADMIN'
-            instance.role.save()
-        # Si ya tiene rol, solo guardarlo
-        else:
-            instance.role.save()
-    elif not kwargs.get('created', False):
-        # Si no tiene rol y no es creación, intentar crear uno
-        if instance.is_superuser or instance.is_staff:
-            UserRole.objects.get_or_create(user=instance, defaults={'role': 'ADMIN'})
-        else:
-            UserRole.objects.get_or_create(user=instance, defaults={'role': 'CLIENTE'})
+        return
 
+    # Si lo creó el admin de Django
+    if instance.is_superuser or instance.is_staff:
+        UserRole.objects.create(user=instance, role='ADMIN')
+        return
 
+    # Para usuarios creados desde tus formularios:
+    # NO asignar ningún rol aquí; las vistas lo hacen correctamente.
+    return

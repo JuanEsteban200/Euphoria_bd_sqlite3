@@ -72,6 +72,8 @@ class VendedorForm(forms.ModelForm):
 
     def save(self, commit=True):
         from customlogin.models import UserRole
+        from django.db import transaction
+
         vendedor = super().save(commit=False)
 
         # Datos del formulario
@@ -88,11 +90,11 @@ class VendedorForm(forms.ModelForm):
                 user.set_password(password)
             user.save()
 
-            # Asegurar que tiene rol VENDEDOR
-            user_role, created = UserRole.objects.get_or_create(user=user)
-            if user_role.role != 'VENDEDOR':
-                user_role.role = 'VENDEDOR'
-                user_role.save()
+            # Asegurar que tiene rol VENDEDOR usando update_or_create (FUERZA el rol correcto)
+            user_role, created = UserRole.objects.update_or_create(
+                user=user,
+                defaults={'role': 'VENDEDOR'}
+            )
         else:
             # Crear nuevo usuario → VALIDAR QUE EL USERNAME NO EXISTA
             if User.objects.filter(username=username).exists():
@@ -101,70 +103,86 @@ class VendedorForm(forms.ModelForm):
                     "Prueba con otro o usa tu correo como nombre de usuario."
                 )
 
-            # Crear usuario
-            user = User.objects.create_user(
-                username=username,
-                email=email,
-                password=password
-            )
-            vendedor.user = user
+            # Usar transacción atómica para garantizar consistencia
+            with transaction.atomic():
+                # Crear usuario
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password
+                )
+                vendedor.user = user
 
-            # Asignar rol VENDEDOR INMEDIATAMENTE (antes de que la señal lo procese)
-            UserRole.objects.create(user=user, role='VENDEDOR')
+                # Asignar rol VENDEDOR FORZOSAMENTE (sobrescribe cualquier rol asignado por el signal)
+                # IMPORTANTE: El signal puede haber creado un UserRole con rol CLIENTE
+                # Por eso usamos update_or_create que SIEMPRE actualiza el rol a VENDEDOR
+                user_role, created = UserRole.objects.update_or_create(
+                    user=user,
+                    defaults={'role': 'VENDEDOR'}
+                )
+                # update_or_create garantiza que el rol sea VENDEDOR sin importar qué existía antes
 
         if commit:
             vendedor.save()
 
         return vendedor
 
+
 # Si no existe un AdministradorForm, lo definimos con la misma lógica
 class AdministradorForm(forms.ModelForm):
-    username = forms.CharField(label="Nombre de usuario", required=True)
-    email = forms.EmailField(label="Correo electrónico", required=True)
+    username = forms.CharField(label="Nombre de usuario",)
+    email = forms.EmailField(label="Correo electrónico")
     password = forms.CharField(
         widget=forms.PasswordInput,
         label="Contraseña",
-        required=False
+        required=False  # no obligamos a cambiarla al editar
     )
 
     class Meta:
         model = Administrador
-        fields = ['nombre', 'tipo_documento', 'numero_documento', 'direccion', 'telefono']
+        fields = ['nombre', 'tipo_documento', 'numero_documento','direccion', 'telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento del administrador'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del administrador'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance and getattr(self.instance, 'pk', None):
-            try:
-                user = self.instance.user
-                self.fields['username'].initial = user.username
-                self.fields['email'].initial = user.email
-            except Exception:
-                pass
+        if self.instance and self.instance.pk and self.instance.user:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
 
-    def clean_numero_documento(self):
-        numero = self.cleaned_data.get('numero_documento')
-        if not numero:
-            raise forms.ValidationError("El campo Número de documento es obligatorio.")
-        return numero
+    def delete(self, *args, **kwargs):
+        user = self.user
+        super().delete(*args, **kwargs)
+        user.delete()
 
     def save(self, commit=True):
         from customlogin.models import UserRole
-        administrador = super().save(commit=False)
+        from django.contrib.auth.models import User
+        from django.db import transaction
 
-        if getattr(administrador, 'user_id', None):
-            user = administrador.user
+        admin = super().save(commit=False)
+
+        # Si ya existe el usuario, lo actualiza
+        if admin.user_id:
+            user = admin.user
             user.username = self.cleaned_data['username']
             user.email = self.cleaned_data['email']
             password = self.cleaned_data.get('password')
+
             if password:
-                user.set_password(password)
+                user.set_password(password)  # solo si se cambió
             user.save()
 
-            # Asegurar que tiene rol ADMIN
-            user_role, created = UserRole.objects.get_or_create(user=user)
-            if user_role.role != 'ADMIN':
-                user_role.role = 'ADMIN'
-                user_role.save()
+            # Forzar rol ADMIN
+            UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
+
+        # Si no existe (nuevo registro)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
@@ -172,21 +190,32 @@ class AdministradorForm(forms.ModelForm):
 
             # Validar username único
             if User.objects.filter(username=username).exists():
-                raise forms.ValidationError(
-                    f"¡Error! El nombre de usuario '{username}' ya está registrado."
-                )
+                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
 
-            # Crear usuario
-            user = User.objects.create_user(username=username, email=email, password=password)
-            administrador.user = user
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password)
+                admin.user = user
 
-            # Asignar rol ADMIN INMEDIATAMENTE (antes de que la señal lo procese)
-            UserRole.objects.create(user=user, role='ADMIN')
+                # Crear/forzar rol ADMIN inmediatamente
+                UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
 
         if commit:
-            administrador.save()
+            admin.save()
 
-        return administrador
+        return admin
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
+
 
 from django import forms
 from dal import autocomplete
@@ -227,6 +256,8 @@ class ClienteForm(forms.ModelForm):
 
     def save(self, commit=True):
         from customlogin.models import UserRole
+        from django.db import transaction
+
         cliente = super().save(commit=False)
 
         # Si ya existe, actualiza el usuario
@@ -240,11 +271,11 @@ class ClienteForm(forms.ModelForm):
                 user.set_password(password)  # solo si el usuario quiso cambiarla
             user.save()
 
-            # Asegurar que tiene rol CLIENTE
-            user_role, created = UserRole.objects.get_or_create(user=user)
-            if user_role.role != 'CLIENTE':
-                user_role.role = 'CLIENTE'
-                user_role.save()
+            # Asegurar que tiene rol CLIENTE usando update_or_create (FUERZA el rol correcto)
+            user_role, created = UserRole.objects.update_or_create(
+                user=user,
+                defaults={'role': 'CLIENTE'}
+            )
 
         # Si no existe (registro nuevo)
         else:
@@ -258,12 +289,20 @@ class ClienteForm(forms.ModelForm):
                     f"¡Error! El nombre de usuario '{username}' ya está registrado."
                 )
 
-            # Crear usuario
-            user = User.objects.create_user(username=username, email=email, password=password)
-            cliente.user = user
+            # Usar transacción atómica para garantizar consistencia
+            with transaction.atomic():
+                # Crear usuario
+                user = User.objects.create_user(username=username, email=email, password=password)
+                cliente.user = user
 
-            # Asignar rol CLIENTE INMEDIATAMENTE (antes de que la señal lo procese)
-            UserRole.objects.create(user=user, role='CLIENTE')
+                # Asignar rol CLIENTE FORZOSAMENTE (sobrescribe cualquier rol asignado por el signal)
+                # IMPORTANTE: El signal puede haber creado un UserRole con rol por defecto
+                # Por eso usamos update_or_create que SIEMPRE actualiza el rol a CLIENTE
+                user_role, created = UserRole.objects.update_or_create(
+                    user=user,
+                    defaults={'role': 'CLIENTE'}
+                )
+                # update_or_create garantiza que el rol sea CLIENTE sin importar qué existía antes
 
         if commit:
             cliente.save()
@@ -279,11 +318,6 @@ class CategoriaProductoForm(forms.ModelForm):
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Descripción de la categoría'})
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
     # validacion para que no se pueda crear una categoria con el mismo nombre
     def clean_nombre(self):
 
@@ -314,12 +348,6 @@ class MarcaCosmeticoForm(forms.ModelForm):
             'detalles': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles de la marca'}),
 
         }
-
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
 
     # validacion para evitar creacion de marca con el mismo nombre
     def clean_nombre(self):
@@ -382,7 +410,7 @@ class ProductoForm(forms.ModelForm):
                 'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
             }),
         }
-     # validacion del nombre
+    # validacion del nombre
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -1499,6 +1527,10 @@ class AdministradorForm(forms.ModelForm):
         user.delete()
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
+        from django.contrib.auth.models import User
+        from django.db import transaction
+
         admin = super().save(commit=False)
 
         # Si ya existe el usuario, lo actualiza
@@ -1512,13 +1544,25 @@ class AdministradorForm(forms.ModelForm):
                 user.set_password(password)  # solo si se cambió
             user.save()
 
+            # Forzar rol ADMIN
+            UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
+
         # Si no existe (nuevo registro)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password') or User.objects.make_random_password()
-            user = User.objects.create_user(username=username, email=email, password=password)
-            admin.user = user
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
+
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password)
+                admin.user = user
+
+                # Crear/forzar rol ADMIN inmediatamente
+                UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
 
         if commit:
             admin.save()
@@ -1660,4 +1704,3 @@ class UserAdminForm(forms.Form):
         if qs.exists():
             raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
         return email
-
