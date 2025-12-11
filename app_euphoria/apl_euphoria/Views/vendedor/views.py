@@ -9,6 +9,8 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.forms import ModelForm
 from apl_euphoria.forms import VendedorForm
+from apl_euphoria.models import Vendedor
+from django.db.models import Q
 
 
 # Vista basada en clase para listar Pagos

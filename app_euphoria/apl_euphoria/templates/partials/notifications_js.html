@@ -6,30 +6,30 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 - la plantilla espera que `notifications_list` devuelva `highlight_pk` y `highlight_model` si corresponde
 {% endcomment %}
 
-<div class="notifications" id="headerNotifications"
+<div class="dropdown notification-container" id="headerNotifications"
      data-url="{% url 'apl_euphoria:notifications_list' %}"
      data-url-mark-read="{% url 'apl_euphoria:notifications_mark_read' %}"
      data-url-mark-one="{% url 'apl_euphoria:notifications_mark_one_read' 0 %}">
 
   <!-- Botón -->
-  <button class="btn-notification" id="notificationBtn">
+  <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
     <i class="fas fa-bell"></i>
     <span class="notification-badge" id="notificationBadge">0</span>
   </button>
 
   <!-- Dropdown -->
-  <div class="notifications-dropdown" id="notificationDropdown">
+  <div class="dropdown-menu dropdown-menu-end notification-dropdown" id="notificationDropdown" aria-labelledby="notificationBtn">
 
-    <div class="notifications-header">
+    <div class="notification-header">
       <h6>Notificaciones</h6>
       <button class="btn-mark-read" id="markAllRead">Marcar todas como leídas</button>
     </div>
 
-    <div class="notifications-list" id="notificationList">
-      <div class="notifications-empty">Cargando...</div>
+    <div class="notification-list" id="notificationList">
+      <div class="notification-empty">Cargando...</div>
     </div>
 
-    <div class="notifications-footer">
+    <div class="notification-footer">
       <a href="#" id="viewAllNotifications">Ver todas las notificaciones</a>
     </div>
 
@@ -42,6 +42,7 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 <script>
 (function () {
   const header = document.getElementById('headerNotifications');
+  if (!header) return; // defensivo
   const endpoint = header.dataset.url;
   const urlMarkRead = header.dataset.urlMarkRead;
   const urlMarkOneTemplate = header.dataset.urlMarkOne;
@@ -57,28 +58,29 @@ Partial que inserta el dropdown de notificaciones y el JS que:
       const res = await fetch(endpoint, { credentials: 'same-origin' });
 
       if (!res.ok) {
-        list.innerHTML = `<div class="notifications-empty">Error ${res.status}</div>`;
-        badge.textContent = "0";
+        if (list) list.innerHTML = `<div class="notification-empty">Error ${res.status}</div>`;
+        if (badge) badge.textContent = "0";
         return;
       }
 
       const data = await res.json();
       renderNotifications(data.notifications, data.unread_count);
     } catch (e) {
-      list.innerHTML = `<div class="notifications-empty">Error al cargar</div>`;
-      badge.textContent = "0";
+      if (list) list.innerHTML = `<div class="notification-empty">Error al cargar</div>`;
+      if (badge) badge.textContent = "0";
     }
   }
 
   /* ------------------ RENDER ------------------ */
   function renderNotifications(items, unread_count) {
-    badge.textContent = unread_count || 0;
+    if (badge) badge.textContent = unread_count || 0;
 
     if (!items || items.length === 0) {
-      list.innerHTML = `<div class="notifications-empty">Sin notificaciones</div>`;
+      if (list) list.innerHTML = `<div class="notification-empty">Sin notificaciones</div>`;
       return;
     }
 
+    if (!list) return;
     list.innerHTML = "";
 
     const modelPaths = {
@@ -106,7 +108,7 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 
       // icon
       const icon = document.createElement("div");
-      icon.className = "notification-icon " + (n.level || "info");
+      icon.className = "notification-icon";
       icon.innerHTML = `<i class="${n.icon || "fas fa-info-circle"}"></i>`;
 
       // content
@@ -125,13 +127,22 @@ Partial que inserta el dropdown de notificaciones y el JS que:
       el.addEventListener("click", async (ev) => {
         ev.preventDefault();
 
+        if (!urlMarkOneTemplate) {
+          window.location.href = el.href;
+          return;
+        }
+
         const markUrl = urlMarkOneTemplate.replace(/0\/?$/, n.id + "/");
 
-        await fetch(markUrl, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "X-CSRFToken": getCsrfToken() }
-        });
+        try {
+          await fetch(markUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+        } catch (e) {
+          console.warn('Error marcando notificación como leída', e);
+        }
 
         window.location.href = el.href;
       });
@@ -162,26 +173,40 @@ Partial que inserta el dropdown de notificaciones y el JS que:
   }
 
   /* ------------------ MARK ALL ------------------ */
-  markAllBtn.addEventListener("click", async () => {
-    await fetch(urlMarkRead, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "X-CSRFToken": getCsrfToken() }
+  if (markAllBtn) {
+    markAllBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!urlMarkRead) return;
+      try {
+        await fetch(urlMarkRead, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        fetchNotifications();
+      } catch (e) {
+        console.warn('Error marcando todas las notificaciones', e);
+      }
     });
-    fetchNotifications();
-  });
+  }
 
-  /* ------------------ DROPDOWN ------------------ */
-  btn.addEventListener("click", () => dropdown.classList.toggle("show"));
+  /* ------------------ DROPDOWN (Bootstrap maneja show) ------------------ */
+  // Fallback: si bootstrap no está inicializado en header, permitir toggle manualmente
+  if (btn && dropdown) {
+    btn.addEventListener('click', function (e) {
+      // Si Bootstrap Dropdown está presente, no interferimos
+      if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) return;
+      dropdown.classList.toggle('show');
+    });
 
-  document.addEventListener("click", (e) => {
-    if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
-      dropdown.classList.remove("show");
-    }
-  });
+    document.addEventListener('click', (e) => {
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('show');
+      }
+    });
+  }
 
   /* ------------------ INIT ------------------ */
   fetchNotifications();
 })();
 </script>
-

@@ -170,7 +170,7 @@ urlpatterns = [
    path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
     #path('login/', views.login, name='login'),
-    path('logout/', views.logout_view, name='logout'),
+
 
     # Endpoint para guardar email antes de enviar reset (usado por plantilla personalizada)
     path('accounts/save-reset-email/', views.save_password_reset_email, name='save_reset_email'),

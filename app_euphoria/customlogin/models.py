@@ -1,10 +1,16 @@
+"""
+Modelos de autenticación y roles para customlogin.
+Este archivo centraliza toda la lógica de roles de usuario.
+"""
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models.signals import post_save
-from django.dispatch import receiver
 
 
 class UserRole(models.Model):
+    """
+    Modelo que almacena el rol de cada usuario en el sistema.
+    Cada usuario puede tener un único rol.
+    """
     ROLE_CHOICES = [
         ('ADMIN', 'Administrador'),
         ('VENDEDOR', 'Vendedor'),
@@ -12,42 +18,52 @@ class UserRole(models.Model):
         ('PROVEEDOR', 'Proveedor'),
     ]
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='role')
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='CLIENTE')
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    user = models.OneToOneField(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='role',
+        verbose_name='Usuario'
+    )
+    role = models.CharField(
+        max_length=20, 
+        choices=ROLE_CHOICES, 
+        default='CLIENTE',
+        verbose_name='Rol'
+    )
+    is_active = models.BooleanField(default=True, verbose_name='Activo')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Fecha de creación')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Última actualización')
+
+    class Meta:
+        verbose_name = 'Rol de Usuario'
+        verbose_name_plural = 'Roles de Usuario'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_role_display()}"
 
     def is_admin(self):
+        """Verifica si el usuario es administrador"""
         return self.role == 'ADMIN'
 
     def is_vendedor(self):
+        """Verifica si el usuario es vendedor"""
         return self.role == 'VENDEDOR'
 
     def is_cliente(self):
+        """Verifica si el usuario es cliente"""
         return self.role == 'CLIENTE'
 
-# ------------------------------------------
-# SIGNAL CORREGIDO Y SIMPLIFICADO
-# ------------------------------------------
+    def is_proveedor(self):
+        """Verifica si el usuario es proveedor"""
+        return self.role == 'PROVEEDOR'
 
-@receiver(post_save, sender=User)
-def create_user_role(sender, instance, created, **kwargs):
-    """
-    Crea un UserRole SOLO cuando el usuario se crea sin pasar por un formulario
-    del sistema (es decir, cuando lo crea el admin de Django).
-    Los formularios del sistema deben crear el UserRole manualmente.
-    """
+    @property
+    def display_role(self):
+        """Retorna el nombre legible del rol"""
+        return self.get_role_display()
 
-    # Si el rol ya existe, no hacer nada
-    if hasattr(instance, 'role'):
-        return
 
-    # Si lo creó el admin de Django
-    if instance.is_superuser or instance.is_staff:
-        UserRole.objects.create(user=instance, role='ADMIN')
-        return
-
-    # Para usuarios creados desde tus formularios:
-    # NO asignar ningún rol aquí; las vistas lo hacen correctamente.
-    return
+# ============================================
+# NOTA: Los signals se manejan en signals.py
+# ============================================
