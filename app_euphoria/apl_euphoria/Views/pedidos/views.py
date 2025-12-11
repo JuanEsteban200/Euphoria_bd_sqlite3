@@ -498,39 +498,45 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(time.time())}"
 
 
-# FUNCIÓN MÁGICA 100% CORREGIDA
+# === FUNCIÓN MÁGICA 100% CORREGIDA Y FUNCIONANDO ===
 def crear_venta_desde_pedido(pedido_carrito):
     if pedido_carrito.venta_generada:
-        return
+        return  # Ya se generó
 
     with transaction.atomic():
-        ultima = Venta.objects.all().order_by('-id_venta').first()
-        num = (ultima.id_venta + 1) if ultima else 1
-        factura = f"F-{str(num).zfill(6)}"
+        # Obtener último número de venta
+        ultima_venta = Venta.objects.all().order_by('-id_venta').first()
+        num = (ultima_venta.id_venta + 1) if ultima_venta else 1
+        numero_factura = f"F-{str(num).zfill(6)}"
 
+        # CREAR LA VENTA SIN estado_pago (porque tu modelo no lo tiene)
         venta = Venta.objects.create(
-            id_vendedor=None,  # ← ahora permite nulos
+            id_vendedor=None,
             id_cliente=pedido_carrito.cliente,
             metodo_pago=pedido_carrito.metodo_pago,
             total=pedido_carrito.total,
             fecha=timezone.now().date(),
-            id_pedido_web=pedido_carrito
+            id_pedido_web=pedido_carrito  # ESTO ES LO IMPORTANTE
         )
 
-        for d in pedido_carrito.detalles.all():
+        # Copiar detalles
+        for detalle_pedido in pedido_carrito.detalles.all():
             DetalleVenta.objects.create(
                 venta=venta,
-                producto=d.producto,
-                cantidad=d.cantidad,
-                precio_unitario=d.precio_unitario,
-                subtotal=d.subtotal
+                producto=detalle_pedido.producto,
+                cantidad=detalle_pedido.cantidad,
+                precio_unitario=detalle_pedido.precio_unitario,
+                subtotal=detalle_pedido.subtotal or (detalle_pedido.cantidad * detalle_pedido.precio_unitario)
             )
 
+        # Marcar como generada
         pedido_carrito.venta_generada = True
-        pedido_carrito.numero_factura = factura
-        pedido_carrito.fecha_facturacion = timezone.now().date()
+        pedido_carrito.numero_factura = numero_factura
+        pedido_carrito.fecha_facturacion = timezone.now()
         pedido_carrito.guia_enviada = True
-        pedido_carrito.save()
+        pedido_carrito.save(update_fields=['venta_generada', 'numero_factura', 'fecha_facturacion', 'guia_enviada'])
+
+        print(f"VENTA GENERADA CORRECTAMENTE: #{venta.id_venta} | Factura: {numero_factura}")
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)

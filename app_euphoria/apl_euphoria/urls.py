@@ -16,7 +16,7 @@ from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, Marc
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView, EnviarPqrView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
-from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView
+from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, pedido_json
 from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
 from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
 from apl_euphoria.Views.usuarios.views import (
@@ -85,7 +85,7 @@ urlpatterns = [
     path('pedido/<int:pk>/toggle-activo/', PedidoToggleActivoView.as_view(), name='pedido_toggle_activo'),
     path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
     path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
-
+    path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
     # Detalle Pedido URLs
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),
     path('detalles-pedido/crear/', Detalle_PedidoCreateView.as_view(), name='detalle_pedido_crear'),

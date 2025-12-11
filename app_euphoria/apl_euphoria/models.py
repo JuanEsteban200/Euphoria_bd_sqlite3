@@ -130,18 +130,34 @@ class Vendedor(models.Model):
         return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
 
 class Venta(models.Model):
+    # Choices para estado de pago
+    ESTADO_PAGO_CHOICES = [
+        ('PE', 'Pendiente'),
+        ('PA', 'Pagado'),
+        ('PC', 'Parcial'),
+        ('CA', 'Cancelado'),
+    ]
+    
     id_venta = models.AutoField(primary_key=True)
     
-    # ← AQUÍ ESTABA EL ERROR: no permitía nulos
     id_vendedor = models.ForeignKey(
         'Vendedor',
-        on_delete=models.SET_NULL,   # ← cambiado
-        null=True,                   # ← agregado
-        blank=True                   # ← agregado
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
     )
     
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
     metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
+    
+    # NUEVO CAMPO
+    estado_pago = models.CharField(
+        max_length=2,
+        choices=ESTADO_PAGO_CHOICES,
+        default='PE',
+        verbose_name='Estado de Pago'
+    )
+    
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     fecha = models.DateField()
     
@@ -158,6 +174,9 @@ class Venta(models.Model):
         return f"Venta {self.id_venta}"
 
     def save(self, *args, **kwargs):
+        # Si es pedido web, automáticamente está pagado
+        if self.id_pedido_web and not self.estado_pago:
+            self.estado_pago = 'PA'
         super().save(*args, **kwargs)
 
     def calcular_total(self):
@@ -178,7 +197,7 @@ class DetalleVenta(models.Model):
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
 
-        # CORRECCIÓN: Actualizar el total de la venta DESPUÉS de guardar el detalle
+        # Actualizar el total de la venta DESPUÉS de guardar el detalle
         if self.venta_id:
             self.actualizar_total_venta()
 

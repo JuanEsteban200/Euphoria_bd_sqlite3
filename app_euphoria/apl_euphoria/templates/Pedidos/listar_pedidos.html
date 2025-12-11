@@ -12,6 +12,55 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+    /* BOTÓN VER DETALLE (IGUAL A PEDIDOS) */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-gradient-primary:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  color: white;
+}
+
+.btn-gradient-primary:active {
+  transform: translateY(0);
+}
+
+/* ESTILO DEL MODAL (SECCIONES) */
+.detalle-pedido-section {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.detalle-pedido-section h6 {
+  color: #495057;
+  font-weight: 600;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-label { font-weight: 600; color: #6c757d; }
+.info-value { color: #212529; text-align: right; }
+
     .badge-pendiente { background-color: #FFA726 !important; }
     .badge-en-transito { background-color: #26A69A !important; }
     .badge-entregado { background-color: #4CAF50 !important; }
@@ -314,13 +363,15 @@
                         </div>
 
                         <div class="col-md-2 col-6">
-                            <label class="form-label">Fecha inicio</label>
-                            <input type="text" name="fecha_inicio" class="form-control form-control-sm flatpickr" value="{{ request.GET.fecha_inicio }}" placeholder="dd/mm/aaaa">
+                            <input type="date" name="fecha_inicio"
+       class="form-control form-control-sm"
+       value="{{ request.GET.fecha_inicio }}">
                         </div>
 
                         <div class="col-md-2 col-6">
-                            <label class="form-label">Fecha fin</label>
-                            <input type="text" name="fecha_fin" class="form-control form-control-sm flatpickr" value="{{ request.GET.fecha_fin }}" placeholder="dd/mm/aaaa">
+                            <input type="date" name="fecha_fin"
+       class="form-control form-control-sm"
+       value="{{ request.GET.fecha_fin }}">
                         </div>
 
                         <div class="col-md-2 col-6">
@@ -330,7 +381,7 @@
 
                         <div class="col-12 text-end">
                             <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary btn-sm">
-                                <i class="fas fa-eraser me-1"></i>Limpiar
+                                <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
                             </a>
                         </div>
                     </div>
@@ -466,49 +517,66 @@
                 </form>
             </div>
 
-<!-- MODAL DETALLE COMPLETO (CON FACTURA FÍSICA) -->
+<!-- MODAL DETALLE COMPLETO -->
 <div class="modal fade" id="modalDetallePedido" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Detalles del Pedido #<span id="numeroPedido"></span></h5>
+                <h5 class="modal-title">
+                    Detalles del Pedido #
+                    <span id="numeroPedido"></span>
+                </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+
             <div class="modal-body">
                 <div class="row">
+
+                    <!-- CLIENTE -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Información del Cliente</h6>
-                            <div class="info-row"><span class="info-label">Nombre:</span><span class="info-value" id="nombreCompleto"></span></div>
-                            <div class="info-row"><span class="info-label">Teléfono:</span><span class="info-value" id="telefono"></span></div>
-                            <div class="info-row"><span class="info-label">Correo:</span><span class="info-value" id="email"></span></div>
-                            <div class="info-row"><span class="info-label">Requiere factura física:</span><span class="info-value fw-bold" id="requiereFactura"></span></div>
+                            <div class="info-row"><span class="info-label">Nombre:</span><span id="nombreCompleto" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Teléfono:</span><span id="telefono" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Correo:</span><span id="email" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Requiere factura física:</span><span id="requiereFactura" class="info-value fw-bold"></span></div>
                         </div>
                     </div>
+
+                    <!-- DIRECCIÓN -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Dirección de Envío</h6>
-                            <div class="info-row"><span class="info-label">Dirección:</span><span class="info-value" id="direccion"></span></div>
-                            <div class="info-row"><span class="info-label">Secundaria:</span><span class="info-value" id="direccionSecundaria"></span></div>
-                            <div class="info-row"><span class="info-label">Ciudad:</span><span class="info-value" id="ciudad"></span></div>
-                            <div class="info-row"><span class="info-label">Departamento:</span><span class="info-value" id="departamento"></span></div>
+                            <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Ciudad:</span><span id="ciudad" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
                         </div>
                     </div>
+
+                    <!-- PEDIDO -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Información del Pedido</h6>
-                            <div class="info-row"><span class="info-label">Fecha:</span><span class="info-value" id="fechaPedido"></span></div>
-                            <div class="info-row"><span class="info-label">Método pago:</span><span class="info-value" id="metodoPago"></span></div>
-                            <div class="info-row"><span class="info-label">Estado pago:</span><span class="info-value" id="estadoPago"></span></div>
-                            <div class="info-row"><span class="info-label">Total:</span><span class="info-value fw-bold text-success" id="totalPedido"></span></div>
+                            <div class="info-row"><span class="info-label">Fecha:</span><span id="fechaPedido" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Método pago:</span><span id="metodoPago" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Estado pago:</span><span id="estadoPago" class="info-value"></span></div>
+                            <div class="info-row">
+                                <span class="info-label">Total:</span>
+                                <span id="totalPedido" class="info-value fw-bold text-success"></span>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- NOTAS -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Notas</h6>
                             <p id="notas" class="mb-0 text-muted">Sin notas</p>
                         </div>
                     </div>
+
+                    <!-- PRODUCTOS -->
                     <div class="col-12">
                         <div class="detalle-pedido-section">
                             <h6>Productos</h6>
@@ -527,14 +595,17 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
+
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
 </div>
+
 {% endblock %}
 {% block extra_scripts %}
 <script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
@@ -658,54 +729,53 @@ $(document).ready(function() {
     });
 
     // === VER DETALLE PEDIDO (TU CÓDIGO ORIGINAL, PERFECTO) ===
-    $(document).on('click', '.btn-ver-detalle', function() {
-        const url = $(this).data('url');
-        fetch(url)
-            .then(r => r.json())
-            .then(data => {
-                const p = data.pedido || {};
-                const d = data.detalles || [];
+    $(document).on('click', '.btn-ver-detalle', function () {
+    const url = $(this).data('url');
 
-                $('#numeroPedido').text(p.id || '—');
-                $('#nombreCompleto').text(p.nombre_completo || '—');
-                $('#telefono').text(p.telefono || '—');
-                $('#email').text(p.email || '—');
-                $('#requiereFactura').html(p.requiere_factura_fisica 
-                    ? '<span class="badge bg-success">SÍ</span>' 
-                    : '<span class="badge bg-secondary">No</span>');
-                $('#direccion').text(p.direccion || '—');
-                $('#direccionSecundaria').text(p.direccion_secundaria || 'No especificada');
-                $('#ciudad').text(p.ciudad || '—');
-                $('#departamento').text(p.departamento || '—');
-                $('#fechaPedido').text(p.fecha_creacion || '—');
-                $('#metodoPago').text(p.metodo_pago_display || p.metodo_pago || '—');
-                $('#estadoPago').text(
-                    p.estado_pago === 'pagado' ? 'Pagado' :
-                    p.estado_pago === 'no_pagado' ? 'No pagado' :
-                    p.estado_pago === 'pendiente_aprobacion' ? 'Pendiente' : (p.estado_pago || '—')
-                );
-                $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') + ' COP' : '—');
-                $('#notas').text(p.notas || 'Sin notas');
+    fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            const p = data.pedido || {};
+            const d = data.detalles || [];
 
-                let filas = '';
-                if (!d.length) {
-                    filas = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
-                } else {
-                    d.forEach(item => {
-                        const precio = parseFloat(item.precio_unitario || item.precio || 0);
-                        const subtotal = parseFloat(item.subtotal || (item.cantidad * precio));
-                        filas += `<tr>
-                            <td><strong>${item.producto?.nombre || item.producto_nombre || '—'}</strong></td>
-                            <td class="text-center">${item.cantidad}</td>
-                            <td class="text-end">${precio.toLocaleString('es-CO')}</td>
-                            <td class="text-end"><strong>${subtotal.toLocaleString('es-CO')}</strong></td>
-                        </tr>`;
-                    });
-                }
-                $('#listaProductos').html(filas);
-                new bootstrap.Modal('#modalDetallePedido').show();
+            $('#numeroPedido').text(p.id || '—');
+            $('#nombreCompleto').text(p.nombre_completo || '—');
+            $('#telefono').text(p.telefono || '—');
+            $('#email').text(p.email || '—');
+            $('#requiereFactura').html(
+                p.requiere_factura_fisica
+                    ? '<span class="badge bg-success">SÍ</span>'
+                    : '<span class="badge bg-secondary">No</span>'
+            );
+
+            $('#direccion').text(p.direccion || '—');
+            $('#direccionSecundaria').text(p.direccion_secundaria || '—');
+            $('#ciudad').text(p.ciudad || '—');
+            $('#departamento').text(p.departamento || '—');
+            $('#fechaPedido').text(p.fecha_creacion || '—');
+            $('#metodoPago').text(p.metodo_pago_display || '—');
+            $('#estadoPago').text(p.estado_pago || '—');
+            $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') : '—');
+            $('#notas').text(p.notas || 'Sin notas');
+
+            let html = '';
+            d.forEach(item => {
+                html += `
+                    <tr>
+                        <td><strong>${item.producto.nombre}</strong></td>
+                        <td class="text-center">${item.cantidad}</td>
+                        <td class="text-end">${item.precio_unitario}</td>
+                        <td class="text-end"><strong>${item.subtotal}</strong></td>
+                    </tr>
+                `;
             });
-    });
+
+            $('#listaProductos').html(html || '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>');
+
+            new bootstrap.Modal('#modalDetallePedido').show();
+        });
+});
+
 
     // === MENSAJES FLASH ===
     {% if messages %}

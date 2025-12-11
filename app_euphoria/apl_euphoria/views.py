@@ -1,5 +1,6 @@
 from django.db.models import Count, Sum
 from apl_euphoria.models import *
+from carrito.models import PedidoCarrito
 from django.contrib.auth.models import User
 from django.contrib.auth import logout
 from django.shortcuts import render, redirect, get_object_or_404
@@ -37,12 +38,12 @@ def dashboard(request):
     ultimo_cliente = Cliente.objects.order_by('-id_cliente').first()
     ultimo_producto = Producto.objects.order_by('-id_producto').first()
     ultima_venta = Venta.objects.order_by('-id_venta').first()
-    ultimo_pedido = Pedido.objects.order_by('-id_pedido').first()
+    ultimo_pedido = PedidoCarrito.objects.order_by('-id').first()
 
     # Si existen, derive estados legibles
     if ultimo_pedido:
         try:
-            estado_pedido_legible = dict(Pedido.ESTADO_CHOICES).get(ultimo_pedido.estado, 'No disponible')
+            estado_pedido_legible = dict(PedidoCarrito.ESTADO_ENVIO_CHOICES).get(ultimo_pedido.estado_envio, 'No disponible')
         except Exception:
             estado_pedido_legible = 'No disponible'
 
@@ -60,7 +61,7 @@ def dashboard(request):
     total_clientes = Cliente.objects.count()
     total_productos = Producto.objects.count()
     total_ventas = Venta.objects.count()
-    total_pedidos = Pedido.objects.count()
+    total_pedidos = PedidoCarrito.objects.count()
 
     # Gráfica: Ventas por mes (últimos 6 meses) - MODIFICADO
     hoy = timezone.now().date()
@@ -107,18 +108,10 @@ def dashboard(request):
         else:
             estado_pago_venta = 'Sin pagos registrados'
 
-    # Estado de pago del último pedido (si tiene venta asociada)
+    # Estado de pago del último pedido (se obtiene directamente del modelo PedidoCarrito)
     estado_pago_pedido = None
     if ultimo_pedido:
-        venta_pedido = Venta.objects.filter(id_pedido=ultimo_pedido).first()
-        if venta_pedido:
-            pagos = venta_pedido.pagos.all()
-            if pagos.exists():
-                estado_pago_pedido = pagos.last().get_estado_display()
-            else:
-                estado_pago_pedido = 'Sin pagos registrados'
-        else:
-            estado_pago_pedido = 'No asociado a venta'
+        estado_pago_pedido = ultimo_pedido.get_estado_pago_display()
 
     # Productos más vendidos (por cantidad en DetalleVenta)
     productos_mas_vendidos = (
@@ -501,6 +494,8 @@ Tik Tok: @euphoria
     response['Content-Disposition'] = f'attachment; filename="factura_euphoria_{venta.id_venta}.pdf"'
 
     return response
+
+
 def index(request):
     """
     Vista principal del ecommerce.
@@ -573,11 +568,12 @@ def gestion(request):
 
 def productos(request):
     productos = Producto.objects.all()
-    return render(request,'Pagina_ventas/productos.html',{'productos': productos})
+    return render(request, 'Pagina_ventas/productos.html', {'productos': productos})
 
 
 def ubicacion(request):
-    return render(request,'Pagina_ventas/ubicacion.html')
+    return render(request, 'Pagina_ventas/ubicacion.html')
+
 
 def comentario_view(request):
     return render(request, 'Pagina_ventas/comentarios.html')
@@ -644,7 +640,9 @@ def completar_datos_cliente(request):
             cliente_actualizado = form.save()
 
             # Sincronizar con User solo si el modelo Cliente tiene 'email'
-            if hasattr(cliente_actualizado, 'email') and cliente_actualizado.email and cliente_actualizado.email != getattr(request.user, 'email', None):
+            if hasattr(cliente_actualizado,
+                       'email') and cliente_actualizado.email and cliente_actualizado.email != getattr(request.user,
+                                                                                                       'email', None):
                 request.user.email = cliente_actualizado.email
                 request.user.save()
 
@@ -677,6 +675,7 @@ def logout_view(request):
     # Redirigir al index de la app (usar namespace si la app está incluida así)
     return redirect('apl_euphoria:index')
 
+
 # Vista auxiliar para debugging
 def debug_cliente(request):
     """Vista para debug - eliminar en producción"""
@@ -696,6 +695,7 @@ def debug_cliente(request):
         return HttpResponse(f"<pre>{debug_info}</pre>")
 
     return HttpResponse("Usuario no autenticado")
+
 
 def obtener_producto_detalle(request, producto_id):
     """Vista AJAX para obtener detalles de un producto"""
@@ -719,6 +719,8 @@ def obtener_producto_detalle(request, producto_id):
             'success': False,
             'message': 'Error al obtener el producto'
         })
+
+
 def _mask_email_simple(email):
     """Función auxiliar para enmascarar el email y guardarlo en sesión.
     Muestra los 2 primeros caracteres del usuario y enmascara el resto,
@@ -760,6 +762,7 @@ def _mask_email_simple(email):
     except Exception:
         return email
 
+
 @require_POST
 def save_password_reset_email(request):
     """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
@@ -772,6 +775,7 @@ def save_password_reset_email(request):
     request.session['password_reset_email'] = email
     request.session['password_reset_email_masked'] = _mask_email_simple(email)
     return JsonResponse({'status': 'ok'})
+
 
 @require_POST
 def check_reset_email(request):
@@ -803,18 +807,20 @@ def check_reset_email(request):
 
     return JsonResponse({'found': found, 'masked_email': masked})
 
+
 def clear_password_reset_email(request):
     """Limpia las claves de email de restablecimiento en la sesión."""
     request.session.pop('password_reset_email', None)
     request.session.pop('password_reset_email_masked', None)
     return JsonResponse({'status': 'ok'})
+
+
 # Vista de debugging para inspeccionar la sesión (temporal)
 def debug_reset_email(request):
     """Devuelve el valor actual de la clave en sesión (raw y masked). Útil para depurar."""
     raw = request.session.get('password_reset_email')
     masked = request.session.get('password_reset_email_masked')
     return HttpResponse(f"raw={raw!r} masked={masked!r}")
-
 
 
 def generar_factura_pedido_web_pdf(request, venta_id):
@@ -834,13 +840,19 @@ def generar_factura_pedido_web_pdf(request, venta_id):
     color_morado_header = colors.HexColor("#6A3969")
     color_borde = colors.HexColor('#CCCCCC')
 
-    style_factura_title = ParagraphStyle('FacturaTitle', parent=styles['Title'], fontSize=20, textColor=colors.black, spaceAfter=7, alignment=1, fontName='Helvetica-Bold')
-    style_factura_info = ParagraphStyle('FacturaInfo', parent=styles['Normal'], fontSize=10, textColor=colors.black, spaceAfter=2, alignment=1)
-    style_section_title = ParagraphStyle('SectionTitle', parent=styles['Normal'], fontSize=11, textColor=colors.black, spaceAfter=8, spaceBefore=10, fontName='Helvetica-Bold')
-    style_normal = ParagraphStyle('NormalStyle', parent=styles['Normal'], fontSize=10, textColor=colors.black, spaceAfter=3)
-    style_total = ParagraphStyle('TotalStyle', parent=styles['Normal'], fontSize=12, textColor=colors.black, spaceAfter=12, alignment=2, fontName='Helvetica-Bold')
+    style_factura_title = ParagraphStyle('FacturaTitle', parent=styles['Title'], fontSize=20, textColor=colors.black,
+                                         spaceAfter=7, alignment=1, fontName='Helvetica-Bold')
+    style_factura_info = ParagraphStyle('FacturaInfo', parent=styles['Normal'], fontSize=10, textColor=colors.black,
+                                        spaceAfter=2, alignment=1)
+    style_section_title = ParagraphStyle('SectionTitle', parent=styles['Normal'], fontSize=11, textColor=colors.black,
+                                         spaceAfter=8, spaceBefore=10, fontName='Helvetica-Bold')
+    style_normal = ParagraphStyle('NormalStyle', parent=styles['Normal'], fontSize=10, textColor=colors.black,
+                                  spaceAfter=3)
+    style_total = ParagraphStyle('TotalStyle', parent=styles['Normal'], fontSize=12, textColor=colors.black,
+                                 spaceAfter=12, alignment=2, fontName='Helvetica-Bold')
     style_notes = ParagraphStyle('NotesStyle', parent=styles['Normal'], fontSize=9, leading=12)
-    style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
+    style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9,
+                                   textColor=colors.HexColor('#8B4789'), alignment=2)
 
     # LOGO
     logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
@@ -858,7 +870,7 @@ def generar_factura_pedido_web_pdf(request, venta_id):
     elements.append(Spacer(1, 15))
 
     # LÍNEA DIVISORIA
-    elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0,0), (0,0), 1, color_borde)]))
+    elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0, 0), (0, 0), 1, color_borde)]))
     elements.append(Spacer(1, 12))
 
     # DATOS DEL PEDIDO
@@ -878,7 +890,7 @@ Número de guía: {pedido_web.numero_guia or 'Pendiente'}
 
     table_data = [[Paragraph(pedido_info.strip(), style_normal), Paragraph(pedido_info_derecha.strip(), style_normal)]]
     table = Table(table_data, colWidths=[250, 250])
-    table.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP')]))
+    table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP')]))
     elements.append(table)
     elements.append(Spacer(1, 15))
 
@@ -907,11 +919,11 @@ Teléfono: {pedido_web.telefono}
 
     productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
     productos_table.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), color_morado_header),
-        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-        ('GRID', (0,0), (-1,-1), 0.5, color_borde),
-        ('ALIGN', (2,1), (-1,-1), 'RIGHT'),
+        ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('GRID', (0, 0), (-1, -1), 0.5, color_borde),
+        ('ALIGN', (2, 1), (-1, -1), 'RIGHT'),
     ]))
     elements.append(productos_table)
     elements.append(Spacer(1, 15))
@@ -919,10 +931,10 @@ Teléfono: {pedido_web.telefono}
     # TOTAL
     total_table = Table([['', ''], ['Total:', f"${venta.total:,.2f}"]], colWidths=[400, 100])
     total_table.setStyle(TableStyle([
-        ('LINEABOVE', (1,1), (1,1), 1, color_borde),
-        ('ALIGN', (1,1), (1,1), 'RIGHT'),
-        ('FONTNAME', (0,1), (1,1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0,1), (1,1), 12),
+        ('LINEABOVE', (1, 1), (1, 1), 1, color_borde),
+        ('ALIGN', (1, 1), (1, 1), 'RIGHT'),
+        ('FONTNAME', (0, 1), (1, 1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 1), (1, 1), 12),
     ]))
     elements.append(total_table)
     elements.append(Spacer(1, 25))
@@ -932,7 +944,7 @@ Teléfono: {pedido_web.telefono}
     empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
 
     footer = Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220])
-    footer.setStyle(TableStyle([('VALIGN', (0,0), (-1,-1), 'TOP'), ('ALIGN', (1,0), (1,0), 'RIGHT')]))
+    footer.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT')]))
     elements.append(footer)
 
     # BORDE ROSA DELGADO (solo 2px)
@@ -951,16 +963,12 @@ Teléfono: {pedido_web.telefono}
     return response
 
 
-
-
-
-
 # ========= FACTURA PDF PARA PEDIDOS (igual que ventas pero para PedidoCarrito) =========
 def generar_factura_pedido_pdf(request, pedido_id):
     from apl_euphoria.models import PedidoCarrito as Pedido  # Cambia si tu modelo tiene otro nombre
-    
+
     pedido = get_object_or_404(Pedido, id_pedido=pedido_id)
-    
+
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
     elements = []
@@ -983,15 +991,18 @@ def generar_factura_pedido_pdf(request, pedido_id):
             except:
                 pass
     if not logo_found:
-        elements.append(Paragraph("EUPHORIA", ParagraphStyle('Title', fontSize=28, alignment=1, textColor=colors.HexColor("#8148c0"))))
+        elements.append(Paragraph("EUPHORIA", ParagraphStyle('Title', fontSize=28, alignment=1,
+                                                             textColor=colors.HexColor("#8148c0"))))
 
     elements.append(Paragraph("FACTURA DE PEDIDO", ParagraphStyle('Title', fontSize=20, alignment=1, spaceAfter=20)))
-    elements.append(Paragraph(f"PED-{str(pedido.id_pedido).zfill(6)} | {pedido.fecha_creacion.strftime('%d/%m/%Y')}", styles['Normal']))
+    elements.append(Paragraph(f"PED-{str(pedido.id_pedido).zfill(6)} | {pedido.fecha_creacion.strftime('%d/%m/%Y')}",
+                              styles['Normal']))
 
     # Cliente
     elements.append(Paragraph(f"<b>Cliente:</b> {pedido.nombre_completo}", styles['Normal']))
     elements.append(Paragraph(f"< گسترb>Email:</b> {pedido.email} | <b>Tel:</b> {pedido.telefono}", styles['Normal']))
-    elements.append(Paragraph(f"<b>Dirección:</b> {pedido.direccion}, {pedido.ciudad} - {pedido.departamento}", styles['Normal']))
+    elements.append(
+        Paragraph(f"<b>Dirección:</b> {pedido.direccion}, {pedido.ciudad} - {pedido.departamento}", styles['Normal']))
     elements.append(Spacer(1, 15))
 
     # Tabla de productos
@@ -1007,13 +1018,13 @@ def generar_factura_pedido_pdf(request, pedido_id):
 
     table = Table(data, colWidths=[280, 60, 80, 80])
     table.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), color_morado),
-        ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.grey),
-        ('BACKGROUND', (0,-1), (-1,-1), colors.HexColor("#f0e6ff")),
-        ('FONTNAME', (0,0), (-1,0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0,0), (-1,-1), 10),
-        ('ALIGN', (2,-1), (-1,-1), 'RIGHT'),
+        ('BACKGROUND', (0, 0), (-1, 0), color_morado),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor("#f0e6ff")),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('ALIGN', (2, -1), (-1, -1), 'RIGHT'),
     ]))
     elements.append(table)
     elements.append(Spacer(1, 30))

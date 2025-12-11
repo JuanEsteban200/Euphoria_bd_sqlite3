@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, Cliente
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
@@ -10,9 +10,10 @@ from django.core.serializers.json import DjangoJSONEncoder
 from decimal import Decimal
 import json
 from django.db import transaction
-import random
-import string
-
+from django.http import HttpResponseRedirect, JsonResponse
+from django.db.models import Q, Count, Sum
+from django.utils import timezone
+from datetime import datetime
 
 class DecimalEncoder(DjangoJSONEncoder):
     def default(self, obj):
@@ -21,29 +22,83 @@ class DecimalEncoder(DjangoJSONEncoder):
         return super().default(obj)
 
 
-# Formsets
 DetalleVentaFormSet = inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=0, can_delete=True)
 
 
-#@method_decorator(login_required, name='dispatch')
 class VentaListView(ListView):
     model = Venta
     template_name = "Ventas/lista_ventas.html"
     context_object_name = 'ventas'
     paginate_by = 10
 
+    def get_paginate_by(self, queryset):
+        per_page = self.request.GET.get('per_page', '10')
+        try:
+            return int(per_page)
+        except ValueError:
+            return 10
+
     def get_queryset(self):
-        # Optimizar consultas con select_related y prefetch_related
-        return self.model.objects.select_related(
+        queryset = self.model.objects.select_related(
             'id_vendedor',
             'id_cliente',
-            'id_pedido',
+            'id_pedido_web',
+            'id_pedido_web__cliente',
             'id_cliente__user'
         ).prefetch_related(
             'detalles__producto',
             'detalles__producto__categoria',
             'detalles__producto__marca'
-        ).order_by('-fecha', '-id_venta')
+        )
+
+        # === FILTRO POR TIPO DE VENTA ===
+        tipo_venta = self.request.GET.get('tipo_venta')
+        if tipo_venta == 'presencial':
+            queryset = queryset.filter(id_pedido_web__isnull=True)
+        elif tipo_venta == 'pedido_web':
+            queryset = queryset.filter(id_pedido_web__isnull=False)
+
+        # === FILTRO POR ESTADO DE PAGO ===
+        estado_pago = self.request.GET.get('estado_pago')
+        if estado_pago:
+            queryset = queryset.filter(estado_pago=estado_pago)
+
+        # === FILTRO POR FECHAS (CORREGIDO PARA INPUT TYPE="DATE") ===
+        fecha_inicio = self.request.GET.get('fecha_inicio')
+        fecha_fin = self.request.GET.get('fecha_fin')
+
+        if fecha_inicio:
+            try:
+                # Parsear formato YYYY-MM-DD que viene del input type="date"
+                fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d')
+                fecha_inicio_obj = timezone.make_aware(fecha_inicio_obj)
+                queryset = queryset.filter(fecha__gte=fecha_inicio_obj)
+            except (ValueError, TypeError):
+                pass
+
+        if fecha_fin:
+            try:
+                # Parsear formato YYYY-MM-DD que viene del input type="date"
+                fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d')
+                # Incluir todo el día hasta las 23:59:59
+                fecha_fin_obj = fecha_fin_obj.replace(hour=23, minute=59, second=59)
+                fecha_fin_obj = timezone.make_aware(fecha_fin_obj)
+                queryset = queryset.filter(fecha__lte=fecha_fin_obj)
+            except (ValueError, TypeError):
+                pass
+
+        # === BÚSQUEDA GENERAL ===
+        q = self.request.GET.get('q')
+        if q:
+            queryset = queryset.filter(
+                Q(id_venta__icontains=q) |
+                Q(id_cliente__nombre_completo__icontains=q) |
+                Q(id_cliente__user__email__icontains=q) |
+                Q(id_vendedor__nombre_completo__icontains=q) |
+                Q(metodo_pago__icontains=q)
+            )
+
+        return queryset.order_by('-fecha', '-id_venta')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -52,18 +107,33 @@ class VentaListView(ListView):
         context['venta_editar_url'] = 'apl_euphoria:venta_editar'
         context['venta_eliminar_url'] = 'apl_euphoria:venta_eliminar'
 
-        # Estructurar datos según lo que espera el template
+        # === ESTADÍSTICAS ===
+        todas_ventas = Venta.objects.all()
+        context['estadisticas'] = {
+            'total_ventas': todas_ventas.count(),
+            'presenciales': todas_ventas.filter(id_pedido_web__isnull=True).count(),
+            'pedidos_web': todas_ventas.filter(id_pedido_web__isnull=False).count(),
+            'pagado': todas_ventas.filter(estado_pago='PA').count(),
+            'pendiente': todas_ventas.filter(estado_pago='PE').count(),
+            'parcial': todas_ventas.filter(estado_pago='PC').count(),
+            'cancelado': todas_ventas.filter(estado_pago='CA').count(),
+        }
+
+        # === ENRIQUECER VENTAS CON INFORMACIÓN ADICIONAL ===
         ventas_estructuradas = []
         for venta in context['ventas']:
+            # Determinar si se puede editar o eliminar
+            # No se puede si está pagada (PA)
+            puede_editar_eliminar = venta.estado_pago != 'PA'
+
             item_dict = {
-                'venta': venta,  # El objeto venta completo
-                'tipo_venta': 'pedido' if venta.id_pedido_web else ('pedido_presencial' if venta.id_pedido else 'presencial'),
+                'venta': venta,
+                'tipo_venta': 'pedido_web' if venta.id_pedido_web else 'presencial',
+                'puede_editar_eliminar': puede_editar_eliminar,
                 'detalles_json': json.dumps([
                     {
                         'id': detalle.id,
-                        'producto': {
-                            'nombre': detalle.producto.nombre
-                        },
+                        'producto': {'nombre': detalle.producto.nombre},
                         'cantidad': float(detalle.cantidad),
                         'precio_unitario': float(detalle.precio_unitario),
                         'subtotal': float(detalle.subtotal)
@@ -72,38 +142,19 @@ class VentaListView(ListView):
             }
             ventas_estructuradas.append(item_dict)
 
-        # Reemplazar el contexto de ventas con la estructura correcta
         context['ventas'] = ventas_estructuradas
 
-        # Mantener también los datos JSON para DataTables si es necesario
-        ventas_data = []
-        for item in ventas_estructuradas:
-            venta = item['venta']
-            venta_dict = {
-                'id_venta': venta.id_venta,
-                'fecha': venta.fecha.strftime('%d/%m/%Y') if venta.fecha else '',
-                'vendedor': venta.id_vendedor.nombre_completo if venta.id_vendedor else 'Sin vendedor',
-                'cliente': venta.id_cliente.nombre_completo if venta.id_cliente else 'Cliente no especificado',
-                'metodo_pago': venta.get_metodo_pago_display() if venta.metodo_pago else 'No especificado',
-                'total': float(venta.total),
-                'tipo_venta': 'Pedido' if venta.id_pedido else 'Presencial',
-                'pedido_id': venta.id_pedido.id_pedido if venta.id_pedido else None,
-                'detalles': [
-                    {
-                        'producto_nombre': detalle.producto.nombre,
-                        'cantidad': detalle.cantidad,
-                        'precio_unitario': float(detalle.precio_unitario),
-                        'subtotal': float(detalle.subtotal)
-                    } for detalle in venta.detalles.all()
-                ]
-            }
-            ventas_data.append(venta_dict)
+        # === FILTROS ACTUALES ===
+        context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
+        context['filter_estado_pago'] = self.request.GET.get('estado_pago', '')
+        context['filter_q'] = self.request.GET.get('q', '')
+        context['per_page'] = self.request.GET.get('per_page', '10')
+        context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
+        context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
 
-        context['ventas_json'] = json.dumps(ventas_data, cls=DecimalEncoder)
         return context
 
 
-#@method_decorator(login_required, name='dispatch')
 class VentaCreateView(CreateView):
     model = Venta
     form_class = VentaForm
@@ -119,91 +170,46 @@ class VentaCreateView(CreateView):
         else:
             context['detalle_formset'] = DetalleVentaFormSet()
 
-        # Cargar productos para el formulario
+        # Cargar productos
         try:
             productos = Producto.objects.select_related('categoria', 'marca').filter(cantidades__gt=0)
             productos_list = []
-            for producto in productos:
-                producto_dict = {
-                    'id_producto': producto.id_producto,
-                    'nombre': producto.nombre,
-                    'precio': float(producto.precio),
-                    'cantidades': producto.cantidades,
-                    'categoria': producto.categoria.nombre if producto.categoria else '',
-                    'marca': producto.marca.nombre if producto.marca else ''
-                }
-                productos_list.append(producto_dict)
-
+            for p in productos:
+                productos_list.append({
+                    'id_producto': p.id_producto,
+                    'nombre': p.nombre,
+                    'precio': float(p.precio),
+                    'cantidades': p.cantidades,
+                    'categoria': p.categoria.nombre if p.categoria else '',
+                    'marca': p.marca.nombre if p.marca else ''
+                })
             context['productos_json'] = json.dumps(productos_list, cls=DecimalEncoder)
         except Exception as e:
             print(f"Error cargando productos: {e}")
             context['productos_json'] = json.dumps([])
 
-        # Cargar vendedores activos con nombre_completo
+        # Cargar vendedores
         try:
             vendedores = Vendedor.objects.filter(estado='A').values('id_vendedor', 'nombre_completo')
             context['vendedores_json'] = json.dumps(list(vendedores))
         except Exception as e:
-            print(f"Error cargando vendedores: {e}")
             context['vendedores_json'] = json.dumps([])
 
-        # Cargar clientes con nombre_completo
+        # Cargar clientes
         try:
             clientes = Cliente.objects.select_related('user').values(
                 'id_cliente', 'nombre_completo', 'numero_telefono', 'email'
             ).order_by('nombre_completo')
             context['clientes_json'] = json.dumps(list(clientes))
         except Exception as e:
-            print(f"Error cargando clientes: {e}")
             context['clientes_json'] = json.dumps([])
 
-        # Cargar pedidos disponibles para procesar
-        try:
-            pedidos_ya_procesados = Venta.objects.filter(
-                id_pedido__isnull=False
-            ).values_list('id_pedido', flat=True)
-
-            pedidos_queryset = Pedido.objects.select_related('id_cliente').prefetch_related(
-                'detalles__producto'
-            ).filter(
-                estado__in=['P', 'E']  # Pendiente y En proceso
-            ).exclude(
-                id_pedido__in=pedidos_ya_procesados
-            ).order_by('-fecha')
-
-            pedidos_list = []
-            for pedido in pedidos_queryset:
-                try:
-                    total_pedido = sum(
-                        detalle.cantidad * detalle.precio_unitario
-                        for detalle in pedido.detalles.all()
-                    )
-
-                    pedido_dict = {
-                        'id_pedido': pedido.id_pedido,
-                        'cliente_id': pedido.id_cliente.id_cliente,
-                        'cliente_nombre_completo': pedido.id_cliente.nombre_completo,  # Fixed: Changed from 'cliente_nombre'
-                        'fecha': pedido.fecha.strftime('%d/%m/%Y'),
-                        'estado': pedido.get_estado_display(),
-                        'total': float(total_pedido),
-                        'detalles': [
-                            {
-                                'producto_id': detalle.producto.id_producto,
-                                'producto_nombre': detalle.producto.nombre,
-                                'cantidad': detalle.cantidad,
-                                'precio_unitario': float(detalle.precio_unitario)
-                            } for detalle in pedido.detalles.all()
-                        ]
-                    }
-                    pedidos_list.append(pedido_dict)
-                except Exception as e:
-                    print(f"Error procesando pedido {pedido.id_pedido}: {e}")
-                    continue
-
-            context['pedidos_json'] = json.dumps(pedidos_list, cls=DecimalEncoder)
-        except Exception as e:
-            print(f"Error cargando pedidos: {e}")
-            context['pedidos_json'] = json.dumps([])
+        # Preservar productos cuando hay error de validación
+        if self.request.POST and self.request.POST.get('detalles_data'):
+            try:
+                context['detalles_preservados'] = self.request.POST.get('detalles_data')
+            except:
+                context['detalles_preservados'] = None
 
         return context
 
@@ -218,9 +224,14 @@ class VentaCreateView(CreateView):
             messages.error(self.request, 'Tipo de venta no válido.')
             return self.form_invalid(form)
 
+    def form_invalid(self, form):
+        context = self.get_context_data(form=form)
+        if self.request.POST.get('detalles_data'):
+            context['detalles_preservados'] = self.request.POST.get('detalles_data')
+        return self.render_to_response(context)
+
     def _procesar_venta_presencial(self, form):
         detalles_data_json = self.request.POST.get('detalles_data')
-
         if not detalles_data_json:
             messages.error(self.request, 'Debe agregar productos a la venta.')
             return self.form_invalid(form)
@@ -234,16 +245,16 @@ class VentaCreateView(CreateView):
             with transaction.atomic():
                 venta = form.save(commit=False)
                 venta.id_pedido = None
+                venta.id_pedido_web = None
                 venta.total = Decimal('0.00')
                 venta.save()
 
                 total_calculado = Decimal('0.00')
                 for detalle_data in detalles_data:
                     producto = Producto.objects.get(id_producto=detalle_data['producto'])
-
-                    # Verificar stock disponible
                     if producto.cantidades < detalle_data['cantidad']:
-                        raise ValueError(f'Stock insuficiente para {producto.nombre}')
+                        messages.error(self.request, f'Stock insuficiente para {producto.nombre}')
+                        raise ValueError("Stock insuficiente")
 
                     detalle = DetalleVenta(
                         venta=venta,
@@ -253,8 +264,6 @@ class VentaCreateView(CreateView):
                     )
                     detalle.save()
                     total_calculado += detalle.subtotal
-
-                    # Actualizar stock del producto
                     producto.cantidades -= detalle_data['cantidad']
                     producto.save()
 
@@ -262,10 +271,9 @@ class VentaCreateView(CreateView):
                 venta.save()
 
             messages.success(self.request, 'Venta creada exitosamente.')
-            return redirect(self.success_url)
+            return HttpResponseRedirect(self.success_url)
 
         except Exception as e:
-            print(f"Error en venta presencial: {e}")
             messages.error(self.request, f'Error al crear la venta: {str(e)}')
             return self.form_invalid(form)
 
@@ -273,17 +281,12 @@ class VentaCreateView(CreateView):
         try:
             with transaction.atomic():
                 venta = form.save(commit=False)
-
                 if not venta.id_pedido or not venta.id_cliente:
                     messages.error(self.request, 'Debe seleccionar un pedido válido.')
                     return self.form_invalid(form)
 
-                # Verificar estado del pedido
                 if venta.id_pedido.estado not in ['P', 'E']:
-                    messages.error(
-                        self.request,
-                        f'El pedido está en estado "{venta.id_pedido.get_estado_display()}" y no se puede procesar.'
-                    )
+                    messages.error(self.request, f'El pedido no se puede procesar.')
                     return self.form_invalid(form)
 
                 venta.total = Decimal('0.00')
@@ -291,40 +294,33 @@ class VentaCreateView(CreateView):
 
                 total_calculado = Decimal('0.00')
                 for detalle_pedido in venta.id_pedido.detalles.all():
-                    # Verificar stock
                     if detalle_pedido.producto.cantidades < detalle_pedido.cantidad:
-                        raise ValueError(f'Stock insuficiente para {detalle_pedido.producto.nombre}')
+                        messages.error(self.request, f'Stock insuficiente para {detalle_pedido.producto.nombre}')
+                        raise ValueError("Stock insuficiente")
 
-                    detalle_venta = DetalleVenta(
+                    DetalleVenta.objects.create(
                         venta=venta,
                         producto=detalle_pedido.producto,
                         cantidad=detalle_pedido.cantidad,
                         precio_unitario=detalle_pedido.precio_unitario
                     )
-                    detalle_venta.save()
-                    total_calculado += detalle_venta.subtotal
-
-                    # Actualizar stock
+                    total_calculado += detalle_pedido.subtotal
                     detalle_pedido.producto.cantidades -= detalle_pedido.cantidad
                     detalle_pedido.producto.save()
 
                 venta.total = total_calculado
                 venta.save()
-
-                # Cambiar estado del pedido a Completado
                 venta.id_pedido.estado = 'C'
                 venta.id_pedido.save()
 
             messages.success(self.request, f'Venta del pedido #{venta.id_pedido.id_pedido} procesada exitosamente.')
-            return redirect(self.success_url)
+            return HttpResponseRedirect(self.success_url)
 
         except Exception as e:
-            print(f"Error en venta por pedido: {e}")
-            messages.error(self.request, f'Error al procesar la venta: {str(e)}')
+            messages.error(self.request, f'Error al procesar venta por pedido: {str(e)}')
             return self.form_invalid(form)
 
 
-#@method_decorator(login_required, name='dispatch')
 class VentaUpdateView(UpdateView):
     model = Venta
     form_class = VentaForm
@@ -332,93 +328,120 @@ class VentaUpdateView(UpdateView):
     success_url = reverse_lazy('apl_euphoria:venta_lista')
     pk_url_kwarg = 'id_venta'
 
+    # Protección: no permitir editar si la venta está pagada
+    def dispatch(self, request, *args, **kwargs):
+        venta = self.get_object()
+        if venta.estado_pago == 'PA':
+            messages.error(request, 'No se puede editar una venta ya pagada.')
+            return redirect('apl_euphoria:venta_lista')
+        return super().dispatch(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = f'Editar Venta #{self.object.id_venta}'
-        context['es_venta_pedido'] = bool(self.object.id_pedido)
+        context['es_venta_pedido'] = bool(self.object.id_pedido or self.object.id_pedido_web)
 
-        if self.request.POST:
-            context['detalle_formset'] = DetalleVentaFormSet(
-                self.request.POST,
-                instance=self.object
+        # Productos disponibles (solo presenciales)
+        if not context['es_venta_pedido']:
+            productos = Producto.objects.values('id_producto', 'nombre', 'precio')
+            context['productos_json'] = json.dumps(list(productos), cls=DecimalEncoder)
+
+            # Detalles actuales para precargar en edición
+            detalles_existentes = self.object.detalles.values(
+                'producto__id_producto', 'producto__nombre',
+                'cantidad', 'precio_unitario'
             )
+            context['detalles_existentes_json'] = json.dumps([{
+                'producto': d['producto__id_producto'],
+                'nombre': d['producto__nombre'],
+                'cantidad': float(d['cantidad']),
+                'precio_unitario': float(d['precio_unitario'])
+            } for d in detalles_existentes], cls=DecimalEncoder)
         else:
-            context['detalle_formset'] = DetalleVentaFormSet(instance=self.object)
-
-        # Cargar datos necesarios para la edición
-        try:
-            productos = Producto.objects.select_related('categoria', 'marca')
-            productos_list = [
-                {
-                    'id_producto': p.id_producto,
-                    'nombre': p.nombre,
-                    'precio': float(p.precio),
-                    'cantidades': p.cantidades
-                } for p in productos
-            ]
-            context['productos_json'] = json.dumps(productos_list, cls=DecimalEncoder)
-        except Exception as e:
             context['productos_json'] = json.dumps([])
+            context['detalles_existentes_json'] = json.dumps([])
 
         return context
 
     def form_valid(self, form):
         try:
             with transaction.atomic():
-                # Restaurar stock de productos de detalles eliminados
-                detalles_originales = DetalleVenta.objects.filter(venta=self.object)
+                venta = form.save(commit=False)
 
-                # Procesar formset de detalles
-                detalle_formset = DetalleVentaFormSet(
-                    self.request.POST,
-                    instance=self.object
-                )
-
-                if detalle_formset.is_valid():
-                    # Guardar la venta
-                    venta = form.save(commit=False)
-
-                    # Restaurar stock de productos eliminados
-                    for detalle_original in detalles_originales:
-                        if not any(
-                            detalle_form.instance.id == detalle_original.id
-                            for detalle_form in detalle_formset.forms
-                            if detalle_form.instance.id
-                        ):
-                            # Este detalle fue eliminado, restaurar stock
-                            producto = detalle_original.producto
-                            producto.cantidades += detalle_original.cantidad
-                            producto.save()
-
-                    # Guardar detalles y calcular total
-                    detalle_formset.save()
-
-                    # Recalcular total
-                    total_calculado = sum(
-                        detalle.subtotal for detalle in venta.detalles.all()
-                    )
-                    venta.total = total_calculado
+                if venta.id_pedido or venta.id_pedido_web:
                     venta.save()
-
                     messages.success(self.request, 'Venta actualizada correctamente.')
-                    return redirect(self.success_url)
-                else:
-                    messages.error(self.request, 'Error en los detalles de la venta.')
+                    return HttpResponseRedirect(self.success_url)
+
+                # Venta presencial
+                detalles_json = self.request.POST.get('detalles_data', '[]')
+                detalles_data = json.loads(detalles_json)
+
+                if not detalles_data:
+                    messages.error(self.request, 'Debe agregar al menos un producto.')
                     return self.form_invalid(form)
 
+                # Restaurar stock anterior
+                for detalle in venta.detalles.all():
+                    producto = detalle.producto
+                    producto.cantidades += detalle.cantidad
+                    producto.save()
+
+                venta.detalles.all().delete()
+
+                total = Decimal('0.0')
+                for item in detalles_data:
+                    producto = Producto.objects.get(id_producto=item['producto'])
+                    cantidad = Decimal(str(item['cantidad']))
+
+                    if producto.cantidades < cantidad:
+                        messages.error(self.request, f'Stock insuficiente para {producto.nombre}')
+                        return self.form_invalid(form)
+
+                    detalle = DetalleVenta(
+                        venta=venta,
+                        producto=producto,
+                        cantidad=cantidad,
+                        precio_unitario=Decimal(str(item['precio_unitario']))
+                    )
+                    detalle.save()
+                    total += detalle.subtotal
+
+                    producto.cantidades -= cantidad
+                    producto.save()
+
+                venta.total = total
+                venta.save()
+
+                messages.success(self.request, 'Venta actualizada correctamente.')
+                return HttpResponseRedirect(self.success_url)
+
         except Exception as e:
-            print(f"Error actualizando venta: {e}")
             messages.error(self.request, f'Error al actualizar la venta: {str(e)}')
             return self.form_invalid(form)
 
+    def form_invalid(self, form):
+        # Al fallar, preservar los detalles para no perderlos
+        detalles_json = self.request.POST.get('detalles_data')
+        if detalles_json:
+            form.data = form.data.copy()
+            # Django no permite inyectar directamente, pero el JS lo restaurará desde el input hidden
+        return super().form_invalid(form)
 
-#@method_decorator(login_required, name='dispatch')
+
 class VentaDeleteView(DeleteView):
     model = Venta
     template_name = "Ventas/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:venta_lista')
     pk_url_kwarg = 'id_venta'
     context_object_name = 'venta'
+
+    def dispatch(self, request, *args, **kwargs):
+        venta = self.get_object()
+        if venta.estado_pago == 'PA':
+            messages.error(request, 'No se puede eliminar una venta ya pagada.')
+            return redirect('apl_euphoria:venta_lista')
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -427,24 +450,92 @@ class VentaDeleteView(DeleteView):
         return context
 
     def delete(self, request, *args, **kwargs):
+        print("\n" + "="*80)
+        print("*** [DEBUG] MÉTODO DELETE DE VENTADELETEVIEW EJECUTADO CORRECTAMENTE ***")
+        print("="*80 + "\n")
+
         try:
             with transaction.atomic():
                 venta = self.get_object()
+                venta_id = venta.id_venta
+                print(f"*** ELIMINANDO VENTA #{venta_id} ***")
 
-                # Restaurar stock de productos
                 for detalle in venta.detalles.all():
                     producto = detalle.producto
                     producto.cantidades += detalle.cantidad
                     producto.save()
 
-                # Si la venta está asociada a un pedido, cambiar estado del pedido
                 if venta.id_pedido:
-                    venta.id_pedido.estado = 'P'  # Volver a Pendiente
+                    venta.id_pedido.estado = 'P'
                     venta.id_pedido.save()
 
-                messages.success(request, f'Venta #{venta.id_venta} eliminada correctamente.')
-                return super().delete(request, *args, **kwargs)
+                messages.success(request, f'Venta #{venta_id} eliminada correctamente.')
+                print(f"*** MENSAJE SUCCESS AGREGADO ***")
+
+                response = super().delete(request, *args, **kwargs)
+                print("*** ELIMINACIÓN COMPLETADA ***\n")
+                return response
+
         except Exception as e:
-            print(f"Error eliminando venta: {e}")
-            messages.error(request, f'Error al eliminar la venta: {str(e)}')
-            return redirect(self.success_url)
+            print(f"*** ERROR: {e} ***\n")
+            messages.error(request, f'Error al eliminar: {str(e)}')
+            return HttpResponseRedirect(self.success_url)
+
+
+
+# ============================================================================
+# FUNCIÓN PARA DEVOLVER DATOS DEL PEDIDO WEB EN JSON (PARA EL MODAL)
+# ============================================================================
+def pedido_json(request, pedido_id):
+    """
+    Vista que devuelve los datos de un pedido web (PedidoCarrito) en formato JSON
+    """
+    from carrito.models import PedidoCarrito, DetallePedidoCarrito
+    
+    pedido = get_object_or_404(PedidoCarrito, id=pedido_id)
+    detalles = DetallePedidoCarrito.objects.filter(pedido=pedido).select_related('producto')
+    
+    # Intentar obtener el nombre completo de diferentes formas
+    nombre_completo = getattr(pedido, 'nombre_completo', None) or \
+                     getattr(pedido, 'cliente', None) and getattr(pedido.cliente, 'nombre_completo', 'Sin nombre') or \
+                     'Sin nombre'
+    
+    # Intentar obtener el teléfono
+    telefono = getattr(pedido, 'telefono', None) or \
+              getattr(pedido, 'telefono_contacto', None) or \
+              'Sin teléfono'
+    
+    # Intentar obtener el email
+    email = getattr(pedido, 'email', None) or \
+           (hasattr(pedido, 'cliente') and hasattr(pedido.cliente, 'email') and pedido.cliente.email) or \
+           'Sin email'
+    
+    return JsonResponse({
+        'pedido': {
+            'id': pedido.id,
+            'nombre_completo': nombre_completo,
+            'telefono': telefono,
+            'email': email,
+            'requiere_factura_fisica': getattr(pedido, 'requiere_factura_fisica', False) or getattr(pedido, 'requiere_factura', False),
+            'direccion': getattr(pedido, 'direccion', None) or getattr(pedido, 'direccion_entrega', 'Sin dirección'),
+            'direccion_secundaria': getattr(pedido, 'direccion_secundaria', '') or getattr(pedido, 'referencia_direccion', ''),
+            'ciudad': getattr(pedido, 'ciudad', 'Sin ciudad'),
+            'departamento': getattr(pedido, 'departamento', 'Sin departamento'),
+            'fecha_creacion': pedido.fecha.strftime('%d/%m/%Y %H:%M') if hasattr(pedido, 'fecha') else 'Sin fecha',
+            'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else 'Sin método',
+            'estado_pago': getattr(pedido, 'estado_pago', 'Pagado'),
+            'total': str(pedido.total) if hasattr(pedido, 'total') else '0',
+            'notas': getattr(pedido, 'notas', '') or getattr(pedido, 'observaciones', '') or ''
+        },
+        'detalles': [
+            {
+                'producto': {
+                    'nombre': detalle.producto.nombre
+                },
+                'cantidad': detalle.cantidad,
+                'precio_unitario': f'${float(detalle.precio_unitario):,.0f}',
+                'subtotal': f'${float(detalle.subtotal):,.0f}'
+            }
+            for detalle in detalles
+        ]
+    })

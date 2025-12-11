@@ -786,6 +786,39 @@ html.dark-mode body.dark-mode .material-icons,
 
 }
 
+html.dark-mode body.dark-mode .stats-card.stats-total,
+.dark-mode .stats-card.stats-total{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-presencial,
+.dark-mode .stats-card.stats-presencial{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pedido,
+.dark-mode .stats-card.stats-pedido{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pagado,
+.dark-mode .stats-card.stats-pagado{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-parcial,
+.dark-mode .stats-card.stats-parcial{
+    border: 2px solid #ffffff !important;
+}
+
+
+html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido,
+.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2) 100% !important;
+}
+
+
+
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
     background-color: #161719 !important; /* Fondo de los botones */
