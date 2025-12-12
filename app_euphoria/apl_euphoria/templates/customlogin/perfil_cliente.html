@@ -354,7 +354,7 @@
                 <div class="user-info">
                     <h1>¡Hola, {{ user.username }}!</h1>
                     <span class="user-role">
-                        <i class="fas fa-user"></i> {{ user|get_role_display }}
+                        <i class="fas fa-user"></i> {{ user.userrole.get_role_display }}
                     </span>
                 </div>
             </div>

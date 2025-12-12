@@ -11,30 +11,21 @@ from django.http import JsonResponse
 
 
 def superuser_or_admin_required(user):
-    """
-    Verifica que el usuario sea superusuario o tenga rol de administrador
-    """
     if not user.is_authenticated:
         return False
 
-    # Permitir superusuarios
     if user.is_superuser:
         return True
 
-    # Verificar si tiene rol de administrador
     try:
-        return hasattr(user, 'role') and user.role.is_admin()
+        return hasattr(user, 'userrole') and user.userrole.is_admin()
     except Exception:
         return False
 
-
 def get_profile_type(user):
-    """
-    Obtiene el tipo de perfil del usuario desde UserRole
-    """
     try:
-        if hasattr(user, 'role'):
-            return user.role.get_role_display()
+        if hasattr(user, 'userrole') and user.userrole:
+            return user.userrole.get_role_display()
     except Exception:
         pass
     return 'Sin rol asignado'
@@ -49,7 +40,7 @@ class UserListView(ListView):
     ordering = '-date_joined'
 
     def get_queryset(self):
-        queryset = User.objects.select_related('role').all()
+        queryset = User.objects.select_related('userrole').all()
 
         # --- FILTRO DE BÚSQUEDA GENERAL ---
         q = self.request.GET.get('q', '').strip()
@@ -64,14 +55,14 @@ class UserListView(ListView):
         # --- FILTRO POR ROL ---
         rol = self.request.GET.get('rol')
         if rol:
-            queryset = queryset.filter(role__role=rol)
+            queryset = queryset.filter(userrole__role=rol)
 
-        # --- FILTRO POR ESTADO ACTIVO ---
+        # --- FILTRO POR ESTADO ---
         activo = self.request.GET.get('activo')
         if activo in ('0', '1'):
             queryset = queryset.filter(is_active=bool(int(activo)))
 
-        # --- FILTRO POR STAFF ---
+        # --- FILTRO STAFF ---
         staff = self.request.GET.get('staff')
         if staff in ('0', '1'):
             queryset = queryset.filter(is_staff=bool(int(staff)))
@@ -246,33 +237,26 @@ def user_delete(request, pk):
 @login_required
 @user_passes_test(superuser_or_admin_required)
 def usuarios_datatable_json(request):
-    """
-    Vista que devuelve datos JSON para DataTables con server-side processing
-    """
     import logging
     logger = logging.getLogger(__name__)
     logger.info("=== Iniciando usuarios_datatable_json ===")
 
-    # Parámetros de DataTables
     draw = int(request.GET.get('draw', 1))
     start = int(request.GET.get('start', 0))
     length = int(request.GET.get('length', 10))
 
-    logger.info(f"Parámetros: draw={draw}, start={start}, length={length}")
     search_value = request.GET.get('search[value]', '').strip()
     order_column_index = int(request.GET.get('order[0][column]', 0))
     order_direction = request.GET.get('order[0][dir]', 'desc')
 
-    # Filtros personalizados
     q = request.GET.get('q', '').strip()
     rol = request.GET.get('rol', '')
     activo = request.GET.get('activo', '')
     staff = request.GET.get('staff', '')
 
-    # Construir queryset base con select_related para optimizar
-    queryset = User.objects.select_related('role').all()
+    queryset = User.objects.select_related('userrole').all()
 
-    # Aplicar filtros personalizados
+    # Filtros personalizados
     if q:
         queryset = queryset.filter(
             Q(username__icontains=q) |
@@ -282,7 +266,7 @@ def usuarios_datatable_json(request):
         )
 
     if rol:
-        queryset = queryset.filter(role__role=rol)
+        queryset = queryset.filter(userrole__role=rol)
 
     if activo in ('0', '1'):
         queryset = queryset.filter(is_active=bool(int(activo)))
@@ -290,7 +274,7 @@ def usuarios_datatable_json(request):
     if staff in ('0', '1'):
         queryset = queryset.filter(is_staff=bool(int(staff)))
 
-    # Aplicar búsqueda de DataTables (si existe)
+    # Búsqueda de DataTables
     if search_value:
         queryset = queryset.filter(
             Q(username__icontains=search_value) |
@@ -299,11 +283,9 @@ def usuarios_datatable_json(request):
             Q(last_name__icontains=search_value)
         )
 
-    # Total de registros
     records_total = User.objects.count()
     records_filtered = queryset.count()
 
-    # Ordenamiento
     order_columns = ['id', 'username', 'email', '', '', '']
     order_column = order_columns[order_column_index] if order_column_index < len(order_columns) else 'id'
 
@@ -312,51 +294,45 @@ def usuarios_datatable_json(request):
             order_column = f'-{order_column}'
         queryset = queryset.order_by(order_column)
 
-    # Paginación
     users = queryset[start:start + length]
 
-    # Construir datos para DataTables
     data = []
     for user in users:
-        # Determinar rol desde UserRole
         rol_display = 'Sin rol'
         rol_badge_class = 'bg-secondary'
         rol_icon = 'fa-user-circle'
 
         try:
-            if hasattr(user, 'role') and user.role:
-                rol_display = user.role.get_role_display()
+            if hasattr(user, 'userrole') and user.userrole:
+                rol_display = user.userrole.get_role_display()
 
-                # Asignar colores e iconos según el rol
-                if user.role.role == 'ADMIN':
+                if user.userrole.role == 'ADMIN':
                     rol_badge_class = 'bg-danger'
                     rol_icon = 'fa-user-shield'
-                elif user.role.role == 'VENDEDOR':
+                elif user.userrole.role == 'VENDEDOR':
                     rol_badge_class = 'bg-info'
                     rol_icon = 'fa-user-tie'
-                elif user.role.role == 'CLIENTE':
+                elif user.userrole.role == 'CLIENTE':
                     rol_badge_class = 'bg-success'
                     rol_icon = 'fa-user'
-                elif user.role.role == 'PROVEEDOR':
+                elif user.userrole.role == 'PROVEEDOR':
                     rol_badge_class = 'bg-warning'
                     rol_icon = 'fa-truck'
         except Exception as e:
             logger.warning(f"Error al obtener rol del usuario {user.username}: {e}")
 
-        # Badge de rol
         rol_html = f'''
             <span class="badge {rol_badge_class}">
                 <i class="fas {rol_icon} me-1"></i>{rol_display}
             </span>
         '''
 
-        # Badge de estado
-        if user.is_active:
-            estado_html = '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Activo</span>'
-        else:
-            estado_html = '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Inactivo</span>'
+        estado_html = (
+            '<span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Activo</span>'
+            if user.is_active
+            else '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Inactivo</span>'
+        )
 
-        # Botones de acción
         acciones_html = f'''
             <div class="btn-group" role="group">
                 <a class="btn btn-sm btn-primary"
@@ -392,15 +368,9 @@ def usuarios_datatable_json(request):
             acciones_html
         ])
 
-    # Respuesta JSON para DataTables
-    logger.info(f"Devolviendo {len(data)} usuarios. Total: {records_total}, Filtrados: {records_filtered}")
-
-    response_data = {
+    return JsonResponse({
         'draw': draw,
         'recordsTotal': records_total,
         'recordsFiltered': records_filtered,
         'data': data
-    }
-
-    logger.info("=== Fin usuarios_datatable_json ===")
-    return JsonResponse(response_data)
+    })

@@ -38,7 +38,7 @@ INSTALLED_APPS = [
 
     # Aplicaciones del proyecto (usar AppConfig para activar signals en ready())
     'apl_euphoria.apps.AplEuphoriaConfig',
-    'customlogin',
+    'customlogin.apps.CustomloginConfig',
     'carrito',
 ]
 

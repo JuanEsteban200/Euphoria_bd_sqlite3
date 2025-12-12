@@ -2,77 +2,83 @@
 Signals centralizados para la aplicación customlogin.
 Maneja la creación automática de roles y perfiles de cliente.
 """
-from django.db.models.signals import post_save
+import traceback
+import django.db.models.signals
 from django.dispatch import receiver
 from django.contrib.auth.models import User
 from django.db import transaction
 
 from allauth.account.signals import user_signed_up
 
-from .models import UserRole
+from customlogin.models import UserRole
 
 
 # ============================================
 # FUNCIONES AUXILIARES
 # ============================================
 
-def ensure_user_role(user, role='CLIENTE'):
-    """
-    Asegura que el usuario tenga un rol asignado.
-    Si no tiene rol, le asigna el rol especificado (CLIENTE por defecto).
+def ensure_user_role(user, role="CLIENTE"):
+    user_role, created = UserRole.objects.get_or_create(user=user)
 
-    Args:
-        user: Instancia de User
-        role: Rol a asignar ('CLIENTE', 'VENDEDOR', 'ADMIN', 'PROVEEDOR')
+    # Si ya tiene rol Asignado → NO lo cambies
+    if user_role.role != "SIN_ROL":
+        return user_role
 
-    Returns:
-        UserRole: La instancia del rol creada o existente
-    """
-    if user is None:
-        return None
-
-    role_obj, created = UserRole.objects.get_or_create(
-        user=user,
-        defaults={'role': role, 'is_active': True}
-    )
-
-    if created:
-        print(f"✅ [customlogin] Rol {role} creado para usuario: {user.username}")
-
-    return role_obj
+    # Si no tiene rol → asignar nuevo
+    user_role.role = role
+    user_role.save()
+    return user_role
 
 
 def ensure_cliente_profile(user):
     """
-    Crea el perfil Cliente si no existe.
-    Solo usa campos que existen en el modelo Cliente de apl_euphoria.
-
-    Args:
-        user: Instancia de User
-
-    Returns:
-        Cliente: La instancia del cliente creada o existente
+    Asegura que exista un perfil Cliente vinculado al user.
     """
+    print(f"🔍 [ensure_cliente_profile] INICIO - user: {user}")
+
     if user is None:
+        print(f"❌ [ensure_cliente_profile] ERROR: user es None!")
         return None
 
-    # Importación tardía para evitar imports circulares
+    print(f"🔍 [ensure_cliente_profile] User ID: {user.id}, Username: {user.username}")
+
+    # asegurar el rol cliente
+    print(f"🔍 [ensure_cliente_profile] Llamando ensure_user_role...")
+    ensure_user_role(user, 'CLIENTE')
+
     from apl_euphoria.models import Cliente
 
-    cliente, created = Cliente.objects.get_or_create(
-        user=user,
-        defaults={
-            'nombre_completo': user.get_full_name() or user.username,
-            'Tipo_documento': '',
-            'numero_documento': f"TEMP-{user.id}",
-            'numero_telefono': '',
-        }
-    )
+    # Verificar si ya existe un cliente
+    existing_cliente = Cliente.objects.filter(user=user).first()
+    if existing_cliente:
+        print(f"🔍 [ensure_cliente_profile] Cliente existente encontrado: ID={existing_cliente.id_cliente}")
+    else:
+        print(f"🔍 [ensure_cliente_profile] No existe cliente previo, se creará nuevo")
 
-    if created:
-        print(f"✅ [customlogin] Perfil Cliente creado para usuario: {user.username}")
+    try:
+        cliente, created = Cliente.objects.get_or_create(
+            user=user,
+            defaults={
+                'nombre_completo': user.get_full_name() or user.username,
+                'Tipo_documento': 'CC',
+                'numero_documento': f"TEMP-{user.id}",
+                'numero_telefono': '',
+            }
+        )
 
-    return cliente
+        if created:
+            print(f"✅ [ensure_cliente_profile] Perfil Cliente CREADO - ID: {cliente.id_cliente}")
+        else:
+            print(f"🔍 [ensure_cliente_profile] Cliente existente: ID={cliente.id_cliente} (no se creó nuevo)")
+
+        print(f"🔍 [ensure_cliente_profile] FIN - Retornando cliente ID: {cliente.id_cliente}")
+        return cliente
+
+    except Exception as e:
+        print(f"❌ [ensure_cliente_profile] ERROR: {e}")
+        traceback.print_exc()
+        raise
+
 
 
 # ============================================
@@ -87,21 +93,33 @@ def on_user_signed_up(request, user, **kwargs):
 
     Asigna automáticamente el rol CLIENTE y crea el perfil.
     """
-    print(f"🔔 [customlogin] Signal user_signed_up para: {user.username}")
+    print(f"=" * 50)
+    print(f"🔔 [on_user_signed_up] SIGNAL ACTIVADO!")
+    print(f"🔔 [on_user_signed_up] Usuario: {user.username} (ID: {user.id})")
+    print(f"🔔 [on_user_signed_up] Email: {user.email}")
+    print(f"🔔 [on_user_signed_up] kwargs: {kwargs}")
 
     try:
         with transaction.atomic():
             # Asignar rol de cliente
+            print(f"🔔 [on_user_signed_up] Llamando ensure_user_role...")
             role = ensure_user_role(user, 'CLIENTE')
+            print(f"🔔 [on_user_signed_up] Rol asignado: {role}")
 
             # Crear perfil de cliente
+            print(f"🔔 [on_user_signed_up] Llamando ensure_cliente_profile...")
             cliente = ensure_cliente_profile(user)
+            print(f"🔔 [on_user_signed_up] Cliente creado/encontrado: {cliente}")
 
-        print(f"✅ [customlogin] Registro completo para {user.username}")
+        print(f"✅ [on_user_signed_up] Registro completo para {user.username}")
+
+        # Verificación final
+        from customlogin.models import UserRole as UR
+        final_role = UR.objects.filter(user=user).first()
+        print(f"✅ [on_user_signed_up] Verificación final - Rol en BD: {final_role.role if final_role else 'NO EXISTE!'}")
 
     except Exception as e:
-        print(f"❌ [customlogin] Error en on_user_signed_up: {e}")
-        import traceback
+        print(f"❌ [on_user_signed_up] ERROR: {e}")
         traceback.print_exc()
 
 
@@ -109,7 +127,7 @@ def on_user_signed_up(request, user, **kwargs):
 # SIGNAL: CREACIÓN DE USUARIO DESDE ADMIN
 # ============================================
 
-@receiver(post_save, sender=User)
+@receiver(django.db.models.signals.post_save, sender=User)
 def on_user_created(sender, instance, created, **kwargs):
     """
     Signal que se ejecuta cuando se crea un usuario desde el admin de Django.

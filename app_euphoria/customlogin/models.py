@@ -21,7 +21,7 @@ class UserRole(models.Model):
     user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
-        related_name='role',
+        related_name='userrole',
         verbose_name='Usuario'
     )
     role = models.CharField(

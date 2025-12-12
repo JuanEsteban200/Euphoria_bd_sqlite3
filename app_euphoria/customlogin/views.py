@@ -2,6 +2,9 @@
 Vistas centralizadas de autenticación para customlogin.
 Maneja login, registro, logout y gestión de perfil de cliente.
 """
+import logging
+import traceback
+
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.models import User
@@ -12,7 +15,21 @@ from django.db import transaction
 from apl_euphoria.models import Cliente
 from apl_euphoria.forms import ClienteExtraForm
 from .models import UserRole
-from .signals import ensure_user_role, ensure_cliente_profile
+from customlogin.signals import ensure_user_role, ensure_cliente_profile
+
+# Configurar logger para debug
+logger = logging.getLogger(__name__)
+
+# También imprimir en consola para debug inmediato
+def debug_log(message, level='INFO'):
+    """Helper para logging y print simultáneo"""
+    print(f"🔍 [DEBUG-{level}] {message}")
+    if level == 'ERROR':
+        logger.error(message)
+    elif level == 'WARNING':
+        logger.warning(message)
+    else:
+        logger.info(message)
 
 
 # ============================================
@@ -25,32 +42,46 @@ def login_view(request):
     Permite login con username o email.
     Redirige según el rol del usuario.
     """
+    debug_log("=" * 50)
+    debug_log("INICIO login_view")
+    debug_log(f"Método: {request.method}")
+    debug_log(f"Usuario autenticado: {request.user.is_authenticated}")
+
     if request.user.is_authenticated:
+        debug_log(f"Usuario ya autenticado: {request.user.username}, redirigiendo...")
         return _redirect_by_role(request.user)
 
     if request.method == "POST":
         identifier = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
+        debug_log(f"POST recibido - identifier: {identifier}")
+
         if not identifier or not password:
+            debug_log("Campos vacíos detectados", "WARNING")
             messages.error(request, "Por favor ingresa usuario y contraseña")
             return render(request, "account/login.html")
 
+        debug_log("Intentando autenticar usuario...")
         user = _authenticate_user(request, identifier, password)
 
         if user is not None:
-            auth_login(request, user)
+            debug_log(f"✅ Usuario autenticado exitosamente: {user.username} (ID: {user.id})")
 
-            # Asegurar que tenga rol y perfil
-            ensure_user_role(user, 'CLIENTE')
-            ensure_cliente_profile(user)
+            auth_login(request, user)
+            debug_log("✅ Sesión iniciada con auth_login")
+
+
 
             messages.success(request, f"Bienvenido {user.username}")
+            debug_log("Redirigiendo por rol...")
             return _redirect_by_role(user)
 
+        debug_log("❌ Autenticación fallida - usuario o contraseña incorrectos", "WARNING")
         messages.error(request, "Usuario o contraseña incorrectos")
         return render(request, "account/login.html")
 
+    debug_log("Mostrando formulario de login (GET)")
     return render(request, "account/login.html")
 
 
@@ -66,16 +97,22 @@ def _authenticate_user(request, identifier, password):
     Returns:
         User o None
     """
+    debug_log(f"  _authenticate_user - identifier: {identifier}")
+
     # Intentar login por username
     user = authenticate(request, username=identifier, password=password)
+    debug_log(f"  Intento por username: {'✅ Éxito' if user else '❌ Fallido'}")
 
     if user is None:
         # Intentar login por email
+        debug_log("  Intentando autenticar por email...")
         try:
             user_obj = User.objects.get(email=identifier)
+            debug_log(f"  Usuario encontrado por email: {user_obj.username}")
             user = authenticate(request, username=user_obj.username, password=password)
+            debug_log(f"  Intento por email: {'✅ Éxito' if user else '❌ Fallido'}")
         except User.DoesNotExist:
-            pass
+            debug_log("  No se encontró usuario con ese email", "WARNING")
 
     return user
 
@@ -90,20 +127,30 @@ def _redirect_by_role(user):
     Returns:
         HttpResponseRedirect
     """
+    debug_log(f"  _redirect_by_role para: {user.username}")
+    debug_log(f"  Es superuser: {user.is_superuser}")
+
     if user.is_superuser:
+        debug_log("  → Redirigiendo a dashboard (superuser)")
         return redirect("apl_euphoria:dashboard")
 
     try:
         user_role = UserRole.objects.get(user=user)
+        debug_log(f"  UserRole encontrado: {user_role.role}")
+        debug_log(f"  is_admin: {user_role.is_admin()}, is_vendedor: {user_role.is_vendedor()}")
 
         if user_role.is_admin() or user_role.is_vendedor():
+            debug_log("  → Redirigiendo a dashboard (admin/vendedor)")
             return redirect("apl_euphoria:dashboard")
         else:
+            debug_log("  → Redirigiendo a index (cliente)")
             return redirect("index")
 
     except UserRole.DoesNotExist:
+        debug_log("  ⚠️ UserRole NO existe, creando rol CLIENTE...", "WARNING")
         # Si no tiene rol, asignar cliente y redirigir a index
-        UserRole.objects.create(user=user, role='CLIENTE')
+        new_role = UserRole.objects.create(user=user, role='CLIENTE')
+        debug_log(f"  ✅ Rol CLIENTE creado: {new_role}")
         return redirect("index")
 
 
@@ -129,7 +176,12 @@ def registro_view(request):
     Vista de registro de nuevos usuarios.
     Crea el usuario, asigna rol CLIENTE y crea perfil automáticamente.
     """
+    debug_log("=" * 50)
+    debug_log("INICIO registro_view")
+    debug_log(f"Método: {request.method}")
+
     if request.user.is_authenticated:
+        debug_log("Usuario ya autenticado, redirigiendo a index")
         return redirect('index')
 
     if request.method == 'POST':
@@ -138,9 +190,13 @@ def registro_view(request):
         password = request.POST.get('password', '')
         password_confirm = request.POST.get('password_confirm', '')
 
+        debug_log(f"Datos recibidos - username: {username}, email: {email}")
+
         # Validaciones
+        debug_log("Ejecutando validaciones...")
         errors = _validate_registration(username, email, password, password_confirm)
         if errors:
+            debug_log(f"❌ Validación fallida: {errors}", "WARNING")
             return render(request, 'account/login.html', {
                 'error': errors[0],
                 'show_register': True,
@@ -148,36 +204,74 @@ def registro_view(request):
                 'email': email
             })
 
+        debug_log("✅ Validaciones pasadas")
+
         try:
+            debug_log("Iniciando transacción atómica...")
             with transaction.atomic():
                 # Crear usuario
+                debug_log(f"Creando User: {username}...")
                 user = User.objects.create_user(
                     username=username,
                     email=email,
                     password=password
                 )
+                debug_log(f"✅ User creado - ID: {user.id}, username: {user.username}")
 
                 # Asignar rol de CLIENTE
-                ensure_user_role(user, 'CLIENTE')
+                debug_log("Llamando ensure_user_role...")
+                try:
+                    role = ensure_user_role(user, 'CLIENTE')
+                    debug_log(f"✅ ensure_user_role completado: {role}")
+                    debug_log(f"   Rol asignado: {role.role if role else 'None'}")
+                except Exception as e:
+                    debug_log(f"❌ ERROR en ensure_user_role: {e}", "ERROR")
+                    traceback.print_exc()
+                    raise
 
                 # Crear perfil de cliente
-                ensure_cliente_profile(user)
+                debug_log("Llamando ensure_cliente_profile...")
+                try:
+                    cliente = ensure_cliente_profile(user)
+                    debug_log(f"✅ ensure_cliente_profile completado: {cliente}")
+                    debug_log(f"   Cliente ID: {cliente.id_cliente if cliente else 'None'}")
+                except Exception as e:
+                    debug_log(f"❌ ERROR en ensure_cliente_profile: {e}", "ERROR")
+                    traceback.print_exc()
+                    raise
+
+            debug_log("✅ Transacción atómica completada")
+
+            # Verificar que el rol se guardó correctamente
+            debug_log("Verificando rol guardado...")
+            try:
+                saved_role = UserRole.objects.get(user=user)
+                debug_log(f"✅ Rol verificado en BD: {saved_role.role}")
+            except UserRole.DoesNotExist:
+                debug_log("❌ ERROR: UserRole NO existe después de ensure_user_role!", "ERROR")
 
             # Autenticar e iniciar sesión
+            debug_log("Autenticando usuario recién creado...")
             user = authenticate(request, username=username, password=password)
             if user is not None:
+                debug_log(f"✅ Autenticación exitosa para: {user.username}")
                 auth_login(request, user)
+                debug_log("✅ Sesión iniciada")
                 messages.success(
                     request,
                     f'¡Bienvenido {username}! Tu cuenta ha sido creada exitosamente.'
                 )
+                debug_log("Redirigiendo a perfil_cliente...")
                 return redirect('customlogin:perfil_cliente')
+            else:
+                debug_log("⚠️ Autenticación fallida post-registro", "WARNING")
 
             messages.success(request, 'Registro exitoso. Por favor, inicia sesión.')
             return redirect('customlogin:login')
 
         except Exception as e:
-            print(f"❌ Error en registro: {e}")
+            debug_log(f"❌ ERROR CRÍTICO en registro: {e}", "ERROR")
+            traceback.print_exc()
             return render(request, 'account/login.html', {
                 'error': 'Ocurrió un error al crear la cuenta. Inténtalo de nuevo.',
                 'show_register': True,
@@ -185,6 +279,7 @@ def registro_view(request):
                 'email': email
             })
 
+    debug_log("Mostrando formulario de registro (GET)")
     return render(request, 'account/login.html', {'show_register': True})
 
 
