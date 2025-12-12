@@ -130,6 +130,14 @@
         {% endif %}
     </div>
 
+    <!-- Botón para ver todos los productos -->
+    <div class="view-all-container">
+        <a href="{% url 'apl_euphoria:productos' %}" class="btn-view-all">
+            <span>Ver mas</span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
 <!-- Modal Detalles del Producto -->
 <div id="modalProducto" class="modal">
   <div class="modal-content">
@@ -480,9 +488,59 @@
     font-size: 1.2em;
 }
 
+/* Contenedor del botón para ver todos los productos */
+.view-all-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+    padding: 0 20px;
+}
+
+.btn-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-view-all:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.btn-view-all i {
+    font-size: 1em;
+    transition: transform 0.3s ease;
+}
+
+.btn-view-all:hover i {
+    transform: translateX(5px);
+}
+
 @media (max-width: 420px) {
     .meta-inline { font-size: 0.9rem; }
     .product-price { font-size: 0.88rem; }
+
+    .view-all-container {
+        margin-top: 40px;
+    }
+
+    .btn-view-all {
+        padding: 14px 32px;
+        font-size: 1em;
+    }
 }
 
 /* === MODAL DETALLES DE PRODUCTO (FIJO SIN SCROLL) === */
@@ -761,7 +819,6 @@
 .modal-buttons .btn-add-cart {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  border: none;
 }
 
 .modal-buttons .btn-add-cart:hover:not(:disabled) {
@@ -964,7 +1021,7 @@ function verProducto(productoId) {
           cantidadesElement.classList.add('cantidades-disponible');
           cantidadesElement.textContent = `✓ Disponible (${cantidades} unidades)`;
         } else if (cantidades > 0) {
-          cantidadesElement.classList.add('catidades-limitado');
+          cantidadesElement.classList.add('cantidades-limitado');
           cantidadesElement.textContent = `⚠ Pocas unidades (${cantidades} disponibles)`;
         } else {
           cantidadesElement.classList.add('cantidades-agotado');

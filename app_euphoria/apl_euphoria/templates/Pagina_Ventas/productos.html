@@ -19,8 +19,8 @@
 
   <!-- Barra de filtros -->
   <form id="filtrosForm" method="get" class="container mb-3">
-    <div class="row g-2 align-items-end">
-      <div class="col-12 col-md-4">
+    <div class="filters-bar">
+      <div class="filter-item">
         <label for="marca" class="form-label">Marca</label>
         <select id="marca" name="marca" class="form-select">
           <option value="">Todas las marcas</option>
@@ -29,7 +29,8 @@
           {% endfor %}
         </select>
       </div>
-      <div class="col-12 col-md-4">
+
+      <div class="filter-item">
         <label for="categoria" class="form-label">Categoría</label>
         <select id="categoria" name="categoria" class="form-select">
           <option value="">Todas las categorías</option>
@@ -38,7 +39,8 @@
           {% endfor %}
         </select>
       </div>
-      <div class="col-12 col-md-4">
+
+      <div class="filter-item">
         <label for="orden" class="form-label">Ordenar por</label>
         <select id="orden" name="orden" class="form-select">
           <option value="recientes" {% if orden_seleccionado == 'recientes' %}selected{% endif %}>Más recientes</option>
@@ -48,13 +50,13 @@
           <option value="nombre_desc" {% if orden_seleccionado == 'nombre_desc' %}selected{% endif %}>Nombre: Z-A</option>
         </select>
       </div>
-      <div class="col-12 col-md-4 d-flex gap-2">
-        <!-- Botón de aplicar filtros eliminado; filtrado es automático -->
+
+      <div class="filter-item filter-action">
+        <label class="form-label invisible">Acción</label>
         <a href="{% url 'apl_euphoria:productos' %}" class="btn btn-view w-100">Limpiar</a>
       </div>
-    </div>
-    <div class="row mt-2">
-      <div class="col-12 text-end text-muted">
+
+      <div class="filters-count">
         <small>{{ total_resultados }} resultados</small>
       </div>
     </div>
@@ -202,12 +204,12 @@ body.productos-page {
 
 #productos .products-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 40px; /* Mantener original */
 }
 
 #productos .products-header h1 {
   font-size: 2.5em;
-  color: #ef5ffc;
+  color: black;
   font-weight: 700;
   margin-bottom: 10px;
   text-shadow: none;
@@ -226,6 +228,7 @@ body.productos-page {
     gap: 30px;
     max-width: 1200px;
     margin: 0 auto;
+    padding-top: 10px; /* Añadido padding superior */
 }
 
 .product-card {
@@ -392,7 +395,7 @@ body.productos-page {
 }
 
 .btn-view:hover {
-    background: #667eea;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     transform: translateY(-2px);
     border-color: #667eea; /* Mantener borde al hover */
@@ -422,11 +425,16 @@ body.productos-page {
 
     .products-header h1 {
       font-size: 2em;
-      color: #ef5ffc; /* Mantener color rosado en responsive */
+      color: black; /* Mantener color rosado en responsive */
     }
 
     .products-header p {
       font-size: 1em;
+    }
+
+    .filters-bar {
+      margin-bottom: 25px; /* Ajustado para móvil */
+      padding: 0; /* Sin padding en móvil */
     }
 
     .products-container {
@@ -454,11 +462,72 @@ body.productos-page {
 
   .products-header h1 {
     font-size: 1.8em;
-    color: #ef5ffc; /* Mantener color rosado en móviles */
+    color: black; /* Mantener color en móviles */
+  }
+
+  .filters-bar {
+    margin-bottom: 20px; /* Ajustado para móvil pequeño */
+    padding: 0; /* Sin padding */
   }
 }
 
-/* === MODAL DETALLES DE PRODUCTO (FIJO SIN SCROLL) === */
+/* ===== Estilos para filtros horizontales alineados ===== */
+.filters-bar {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  max-width: 1200px;
+  margin: 0 auto 30px; /* Mayor separación inferior */
+  padding: 0; /* Sin padding */
+  background: transparent; /* Sin fondo */
+  border-radius: 0; /* Sin bordes redondeados */
+  box-shadow: none; /* Sin sombra */
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  flex: 1 1 200px;
+}
+
+.filter-action {
+  min-width: 120px;
+  flex: 0 1 120px;
+}
+
+.filter-item label {
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #333;
+  font-size: 0.9em;
+}
+
+.filter-item label.invisible {
+  visibility: hidden;
+  margin-bottom: 5px;
+}
+
+/* Ajustar altura del botón para que coincida con los select */
+.filter-action .btn-view {
+  height: 38px; /* Misma altura que los form-select de Bootstrap */
+  padding: 0.375rem 0.75rem; /* Padding estándar de Bootstrap */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filters-count {
+  margin-left: auto;
+  color: #666;
+  align-self: flex-end;
+  font-size: 0.95rem;
+  padding-bottom: 10px;
+  white-space: nowrap;
+}
+
+/* Estilos para el modal de producto */
 .modal {
   display: none;
   position: fixed;
