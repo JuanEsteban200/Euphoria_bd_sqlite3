@@ -440,28 +440,17 @@ class VentaDeleteView(DeleteView):
     def dispatch(self, request, *args, **kwargs):
         venta = self.get_object()
         if venta.estado_pago == 'PA':
-            messages.error(request, 'No se puede eliminar una venta ya pagada.')
-            return redirect('apl_euphoria:venta_lista')
+            return redirect(
+                f"{reverse_lazy('apl_euphoria:venta_lista')}?alert_type=error&alert_message=No+se+puede+eliminar+una+venta+ya+pagada")
         return super().dispatch(request, *args, **kwargs)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = f'Eliminar Venta #{self.object.id_venta}'
-        context['cancelar_url'] = reverse_lazy('apl_euphoria:venta_lista')
-        return context
-
     def delete(self, request, *args, **kwargs):
-        # ESTE PRINT DEBE APARECER EN LA TERMINAL
-        print("*****************************************************************")
-        print("*** [DEBUG] ENTRANDO AL MÉTODO DELETE DE VENTADELETEVIEW CORRECTO ***")
-        print("*****************************************************************")
-
         try:
             with transaction.atomic():
                 venta = self.get_object()
                 venta_id = venta.id_venta
-                print(f"[DEBUG] Eliminando venta #{venta_id}")
 
+                # Devolver stock
                 for detalle in venta.detalles.all():
                     producto = detalle.producto
                     producto.cantidades += detalle.cantidad
@@ -471,17 +460,14 @@ class VentaDeleteView(DeleteView):
                     venta.id_pedido.estado = 'P'
                     venta.id_pedido.save()
 
-                messages.success(request, f'Venta #{venta_id} eliminada correctamente.')
-                print(f"[DEBUG] MENSAJE SUCCESS AGREGADO PARA VENTA #{venta_id}")
+                venta.delete()
 
-                response = super().delete(request, *args, **kwargs)
-                print("[DEBUG] ELIMINACIÓN COMPLETADA")
-                return response
+                # Redirigir con parámetros GET
+                return redirect(
+                    f"{self.success_url}?alert_type=success&alert_message=Venta+{venta_id}+eliminada+correctamente")
 
         except Exception as e:
-            print(f"[DEBUG] ERROR EN DELETE: {e}")
-            messages.error(request, f'Error al eliminar: {str(e)}')
-            return HttpResponseRedirect(self.success_url)
+            return redirect(f"{self.success_url}?alert_type=error&alert_message=Error+al+eliminar+la+venta%3A+{str(e)}")
 
 
 # ============================================================================
