@@ -194,6 +194,7 @@ urlpatterns = [
     path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar'),
 
     # Backup URLs
+    # queso
     path('backups/', BackupListView.as_view(), name='backup_lista'),
     path('backups/crear/', crear_backup, name='backup_crear'),
     path('backups/subir/', subir_backup, name='backup_subir'),
