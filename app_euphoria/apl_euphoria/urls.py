@@ -24,6 +24,8 @@ from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 
 )
+from apl_euphoria.views import generar_factura_pedido_pdf
+from apl_euphoria.views import generar_factura_pedido_web_pdf
 
 app_name = 'apl_euphoria'
 
@@ -33,6 +35,16 @@ urlpatterns = [
 # Exportar Productos Excel
     path("exportar/productos/excel/", views_export.exportar_productos_excel, name="exportar_productos_excel"),
     path("exportar/productos/pdf/", views_export.exportar_productos_pdf, name="exportar_productos_pdf"),
+    path("exportar/CategoriaProducto/excel/", views_export.exportar_CategoriaProducto_excel, name="exportar_CategoriaProducto_excel"),
+    path("exportar/MarcaCosmetico/excel/", views_export.exportar_MarcaCosmetico_excel, name="exportar_MarcaCosmetico_excel"),
+    path("exportar/promocion/excel/", views_export.exportar_promocion_excel, name="exportar_promocion_excel"),
+    path("exportar/compra/excel/", views_export.exportar_compra_excel, name="exportar_compra_excel"),
+    path("exportar/proveedor/excel/", views_export.exportar_proveedor_excel, name="exportar_proveedor_excel"),
+    path("exportar/cliente/excel/", views_export.exportar_cliente_excel, name="exportar_cliente_excel"),
+    path("exportar/administrador/excel/", views_export.exportar_administrador_excel, name="exportar_administrador_excel"),
+    path("exportar/vendedor/excel/", views_export.exportar_vendedor_excel, name="exportar_vendedor_excel"),
+    path("exportar/usuarios/excel/", views_export.exportar_usuarios_excel, name="exportar_usuarios_excel"),
+    path("exportar/ventas/excel/", views_export.exportar_ventas_excel, name="exportar_ventas_excel"),
 
 # Generar Factura PDF
     path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
@@ -87,6 +99,8 @@ urlpatterns = [
     path('autocomplete/metodo-pago/', MetodoPagoAutocomplete.as_view(), name='metodo-pago-autocomplete'),
     path('autocomplete/vendedor/', VendedorAutocomplete.as_view(), name='vendedor-autocomplete'),
     path('pedido/<int:pk>/toggle-activo/', PedidoToggleActivoView.as_view(), name='pedido_toggle_activo'),
+    path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
+    path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
 
 
     # Detalle Pedido URLs

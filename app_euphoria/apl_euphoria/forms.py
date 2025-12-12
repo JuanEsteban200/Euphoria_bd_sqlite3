@@ -865,11 +865,12 @@ class DetalleVentaForm(forms.ModelForm):
 class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
-        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
+        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'estado_pago', 'fecha', 'id_pedido']
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
+            'metodo_pago': forms.Select(attrs={'class': 'form-control'}),
+            'estado_pago': forms.Select(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
@@ -881,9 +882,17 @@ class VentaForm(forms.ModelForm):
         self.fields['id_cliente'].required = self.es_venta_pedido
         self.fields['id_pedido'].required = self.es_venta_pedido
 
-        # CORREGIDO: Cambiamos 'estado' por 'estado_pago'
+        # Estado de pago siempre es requerido
+        self.fields['estado_pago'].required = True
+
+        # Filtrar método de pago: quitar "Contra entrega" (CE) para ventas presenciales
+        if 'metodo_pago' in self.fields:
+            # Obtener todas las opciones excepto 'CE'
+            metodo_pago_choices = [choice for choice in MetodoPago.choices if choice[0] != 'CE']
+            self.fields['metodo_pago'].widget.choices = [('', '---------')] + metodo_pago_choices
+
         pedidos_disponibles = Pedido.objects.filter(
-            estado_pago__in=['P', 'C']  # ← AQUÍ ESTABA EL ERROR
+            estado_pago__in=['P', 'C']
         ).exclude(
             id_pedido__in=Venta.objects.filter(
                 id_pedido__isnull=False
@@ -916,6 +925,7 @@ class VentaForm(forms.ModelForm):
         cleaned_data = super().clean()
         id_cliente = cleaned_data.get('id_cliente')
         id_pedido = cleaned_data.get('id_pedido')
+        estado_pago = cleaned_data.get('estado_pago')
 
         tipo_venta = self.data.get('tipo_venta_hidden')
         es_venta_pedido_field = self.data.get('es_venta_pedido')
@@ -926,13 +936,16 @@ class VentaForm(forms.ModelForm):
         else:
             es_venta_pedido = self.es_venta_pedido
 
+        # Validar estado de pago
+        if not estado_pago:
+            self.add_error('estado_pago', 'Debe seleccionar un estado de pago.')
+
         if es_venta_pedido:
             if not id_pedido:
                 self.add_error('id_pedido', 'Debe seleccionar un pedido para este tipo de venta.')
             if not id_cliente:
                 self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
 
-            # CORREGIDO: Cambiamos id_pedido.estado por id_pedido.estado_pago
             if id_pedido and id_pedido.estado_pago not in ['P', 'C']:
                 self.add_error('id_pedido',
                                f'El pedido seleccionado está en estado "{id_pedido.get_estado_pago_display()}" y no se puede procesar.')

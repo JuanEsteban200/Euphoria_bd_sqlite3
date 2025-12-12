@@ -79,11 +79,6 @@ class PedidoCarrito(models.Model):
         ('pagado', 'Pagado'),
         ('reembolsado', 'Reembolsado'),
     ]
-    estado_pago = models.CharField(
-        max_length=20,
-        choices=ESTADO_PAGO_CHOICES,
-        default='no_pagado'
-    )
 
     # 🔹 MÉTODO DE PAGO (NUEVO)
     METODO_PAGO_CHOICES = [
@@ -117,6 +112,11 @@ class PedidoCarrito(models.Model):
 
     activo = models.BooleanField(default=True, verbose_name='activo',
                                  help_text="Si está desactivado, no aparece en el listado principal")
+
+    guia_enviada = models.BooleanField(default=False, verbose_name="Correo de envío enviado")
+    venta_generada = models.BooleanField(default=False, help_text="Indica si ya se creó la venta/factura")
+    numero_factura = models.CharField(max_length=20, blank=True, null=True, help_text="Ej: F-000123")
+    fecha_facturacion = models.DateField(null=True, blank=True, help_text="Fecha en que se generó la factura")
 
     correo_factura_enviado = models.BooleanField(
         default=False,
@@ -174,7 +174,6 @@ class PedidoCarrito(models.Model):
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
-
 
 class DetallePedidoCarrito(models.Model):
     """Modelo para los detalles de cada pedido"""

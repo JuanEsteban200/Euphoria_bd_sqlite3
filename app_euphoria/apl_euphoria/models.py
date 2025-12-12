@@ -136,31 +136,64 @@ class Vendedor(models.Model):
 
 
 class Venta(models.Model):
+    # Choices para estado de pago
+    ESTADO_PAGO_CHOICES = [
+        ('PE', 'Pendiente'),
+        ('PA', 'Pagado'),
+        ('PC', 'Parcial'),
+        ('CA', 'Cancelado'),
+    ]
+
     id_venta = models.AutoField(primary_key=True)
-    id_vendedor = models.ForeignKey('Vendedor', on_delete=models.CASCADE)
+
+    id_vendedor = models.ForeignKey(
+        'Vendedor',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
     metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
+
+    # NUEVO CAMPO
+    estado_pago = models.CharField(
+        max_length=2,
+        choices=ESTADO_PAGO_CHOICES,
+        default='PE',
+        verbose_name='Estado de Pago'
+    )
+
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     fecha = models.DateField()
-    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)  # Permitir nulos
+
+    id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)
+    id_pedido_web = models.ForeignKey(
+        'carrito.PedidoCarrito',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Pedido web origen"
+    )
 
     def __str__(self):
         return f"Venta {self.id_venta}"
 
     def save(self, *args, **kwargs):
-        # CORRECCIÓN: No calcular total automáticamente en save()
-        # El total se calculará manualmente en las views
+        # Si es pedido web, automáticamente está pagado
+        if self.id_pedido_web and not self.estado_pago:
+            self.estado_pago = 'PA'
         super().save(*args, **kwargs)
 
     def calcular_total(self):
-        """Método separado para calcular el total"""
-        if self.pk:  # Solo si ya tiene ID
+        if self.pk:
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
+
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey('Producto', on_delete=models.CASCADE)
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
     cantidad = models.IntegerField(default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
@@ -170,7 +203,7 @@ class DetalleVenta(models.Model):
         self.subtotal = self.cantidad * self.precio_unitario
         super().save(*args, **kwargs)
 
-        # CORRECCIÓN: Actualizar el total de la venta DESPUÉS de guardar el detalle
+        # Actualizar el total de la venta DESPUÉS de guardar el detalle
         if self.venta_id:
             self.actualizar_total_venta()
 

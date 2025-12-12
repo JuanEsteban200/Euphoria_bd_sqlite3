@@ -1,4 +1,4 @@
-{% extends 'body.html' %}
+listo asi quedo el listar : {% extends 'body.html' %}
 {% load static %}
 
 {% block title %}Gestión de Pedidos - Euphoria{% endblock %}
@@ -12,6 +12,55 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+    /* BOTÓN VER DETALLE (IGUAL A PEDIDOS) */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-gradient-primary:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  color: white;
+}
+
+.btn-gradient-primary:active {
+  transform: translateY(0);
+}
+
+/* ESTILO DEL MODAL (SECCIONES) */
+.detalle-pedido-section {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.detalle-pedido-section h6 {
+  color: #495057;
+  font-weight: 600;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-label { font-weight: 600; color: #6c757d; }
+.info-value { color: #212529; text-align: right; }
+
     .badge-pendiente { background-color: #FFA726 !important; }
     .badge-en-transito { background-color: #26A69A !important; }
     .badge-entregado { background-color: #4CAF50 !important; }
@@ -74,6 +123,13 @@
     .stats-devuelto { background: #6c757d; }
     .stats-cancelado { background: #EF5350; }
 
+    .filtros-container {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
     .btn-gradient-primary {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
@@ -93,6 +149,35 @@
     }
 
     .btn-gradient-primary:active { transform: translateY(0); }
+
+    .btn-filtro-mismo-tamano {
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0.5rem 1rem !important;
+        font-size: 0.875rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .filtros-container .form-control.form-control-sm,
+    .filtros-container .form-select.form-select-sm {
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: .45rem .75rem !important;
+        font-size: 0.95rem !important;
+        line-height: 1.2 !important;
+        box-sizing: border-box !important;
+        border-radius: .55rem !important;
+    }
+
+    @media (max-width: 576px) {
+        .filtros-container .form-control.form-control-sm,
+        .filtros-container .form-select.form-select-sm {
+            height: 40px !important;
+            min-height: 40px !important;
+        }
+    }
 
     /* BOTÓN + RESPONSIVE EXACTAMENTE COMO TENÍAS */
     td.control {
@@ -164,54 +249,12 @@
 
     .table-responsive { overflow-x: hidden !important; }
 
-    nav[aria-label="Paginación"] { text-align: center; margin-top: 20px; }
-    nav[aria-label="Paginación"] .pagination {
-        display: inline-flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    nav[aria-label="Paginación"] .page-link {
-        background: #fff;
-        border: 1px solid #dee2e6;
-        color: #5b4974;
-        padding: 0.5rem 0.85rem;
-        border-radius: 8px;
-        min-width: 42px;
-        height: 42px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    }
-    nav[aria-label="Paginación"] .page-link:hover {
-        background: #f8f9fa;
-        transform: translateY(-2px);
-    }
-    nav[aria-label="Paginación"] .page-item.active .page-link {
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        border: none;
-        color: white;
-    }
-    nav[aria-label="Paginación"] .page-link.btn-prev,
-    nav[aria-label="Paginación"] .page-link.btn-next {
-        background: linear-gradient(135deg, #764ba2, #667eea);
-        color: white;
-        min-width: 100px;
-        font-weight: 600;
-    }
 
-    /* Flatpickr */
-    .flatpickr-input {
-        height: 38px !important;
-        border-radius: 0.375rem !important;
-        border: 1px solid #ced4da !important;
-        font-size: 0.9rem !important;
-        padding: 0.375rem 0.75rem !important;
-    }
 
-    /* ===== FILTROS COMO SEGUNDA IMAGEN - TODOS JUNTOS EN UNA LÍNEA ===== */
+    /* Flatpickr bonito */
+    .flatpickr-input { height: 42px !important; border-radius: .55rem !important; }
+
+    /* ===== NUEVOS ESTILOS DEL SEGUNDO CÓDIGO ===== */
     .bg-light {
         background-color: #f8f9fa !important;
     }
@@ -220,7 +263,6 @@
         padding: 1.25rem !important;
     }
 
-    /* Formulario de filtros - TODOS EN UNA LÍNEA */
     .form-row-filtros {
         display: flex;
         flex-wrap: wrap;
@@ -235,20 +277,18 @@
         font-weight: 500;
     }
 
-    /* FILTROS MÁS ANCHOS PERO JUNTOS */
     .filtro-item {
         flex: 1;
-        min-width: 160px !important; /* MÁS ANCHO */
+        min-width: 160px !important;
     }
 
-    /* SELECTS Y INPUTS MÁS ANCHOS */
     .form-select, .form-control {
         border-radius: 0.475rem !important;
         border: 1px solid #ced4da !important;
         font-size: 0.9rem !important;
         padding: 0.5rem 0.75rem !important;
-        height: 46px !important;
-        min-width: 160px !important; /* MÁS ANCHO */
+        height: 45px !important;
+        min-width: 160px !important;
         width: 100% !important;
     }
 
@@ -256,7 +296,6 @@
         font-size: 0.9rem !important;
     }
 
-    /* Botón Limpiar - MÁS PEQUEÑO PARA QUE QUEPA */
     .btn-limpiar-pedidos {
         height: 45px !important;
         min-width: 90px !important;
@@ -281,7 +320,6 @@
         margin-right: 5px;
     }
 
-    /* Alert de filtros aplicados */
     .alert-light.alert-dismissible {
         padding: 8px 12px !important;
         border: 1px solid #dee2e6 !important;
@@ -293,7 +331,6 @@
         align-items: center !important;
     }
 
-    /* Badges de filtros */
     .badge.bg-primary,
     .badge.bg-warning,
     .badge.bg-info {
@@ -301,14 +338,6 @@
         padding: 0.55rem 0.98rem;
     }
 
-    /* ===== TOP CONTROLES IDÉNTICO A TABLA PRODUCTOS ===== */
-    /* Ocultar controles nativos de DataTables */
-    .dataTables_wrapper .dataTables_length,
-    .dataTables_wrapper .dataTables_filter {
-        display: none !important;
-    }
-
-    /* CONTENEDOR SUPERIOR - EXACTO COMO TABLA PRODUCTOS */
     .top-controls {
         display: flex;
         justify-content: space-between;
@@ -319,7 +348,6 @@
         gap: 15px;
     }
 
-    /* MOSTRAR REGISTROS - IDÉNTICO A PRODUCTOS */
     .mostrar-registros-container {
         display: flex !important;
         align-items: center !important;
@@ -352,7 +380,6 @@
         box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
     }
 
-    /* BUSCAR - IDÉNTICO A PRODUCTOS */
     .buscar-container {
         display: flex !important;
         align-items: center !important;
@@ -384,18 +411,13 @@
         box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
     }
 
-    
-
-    /* RESPONSIVE PARA FILTROS */
     @media (max-width: 1200px) {
         .form-row-filtros {
             gap: 10px;
         }
-
         .filtro-item {
             min-width: 140px !important;
         }
-
         .form-select, .form-control {
             min-width: 140px !important;
         }
@@ -405,12 +427,10 @@
         .form-row-filtros {
             flex-wrap: wrap;
         }
-
         .filtro-item {
             flex: 0 0 calc(33.333% - 10px);
             min-width: 140px !important;
         }
-
         .buscar-container input {
             width: 200px !important;
         }
@@ -421,33 +441,27 @@
             flex-direction: column;
             align-items: stretch;
         }
-
         .filtro-item {
             flex: 1;
             min-width: 100% !important;
         }
-
         .top-controls {
             flex-direction: column;
             align-items: stretch;
             gap: 12px;
         }
-
         .mostrar-registros-container,
         .buscar-container {
             width: 100%;
             justify-content: space-between;
         }
-
         .buscar-container input {
             width: 100% !important;
             max-width: 100% !important;
         }
-
         .mostrar-registros-container {
             order: 2;
         }
-
         .buscar-container {
             order: 1;
         }
@@ -458,29 +472,24 @@
         .buscar-container {
             flex-wrap: wrap;
         }
-
         .mostrar-registros-container label,
         .buscar-container label {
             flex: 0 0 auto;
         }
-
         .mostrar-registros-container select,
         .buscar-container input {
             flex: 1 1 auto;
         }
     }
 
-    /* Asegurar que no se solapen los elementos */
     .card-body.bg-light {
         padding: 1.25rem 1.5rem !important;
     }
 
-    /* Ajuste para las fechas */
     .flatpickr-input {
         min-width: 160px !important;
     }
 
-    /* Centrado de contenido */
     td.text-center {
         vertical-align: middle;
     }
@@ -499,12 +508,12 @@
     </div>
 
     <div class="card">
-        <!-- CARD HEADER SOLO CON EL TÍTULO -->
+        <!-- CARD HEADER SOLO CON EL TÍTULO (DEL SEGUNDO CÓDIGO) -->
         <div class="card-header">
             <h3 class="card-title mb-0">Gestión de Pedidos</h3>
         </div>
 
-        <!-- SECCIÓN DE FILTROS - TODOS JUNTOS EN UNA LÍNEA -->
+        <!-- SECCIÓN DE FILTROS - TODOS JUNTOS EN UNA LÍNEA (DEL SEGUNDO CÓDIGO) -->
         <div class="card-body bg-light py-3">
             <form method="get" class="form-row-filtros" id="formFiltros">
                 <!-- Estado envío -->
@@ -543,18 +552,18 @@
                 </div>
 
                 <!-- Fecha inicio -->
-                <div class="filtro-item">
-                    <label class="form-label small text-muted mb-1">Fecha inicio</label>
-                    <input type="text" name="fecha_inicio" class="form-control flatpickr auto-submit"
-                           value="{{ request.GET.fecha_inicio }}" placeholder="dd/mm/aaaa">
-                </div>
+<div class="filtro-item">
+    <label class="form-label small text-muted mb-1">Fecha inicio</label>
+    <input type="date" name="fecha_inicio" class="form-control auto-submit"
+           value="{{ request.GET.fecha_inicio }}">
+</div>
 
-                <!-- Fecha fin -->
-                <div class="filtro-item">
-                    <label class="form-label small text-muted mb-1">Fecha fin</label>
-                    <input type="text" name="fecha_fin" class="form-control flatpickr auto-submit"
-                           value="{{ request.GET.fecha_fin }}" placeholder="dd/mm/aaaa">
-                </div>
+<!-- Fecha fin -->
+<div class="filtro-item">
+    <label class="form-label small text-muted mb-1">Fecha fin</label>
+    <input type="date" name="fecha_fin" class="form-control auto-submit"
+           value="{{ request.GET.fecha_fin }}">
+</div>
 
                 <!-- Botón limpiar -->
                 <div class="filtro-item">
@@ -567,7 +576,7 @@
         </div>
 
         <div class="card-body">
-            <!-- Información de filtros aplicados -->
+            <!-- Información de filtros aplicados (DEL SEGUNDO CÓDIGO) -->
             {% if request.GET.estado or request.GET.estado_pago or request.GET.visibilidad != 'activos' or request.GET.fecha_inicio or request.GET.fecha_fin %}
             <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
                 <div class="d-flex align-items-center justify-content-between">
@@ -612,7 +621,7 @@
             </div>
             {% endif %}
 
-            <!-- CONTROLES SUPERIORES - IDÉNTICO A TABLA PRODUCTOS -->
+            <!-- CONTROLES SUPERIORES - IDÉNTICO A TABLA PRODUCTOS (DEL SEGUNDO CÓDIGO) -->
             <div class="top-controls">
                 <!-- Mostrar registros - LADO IZQUIERDO -->
                 <div class="mostrar-registros-container">
@@ -627,14 +636,14 @@
                     <label>registros</label>
                 </div>
 
-                <!-- Buscar - LADO DERECHO (IDÉNTICO A PRODUCTOS) -->
+                <!-- Buscar - LADO DERECHO -->
                 <div class="buscar-container">
                     <label>Buscar:</label>
                     <input type="text" id="dataTableSearch">
                 </div>
             </div>
 
-            <!-- TABLA -->
+            <!-- TABLA (MANTENIENDO LA DEL PRIMER CÓDIGO) -->
             <div class="table-responsive">
                 <table id="tabla-pedidos" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
                     <thead class="table-dark">
@@ -668,7 +677,7 @@
                                     {% if estado == 'pendiente' %}<span class="badge badge-pendiente">Pendiente</span>
                                     {% elif estado in 'en_proceso,en_camino,en_transito' %}<span class="badge badge-en-transito">En tránsito</span>
                                     {% elif estado == 'entregado' %}<span class="badge badge-entregado">Entregado</span>
-                                    {% elif estado == 'devuelto' %}Devuelto<span class="badge badge-devuelto">Devuelto</span>
+                                    {% elif estado == 'devuelto' %}<span class="badge badge-devuelto">Devuelto</span>
                                     {% elif estado == 'cancelado' %}<span class="badge badge-cancelado">Cancelado</span>
                                     {% else %}<span class="badge bg-secondary">{{ estado|capfirst }}</span>{% endif %}
                                 {% endwith %}
@@ -694,7 +703,7 @@
 
                             <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
 
-                            <!-- ACCIONES -->
+                            <!-- ACCIONES (DEL PRIMER CÓDIGO) -->
                             <td class="text-center">
                                 <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
                                     <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
@@ -702,16 +711,14 @@
                                     </button>
                                     <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
 
-                                    {% if item.pedido.estado_pago != 'pagado' %}
-                                        {% if item.pedido.activo %}
-                                            <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
-                                                <i class="fas fa-power-off"></i>
-                                            </button>
-                                        {% else %}
-                                            <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
-                                                <i class="fas fa-check-circle"></i>
-                                            </button>
-                                        {% endif %}
+                                    {% if item.pedido.activo %}
+                                     <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
+                                     <i class="fas fa-power-off"></i>
+                                     </button>
+                                    {% else %}
+                                    <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
+                                    <i class="fas fa-check-circle"></i>
+                                    </button>
                                     {% endif %}
 
                                     <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}"
@@ -739,49 +746,66 @@
         </div>
     </div>
 
-<!-- MODAL DETALLE COMPLETO (CON FACTURA FÍSICA) -->
+<!-- MODAL DETALLE COMPLETO (DEL PRIMER CÓDIGO) -->
 <div class="modal fade" id="modalDetallePedido" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Detalles del Pedido #<span id="numeroPedido"></span></h5>
+                <h5 class="modal-title">
+                    Detalles del Pedido #
+                    <span id="numeroPedido"></span>
+                </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
+
             <div class="modal-body">
                 <div class="row">
+
+                    <!-- CLIENTE -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Información del Cliente</h6>
-                            <div class="info-row"><span class="info-label">Nombre:</span><span class="info-value" id="nombreCompleto"></span></div>
-                            <div class="info-row"><span class="info-label">Teléfono:</span><span class="info-value" id="telefono"></span></div>
-                            <div class="info-row"><span class="info-label">Correo:</span><span class="info-value" id="email"></span></div>
-                            <div class="info-row"><span class="info-label">Requiere factura física:</span><span class="info-value fw-bold" id="requiereFactura"></span></div>
+                            <div class="info-row"><span class="info-label">Nombre:</span><span id="nombreCompleto" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Teléfono:</span><span id="telefono" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Correo:</span><span id="email" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Requiere factura física:</span><span id="requiereFactura" class="info-value fw-bold"></span></div>
                         </div>
                     </div>
+
+                    <!-- DIRECCIÓN -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Dirección de Envío</h6>
-                            <div class="info-row"><span class="info-label">Dirección:</span><span class="info-value" id="direccion"></span></div>
-                            <div class="info-row"><span class="info-label">Secundaria:</span><span class="info-value" id="direccionSecundaria"></span></div>
-                            <div class="info-row"><span class="info-label">Ciudad:</span><span class="info-value" id="ciudad"></span></div>
-                            <div class="info-row"><span class="info-label">Departamento:</span><span class="info-value" id="departamento"></span></div>
+                            <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Ciudad:</span><span id="ciudad" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
                         </div>
                     </div>
+
+                    <!-- PEDIDO -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Información del Pedido</h6>
-                            <div class="info-row"><span class="info-label">Fecha:</span><span class="info-value" id="fechaPedido"></span></div>
-                            <div class="info-row"><span class="info-label">Método pago:</span><span class="info-value" id="metodoPago"></span></div>
-                            <div class="info-row"><span class="info-label">Estado pago:</span><span class="info-value" id="estadoPago"></span></div>
-                            <div class="info-row"><span class="info-label">Total:</span><span class="info-value fw-bold text-success" id="totalPedido"></span></div>
+                            <div class="info-row"><span class="info-label">Fecha:</span><span id="fechaPedido" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Método pago:</span><span id="metodoPago" class="info-value"></span></div>
+                            <div class="info-row"><span class="info-label">Estado pago:</span><span id="estadoPago" class="info-value"></span></div>
+                            <div class="info-row">
+                                <span class="info-label">Total:</span>
+                                <span id="totalPedido" class="info-value fw-bold text-success"></span>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- NOTAS -->
                     <div class="col-md-6">
                         <div class="detalle-pedido-section">
                             <h6>Notas</h6>
                             <p id="notas" class="mb-0 text-muted">Sin notas</p>
                         </div>
                     </div>
+
+                    <!-- PRODUCTOS -->
                     <div class="col-12">
                         <div class="detalle-pedido-section">
                             <h6>Productos</h6>
@@ -800,14 +824,17 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
+
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
 </div>
+
 {% endblock %}
 {% block extra_scripts %}
 <script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
@@ -820,7 +847,6 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 
-
 <script>
 $(document).ready(function() {
     var tableSelector = '#tabla-pedidos';
@@ -829,7 +855,7 @@ $(document).ready(function() {
     var $dataTableLength = $('#dataTableLength');
     var $dataTableSearch = $('#dataTableSearch');
 
-    // === INICIALIZACIÓN DE DATATABLES COMPLETA ===
+    // === INICIALIZACIÓN DE DATATABLES COMPLETA (DEL SEGUNDO CÓDIGO) ===
     if ($table.find('tbody tr').length > 0 && !$table.find('tbody tr td[colspan]').length) {
         if ($.fn.DataTable.isDataTable(tableSelector)) {
             $table.DataTable().destroy();
@@ -909,19 +935,19 @@ $(document).ready(function() {
         });
     }
 
-    // === AUTO-SUBMIT para selects y fechas ===
+    // === AUTO-SUBMIT para selects y fechas (DEL SEGUNDO CÓDIGO) ===
     $('.auto-submit').on('change', function () {
         $form.submit();
     });
 
-    // === Flatpickr con configuración en español ===
+    // === Flatpickr con configuración en español (DEL SEGUNDO CÓDIGO) ===
     flatpickr(".flatpickr", {
         dateFormat: "d/m/Y",
         locale: "es",
         allowInput: true
     });
 
-    // === BOTÓN DESACTIVAR / REACTIVAR ===
+    // === BOTÓN DESACTIVAR / REACTIVAR (DEL PRIMER CÓDIGO) ===
     $(document).on('click', '.btn-desactivar', function() {
         const id = $(this).data('id');
         const accion = $(this).data('accion');
@@ -950,67 +976,63 @@ $(document).ready(function() {
         });
     });
 
-    // === VER DETALLE PEDIDO ===
-    $(document).on('click', '.btn-ver-detalle', function() {
-        const url = $(this).data('url');
-        fetch(url)
-            .then(r => r.json())
-            .then(data => {
-                const p = data.pedido || {};
-                const d = data.detalles || [];
+    // === VER DETALLE PEDIDO (DEL PRIMER CÓDIGO) ===
+    $(document).on('click', '.btn-ver-detalle', function () {
+    const url = $(this).data('url');
 
-                $('#numeroPedido').text(p.id || '—');
-                $('#nombreCompleto').text(p.nombre_completo || '—');
-                $('#telefono').text(p.telefono || '—');
-                $('#email').text(p.email || '—');
-                $('#requiereFactura').html(p.requiere_factura_fisica
+    fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            const p = data.pedido || {};
+            const d = data.detalles || [];
+
+            $('#numeroPedido').text(p.id || '—');
+            $('#nombreCompleto').text(p.nombre_completo || '—');
+            $('#telefono').text(p.telefono || '—');
+            $('#email').text(p.email || '—');
+            $('#requiereFactura').html(
+                p.requiere_factura_fisica
                     ? '<span class="badge bg-success">SÍ</span>'
-                    : '<span class="badge bg-secondary">No</span>');
-                $('#direccion').text(p.direccion || '—');
-                $('#direccionSecundaria').text(p.direccion_secundaria || 'No especificada');
-                $('#ciudad').text(p.ciudad || '—');
-                $('#departamento').text(p.departamento || '—');
-                $('#fechaPedido').text(p.fecha_creacion || '—');
-                $('#metodoPago').text(p.metodo_pago_display || p.metodo_pago || '—');
-                $('#estadoPago').text(
-                    p.estado_pago === 'pagado' ? 'Pagado' :
-                    p.estado_pago === 'no_pagado' ? 'No pagado' :
-                    p.estado_pago === 'pendiente_aprobacion' ? 'Pendiente' : (p.estado_pago || '—')
-                );
-                $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') + ' COP' : '—');
-                $('#notas').text(p.notas || 'Sin notas');
+                    : '<span class="badge bg-secondary">No</span>'
+            );
 
-                let filas = '';
-                if (!d.length) {
-                    filas = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
-                } else {
-                    d.forEach(item => {
-                        const precio = parseFloat(item.precio_unitario || item.precio || 0);
-                        const subtotal = parseFloat(item.subtotal || (item.cantidad * precio));
-                        filas += `<tr>
-                            <td><strong>${item.producto?.nombre || item.producto_nombre || '—'}</strong></td>
-                            <td class="text-center">${item.cantidad}</td>
-                            <td class="text-end">${precio.toLocaleString('es-CO')}</td>
-                            <td class="text-end"><strong>${subtotal.toLocaleString('es-CO')}</strong></td>
-                        </tr>`;
-                    });
-                }
-                $('#listaProductos').html(filas);
-                new bootstrap.Modal('#modalDetallePedido').show();
+            $('#direccion').text(p.direccion || '—');
+            $('#direccionSecundaria').text(p.direccion_secundaria || '—');
+            $('#ciudad').text(p.ciudad || '—');
+            $('#departamento').text(p.departamento || '—');
+            $('#fechaPedido').text(p.fecha_creacion || '—');
+            $('#metodoPago').text(p.metodo_pago_display || '—');
+            $('#estadoPago').text(p.estado_pago || '—');
+            $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') : '—');
+            $('#notas').text(p.notas || 'Sin notas');
+
+            let html = '';
+            d.forEach(item => {
+                html += `
+                    <tr>
+                        <td><strong>${item.producto.nombre}</strong></td>
+                        <td class="text-center">${item.cantidad}</td>
+                        <td class="text-end">${item.precio_unitario}</td>
+                        <td class="text-end"><strong>${item.subtotal}</strong></td>
+                    </tr>
+                `;
             });
-    });
+
+            $('#listaProductos').html(html || '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>');
+
+            new bootstrap.Modal('#modalDetallePedido').show();
+        });
+});
 
     // === MENSAJES FLASH ===
     {% if messages %}
         {% for message in messages %}
-            Swal.fire({
-                icon: '{{ message.tags }}',
-                title: '{{ message|escapejs }}',
-                timer: 3000,
-                showConfirmButton: false
-            });
+            Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
         {% endfor %}
     {% endif %}
 });
+
+
 </script>
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
