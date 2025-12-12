@@ -32,6 +32,10 @@
       <span>Ubicacion</span>
     </a>
 
+ <!--manual de usuario-->
+            <a href="{% static 'manuales/Manual_Cliente_Euphoria.pdf' %}" class="action-btn help-btn" target="_blank" title="Manual de Ayuda">
+      <i class="fas fa-question-circle"></i>
+    </a>
     {% if user.is_authenticated %}
     <!-- Menú de usuario autenticado -->
     <div class="user-profile-menu" id="userProfileMenu">
@@ -99,6 +103,8 @@
               <i class="fas fa-history"></i> Historial
             </a>
           </li>
+
+
           <li class="dropdown-divider"></li>
           <li>
             <a href="{% url 'customlogin:logout' %}" class="dropdown-item logout-item">
@@ -106,8 +112,6 @@
             </a>
           </li>
         </ul>
-      </div>
-    </div>
     {% else %}
     <!-- Botón de login para usuarios no autenticados -->
     <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
@@ -231,6 +235,7 @@
         </div>
       </div>
 
+
       <!-- Formulario oculto  -->
       <div class="form-section form-hidden" id="formSection">
         <div class="section-title">Detalles del Usuario</div>
@@ -300,6 +305,7 @@
   </div>
 </div>
 {% endif %}
+
 
 
 

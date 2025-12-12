@@ -3,7 +3,7 @@
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container-fluid">
             <div class="header">
-<style>
+                <style>
 
 /* === MODO OSCURO GLOBAL (no forzar a TODOS los elementos) === */
 /* Evitamos usar el selector universal '.dark-mode *' porque rompe
@@ -413,6 +413,12 @@ body.dark-mode,
                         <li>
                             <a class="dropdown-item" href="#">
                                 <i class="fas fa-cog me-2"></i>Configuración
+                            </a>
+                        </li>
+                        <!-- manual de administrador -->
+                        <li>
+                            <a class="dropdown-item" href="{% static 'manuales/Manual_Administrador_Euphoria.pdf' %}" target="_blank">
+                                <i class="fas fa-book-open me-2 text-info"></i>Manual del Administrador
                             </a>
                         </li>
                          <!-- Nueva opción añadida: ir a la página pública -->
