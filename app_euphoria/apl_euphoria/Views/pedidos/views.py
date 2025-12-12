@@ -27,11 +27,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils.html import strip_tags
 from django.conf import settings
 from xhtml2pdf import pisa
-from django.utils import timezone
 import time
 import os
-
-
 
 # === MODELOS ===
 from apl_euphoria.models import Cliente, Vendedor, MetodoPago, Estado, Producto
@@ -57,12 +54,12 @@ class DecimalEncoder(DjangoJSONEncoder):
         return super().default(obj)
 
 
-# ===================== LISTADO =====================
+# ===================== LISTADO - VERSIÓN CON PAGINACIÓN DEL SERVIDOR =====================
 class PedidoListView(LoginRequiredMixin, ListView):
     model = PedidoCarrito
     template_name = "Pedidos/listar_pedidos.html"
     context_object_name = 'pedidos'
-    paginate_by = 10
+    paginate_by = 10  # Esto SÍ se usa para la paginación del servidor
 
     def get_paginate_by(self, queryset):
         """Permite cambiar dinámicamente el número de registros por página"""
@@ -75,7 +72,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         queryset = PedidoCarrito.objects.select_related('cliente').prefetch_related('detalles__producto')
 
-        # === FILTRO VISIBILIDAD: ACTIVO / INACTIVO / TODOS (FUNCIONA PERFECTO) ===
+        # === FILTRO VISIBILIDAD: ACTIVO / INACTIVO / TODOS ===
         visibilidad = self.request.GET.get('visibilidad')
 
         if visibilidad == 'inactivos':
@@ -83,27 +80,51 @@ class PedidoListView(LoginRequiredMixin, ListView):
         elif visibilidad == 'todos':
             pass  # muestra todos sin filtro
         else:
-            # Por defecto: solo activos (incluye cuando no hay parámetro)
+            # Por defecto: solo activos
             queryset = queryset.filter(activo=True)
 
-        # === FILTRO POR FECHAS ===
+        # === FILTRO POR FECHAS (formato YYYY-MM-DD para input type="date") ===
         fecha_inicio = self.request.GET.get('fecha_inicio')
         fecha_fin = self.request.GET.get('fecha_fin')
 
         if fecha_inicio:
             try:
-                day, month, year = map(int, fecha_inicio.split('/'))
-                from_date = timezone.datetime(year, month, day, 0, 0, 0, tzinfo=timezone.utc)
+                # Formato YYYY-MM-DD (HTML5 date input)
+                # Primero intentar formato YYYY-MM-DD
+                if '-' in fecha_inicio:
+                    year, month, day = map(int, fecha_inicio.split('-'))
+                # Si viene en formato dd/mm/aaaa (por si acaso)
+                elif '/' in fecha_inicio:
+                    day, month, year = map(int, fecha_inicio.split('/'))
+                else:
+                    raise ValueError("Formato de fecha no reconocido")
+                    
+                from_date = timezone.datetime(year, month, day, 0, 0, 0)
+                # Asegurarnos de que tenga zona horaria
+                from_date = timezone.make_aware(from_date, timezone.get_current_timezone())
                 queryset = queryset.filter(fecha_creacion__gte=from_date)
-            except (ValueError, TypeError):
+            except (ValueError, TypeError, AttributeError) as e:
+                print(f"Error parseando fecha_inicio '{fecha_inicio}': {e}")
                 pass
 
         if fecha_fin:
             try:
-                day, month, year = map(int, fecha_fin.split('/'))
-                to_date = timezone.datetime(year, month, day, 23, 59, 59, tzinfo=timezone.utc)
+                # Formato YYYY-MM-DD (HTML5 date input)
+                # Primero intentar formato YYYY-MM-DD
+                if '-' in fecha_fin:
+                    year, month, day = map(int, fecha_fin.split('-'))
+                # Si viene en formato dd/mm/aaaa (por si acaso)
+                elif '/' in fecha_fin:
+                    day, month, year = map(int, fecha_fin.split('/'))
+                else:
+                    raise ValueError("Formato de fecha no reconocido")
+                    
+                to_date = timezone.datetime(year, month, day, 23, 59, 59)
+                # Asegurarnos de que tenga zona horaria
+                to_date = timezone.make_aware(to_date, timezone.get_current_timezone())
                 queryset = queryset.filter(fecha_creacion__lte=to_date)
-            except (ValueError, TypeError):
+            except (ValueError, TypeError, AttributeError) as e:
+                print(f"Error parseando fecha_fin '{fecha_fin}': {e}")
                 pass
 
         # === FILTRO ESTADO ENVÍO ===
@@ -150,56 +171,22 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Gestión de Pedidos'
 
-        # === ENRIQUECER PEDIDOS ===
+        # === ENRIQUECER PEDIDOS PARA EL TEMPLATE ===
         pedidos = context['pedidos']
         pedidos_enriquecidos = []
 
         for pedido in pedidos:
             total = getattr(pedido, 'total_calculado', pedido.total or Decimal('0.00'))
 
-            detalles = [
-                {
-                    'id': d.id,
-                    'producto': {'nombre': d.producto.nombre},
-                    'cantidad': float(d.cantidad),
-                    'precio_unitario': float(d.precio_unitario),
-                    'subtotal': float(d.cantidad * d.precio_unitario)
-                } for d in pedido.detalles.all()
-            ]
-
-            pedido_completo = {
-                'id': pedido.id,
-                'numero_pedido': pedido.numero_pedido or f'PED{pedido.id}',
-                'nombre_completo': pedido.nombre_completo or 'Sin nombre',
-                'telefono': pedido.telefono or '—',
-                'email': pedido.email or 'Sin correo',
-                'direccion': pedido.direccion or '—',
-                'direccion_secundaria': pedido.direccion_secundaria or '',
-                'ciudad': pedido.ciudad or '—',
-                'departamento': pedido.departamento or '—',
-                'codigo_postal': pedido.codigo_postal or '',
-                'notas': pedido.notas or '',
-                'total': float(total),
-                'fecha_creacion': pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M'),
-                'metodo_pago': pedido.metodo_pago,
-                'metodo_pago_display': pedido.get_metodo_pago_display(),
-                'estado_pago': pedido.estado_pago,
-                'empresa_envio': pedido.empresa_envio or '',
-                'numero_guia': pedido.numero_guia or '',
-                'requiere_factura_fisica': pedido.requiere_factura_fisica,  # ✅ AGREGADO
-            }
-
             pedidos_enriquecidos.append({
                 'pedido': pedido,
                 'total': float(total),
-                'cantidad_items': pedido.cantidad_items,
-                'detalles_json': json.dumps(detalles, cls=DecimalEncoder),
-                'pedido_json': json.dumps(pedido_completo, cls=DecimalEncoder),
+                'cantidad_items': getattr(pedido, 'cantidad_items', 0),
             })
 
         context['pedidos'] = pedidos_enriquecidos
 
-        # === ESTADÍSTICAS ===
+        # === ESTADÍSTICAS (para las tarjetas superiores) ===
         todos = PedidoCarrito.objects.all()
         context['estadisticas'] = {
             'pendiente': todos.filter(estado_envio='pendiente').count(),
@@ -209,11 +196,46 @@ class PedidoListView(LoginRequiredMixin, ListView):
             'cancelado': todos.filter(estado_envio='cancelado').count(),
         }
 
-        # === FILTROS ACTUALES ===
+        # === FILTROS ACTUALES PARA PRE-SELECT ===
         context['filter_estado_seleccionado'] = self.request.GET.get('estado', '')
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
         context['per_page'] = self.request.GET.get('per_page', '10')
+        
+        # === CONVERTIR FECHAS AL FORMATO HTML5 (YYYY-MM-DD) SI VIENEN EN OTRO FORMATO ===
+        fecha_inicio = self.request.GET.get('fecha_inicio', '')
+        fecha_fin = self.request.GET.get('fecha_fin', '')
+        
+        if fecha_inicio:
+            # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
+            if '/' in fecha_inicio:
+                try:
+                    day, month, year = map(int, fecha_inicio.split('/'))
+                    context['fecha_inicio_formateada'] = f"{year:04d}-{month:02d}-{day:02d}"
+                except:
+                    context['fecha_inicio_formateada'] = fecha_inicio
+            else:
+                context['fecha_inicio_formateada'] = fecha_inicio
+        else:
+            context['fecha_inicio_formateada'] = ''
+            
+        if fecha_fin:
+            # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
+            if '/' in fecha_fin:
+                try:
+                    day, month, year = map(int, fecha_fin.split('/'))
+                    context['fecha_fin_formateada'] = f"{year:04d}-{month:02d}-{day:02d}"
+                except:
+                    context['fecha_fin_formateada'] = fecha_fin
+            else:
+                context['fecha_fin_formateada'] = fecha_fin
+        else:
+            context['fecha_fin_formateada'] = ''
+
+        # === INFO PARA PAGINACIÓN ===
+        if self.request.GET.get('estado') or self.request.GET.get('estado_pago') or \
+           self.request.GET.get('fecha_inicio') or self.request.GET.get('fecha_fin'):
+            context['filtros_aplicados'] = True
 
         return context
 
@@ -233,7 +255,7 @@ class PedidoDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-# ===================== EDITAR PEDIDO - VERSIÓN FINAL QUE SÍ ENVÍA CORREO + FACTURA =====================
+# ===================== EDITAR PEDIDO - VERSIÓN FINAL CON FACTURACIÓN =====================
 class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
     model = PedidoCarrito
     form_class = PedidoCarritoAdminForm
@@ -469,11 +491,11 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         })
 
                         email = EmailMultiAlternatives(
-    subject=f"¡Tu pedido {pedido.numero_pedido} ya va en camino! - EUPHORIA",
-    body=strip_tags(html_correo),  # ← AQUÍ ESTABA EL ERROR
-    from_email=settings.DEFAULT_FROM_EMAIL,
-    to=[pedido.email],
-)
+                            subject=f"¡Tu pedido {pedido.numero_pedido} ya va en camino! - EUPHORIA",
+                            body=strip_tags(html_correo),
+                            from_email=settings.DEFAULT_FROM_EMAIL,
+                            to=[pedido.email],
+                        )
                         email.attach_alternative(html_correo, "text/html")
                         email.attach(f"Factura_{numero_factura}.pdf", pdf_data, "application/pdf")
                         email.send()
@@ -498,7 +520,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(time.time())}"
 
 
-# === FUNCIÓN MÁGICA 100% CORREGIDA Y FUNCIONANDO ===
+# === FUNCIÓN PARA CREAR VENTA DESDE PEDIDO ===
 def crear_venta_desde_pedido(pedido_carrito):
     if pedido_carrito.venta_generada:
         return  # Ya se generó
@@ -509,14 +531,14 @@ def crear_venta_desde_pedido(pedido_carrito):
         num = (ultima_venta.id_venta + 1) if ultima_venta else 1
         numero_factura = f"F-{str(num).zfill(6)}"
 
-        # CREAR LA VENTA SIN estado_pago (porque tu modelo no lo tiene)
+        # CREAR LA VENTA
         venta = Venta.objects.create(
             id_vendedor=None,
             id_cliente=pedido_carrito.cliente,
             metodo_pago=pedido_carrito.metodo_pago,
             total=pedido_carrito.total,
             fecha=timezone.now().date(),
-            id_pedido_web=pedido_carrito  # ESTO ES LO IMPORTANTE
+            id_pedido_web=pedido_carrito
         )
 
         # Copiar detalles
@@ -537,6 +559,9 @@ def crear_venta_desde_pedido(pedido_carrito):
         pedido_carrito.save(update_fields=['venta_generada', 'numero_factura', 'fecha_facturacion', 'guia_enviada'])
 
         print(f"VENTA GENERADA CORRECTAMENTE: #{venta.id_venta} | Factura: {numero_factura}")
+
+
+# ===================== ACTIVAR/DESACTIVAR PEDIDO =====================
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
@@ -548,6 +573,8 @@ class PedidoToggleActivoView(LoginRequiredMixin, View):
         accion = "reactivado" if pedido.activo else "desactivado"
         messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')
+
+
 # ===================== ELIMINAR =====================
 class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
     model = PedidoCarrito
@@ -566,7 +593,7 @@ class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
                     producto.cantidades += detalle.cantidad
                     producto.save(update_fields=['cantidades'])
 
-                # Eliminamos el pedido sin ninguna restricción
+                # Eliminamos el pedido
                 self.object.delete()
 
                 messages.success(
@@ -622,7 +649,7 @@ class MetodoPagoAutocomplete(Select2QuerySetView):
         return qs
 
 
-# ===================== JSON VIEW PARA PEDIDOS =====================
+# ===================== JSON VIEW PARA PEDIDOS (PARA EL MODAL) =====================
 class PedidoJSONView(LoginRequiredMixin, View):
     def get(self, request, pk, *args, **kwargs):
         pedido = get_object_or_404(
@@ -664,7 +691,7 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'estado_pago': pedido.estado_pago,
             'empresa_envio': pedido.empresa_envio or '',
             'numero_guia': pedido.numero_guia or '',
-            'requiere_factura_fisica': pedido.requiere_factura_fisica,  # ✅ AGREGADO
+            'requiere_factura_fisica': pedido.requiere_factura_fisica,
         }
 
         return JsonResponse({
