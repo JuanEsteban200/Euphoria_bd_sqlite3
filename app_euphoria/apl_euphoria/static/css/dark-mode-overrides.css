@@ -125,6 +125,7 @@ html.dark-mode body.dark-mode .modal-body label,
     background: transparent !important;
 }
 
+
 /* Párrafos y divs */
 html.dark-mode body.dark-mode .modal-body p,
 html.dark-mode body.dark-mode .modal-body div,
@@ -309,7 +310,7 @@ html.dark-mode body.dark-mode .badge.bg-success,
 
 html.dark-mode body.dark-mode .badge.bg-warning.text-dark,
 .dark-mode .badge.bg-warning.text-dark {
-    background-color: #FFC107 !important; /* Pie del panel */
+    background-color: #d2a51d !important; /* Pie del panel */
 }
 
 html.dark-mode body.dark-mode .badge.bg-danger,
@@ -468,6 +469,8 @@ html.dark-mode body.dark-mode .modal .btn-secondary,
     color: #ffffff !important;
 }
 
+
+
 /* === 6. TABLAS DENTRO DE MODALES === */
 html.dark-mode body.dark-mode .modal .table,
 .dark-mode .modal .table {
@@ -513,7 +516,15 @@ html.dark-mode body.dark-mode .modal .card-header,
 
 html.dark-mode body.dark-mode .modal .card-body,
 .dark-mode .modal .card-body {
-    background-color: #161719 !important;
+    border: 1px solid #ecedef !important;
+    color: #e6e9f2 !important;
+}
+
+
+
+html.dark-mode body.dark-mode .modal .col-12,
+.dark-mode .modal .col-12 {
+    border: 1px solid #ecedef !important;
     color: #e6e9f2 !important;
 }
 
@@ -784,6 +795,37 @@ html.dark-mode body.dark-mode .material-icons,
 .dark-mode .span-material-icons{
       background-color: #161719 !important; /* Encabezado oscuro */
 
+}
+/* Bordes blancos en las tarjetas de estadísticas de ventas */
+html.dark-mode body.dark-mode .stats-card.stats-total,
+.dark-mode .stats-card.stats-total{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-presencial,
+.dark-mode .stats-card.stats-presencial{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pedido,
+.dark-mode .stats-card.stats-pedido{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pagado,
+.dark-mode .stats-card.stats-pagado{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-parcial,
+.dark-mode .stats-card.stats-parcial{
+    border: 2px solid #ffffff !important;
+}
+
+
+html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido,
+.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2) 100% !important;
 }
 
 html.dark-mode body.dark-mode .asw-btn,
@@ -1109,16 +1151,110 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
         color: #ffffff !important;
     }
 
+/* ===== MODO OSCURO ESPECÍFICO PARA MOSTRAR REGISTROS Y BUSCAR ===== */
+/* Solo aplicar estos estilos cuando body tenga dark-mode */
+body.dark-mode .mostrar-registros-container label,
+body.dark-mode .buscar-container label {
+    color: #dee2e6 !important;
+}
 
-+
-    /* Iconos dentro de botones blancos para que sean legibles */
+body.dark-mode .mostrar-registros-container select {
+    background-color: #000000 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+/* ESTO ES LO IMPORTANTE: EL INPUT DE BUSCAR NEGRO */
+body.dark-mode .buscar-container input,
+body.dark-mode .buscar-container input[type="text"] {
+    background-color: #131212 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+    background-image: none !important;
+}
+
+/* Placeholder gris claro */
+body.dark-mode .buscar-container input::placeholder {
+    color: #cccccc !important;
+    opacity: 1 !important;
+}
+
+/* Focus - cuando le das click */
+body.dark-mode .buscar-container input:focus {
+    border-color: #313d56 !important;
+    box-shadow: 0 0 0 0.2rem rgba(111, 112, 112, 0.25) !important;
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* Iconos dentro de botones blancos para que sean legibles */
     html.dark-mode .btn-delete-confirm i,
     html.dark-mode .btn-delete-cancel i,
     html.dark-mode .btn-eliminar i,
     html.dark-mode .btn-danger i,
     html.dark-mode a.btn-danger i {
         color: #ffffff !important;
+
     }
+
+/* Bordes claros alrededor de las gráficas y contenedores relacionados en modo oscuro */
+html.dark-mode body.dark-mode .chart-card-blue,
+.dark-mode .chart-card-blue,
+html.dark-mode body.dark-mode .chart-card-bar{
+    border: 2px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
+}
+
+/* ================================================================
+   ESTANDARIZACIÓN DE BORDES EN MODO OSCURO (Dec 10, 2025)
+   Todos los elementos usan rgba(255,255,255,0.12) para consistencia
+   ================================================================ */
+
+/* Cards estándar */
+html.dark-mode body.dark-mode .card,
+.dark-mode .card {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+/* Headers de cards */
+html.dark-mode body.dark-mode .card-header,
+.dark-mode .card-header {
+    border-color: rgba(255,255,255,0.12) !important;
+}
+
+/* Gráficas - chart cards */
+html.dark-mode body.dark-mode .chart-card-blue,
+html.dark-mode body.dark-mode .chart-card-bar,
+.dark-mode .chart-card-blue,
+.dark-mode .chart-card-bar {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
+}
+
+/* Tabla de productos más vendidos */
+html.dark-mode body.dark-mode .productos-mas-vendidos-card-responsive,
+.dark-mode .productos-mas-vendidos-card-responsive {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
+}
+
+/* Alertas - Últimos registros (todas las variantes) */
+html.dark-mode body.dark-mode .alert,
+.dark-mode .alert {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+html.dark-mode body.dark-mode .alert-primary,
+html.dark-mode body.dark-mode .alert-success,
+html.dark-mode body.dark-mode .alert-warning,
+html.dark-mode body.dark-mode .alert-danger,
+.dark-mode .alert-primary,
+.dark-mode .alert-success,
+.dark-mode .alert-warning,
+.dark-mode .alert-danger {
+    border-color: rgba(255,255,255,0.12) !important;
+}
+
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */

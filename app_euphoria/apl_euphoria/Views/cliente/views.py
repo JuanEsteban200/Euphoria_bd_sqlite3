@@ -3,7 +3,6 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.db.models import Q
 from django.utils.dateparse import parse_date
-
 from apl_euphoria.forms import ClienteForm
 from apl_euphoria.models import Cliente
 

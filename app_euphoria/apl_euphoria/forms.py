@@ -19,6 +19,10 @@ import string
 # Importar validadores personalizados para imágenes
 from apl_euphoria.validators import validate_image_file, validate_image_size, validate_image_dimensions
 from django.contrib.auth.models import User
+from apl_euphoria.models import Pedido
+
+
+
 
 # Formulario para crear o editar un vendedor
 class VendedorForm(forms.ModelForm):
@@ -35,15 +39,13 @@ class VendedorForm(forms.ModelForm):
         model = Vendedor
         fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion', 'estado']
         widgets = {
-
-            'nombre_completo': forms.TextInput(attrs={  'placeholder':'Nombre del vendedor', 'required': False}),
+            'nombre_completo': forms.TextInput(attrs={'placeholder': 'Nombre del vendedor', 'required': False}),
             'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
             'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
-            'telefono': forms.TextInput(attrs={ 'placeholder':'Telefono del vendedor'}),
-            'direccion': forms.TextInput(attrs={ 'placeholder':'Direccion vendedor'}),
+            'telefono': forms.TextInput(attrs={'placeholder': 'Telefono del vendedor'}),
+            'direccion': forms.TextInput(attrs={'placeholder': 'Direccion vendedor'}),
             'estado': forms.Select(attrs={'class': 'form-control'}),
-
-            }
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -71,28 +73,37 @@ class VendedorForm(forms.ModelForm):
     def save(self, commit=True):
         vendedor = super().save(commit=False)
 
-        # Si ya existe, actualiza el usuario
+        # Datos del formulario
+        username = self.cleaned_data['username']
+        email = self.cleaned_data['email']
+        password = self.cleaned_data.get('password') or User.objects.make_random_password()
+
+        # Si el vendedor ya tiene un usuario → editar
         if getattr(vendedor, 'user_id', None):
             user = vendedor.user
-            user.username = self.cleaned_data['username']
-            user.email = self.cleaned_data['email']
-            password = self.cleaned_data.get('password')
+            user.username = username
+            user.email = email
             if password:
                 user.set_password(password)
             user.save()
         else:
-            # Crear nuevo User
-            username = self.cleaned_data['username']
-            email = self.cleaned_data['email']
-            password = self.cleaned_data.get('password') or User.objects.make_random_password()
-            user = User.objects.create_user(username=username, email=email, password=password)
+            # Crear nuevo usuario → VALIDAR QUE EL USERNAME NO EXISTA
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(
+                    f"¡Error! El nombre de usuario '{username}' ya está registrado. "
+                    "Prueba con otro o usa tu correo como nombre de usuario."
+                )
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password
+            )
             vendedor.user = user
 
         if commit:
             vendedor.save()
 
         return vendedor
-
 
 # Si no existe un AdministradorForm, lo definimos con la misma lógica
 class AdministradorForm(forms.ModelForm):
@@ -460,104 +471,299 @@ class PromocionForm(forms.ModelForm):
 
 
 class PedidoForm(forms.ModelForm):
+
     class Meta:
         model = Pedido
-        fields = ['id_cliente', 'fecha', 'estado', 'metodo_pago', 'observaciones', 'fecha_entrega']
-        widgets = {
-            'id_cliente': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'metodo_pago': Select2Widget(attrs={'class': 'form-control'}),
-            'observaciones': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'estado': Select2Widget(attrs={'class': 'form-control'}),
-            'fecha_entrega': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
+        fields = [
+            'id_cliente',
+            'fecha',
+            'estado_envio',
+            'metodo_pago',
+            'observaciones',
+            'fecha_entrega_estimada',
+            'direccion_entrega',
+            'telefono_contacto',
+            'id_vendedor',
+            'motivo_cancelacion',  # NUEVO
+        ]
 
+        widgets = {
+            'id_cliente': autocomplete.ModelSelect2(
+                url='cliente-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+            'fecha': forms.DateInput(
+                attrs={'class': 'form-control', 'type': 'date'}
+            ),
+            'estado_envio': autocomplete.ModelSelect2(
+                url='estado_envio-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+            'metodo_pago': autocomplete.ModelSelect2(
+                url='metodo-pago-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+            'observaciones': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 3}
+            ),
+            'fecha_entrega_estimada': forms.DateInput(
+                attrs={'class': 'form-control', 'type': 'date'}
+            ),
+            'direccion_entrega': forms.TextInput(
+                attrs={'class': 'form-control'}
+            ),
+            'telefono_contacto': forms.TextInput(
+                attrs={'class': 'form-control'}
+            ),
+            'id_vendedor': autocomplete.ModelSelect2(
+                url='vendedor-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+            'motivo_cancelacion': forms.Textarea(
+                attrs={
+                    'class': 'form-control',
+                    'placeholder': 'Explique el motivo de cancelación...',
+                    'rows': 3,
+                    'style': 'display:none;'  # oculto por defecto
+                }
+            ),
         }
 
 
+
+    # -----------------------------------------------------------
+    # INICIALIZACIÓN
+    # -----------------------------------------------------------
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
         self.fields['id_cliente'].empty_label = "Seleccione un cliente"
 
+        try:
+            self.fields['id_vendedor'].queryset = Vendedor.objects.filter(
+                estado='A'
+            ).order_by('nombre_completo')
+            self.fields['id_vendedor'].empty_label = "Seleccione un responsable (opcional)"
+        except Exception:
+            self.fields['id_vendedor'].queryset = Vendedor.objects.none()
+            self.fields['id_vendedor'].empty_label = "No hay vendedores disponibles"
+
+    # -----------------------------------------------------------
+    # VALIDACIONES INDIVIDUALES
+    # -----------------------------------------------------------
     def clean_fecha(self):
         fecha = self.cleaned_data.get('fecha')
         if not fecha:
-            raise forms.ValidationError("El campo Fecha es obligatorio.")
+            raise forms.ValidationError("La fecha del pedido es obligatoria.")
+
         today = timezone.localdate()
+
         if fecha < today:
             raise forms.ValidationError("No puedes registrar un pedido en una fecha pasada.")
+
         if fecha > today + timezone.timedelta(days=60):
             raise forms.ValidationError("No puedes registrar un pedido a más de 60 días en el futuro.")
+
         return fecha
 
-    def clean_id_cliente(self):
-        id_cliente = self.cleaned_data.get('id_cliente')
-        if not id_cliente:
-            raise forms.ValidationError("El campo Id Cliente es obligatorio.")
-        if not id_cliente.pk:
-            raise forms.ValidationError("El cliente seleccionado no es válido.")
-        return id_cliente
+    def clean_fecha_entrega_estimada(self):
+        fecha = self.cleaned_data.get('fecha_entrega_estimada')
 
-    def clean_estado(self):
-        estado = self.cleaned_data.get('estado')
-        if not estado:
-            raise forms.ValidationError("El campo Estado es obligatorio.")
-        if estado not in dict(Pedido.ESTADO_CHOICES).keys():
-            raise forms.ValidationError("Estado no válido. Debe ser Pendiente, En proceso, Completado o Cancelado.")
-        return estado
-
-    def clean_metodo_pago(self):
-        metodo_pago = self.cleaned_data.get('metodo_pago')
-        if not metodo_pago:
-            raise forms.ValidationError("El campo Método de pago es obligatorio.")
-        if metodo_pago not in dict(Pedido.METODO_PAGO_CHOICES).keys():
-            raise forms.ValidationError(
-                "Método de pago no válido. Debe ser Efectivo, Tarjeta de crédito o Transferencia.")
-        return metodo_pago
-
-    def clean_observaciones(self):
-        observaciones = self.cleaned_data.get('observaciones')
-        if observaciones:
-            if len(observaciones) > 500:
-                raise forms.ValidationError("Las observaciones no pueden exceder los 500 caracteres.")
-            if not all(char.isalnum() or char in ' ,.-!?()' for char in observaciones):
-                raise forms.ValidationError(
-                    "Las observaciones solo pueden contener letras, números y caracteres básicos como ,.-!?().")
-        return observaciones
-
-    def clean_fecha_entrega(self):
-        fecha_entrega = self.cleaned_data.get('fecha_entrega')
-        if not fecha_entrega:
+        if not fecha:
             raise forms.ValidationError("La fecha de entrega es obligatoria.")
-        today = timezone.localdate()
-        if fecha_entrega < today:
-            raise forms.ValidationError(
-                "La fecha de entrega no puede ser anterior a hoy (%s)." % today.strftime('%d/%m/%Y'))
-        if fecha_entrega > today + timezone.timedelta(days=60):
-            raise forms.ValidationError("La fecha de entrega no puede ser mayor a 60 días desde hoy.")
-        return fecha_entrega
 
+        today = timezone.localdate()
+
+        if fecha < today:
+            raise forms.ValidationError("La fecha de entrega no puede ser anterior a hoy.")
+
+        if fecha > today + timezone.timedelta(days=60):
+            raise forms.ValidationError("La fecha de entrega no puede superar los 60 días desde hoy.")
+
+        return fecha
+
+    def clean_telefono_contacto(self):
+        telefono = self.cleaned_data.get('telefono_contacto')
+
+        if telefono:
+            telefono_str = str(telefono).strip()
+
+            if not telefono_str.replace('+', '').replace(' ', '').isdigit():
+                raise forms.ValidationError("El teléfono debe contener solo números.")
+
+            if len(telefono_str) < 7:
+                raise forms.ValidationError("El teléfono es demasiado corto.")
+
+        return telefono
+
+    def clean_direccion_entrega(self):
+        direccion = self.cleaned_data.get('direccion_entrega')
+
+        if not direccion or not direccion.strip():
+            raise forms.ValidationError("La dirección de entrega es obligatoria.")
+
+        return direccion.strip()
+
+    # -----------------------------------------------------------
+    # VALIDACIÓN GLOBAL (UN SOLO CLEAN)
+    # -----------------------------------------------------------
     def clean(self):
         cleaned_data = super().clean()
+
+        estado = cleaned_data.get("estado_envio")
+        motivo = cleaned_data.get("motivo_cancelacion")
         cliente = cleaned_data.get("id_cliente")
         fecha = cleaned_data.get("fecha")
-        fecha_entrega = cleaned_data.get("fecha_entrega")
+        fecha_entrega = cleaned_data.get("fecha_entrega_estimada")
 
+        # VALIDACIÓN DEL ESTADO
+        if estado not in ['pendiente', 'en_transito', 'entregado', 'devuelto', 'cancelado']:
+            raise forms.ValidationError("Estado de envío no válido.")
+
+        # Si CANCELADO → requiere motivo
+        if estado == "cancelado" and not motivo:
+            self.add_error("motivo_cancelacion", "Debe especificar el motivo de cancelación.")
+
+        # Si NO es cancelado → motivo debe ir vacío
+        if estado != "cancelado":
+            cleaned_data["motivo_cancelacion"] = None
+
+        # Evitar duplicados (solo creación)
         if cliente and fecha and not self.instance.pk:
-            if Pedido.objects.filter(id_cliente=cliente, fecha=fecha).exists():
-                raise forms.ValidationError("Ya existe un pedido para este cliente en esta fecha.")
+            if Pedido.objects.filter(id_cliente=cliente, fecha__date=fecha).exists():
+                raise forms.ValidationError(
+                    "Ya existe un pedido registrado para este cliente en esa fecha."
+                )
 
-        if fecha_entrega and fecha:
-            if fecha_entrega < fecha:
-                raise forms.ValidationError("La fecha de entrega no puede ser anterior a la fecha del pedido.")
+        # Fecha entrega >= fecha pedido
+        if fecha_entrega and fecha and fecha_entrega < fecha:
+            raise forms.ValidationError(
+                "La fecha de entrega no puede ser anterior a la fecha del pedido."
+            )
 
         return cleaned_data
 
-    def save(self, *args, **kwargs):
+    # -----------------------------------------------------------
+    # SAVE
+    # -----------------------------------------------------------
+    def save(self, commit=True):
         pedido = super().save(commit=False)
-        pedido.activo = (pedido.estado in ['P', 'C'])
-        pedido.save()
+
+        # Activar solo si está en estados válidos
+        pedido.activo = (pedido.estado_envio in ['pendiente', 'en_transito', 'entregado'])
+
+        if commit:
+            pedido.save()
+
         return pedido
+# ===================================================================
+# FORMULARIO PARA ADMIN (NO TOCAR - SOLO PARA VISTAS DE PEDIDOS)
+# ===================================================================
+class PedidoAdminForm(forms.ModelForm):
+
+    class Meta:
+        model = Pedido
+        fields = '__all__'
+
+        widgets = {
+
+            # Autocomplete Cliente
+            'id_cliente': autocomplete.ModelSelect2(
+                url='cliente-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+
+            # Autocomplete Estado
+            'estado': autocomplete.ModelSelect2(
+                url='estado-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+
+            # Autocomplete Método de pago
+            'metodo_pago': autocomplete.ModelSelect2(
+                url='metodo-pago-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+
+            # Autocomplete Vendedor
+            'id_vendedor': autocomplete.ModelSelect2(
+                url='vendedor-autocomplete',
+                attrs={'class': 'form-control'}
+            ),
+
+            # Fechas
+            'fecha': forms.DateTimeInput(
+                attrs={'type': 'datetime-local', 'class': 'form-control'}
+            ),
+
+            'fecha_entrega_estimada': forms.DateInput(
+                attrs={'type': 'date', 'class': 'form-control'}
+            ),
+
+            'fecha_entrega_real': forms.DateInput(
+                attrs={'type': 'date', 'class': 'form-control'}
+            ),
+
+            # Textos
+            'direccion_entrega': forms.TextInput(
+                attrs={'class': 'form-control'}
+            ),
+
+            'telefono_contacto': forms.TextInput(
+                attrs={'class': 'form-control'}
+            ),
+
+            'referencia_direccion': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 2}
+            ),
+
+            'observaciones': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 3}
+            ),
+
+            'notas_internas': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 3}
+            ),
+
+            # NUEVO → Origen
+            'origen': forms.Select(attrs={'class': 'form-control'}),
+
+            # NUEVO → Activo
+            'activo': forms.CheckboxInput(),
+
+            # NUEVO → Requiere factura
+            'requiere_factura': forms.CheckboxInput(),
+
+            # Motivo cancelación (oculto por defecto)
+            'motivo_cancelacion': forms.Textarea(
+                attrs={
+                    'class': 'form-control',
+                    'rows': 3,
+                    'placeholder': 'Explique el motivo de cancelación...',
+                    'style': 'display:none;'
+                }
+            ),
+        }
+
+    # ---------------------------------------------------------------------
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # ❌ Campos que NO debe editar el admin
+        self.fields['estado_anterior'].disabled = True
+        self.fields['total'].disabled = True
+
+        # SOLO vendedores activos
+        if 'id_vendedor' in self.fields:
+            self.fields['id_vendedor'].queryset = Vendedor.objects.filter(estado='A')
+
+        # Mostrar campo de cancelación si el pedido YA está cancelado
+        if self.instance and self.instance.estado == 'X':
+            self.fields['motivo_cancelacion'].widget.attrs['style'] = ''
+
+
 
 
 class DetallePedidoForm(forms.ModelForm):
@@ -659,11 +865,12 @@ class DetalleVentaForm(forms.ModelForm):
 class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
-        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'fecha', 'id_pedido']
+        fields = ['id_vendedor', 'id_cliente', 'metodo_pago', 'estado_pago', 'fecha', 'id_pedido']
         widgets = {
             'id_vendedor': forms.Select(attrs={'class': 'form-control'}),
             'id_cliente': forms.Select(attrs={'class': 'form-control'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control', 'placeholder': 'Seleccione un método de pago'}),
+            'metodo_pago': forms.Select(attrs={'class': 'form-control'}),
+            'estado_pago': forms.Select(attrs={'class': 'form-control'}),
             'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
             'id_pedido': forms.Select(attrs={'class': 'form-control'}),
         }
@@ -672,13 +879,20 @@ class VentaForm(forms.ModelForm):
         self.es_venta_pedido = kwargs.pop('es_venta_pedido', False)
         super().__init__(*args, **kwargs)
 
-        # CORREGIDO: Configurar campos según tipo de venta
         self.fields['id_cliente'].required = self.es_venta_pedido
         self.fields['id_pedido'].required = self.es_venta_pedido
 
-        # CORREGIDO: Query de pedidos disponibles sin campo 'activo'
+        # Estado de pago siempre es requerido
+        self.fields['estado_pago'].required = True
+
+        # Filtrar método de pago: quitar "Contra entrega" (CE) para ventas presenciales
+        if 'metodo_pago' in self.fields:
+            # Obtener todas las opciones excepto 'CE'
+            metodo_pago_choices = [choice for choice in MetodoPago.choices if choice[0] != 'CE']
+            self.fields['metodo_pago'].widget.choices = [('', '---------')] + metodo_pago_choices
+
         pedidos_disponibles = Pedido.objects.filter(
-            estado__in=['P', 'C']
+            estado_pago__in=['P', 'C']
         ).exclude(
             id_pedido__in=Venta.objects.filter(
                 id_pedido__isnull=False
@@ -692,11 +906,9 @@ class VentaForm(forms.ModelForm):
         self.fields['id_cliente'].empty_label = "Seleccionar cliente (opcional para venta presencial)"
         self.fields['id_cliente'].queryset = Cliente.objects.all().order_by('nombre_completo')
 
-        # CORREGIDO: Preservar valor inicial del pedido
         if self.es_venta_pedido and self.instance and self.instance.id_pedido:
             self.initial['id_pedido'] = self.instance.id_pedido
 
-        # CORREGIDO: Manejar fecha inicial
         if self.instance and self.instance.fecha:
             self.initial['fecha'] = self.instance.fecha.strftime('%Y-%m-%d')
 
@@ -713,32 +925,31 @@ class VentaForm(forms.ModelForm):
         cleaned_data = super().clean()
         id_cliente = cleaned_data.get('id_cliente')
         id_pedido = cleaned_data.get('id_pedido')
+        estado_pago = cleaned_data.get('estado_pago')
 
-        # CORREGIDO: Detectar tipo de venta desde diferentes fuentes de forma más robusta
-        tipo_venta = self.data.get('tipo_venta_hidden')  # Template crear
-        es_venta_pedido_field = self.data.get('es_venta_pedido')  # Template editar
-
-        # Determinar si es venta por pedido con múltiples verificaciones
-        if tipo_venta:  # Viene del template crear
+        tipo_venta = self.data.get('tipo_venta_hidden')
+        es_venta_pedido_field = self.data.get('es_venta_pedido')
+        if tipo_venta:
             es_venta_pedido = tipo_venta == 'pedido'
-        elif es_venta_pedido_field:  # Viene del template editar
+        elif es_venta_pedido_field:
             es_venta_pedido = es_venta_pedido_field == 'true'
-        else:  # Fallback: usar el parámetro del constructor
+        else:
             es_venta_pedido = self.es_venta_pedido
 
-        print(
-            f"DEBUG: VentaForm.clean - tipo_venta={tipo_venta}, es_venta_pedido_field={es_venta_pedido_field}, es_venta_pedido={es_venta_pedido}")
-        print(f"DEBUG: VentaForm.clean - id_pedido={id_pedido}, id_cliente={id_cliente}")
+        # Validar estado de pago
+        if not estado_pago:
+            self.add_error('estado_pago', 'Debe seleccionar un estado de pago.')
 
         if es_venta_pedido:
-            # Validaciones para venta por pedido
             if not id_pedido:
                 self.add_error('id_pedido', 'Debe seleccionar un pedido para este tipo de venta.')
             if not id_cliente:
                 self.add_error('id_cliente', 'Debe seleccionar un cliente para ventas por pedido.')
-            if id_pedido and id_pedido.estado not in ['P', 'C']:
+
+            if id_pedido and id_pedido.estado_pago not in ['P', 'C']:
                 self.add_error('id_pedido',
-                               f'El pedido seleccionado está en estado "{id_pedido.get_estado_display()}" y no se puede procesar.')
+                               f'El pedido seleccionado está en estado "{id_pedido.get_estado_pago_display()}" y no se puede procesar.')
+
             if id_pedido:
                 venta_existente = Venta.objects.filter(id_pedido=id_pedido).exclude(
                     id_venta=self.instance.id_venta if self.instance and hasattr(self.instance, 'id_venta') else None
@@ -746,7 +957,7 @@ class VentaForm(forms.ModelForm):
                 if venta_existente:
                     self.add_error('id_pedido',
                                    f'Este pedido ya fue procesado en la venta #{venta_existente.id_venta}.')
-        else:  # Venta presencial
+        else:
             if id_pedido:
                 self.add_error('id_pedido', 'Las ventas presenciales no deben tener pedido asociado.')
 
@@ -760,6 +971,7 @@ DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=D
 
 
 # Formulario básico para Factura (ajusta según necesites)
+
 
 class FacturaForm(forms.ModelForm):
     class Meta:
@@ -804,6 +1016,7 @@ class FacturaForm(forms.ModelForm):
         if total is not None and total <= 0:
             raise forms.ValidationError("El total debe ser mayor que 0.")
         return total
+
 
 
 # -------------------------------

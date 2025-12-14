@@ -7,12 +7,15 @@ from decouple import config
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-krr1%%)cu2a$gfkcds4y8)qo0_j9%lkvfxqzc6uf)4!=p8+!f^'
+
+
 DEBUG = True
+
 ALLOWED_HOSTS = ['*']
 
-# Aplicaciones instaladas
+
 INSTALLED_APPS = [
-    # Core Django
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -24,7 +27,7 @@ INSTALLED_APPS = [
     'dal',
     'dal_select2',
     'widget_tweaks',
-    'bootstrap5',
+    'django_bootstrap5',
 
     # Autenticación
     'django.contrib.sites',
@@ -66,12 +69,12 @@ ROOT_URLCONF = 'app_euphoria.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'apl_euphoria' / 'templates'],  # Ruta corregida usando pathlib
+        'DIRS': [BASE_DIR / 'apl_euphoria' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
-                'django.template.context_processors.request',  # Necesario para django-allauth
+                'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
@@ -81,7 +84,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'app_euphoria.wsgi.application'
 
-# Base de datos
+# Database
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -94,7 +97,7 @@ DATABASES = {
 }
 
 
-# Validadores de contraseñas
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -102,35 +105,41 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Configuración de idioma y zona horaria
+# Internationalization
 LANGUAGE_CODE = 'es'
 TIME_ZONE = 'America/Bogota'
 USE_I18N = True
 USE_TZ = True
 
-# Archivos estáticos y multimedia
-STATIC_URL = '/static/'
 
+STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Configuración de correo
+# =============================================================================
+# CONFIGURACIÓN DE CORREO
+# =============================================================================
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "soporteuphoria@gmail.com"
 EMAIL_HOST_PASSWORD = "krpamapozwksrfos"
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-# Configuración de allauth
+ADMINS = [
+    ('Administrador Euphoria', 'soporteuphoria@gmail.com'),
+]
+
+# =============================================================================
+# django-allauth
+# =============================================================================
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_STORE_TOKENS = True
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
-
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
@@ -139,7 +148,9 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-# Configuración de mensajes para Bootstrap
+# =============================================================================
+# Mensajes con Bootstrap
+# =============================================================================
 MESSAGE_TAGS = {
     messages.DEBUG: 'debug',
     messages.INFO: 'info',
