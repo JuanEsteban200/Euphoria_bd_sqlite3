@@ -101,8 +101,8 @@
         </a>
     </li>
 
-    <!-- Respaldo (Solo para Administradores) -->
-    {% if user.is_authenticated and user.administrador %}
+    <!-- Respaldo (Solo para Superusuarios y Administradores) -->
+    {% if user.is_authenticated and user.is_superuser %}
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
             <span class="nav-icon"><i class="fas fa-database"></i></span>

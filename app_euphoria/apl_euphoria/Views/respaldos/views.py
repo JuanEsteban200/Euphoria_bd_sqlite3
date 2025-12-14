@@ -45,13 +45,14 @@ def encontrar_mysql_binarios():
 
 
 class EsAdministradorMixin(UserPassesTestMixin):
-    """Mixin para verificar que el usuario es administrador"""
+    """Mixin para verificar que el usuario es administrador o superusuario"""
 
     def test_func(self):
-        return hasattr(self.request.user, 'administrador')
+        # Permitir acceso a superusuarios y administradores
+        return self.request.user.is_superuser or hasattr(self.request.user, 'administrador')
 
     def handle_no_permission(self):
-        messages.error(self.request, "Solo los administradores pueden acceder a esta funcionalidad.")
+        messages.error(self.request, "No tienes permisos para acceder a esta funcionalidad.")
         return redirect('apl_euphoria:dashboard')
 
 
@@ -96,8 +97,8 @@ class BackupListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
 def crear_backup(request):
     """Vista para crear un backup manual"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden crear respaldos.'
@@ -114,7 +115,13 @@ def crear_backup(request):
                           'Rutas comunes: C:\\Program Files\\MySQL\\MySQL Server X.X\\bin o C:\\xampp\\mysql\\bin'
             }, status=500)
 
-        administrador = request.user.administrador
+        # Obtener administrador si existe, o None para superusuarios
+        administrador = None
+        if hasattr(request.user, 'administrador'):
+            administrador = request.user.administrador
+
+        # Nombre de usuario para la descripción
+        nombre_usuario = administrador.nombre if administrador else request.user.username
 
         # Crear directorio de backups si no existe
         backup_dir = os.path.join(settings.BASE_DIR, 'backups')
@@ -133,7 +140,7 @@ def crear_backup(request):
             tipo='M',
             origen='C',  # Creado
             usuario=administrador,
-            descripcion=f'Backup manual creado por {administrador.nombre}',
+            descripcion=f'Backup manual creado por {nombre_usuario}',
             tamanio=0
         )
 
@@ -215,8 +222,8 @@ def crear_backup(request):
 def descargar_backup(request, backup_id):
     """Vista para descargar un backup"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden descargar respaldos.')
         return redirect('apl_euphoria:backup_lista')
 
@@ -243,8 +250,8 @@ def descargar_backup(request, backup_id):
 def eliminar_backup(request, backup_id):
     """Vista para eliminar un backup"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden eliminar respaldos.'
@@ -277,8 +284,8 @@ def eliminar_backup(request, backup_id):
 def restaurar_backup(request, backup_id):
     """Vista para restaurar un backup"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden restaurar respaldos.'
@@ -371,8 +378,8 @@ def restaurar_backup(request, backup_id):
 def cambiar_estado_backup(request, backup_id):
     """Vista para cambiar el estado de un backup"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden cambiar el estado de respaldos.'
@@ -437,8 +444,8 @@ def limpiar_backups_antiguos():
 def limpiar_backups_manual(request):
     """Vista para limpiar manualmente los backups antiguos"""
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden realizar esta acción.')
         return redirect('apl_euphoria:backup_lista')
 
@@ -457,8 +464,8 @@ def subir_backup(request):
     """Vista para subir un archivo de backup existente"""
     from apl_euphoria.forms import SubirBackupForm
 
-    # Verificar que el usuario es administrador
-    if not hasattr(request.user, 'administrador'):
+    # Verificar que el usuario es administrador o superusuario
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden subir respaldos.')
         return redirect('apl_euphoria:backup_lista')
 
@@ -468,7 +475,14 @@ def subir_backup(request):
             try:
                 archivo = request.FILES['archivo_backup']
                 descripcion = form.cleaned_data.get('descripcion', '')
-                administrador = request.user.administrador
+
+                # Obtener administrador si existe, o None para superusuarios
+                administrador = None
+                if hasattr(request.user, 'administrador'):
+                    administrador = request.user.administrador
+
+                # Nombre de usuario para la descripción
+                nombre_usuario = administrador.nombre if administrador else request.user.username
 
                 # Crear directorio de backups si no existe
                 backup_dir = os.path.join(settings.BASE_DIR, 'backups')
@@ -496,7 +510,7 @@ def subir_backup(request):
                     tipo='M',
                     origen='S',  # Subido
                     usuario=administrador,
-                    descripcion=descripcion or f'Backup subido por {administrador.nombre}',
+                    descripcion=descripcion or f'Backup subido por {nombre_usuario}',
                     tamanio=file_size
                 )
 
