@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, get_object_or_404
-from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, Cliente
+from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, Cliente, Factura
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from apl_euphoria.forms import VentaForm, DetalleVentaForm
@@ -23,6 +23,80 @@ class DecimalEncoder(DjangoJSONEncoder):
 
 
 DetalleVentaFormSet = inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=0, can_delete=True)
+
+
+def generar_factura_automatica(venta, request=None):
+    """
+    Función reutilizable para generar factura automática cuando una venta se marca como pagada
+    """
+    try:
+        # Verificar si ya existe una factura para esta venta
+        if Factura.objects.filter(venta=venta).exists():
+            if request:
+                messages.warning(request, f'Ya existe una factura para la venta #{venta.id_venta}')
+            return Factura.objects.get(venta=venta)
+        
+        # Obtener datos del cliente
+        cliente = venta.id_cliente
+        nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
+        
+        # Intentar obtener email de diferentes formas
+        email = None
+        if cliente:
+            if hasattr(cliente, 'email') and cliente.email:
+                email = cliente.email
+            elif hasattr(cliente, 'user') and cliente.user and hasattr(cliente.user, 'email'):
+                email = cliente.user.email
+        
+        # Intentar obtener identificación
+        identificacion = ""
+        if cliente:
+            if hasattr(cliente, 'identificacion') and cliente.identificacion:
+                identificacion = cliente.identificacion
+            elif hasattr(cliente, 'numero_documento'):
+                identificacion = cliente.numero_documento
+        
+        # Calcular subtotal, impuesto y total (IVA 19%)
+        # Si el total incluye IVA, calcular desglose
+        subtotal = venta.total / Decimal('1.19')
+        impuesto = venta.total - subtotal
+        
+        # Generar número de factura secuencial
+        ultima_factura = Factura.objects.order_by('-id').first()
+        if ultima_factura and ultima_factura.numero_factura:
+            try:
+                # Extraer número de formato FACT-0001
+                ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
+                nuevo_numero = f"FACT-{ultimo_numero + 1:04d}"
+            except (IndexError, ValueError):
+                nuevo_numero = f"FACT-{Factura.objects.count() + 1:04d}"
+        else:
+            nuevo_numero = "FACT-0001"
+        
+        # Crear la factura
+        factura = Factura.objects.create(
+            venta=venta,
+            numero_factura=nuevo_numero,
+            nombre_cliente=nombre_cliente,
+            identificacion=identificacion,
+            email=email,
+            subtotal=subtotal,
+            impuesto=impuesto,
+            total=venta.total,
+            fecha_emision=timezone.now(),
+            estado='enviada' if not venta.id_pedido_web else 'no_enviada' 
+        )
+        
+        if request:
+            messages.info(request, f'Factura {nuevo_numero} generada automáticamente para venta #{venta.id_venta}')
+        
+        return factura
+        
+    except Exception as e:
+        if request:
+            messages.error(request, f'Error al generar factura automática: {str(e)}')
+        print(f"Error generando factura automática: {e}")
+        return None
 
 
 class VentaListView(ListView):
@@ -270,6 +344,11 @@ class VentaCreateView(CreateView):
                 venta.total = total_calculado
                 venta.save()
 
+                # ======= NUEVO: GENERAR FACTURA SI LA VENTA ES PAGADA =======
+                if venta.estado_pago == 'PA':  # PA = Pagado
+                    generar_factura_automatica(venta, self.request)
+                # ============================================================
+
             messages.success(self.request, 'Venta creada exitosamente.')
             return HttpResponseRedirect(self.success_url)
 
@@ -312,6 +391,11 @@ class VentaCreateView(CreateView):
                 venta.save()
                 venta.id_pedido.estado = 'C'
                 venta.id_pedido.save()
+
+                # ======= NUEVO: GENERAR FACTURA SI ES PAGADO =======
+                if venta.estado_pago == 'PA':  # PA = Pagado
+                    generar_factura_automatica(venta, self.request)
+                # ===================================================
 
             messages.success(self.request, f'Venta del pedido #{venta.id_pedido.id_pedido} procesada exitosamente.')
             return HttpResponseRedirect(self.success_url)
@@ -367,9 +451,16 @@ class VentaUpdateView(UpdateView):
         try:
             with transaction.atomic():
                 venta = form.save(commit=False)
-
+                estado_pago_anterior = Venta.objects.get(pk=venta.pk).estado_pago
+                
                 if venta.id_pedido or venta.id_pedido_web:
                     venta.save()
+                    
+                    # ======= NUEVO: VERIFICAR SI CAMBIÓ A PAGADO =======
+                    if estado_pago_anterior != 'PA' and venta.estado_pago == 'PA':
+                        generar_factura_automatica(venta, self.request)
+                    # ===================================================
+                    
                     messages.success(self.request, 'Venta actualizada correctamente.')
                     return HttpResponseRedirect(self.success_url)
 
@@ -412,6 +503,11 @@ class VentaUpdateView(UpdateView):
 
                 venta.total = total
                 venta.save()
+
+                # ======= NUEVO: VERIFICAR SI CAMBIÓ A PAGADO =======
+                if estado_pago_anterior != 'PA' and venta.estado_pago == 'PA':
+                    generar_factura_automatica(venta, self.request)
+                # ===================================================
 
                 messages.success(self.request, 'Venta actualizada correctamente.')
                 return HttpResponseRedirect(self.success_url)

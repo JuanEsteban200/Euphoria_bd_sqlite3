@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect,render, get_object_or_404
-from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
+from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura
 from dal import autocomplete
 from apl_euphoria.forms import ProductoForm
 from django.contrib import messages
@@ -27,7 +27,7 @@ class ProductoListView(ListView):
         queryset = self.model.objects.annotate(
             tiene_detalles_venta=Exists(DetalleVenta.objects.filter(producto=OuterRef('pk'))),
             tiene_detalles_pedido=Exists(DetallePedido.objects.filter(producto=OuterRef('pk'))),
-            tiene_facturas=Exists(Factura.objects.filter(producto=OuterRef('pk'))),
+            tiene_facturas=Exists(Factura.objects.filter(venta__detalles__producto=OuterRef('pk'))),
             tiene_compras=Exists(Compra.objects.filter(producto=OuterRef('pk'))),
             tiene_promociones=Exists(Promocion.objects.filter(producto=OuterRef('pk')))
         )
@@ -159,8 +159,9 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
             relaciones.append(f"Ventas ({producto.detalles.count()})")
         if producto.detalles_pedido.exists():
             relaciones.append(f"Pedidos ({producto.detalles_pedido.count()})")
-        if producto.factura_set.exists():
-            relaciones.append(f"Facturas ({producto.factura_set.count()})")
+        facturas_count = Factura.objects.filter(venta__detalles__producto=producto).count()
+        if facturas_count > 0:
+           relaciones.append(f"Facturas ({facturas_count})")  # ← Agregar 4 espacios o un tab aquí
         if producto.compra_set.exists():
             relaciones.append(f"Compras ({producto.compra_set.count()})")
         if producto.promocion_set.exists():

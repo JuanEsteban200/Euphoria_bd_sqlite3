@@ -93,7 +93,7 @@
   }
 
   .btn-limpiar-ventas {
-    height: 45px !important;
+    height: 42px !important;
     min-width: 90px !important;
     display: flex !important;
     align-items: center !important;
@@ -315,7 +315,6 @@
 {% endblock %}
 
 {% block content %}
-
 <div class="container-fluid">
 
   <!-- ESTADÍSTICAS -->
@@ -977,59 +976,18 @@ $(document).ready(function () {
 });
 </script>
 
-<!-- SCRIPT SEPARADO PARA ALERTAS DE MENSAJES - VERSIÓN CORREGIDA -->
+<!-- SCRIPT SEPARADO PARA ALERTAS DE MENSAJES -->
 <script>
-// Función para mostrar mensajes de Django
-function showDjangoMessages() {
     {% if messages %}
         {% for message in messages %}
-            // Determinar el tipo de icono según el tag del mensaje
-            let iconType = 'success';
-            let messageTitle = '{{ message|escapejs }}';
-            
-            if ('{{ message.tags }}' === 'error') {
-                iconType = 'error';
-            } else if ('{{ message.tags }}' === 'warning') {
-                iconType = 'warning';
-            } else if ('{{ message.tags }}' === 'info') {
-                iconType = 'info';
-            }
-            
-            // Verificar que el mensaje no esté vacío
-            if (messageTitle && messageTitle.trim() !== '') {
-                // Pequeño delay para cada mensaje (evitar superposición)
-                setTimeout(function() {
-                    Swal.fire({
-                        icon: iconType,
-                        title: messageTitle,
-                        showConfirmButton: false,
-                        timer: 3000,
-                        timerProgressBar: true,
-                        toast: true,
-                        position: 'top-end',
-                        background: '#fff',
-                        showClass: {
-                            popup: 'animate__animated animate__fadeInDown'
-                        },
-                        hideClass: {
-                            popup: 'animate__animated animate__fadeOutUp'
-                        }
-                    });
-                }, 100 * {{ forloop.counter }}); // Pequeño delay incremental
-            }
+            Swal.fire({
+                icon: '{% if message.tags == "error" %}error{% else %}success{% endif %}',
+                title: '{{ message|escapejs }}',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
         {% endfor %}
     {% endif %}
-}
-
-// Esperar a que la página esté completamente cargada
-window.addEventListener('load', function() {
-    // Pequeño delay para asegurar que todo está listo
-    setTimeout(showDjangoMessages, 500);
-});
-
-// También ejecutar cuando jQuery esté listo (por si acaso)
-$(document).ready(function() {
-    setTimeout(showDjangoMessages, 600);
-});
 </script>
 {% endblock %}

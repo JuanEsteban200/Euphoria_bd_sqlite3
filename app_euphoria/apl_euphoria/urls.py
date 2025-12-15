@@ -7,8 +7,8 @@ from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdat
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
-from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete
-from apl_euphoria.Views.facturas.views import FacturaListView, FacturaCreateView, FacturaUpdateView, FacturaDeleteView, ProductoAutocomplete
+from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
+from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura_pdf, reenviar_factura_email
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
 from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
@@ -127,15 +127,16 @@ urlpatterns = [
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
     path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
 
-    #  Factura URLs
+    # Factura URLs
     path('facturas/', FacturaListView.as_view(), name='factura_lista'),
-    path('facturas/crear/', FacturaCreateView.as_view(), name='factura_crear'),
-    path('facturas/<int:pk>/editar/', FacturaUpdateView.as_view(), name='factura_editar'),
-    path('facturas/<int:pk>/eliminar/', FacturaDeleteView.as_view(), name='factura_eliminar'),
-
+    #path('facturas/<int:id_factura>/', detalle_factura, name='factura_detalle'),
+    path('facturas/<int:id_factura>/descargar/', descargar_factura_pdf, name='descargar_factura_pdf'),
+    path('facturas/<int:id_factura>/reenviar/', reenviar_factura_email, name='reenviar_factura_email'),
+    
+    #path('facturas/obtener-datos-factura/', obtener_datos_factura, name='obtener_datos_factura'),
     #Factura Autocomplete
     path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
-    path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
+    
 
 
 

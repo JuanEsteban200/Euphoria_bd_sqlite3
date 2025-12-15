@@ -20,7 +20,7 @@ from dal import autocomplete
 from dal.autocomplete import Select2QuerySetView
 from django.views import View
 from django.urls import reverse
-from apl_euphoria.models import Venta, DetalleVenta  
+from apl_euphoria.models import Venta, DetalleVenta, Factura  # AÑADIR Factura aquí
 from django.template.loader import render_to_string
 from io import BytesIO
 from django.core.mail import EmailMultiAlternatives
@@ -52,6 +52,120 @@ class DecimalEncoder(DjangoJSONEncoder):
         if isinstance(obj, Decimal):
             return float(obj)
         return super().default(obj)
+
+
+# ===================== FUNCIÓN PARA GENERAR FACTURA AUTOMÁTICA (PARA PEDIDOS) =====================
+def generar_factura_automatica_pedido(pedido, request=None):
+    """
+    Función reutilizable para generar factura automática cuando un pedido se marca como pagado
+    """
+    try:
+        # Verificar si ya existe una factura para este pedido (a través de la venta asociada)
+        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
+            # Buscar la venta asociada a este pedido
+            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+            if venta_asociada and Factura.objects.filter(venta=venta_asociada).exists():
+                if request:
+                    messages.warning(request, f'Ya existe una factura para el pedido #{pedido.id}')
+                return Factura.objects.get(venta=venta_asociada)
+        
+        # Obtener datos del cliente
+        cliente = pedido.cliente
+        nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
+        
+        # Intentar obtener email de diferentes formas
+        email = None
+        if hasattr(pedido, 'email') and pedido.email:
+            email = pedido.email
+        elif cliente:
+            if hasattr(cliente, 'email') and cliente.email:
+                email = cliente.email
+            elif hasattr(cliente, 'user') and cliente.user and hasattr(cliente.user, 'email'):
+                email = cliente.user.email
+        
+        # Intentar obtener identificación
+        identificacion = ""
+        if cliente:
+            if hasattr(cliente, 'identificacion') and cliente.identificacion:
+                identificacion = cliente.identificacion
+            elif hasattr(cliente, 'numero_documento'):
+                identificacion = cliente.numero_documento
+        
+        # Calcular subtotal, impuesto y total (IVA 19%)
+        total_pedido = pedido.total if hasattr(pedido, 'total') else Decimal('0.00')
+        subtotal = total_pedido / Decimal('1.19')
+        impuesto = total_pedido - subtotal
+        
+        # Generar número de factura secuencial
+        ultima_factura = Factura.objects.order_by('-id').first()
+        if ultima_factura and ultima_factura.numero_factura:
+            try:
+                # Extraer número de formato FACT-0001
+                ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
+                nuevo_numero = f"FACT-{ultimo_numero + 1:04d}"
+            except (IndexError, ValueError):
+                nuevo_numero = f"FACT-{Factura.objects.count() + 1:04d}"
+        else:
+            nuevo_numero = "FACT-0001"
+        
+        # Primero necesitamos crear o obtener la venta asociada al pedido
+        venta_asociada = None
+        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
+            # Ya existe una venta generada, buscarla
+            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+        else:
+            # Crear la venta automáticamente
+            ultima_venta = Venta.objects.all().order_by('-id_venta').first()
+            num = (ultima_venta.id_venta + 1) if ultima_venta else 1
+            
+            venta_asociada = Venta.objects.create(
+                id_vendedor=None,
+                id_cliente=cliente,
+                metodo_pago=pedido.metodo_pago if hasattr(pedido, 'metodo_pago') else '',
+                total=total_pedido,
+                fecha=timezone.now().date(),
+                estado_pago='PA',  # Marcamos como pagado
+                id_pedido_web=pedido
+            )
+            
+            # Copiar detalles del pedido a la venta
+            for detalle_pedido in pedido.detalles.all():
+                DetalleVenta.objects.create(
+                    venta=venta_asociada,
+                    producto=detalle_pedido.producto,
+                    cantidad=detalle_pedido.cantidad,
+                    precio_unitario=detalle_pedido.precio_unitario,
+                    subtotal=detalle_pedido.subtotal or (detalle_pedido.cantidad * detalle_pedido.precio_unitario)
+                )
+            
+            # Marcar el pedido como con venta generada
+            pedido.venta_generada = True
+            pedido.save(update_fields=['venta_generada'])
+        
+        # Crear la factura asociada a la venta
+        factura = Factura.objects.create(
+            venta=venta_asociada,
+            numero_factura=nuevo_numero,
+            nombre_cliente=nombre_cliente,
+            identificacion=identificacion,
+            email=email,
+            subtotal=subtotal,
+            impuesto=impuesto,
+            total=total_pedido,
+            fecha_emision=timezone.now(),
+            estado='no_enviada'  # Por defecto no enviada
+        )
+        
+        if request:
+            messages.info(request, f'Factura {nuevo_numero} generada automáticamente para pedido #{pedido.id}')
+        
+        return factura
+        
+    except Exception as e:
+        if request:
+            messages.error(request, f'Error al generar factura automática para pedido: {str(e)}')
+        print(f"Error generando factura automática para pedido: {e}")
+        return None
 
 
 # ===================== LISTADO - VERSIÓN CON PAGINACIÓN DEL SERVIDOR =====================
@@ -301,6 +415,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         try:
             with transaction.atomic():
                 pedido = form.save(commit=False)
+                estado_pago_anterior = PedidoCarrito.objects.get(pk=pedido.pk).estado_pago
 
                 if pedido.estado_envio == 'cancelado':
                     motivo = self.request.POST.get('motivo_cancelacion', '').strip()
@@ -346,6 +461,13 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                     pedido.total = total_nuevo
 
                 pedido.save()
+
+                # ===================================================================
+                # NUEVO: GENERAR FACTURA SI EL PEDIDO CAMBIA A PAGADO
+                # ===================================================================
+                if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
+                    generar_factura_automatica_pedido(pedido, self.request)
+                # ===================================================================
 
                 # ===================================================================
                 # DEBUG

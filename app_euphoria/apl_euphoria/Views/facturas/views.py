@@ -1,152 +1,310 @@
-# Importación de módulos necesarios de Django
-from django.views.decorators.csrf import csrf_exempt  
-from django.shortcuts import render, redirect  
-from apl_euphoria.models import Factura, Cliente,Producto 
-from dal import autocomplete
-from django.contrib import messages  
-from django.http import JsonResponse 
-from django.urls import reverse_lazy  
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView 
-from django.utils.decorators import method_decorator  
-from django.forms import ModelForm  
+# views/facturas/views.py - VERSIÓN CORREGIDA
 
+from django.shortcuts import get_object_or_404, redirect
+from django.views.generic import ListView
+from django.contrib import messages
+from django.http import HttpResponse
+from django.db.models import Q, Sum
+from datetime import datetime
+from django.utils import timezone
+from apl_euphoria.models import Factura, Venta
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+from django.conf import settings
+import logging
+from django.shortcuts import render
+logger = logging.getLogger(__name__)
 
-from apl_euphoria.forms import FacturaForm
+# ============================================================================
+# VISTA DE FACTURA LISTVIEW
+# ============================================================================
 
-def crear_factura(request):
-    if request.method == 'POST':
-        form = FacturaForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('lista_facturas')  # o cualquier URL que uses
-    else:
-        form = FacturaForm()
-    return render(request, 'facturas/crear.html', {'form': form})
-
-
-
-
-# Vista basada en clase para listar facturas 
 class FacturaListView(ListView):
-    model = Factura  
-    template_name = 'Facturas/listar_facturas.html' 
-    context_object_name = 'facturas'  
-    # paginate_by = 10  # Número de clientes por página (comentado)
+    model = Factura
+    template_name = "Facturas/listar_facturas.html"
+    context_object_name = 'facturas'
+    paginate_by = 8
 
-    # Método para agregar contexto adicional al template
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)  
-        context['titulo'] = 'Lista de facturas'  
-        context['Factura'] = 'Factura' 
-        return context
+    def get_paginate_by(self, queryset):
+        per_page = self.request.GET.get('per_page', '8')
+        try:
+            return int(per_page)
+        except ValueError:
+            return 8
 
-    # Método decorado para interceptar todas las peticiones
-    @method_decorator(csrf_exempt)  # Exime de protección CSRF
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch") 
-        return super().dispatch(request, *args, **kwargs)
-    
-    # Maneja las peticiones GET con posibilidad de búsqueda
-    def get(self, request, *args, **kwargs):
-        search = request.GET.get('b', '') 
-        if search:
-            self.object_list = Factura.objects.filter(nombre__icontains=search)
-        else: 
-            self.object_list = Factura.objects.all()
-        context = self.get_context_data(object_list=self.object_list)
-        return self.render_to_response(context)
-
-# Vista para crear nuevas facturas
-class FacturaCreateView(CreateView):
-    model = Factura  
-    template_name = 'Facturas/crear.html'  
-    form_class = FacturaForm  # ← Aquí
-    success_url = reverse_lazy('apl_euphoria:factura_lista')  
-
-    def form_valid(self, form):
-        messages.success(self.request, '¡Factura creada con éxito!')
-        return super().form_valid(form)
-
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch") 
-        return super().dispatch(request, *args, **kwargs)
+    def get_queryset(self):
+        queryset = self.model.objects.select_related('venta', 'venta__id_cliente')
+        
+        # === FILTRO POR TIPO DE VENTA ===
+        tipo_venta = self.request.GET.get('tipo_venta')
+        if tipo_venta:
+            if tipo_venta == 'presencial':
+                queryset = queryset.filter(venta__id_pedido_web__isnull=True)
+            elif tipo_venta == 'pedido':
+                queryset = queryset.filter(venta__id_pedido_web__isnull=False)
+        
+        # === FILTRO POR FECHAS ===
+        fecha_inicio = self.request.GET.get('fecha_inicio')
+        fecha_fin = self.request.GET.get('fecha_fin')
+        
+        if fecha_inicio:
+            try:
+                fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d')
+                fecha_inicio_obj = timezone.make_aware(fecha_inicio_obj)
+                queryset = queryset.filter(fecha_emision__gte=fecha_inicio_obj)
+            except (ValueError, TypeError):
+                pass
+        
+        if fecha_fin:
+            try:
+                fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d')
+                fecha_fin_obj = fecha_fin_obj.replace(hour=23, minute=59, second=59)
+                fecha_fin_obj = timezone.make_aware(fecha_fin_obj)
+                queryset = queryset.filter(fecha_emision__lte=fecha_fin_obj)
+            except (ValueError, TypeError):
+                pass
+        
+        # === BÚSQUEDA GENERAL ===
+        q = self.request.GET.get('q')
+        if q:
+            queryset = queryset.filter(
+                Q(numero_factura__icontains=q) |
+                Q(nombre_cliente__icontains=q) |
+                Q(email__icontains=q) |
+                Q(venta__id_venta__icontains=q)
+            )
+        
+        return queryset.order_by('-fecha_emision')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["titulo"] = 'Crear nueva Factura'  
-        context["mensaje"] = 'Ingrese los datos del formulario'  
+        context['titulo'] = 'Lista de Facturas'
+        
+        # Estadísticas
+        todas_facturas = Factura.objects.all()
+        
+        context['estadisticas'] = {
+            'total_facturas': todas_facturas.count(),
+            'pendientes': todas_facturas.filter(estado='pendiente').count(),
+            'completadas': todas_facturas.filter(estado='completada').count(),
+            'total_facturado': todas_facturas.aggregate(Sum('total'))['total__sum'] or 0,
+        }
+        
+        # Filtros actuales
+        context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
+        context['filter_q'] = self.request.GET.get('q', '')
+        context['per_page'] = self.request.GET.get('per_page', '10')
+        context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
+        context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
+        
         return context
+
+# ============================================================================
+# FUNCIÓN PARA ENVIAR FACTURA POR EMAIL (PARA PEDIDOS WEB) - VERSIÓN CORREGIDA
+# ============================================================================
+
+def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False):
+    """
+    Envía la factura por email al cliente - SOLO PARA PEDIDOS WEB
+    Si es_reenvio=True, crea un NUEVO EMAIL INDEPENDIENTE con asunto único
+    """
+    try:
+        # Verificar que sea un pedido web
+        if not factura.venta.id_pedido_web:
+            if request:
+                messages.error(request, 'Esta factura no es de un pedido web')
+            return False
+        
+        if not factura.email:
+            if request:
+                messages.error(request, 'La factura no tiene email asociado.')
+            return False
+        
+        # Generar el PDF usando tu función existente
+        pdf_content = None
+        try:
+            from apl_euphoria.views import generar_factura_pedido_web_pdf_bytes
+            
+            pdf_content = generar_factura_pedido_web_pdf_bytes(factura.venta.id_venta)
+            
+            if not pdf_content:
+                if request:
+                    messages.error(request, 'No se pudo generar el PDF de la factura.')
+                return False
+                
+        except ImportError as e:
+            logger.error(f"Error importando funciones de PDF: {str(e)}")
+            if request:
+                messages.error(request, f'Error de configuración: {str(e)}')
+            return False
+        except Exception as e:
+            logger.error(f"Error generando PDF: {str(e)}")
+            if request:
+                messages.error(request, f'Error generando el PDF: {str(e)}')
+            return False
+        
+        # Preparar el email
+        pedido = factura.venta.id_pedido_web
+        cliente_nombre = factura.nombre_cliente or pedido.cliente.nombre_completo if pedido.cliente else "Cliente"
+        
+        # CRÍTICO: Asunto ÚNICO para reenvíos (evita agrupación en Gmail)
+        from django.utils import timezone
+        from datetime import datetime
+        
+        if es_reenvio:
+            # Para reenvíos: agregamos timestamp para hacerlo único
+            timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+            asunto = f"Factura {pedido.numero_pedido} - Reenvío {timestamp} - EUPHORIA"
+            # O también puedes usar un UUID
+            import uuid
+            unique_id = str(uuid.uuid4())[:8]
+            asunto = f"Factura #{pedido.numero_pedido} - Reenvío {unique_id} - EUPHORIA"
+        else:
+            asunto = f"Factura de tu pedido #{pedido.numero_pedido} - EUPHORIA"
+        
+        # Contexto para el template de email
+        context = {
+            'pedido': pedido,
+            'detalles': pedido.detalles.all() if hasattr(pedido, 'detalles') else [],
+            'es_envio_guia': True,
+            'es_reenvio': es_reenvio,  # Nueva variable para saber si es reenvío
+            'now': timezone.now(),
+        }
+        
+        # Renderizar template HTML
+        html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', context)
+        texto_plano = strip_tags(html_correo)
+        
+        # IMPORTANTE: Crear SIEMPRE un NUEVO objeto EmailMultiAlternatives
+        # Con headers personalizados para evitar agrupación
+        email = EmailMultiAlternatives(
+            subject=asunto,
+            body=texto_plano,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[factura.email],
+            reply_to=[settings.DEFAULT_FROM_EMAIL],
+        )
+        
+        # CRÍTICO: Headers para evitar que Gmail agrupe los correos
+        if es_reenvio:
+            email.extra_headers = {
+                'X-Entity-Ref-ID': str(uuid.uuid4()),  # ID único para cada email
+                'Message-ID': f"<{str(uuid.uuid4())}@euphoria.com>",
+                'References': '',  # Vacío para no referenciar emails anteriores
+                'In-Reply-To': '',  # Vacío para no responder a ningún email
+            }
+        
+        # Adjuntar HTML
+        email.attach_alternative(html_correo, "text/html")
+        
+        # Adjuntar PDF - SIEMPRE un nuevo archivo
+        nombre_pdf = f"Factura_{factura.numero_factura}_{pedido.numero_pedido}.pdf"
+        if es_reenvio:
+            # Nombre único para reenvíos
+            nombre_pdf = f"Factura_Reenvio_{pedido.numero_pedido}_{datetime.now().strftime('%Y%m%d')}.pdf"
+        
+        email.attach(nombre_pdf, pdf_content, 'application/pdf')
+        
+        # Enviar email
+        try:
+            email.send(fail_silently=False)
+            
+            # SOLO actualizar estado si NO es reenvío
+            if not es_reenvio:
+                factura.estado = 'completada'
+                factura.fecha_envio = timezone.now()
+                factura.save()
+            
+            logger.info(f"Factura {factura.numero_factura} {'REENVIADA como nuevo correo' if es_reenvio else 'enviada'} a {factura.email}")
+            
+            if request:
+                if es_reenvio:
+                    messages.success(request, f'✅ Factura {factura.numero_factura} REENVIADA como correo nuevo a {factura.email}')
+                else:
+                    messages.success(request, f'✅ Factura {factura.numero_factura} enviada exitosamente a {factura.email}')
+            
+            return True
+            
+        except Exception as e:
+            logger.error(f"Error enviando email: {str(e)}")
+            if request:
+                messages.error(request, f'❌ Error enviando el email: {str(e)}')
+            return False
+        
+    except Exception as e:
+        logger.error(f"Error al enviar factura {factura.numero_factura}: {str(e)}")
+        if request:
+            messages.error(request, f'❌ Error al enviar la factura: {str(e)}')
+        return False
+
+# ============================================================================
+# VISTAS PARA REENVIAR - MODIFICADA
+# ============================================================================
+
+def reenviar_factura_email(request, id_factura):
+    """
+    Reenviar factura por email al cliente como CORREO NUEVO INDEPENDIENTE
+    """
+    factura = get_object_or_404(Factura, id=id_factura)
     
-    #Autocompletado de cliente  
-class ClienteAutocomplete(autocomplete.Select2QuerySetView):
-    def get_queryset(self):
-        qs = Cliente.objects.all()
-        if self.q:
-            qs = qs.filter(nombre__icontains=self.q)
-        return qs
-    #Autocompletado de cliente  
-class ProductoAutocomplete(autocomplete.Select2QuerySetView):
-    def get_queryset(self):
-        qs = Producto.objects.all()
-        if self.q:
-            qs = qs.filter(nombre__icontains=self.q)
-        return qs
+    # Verificar que sea un pedido web
+    if not factura.venta.id_pedido_web:
+        messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
+        return redirect('apl_euphoria:factura_lista')
+    
+    # Verificar que tenga email
+    if not factura.email:
+        messages.error(request, 'La factura no tiene email asociado.')
+        return redirect('apl_euphoria:factura_lista')
+    
+    # Confirmación antes de reenviar
+    if request.method == 'GET':
+        return render(request, 'facturas/confirmar_reenvio.html', {'factura': factura})
+    
+    # Enviar la factura por email como REENVÍO INDEPENDIENTE
+    enviada = enviar_factura_pedido_web_por_email(factura, request, es_reenvio=True)
+    
+    return redirect('apl_euphoria:factura_lista')
 
+# ============================================================================
+# VISTAS PARA DESCARGAR Y REENVIAR
+# ============================================================================
 
-# Vista para editar facturas existentes
-class FacturaUpdateView(UpdateView):
-    model = Factura  
-    template_name = 'Facturas/editar.html'  
-    form_class = FacturaForm  # ← Aquí también
-    success_url = reverse_lazy('apl_euphoria:factura_lista')  
+def descargar_factura_pdf(request, id_factura):
+    """
+    Descargar factura en PDF - Redirige a la función correspondiente
+    """
+    factura = get_object_or_404(Factura, id=id_factura)
+    venta = factura.venta
+    
+    # Determinar qué función de PDF usar según el tipo
+    if venta.id_pedido_web:
+        # Usar la función para pedidos web
+        from apl_euphoria import views as main_views
+        return main_views.generar_factura_pedido_web_pdf(request, venta.id_venta)
+    else:
+        # Usar la función para ventas presenciales
+        from apl_euphoria import views as main_views
+        return main_views.generar_factura_pdf(request, venta.id_venta)
 
-    # Mensaje de éxito que se mostrará con SweetAlert2
-    def form_valid(self, form):
-        messages.success(self.request, '¡Producto editado exitosamente!')
-        return super().form_valid(form)
-
-    # Método decorado para interceptar peticiones
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        print("Entrando al método dispatch") 
-        return super().dispatch(request, *args, **kwargs)
-
-    # Maneja peticiones GET (mostrar formulario con datos)
-    def get(self, request, *args, **kwargs):
-        print("Método GET ejecutado - mostrar formulario con datos") 
-        return super().get(request, *args, **kwargs)
-
-    # Maneja peticiones POST (procesar formulario)
-    def post(self, request, *args, **kwargs):
-        print("Método POST ejecutado - procesar formulario")  
-        return super().post(request, *args, **kwargs)
-
-    # Agrega contexto adicional al template
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Editar Factura'  
-        context['mensaje'] = 'Actualiza la información de la Factura'  
-        return context
-
-# Vista para eliminar facturas
-class FacturaDeleteView(DeleteView):
-    model = Factura  
-    template_name = 'Facturas/eliminar.html' 
-    success_url = reverse_lazy('apl_euphoria:factura_lista')  
-
-   # Agrega mensaje de éxito que se mostrará con SweetAlert2
-    def form_valid(self, form):
-        messages.success(self.request, '¡Producto Eliminado exitosamente!')
-        return super().form_valid(form)
- 
-    # Método para interceptar peticiones
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch") 
-        return super().dispatch(request, *args, **kwargs)
-     
-    # Agrega contexto adicional al template
-    def get_context_data(self, **kwargs):
-        contex = super().get_context_data(**kwargs)
-        contex ['titulo'] = 'Eliminar Factura'  
-        return contex
+def reenviar_factura_email(request, id_factura):
+    """
+    Reenviar factura por email al cliente - SOLO PARA PEDIDOS WEB
+    """
+    factura = get_object_or_404(Factura, id=id_factura)
+    
+    # Verificar que sea un pedido web
+    if not factura.venta.id_pedido_web:
+        messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
+        return redirect('apl_euphoria:factura_lista')
+    
+    # Verificar que tenga email
+    if not factura.email:
+        messages.error(request, 'La factura no tiene email asociado.')
+        return redirect('apl_euphoria:factura_lista')
+    
+    # Enviar la factura por email
+    enviada = enviar_factura_pedido_web_por_email(factura, request)
+    
+    return redirect('apl_euphoria:factura_lista')
