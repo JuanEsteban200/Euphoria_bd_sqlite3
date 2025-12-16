@@ -341,6 +341,79 @@ $(document).ready(function() {
 
     llenarSelectProductos();
     actualizarTotal();
+
+    // Eliminar la opción "contraentrega" del select metodo_pago (si existe)
+    (function eliminarContraentrega() {
+        var $select = $('select[name="metodo_pago"]');
+        if (!$select.length) return;
+        var valoresContra = ['contraentrega', 'co', 'contra_entrega', 'contra-entrega'];
+        $select.find('option').filter(function() {
+            var v = (this.value || '').toLowerCase();
+            return valoresContra.indexOf(v) !== -1;
+        }).remove();
+        // Si la opción eliminada estaba seleccionada, asignar un valor por defecto
+        var valActual = ($select.val() || '').toLowerCase();
+        if (valoresContra.indexOf(valActual) !== -1) {
+            if ($select.find('option[value="efectivo"]').length) {
+                $select.val('efectivo');
+            } else {
+                $select.prop('selectedIndex', 0);
+            }
+        }
+    })();
+  });
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'Js/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'Js/dataTables.bootstrap5.min.js' %}"></script>
+<script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'Js/responsive.bootstrap5.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    var tableSelector = '#tabla-pedidos';
+    var $table = $(tableSelector);
+
+    if (!$.fn.DataTable.isDataTable(tableSelector)) {
+        dataTable = $table.DataTable({
+            columns: [
+                { defaultContent: '', orderable: false, className: 'control dtr-control' },
+                null, null, null, null, null, null, null, null, null,
+                null, null, null
+            ],
+            responsive: { details: { type: 'column', target: 0 } },
+            columnDefs: [
+                { className: 'control dtr-control', orderable: false, searchable: false, targets: 0 },
+                { responsivePriority: 1, targets: 1 },
+                { responsivePriority: 2, targets: 2 },
+                { responsivePriority: 10000, targets: 11 },
+                { orderable: false, searchable: false, targets: [11, 12] }
+            ],
+            paging: true,
+            pageLength: 8,
+            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+            info: true,
+            searching: true,
+            ordering: true,
+            autoWidth: false,
+            dom: 'rt<"bottom"ip><"clear">',
+            language: { url: '{% static "json/es-ES.json" %}' },
+            drawCallback: function() { this.api().columns.adjust().responsive.recalc(); }
+        });
+    }
+
+    // CSS paginación responsive
+    $('<style>')
+      .prop('type', 'text/css')
+      .html('nav[aria-label=\"Paginación\"] .pagination { flex-wrap:wrap; gap:8px; }')
+      .appendTo('head');
+
+    // Resto del JS (botones, modales...)
+    // ...existing code...
 });
 </script>
 {% endblock %}

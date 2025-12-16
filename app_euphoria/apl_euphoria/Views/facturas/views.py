@@ -3,7 +3,7 @@
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import ListView
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse  # <-- agregado
 from django.db.models import Q, Sum
 from datetime import datetime
 from django.utils import timezone
@@ -308,3 +308,13 @@ def reenviar_factura_email(request, id_factura):
     enviada = enviar_factura_pedido_web_por_email(factura, request)
     
     return redirect('apl_euphoria:factura_lista')
+
+def factura_preview(request, id_factura):
+    """Retorna el HTML de la factura para mostrar en modal (preview)."""
+    try:
+        factura = get_object_or_404(Factura, id=id_factura)
+        html = render_to_string('Facturas/preview_factura.html', {'factura': factura})
+        return HttpResponse(html)
+    except Exception as e:
+        logger.error(f"Error al generar preview factura {id_factura}: {e}")
+        return HttpResponse("<div class='p-3'>Error cargando la vista previa de la factura.</div>", status=500)

@@ -130,11 +130,10 @@ class Vendedor(models.Model):
         return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
 
 class Venta(models.Model):
-    # Choices para estado de pago
+    # Choices para estado de pago (quitado 'PC' - Pago parcial)
     ESTADO_PAGO_CHOICES = [
         ('PE', 'Pendiente'),
         ('PA', 'Pagado'),
-        ('PC', 'Parcial'),
         ('CA', 'Cancelado'),
     ]
     
@@ -492,7 +491,6 @@ class EstadoPago(models.TextChoices):
 class EstadoVentaPago(models.TextChoices):
     PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
     PAGADO = 'PA', 'Pagado'
-    PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
 
 class PagoNuevo(models.Model):
@@ -546,14 +544,18 @@ class PagoNuevo(models.Model):
         self.actualizar_estado_venta()
 
     def actualizar_estado_venta(self):
-        """Actualiza el estado de pago de la venta asociada"""
+        """Actualiza el estado de pago de la venta asociada (sin estado parcial)"""
         if self.venta:
             pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
             total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
-            if total_pagado >= self.venta.total:
+            try:
+                monto_total_venta = self.venta.total or 0
+            except Exception:
+                monto_total_venta = 0
+
+            # Si total_pagado >= total de la venta => PAGADO, si no => PENDIENTE
+            if monto_total_venta and total_pagado >= monto_total_venta:
                 self.venta.estado_pago = EstadoVentaPago.PAGADO
-            elif total_pagado > 0:
-                self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
             else:
                 self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
             self.venta.save()
@@ -773,29 +775,46 @@ from datetime import datetime
 @receiver(post_save, sender=Venta)
 def crear_factura_automatica(sender, instance, created, **kwargs):
     """
-    Crea automáticamente una factura cuando una venta se marca como Pagada (PA)
+    Crea automáticamente una factura cuando una venta se marca como Pagada (PA).
+    Maneja ausencia de cliente/atributos de forma segura.
     """
-    # Solo crear factura si la venta está pagada y no tiene factura
-    if instance.estado_pago == 'PA' and not hasattr(instance, 'factura'):
-        try:
-            # Calcular subtotal e impuesto
-            subtotal = instance.total_venta / 1.19  # Suponiendo 19% de IVA
-            impuesto = instance.total_venta - subtotal
-            
-            # Obtener datos del cliente
-            nombre_cliente = instance.id_cliente.nombre if instance.id_cliente else "Consumidor Final"
-            
+    try:
+        total = getattr(instance, 'total', None) or Decimal('0.00')
+        # Solo crear si la venta está marcada como pagada y no existe factura previa
+        if instance.estado_pago == 'PA' and not Factura.objects.filter(venta=instance).exists():
+            try:
+                subtotal = (Decimal(total) / Decimal('1.19')) if Decimal(total) else Decimal('0.00')
+            except Exception:
+                subtotal = Decimal('0.00')
+            impuesto = (Decimal(total) - subtotal) if Decimal(total) else Decimal('0.00')
+
+            cliente = getattr(instance, 'id_cliente', None)
+            nombre_cliente = getattr(cliente, 'nombre_completo', 'Consumidor Final') if cliente else 'Consumidor Final'
+            identificacion = getattr(cliente, 'numero_documento', '') or getattr(cliente, 'identificacion', '') if cliente else ''
+            direccion = getattr(cliente, 'direccion', '') if cliente else ''
+            telefono = getattr(cliente, 'numero_telefono', '') if cliente else ''
+
+            # Obtener email de forma segura (cliente.user.email o cliente.email)
+            email = ''
+            if cliente:
+                user = getattr(cliente, 'user', None)
+                if user and getattr(user, 'email', None):
+                    email = user.email
+                elif getattr(cliente, 'email', None):
+                    email = cliente.email
+
             Factura.objects.create(
                 venta=instance,
                 subtotal=subtotal,
                 impuesto=impuesto,
-                total=instance.total_venta,
+                total=Decimal(total),
                 nombre_cliente=nombre_cliente,
-                identificacion=instance.id_cliente.identificacion if instance.id_cliente else "",
-                direccion=instance.id_cliente.direccion if instance.id_cliente else "",
-                telefono=instance.id_cliente.telefono if instance.id_cliente else "",
-                email=instance.id_cliente.email if instance.id_cliente else ""
+                identificacion=identificacion,
+                direccion=direccion,
+                telefono=telefono,
+                email=email,
+                fecha_emision=timezone.now()
             )
-            
-        except Exception as e:
-            print(f"Error al crear factura automática: {e}")
+    except Exception as e:
+        # No detener arranque por errores aquí; loguear para depuración
+        print(f"Error al crear factura automática: {e}")

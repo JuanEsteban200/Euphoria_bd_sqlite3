@@ -9,11 +9,14 @@ from django.forms import inlineformset_factory
 from django.core.serializers.json import DjangoJSONEncoder
 from decimal import Decimal
 import json
-from django.db import transaction
-from django.http import HttpResponseRedirect, JsonResponse
-from django.db.models import Q, Count, Sum
 from django.utils import timezone
+from apl_euphoria.models import PagoNuevo, Cliente
+from django.db import transaction
+from django.http import HttpResponseRedirect
+from django.db.models import Q
 from datetime import datetime
+from django.http import JsonResponse
+
 
 class DecimalEncoder(DjangoJSONEncoder):
     def default(self, obj):
@@ -25,17 +28,52 @@ class DecimalEncoder(DjangoJSONEncoder):
 DetalleVentaFormSet = inlineformset_factory(Venta, DetalleVenta, form=DetalleVentaForm, extra=0, can_delete=True)
 
 
+def _obtener_cliente_por_venta(venta):
+    """
+    Devuelve un objeto Cliente válido asociado a la venta si existe,
+    intenta obtenerlo desde la venta, desde el pedido web asociado,
+    o crea/usa un cliente 'invitado' para evitar null en la FK.
+    """
+    try:
+        # 1) cliente directo en la venta
+        cliente = getattr(venta, 'id_cliente', None)
+        if cliente:
+            return cliente
+
+        # 2) si la venta viene de un pedido web
+        pedido_web = getattr(venta, 'id_pedido_web', None) or getattr(venta, 'id_pedido', None)
+        if pedido_web and getattr(pedido_web, 'cliente', None):
+            return pedido_web.cliente
+
+        # 3) fallback: crear o usar un cliente invitado (único)
+        invitado_email = 'invitado@euphoria.local'
+        cliente_invitado, created = Cliente.objects.get_or_create(
+            email=invitado_email,
+            defaults={'nombre_completo': 'Cliente Invitado', 'numero_telefono': ''}
+        )
+        return cliente_invitado
+    except Exception as e:
+        print(f"⚠️ _obtener_cliente_por_venta error: {e}")
+        return None
+
+
 def generar_factura_automatica(venta, request=None):
     """
     Función reutilizable para generar factura automática cuando una venta se marca como pagada
+    (modificada para tolerar atributos 'total' o 'total_venta')
     """
     try:
-        # Verificar si ya existe una factura para esta venta
-        if Factura.objects.filter(venta=venta).exists():
-            if request:
-                messages.warning(request, f'Ya existe una factura para la venta #{venta.id_venta}')
-            return Factura.objects.get(venta=venta)
-        
+        # total seguro: soporta 'total' o 'total_venta'
+        total_val = getattr(venta, 'total', None)
+        if total_val is None:
+            total_val = getattr(venta, 'total_venta', Decimal('0.00'))
+
+        # Evitar división por cero / asegurar Decimal
+        try:
+            subtotal = Decimal(total_val) / Decimal('1.19') if total_val else Decimal('0.00')
+        except Exception:
+            subtotal = Decimal('0.00')
+
         # Obtener datos del cliente
         cliente = venta.id_cliente
         nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
@@ -55,11 +93,6 @@ def generar_factura_automatica(venta, request=None):
                 identificacion = cliente.identificacion
             elif hasattr(cliente, 'numero_documento'):
                 identificacion = cliente.numero_documento
-        
-        # Calcular subtotal, impuesto y total (IVA 19%)
-        # Si el total incluye IVA, calcular desglose
-        subtotal = venta.total / Decimal('1.19')
-        impuesto = venta.total - subtotal
         
         # Generar número de factura secuencial
         ultima_factura = Factura.objects.order_by('-id').first()
@@ -81,8 +114,8 @@ def generar_factura_automatica(venta, request=None):
             identificacion=identificacion,
             email=email,
             subtotal=subtotal,
-            impuesto=impuesto,
-            total=venta.total,
+            impuesto=(Decimal(total_val) - subtotal) if total_val else Decimal('0.00'),
+            total=Decimal(total_val) if total_val else Decimal('0.00'),
             fecha_emision=timezone.now(),
             estado='enviada' if not venta.id_pedido_web else 'no_enviada' 
         )
@@ -189,7 +222,6 @@ class VentaListView(ListView):
             'pedidos_web': todas_ventas.filter(id_pedido_web__isnull=False).count(),
             'pagado': todas_ventas.filter(estado_pago='PA').count(),
             'pendiente': todas_ventas.filter(estado_pago='PE').count(),
-            'parcial': todas_ventas.filter(estado_pago='PC').count(),
             'cancelado': todas_ventas.filter(estado_pago='CA').count(),
         }
 
@@ -344,9 +376,14 @@ class VentaCreateView(CreateView):
                 venta.total = total_calculado
                 venta.save()
 
-                # ======= NUEVO: GENERAR FACTURA SI LA VENTA ES PAGADA =======
+                # ======= NUEVO: GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
                 if venta.estado_pago == 'PA':  # PA = Pagado
                     generar_factura_automatica(venta, self.request)
+                    # Crear registro de pago en la tabla de pagos (evita duplicados internamente)
+                    try:
+                        crear_pago_desde_venta(venta, self.request)
+                    except Exception as e:
+                        print(f"⚠️ Error creando registro de pago automático para venta {venta.id_venta}: {e}")
                 # ============================================================
 
             messages.success(self.request, 'Venta creada exitosamente.')
@@ -392,9 +429,13 @@ class VentaCreateView(CreateView):
                 venta.id_pedido.estado = 'C'
                 venta.id_pedido.save()
 
-                # ======= NUEVO: GENERAR FACTURA SI ES PAGADO =======
+                # ======= NUEVO: GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
                 if venta.estado_pago == 'PA':  # PA = Pagado
                     generar_factura_automatica(venta, self.request)
+                    try:
+                        crear_pago_desde_venta(venta, self.request)
+                    except Exception as e:
+                        print(f"⚠️ Error creando registro de pago automático (pedido->venta) para venta {venta.id_venta}: {e}")
                 # ===================================================
 
             messages.success(self.request, f'Venta del pedido #{venta.id_pedido.id_pedido} procesada exitosamente.')
@@ -459,6 +500,10 @@ class VentaUpdateView(UpdateView):
                     # ======= NUEVO: VERIFICAR SI CAMBIÓ A PAGADO =======
                     if estado_pago_anterior != 'PA' and venta.estado_pago == 'PA':
                         generar_factura_automatica(venta, self.request)
+                        try:
+                            crear_pago_desde_venta(venta, self.request)
+                        except Exception as e:
+                            print(f"⚠️ Error creando registro de pago en update venta #{venta.id_venta}: {e}")
                     # ===================================================
                     
                     messages.success(self.request, 'Venta actualizada correctamente.')
@@ -620,3 +665,125 @@ def pedido_json(request, pedido_id):
             for detalle in detalles
         ]
     })
+    
+def crear_pago_desde_venta(venta, request=None):
+    """
+    Crea (o devuelve) un registro PagoNuevo asociado a la venta.
+    Asegura cliente no nulo y usa get_or_create para evitar duplicados.
+    """
+    try:
+        cliente_obj = _obtener_cliente_por_venta(venta)
+        if cliente_obj is None:
+            raise ValueError("No se pudo determinar un cliente para el pago (venta id {}).".format(getattr(venta, 'id_venta', 'N/A')))
+
+        monto_total = getattr(venta, 'total', None)
+        if monto_total is None:
+            monto_total = getattr(venta, 'total_venta', Decimal('0.00'))
+        monto_total = Decimal(monto_total or 0)
+
+        pago, created = PagoNuevo.objects.get_or_create(
+            venta=venta,
+            defaults={
+                'cliente': cliente_obj,
+                'metodo_pago': getattr(venta, 'metodo_pago', '') or 'efectivo',
+                'monto_total': monto_total,
+                'monto_pagado': monto_total,
+                'fecha_pago': timezone.now().date(),
+                'estado': 'CO',  # completar según tus choices
+                'fecha_completado': timezone.now(),
+                'confirmacion_pago': 'pagado',
+                'observaciones': 'Pago automático generado desde venta'
+            }
+        )
+
+        if not created:
+            updated = False
+            if pago.monto_total != monto_total:
+                pago.monto_total = monto_total; updated = True
+            if pago.monto_pagado != monto_total:
+                pago.monto_pagado = monto_total; updated = True
+            if pago.estado != 'CO':
+                pago.estado = 'CO'; updated = True
+            if pago.confirmacion_pago != 'pagado':
+                pago.confirmacion_pago = 'pagado'; updated = True
+            if updated:
+                pago.fecha_completado = timezone.now()
+                pago.save()
+
+        if request:
+            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+        return pago
+
+    except Exception as e:
+        if request:
+            messages.error(request, f'Error al crear registro de pago: {e}')
+        print(f"Error creando pago automático desde venta: {e}")
+        return None
+
+
+def crear_pago_desde_pedido(pedido, request=None):
+    """
+    Crea (o devuelve) un PagoNuevo cuando un pedido se marca como pagado.
+    """
+    try:
+        # Si el pedido ya tiene cliente directo, usarlo; si no, crear venta asociada y usar helper
+        cliente_pedido = getattr(pedido, 'cliente', None)
+        monto = getattr(pedido, 'total', None) or getattr(pedido, 'total_pedido', None) or Decimal('0.00')
+        monto = Decimal(monto or 0)
+
+        # Buscar/crear venta asociada como antes
+        venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+        if not venta_asociada:
+            venta_asociada = Venta.objects.create(
+                id_vendedor=None,
+                id_cliente=cliente_pedido,
+                metodo_pago=getattr(pedido, 'metodo_pago', '') or 'transferencia',
+                total=monto,
+                fecha=timezone.now().date(),
+                estado_pago='PA',
+                id_pedido_web=pedido
+            )
+
+        # Asegurar cliente no nulo
+        cliente_obj = cliente_pedido or _obtener_cliente_por_venta(venta_asociada)
+        if cliente_obj is None:
+            raise ValueError("No se pudo determinar cliente para pago desde pedido.")
+
+        pago, created = PagoNuevo.objects.get_or_create(
+            venta=venta_asociada,
+            defaults={
+                'cliente': cliente_obj,
+                'metodo_pago': getattr(pedido, 'metodo_pago', 'transferencia'),
+                'monto_total': monto,
+                'monto_pagado': monto,
+                'fecha_pago': timezone.now().date(),
+                'estado': 'CO',
+                'fecha_completado': timezone.now(),
+                'confirmacion_pago': 'pagado',
+                'numero_transaccion': getattr(pedido, 'numero_guia', '') or '',
+                'observaciones': f'Pago automático generado desde pedido #{getattr(pedido, "id", "")}'
+            }
+        )
+
+        if not created:
+            updated = False
+            if pago.monto_total != monto:
+                pago.monto_total = monto; updated = True
+            if pago.monto_pagado != monto:
+                pago.monto_pagado = monto; updated = True
+            if pago.estado != 'CO':
+                pago.estado = 'CO'; updated = True
+            if updated:
+                pago.fecha_completado = timezone.now()
+                pago.save()
+
+        if request:
+            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+
+        return pago
+
+    except Exception as e:
+        if request:
+            messages.error(request, f'Error al crear registro de pago desde pedido: {e}')
+        print(f"Error creando pago desde pedido: {e}")
+        return None

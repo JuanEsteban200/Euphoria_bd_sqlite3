@@ -29,6 +29,7 @@ from django.conf import settings
 from xhtml2pdf import pisa
 import time
 import os
+from apl_euphoria.Views.ventas.views import crear_pago_desde_pedido  # <-- importar helper existente
 
 # === MODELOS ===
 from apl_euphoria.models import Cliente, Vendedor, MetodoPago, Estado, Producto
@@ -467,6 +468,11 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # ===================================================================
                 if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
                     generar_factura_automatica_pedido(pedido, self.request)
+                    # Crear registro de pago asociado al pedido (evita duplicados internamente)
+                    try:
+                        crear_pago_desde_pedido(pedido, self.request)
+                    except Exception as e:
+                        print(f"⚠️ Error creando registro de pago automático para pedido {pedido.id}: {e}")
                 # ===================================================================
 
                 # ===================================================================

@@ -324,7 +324,6 @@
     <div class="stats-card stats-pedido"><span class="number">{{ estadisticas.pedidos_web }}</span>Pedidos Web</div>
     <div class="stats-card stats-pagado"><span class="number">{{ estadisticas.pagado }}</span>Pagado</div>
     <div class="stats-card stats-pendiente"><span class="number">{{ estadisticas.pendiente }}</span>Pendiente</div>
-    <div class="stats-card stats-parcial"><span class="number">{{ estadisticas.parcial }}</span>Parcial</div>
     <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
   </div>
 
@@ -356,7 +355,6 @@
             <option value="">Todos</option>
             <option value="PE" {% if filter_estado_pago == 'PE' %}selected{% endif %}>Pendiente</option>
             <option value="PA" {% if filter_estado_pago == 'PA' %}selected{% endif %}>Pagado</option>
-            <option value="PC" {% if filter_estado_pago == 'PC' %}selected{% endif %}>Parcial</option>
             <option value="CA" {% if filter_estado_pago == 'CA' %}selected{% endif %}>Cancelado</option>
           </select>
         </div>
@@ -403,7 +401,6 @@
                 Estado pago:
                 {% if filter_estado_pago == 'PE' %}Pendiente
                 {% elif filter_estado_pago == 'PA' %}Pagado
-                {% elif filter_estado_pago == 'PC' %}Parcial
                 {% elif filter_estado_pago == 'CA' %}Cancelado
                 {% endif %}
               </span>
@@ -506,8 +503,6 @@
                 {% else %}
                   {% if item.venta.estado_pago == 'PA' %}
                     <span class="badge bg-success">Pagado</span>
-                  {% elif item.venta.estado_pago == 'PC' %}
-                    <span class="badge bg-warning">Parcial</span>
                   {% elif item.venta.estado_pago == 'CA' %}
                     <span class="badge bg-danger">Cancelado</span>
                   {% else %}

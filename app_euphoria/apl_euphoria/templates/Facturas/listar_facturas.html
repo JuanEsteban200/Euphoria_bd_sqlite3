@@ -44,6 +44,33 @@
 
   .stats-card .number { font-size: 1.8rem; display: block; }
 
+  /* Ajustes para evitar overflow en números grandes en pantallas pequeñas */
+  .stats-card .number {
+    font-size: 1.8rem;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 576px) {
+    .stats-card {
+      padding: 10px;
+      min-width: 100px;
+    }
+    .stats-card .number {
+      font-size: 1.1rem; /* reducir para que quepa */
+    }
+    .stats-card .number::after {
+      content: "";
+    }
+  }
+  @media (max-width: 420px) {
+    .stats-card .number {
+      font-size: 1rem;
+    }
+  }
+
   .stats-total { background: #667eea; }
   .stats-pendientes { background: #FFA726; }
   .stats-completadas { background: #28a745; }
@@ -395,8 +422,7 @@
               <th>Fecha Emisión</th>
               <th>Estado</th>
               <th>Tipo de Venta</th>
-              <th>Subtotal</th>
-              <th>IVA (19%)</th>
+              <!-- SUPRIMIDAS COLUMNAS: Subtotal y IVA -->
               <th>Total</th>
               <th>Venta Asociada</th>
               <th>Acciones</th>
@@ -424,8 +450,7 @@
                   <span class="badge bg-primary tipo-venta-badge">Presencial</span>
                 {% endif %}
               </td>
-              <td class="text-end">${{ factura.subtotal|floatformat:2 }}</td>
-              <td class="text-end">${{ factura.impuesto|floatformat:2 }}</td>
+              <!-- SUPRIMIDAS CELDAS: subtotal e impuesto -->
               <td class="text-end text-success fw-bold fs-5">
                 ${{ factura.total|floatformat:2 }}
               </td>
@@ -453,11 +478,11 @@
       </a>
     {% endif %}
 </td>
-              </td>
             </tr>
             {% empty %}
             <tr>
-              <td colspan="12" class="text-center py-5 text-muted">
+              <!-- Cambiado colspan de 12 a 10 porque eliminamos 2 columnas -->
+              <td colspan="10" class="text-center py-5 text-muted">
                 <i class="fas fa-file-invoice fa-3x mb-3"></i>
                 <h5>No hay facturas registradas</h5>
                 <p class="mb-0">Las facturas se generan automáticamente cuando las ventas están pagadas</p>
@@ -522,8 +547,8 @@ $(document).ready(function () {
             responsive: { details: { type: 'column' } },
             columnDefs: [
                 { className: 'control', orderable: false, searchable: false, targets: 0 },
-                { targets: [7, 8, 9], type: 'num' },
-                { targets: [10, 11], orderable: false, searchable: false }
+                { targets: [7], type: 'num' }, // Cambiado de [7, 8, 9] a [7] (solo Total)
+                { targets: [8, 9], orderable: false, searchable: false } // Cambiado de [10, 11] a [8, 9] (Venta Asociada y Acciones)
             ],
             order: [[1, 'desc']],  // Ordenar por N° Factura descendente
             paging: false,         // IMPORTANTE: DataTable NO maneja paginación
@@ -594,4 +619,4 @@ $(document).ready(function () {
     {% endfor %}
 {% endif %}
 </script>
-{% endblock %}
+{% endblock extra_scripts %}
