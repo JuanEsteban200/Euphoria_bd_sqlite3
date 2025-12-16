@@ -58,92 +58,64 @@ class DecimalEncoder(DjangoJSONEncoder):
 # ===================== FUNCIÓN PARA GENERAR FACTURA AUTOMÁTICA (PARA PEDIDOS) =====================
 def generar_factura_automatica_pedido(pedido, request=None):
     """
-    Función reutilizable para generar factura automática cuando un pedido se marca como pagado
+    Función reutilizable para generar factura automática cuando un pedido se marca como pagado.
+    Idempotente: si ya existe factura para la venta asociada devuelve la existente.
+    El envío de correo y tareas pesadas se ejecutan después del commit (transaction.on_commit).
     """
     try:
-        # Verificar si ya existe una factura para este pedido (a través de la venta asociada)
-        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
-            # Buscar la venta asociada a este pedido
-            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
-            if venta_asociada and Factura.objects.filter(venta=venta_asociada).exists():
-                if request:
-                    messages.warning(request, f'Ya existe una factura para el pedido #{pedido.id}')
-                return Factura.objects.get(venta=venta_asociada)
-        
-        # Obtener datos del cliente
-        cliente = pedido.cliente
-        nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
-        
-        # Intentar obtener email de diferentes formas
+        # Buscar/crear la venta asociada
+        venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+        if not venta_asociada:
+            ultima_venta = Venta.objects.all().order_by('-id_venta').first()
+            num = (ultima_venta.id_venta + 1) if ultima_venta else 1
+            venta_asociada = Venta.objects.create(
+                id_vendedor=None,
+                id_cliente=getattr(pedido, 'cliente', None),
+                metodo_pago=getattr(pedido, 'metodo_pago', ''),
+                total=getattr(pedido, 'total', Decimal('0.00')),
+                fecha=timezone.now().date(),
+                estado_pago='PA',
+                id_pedido_web=pedido
+            )
+            pedido.venta_generada = True
+            pedido.save(update_fields=['venta_generada'])
+
+        # Si ya existe factura para esa venta, devolverla (evitar duplicados)
+        factura_existente = Factura.objects.filter(venta=venta_asociada).first()
+        if factura_existente:
+            if request:
+                messages.info(request, f'Ya existe la factura {factura_existente.numero_factura} para este pedido.')
+            return factura_existente
+
+        # Preparar datos de factura
+        cliente = getattr(pedido, 'cliente', None)
+        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
         email = None
         if hasattr(pedido, 'email') and pedido.email:
             email = pedido.email
         elif cliente:
-            if hasattr(cliente, 'email') and cliente.email:
-                email = cliente.email
-            elif hasattr(cliente, 'user') and cliente.user and hasattr(cliente.user, 'email'):
-                email = cliente.user.email
-        
-        # Intentar obtener identificación
-        identificacion = ""
+            email = getattr(cliente, 'email', None) or getattr(getattr(cliente, 'user', None), 'email', None)
+
+        identificacion = ''
         if cliente:
-            if hasattr(cliente, 'identificacion') and cliente.identificacion:
-                identificacion = cliente.identificacion
-            elif hasattr(cliente, 'numero_documento'):
-                identificacion = cliente.numero_documento
-        
-        # Calcular subtotal, impuesto y total (IVA 19%)
-        total_pedido = pedido.total if hasattr(pedido, 'total') else Decimal('0.00')
-        subtotal = total_pedido / Decimal('1.19')
+            identificacion = getattr(cliente, 'identificacion', '') or getattr(cliente, 'numero_documento', '') or ''
+
+        total_pedido = getattr(pedido, 'total', Decimal('0.00'))
+        subtotal = (total_pedido / Decimal('1.19')) if total_pedido else Decimal('0.00')
         impuesto = total_pedido - subtotal
-        
-        # Generar número de factura secuencial
-        ultima_factura = Factura.objects.order_by('-id').first()
-        if ultima_factura and ultima_factura.numero_factura:
+
+        # Generar número secuencial de factura
+        ultima_factura = Factura.objects.order_by('-id_factura').first()
+        if ultima_factura and getattr(ultima_factura, 'numero_factura', None):
             try:
-                # Extraer número de formato FACT-0001
-                ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
+                ultimo_numero = int(ultima_factura.numero_factura.split('-')[-1])
                 nuevo_numero = f"FACT-{ultimo_numero + 1:04d}"
-            except (IndexError, ValueError):
+            except Exception:
                 nuevo_numero = f"FACT-{Factura.objects.count() + 1:04d}"
         else:
             nuevo_numero = "FACT-0001"
-        
-        # Primero necesitamos crear o obtener la venta asociada al pedido
-        venta_asociada = None
-        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
-            # Ya existe una venta generada, buscarla
-            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
-        else:
-            # Crear la venta automáticamente
-            ultima_venta = Venta.objects.all().order_by('-id_venta').first()
-            num = (ultima_venta.id_venta + 1) if ultima_venta else 1
-            
-            venta_asociada = Venta.objects.create(
-                id_vendedor=None,
-                id_cliente=cliente,
-                metodo_pago=pedido.metodo_pago if hasattr(pedido, 'metodo_pago') else '',
-                total=total_pedido,
-                fecha=timezone.now().date(),
-                estado_pago='PA',  # Marcamos como pagado
-                id_pedido_web=pedido
-            )
-            
-            # Copiar detalles del pedido a la venta
-            for detalle_pedido in pedido.detalles.all():
-                DetalleVenta.objects.create(
-                    venta=venta_asociada,
-                    producto=detalle_pedido.producto,
-                    cantidad=detalle_pedido.cantidad,
-                    precio_unitario=detalle_pedido.precio_unitario,
-                    subtotal=detalle_pedido.subtotal or (detalle_pedido.cantidad * detalle_pedido.precio_unitario)
-                )
-            
-            # Marcar el pedido como con venta generada
-            pedido.venta_generada = True
-            pedido.save(update_fields=['venta_generada'])
-        
-        # Crear la factura asociada a la venta
+
+        # Crear factura (esto se hace dentro de la transacción del llamador)
         factura = Factura.objects.create(
             venta=venta_asociada,
             numero_factura=nuevo_numero,
@@ -154,18 +126,29 @@ def generar_factura_automatica_pedido(pedido, request=None):
             impuesto=impuesto,
             total=total_pedido,
             fecha_emision=timezone.now(),
-            estado='no_enviada'  # Por defecto no enviada
+            estado='no_enviada'
         )
-        
+
+        # Enviar correo y tareas pesadas SOLO después del commit para evitar errores dentro del atomic
+        def _enviar_factura_post_commit():
+            try:
+                if factura.email:
+                    from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
+                    enviar_factura_pedido_web_por_email(factura, request=request, es_reenvio=False)
+            except Exception as e:
+                logger.exception(f"Error enviando factura por correo tras commit: {e}")
+
+        transaction.on_commit(_enviar_factura_post_commit)
+
         if request:
             messages.info(request, f'Factura {nuevo_numero} generada automáticamente para pedido #{pedido.id}')
-        
+
         return factura
-        
+
     except Exception as e:
+        logger.exception(f"Error al generar factura automática para pedido {getattr(pedido, 'id', 'N/A')}: {e}")
         if request:
             messages.error(request, f'Error al generar factura automática para pedido: {str(e)}')
-        print(f"Error generando factura automática para pedido: {e}")
         return None
 
 
@@ -467,12 +450,39 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # NUEVO: GENERAR FACTURA SI EL PEDIDO CAMBIA A PAGADO
                 # ===================================================================
                 if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
-                    generar_factura_automatica_pedido(pedido, self.request)
-                    # Crear registro de pago asociado al pedido (evita duplicados internamente)
-                    try:
-                        crear_pago_desde_pedido(pedido, self.request)
-                    except Exception as e:
-                        print(f"⚠️ Error creando registro de pago automático para pedido {pedido.id}: {e}")
+                    factura_generada = generar_factura_automatica_pedido(pedido, self.request)
+
+                    # Crear registro de pago asociado al pedido después del commit para evitar errores inside atomic
+                    def _crear_pago_post_commit():
+                        try:
+                            # Evitar que crear_pago_desde_pedido añada mensajes al usuario (por ejemplo "Pago realizado exitosamente").
+                            # Se parchean temporalmente las funciones de mensajes para que no registren notificaciones.
+                            import django.contrib.messages as messages_mod
+                            orig_success = getattr(messages_mod, 'success', None)
+                            orig_info = getattr(messages_mod, 'info', None)
+                            orig_warning = getattr(messages_mod, 'warning', None)
+
+                            def _noop(*args, **kwargs):
+                                return None
+
+                            messages_mod.success = _noop
+                            messages_mod.info = _noop
+                            messages_mod.warning = _noop
+
+                            try:
+                                crear_pago_desde_pedido(pedido, self.request)
+                            finally:
+                                # Restaurar las funciones originales de mensajes
+                                if orig_success is not None:
+                                    messages_mod.success = orig_success
+                                if orig_info is not None:
+                                    messages_mod.info = orig_info
+                                if orig_warning is not None:
+                                    messages_mod.warning = orig_warning
+                        except Exception as e:
+                            logger.exception(f"Error creando pago desde pedido tras commit: {e}")
+
+                    transaction.on_commit(_crear_pago_post_commit)
                 # ===================================================================
 
                 # ===================================================================
