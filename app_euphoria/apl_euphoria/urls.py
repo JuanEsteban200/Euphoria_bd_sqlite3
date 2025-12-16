@@ -3,7 +3,7 @@ from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views_export
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion, ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView,  PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
@@ -85,6 +85,9 @@ urlpatterns = [
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
     path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
+    path('productos/<int:pk>/ajustar-inventario/', ajustar_inventario, name='producto_ajustar_inventario'),
+    path('productos/<int:pk>/historial-inventario/', historial_ajustes_inventario, name='producto_historial_inventario'),
+    path('productos/<int:pk>/ajustar-rapido/', ajustar_inventario_rapido, name='producto_ajustar_rapido'),
     # Autocomplete URLs
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),

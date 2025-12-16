@@ -19,4 +19,6 @@ from .models import *
 (admin.site.register(Promocion))
 (admin.site.register(Pqr))
 (admin.site.register(Backup))
+(admin.site.register(AjusteInventario))
+
 

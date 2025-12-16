@@ -3,9 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect, render, get_object_or_404
-from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico
+from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, AjusteInventario
 from dal import autocomplete
-from apl_euphoria.forms import ProductoForm
+from apl_euphoria.forms import ProductoForm, AjusteInventarioForm
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -14,6 +14,7 @@ from django.urls import reverse_lazy
 from django.db.models import Exists, OuterRef, Q
 from django.db.models.deletion import ProtectedError
 from datetime import datetime
+from django.core.exceptions import ValidationError
 
 
 # Vista para listar productos CON FILTROS CORREGIDOS
@@ -173,6 +174,16 @@ class ProductoCreateView(CreateView):
         messages.success(self.request, '¡Producto creado con éxito!')
         return super().form_valid(form)
 
+    def form_invalid(self, form):
+        # Verificar si se había cargado una imagen pero se perdió por errores de validación
+        if self.request.FILES.get('imagen') or self.request.POST.get('imagen-clear'):
+            messages.warning(
+                self.request,
+                '⚠️ La imagen cargada se ha perdido debido a errores en el formulario. '
+                'Por favor, vuelva a cargar la imagen.'
+            )
+        return super().form_invalid(form)
+
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
@@ -220,6 +231,16 @@ class ProductoUpdateView(UpdateView):
     def form_valid(self, form):
         messages.success(self.request, '¡Producto editado con éxito!')
         return super().form_valid(form)
+
+    def form_invalid(self, form):
+        # Verificar si se había cargado una imagen nueva pero se perdió por errores de validación
+        if self.request.FILES.get('imagen'):
+            messages.warning(
+                self.request,
+                '⚠️ La nueva imagen cargada se ha perdido debido a errores en el formulario. '
+                'Por favor, vuelva a cargar la imagen.'
+            )
+        return super().form_invalid(form)
 
     def dispatch(self, request, *args, **kwargs):
         print("Interceptando en dispatch")
@@ -361,7 +382,135 @@ def exportar_productos_excel(request):
     return response
 
 
+@login_required
+def ajustar_inventario(request, pk):
+    """
+    Vista para ajustar la cantidad de inventario de un producto
+    """
+    producto = get_object_or_404(Producto, pk=pk)
+
+    if request.method == 'POST':
+        form = AjusteInventarioForm(request.POST, producto=producto)
+
+        if form.is_valid():
+            try:
+                tipo_ajuste = form.cleaned_data['tipo_ajuste']
+                cantidad = form.cleaned_data['cantidad']
+                motivo = form.cleaned_data['motivo']
+
+                # Realizar el ajuste usando el método del modelo
+                ajuste = producto.ajustar_cantidad(
+                    nueva_cantidad=cantidad,
+                    tipo_ajuste=tipo_ajuste,
+                    motivo=motivo,
+                    usuario=request.user
+                )
+
+                # Mensaje de éxito
+                if tipo_ajuste == 'establecer':
+                    messages.success(
+                        request,
+                        f'✓ Cantidad establecida en {producto.cantidades} unidades. '
+                        f'(Cambio: {ajuste.diferencia:+d})'
+                    )
+                elif tipo_ajuste == 'incrementar':
+                    messages.success(
+                        request,
+                        f'✓ Se agregaron {cantidad} unidades. '
+                        f'Stock actual: {producto.cantidades} unidades.'
+                    )
+                elif tipo_ajuste == 'decrementar':
+                    messages.success(
+                        request,
+                        f'✓ Se retiraron {cantidad} unidades. '
+                        f'Stock actual: {producto.cantidades} unidades.'
+                    )
+
+                return redirect('apl_euphoria:producto_lista')
+
+            except ValidationError as e:
+                messages.error(request, f'❌ Error: {e.message}')
+        else:
+            messages.error(request, '❌ Por favor corrija los errores en el formulario.')
+    else:
+        form = AjusteInventarioForm(producto=producto)
+
+    context = {
+        'form': form,
+        'producto': producto,
+        'titulo': f'Ajustar Inventario - {producto.nombre}'
+    }
+
+    return render(request, 'Productos/ajustar_inventario.html', context)
+
+
+@login_required
+def historial_ajustes_inventario(request, pk):
+    """
+    Vista para ver el historial de ajustes de inventario de un producto
+    """
+    producto = get_object_or_404(Producto, pk=pk)
+    ajustes = AjusteInventario.objects.filter(producto=producto).select_related('usuario')
+
+    # Calcular estadísticas
+    total_ajustes = ajustes.count()
+    total_incrementos = ajustes.filter(tipo_ajuste='incrementar').count()
+    total_decrementos = ajustes.filter(tipo_ajuste='decrementar').count()
+
+    context = {
+        'producto': producto,
+        'ajustes': ajustes,
+        'total_ajustes': total_ajustes,
+        'total_incrementos': total_incrementos,
+        'total_decrementos': total_decrementos,
+        'titulo': f'Historial de Inventario - {producto.nombre}'
+    }
+
+    return render(request, 'Productos/historial_inventario.html', context)
+
+
+@login_required
+def ajustar_inventario_rapido(request, pk):
+    """
+    Vista AJAX para ajustes rápidos de inventario desde la lista de productos
+    """
+    if request.method == 'POST':
+        producto = get_object_or_404(Producto, pk=pk)
+
+        try:
+            tipo_ajuste = request.POST.get('tipo_ajuste')
+            cantidad = int(request.POST.get('cantidad', 0))
+            motivo = request.POST.get('motivo', 'Ajuste rápido desde lista de productos')
+
+            # Realizar el ajuste
+            ajuste = producto.ajustar_cantidad(
+                nueva_cantidad=cantidad,
+                tipo_ajuste=tipo_ajuste,
+                motivo=motivo,
+                usuario=request.user
+            )
+
+            return JsonResponse({
+                'success': True,
+                'mensaje': f'Inventario actualizado. Stock actual: {producto.cantidades}',
+                'nueva_cantidad': producto.cantidades,
+                'diferencia': ajuste.diferencia
+            })
+
+        except ValidationError as e:
+            return JsonResponse({
+                'success': False,
+                'error': str(e.message)
+            }, status=400)
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'error': str(e)
+            }, status=400)
+
+    return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
 
 
     doc.build(elements)
     return response
+

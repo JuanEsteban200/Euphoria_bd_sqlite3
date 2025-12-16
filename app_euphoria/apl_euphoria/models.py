@@ -78,6 +78,58 @@ class Producto(models.Model):
             hasattr(self, 'promocion_set') and self.promocion_set.exists()  # Relación con Promocion
         )
 
+    def ajustar_cantidad(self, nueva_cantidad, tipo_ajuste, motivo, usuario):
+        """
+        Método seguro para ajustar la cantidad del producto con registro de historial
+
+        Args:
+            nueva_cantidad: La cantidad nueva o el cambio (según tipo_ajuste)
+            tipo_ajuste: 'establecer', 'incrementar' o 'decrementar'
+            motivo: Razón del ajuste
+            usuario: Usuario que realiza el ajuste
+
+        Returns:
+            AjusteInventario: El registro del ajuste creado
+
+        Raises:
+            ValidationError: Si el ajuste no es válido
+        """
+        cantidad_anterior = self.cantidades
+
+        if tipo_ajuste == 'establecer':
+            if nueva_cantidad < 0:
+                raise ValidationError("La cantidad no puede ser negativa")
+            cantidad_final = nueva_cantidad
+        elif tipo_ajuste == 'incrementar':
+            if nueva_cantidad <= 0:
+                raise ValidationError("El incremento debe ser mayor a 0")
+            cantidad_final = cantidad_anterior + nueva_cantidad
+        elif tipo_ajuste == 'decrementar':
+            if nueva_cantidad <= 0:
+                raise ValidationError("El decremento debe ser mayor a 0")
+            cantidad_final = cantidad_anterior - nueva_cantidad
+            if cantidad_final < 0:
+                raise ValidationError(f"No se puede decrementar {nueva_cantidad} unidades. Stock actual: {cantidad_anterior}")
+        else:
+            raise ValidationError("Tipo de ajuste no válido")
+
+        # Actualizar la cantidad
+        self.cantidades = cantidad_final
+        self.save()
+
+        # Registrar el ajuste en el historial
+        ajuste = AjusteInventario.objects.create(
+            producto=self,
+            cantidad_anterior=cantidad_anterior,
+            cantidad_nueva=cantidad_final,
+            diferencia=cantidad_final - cantidad_anterior,
+            tipo_ajuste=tipo_ajuste,
+            motivo=motivo,
+            usuario=usuario
+        )
+
+        return ajuste
+
 
 class Cliente(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
@@ -776,4 +828,36 @@ class Estado(models.Model):
 
     def __str__(self):
         return self.get_nombre_display()
+
+
+class AjusteInventario(models.Model):
+    """
+    Modelo para registrar todos los ajustes manuales de inventario
+    """
+    TIPO_AJUSTE_CHOICES = [
+        ('establecer', 'Establecer cantidad'),
+        ('incrementar', 'Incrementar stock'),
+        ('decrementar', 'Decrementar stock'),
+    ]
+
+    id_ajuste = models.AutoField(primary_key=True)
+    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='ajustes_inventario')
+    cantidad_anterior = models.IntegerField(help_text="Cantidad antes del ajuste")
+    cantidad_nueva = models.IntegerField(help_text="Cantidad después del ajuste")
+    diferencia = models.IntegerField(help_text="Diferencia entre cantidad nueva y anterior")
+    tipo_ajuste = models.CharField(max_length=20, choices=TIPO_AJUSTE_CHOICES)
+    motivo = models.TextField(help_text="Razón del ajuste de inventario")
+    usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    fecha_ajuste = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-fecha_ajuste']
+        verbose_name = 'Ajuste de Inventario'
+        verbose_name_plural = 'Ajustes de Inventario'
+
+    def __str__(self):
+        signo = '+' if self.diferencia > 0 else ''
+        return f"{self.producto.nombre}: {self.cantidad_anterior} → {self.cantidad_nueva} ({signo}{self.diferencia})"
+
+
 
