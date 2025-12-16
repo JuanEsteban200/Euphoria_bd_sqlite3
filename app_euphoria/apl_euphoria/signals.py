@@ -18,12 +18,6 @@ from django.contrib.auth.models import User
 from customlogin.models import UserRole
 
 
-@receiver(post_save, sender=User)
-def ensure_userrole(sender, instance, created, **kwargs):
-    # Solo crear si NO existe; no actualizar/forzar rol aquí
-    UserRole.objects.get_or_create(user=instance, defaults={'role': 'SIN_ROL'})
-
-
 def safe_create_notification(**kwargs):
     """Crea una notificación de forma segura: captura errores de DB (p.e. columna faltante)"""
     try:

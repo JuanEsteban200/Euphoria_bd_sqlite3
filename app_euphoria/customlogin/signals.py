@@ -32,7 +32,8 @@ def ensure_user_role(user, role="CLIENTE"):
 
 def ensure_cliente_profile(user):
     """
-    Asegura que exista un perfil Cliente vinculado al user.
+    🔒 CORREGIDO: Asegura que exista un perfil Cliente vinculado al user.
+    NO crea perfil si el usuario es ADMIN o VENDEDOR.
     """
     print(f"🔍 [ensure_cliente_profile] INICIO - user: {user}")
 
@@ -42,18 +43,39 @@ def ensure_cliente_profile(user):
 
     print(f"🔍 [ensure_cliente_profile] User ID: {user.id}, Username: {user.username}")
 
-    # asegurar el rol cliente
-    print(f"🔍 [ensure_cliente_profile] Llamando ensure_user_role...")
-    ensure_user_role(user, 'CLIENTE')
+    # 🔒 VALIDACIÓN CRÍTICA: Verificar rol actual antes de crear cliente
+    try:
+        existing_role = UserRole.objects.get(user=user)
+        print(f"🔍 [ensure_cliente_profile] Rol existente: {existing_role.role}")
 
-    from apl_euphoria.models import Cliente
+        # Si el usuario es ADMIN o VENDEDOR → NO crear perfil de cliente
+        if existing_role.role in ['ADMIN', 'VENDEDOR']:
+            print(f"⛔ [ensure_cliente_profile] Usuario es {existing_role.role} → NO se crea cliente")
+            return None
+
+    except UserRole.DoesNotExist:
+        print(f"🔍 [ensure_cliente_profile] No tiene UserRole, asignando CLIENTE...")
+        # Solo si no tiene rol, asignar CLIENTE
+        ensure_user_role(user, 'CLIENTE')
+
+    from apl_euphoria.models import Cliente, Vendedor, Administrador
+
+    # 🔒 Verificar si ya tiene perfil de Vendedor o Administrador
+    if Vendedor.objects.filter(user=user).exists():
+        print(f"⛔ [ensure_cliente_profile] Usuario ya tiene perfil de Vendedor → NO se crea cliente")
+        return None
+
+    if Administrador.objects.filter(user=user).exists():
+        print(f"⛔ [ensure_cliente_profile] Usuario ya tiene perfil de Administrador → NO se crea cliente")
+        return None
 
     # Verificar si ya existe un cliente
     existing_cliente = Cliente.objects.filter(user=user).first()
     if existing_cliente:
-        print(f"🔍 [ensure_cliente_profile] Cliente existente encontrado: ID={existing_cliente.id_cliente}")
-    else:
-        print(f"🔍 [ensure_cliente_profile] No existe cliente previo, se creará nuevo")
+        print(f"✅ [ensure_cliente_profile] Cliente existente encontrado: ID={existing_cliente.id_cliente}")
+        return existing_cliente
+
+    print(f"🔍 [ensure_cliente_profile] No existe cliente previo, se creará nuevo")
 
     try:
         cliente, created = Cliente.objects.get_or_create(

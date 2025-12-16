@@ -505,7 +505,8 @@ def index(request):
     """
     Vista principal del ecommerce.
     - Pública para cualquier visitante.
-    - Si el usuario está logeado, se asegura de vincular/crear el Cliente.
+    - Si el usuario está logeado Y es CLIENTE, se asegura de vincular/crear el Cliente.
+    - Si es ADMIN o VENDEDOR, NO se crea perfil de cliente.
     """
     context = {
         'form': None,
@@ -515,51 +516,77 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
+        # 🔒 VALIDACIÓN CRÍTICA: Verificar el rol antes de crear cliente
+        from customlogin.models import UserRole
+
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+
+            # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
+                productos = Producto.objects.all()
+                context['productos'] = productos
+                return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+        except UserRole.DoesNotExist:
+            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+
         # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
-
-        # Si no existe, intentar buscar por el email del User en la relación
-        if not cliente and getattr(request.user, 'email', None):
-            cliente = Cliente.objects.filter(user__email=request.user.email).first()
 
         if cliente:
             # Asegurar la relación con el User y sincronizar nombre
             cliente.user = request.user
             cliente.nombre_completo = request.user.get_full_name() or request.user.username
-            # No tocar atributos que no existen en el modelo Cliente (como email o username)
             cliente.save()
         else:
-            # Crear uno nuevo solo con los campos que sí existen en Cliente
-            cliente = Cliente.objects.create(
-                user=request.user,
-                nombre_completo=request.user.get_full_name() or request.user.username,
-                Tipo_documento='',
-                numero_documento=f"TEMP-{request.user.id}",
-                numero_telefono='',
-            )
+            # Solo crear si el usuario tiene rol CLIENTE o no tiene rol definido
+            try:
+                user_role = UserRole.objects.get(user=request.user)
+                if user_role.role == 'CLIENTE':
+                    # Crear uno nuevo solo con los campos que sí existen en Cliente
+                    cliente = Cliente.objects.create(
+                        user=request.user,
+                        nombre_completo=request.user.get_full_name() or request.user.username,
+                        Tipo_documento='',
+                        numero_documento=f"TEMP-{request.user.id}",
+                        numero_telefono='',
+                    )
+                    print(f"✅ [index] Cliente creado para {request.user.username}")
+            except UserRole.DoesNotExist:
+                # Si no tiene rol, crear cliente por defecto
+                cliente = Cliente.objects.create(
+                    user=request.user,
+                    nombre_completo=request.user.get_full_name() or request.user.username,
+                    Tipo_documento='',
+                    numero_documento=f"TEMP-{request.user.id}",
+                    numero_telefono='',
+                )
+                print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
 
-        # Actualizar nombre completo si cambió en el User
-        nuevo_nombre = request.user.get_full_name() or request.user.username
-        if cliente.nombre_completo != nuevo_nombre:
-            cliente.nombre_completo = nuevo_nombre
-            cliente.save()
+        if cliente:
+            # Actualizar nombre completo si cambió en el User
+            nuevo_nombre = request.user.get_full_name() or request.user.username
+            if cliente.nombre_completo != nuevo_nombre:
+                cliente.nombre_completo = nuevo_nombre
+                cliente.save()
 
-        # Procesar formulario solo si está logeado
-        if request.method == 'POST':
-            form = ClienteExtraForm(request.POST, instance=cliente)
-            if form.is_valid():
-                form.save()
-                messages.success(request, "¡Datos actualizados correctamente!")
-                return redirect('index')
+            # Procesar formulario solo si está logeado
+            if request.method == 'POST':
+                form = ClienteExtraForm(request.POST, instance=cliente)
+                if form.is_valid():
+                    form.save()
+                    messages.success(request, "¡Datos actualizados correctamente!")
+                    return redirect('index')
+                else:
+                    messages.error(request, "Por favor corrige los errores en el formulario.")
             else:
-                messages.error(request, "Por favor corrige los errores en el formulario.")
-        else:
-            form = ClienteExtraForm(instance=cliente)
+                form = ClienteExtraForm(instance=cliente)
 
-        context.update({
-            'form': form,
-            'cliente': cliente,
-        })
+            context.update({
+                'form': form,
+                'cliente': cliente,
+            })
 
     productos = Producto.objects.all()
     context['productos'] = productos
