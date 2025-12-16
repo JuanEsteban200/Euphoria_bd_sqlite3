@@ -1,4 +1,4 @@
-listo asi quedo el listar : {% extends 'body.html' %}
+{% extends 'body.html' %}
 {% load static %}
 
 {% block title %}Gestión de Pedidos - Euphoria{% endblock %}
@@ -493,6 +493,7 @@ listo asi quedo el listar : {% extends 'body.html' %}
     td.text-center {
         vertical-align: middle;
     }
+
 </style>
 {% endblock %}
 
@@ -507,11 +508,29 @@ listo asi quedo el listar : {% extends 'body.html' %}
         <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
     </div>
 
-    <div class="card">
+     <div class="card">
         <!-- CARD HEADER SOLO CON EL TÍTULO (DEL SEGUNDO CÓDIGO) -->
-        <div class="card-header">
-            <h3 class="card-title mb-0">Gestión de Pedidos</h3>
-        </div>
+        <div class="card-header d-flex justify-content-between align-items-center mb-0 ">
+       <h3 class="card-title mb-0">Gestión de Pedidos</h3>
+
+           <!-- Botones -->
+    {% if perms.apl_euphoria.add_pedidos %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_pedidos_excel' %}"
+          class="btn btn-excel btn-responsive">
+            <i class="btn-icon fas fa-file-excel"></i>
+            <span class="btn-text">Exportar a Excel</span>
+        </a>
+
+        <a href="{% url 'apl_euphoria:exportar_pedidos_pdf' %}"
+           class="btn btn-pdf btn-responsive">
+            <i class="btn-icon fas fa-file-pdf"></i>
+            <span class="btn-text">Exportar a PDF</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
 
         <!-- SECCIÓN DE FILTROS - TODOS JUNTOS EN UNA LÍNEA (DEL SEGUNDO CÓDIGO) -->
         <div class="card-body bg-light py-3">
@@ -806,7 +825,7 @@ listo asi quedo el listar : {% extends 'body.html' %}
                     </div>
 
                     <!-- PRODUCTOS -->
-                    <div class="col-12">
+                    <div class="detalle-pedido-sections">
                         <div class="detalle-pedido-section">
                             <h6>Productos</h6>
                             <div class="table-responsive">

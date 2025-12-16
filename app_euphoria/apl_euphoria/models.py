@@ -132,7 +132,7 @@ class Vendedor(models.Model):
     @property
     def estado_display(self):
         """Para acceder al nombre del estado en templates: vendedor.estado_display"""
-        return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
+        return dict(self.ESTADOV_CHOICES).get(self.estado, 'Desconocido')
 
 
 class Venta(models.Model):

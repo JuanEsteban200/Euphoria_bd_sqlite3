@@ -134,10 +134,33 @@ class ProductoListView(ListView):
 
 
 def pagina_ventas(request):
-    productos = Producto.objects.all()
-    return render(request, "Pagina_Ventas/Pagina-Ventas.html", {"productos": productos})
+    from django.db.models import Sum, FloatField
+    from django.db.models.functions import Coalesce
 
+    # Productos destacados: máximo 8 más recientes activos (4 arriba, 4 abajo)
+    productos_destacados = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
 
+    # Productos más vendidos: agregación por cantidad vendida
+    productos_mas_vendidos = (
+        Producto.objects.filter(estado='A')
+        .annotate(
+            total_vendido=Coalesce(
+                Sum('detalles__cantidad'),
+                0,
+                output_field=FloatField()
+            )
+        )
+        .filter(total_vendido__gt=0)
+        .order_by('-total_vendido')[:8]
+    )
+
+    context = {
+        'productos': productos_destacados,  # Para compatibilidad con template actual
+        'productos_destacados': productos_destacados,
+        'productos_mas_vendidos': productos_mas_vendidos,
+    }
+
+    return render(request, "Pagina_Ventas/Pagina-Ventas.html", context)
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto
@@ -169,6 +192,16 @@ class ProductoCreateView(CreateView):
         else:
             form = ProductoForm()
         return render(request, 'apl_euphoria/crear.html', {'form': form})
+
+    def form_invalid(self, form):
+        # Verificar si se había cargado una imagen pero se perdió por errores de validación
+        if self.request.FILES.get('imagen') or self.request.POST.get('imagen-clear'):
+            messages.warning(
+                self.request,
+                '⚠️ La imagen cargada se ha perdido debido a errores en el formulario. '
+                'Por favor, vuelva a cargar la imagen.'
+            )
+        return super().form_invalid(form)
 
 
 class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
@@ -202,10 +235,12 @@ class ProductoUpdateView(UpdateView):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Editar Producto'
         return context
+
 
     def editar_producto(request, id_producto):
         producto = get_object_or_404(Producto, id_producto=id_producto)

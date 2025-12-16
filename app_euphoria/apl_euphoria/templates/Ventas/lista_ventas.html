@@ -24,9 +24,6 @@
     color: white;
   }
 
-  .detalle-item.mb-2.p-3.border-rounded {
-    border: 2px solid #0a75e1ff !important;
-  }
   .stats-container {
     display: flex;
     gap: 10px;
@@ -331,7 +328,7 @@
     <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
   </div>
 
-  <div class="card">
+   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Tabla de Ventas</h3>
        {% if perms.apl_euphoria.add_venta %}
@@ -341,7 +338,7 @@
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}" class="btn btn-pdf btn-responsive">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -351,8 +348,6 @@
     </div>
     {% endif %}
   </div>
-
-
 
     <!-- SECCIÓN DE FILTROS - ESTILO PEDIDOS -->
     <div class="card-body bg-light py-3">
@@ -718,7 +713,7 @@
           </div>
 
           <!-- PRODUCTOS -->
-          <div class="col-12">
+
             <div class="detalle-pedido-section">
               <h6>Productos</h6>
               <div class="table-responsive">
@@ -851,7 +846,7 @@ $(document).ready(function () {
         let productosTable = '';
         if (productos.length > 0) {
             productosTable = `
-            <div class="mt-3">
+            <div class="detalle-pedido-section">
                 <h6 class="text-primary">Productos de la Venta:</h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-borderless">
@@ -886,12 +881,12 @@ $(document).ready(function () {
 
         const modalContent = `
             <div class="row">
-                <div class="col-12 mb-3 text-center">
+            <div class="detalle-pedido-section mb-3 text-center">
                     <span class="badge bg-info fs-6">Venta Presencial</span>
                 </div>
                 <div class="col-md-6">
                     <div class="card border-0 bg-light mb-3">
-                        <div class="card-body">
+                        <div class="detalle-pedido-section">
                             <h6 class="card-title text-primary">Información General</h6>
                             <div class="row g-2">
                                 <div class="col-sm-4"><strong>ID Venta:</strong></div>
@@ -908,7 +903,7 @@ $(document).ready(function () {
                 </div>
                 <div class="col-md-6">
                     <div class="card border-0 bg-light mb-3">
-                        <div class="card-body">
+                       <div class="detalle-pedido-section">
                             <h6 class="card-title text-success">Participantes</h6>
                             <div class="row g-2">
                                 <div class="col-sm-4"><strong>Vendedor:</strong></div>
@@ -1008,4 +1003,5 @@ $(document).ready(function () {
         {% endfor %}
     {% endif %}
 </script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

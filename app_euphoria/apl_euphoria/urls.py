@@ -24,6 +24,7 @@ from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 
 )
+
 from apl_euphoria.views import generar_factura_pedido_pdf
 from apl_euphoria.views import generar_factura_pedido_web_pdf
 
@@ -45,6 +46,18 @@ urlpatterns = [
     path("exportar/vendedor/excel/", views_export.exportar_vendedor_excel, name="exportar_vendedor_excel"),
     path("exportar/usuarios/excel/", views_export.exportar_usuarios_excel, name="exportar_usuarios_excel"),
     path("exportar/ventas/excel/", views_export.exportar_ventas_excel, name="exportar_ventas_excel"),
+path("exportar/pedidos/excel/", views_export.exportar_pedidos_excel, name="exportar_pedidos_excel"),
+    path("exportar/CategoriaProducto/pdf/", views_export.exportar_categorias_pdf, name="exportar_categorias_pdf"),
+    path("exportar/MarcaCosmetico/pdf/", views_export.exportar_marcas_pdf, name="exportar_marcas_pdf"),
+    path("exportar/promocion/pdf/", views_export.exportar_promociones_pdf, name="exportar_promociones_pdf"),
+    path("exportar/compra/pdf/", views_export.exportar_compras_pdf, name="exportar_compras_pdf"),
+    path("exportar/proveedor/pdf/", views_export.exportar_proveedores_pdf, name="exportar_proveedores_pdf"),
+    path("exportar/cliente/pdf/", views_export.exportar_clientes_pdf, name="exportar_clientes_pdf"),
+    path("exportar/administrador/pdf/", views_export.exportar_administradores_pdf, name="exportar_administradores_pdf"),
+    path("exportar/vendedor/pdf/", views_export.exportar_vendedores_pdf, name="exportar_vendedores_pdf"),
+    path("exportar/usuarios/pdf/", views_export.exportar_usuarios_pdf, name="exportar_usuarios_pdf"),
+    path("exportar/ventas/pdf/", views_export.exportar_ventas_pdf, name="exportar_ventas_pdf"),
+    path("exportar/pedidos/pdf/", views_export.exportar_pedidos_pdf, name="exportar_pedidos_pdf"),
 
 # Generar Factura PDF
     path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta

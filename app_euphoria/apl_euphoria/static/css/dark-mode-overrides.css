@@ -521,13 +521,6 @@ html.dark-mode body.dark-mode .modal .card-body,
 }
 
 
-
-html.dark-mode body.dark-mode .modal .col-12,
-.dark-mode .modal .col-12 {
-    border: 1px solid #ecedef !important;
-    color: #e6e9f2 !important;
-}
-
 /* === 8. BADGES Y ESTADOS === */
 html.dark-mode body.dark-mode .modal .badge,
 .dark-mode .modal .badge {
@@ -539,10 +532,10 @@ html.dark-mode body.dark-mode .modal .badge.bg-success,
     background-color: #28a745 !important;
 }
 
-html.dark-mode body.dark-mode .modal .badge.bg-warning,
-.dark-mode .modal .badge.bg-warning {
-    background-color: #ffc107 !important;
-    color: #000000 !important;
+html.dark-mode body.dark-mode .badge.bg-warning,
+.dark-mode .badge.bg-warning {
+    background-color: #d2a51d !important;
+
 }
 
 html.dark-mode body.dark-mode .modal .badge.bg-danger,
@@ -608,7 +601,7 @@ html.dark-mode .swal2-container.swal2-backdrop-show,
 .dark-mode .swal2-container.swal2-backdrop-show,
 html.dark-mode .swal2-container,
 .dark-mode .swal2-container {
-    background: transparent !important; /* quitar el fondo semitransparente */
+  background-color: rgba(34, 35, 34, 0.15) !important;
 }
 
 
@@ -1018,9 +1011,9 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     /* Popup general (borde y fondo coherente con resto de modales) */
     html.dark-mode .swal2-popup {
         border: 1px solid rgba(255,255,255,0.95) !important;
-        background-color: #161623 !important;
+        background-color: #161616 !important;
         color: #ffffff !important;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
+        box-shadow: 0 10px 30px rgba(10, 10, 10, 0.6) !important;
     }
 
     html.dark-mode .swal2-title,
@@ -1058,7 +1051,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
 
     html.dark-mode .swal2-icon.swal2-success {
         display: inline-block !important;
-        background: transparent !important;
+       background-color: #161616!important;
         box-shadow: none !important;
     }
 

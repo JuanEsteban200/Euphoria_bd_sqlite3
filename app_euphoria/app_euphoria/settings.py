@@ -65,7 +65,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'app_euphoria.urls'
 
-# Templates
+# Bloque TEMPLATES corregido
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -93,9 +93,9 @@ DATABASES = {
         'PASSWORD': config('DB_PASSWORD'),
         'HOST': config('DB_HOST'),
         'PORT': config('DB_PORT'),
-
     }
 }
+
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

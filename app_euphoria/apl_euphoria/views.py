@@ -556,8 +556,29 @@ def index(request):
             'cliente': cliente,
         })
 
-    productos = Producto.objects.all()
+    # Productos destacados: máximo 8 (4 arriba, 4 abajo en grid)
+    from django.db.models import Sum, FloatField
+    from django.db.models.functions import Coalesce
+
+    productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
+
+    # Productos más vendidos
+    productos_mas_vendidos = (
+        Producto.objects.filter(estado='A')
+        .annotate(
+            total_vendido=Coalesce(
+                Sum('detalles__cantidad'),
+                0,
+                output_field=FloatField()
+            )
+        )
+        .filter(total_vendido__gt=0)
+        .order_by('-total_vendido')[:8]
+    )
+
     context['productos'] = productos
+    context['productos_destacados'] = productos
+    context['productos_mas_vendidos'] = productos_mas_vendidos
     return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
 
 
@@ -567,8 +588,56 @@ def gestion(request):
 
 
 def productos(request):
-    productos = Producto.objects.all()
-    return render(request, 'Pagina_ventas/productos.html', {'productos': productos})
+    # Solo mostrar productos activos en la tienda con filtrado sencillo por marca y categoría
+    qs = Producto.objects.filter(estado='A')
+
+    # Parámetros GET
+    marca_id = request.GET.get('marca')
+    categoria_id = request.GET.get('categoria')
+    orden = request.GET.get('orden')  # nuevo parámetro de ordenación
+
+    # Aplicar filtros si existen (IDs válidos)
+    if marca_id:
+        try:
+            qs = qs.filter(marca_id=int(marca_id))
+        except (ValueError, TypeError):
+            pass
+    if categoria_id:
+        try:
+            qs = qs.filter(categoria_id=int(categoria_id))
+        except (ValueError, TypeError):
+            pass
+
+    # Ordenar - por defecto recientes (id descendente)
+    orden_map = {
+        'recientes': '-id_producto',
+        'precio_asc': 'precio',
+        'precio_desc': '-precio',
+        'nombre_asc': 'nombre',
+        'nombre_desc': '-nombre',
+    }
+    qs = qs.order_by(orden_map.get(orden, '-id_producto'))
+
+    # Listas para selects de filtros
+    try:
+        marcas = MarcaCosmetico.objects.all().order_by('nombre')
+    except Exception:
+        marcas = []
+    try:
+        categorias = CategoriaProducto.objects.all().order_by('nombre')
+    except Exception:
+        categorias = []
+
+    context = {
+        'productos': qs,
+        'marcas': marcas,
+        'categorias': categorias,
+        'marca_seleccionada': int(marca_id) if (marca_id and marca_id.isdigit()) else None,
+        'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
+        'orden_seleccionado': orden or 'recientes',
+        'total_resultados': qs.count(),
+    }
+    return render(request, 'Pagina_ventas/productos.html', context)
 
 
 def ubicacion(request):

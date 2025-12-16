@@ -1986,9 +1986,9 @@ html.dark-mode body.dark-mode * {
 /* === MODO OSCURO - ARMONÍA TOTAL (UN SOLO COLOR) === */
 .dark-mode,
 .dark-mode * {
-    background-color: #1b1b20 !important;
+    background-color: #161616 !important;
     color: #e0e0e0 !important;
-    border-color: #191a1e !important;
+    border-color: #161616!important;
 }
 
 /* === UNIFICAR HEADER, SIDEBAR, MAIN, FOOTER === */
