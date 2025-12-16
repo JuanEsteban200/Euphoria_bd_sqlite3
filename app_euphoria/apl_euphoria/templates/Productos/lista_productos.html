@@ -135,7 +135,7 @@
           <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
-          <th>Descripcion</th>
+          <th>Descripción</th>
           <th>Estado</th>
           <th>Imagen</th>
           <th>Acciones</th>
@@ -143,7 +143,7 @@
       </thead>
       <tbody>
         {% for producto in productos %}
-        <tr>
+        <tr data-producto-id="{{ producto.id_producto }}" data-estado="{{ producto.estado }}">
           <td></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
@@ -156,7 +156,7 @@
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
           <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
-          <td class="text-center">
+          <td class="text-center estado-badge">
             {% if producto.estado == 'A' %}
               <span class="badge bg-success">Activo</span>
             {% else %}
@@ -176,10 +176,24 @@
             {% endif %}
           </td>
           <td class="text-center">
+            <!-- Botón de ajustar inventario -->
+            <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.id_producto %}"
+               class="btn btn-primary btn-xs"
+               title="Ajustar Inventario">
+              <i class="fas fa-boxes"></i>
+            </a>
+
+            <!-- Botón de historial -->
+            <a href="{% url 'apl_euphoria:producto_historial_inventario' producto.id_producto %}"
+               class="btn btn-info btn-xs"
+               title="Ver Historial de Inventario">
+              <i class="fas fa-history"></i>
+            </a>
+
             <!-- Acciones existentes -->
             {% if perms.apl_euphoria.change_producto %}
             <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
-               class="btn btn-info btn-xs btn-editar"
+               class="btn btn-warning btn-xs btn-editar"
                data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
                title="Editar producto">
               <i class="fas fa-edit"></i>
@@ -187,7 +201,7 @@
 
             {% if producto.estado == 'A' %}
               <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
-                 class="btn btn-warning btn-xs btn-cambiar-estado"
+                 class="btn btn-secondary btn-xs btn-cambiar-estado"
                  data-nombre="{{ producto.nombre }}"
                  data-estado="A"
                  title="Desactivar producto">

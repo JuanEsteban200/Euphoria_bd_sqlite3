@@ -3,7 +3,7 @@ from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views_export
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion, ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView,  PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, actualizar_estado_pago, detalle_pago, lista_pagos, ClienteAutocomplete
@@ -24,7 +24,10 @@ from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 
 )
-
+from apl_euphoria.Views.respaldos.views import (
+    BackupListView, crear_backup, descargar_backup, eliminar_backup,
+    restaurar_backup, cambiar_estado_backup, limpiar_backups_manual, subir_backup
+)
 from apl_euphoria.views import generar_factura_pedido_pdf
 from apl_euphoria.views import generar_factura_pedido_web_pdf
 
@@ -94,6 +97,9 @@ path("exportar/pedidos/excel/", views_export.exportar_pedidos_excel, name="expor
     path('productos/<int:pk>/editar/', ProductoUpdateView.as_view(), name='producto_editar'),
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
     path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
+    path('productos/<int:pk>/ajustar-inventario/', ajustar_inventario, name='producto_ajustar_inventario'),
+    path('productos/<int:pk>/historial-inventario/', historial_ajustes_inventario, name='producto_historial_inventario'),
+    path('productos/<int:pk>/ajustar-rapido/', ajustar_inventario_rapido, name='producto_ajustar_rapido'),
     # Autocomplete URLs
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
@@ -225,7 +231,21 @@ path("exportar/pedidos/excel/", views_export.exportar_pedidos_excel, name="expor
     path('usuarios/<int:pk>/editar/', UserUpdateView.as_view(), name='usuario_editar'),
     path('usuarios/<int:pk>/toggle-active/', toggle_user_active, name='usuario_toggle_active'),
     path('usuarios/<int:pk>/reset-password/', reset_user_password, name='usuario_reset_password'),
-    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar'),
+
+    # Backup URLs
+    # queso
+    path('backups/', BackupListView.as_view(), name='backup_lista'),
+    path('backups/crear/', crear_backup, name='backup_crear'),
+    path('backups/subir/', subir_backup, name='backup_subir'),
+    path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
+    path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
+    path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
+    path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
+    path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
+
+    # Página pública de productos (tienda)
+    path('productos/tienda/', views.productos, name='productos'),
 ]
 urlpatterns += [
     path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),

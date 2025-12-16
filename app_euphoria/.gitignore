@@ -9,14 +9,16 @@ venv/
 
 # Django
 *.log
-db.sqlite3
-*.sqlite3
 media/
 staticfiles/
 .env
 
-# Media de Django (específico de tu proyecto)
-
+# Archivos de bases de datos
+*.sql
+*.mysql
+*.db
+*.sqlite3
+*.json
 
 # Migrations (ignorar todas excepto __init__.py)
 **/migrations/

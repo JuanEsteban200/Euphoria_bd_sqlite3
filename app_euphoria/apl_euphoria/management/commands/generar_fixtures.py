@@ -52,6 +52,7 @@ class Command(BaseCommand):
             'promociones': 0,
         }
 
+
         with transaction.atomic():
             # Categorías
             categorias = []

@@ -1,0 +1,543 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+
+    .gradient-danger {
+        background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+    }
+
+    .gradient-info {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    }
+
+    .card-modern {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .card-modern:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+
+    .producto-info-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .stock-badge {
+        font-size: 2.5rem;
+        font-weight: 700;
+        padding: 15px 30px;
+        border-radius: 50px;
+        display: inline-block;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .tipo-ajuste-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 3px solid transparent;
+        height: 100%;
+    }
+
+    .tipo-ajuste-card:hover {
+        transform: scale(1.05);
+        border-color: currentColor;
+    }
+
+    .tipo-ajuste-card.selected {
+        border-color: currentColor;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .vista-previa-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-control-modern {
+        border-radius: 10px;
+        border: 2px solid #e1e8ed;
+        padding: 12px 20px;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-modern:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .btn-modern {
+        border-radius: 50px;
+        padding: 12px 30px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .producto-imagen {
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease;
+    }
+
+    .producto-imagen:hover {
+        transform: scale(1.05);
+    }
+
+    .info-badge {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Encabezado Mejorado -->
+            <div class="card card-modern mb-4">
+                <div class="card-header gradient-primary text-white d-flex justify-content-between align-items-center py-4">
+                    <h3 class="mb-0 fw-bold">
+                        <i class="fas fa-boxes me-2"></i> {{ titulo }}
+                    </h3>
+                    <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-light btn-modern">
+                        <i class="fas fa-arrow-left me-2"></i> Volver
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Información del Producto Mejorada -->
+                    <div class="producto-info-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                {% if producto.imagen %}
+                                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}"
+                                         class="img-fluid producto-imagen" style="max-height: 250px;">
+                                {% else %}
+                                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center producto-imagen"
+                                         style="height: 250px;">
+                                        <i class="fas fa-image fa-5x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h2 class="fw-bold mb-4">{{ producto.nombre }}</h2>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <div class="info-badge text-center">
+                                            <div class="icon-circle bg-primary text-white mx-auto">
+                                                <i class="fas fa-tag"></i>
+                                            </div>
+                                            <small class="text-muted d-block">Categoría</small>
+                                            <strong>{{ producto.categoria.nombre }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-badge text-center">
+                                            <div class="icon-circle bg-info text-white mx-auto">
+                                                <i class="fas fa-copyright"></i>
+                                            </div>
+                                            <small class="text-muted d-block">Marca</small>
+                                            <strong>{{ producto.marca.nombre }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-badge text-center">
+                                            <div class="icon-circle bg-success text-white mx-auto">
+                                                <i class="fas fa-dollar-sign"></i>
+                                            </div>
+                                            <small class="text-muted d-block">Precio</small>
+                                            <strong class="text-success fs-5">${{ producto.precio|floatformat:2 }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-badge text-center">
+                                            <div class="icon-circle gradient-primary text-white mx-auto">
+                                                <i class="fas fa-warehouse"></i>
+                                            </div>
+                                            <small class="text-muted d-block">Stock Actual</small>
+                                            <span class="stock-badge gradient-primary text-white">
+                                                {{ producto.cantidades }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Formulario de Ajuste Mejorado -->
+                    <h4 class="mb-4 fw-bold">
+                        <i class="fas fa-sliders-h me-2"></i> Selecciona el Tipo de Ajuste
+                    </h4>
+
+                    <form method="post" id="ajusteForm">
+                        {% csrf_token %}
+
+                        <!-- Tipos de Ajuste Visuales -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                <div class="card tipo-ajuste-card h-100 text-center p-4" data-tipo="establecer">
+                                    <div class="icon-circle gradient-primary text-white">
+                                        <i class="fas fa-sliders-h"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-primary">Establecer Cantidad</h5>
+                                    <p class="text-muted mb-0">Define un valor exacto de stock</p>
+                                    <small class="text-muted mt-2">
+                                        <i class="fas fa-info-circle"></i> Útil para inventarios físicos
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card tipo-ajuste-card h-100 text-center p-4" data-tipo="incrementar">
+                                    <div class="icon-circle gradient-success text-white">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-success">Incrementar Stock</h5>
+                                    <p class="text-muted mb-0">Suma al stock actual</p>
+                                    <small class="text-muted mt-2">
+                                        <i class="fas fa-info-circle"></i> Para recepción de mercancía
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card tipo-ajuste-card h-100 text-center p-4" data-tipo="decrementar">
+                                    <div class="icon-circle gradient-danger text-white">
+                                        <i class="fas fa-arrow-down"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-danger">Decrementar Stock</h5>
+                                    <p class="text-muted mb-0">Resta del stock actual</p>
+                                    <small class="text-muted mt-2">
+                                        <i class="fas fa-info-circle"></i> Para productos dañados/muestras
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Campo oculto para tipo de ajuste -->
+                        <input type="hidden" name="tipo_ajuste" id="id_tipo_ajuste" value="">
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label for="{{ form.cantidad.id_for_label }}" class="form-label fw-bold fs-5">
+                                        <i class="fas fa-calculator me-2"></i> {{ form.cantidad.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" name="cantidad" id="id_cantidad"
+                                           class="form-control form-control-modern form-control-lg"
+                                           min="0" step="1" required
+                                           placeholder="Ingrese la cantidad">
+                                    {% if form.cantidad.errors %}
+                                        <div class="text-danger mt-2">{{ form.cantidad.errors }}</div>
+                                    {% endif %}
+                                    <small class="form-text text-muted mt-2 d-block">
+                                        <i class="fas fa-warehouse me-1"></i> {{ form.cantidad.help_text }}
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label for="{{ form.motivo.id_for_label }}" class="form-label fw-bold fs-5">
+                                        <i class="fas fa-comment-alt me-2"></i> {{ form.motivo.label }}
+                                        <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea name="motivo" id="id_motivo"
+                                              class="form-control form-control-modern"
+                                              rows="4" maxlength="500" required
+                                              placeholder="Ej: Recepción de mercancía - Factura #1234"></textarea>
+                                    {% if form.motivo.errors %}
+                                        <div class="text-danger mt-2">{{ form.motivo.errors }}</div>
+                                    {% endif %}
+                                    <small class="form-text text-muted mt-2 d-block">
+                                        {{ form.motivo.help_text }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vista previa del resultado mejorada -->
+                        <div id="vistaPrevia" class="vista-previa-card mt-4" style="display: none;">
+                            <h5 class="fw-bold mb-4">
+                                <i class="fas fa-eye me-2"></i> Vista Previa del Ajuste
+                            </h5>
+                            <div class="row text-center g-4">
+                                <div class="col-md-4">
+                                    <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                                        <i class="fas fa-database fs-3 mb-2"></i>
+                                        <p class="mb-1 small">Stock Actual</p>
+                                        <h3 class="fw-bold mb-0" id="stockActual">{{ producto.cantidades }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                                        <i class="fas fa-exchange-alt fs-3 mb-2"></i>
+                                        <p class="mb-1 small">Cambio</p>
+                                        <h3 class="fw-bold mb-0" id="cambio">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                                        <i class="fas fa-check-circle fs-3 mb-2"></i>
+                                        <p class="mb-1 small">Stock Final</p>
+                                        <h3 class="fw-bold mb-0" id="stockFinal">{{ producto.cantidades }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Errores generales del formulario -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger mt-4 rounded-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <!-- Botones Mejorados -->
+                        <div class="d-flex justify-content-between align-items-center mt-5 pt-4 border-top">
+                            <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-lg btn-secondary btn-modern">
+                                <i class="fas fa-times me-2"></i> Cancelar
+                            </a>
+                            <div>
+                                <a href="{% url 'apl_euphoria:producto_historial_inventario' producto.pk %}"
+                                   class="btn btn-lg btn-info btn-modern me-3">
+                                    <i class="fas fa-history me-2"></i> Ver Historial
+                                </a>
+                                <button type="submit" class="btn btn-lg btn-modern gradient-success text-white" id="btnGuardar">
+                                    <i class="fas fa-save me-2"></i> Guardar Ajuste
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Guía de Uso Mejorada -->
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div class="card card-modern h-100 border-primary">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle gradient-primary text-white mb-3">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <h5 class="fw-bold text-primary mb-3">Establecer Cantidad</h5>
+                            <p class="text-muted">Define un valor exacto de stock sin importar la cantidad actual.</p>
+                            <div class="alert alert-light mt-3">
+                                <small>
+                                    <strong>Ejemplo:</strong><br>
+                                    Stock: 30 → Estableces 50<br>
+                                    <i class="fas fa-arrow-right text-primary"></i> Resultado: <strong>50</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-modern h-100 border-success">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle gradient-success text-white mb-3">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <h5 class="fw-bold text-success mb-3">Incrementar Stock</h5>
+                            <p class="text-muted">Suma la cantidad ingresada al stock actual.</p>
+                            <div class="alert alert-light mt-3">
+                                <small>
+                                    <strong>Ejemplo:</strong><br>
+                                    Stock: 30 + 20<br>
+                                    <i class="fas fa-arrow-right text-success"></i> Resultado: <strong>50</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-modern h-100 border-danger">
+                        <div class="card-body text-center p-4">
+                            <div class="icon-circle gradient-danger text-white mb-3">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <h5 class="fw-bold text-danger mb-3">Decrementar Stock</h5>
+                            <p class="text-muted">Resta la cantidad ingresada del stock actual.</p>
+                            <div class="alert alert-light mt-3">
+                                <small>
+                                    <strong>Ejemplo:</strong><br>
+                                    Stock: 50 - 10<br>
+                                    <i class="fas fa-arrow-right text-danger"></i> Resultado: <strong>40</strong>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tipoAjusteCards = document.querySelectorAll('.tipo-ajuste-card');
+    const tipoAjusteInput = document.getElementById('id_tipo_ajuste');
+    const cantidadInput = document.getElementById('id_cantidad');
+    const vistaPrevia = document.getElementById('vistaPrevia');
+    const stockActual = {{ producto.cantidades }};
+
+    // Manejo de selección de tipo de ajuste
+    tipoAjusteCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Remover selección anterior
+            tipoAjusteCards.forEach(c => c.classList.remove('selected'));
+
+            // Agregar selección actual
+            this.classList.add('selected');
+
+            // Actualizar campo oculto
+            const tipo = this.getAttribute('data-tipo');
+            tipoAjusteInput.value = tipo;
+
+            // Actualizar vista previa
+            actualizarVistaPrevia();
+        });
+    });
+
+    function actualizarVistaPrevia() {
+        const tipoAjuste = tipoAjusteInput.value;
+        const cantidad = parseInt(cantidadInput.value) || 0;
+
+        if (!tipoAjuste || cantidad === 0) {
+            vistaPrevia.style.display = 'none';
+            return;
+        }
+
+        let stockFinal = stockActual;
+        let cambio = 0;
+
+        if (tipoAjuste === 'establecer') {
+            stockFinal = cantidad;
+            cambio = cantidad - stockActual;
+        } else if (tipoAjuste === 'incrementar') {
+            stockFinal = stockActual + cantidad;
+            cambio = cantidad;
+        } else if (tipoAjuste === 'decrementar') {
+            stockFinal = stockActual - cantidad;
+            cambio = -cantidad;
+        }
+
+        // Actualizar vista previa
+        document.getElementById('stockActual').textContent = stockActual;
+        document.getElementById('cambio').textContent = (cambio >= 0 ? '+' : '') + cambio;
+        document.getElementById('stockFinal').textContent = stockFinal;
+
+        // Cambiar color según el resultado
+        const stockFinalElement = document.getElementById('stockFinal');
+        const cambioElement = document.getElementById('cambio');
+
+        if (stockFinal < 0) {
+            vistaPrevia.className = 'vista-previa-card mt-4 gradient-danger';
+            stockFinalElement.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>' + stockFinal;
+        } else if (stockFinal === 0) {
+            vistaPrevia.className = 'vista-previa-card mt-4 gradient-warning';
+        } else {
+            vistaPrevia.className = 'vista-previa-card mt-4 gradient-success';
+        }
+
+        vistaPrevia.style.display = 'block';
+    }
+
+    cantidadInput.addEventListener('input', actualizarVistaPrevia);
+
+    // Validación antes de enviar
+    document.getElementById('ajusteForm').addEventListener('submit', function(e) {
+        const tipoAjuste = tipoAjusteInput.value;
+        const cantidad = parseInt(cantidadInput.value) || 0;
+
+        if (!tipoAjuste) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'Selecciona un tipo de ajuste',
+                text: 'Por favor selecciona una de las tarjetas de tipo de ajuste',
+                confirmButtonColor: '#667eea'
+            });
+            return;
+        }
+
+        if (cantidad <= 0 && tipoAjuste !== 'establecer') {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Cantidad inválida',
+                text: 'La cantidad debe ser mayor a 0',
+                confirmButtonColor: '#667eea'
+            });
+            return;
+        }
+
+        if (tipoAjuste === 'decrementar' && cantidad > stockActual) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Stock insuficiente',
+                text: `No se puede decrementar ${cantidad} unidades. Stock actual: ${stockActual}`,
+                confirmButtonColor: '#667eea'
+            });
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}
+
