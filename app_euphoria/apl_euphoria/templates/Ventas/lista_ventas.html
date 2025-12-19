@@ -24,9 +24,6 @@
     color: white;
   }
 
-  .detalle-item.mb-2.p-3.border-rounded {
-    border: 2px solid #0a75e1ff !important;
-  }
   .stats-container {
     display: flex;
     gap: 10px;
@@ -327,32 +324,16 @@
     <div class="stats-card stats-pedido"><span class="number">{{ estadisticas.pedidos_web }}</span>Pedidos Web</div>
     <div class="stats-card stats-pagado"><span class="number">{{ estadisticas.pagado }}</span>Pagado</div>
     <div class="stats-card stats-pendiente"><span class="number">{{ estadisticas.pendiente }}</span>Pendiente</div>
-    <div class="stats-card stats-parcial"><span class="number">{{ estadisticas.parcial }}</span>Parcial</div>
     <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
   </div>
 
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Tabla de Ventas</h3>
-       {% if perms.apl_euphoria.add_venta %}
-    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}" class="btn btn-excel btn-responsive">
-          <i class="fas fa-file-excel btn-icon"></i>
-          <span class="btn-text">Exportar a Excel</span>
-        </a>
-
-        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
-          <i class="fas fa-file-pdf btn-icon"></i>
-          <span class="btn-text">Exportar a PDF</span>
-        </a>
-        <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
-          <i class="fas fa-plus me-1"></i> Agregar Venta
-        </a>
+      <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus me-1"></i> Agregar Venta
+      </a>
     </div>
-    {% endif %}
-  </div>
-
-
 
     <!-- SECCIÓN DE FILTROS - ESTILO PEDIDOS -->
     <div class="card-body bg-light py-3">
@@ -374,7 +355,6 @@
             <option value="">Todos</option>
             <option value="PE" {% if filter_estado_pago == 'PE' %}selected{% endif %}>Pendiente</option>
             <option value="PA" {% if filter_estado_pago == 'PA' %}selected{% endif %}>Pagado</option>
-            <option value="PC" {% if filter_estado_pago == 'PC' %}selected{% endif %}>Parcial</option>
             <option value="CA" {% if filter_estado_pago == 'CA' %}selected{% endif %}>Cancelado</option>
           </select>
         </div>
@@ -421,7 +401,6 @@
                 Estado pago:
                 {% if filter_estado_pago == 'PE' %}Pendiente
                 {% elif filter_estado_pago == 'PA' %}Pagado
-                {% elif filter_estado_pago == 'PC' %}Parcial
                 {% elif filter_estado_pago == 'CA' %}Cancelado
                 {% endif %}
               </span>
@@ -459,8 +438,8 @@
         <!-- Buscar - LADO DERECHO -->
         <div class="buscar-container">
           <label>Buscar:</label>
-          <input type="text" id="inputBusqueda" class="form-control"
-                 value="{{ filter_q }}"
+          <input type="text" id="inputBusqueda" class="form-control" 
+                 value="{{ filter_q }}" 
                  placeholder="ID, cliente, email...">
         </div>
       </div>
@@ -487,7 +466,7 @@
             <tr data-productos='{{ item.detalles_json|safe }}'
                 data-tipo-venta='{{ item.tipo_venta }}'
                 data-venta-id='{{ item.venta.id_venta }}'>
-
+              
               <td class="control"></td>
 
               <td class="text-center fw-bold">{{ item.venta.id_venta }}</td>
@@ -524,8 +503,6 @@
                 {% else %}
                   {% if item.venta.estado_pago == 'PA' %}
                     <span class="badge bg-success">Pagado</span>
-                  {% elif item.venta.estado_pago == 'PC' %}
-                    <span class="badge bg-warning">Parcial</span>
                   {% elif item.venta.estado_pago == 'CA' %}
                     <span class="badge bg-danger">Cancelado</span>
                   {% else %}
@@ -549,8 +526,8 @@
                     <i class="fas fa-eye"></i>
                   </button>
 
-                  <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}"
-                     class="btn btn-success btn-xs me-1"
+                  <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}" 
+                     class="btn btn-success btn-xs me-1" 
                      target="_blank">
                     <i class="fas fa-file-invoice"></i>
                   </a>
@@ -561,28 +538,28 @@
 
                 {% else %}
                   <!-- VENTA PRESENCIAL -->
-                  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
+                  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1" 
                           data-venta-id="{{ item.venta.id_venta }}">
                     <i class="fas fa-eye"></i>
                   </button>
 
                   {% if item.puede_editar_eliminar %}
-                    <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
+                    <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
                        class="btn btn-warning btn-xs me-1">
                       <i class="fas fa-edit"></i>
                     </a>
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                       class="btn btn-success btn-xs me-1"
+                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}" 
+                       class="btn btn-success btn-xs me-1" 
                        target="_blank">
                       <i class="fas fa-file-invoice"></i>
                     </a>
-                    <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
+                    <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}" 
                        class="btn btn-danger btn-xs">
                       <i class="far fa-trash-alt"></i>
                     </a>
                   {% else %}
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                       class="btn btn-success btn-xs me-1"
+                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}" 
+                       class="btn btn-success btn-xs me-1" 
                        target="_blank">
                       <i class="fas fa-file-invoice"></i>
                     </a>
@@ -932,7 +909,7 @@ $(document).ready(function () {
     // Ver detalles PEDIDO WEB
     $(document).on('click', '.btn-ver-detalle-pedido', function() {
         const url = $(this).data('url');
-
+        
         fetch(url)
             .then(r => {
                 if (!r.ok) throw new Error('Error en la petición');

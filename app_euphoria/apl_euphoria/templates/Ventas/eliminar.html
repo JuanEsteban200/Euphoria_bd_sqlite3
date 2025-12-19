@@ -10,14 +10,9 @@
     padding: 12px 20px 10px 20px;
     display: flex;
     align-items: center;
-    
     font-size: 1.3rem;
-    
   }
-  .modal-delete-header i {
-    font-size: 1.5rem;
-    margin-right: 8px;
-  }
+  .modal-delete-header i { font-size: 1.5rem; margin-right: 8px; }
   .modal-delete-body {
     background: #fff;
     border-bottom-left-radius: 8px;
@@ -25,117 +20,66 @@
     padding: 28px 32px 24px 32px;
     font-size: 1.1rem;
   }
-
-  .form-eliminar-clean * {
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-.botones-centrados {
-  display: flex !important;
-  gap: 0.5rem !important;
-  justify-content: center !important;
-  align-items: center !important;
-  margin-top: 1.5rem !important;
-  padding: 0 !important;
-  border: none !important;
-  background: none !important;
-  box-shadow: none !important;
-}
-
-
-  .modal-delete-footer {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 18px;
+  .botones-centrados {
+    display: flex !important;
+    gap: 0.5rem !important;
+    justify-content: center !important;
+    margin-top: 1.5rem !important;
   }
   .btn-delete-confirm {
-    background: #d32f2f;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    padding: 10px 28px;
-    font-weight: 600;
-    transition: background 0.2s;
+    background: #d32f2f; color: #fff; border: none; border-radius: 8px;
+    font-size: 1.1rem; padding: 10px 28px; font-weight: 600;
   }
-  .btn-delete-confirm:hover {
-    background: #b71c1c;
-  }
+  .btn-delete-confirm:hover { background: #b71c1c; }
   .btn-delete-cancel {
-    background: #757575;
-    color: #fff;
-    
-    border-radius: 8px;
-    
-    padding: 10px 28px;
-    font-weight: 600;
-    
+    background: #757575; color: #fff; border-radius: 8px;
+    padding: 10px 28px; font-weight: 600;
   }
-  .btn-delete-cancel:hover {
-    background: #424242;
-  }
+  .btn-delete-cancel:hover { background: #424242; }
 </style>
 
-<div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+<div style="max-width: 520px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
   <div class="modal-delete-header">
     <i class="fas fa-trash-alt"></i> Eliminar Venta #{{ object.id_venta }}
   </div>
   <div class="modal-delete-body">
-    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta venta?</div>
-    <div style="margin-bottom: 10px;"><strong>ID de la venta:</strong> {{ object.id_venta }}</div>
-    <div style="margin-bottom: 10px;"><strong>Vendedor:</strong> {{ object.id_vendedor.nombre_completo }}</div>
-    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.id_cliente.nombre|default:'Sin cliente' }}</div>
-    <div style="margin-bottom: 10px;"><strong>Método de pago:</strong> {{ object.get_metodo_pago_display|default:'Sin método' }}</div>
-    <div style="margin-bottom: 10px;"><strong>Tipo de venta:</strong> {% if object.id_pedido %}Venta por Pedido{% else %}Venta Presencial{% endif %}</div>
-    <div style="margin-bottom: 10px;"><strong>Fecha:</strong> {{ object.fecha|date:'d/m/Y' }}</div>
-    <div style="margin-bottom: 10px;"><strong>Total:</strong> ${{ object.total|floatformat:2 }}</div>
-    <div class="modal-delete-footer">
-      <form method="post" class="form-eliminar-clean" id="formEliminar">
-        {% csrf_token %}
-        <div class="botones-centrados">
-          <button type="submit" class="btn btn-danger">
-            <i class="far fa-trash-alt"></i> Sí, eliminar
-          </button>
-          <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary">
-            <i class="fas fa-times"></i> Cancelar
-          </a>
-        </div>
-      </form>
+    <div class="text-center fw-bold mb-4">¿Estás seguro de eliminar permanentemente esta venta?</div>
+    
+    <div style="margin-bottom: 10px;"><strong>ID:</strong> {{ object.id_venta }}</div>
+    <div style="margin-bottom: 10px;">
+      <strong>Vendedor:</strong> 
+      {% if object.id_vendedor %}{{ object.id_vendedor.nombre_completo }}{% else %}<span class="text-muted">Venta Web</span>{% endif %}
     </div>
+    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.id_cliente.nombre_completo|default:"Sin cliente" }}</div>
+    <div style="margin-bottom: 10px;">
+      <strong>Método de pago:</strong> 
+      {% if object.id_pedido_web %}
+        {{ object.id_pedido_web.get_metodo_pago_display }}
+      {% else %}
+        {{ object.get_metodo_pago_display|default:"Sin método" }}
+      {% endif %}
+    </div>
+    <div style="margin-bottom: 10px;">
+      <strong>Tipo:</strong> 
+      {% if object.id_pedido_web %}<span class="badge bg-info">Pedido Web</span>
+      {% elif object.id_pedido %}<span class="badge bg-primary">Por Pedido</span>
+      {% else %}<span class="badge bg-success">Presencial</span>{% endif %}
+    </div>
+    <div style="margin-bottom: 10px;"><strong>Fecha:</strong> {{ object.fecha|date:"d/m/Y" }}</div>
+    <div style="margin-bottom: 18px;"><strong>Total:</strong> <span class="text-success fw-bold fs-5">${{ object.total|floatformat:2 }}</span></div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="botones-centrados">
+        <button type="submit" class="btn btn-delete-confirm">
+          <i class="far fa-trash-alt"></i> Sí, eliminar
+        </button>
+        <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-delete-cancel">
+          <i class="fas fa-times"></i> Cancelar
+        </a>
+      </div>
+    </form>
   </div>
 </div>
-
-
-
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Script de confirmación -->
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('formEliminar');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-
-      Swal.fire({
-        title: '¿Estás seguro?',
-        text: 'Esta acción no se puede deshacer.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          form.submit();
-        }
-      });
-    });
-  });
-</script>
 
 {% endblock %}

@@ -31,8 +31,6 @@ staticfiles/
 # Ignorar archivos que no quieres subir al repo
 *.md
 *.bat
-<<<<<<< HEAD
 *.txt
-=======
-*.txt
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
+.env
+

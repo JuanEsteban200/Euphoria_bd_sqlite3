@@ -976,28 +976,26 @@ DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=D
 class FacturaForm(forms.ModelForm):
     class Meta:
         model = Factura
-        fields = ['producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad', 'precio_unitario',
-                  'total']
+        fields = ['nombre_cliente', 'identificacion', 'email', 'telefono',
+                  'direccion', 'subtotal', 'impuesto', 'total', 'estado']
         widgets = {
-            'producto': forms.Select(attrs={'class': 'form-control'}),
-            'fecha': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'cliente': forms.Select(attrs={'class': 'form-control'}),
-            'correo': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': '2'}),
-            'metodo_pago': forms.Select(choices=MetodoPago.choices, attrs={'class': 'form-control'}),
-            'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
-            'precio_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'total': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'nombre_cliente': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'identificacion': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'direccion': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'readonly': 'readonly'}),
+            'subtotal': forms.NumberInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'impuesto': forms.NumberInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'total': forms.NumberInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+            'estado': forms.Select(attrs={'class': 'form-control'}),
         }
 
-    def clean_fecha(self):
-        fecha = self.cleaned_data.get('fecha')
-        if not fecha:
-            raise forms.ValidationError("La fecha es obligatoria.")
-        hoy = timezone.localtime(timezone.now()).date()
-        if fecha < hoy:
-            raise forms.ValidationError("La fecha de la factura no puede ser en el pasado.")
-        return fecha
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Hacer todos los campos requeridos excepto estado
+        for field in self.fields:
+            if field != 'estado':
+                self.fields[field].required = True
 
     def clean_cantidad(self):
         cantidad = self.cleaned_data.get('cantidad')
@@ -1265,126 +1263,7 @@ class ActualizarEstadoPagoForm(forms.ModelForm):
 # Formulario de Factura
 # -------------------------------
 
-class FacturaForm(forms.ModelForm):
-    def _init_(self, *args, **kwargs):
-        super()._init_(*args, **kwargs)
-        self.fields['fecha'].widget.attrs['autofocus'] = True
 
-        for field in self.visible_fields():
-            field.field.widget.attrs['class'] = 'form-control'
-            field.field.widget.attrs['autocomplete'] = 'off'
-
-        if 'total' in self.fields:
-            self.fields['total'].widget.attrs['readonly'] = True
-
-    def clean_precio_unitario(self):
-        data = self.data.get('precio_unitario')
-
-        if data:
-            data = data.replace('.', '.')
-            try:
-                precio = Decimal(data)
-            except InvalidOperation:
-                raise forms.ValidationError('Ingrese un número válido para el precio.')
-
-            if precio < 100:
-                raise forms.ValidationError('El precio unitario debe ser de al menos 100.')
-            return precio
-
-        raise forms.ValidationError('Este campo es obligatorio.')
-
-    def clean_fecha(self):
-        fecha = self.cleaned_data.get('fecha')
-
-        if not fecha:
-            raise forms.ValidationError("El campo de fecha es obligatorio.")
-
-        hoy = timezone.localdate()
-        if fecha < hoy:
-            raise forms.ValidationError("La fecha no puede ser en el pasado.")
-
-        return fecha
-
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-
-        if not correo:
-            raise forms.ValidationError("El campo de correo es obligatorio.")
-
-        try:
-            validate_email(correo)
-        except ValidationError:
-            raise forms.ValidationError("Ingrese un correo electrónico válido (por ejemplo: nombre@gmail.com).")
-
-        return correo
-
-    def clean(self):
-        cleaned_data = super().clean()
-        cantidad = cleaned_data.get('cantidad')
-        precio_unitario = cleaned_data.get('precio_unitario')
-
-        if cantidad is not None and precio_unitario is not None:
-            total = cantidad * precio_unitario
-            cleaned_data['total'] = total
-            self.instance.total = total
-
-        return cleaned_data
-
-    class Meta:
-        model = Factura
-        fields = ['id_factura', 'producto', 'fecha', 'cliente', 'correo', 'descripcion', 'metodo_pago', 'cantidad',
-                  'precio_unitario', 'total']
-        widgets = {
-            'cliente': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:cliente-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un cliente',
-                    'data-minimum-input-length': 0,
-
-                }
-            ),
-            'precio_unitario': NumberInput(attrs={
-                'min': '100',
-                'step': '100',
-                'placeholder': 'Ingrese el precio unitario',
-                'inputmode': 'decimal',
-                'lang': 'en'
-            }),
-
-            'correo': TextInput(attrs={
-                'placeholder': 'Ingrese su correo',
-            }),
-
-            'producto': autocomplete.ModelSelect2(
-                url=reverse_lazy('apl_euphoria:producto-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona un producto',
-                    'data-minimum-input-length': 0,
-
-                }
-            ),
-
-            'descripcion': TextInput(attrs={
-                'placeholder': 'Descripcion: ',
-            }),
-
-            'cantidad': NumberInput(attrs={
-                'min': '1',
-                'step': '1',
-                'placeholder': 'Ingrese la cantidad',
-            }),
-
-            'fecha': TextInput(attrs={
-                'placeholder': 'Seleccione la fecha',
-                'type': 'date'
-            }),
-
-            'total': NumberInput(attrs={
-                'placeholder': 'TOTAL',
-            }),
-        }
 
 
 from apl_euphoria.models import Proveedor

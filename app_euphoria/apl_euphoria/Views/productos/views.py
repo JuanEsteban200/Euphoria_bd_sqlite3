@@ -2,8 +2,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
-from django.shortcuts import redirect, render, get_object_or_404
-from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, AjusteInventario
+from django.shortcuts import redirect,render, get_object_or_404
+from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura, AjusteInventario
 from dal import autocomplete
 from apl_euphoria.forms import ProductoForm, AjusteInventarioForm
 from django.contrib import messages
@@ -30,7 +30,7 @@ class ProductoListView(ListView):
         queryset = self.model.objects.annotate(
             tiene_detalles_venta=Exists(DetalleVenta.objects.filter(producto=OuterRef('pk'))),
             tiene_detalles_pedido=Exists(DetallePedido.objects.filter(producto=OuterRef('pk'))),
-            tiene_facturas=Exists(Factura.objects.filter(producto=OuterRef('pk'))),
+            tiene_facturas=Exists(Factura.objects.filter(venta__detalles__producto=OuterRef('pk'))),
             tiene_compras=Exists(Compra.objects.filter(producto=OuterRef('pk'))),
             tiene_promociones=Exists(Promocion.objects.filter(producto=OuterRef('pk')))
         )
@@ -282,7 +282,9 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
         if hasattr(producto, 'detallepedido_set') and producto.detallepedido_set.exists():
             relaciones.append(f"Detalles de Pedido ({producto.detallepedido_set.exists()})")
         if hasattr(producto, 'factura_set') and producto.factura_set.exists():
-            relaciones.append(f"Facturas ({producto.factura_set.count()})")
+            facturas_count = Factura.objects.filter(venta__detalles__producto=producto).count()
+            if facturas_count > 0:
+                relaciones.append(f"Facturas ({facturas_count})")
         if hasattr(producto, 'compra_set') and producto.compra_set.exists():
             relaciones.append(f"Compras ({producto.compra_set.count()})")
         if hasattr(producto, 'promocion_set') and producto.promocion_set.exists():

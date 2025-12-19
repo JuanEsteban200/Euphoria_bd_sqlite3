@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
 
     # Librerías externas
     'dal',
@@ -127,7 +128,7 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "soporteuphoria@gmail.com"
 EMAIL_HOST_PASSWORD = "krpamapozwksrfos"
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+DEFAULT_FROM_EMAIL = 'EUPHORIA <soporteuphoria@gmail.com>'
 
 ADMINS = [
     ('Administrador Euphoria', 'soporteuphoria@gmail.com'),

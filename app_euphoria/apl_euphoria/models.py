@@ -188,11 +188,10 @@ class Vendedor(models.Model):
 
 
 class Venta(models.Model):
-    # Choices para estado de pago
+    # Choices para estado de pago (quitado 'PC' - Pago parcial)
     ESTADO_PAGO_CHOICES = [
         ('PE', 'Pendiente'),
         ('PA', 'Pagado'),
-        ('PC', 'Parcial'),
         ('CA', 'Cancelado'),
     ]
 
@@ -358,6 +357,10 @@ class Pedido(models.Model):
     # Control
     activo = models.BooleanField(default=True)
     requiere_factura = models.BooleanField(default=False)
+
+
+
+
 
     class Meta:
         ordering = ['-fecha']
@@ -544,7 +547,6 @@ class EstadoPago(models.TextChoices):
 class EstadoVentaPago(models.TextChoices):
     PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
     PAGADO = 'PA', 'Pagado'
-    PAGO_PARCIAL = 'PC', 'Pago Parcial'
     CANCELADO = 'CA', 'Cancelado'
 
 
@@ -599,14 +601,18 @@ class PagoNuevo(models.Model):
         self.actualizar_estado_venta()
 
     def actualizar_estado_venta(self):
-        """Actualiza el estado de pago de la venta asociada"""
+        """Actualiza el estado de pago de la venta asociada (sin estado parcial)"""
         if self.venta:
             pagos_completados = self.venta.pagos.filter(estado=EstadoPago.COMPLETADO)
             total_pagado = sum(pago.monto_pagado for pago in pagos_completados)
-            if total_pagado >= self.venta.total:
+            try:
+                monto_total_venta = self.venta.total or 0
+            except Exception:
+                monto_total_venta = 0
+
+            # Si total_pagado >= total de la venta => PAGADO, si no => PENDIENTE
+            if monto_total_venta and total_pagado >= monto_total_venta:
                 self.venta.estado_pago = EstadoVentaPago.PAGADO
-            elif total_pagado > 0:
-                self.venta.estado_pago = EstadoVentaPago.PAGO_PARCIAL
             else:
                 self.venta.estado_pago = EstadoVentaPago.PENDIENTE_PAGO
             self.venta.save()
@@ -656,23 +662,65 @@ class Compra(models.Model):
 
 
 class Factura(models.Model):
-    id_factura = models.AutoField(primary_key=True)
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
-    fecha = models.DateField()
-    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-    correo = models.CharField(max_length=100)
-    descripcion = models.TextField()
-    metodo_pago = models.CharField(
-        max_length=20,
-        choices=MetodoPago.choices,
-        default=MetodoPago.EFECTIVO
-    )
-    cantidad = models.IntegerField()
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    # CAMBIAR LOS ESTADOS PARA QUE COINCIDAN CON LA NUEVA TERMINOLOGÍA
+    ESTADO_CHOICES = [
+        ('pendiente', 'Pendiente'),      # Antes: 'no_enviada'
+        ('completada', 'Completada'),    # Antes: 'enviada'
+    ]
+
+    # Relación con venta
+    venta = models.OneToOneField(Venta, on_delete=models.CASCADE, related_name='factura')
+
+    # Datos de la factura
+    numero_factura = models.CharField(max_length=20, unique=True)
+    fecha_emision = models.DateTimeField(auto_now_add=True)
+    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    # Totales
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    impuesto = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2)
 
+    # Campos del cliente (copiados de la venta)
+    nombre_cliente = models.CharField(max_length=200)
+    identificacion = models.CharField(max_length=20, blank=True, null=True)
+    direccion = models.TextField(blank=True, null=True)
+    telefono = models.CharField(max_length=20, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+
+    # Campos de la empresa
+    nombre_empresa = models.CharField(max_length=200, default='Euphoria')
+    nit_empresa = models.CharField(max_length=20, default='123456789-0')
+    direccion_empresa = models.TextField(default='Cl. 11 #13-01, Sogamoso-Boyacá')
+    telefono_empresa = models.CharField(max_length=20, default='+57 320 4890878')
+
+    # PDF
+    archivo_pdf = models.FileField(upload_to='facturas_pdf/', blank=True, null=True)
+
+    class Meta:
+        ordering = ['-fecha_emision']
+        verbose_name = 'Factura'
+        verbose_name_plural = 'Facturas'
+
     def __str__(self):
-        return f"Factura {self.id_factura}"
+        return f"Factura {self.numero_factura} - {self.nombre_cliente}"
+
+    def save(self, *args, **kwargs):
+        # Generar número de factura automático
+        if not self.numero_factura:
+            ultima_factura = Factura.objects.order_by('-id').first()
+            if ultima_factura:
+                try:
+                    ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
+                    nuevo_numero = f"FACT-{str(ultimo_numero + 1).zfill(3)}"
+                except:
+                    nuevo_numero = "FACT-001"
+            else:
+                nuevo_numero = "FACT-001"
+            self.numero_factura = nuevo_numero
+
+        super().save(*args, **kwargs)
+
 
 
 class Promocion(models.Model):
@@ -829,6 +877,10 @@ class Estado(models.Model):
     def __str__(self):
         return self.get_nombre_display()
 
+# ============================================================================
+# SEÑAL PARA CREAR FACTURA AUTOMÁTICA
+# ============================================================================
+
 
 class AjusteInventario(models.Model):
     """
@@ -861,3 +913,54 @@ class AjusteInventario(models.Model):
 
 
 
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from datetime import datetime
+
+@receiver(post_save, sender=Venta)
+def crear_factura_automatica(sender, instance, created, **kwargs):
+    """
+    Crea automáticamente una factura cuando una venta se marca como Pagada (PA).
+    Maneja ausencia de cliente/atributos de forma segura.
+    """
+    try:
+        total = getattr(instance, 'total', None) or Decimal('0.00')
+        # Solo crear si la venta está marcada como pagada y no existe factura previa
+        if instance.estado_pago == 'PA' and not Factura.objects.filter(venta=instance).exists():
+            try:
+                subtotal = (Decimal(total) / Decimal('1.19')) if Decimal(total) else Decimal('0.00')
+            except Exception:
+                subtotal = Decimal('0.00')
+            impuesto = (Decimal(total) - subtotal) if Decimal(total) else Decimal('0.00')
+
+            cliente = getattr(instance, 'id_cliente', None)
+            nombre_cliente = getattr(cliente, 'nombre_completo', 'Consumidor Final') if cliente else 'Consumidor Final'
+            identificacion = getattr(cliente, 'numero_documento', '') or getattr(cliente, 'identificacion', '') if cliente else ''
+            direccion = getattr(cliente, 'direccion', '') if cliente else ''
+            telefono = getattr(cliente, 'numero_telefono', '') if cliente else ''
+
+            # Obtener email de forma segura (cliente.user.email o cliente.email)
+            email = ''
+            if cliente:
+                user = getattr(cliente, 'user', None)
+                if user and getattr(user, 'email', None):
+                    email = user.email
+                elif getattr(cliente, 'email', None):
+                    email = cliente.email
+
+            Factura.objects.create(
+                venta=instance,
+                subtotal=subtotal,
+                impuesto=impuesto,
+                total=Decimal(total),
+                nombre_cliente=nombre_cliente,
+                identificacion=identificacion,
+                direccion=direccion,
+                telefono=telefono,
+                email=email,
+                fecha_emision=timezone.now()
+            )
+    except Exception as e:
+        # No detener arranque por errores aquí; loguear para depuración
+        print(f"Error al crear factura automática: {e}")
