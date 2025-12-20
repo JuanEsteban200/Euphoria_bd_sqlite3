@@ -19,7 +19,7 @@ urlpatterns = [
     path('auth/', include('customlogin.urls')),
 
     # Rutas de la aplicación principal
-    path('', include('apl_euphoria.urls')),
+    path('gestion/', include('apl_euphoria.urls')),
     #path('registro/', views.registro, name='registro'),
 
     # Rutas del carrito
