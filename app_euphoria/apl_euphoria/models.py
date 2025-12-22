@@ -664,8 +664,8 @@ class Compra(models.Model):
 class Factura(models.Model):
     # CAMBIAR LOS ESTADOS PARA QUE COINCIDAN CON LA NUEVA TERMINOLOGÍA
     ESTADO_CHOICES = [
-        ('pendiente', 'Pendiente'),      # Antes: 'no_enviada'
-        ('completada', 'Completada'),    # Antes: 'enviada'
+        ('pendiente', 'Pendiente'),  # Antes: 'no_enviada'
+        ('completada', 'Completada'),  # Antes: 'enviada'
     ]
 
     # Relación con venta
@@ -720,8 +720,7 @@ class Factura(models.Model):
             self.numero_factura = nuevo_numero
 
         super().save(*args, **kwargs)
-
-
+3
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
