@@ -513,6 +513,22 @@ def ajustar_inventario_rapido(request, pk):
     return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
 
 
-    doc.build(elements)
-    return response
+def producto_detalle_page(request, id_producto):
+    """Vista para mostrar la página de detalle del producto con carrusel de imágenes"""
+    producto = get_object_or_404(Producto, id_producto=id_producto)
 
+    # Recopilar todas las imágenes disponibles del producto
+    imagenes = []
+    if producto.imagen:
+        imagenes.append(producto.imagen.url)
+    if producto.imagen_2:
+        imagenes.append(producto.imagen_2.url)
+    if producto.imagen_3:
+        imagenes.append(producto.imagen_3.url)
+
+    context = {
+        'producto': producto,
+        'imagenes': imagenes,
+    }
+
+    return render(request, 'Productos/detalle_producto.html', context)

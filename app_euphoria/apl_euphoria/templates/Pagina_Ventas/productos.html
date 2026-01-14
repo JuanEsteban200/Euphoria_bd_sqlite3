@@ -112,7 +112,7 @@
               <i class="fas fa-times-circle"></i> Sin Cantidades
             </button>
           {% endif %}
-          <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
+          <a href="{% url 'apl_euphoria:producto_detalle_page' producto.id_producto %}" class="btn btn-view">
             <i class="fas fa-eye"></i> Ver
           </a>
         </div>

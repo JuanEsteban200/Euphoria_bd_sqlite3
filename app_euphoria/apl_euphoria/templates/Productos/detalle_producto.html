@@ -1,0 +1,425 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ producto.nombre }} - Detalle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .detalle-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header-detalle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-volver {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-volver:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .contenido-detalle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        /* Estilos del carrusel */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .carousel-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 1s;
+        }
+
+        .carousel-slide.active {
+            display: block;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicator.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #667eea;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .carousel-nav:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .carousel-nav.prev {
+            left: 20px;
+        }
+
+        .carousel-nav.next {
+            right: 20px;
+        }
+
+        /* Información del producto */
+        .info-producto {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .titulo-producto {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .badge-categoria {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .info-item i {
+            margin-right: 10px;
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .precio-producto {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .stock-disponible {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-bajo {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stock-agotado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .descripcion-producto {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-detalle {
+                grid-template-columns: 1fr;
+            }
+
+            .carousel-container {
+                height: 350px;
+            }
+
+            .titulo-producto {
+                font-size: 2rem;
+            }
+
+            .precio-producto {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="detalle-container">
+        <div class="header-detalle">
+            <h1><i class="bi bi-box-seam"></i> Detalle del Producto</h1>
+            <a href="javascript:history.back()" class="btn-volver">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <div class="contenido-detalle">
+            <!-- Carrusel de imágenes -->
+            <div class="carousel-container">
+                {% if imagenes %}
+                    {% for imagen in imagenes %}
+                    <div class="carousel-slide {% if forloop.first %}active{% endif %}">
+                        <img src="{{ imagen }}" alt="{{ producto.nombre }} - Imagen {{ forloop.counter }}">
+                    </div>
+                    {% endfor %}
+
+                    <!-- Controles del carrusel -->
+                    {% if imagenes|length > 1 %}
+                    <button class="carousel-nav prev" onclick="cambiarSlide(-1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button class="carousel-nav next" onclick="cambiarSlide(1)">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+
+                    <!-- Indicadores -->
+                    <div class="carousel-indicators">
+                        {% for imagen in imagenes %}
+                        <span class="indicator {% if forloop.first %}active{% endif %}"
+                              onclick="irASlide({{ forloop.counter0 }})"></span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="carousel-slide active">
+                        <img src="{% static 'images/no-image.png' %}" alt="Sin imagen">
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Información del producto -->
+            <div class="info-producto">
+                <h2 class="titulo-producto">{{ producto.nombre }}</h2>
+
+                <div class="badge-categoria">
+                    <i class="bi bi-tag"></i> {{ producto.categoria.nombre }}
+                </div>
+
+                <div class="info-item">
+                    <i class="bi bi-award"></i>
+                    <strong>Marca:</strong>&nbsp;{{ producto.marca.nombre }}
+                </div>
+
+                <div class="precio-producto">
+                    <i class="bi bi-currency-dollar"></i>{{ producto.precio|floatformat:0 }}
+                </div>
+
+                <div class="info-item">
+                    <i class="bi bi-box"></i>
+                    <strong>Disponibles:</strong>&nbsp;{{ producto.cantidades }} unidades
+                </div>
+
+                {% if producto.cantidades > 10 %}
+                    <span class="stock-badge stock-disponible">
+                        <i class="bi bi-check-circle"></i> Stock disponible
+                    </span>
+                {% elif producto.cantidades > 0 %}
+                    <span class="stock-badge stock-bajo">
+                        <i class="bi bi-exclamation-triangle"></i> Últimas unidades
+                    </span>
+                {% else %}
+                    <span class="stock-badge stock-agotado">
+                        <i class="bi bi-x-circle"></i> Agotado
+                    </span>
+                {% endif %}
+
+                {% if producto.descripcion_breve %}
+                <div class="descripcion-producto">
+                    <h5><i class="bi bi-info-circle"></i> Descripción</h5>
+                    <p>{{ producto.descripcion_breve }}</p>
+                </div>
+                {% endif %}
+
+                <div class="info-item" style="margin-top: 20px;">
+                    <i class="bi bi-shield-check"></i>
+                    <strong>Estado:</strong>&nbsp;
+                    {% if producto.estado == 'A' %}
+                        <span style="color: #28a745;">Activo</span>
+                    {% else %}
+                        <span style="color: #dc3545;">Inactivo</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let slideActual = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const indicators = document.querySelectorAll('.indicator');
+        const totalSlides = slides.length;
+        let intervaloAutomatico;
+
+        function mostrarSlide(n) {
+            if (totalSlides === 0) return;
+
+            // Asegurar que n esté en el rango correcto
+            if (n >= totalSlides) {
+                slideActual = 0;
+            } else if (n < 0) {
+                slideActual = totalSlides - 1;
+            } else {
+                slideActual = n;
+            }
+
+            // Ocultar todos los slides
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Desactivar todos los indicadores
+            indicators.forEach(indicator => {
+                indicator.classList.remove('active');
+            });
+
+            // Mostrar el slide actual
+            slides[slideActual].classList.add('active');
+
+            // Activar el indicador correspondiente
+            if (indicators[slideActual]) {
+                indicators[slideActual].classList.add('active');
+            }
+        }
+
+        function cambiarSlide(direccion) {
+            // Reiniciar el intervalo automático
+            reiniciarAutomatico();
+            mostrarSlide(slideActual + direccion);
+        }
+
+        function irASlide(n) {
+            // Reiniciar el intervalo automático
+            reiniciarAutomatico();
+            mostrarSlide(n);
+        }
+
+        function siguienteSlideAutomatico() {
+            mostrarSlide(slideActual + 1);
+        }
+
+        function iniciarAutomatico() {
+            if (totalSlides > 1) {
+                // Cambiar slide cada 3 segundos
+                intervaloAutomatico = setInterval(siguienteSlideAutomatico, 3000);
+            }
+        }
+
+        function reiniciarAutomatico() {
+            clearInterval(intervaloAutomatico);
+            iniciarAutomatico();
+        }
+
+        // Iniciar el carrusel automático cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            iniciarAutomatico();
+        });
+
+        // Pausar el carrusel cuando el mouse está sobre él
+        const carouselContainer = document.querySelector('.carousel-container');
+        if (carouselContainer) {
+            carouselContainer.addEventListener('mouseenter', function() {
+                clearInterval(intervaloAutomatico);
+            });
+
+            carouselContainer.addEventListener('mouseleave', function() {
+                iniciarAutomatico();
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

@@ -298,7 +298,7 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen']
+        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen', 'imagen_2', 'imagen_3']
 
         widgets = {
 
@@ -331,6 +331,14 @@ class ProductoForm(forms.ModelForm):
             ),
             'descripcion_breve': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción breve del producto'}),
             'imagen': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
+            'imagen_2': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
+            'imagen_3': forms.FileInput(attrs={
                 'class': 'form-control',
                 'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
             }),
@@ -410,6 +418,38 @@ class ProductoForm(forms.ModelForm):
             validate_image_dimensions(imagen)
 
         return imagen
+
+    def clean_imagen_2(self):
+        """Validar imagen_2 con las mismas reglas que imagen"""
+        imagen_2 = self.cleaned_data.get('imagen_2')
+
+        if not imagen_2:
+            if self.instance and self.instance.pk and self.instance.imagen_2:
+                return self.instance.imagen_2
+            return imagen_2
+
+        if imagen_2:
+            validate_image_file(imagen_2)
+            validate_image_size(imagen_2)
+            validate_image_dimensions(imagen_2)
+
+        return imagen_2
+
+    def clean_imagen_3(self):
+        """Validar imagen_3 con las mismas reglas que imagen"""
+        imagen_3 = self.cleaned_data.get('imagen_3')
+
+        if not imagen_3:
+            if self.instance and self.instance.pk and self.instance.imagen_3:
+                return self.instance.imagen_3
+            return imagen_3
+
+        if imagen_3:
+            validate_image_file(imagen_3)
+            validate_image_size(imagen_3)
+            validate_image_dimensions(imagen_3)
+
+        return imagen_3
 
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):

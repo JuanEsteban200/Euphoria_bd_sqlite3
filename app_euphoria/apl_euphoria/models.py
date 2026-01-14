@@ -62,6 +62,8 @@ class Producto(models.Model):
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
+    imagen_2 = models.ImageField(upload_to='productos/', blank=True, null=True)
+    imagen_3 = models.ImageField(upload_to='productos/', blank=True, null=True)
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
