@@ -162,6 +162,14 @@ def pagina_ventas(request):
     }
 
     return render(request, "Pagina_Ventas/Pagina-Ventas.html", context)
+
+def pagina_nosotros(request):
+    """
+    Vista para la página 'Nosotros' de la tienda Euphoria.
+    Muestra información sobre la misión, valores y características de la tienda.
+    """
+    return render(request, "Pagina_Ventas/nosotros.html")
+
 # crear producto
 class ProductoCreateView(CreateView):
     model = Producto

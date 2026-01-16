@@ -3,7 +3,7 @@ from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views_export
 from apl_euphoria import views
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion,ajustar_inventario,historial_ajustes_inventario,ajustar_inventario_rapido, producto_detalle_page
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, pagina_nosotros, producto_detalle_json, producto_cambiar_estado, ubicacion,ajustar_inventario,historial_ajustes_inventario,ajustar_inventario_rapido, producto_detalle_page
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, detalle_pago, lista_pagos, ClienteAutocomplete
@@ -102,6 +102,7 @@ urlpatterns = [
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
+    path("nosotros/", pagina_nosotros, name="pagina_nosotros"),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
     path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
 
