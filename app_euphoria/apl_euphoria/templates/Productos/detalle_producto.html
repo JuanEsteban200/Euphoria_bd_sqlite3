@@ -58,7 +58,7 @@
         .carousel-container {
             position: relative;
             width: 100%;
-            height: 500px;
+            height: 700px;
             overflow: hidden;
             border-radius: 15px;
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
@@ -89,7 +89,7 @@
         .carousel-indicators {
             position: absolute;
             bottom: 20px;
-            left: 50%;
+            left: 35%;
             transform: translateX(-50%);
             display: flex;
             gap: 10px;
@@ -186,35 +186,120 @@
             margin: 20px 0;
         }
 
-        .stock-badge {
-            display: inline-block;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-
-        .stock-disponible {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .stock-bajo {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .stock-agotado {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
         .descripcion-producto {
             background: #f8f9fa;
             padding: 20px;
             border-radius: 10px;
             margin-top: 20px;
             line-height: 1.6;
+        }
+
+        /* Estilos para controles de cantidad */
+        .controles-compra {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cantidad-selector {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cantidad-selector label {
+            text-align: center;
+            width: 100%;
+        }
+
+        .cantidad-selector > div {
+            justify-content: center;
+        }
+
+        .btn-cantidad {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-cantidad:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cantidad:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-agregar-carrito {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-agregar-carrito:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-agregar-carrito:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Mensajes de notificación */
+        .mensaje-notificacion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .mensaje-exito {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .mensaje-error {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
 
         @media (max-width: 768px) {
@@ -237,6 +322,7 @@
     </style>
 </head>
 <body>
+    {% csrf_token %}
     <div class="detalle-container">
         <div class="header-detalle">
             <h1><i class="bi bi-box-seam"></i> Detalle del Producto</h1>
@@ -298,22 +384,8 @@
 
                 <div class="info-item">
                     <i class="bi bi-box"></i>
-                    <strong>Disponibles:</strong>&nbsp;{{ producto.cantidades }} unidades
+                    <strong>Cantidad disponible:</strong>&nbsp;<span id="cantidadDisponible">{{ producto.cantidades }}</span> unidades
                 </div>
-
-                {% if producto.cantidades > 10 %}
-                    <span class="stock-badge stock-disponible">
-                        <i class="bi bi-check-circle"></i> Stock disponible
-                    </span>
-                {% elif producto.cantidades > 0 %}
-                    <span class="stock-badge stock-bajo">
-                        <i class="bi bi-exclamation-triangle"></i> Últimas unidades
-                    </span>
-                {% else %}
-                    <span class="stock-badge stock-agotado">
-                        <i class="bi bi-x-circle"></i> Agotado
-                    </span>
-                {% endif %}
 
                 {% if producto.descripcion_breve %}
                 <div class="descripcion-producto">
@@ -322,26 +394,49 @@
                 </div>
                 {% endif %}
 
-                <div class="info-item" style="margin-top: 20px;">
-                    <i class="bi bi-shield-check"></i>
-                    <strong>Estado:</strong>&nbsp;
-                    {% if producto.estado == 'A' %}
-                        <span style="color: #28a745;">Activo</span>
-                    {% else %}
-                        <span style="color: #dc3545;">Inactivo</span>
-                    {% endif %}
+                <!-- Controles de cantidad y agregar al carrito -->
+                <div class="controles-compra" style="margin-top: 30px;">
+                    <div class="cantidad-selector">
+                        <label for="cantidadProducto" style="font-weight: bold; margin-bottom: 10px; display: block;">
+                            <i class="bi bi-cart-plus"></i> Cantidad:
+                        </label>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <button class="btn-cantidad" onclick="cambiarCantidad(-1)" id="btnDisminuir"
+                                    {% if producto.cantidades == 0 %}disabled{% endif %}>
+                                <i class="bi bi-dash-lg"></i>
+                            </button>
+                            <input type="number" id="cantidadProducto" value="1" min="1" max="{{ producto.cantidades }}"
+                                   readonly style="width: 80px; text-align: center; font-size: 1.2rem; font-weight: bold;
+                                   border: 2px solid #667eea; border-radius: 10px; padding: 10px;">
+                            <button class="btn-cantidad" onclick="cambiarCantidad(1)" id="btnAumentar"
+                                    {% if producto.cantidades == 0 %}disabled{% endif %}>
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="btn-agregar-carrito" onclick="agregarAlCarritoDetalle()" id="btnAgregarCarrito"
+                            {% if producto.cantidades == 0 %}disabled{% endif %}>
+                        <i class="bi bi-cart-check-fill"></i> Agregar al Carrito
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
+        // Variables del producto
+        const productoId = {{ producto.id_producto }};
+        const stockDisponible = {{ producto.cantidades }};
+
+        // Variables del carrusel
         let slideActual = 0;
         const slides = document.querySelectorAll('.carousel-slide');
         const indicators = document.querySelectorAll('.indicator');
         const totalSlides = slides.length;
         let intervaloAutomatico;
 
+        // ===== FUNCIONES DEL CARRUSEL =====
         function mostrarSlide(n) {
             if (totalSlides === 0) return;
 
@@ -401,22 +496,141 @@
             iniciarAutomatico();
         }
 
-        // Iniciar el carrusel automático cuando se carga la página
-        document.addEventListener('DOMContentLoaded', function() {
-            iniciarAutomatico();
-        });
+        // ===== FUNCIONES DE CANTIDAD Y CARRITO =====
+        function cambiarCantidad(valor) {
+            const inputCantidad = document.getElementById('cantidadProducto');
+            const btnDisminuir = document.getElementById('btnDisminuir');
+            const btnAumentar = document.getElementById('btnAumentar');
 
-        // Pausar el carrusel cuando el mouse está sobre él
-        const carouselContainer = document.querySelector('.carousel-container');
-        if (carouselContainer) {
-            carouselContainer.addEventListener('mouseenter', function() {
-                clearInterval(intervaloAutomatico);
-            });
+            let cantidadActual = parseInt(inputCantidad.value) || 1;
+            let nuevaCantidad = cantidadActual + valor;
 
-            carouselContainer.addEventListener('mouseleave', function() {
-                iniciarAutomatico();
+            // Validar límites
+            if (nuevaCantidad < 1) {
+                mostrarMensaje('La cantidad mínima es 1', 'error');
+                return;
+            }
+
+            if (nuevaCantidad > stockDisponible) {
+                mostrarMensaje(`Solo hay ${stockDisponible} unidades disponibles`, 'error');
+                return;
+            }
+
+            // Actualizar cantidad
+            inputCantidad.value = nuevaCantidad;
+
+            // Actualizar estado de botones
+            btnDisminuir.disabled = nuevaCantidad <= 1;
+            btnAumentar.disabled = nuevaCantidad >= stockDisponible;
+        }
+
+        function agregarAlCarritoDetalle() {
+            const cantidad = parseInt(document.getElementById('cantidadProducto').value);
+
+            // Validar stock
+            if (stockDisponible <= 0) {
+                mostrarMensaje('Este producto no tiene stock disponible', 'error');
+                return;
+            }
+
+            if (cantidad <= 0 || cantidad > stockDisponible) {
+                mostrarMensaje(`Cantidad inválida. Disponible: ${stockDisponible}`, 'error');
+                return;
+            }
+
+            // Obtener CSRF token
+            const csrftoken = getCookie('csrftoken');
+
+            // Enviar petición AJAX
+            fetch(`/carrito/agregar/${productoId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken
+                },
+                body: `cantidad=${cantidad}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mostrarMensaje(`✓ ${data.message || 'Producto agregado al carrito'}`, 'exito');
+
+                    // Actualizar contador del carrito si existe
+                    const cartCount = document.querySelector('.cart-count');
+                    if (cartCount) {
+                        cartCount.textContent = data.carrito_count;
+                    }
+
+                    // Reiniciar cantidad a 1
+                    document.getElementById('cantidadProducto').value = 1;
+                } else {
+                    mostrarMensaje(`✗ ${data.message || 'Error al agregar al carrito'}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('✗ Error al conectar con el servidor', 'error');
             });
         }
+
+        function mostrarMensaje(texto, tipo) {
+            // Crear elemento de mensaje
+            const mensaje = document.createElement('div');
+            mensaje.className = `mensaje-notificacion mensaje-${tipo}`;
+            mensaje.textContent = texto;
+
+            // Agregar al DOM
+            document.body.appendChild(mensaje);
+
+            // Eliminar después de 3 segundos
+            setTimeout(() => {
+                mensaje.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => mensaje.remove(), 300);
+            }, 3000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // ===== INICIALIZACIÓN =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Iniciar carrusel automático
+            iniciarAutomatico();
+
+            // Configurar eventos del carrusel
+            const carouselContainer = document.querySelector('.carousel-container');
+            if (carouselContainer) {
+                carouselContainer.addEventListener('mouseenter', function() {
+                    clearInterval(intervaloAutomatico);
+                });
+
+                carouselContainer.addEventListener('mouseleave', function() {
+                    iniciarAutomatico();
+                });
+            }
+
+            // Configurar estado inicial de botones de cantidad
+            const btnDisminuir = document.getElementById('btnDisminuir');
+            const btnAumentar = document.getElementById('btnAumentar');
+            const cantidadInput = document.getElementById('cantidadProducto');
+
+            if (btnDisminuir && btnAumentar && cantidadInput) {
+                btnDisminuir.disabled = parseInt(cantidadInput.value) <= 1;
+                btnAumentar.disabled = parseInt(cantidadInput.value) >= stockDisponible;
+            }
+        });
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
