@@ -77,7 +77,7 @@
                 </div>
                 <i class="fas fa-user me-2"></i>
                 Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
-                <small>{{ ultimo_cliente.fecha_registro }}</small>
+                <small>{{ ultimo_cliente.numero_documento }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                    <span class="click-text">Has clic para ver detalles</span></center>
               </div>
@@ -116,7 +116,7 @@
                 </div>
                 <i class="fas fa-file-invoice me-2"></i>
                 Último pedido: <strong>ID {{ ultimo_pedido.id_pedido }}</strong><br>
-                <small>Fecha: {{ ultimo_pedido.fecha }}</small>
+                <small>Fecha: {{ ultimo_pedido.fecha_creacion }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                   <span class="click-text">Has clic para ver detalles</span></center>
               </div>
@@ -166,7 +166,6 @@
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow productos-mas-vendidos-card-responsive h-100">
         <div class="chart-title-blue chart-title-full">Productos mas vendidos</div>
-        <div style="height: 1px; background: #e0e0e4ff; width: 100%; margin-bottom: 18px; border-radius: 2px;"></div>
         {% if productos_mas_vendidos %}
         <div class="tabla-mas-vendidos-responsive-wrapper">
           <table style="width: 100%; background: transparent; border-collapse: collapse;">
@@ -203,7 +202,7 @@
         <ul class="list-group">
            <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
           <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.user }}</li>
-          <li class="list-group-item"><strong>Correo:</strong> {{ ultimo_cliente.email }}</li>
+          <li class="list-group-item"><strong>Fecha de registro:</strong> {{ ultimo_cliente.fecha_registro}}</li>
           <li class="list-group-item"><strong>Teléfono:</strong> {{ ultimo_cliente.numero_telefono }}</li>
         </ul>
       </div>
@@ -227,7 +226,7 @@
           <li class="list-group-item"><strong>Precio:</strong> ${{ ultimo_producto.precio }}</li>
           <li class="list-group-item"><strong>Categoría:</strong> {{ ultimo_producto.categoria }}</li>
           <li class="list-group-item"><strong>Marca:</strong> {{ ultimo_producto.marca }}</li>
-          <li class="list-group-item"><strong>Stock:</strong> {{ ultimo_producto.stock }}</li>
+          <li class="list-group-item"><strong>Stock:</strong> {{ ultimo_producto.cantidades }}</li>
         </ul>
       </div>
     </div>
@@ -267,10 +266,14 @@
       </div>
       <div class="modal-body">
         <ul class="list-group">
-          <li class="list-group-item"><strong>ID Pedido:</strong> {{ ultimo_pedido.id_pedido }}</li>
-          <li class="list-group-item"><strong>Cliente:</strong> {{ ultimo_pedido.id_cliente }}</li>
-          <li class="list-group-item"><strong>Fecha:</strong> {{ ultimo_pedido.fecha }}</li>
-          <li class="list-group-item"><strong>Estado:</strong> {{ ultimo_pedido.get_estado_display }}</li>
+          <li class="list-group-item"><strong>Número de Pedido:</strong> {{ ultimo_pedido.numero_pedido }}</li>
+          <li class="list-group-item"><strong>Cliente:</strong> {{ ultimo_pedido.cliente.nombre_completo|default:ultimo_pedido.cliente.user.username }}</li>
+          <li class="list-group-item"><strong>Fecha:</strong> {{ ultimo_pedido.fecha_creacion|date:"d/m/Y H:i" }}</li>
+          <li class="list-group-item"><strong>Estado de envío:</strong> <span class="badge bg-info">{{ ultimo_pedido.get_estado_envio_display }}</span></li>
+          <li class="list-group-item"><strong>Método de pago:</strong> {{ ultimo_pedido.get_metodo_pago_display }}</li>
+          <li class="list-group-item"><strong>Total:</strong> ${{ ultimo_pedido.total|default:"0.00" }}</li>
+          <li class="list-group-item"><strong>Estado de pago:</strong> <span class="badge bg-warning">{{ ultimo_pedido.get_estado_pago_display }}</span></li>
+          <li class="list-group-item"><strong>Dirección entrega:</strong> {{ ultimo_pedido.direccion_entrega|default:"No registrada" }}</li>
         </ul>
       </div>
     </div>
@@ -517,10 +520,10 @@
   .card-title.mb-0 { color: #fff !important; }
   .pointer { cursor: pointer; transition: box-shadow 0.2s; }
   .pointer:hover { box-shadow: 0 0 0 2px #6f42c1; opacity: 0.95; }
-  .card { border: 2px solid #c1bebeff; border-radius: 10px; }
-  .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 7px !important; }
-  .chart-card-blue { background: #0d42d2ff !important; border-radius: 12px; color: #1a191aff !important; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: none; }
-  .chart-card-bar { background: #b3c6ff !important; border-radius: 12px; color: #49494b; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: none; }
+  .card { border: 2px solid rgba(255,255,255,0.12); border-radius: 10px; }
+ .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 8px !important; }
+  .chart-card-blue { background: #0d42d2ff !important; border-radius: 12px; color: #1a191aff !important; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
+  .chart-card-bar { background: #b3c6ff !important; border-radius: 12px; color: #49494b; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
   .chart-title-blue, .chart-title-full, .chart-title-bar {
     background: #b3c6ff;
     color: #504949ff;
@@ -534,6 +537,18 @@
     letter-spacing: 0.5px;
     width: 100%;
     text-align: left;
+  }
+
+  /* Alinear estilo del título como en las otras gráficas */
+  .productos-mas-vendidos-card-responsive > .chart-title-blue {
+    border: 2.5px solid #fff;
+    border-radius: 14px 14px 0 0 ;
+    font-weight: bold;
+    font-size: 1.18rem;
+    padding: 12px 20px 15px 20px;
+    margin: -15px -15px 12px -15px; /* extender hasta los bordes del card */
+    width: calc(100% + 30px);
+
   }
 
   .ventas-bg-gradient { background: linear-gradient(180deg, #6b82c6ff 0%, #b3c6ff 100%) !important; }
@@ -565,7 +580,7 @@
   /* Tabla productos más vendidos */
   .productos-mas-vendidos-card-responsive {
     background: #b3c6ff !important;
-    border-radius: 18px;
+    border-radius: 12px;
     box-shadow: 0 2px 10px rgba(60,60,120,0.08);
     padding: 15px;
     width: 100%;
@@ -575,6 +590,7 @@
     justify-content: flex-start;
     align-items: stretch;
     overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12) !important;
   }
   .tabla-mas-vendidos-responsive-wrapper {
     width: 100%;
@@ -582,7 +598,11 @@
     max-height: 350px;
   }
 
-  .alert { border-radius: 8px; font-size: 0.9rem; }
+  .alert { border-radius: 8px; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.12) !important; }
+  .alert-primary { border-color: rgba(255,255,255,0.12) !important; }
+  .alert-success { border-color: rgba(255,255,255,0.12) !important; }
+  .alert-warning { border-color: rgba(255,255,255,0.12) !important; }
+  .alert-danger { border-color: rgba(255,255,255,0.12) !important; }
   .modal-header { background: #6f42c1; color: #fff; }
   .modal-content { border-radius: 12px; }
 

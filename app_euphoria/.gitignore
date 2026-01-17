@@ -1,101 +1,24 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-# Byte-compiled / optimized / DLL files
-_pycache_/
-=======
-<<<<<<< HEAD
-<<<<<<<< HEAD:app_euphoria/.gitignore
-# Byte-compiled / optimized / DLL files
-__pycache__/
->>>>>>> uni
-*.py[cod]
-*.pyc
-*$py.class
-
-# Archivos de media (subidos por usuarios)
-productos/app_euphoria/db.sqlite3
-# Virtual environments
-.venv/
-venv/
-
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
-**/migrations/
-<<<<<<< HEAD
-=======
-!*/migrations/init.py
-
-# IDEs
-.vscode/
-========
-# Byte-compiled / optimized / DLL files
-pycache/
-=======
-# Byte-compiled / optimized / DLL files
-_pycache_/
->>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
-*.py[cod]
-*.pyc
-=======
 # Byte-compiled / optimized files
 __pycache__/
 *.py[cod]
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 *$py.class
 
 # Virtual environments
 .venv/
 venv/
 
-<<<<<<< HEAD
-# Django stuff:
-*.log
-db.sqlite3
-media/
-staticfiles/
-.env
-*.sqlite3
-
-# Migrations
-**/migrations/
-<<<<<<< HEAD
-!*/migrations/init.py
-
-# IDEs
-.vscode/
->>>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76:.gitignore
-=======
->>>>>>> uni
-!*/migrations/_init_.py
-
-# IDEs
-.vscode/
-<<<<<<< HEAD
-.idea/
-=======
->>>>>>> 0b339806f16ea932ea4d9f783fe13e3deb48cc76
-.idea/
-
-et --hard HEAD@{11}
->>>>>>> uni
-=======
 # Django
 *.log
-db.sqlite3
-*.sqlite3
 media/
 staticfiles/
 .env
 
-# Media de Django (específico de tu proyecto)
-
+# Archivos de bases de datos
+*.sql
+*.mysql
+*.db
+*.sqlite3
+*.json
 
 # Migrations (ignorar todas excepto __init__.py)
 **/migrations/
@@ -108,9 +31,6 @@ staticfiles/
 # Ignorar archivos que no quieres subir al repo
 *.md
 *.bat
-<<<<<<< HEAD
 *.txt
-=======
-*.txt
->>>>>>> bde7a24acb428b51b8dcf2932fc8a7bae3753c20
->>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
+.env
+

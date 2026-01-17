@@ -88,7 +88,7 @@
 
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
-            <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+            <span class="nav-icon"><i class='fas fa-address-book'></i></span>
             <span class="sidebar-text">Usuarios</span>
         </a>
     </li>
@@ -100,6 +100,17 @@
             <span class="sidebar-text">PQR</span>
         </a>
     </li>
+
+    <!-- Respaldo (Solo para Superusuarios y Administradores) -->
+    {% if user.is_authenticated and user.is_superuser %}
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
+            <span class="nav-icon"><i class="fas fa-database"></i></span>
+            <span class="sidebar-text">Respaldo</span>
+        </a>
+    </li>
+    {% endif %}
+
 </ul>
 
 <!-- Añadido: estilos pequeños para el mensaje de 'no results' -->

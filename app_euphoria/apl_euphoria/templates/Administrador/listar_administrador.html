@@ -4,142 +4,152 @@
 {% block title %}Lista de Administradores - Euphoria{% endblock %}
 
 {% block content %}
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Administradores</h3>
-            <a href="{% url 'apl_euphoria:administrador_crear' %}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus me-1"></i> Agregar admin
-            </a>
-        </div>
-        <div class="card-body">
-            <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
-                   style="width:100%">
-                <thead>
-                <tr>
-                    <th> </th>
-                    <th>Id</th>
-                    <th>Nombre</th>
-                    <th>Usuario</th>
-                    <th>telefono</th>
-                    <th>correo</th>
-                    <th class="text-center">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for Administrador in object_list %}
-                    <tr>
-                        <td> </td>
-                        <td>{{ Administrador.id_administrador }}</td>
-                        <td>{{ Administrador.nombre }}</td>
-                        <td>{{ Administrador.user.username }}</td>
-                        <td>{{ Administrador.telefono }}</td>
-                        <td>{{ Administrador.user.email }}</td>
-                        <td class="text-center">
-                            <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}"
-                               class="btn btn-info btn-xs btn-editar"
-                               data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}"
-                               title="Editar">
-                                <i class='fas fa-edit'></i>
-                            </a>
-                            <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}"
-                               class="btn btn-danger btn-xs btn-eliminar"
-                               data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}"
-                               title="Eliminar">
-                                <i class='far fa-trash-alt'></i>
-                            </a>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Administradores</h3>
+
+    {% if perms.apl_euphoria.add_administrador %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_administrador_excel' %}" class="btn btn-excel btn-responsive">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        <a href="{% url 'apl_euphoria:administrador_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Administrador
+        </a>
     </div>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th> </th>
+          <th>Id</th>
+          <th>Nombre</th>
+          <th>teléfono</th>
+          <th>Usuario</th>
+          <th>correo</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for Administrador in object_list %}
+        <tr>
+          <td> </td>
+          <td>{{ Administrador.id_administrador}}</td>
+          <td>{{ Administrador.nombre }}</td>
+          <td>{{ Administrador.telefono }}</td>
+          <td>{{ Administrador.user.username }}</td>
+          <td>{{ Administrador.user.email }}</td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
+              <i class='fas fa-edit'></i>
+            </a>
+            <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" title="Eliminar">
+              <i class='far fa-trash-alt'></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 
 {% endblock %}
 
 {% block extra_scripts %}
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
-    <link rel="stylesheet"
-          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
-    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-    <script>
-        $(document).ready(function () {
-            $('#tabla-pago').DataTable({
-                responsive: true,
-                autoWidth: false,
-                dom: '<"top"lf>rt<"bottom"ip><"clear">',
-                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-                language: {
-                    sProcessing: "Procesando...",
-                    sLengthMenu: "Mostrar MENU registros",
-                    sZeroRecords: "No se encontraron resultados",
-                    sEmptyTable: "Ningún dato disponible en esta tabla",
-                    sInfo: "Mostrando START a END de TOTAL registros",
-                    sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-                    sInfoFiltered: "(filtrado de MAX registros totales)",
-                    sSearch: "Buscar:",
-                    oPaginate: {
-                        sFirst: "Primero",
-                        sLast: "Último",
-                        sNext: "Siguiente",
-                        sPrevious: "Anterior"
-                    },
-                }
-            });
+<script>
+$(document).ready(function () {
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 1 // La última columna (Acciones)
+            }
+        ],
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
+    });
 
-            // Confirmaciones con SweetAlert2 para editar
-            $(document).on('click', '.btn-editar', function (e) {
-                e.preventDefault();
-                const url = $(this).data('url');
-                Swal.fire({
-                    title: 'Editar Administrador',
-                    text: '¿Deseas editar este Administrador?',
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, editar',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        window.location.href = url;
-                    }
-                });
-            });
+    // Confirmaciones con SweetAlert2 para editar
+$(document).on('click', '.btn-editar', function(e) {
+  e.preventDefault();
+  const url = $(this).data('url');
+  Swal.fire({
+    title: 'Editar Administrador',
+    text: '¿Deseas editar este Administrador?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Sí, editar',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = url;
+    }
+  });
+});
 
 
-            // Mostrar mensajes
-            {% if messages %}
-                {% for message in messages %}
-                    Swal.fire({
-                        icon: 'success',
-                        title: '{{ message|escapejs }}',
-                        showConfirmButton: false,
-                        timer: 2000
-                    });
-                {% endfor %}
-            {% endif %}
+    // Mostrar mensajes
+    {% if messages %}
+      {% for message in messages %}
+        Swal.fire({
+          icon: 'success',
+          title: '{{ message|escapejs }}',
+          showConfirmButton: false,
+          timer: 2000
         });
+      {% endfor %}
+    {% endif %}
+  });
 
-    </script>
+</script>
 
-    <script>
-        $(document).ready(function () {
-            $('#tabla-generica').DataTable({
-                responsive: true,
-                autoWidth: false,
-                language: {
-                    url: '../../static/json/es-ES.json',
 
-                },
-            });
-        });
-    </script>
 {% endblock %}

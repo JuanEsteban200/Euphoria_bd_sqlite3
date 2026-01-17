@@ -7,7 +7,7 @@
 /* Contenedor principal del modal */
 html.dark-mode body.dark-mode .modal-content,
 .dark-mode .modal-content {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     background-image: none !important;
     color: #e6e9f2 !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
@@ -17,7 +17,7 @@ html.dark-mode body.dark-mode .modal-content,
 /* Header del modal */
 html.dark-mode body.dark-mode .modal-header,
 .dark-mode .modal-header {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     background-image: none !important;
     color: #ffffff !important;
     border-bottom: 1px solid rgba(255,255,255,0.08) !important;
@@ -39,7 +39,7 @@ html.dark-mode body.dark-mode .modal-header h6 {
 /* Cuerpo del modal */
 html.dark-mode body.dark-mode .modal-body,
 .dark-mode .modal-body {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     background-image: none !important;
     color: #e6e9f2 !important;
 }
@@ -47,7 +47,7 @@ html.dark-mode body.dark-mode .modal-body,
 /* Footer del modal */
 html.dark-mode body.dark-mode .modal-footer,
 .dark-mode .modal-footer {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     background-image: none !important;
     border-top: 1px solid rgba(255,255,255,0.08) !important;
 }
@@ -125,11 +125,12 @@ html.dark-mode body.dark-mode .modal-body label,
     background: transparent !important;
 }
 
+
 /* Párrafos y divs */
 html.dark-mode body.dark-mode .modal-body p,
 html.dark-mode body.dark-mode .modal-body div,
 html.dark-mode body.dark-mode .modal-body span {
-    background: #16213e  !important;
+    background: #161719  !important;
 }
 
 /* Títulos internos */
@@ -160,7 +161,7 @@ html.dark-mode body.dark-mode select,
 html.dark-mode body.dark-mode .form-select,
 .dark-mode select,
 .dark-mode .form-select {
-    background-color: #1f2b44 !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'><path fill='%23FFFFFF' d='M5 7l5 5 5-5z'/></svg>") !important;
@@ -175,7 +176,7 @@ html.dark-mode body.dark-mode select option,
 html.dark-mode body.dark-mode .form-select option,
 .dark-mode select option,
 .dark-mode .form-select option {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
 }
 
@@ -192,7 +193,7 @@ html.dark-mode body.dark-mode .modal-body .form-control,
 .dark-mode .modal-body input,
 .dark-mode .modal-body textarea,
 .dark-mode .modal-body .form-control {
-    background-color: #1f2b44 !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
 }
@@ -206,9 +207,9 @@ html.dark-mode body.dark-mode .modal-body select:focus,
 .dark-mode .modal-body textarea:focus,
 .dark-mode .modal-body .form-control:focus,
 .dark-mode .modal-body select:focus {
-    background-color: #1f2b44 !important;
-    border-color: #6c63ff !important;
-    box-shadow: 0 0 0 0.25rem rgba(108,99,255,0.25) !important;
+    background-color: #161719 !important;
+    border-color: #161719 !important;
+    box-shadow: 0 0 0 0.25rem rgba(24, 24, 27, 0.25) !important;
     color: #ffffff !important;
     outline: none !important;
 }
@@ -247,21 +248,21 @@ html.dark-mode body.dark-mode .modal .btn-primary:hover,
 /* Boton secondary*/
 html.dark-mode body.dark-mode .btn-secondary,
 .dark-mode .btn-secondary {
-    background-color: #16213e !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     border: 1px solid #ffffff !important;
 }
 
 /* Boton Historial de pagos ventas*/
 html.dark-mode body.dark-mode .btn-warning.btn-xs.btn-historial-pagos,
 .dark-mode .btn-warning.btn-xs.btn-historial-pagos {
-    background-color: #16213e !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     border: 1px solid #ffffff !important;
 }
 
 /* Boton ver detalles Ventas*/
 html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
 .dark-mode .btn-info.btn-xs.btn-ver-detalle {
-    background-color: #16213e !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     border: 1px solid #ffffff !important;
 }
 
@@ -271,23 +272,140 @@ html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
 }
 
+/* Boton ver foto de un producto*/
+html.dark-mode body.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen,
+.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen {
+     border: 1px solid #ffffff !important;
+}
+
+/* Boton eliminar productos bloqueados*/
+html.dark-mode body.dark-mode .btn-secondary.btn-xs.btn-eliminar-bloqueado,
+.dark-mode .btn-secondary.btn-xs.btn-eliminar-bloqueado {
+    background-color: #6C757D !important; /* Pie del panel */
+}
+
 /* Boton activar y desactivar productos*/
 html.dark-mode body.dark-mode .btn-xs.btn-cambiar-estado,
 .dark-mode .btn-xs.btn-cambiar-estado {
     background-color: #ffc107 !important; /* Pie del panel */
 }
 
+/* Boton exportar a exel*/
+html.dark-mode body.dark-mode .btn-excel.btn-responsive,
+.dark-mode .btn-excel.btn-responsive {
+    background-color: #1F8A3A !important; /* Pie del panel */
+}
+
+/* Boton exportar a pdf*/
+html.dark-mode body.dark-mode .btn-pdf.btn-responsive,
+.dark-mode .btn-pdf.btn-responsive {
+    background-color: #D3222A !important; /* Pie del panel */
+}
+
+/*Badges de cantidades de productos*/
+html.dark-mode body.dark-mode .badge.bg-success,
+.dark-mode .badge.bg-success {
+    background-color: #198754 !important; /* Pie del panel */
+}
+
+html.dark-mode body.dark-mode .badge.bg-warning.text-dark,
+.dark-mode .badge.bg-warning.text-dark {
+    background-color: #d2a51d !important; /* Pie del panel */
+}
+
+html.dark-mode body.dark-mode .badge.bg-danger,
+.dark-mode .badge.bg-danger {
+    background-color: #DC3545 !important; /* Pie del panel */
+}
+
+/* Badge de estado de producto inactivo*/
+html.dark-mode body.dark-mode .badge.bg-secondary,
+.dark-mode .badge.bg-secondary {
+    background-color: #6C757D !important; /* Pie del panel */
+}
+
+
+
+/*Badge rojo y verde de expirada y activa de estado de promociones*/
+html.dark-mode body.dark-mode .estado.expirada,
+.dark-mode .estado.expirada{
+background-color: #ad4128 !important;}
+
+html.dark-mode body.dark-mode .estado.activa,
+.dark-mode .estado.activa{
+background-color: #337641 !important;
+
+}
+
+html.dark-mode body.dark-mode .estado.inactiva,
+.dark-mode .estado.inactiva{
+background-color: rgb(218, 168, 32) !important;
+}
+
+
+/* Bordes etiquetas pedidos de conteo*/
+html.dark-mode body.dark-mode .stats-card.stats-pendiente,
+body.dark-mode .stats-card.stats-pendiente {
+    border: 2px solid #ffffff !important;
+
+}
+
+html.dark-mode body.dark-mode .badge.bg-primary,
+body.dark-mode .badge.bg-primary {
+    background-color :#0d6ef0 !important;
+}
+
+html.dark-mode body.dark-mode .badge.bg-info,
+body.dark-mode .badge.bg-info {
+    background-color : #398291 !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-transito,
+body.dark-mode .stats-card.stats-transito {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-entregado,
+body.dark-mode .stats-card.stats-entregado {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-devuelto,
+body.dark-mode .stats-card.stats-devuelto {
+ border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-cancelado,
+body.dark-mode .stats-card.stats-cancelado {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .detalle-pedido-section,
+body.dark-mode .detalle-pedido-section {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .producto-item,
+body.dark-mode .producto-item {
+    border: 2px solid #ffffff !important;
+}
+
 /* Boton editar pedidos*/
 html.dark-mode body.dark-mode .btn.btn-warning.btn-xs,
 .dark-mode .btn.btn-warning.btn-xs {
 background-color: #ffc107 !important; /* Pie del panel */
-
 }
 
 /* Boton ver detalles pedidos*/
 html.dark-mode body.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle,
 .dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle {
      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-primary,
+.dark-mode .btn.btn-sm.btn-primary {
+    background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
 }
 
 /* Boton bloquear usuario*/
@@ -333,6 +451,16 @@ html.dark-mode body.dark-mode .modal .btn-danger:hover,
     transform: translateY(-2px) !important;
 }
 
+html.dark-mode body.dark-mode .select2-search__field,
+    html.dark-mode .select2-search__field {
+     background-color: rgb(137, 137, 140) !important;
+    }
+
+html.dark-mode body.dark-mode .select2-results__option,
+    html.dark-mode .select2-results__option {
+     background-color: rgb(61, 61, 62) !important;
+    }
+
 /* Botón Secondary */
 html.dark-mode body.dark-mode .modal .btn-secondary,
 .dark-mode .modal .btn-secondary {
@@ -340,6 +468,8 @@ html.dark-mode body.dark-mode .modal .btn-secondary,
     border: none !important;
     color: #ffffff !important;
 }
+
+
 
 /* === 6. TABLAS DENTRO DE MODALES === */
 html.dark-mode body.dark-mode .modal .table,
@@ -350,7 +480,7 @@ html.dark-mode body.dark-mode .modal .table,
 
 html.dark-mode body.dark-mode .modal .table thead th,
 .dark-mode .modal .table thead th {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
     border-color: rgba(255,255,255,0.08) !important;
 }
@@ -372,21 +502,29 @@ html.dark-mode body.dark-mode .modal .table tbody tr:hover,
 /* === 7. CARDS Y SECCIONES INFORMATIVAS === */
 html.dark-mode body.dark-mode .modal .card,
 .dark-mode .modal .card {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
     color: #e6e9f2 !important;
 }
 
 html.dark-mode body.dark-mode .modal .card-header,
 .dark-mode .modal .card-header {
-    background-color: #16213e !important;
+    background-color: #161719!important;
     color: #ffffff !important;
     border-bottom: 1px solid rgba(255,255,255,0.08) !important;
 }
 
 html.dark-mode body.dark-mode .modal .card-body,
 .dark-mode .modal .card-body {
-    background-color: #1a1a2e !important;
+    border: 1px solid #ecedef !important;
+    color: #e6e9f2 !important;
+}
+
+
+
+html.dark-mode body.dark-mode .modal .col-12,
+.dark-mode .modal .col-12 {
+    border: 1px solid #ecedef !important;
     color: #e6e9f2 !important;
 }
 
@@ -420,7 +558,7 @@ html.dark-mode body.dark-mode .modal .badge.bg-primary,
 /* === 9. LISTAS === */
 html.dark-mode body.dark-mode .modal .list-group-item,
 .dark-mode .modal .list-group-item {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     color: #e6e9f2 !important;
     border-color: rgba(255,255,255,0.08) !important;
 }
@@ -539,10 +677,11 @@ html.dark-mode body.dark-mode .modal .info-label,
 html.dark-mode body.dark-mode .modal .detail-label,
 .dark-mode .modal .info-label,
 .dark-mode .modal .detail-label {
-    color: #b0b0ff !important;
+    color: #e4e4eb !important;
     font-weight: 600 !important;
 }
 
+/* labels textos*/
 html.dark-mode body.dark-mode .modal .info-value,
 html.dark-mode body.dark-mode .modal .detail-value,
 .dark-mode .modal .info-value,
@@ -559,14 +698,14 @@ html.dark-mode body.dark-mode .modal.fade .modal-dialog,
 /* === 17. ACCESIBILIDAD - FOCUS === */
 html.dark-mode body.dark-mode .modal *:focus,
 .dark-mode .modal *:focus {
-    outline: 2px solid rgba(108,99,255,0.5) !important;
+    outline: 2px solid rgba(33, 33, 38, 0.5) !important;
     outline-offset: 2px !important;
 }
 
 /* === 18. SELECT2 (SI LO USAS) === */
 html.dark-mode body.dark-mode .select2-container--default .select2-selection--single,
 .dark-mode .select2-container--default .select2-selection--single {
-    background-color: #1f2b44 !important;
+    background-color: #161719 !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
     color: #ffffff !important;
 }
@@ -578,26 +717,26 @@ html.dark-mode body.dark-mode .select2-container--default .select2-selection--si
 
 html.dark-mode body.dark-mode .select2-dropdown,
 .dark-mode .select2-dropdown {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
 }
 
 html.dark-mode body.dark-mode .select2-results__option,
 .dark-mode .select2-results__option {
-    background-color: #1a1a2e !important;
+   background-color: rgb(61, 61, 62) !important;;
     color: #e6e9f2 !important;
 }
 
 html.dark-mode body.dark-mode .select2-results__option--highlighted,
 .dark-mode .select2-results__option--highlighted {
-    background-color: #6c63ff !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
 }
 
 /* === 19. TOOLTIPS === */
 html.dark-mode body.dark-mode .tooltip-inner,
 .dark-mode .tooltip-inner {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
 }
 
@@ -607,15 +746,15 @@ html.dark-mode body.dark-mode .modal-dialog .modal-content,
 html.dark-mode body.dark-mode .modal-dialog .modal-header,
 html.dark-mode body.dark-mode .modal-dialog .modal-body,
 html.dark-mode body.dark-mode .modal-dialog .modal-footer {
-    background-color: #1a1a2e !important;
+    background-color: #161719 !important;
 }
 
 html.dark-mode body.dark-mode .modal-dialog .modal-header {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
 }
 
 html.dark-mode body.dark-mode .modal-dialog .modal-footer {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
 }
 
 /* Ajustar el overlay para que no afecte el contenido principal pero siga
@@ -636,67 +775,98 @@ html.dark-mode body.dark-mode .asw-menu,
 /* Estilos del panel de accesibilidad en modo oscuro */
 html.dark-mode body.dark-mode .asw-menu,
 .dark-mode .asw-menu {
-    background-color: #1a1a2e !important; /* Fondo oscuro del panel */
+    background-color: #161719 !important; /* Fondo oscuro del panel */
     color: #e6e9f2 !important; /* Texto claro */
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 html.dark-mode body.dark-mode .asw-menu-header,
 .dark-mode .asw-menu-header {
-    background-color: #16213e !important; /* Encabezado oscuro */
+    background-color: #161719!important; /* Encabezado oscuro */
     color: #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-menu-close,
 .dark-mode .asw-menu-close{
-    background-color: #16213E !important; /* Encabezado oscuro */
+    background-color: #161719!important; /* Encabezado oscuro */
 }
 
 html.dark-mode body.dark-mode .material-icons,
 .dark-mode .span-material-icons{
-      background-color: #16213E !important; /* Encabezado oscuro */
+      background-color: #161719 !important; /* Encabezado oscuro */
 
+}
+/* Bordes blancos en las tarjetas de estadísticas de ventas */
+html.dark-mode body.dark-mode .stats-card.stats-total,
+.dark-mode .stats-card.stats-total{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-presencial,
+.dark-mode .stats-card.stats-presencial{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pedido,
+.dark-mode .stats-card.stats-pedido{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-pagado,
+.dark-mode .stats-card.stats-pagado{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-parcial,
+.dark-mode .stats-card.stats-parcial{
+    border: 2px solid #ffffff !important;
+}
+
+
+html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido,
+.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2) 100% !important;
 }
 
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
-    background-color: #1f2b44 !important; /* Fondo de los botones */
+    background-color: #161719 !important; /* Fondo de los botones */
     color: #e6e9f2 !important; /* Texto de los botones */
-    border: 3px solid #1f2b44 !important;
+    border: 3px solid #161719 !important;
 }
 
 html.dark-mode body.dark-mode .asw-btn:hover,
 .dark-mode .asw-btn:hover {
-    border-color: #6c63ff !important; /* Resaltar al pasar el mouse */
+    border-color: #385eab !important; /* Resaltar al pasar el mouse */
 }
 
 html.dark-mode body.dark-mode .asw-btn.asw-selected,
 .dark-mode .asw-btn.asw-selected {
-    background-color: #6c63ff !important; /* Botón seleccionado */
+    background-color: #161719 !important; /* Botón seleccionado */
     color: #ffffff !important;
-    border-color: #6c63ff !important;
+    border-color: #294d95 !important;
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
-    background-color: #1a1a2e !important; /* Fondo del ajuste de fuente */
+    background-color: #2b2c2f !important; /* Fondo del ajuste de fuente */
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
 .dark-mode .asw-adjust-font div[role=button] {
-    background-color: #6c63ff !important; /* Botones + y - */
+    background-color: #313336 !important; /* Botones + y - */
     color: #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-reset-btn,
 .dark-mode .asw-reset-btn{
-    background-color: #16213e !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     border: 1px solid #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-footer,
 .dark-mode .asw-footer {
-    background-color: #16213e !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     color: #ffffff !important;
 }
 
@@ -708,7 +878,7 @@ html.dark-mode body.dark-mode .asw-footer a,
 /* Texto "Último registro" en modo oscuro */
 html.dark-mode body.dark-mode .card-header.bg-light.fw-bold,
 .dark-mode .card-header.bg-light.fw-bold {
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
 }
 
@@ -736,7 +906,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
 /* SweetAlert2: forzar borde blanco alrededor del popup y texto legible */
 .dark-mode .swal2-popup {
     border: 1px solid #ffffff !important;
-    background-color: #16213e !important;
+    background-color: #161719 !important;
     color: #ffffff !important;
     box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
 }
@@ -809,7 +979,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     .dropdown-menu.mobile-dropdown-open .dropdown-header,
     .dropdown-menu.mobile-dropdown-open .notification-item {
         background: #ffffff !important;
-        
+
     }
 
     .dropdown-menu.mobile-dropdown-open .dropdown-item:hover,
@@ -981,221 +1151,109 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
         color: #ffffff !important;
     }
 
-    /* Iconos dentro de botones blancos para que sean legibles */
+/* ===== MODO OSCURO ESPECÍFICO PARA MOSTRAR REGISTROS Y BUSCAR ===== */
+/* Solo aplicar estos estilos cuando body tenga dark-mode */
+body.dark-mode .mostrar-registros-container label,
+body.dark-mode .buscar-container label {
+    color: #dee2e6 !important;
+}
+
+body.dark-mode .mostrar-registros-container select {
+    background-color: #000000 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+/* ESTO ES LO IMPORTANTE: EL INPUT DE BUSCAR NEGRO */
+body.dark-mode .buscar-container input,
+body.dark-mode .buscar-container input[type="text"] {
+    background-color: #131212 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+    background-image: none !important;
+}
+
+/* Placeholder gris claro */
+body.dark-mode .buscar-container input::placeholder {
+    color: #cccccc !important;
+    opacity: 1 !important;
+}
+
+/* Focus - cuando le das click */
+body.dark-mode .buscar-container input:focus {
+    border-color: #313d56 !important;
+    box-shadow: 0 0 0 0.2rem rgba(111, 112, 112, 0.25) !important;
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* Iconos dentro de botones blancos para que sean legibles */
     html.dark-mode .btn-delete-confirm i,
     html.dark-mode .btn-delete-cancel i,
     html.dark-mode .btn-eliminar i,
     html.dark-mode .btn-danger i,
     html.dark-mode a.btn-danger i {
         color: #ffffff !important;
-    }
-    /* AJUSTES NOTIFICACIONES DROPDOWN EN MODO OSCURO */
 
-/* ================================================================
-   SISTEMA DE NOTIFICACIONES - MODO OSCURO
-   Paleta adaptada para legibilidad y coherencia visual
-   ================================================================ */
-
-/* ========== BOTÓN DE NOTIFICACIÓN ========== */
-html.dark-mode body.dark-mode .btn-notification {
-    background: transparent !important;
-}
-
-html.dark-mode body.dark-mode .btn-notification:hover {
-    background: rgba(255, 255, 255, 0.05) !important;
-}
-
-html.dark-mode body.dark-mode .btn-notification i {
-    color: #e6e9f2 !important;
-}
-
-html.dark-mode body.dark-mode .btn-notification:hover i {
-    color: none !important;
-}
-
-/* ========== BADGE DE CONTADOR ========== */
-html.dark-mode body.dark-mode .notification-badge {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-    color: #ffffff !important;
-    border: 2px solid #1a1a2e !important;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5) !important;
-}
-
-/* ========== DROPDOWN DE NOTIFICACIONES ========== */
-html.dark-mode body.dark-mode .notifications-dropdown {
-    background: #1a1a2e !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.3) !important;
-}
-
-html.dark-mode body.dark-mode .notifications-dropdown.show {
-    z-index: 9999 !important;
-}
-
-/* ========== HEADER DEL DROPDOWN ========== */
-html.dark-mode body.dark-mode .notifications-header {
-    background: #16213e !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark-mode body.dark-mode .notifications-header h6 {
-    color: #e6e9f2 !important;
-}
-
-html.dark-mode body.dark-mode .btn-mark-read {
-    color: #b88dd9 !important;
-    background: transparent !important;
-}
-
-html.dark-mode body.dark-mode .btn-mark-read:hover {
-    background: rgba(184, 141, 217, 0.15) !important;
-    color: #c59ee0 !important;
-}
-
-/* ========== LISTA DE NOTIFICACIONES ========== */
-html.dark-mode body.dark-mode .notifications-list {
-    background: #1a1a2e !important;
-}
-
-/* Scrollbar personalizada */
-html.dark-mode body.dark-mode .notifications-list::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2) !important;
-}
-
-html.dark-mode body.dark-mode .notifications-list::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3) !important;
-}
-
-/* ========== ITEMS DE NOTIFICACIÓN ========== */
-html.dark-mode body.dark-mode .notification-item {
-    background: transparent !important;
-    color: #e6e9f2 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-}
-
-html.dark-mode body.dark-mode .notification-item:hover {
-    background: rgba(255, 255, 255, 0.05) !important;
-}
-
-html.dark-mode body.dark-mode .notification-item:not(:last-child) {
-    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-/* Items no leídos */
-html.dark-mode body.dark-mode .notification-item.unread {
-    background: rgba(184, 141, 217, 0.08) !important;
-    border-left: 3px solid #b88dd9 !important;
-}
-
-html.dark-mode body.dark-mode .notification-item.unread::before {
-    background: linear-gradient(180deg, #b88dd9 0%, #a975c9 100%) !important;
-}
-
-/* ========== ICONOS DE NOTIFICACIÓN ========== */
-html.dark-mode body.dark-mode .notification-icon {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
-}
-
-html.dark-mode body.dark-mode .notification-icon i {
-    color: #ffffff !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-}
-
-html.dark-mode body.dark-mode .notification-item:hover .notification-icon::before {
-    opacity: 1 !important;
-}
-
-/* Info - Azul brillante */
-html.dark-mode body.dark-mode .notification-icon.info {
-    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%) !important;
-    box-shadow: 0 4px 12px rgba(96, 165, 250, 0.5) !important;
-}
-
-/* Success - Verde saturado */
-html.dark-mode body.dark-mode .notification-icon.success {
-    background: linear-gradient(135deg, #5cd98f 0%, #34d399 100%) !important;
-    box-shadow: 0 4px 12px rgba(92, 217, 143, 0.5) !important;
-}
-
-/* Warning - Amarillo/naranja */
-html.dark-mode body.dark-mode .notification-icon.warning {
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
-    box-shadow: 0 4px 12px rgba(251, 191, 36, 0.5) !important;
-}
-
-/* Danger - Rojo claro */
-html.dark-mode body.dark-mode .notification-icon.danger {
-    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
-    box-shadow: 0 4px 12px rgba(248, 113, 113, 0.5) !important;
-}
-
-/* ========== CONTENIDO DE NOTIFICACIÓN ========== */
-html.dark-mode body.dark-mode .notification-content {
-    color: #e6e9f2 !important;
-}
-
-html.dark-mode body.dark-mode .notification-title {
-    color: #e6e9f2 !important;
-    font-weight: 600 !important;
-}
-
-html.dark-mode body.dark-mode .notification-message {
-    color: #a0aec0 !important;
-}
-
-html.dark-mode body.dark-mode .notification-time {
-    color: #a0aec0 !important;
-    opacity: 0.8 !important;
-}
-
-/* ========== ESTADO VACÍO ========== */
-html.dark-mode body.dark-mode .notifications-empty {
-    color: #a0aec0 !important;
-    background: transparent !important;
-}
-
-html.dark-mode body.dark-mode .notifications-empty i {
-    color: rgba(255, 255, 255, 0.2) !important;
-}
-
-html.dark-mode body.dark-mode .notifications-empty p {
-    color: #a0aec0 !important;
-}
-
-/* ========== FOOTER DEL DROPDOWN ========== */
-html.dark-mode body.dark-mode .notifications-footer {
-    background: #16213e !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-}
-
-html.dark-mode body.dark-mode .notifications-footer a {
-    color: #b88dd9 !important;
-}
-
-html.dark-mode body.dark-mode .notifications-footer a:hover {
-    color: #c59ee0 !important;
-    background: rgba(184, 141, 217, 0.15) !important;
-}
-
-/* ========== RESPONSIVE - MÓVILES ========== */
-@media (max-width: 768px) {
-    html.dark-mode body.dark-mode .notifications-dropdown {
-        background: #1a1a2e !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7) !important;
-        width: calc(100vw - 32px) !important;
-        right: -16px !important;
     }
 
-    html.dark-mode body.dark-mode .notifications-list {
-        max-height: calc(70vh - 120px) !important;
-    }
+/* Bordes claros alrededor de las gráficas y contenedores relacionados en modo oscuro */
+html.dark-mode body.dark-mode .chart-card-blue,
+.dark-mode .chart-card-blue,
+html.dark-mode body.dark-mode .chart-card-bar{
+    border: 2px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
 }
 
 /* ================================================================
-   FIN SISTEMA DE NOTIFICACIONES - MODO OSCURO
+   ESTANDARIZACIÓN DE BORDES EN MODO OSCURO (Dec 10, 2025)
+   Todos los elementos usan rgba(255,255,255,0.12) para consistencia
    ================================================================ */
 
+/* Cards estándar */
+html.dark-mode body.dark-mode .card,
+.dark-mode .card {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+/* Headers de cards */
+html.dark-mode body.dark-mode .card-header,
+.dark-mode .card-header {
+    border-color: rgba(255,255,255,0.12) !important;
+}
+
+/* Gráficas - chart cards */
+html.dark-mode body.dark-mode .chart-card-blue,
+html.dark-mode body.dark-mode .chart-card-bar,
+.dark-mode .chart-card-blue,
+.dark-mode .chart-card-bar {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
+}
+
+/* Tabla de productos más vendidos */
+html.dark-mode body.dark-mode .productos-mas-vendidos-card-responsive,
+.dark-mode .productos-mas-vendidos-card-responsive {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    border-radius: 12px !important;
+}
+
+/* Alertas - Últimos registros (todas las variantes) */
+html.dark-mode body.dark-mode .alert,
+.dark-mode .alert {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+html.dark-mode body.dark-mode .alert-primary,
+html.dark-mode body.dark-mode .alert-success,
+html.dark-mode body.dark-mode .alert-warning,
+html.dark-mode body.dark-mode .alert-danger,
+.dark-mode .alert-primary,
+.dark-mode .alert-success,
+.dark-mode .alert-warning,
+.dark-mode .alert-danger {
+    border-color: rgba(255,255,255,0.12) !important;
+}
 
 /* ================================================================
    FIN DE CORRECCIONES

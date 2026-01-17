@@ -3,267 +3,65 @@
 
 {% block title %}Lista de Usuarios - Euphoria{% endblock %}
 
-{% block extra_css %}
-    <style>
-        .filtros-container {
-            background-color: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Lista de Usuarios</h3>
 
-        html.dark-mode .filtros-container,
-        body.dark-mode .filtros-container {
-            background-color: #2d2d2d;
-        }
+    {% if perms.apl_euphoria.add_UserRole %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_usuarios_excel' %}" class="btn btn-excel btn-responsive">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
 
-        .filtros-container .form-label {
-            font-size: 0.875rem;
-            margin-bottom: 0.5rem;
-        }
+        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Usuario
+        </a>
+    </div>
+    {% endif %}
+  </div>
 
-        .filtros-container .form-control,
-        .filtros-container .form-select {
-            border-radius: 6px;
-        }
-
-        /* Estilos para la alerta de filtros aplicados */
-        .alert-light {
-            background-color: #f8f9fa;
-            border-color: #dee2e6;
-        }
-
-        html.dark-mode .alert-light,
-        body.dark-mode .alert-light {
-            background-color: #2d2d2d;
-            border-color: #404040;
-            color: #e0e0e0;
-        }
-
-        html.dark-mode .alert-light .text-muted,
-        body.dark-mode .alert-light .text-muted {
-            color: #b0b0b0 !important;
-        }
-
-        html.dark-mode .alert-light .text-primary,
-        body.dark-mode .alert-light .text-primary {
-            color: #6ea8fe !important;
-        }
-
-        /* Estilos para badges en modo oscuro */
-        html.dark-mode .badge,
-        body.dark-mode .badge {
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        html.dark-mode .badge.bg-warning,
-        body.dark-mode .badge.bg-warning {
-            background-color: #ffc107 !important;
-            color: #000 !important;
-        }
-
-        html.dark-mode .badge.bg-secondary,
-        body.dark-mode .badge.bg-secondary {
-            background-color: #6c757d !important;
-            color: #fff !important;
-        }
-
-    /* Ajuste del botón close en modo oscuro */
-    html.dark-mode .btn-close,
-    body.dark-mode .btn-close {
-        filter: invert(1) grayscale(100%) brightness(200%);
-    }
-
-    /* Estilos para la tabla de usuarios */
-    #tabla-generica tbody tr {
-        transition: all 0.2s ease;
-    }
-
-    #tabla-generica tbody tr:hover {
-        background-color: rgba(0, 123, 255, 0.05);
-        transform: scale(1.01);
-    }
-
-    html.dark-mode #tabla-generica tbody tr:hover,
-    body.dark-mode #tabla-generica tbody tr:hover {
-        background-color: rgba(110, 168, 254, 0.1);
-    }
-
-    /* Estilos para badges en la tabla */
-    #tabla-generica .badge {
-        font-size: 0.85rem;
-        padding: 0.4em 0.8em;
-        font-weight: 500;
-    }
-
-    #tabla-generica .badge i {
-        font-size: 0.9rem;
-    }
-
-    /* Botones de acción */
-    #tabla-generica .btn-group .btn {
-        transition: all 0.2s ease;
-    }
-
-    #tabla-generica .btn-group .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
-    /* CAMBIO 1: Alineación perfecta del botón Limpiar */
-.btn-secondary {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 0.75rem;
-}
-</style>
+  <div class="card-body">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Perfil</th>
+          <th>Activo</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
 
-{% block content %}
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Lista de Usuarios</h3>
-            <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus me-1"></i> Agregar Usuario
-            </a>
-        </div>
+{% block extra_scripts %}
+<!-- DataTables -->
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
-        <div class="card-body">
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Estilos personalizados -->
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-            <div class="filtros-container mb-4">
-                <form method="get" class="row g-3 align-items-end" id="filtro-form">
-                    {% csrf_token %}
-
-                    <!-- 1. Búsqueda general (username, nombre, apellido o email) -->
-                    <div class="col-md-4">
-                        <label class="form-label fw-bold text-muted">Buscar usuario</label>
-                        <input type="text" name="q" class="form-control auto-submit"
-                               value="{{ request.GET.q|default:'' }}"
-                               placeholder="Nombre, apellido, username o correo...">
-                    </div>
-
-                    <!-- 2. Filtro por perfil (Cliente / Vendedor / Administrador) -->
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold text-muted">Perfil</label>
-                        <select name="rol" class="form-select auto-submit">
-                            <option value="">Todos los perfiles</option>
-                            <option value="ADMIN" {% if request.GET.rol == 'ADMIN' %}selected{% endif %}>Administrador</option>
-                            <option value="VENDEDOR" {% if request.GET.rol == 'VENDEDOR' %}selected{% endif %}>Vendedor</option>
-                            <option value="CLIENTE" {% if request.GET.rol == 'CLIENTE' %}selected{% endif %}>Cliente</option>
-                        </select>
-                    </div>
-
-                    <!-- 3. Filtro por estado activo/inactivo -->
-                    <div class="col-md-3">
-                        <label class="form-label fw-bold text-muted">Estado</label>
-                        <select name="activo" class="form-select auto-submit">
-                            <option value="">Todos</option>
-                            <option value="1" {% if request.GET.activo == '1' %}selected{% endif %}>Activo</option>
-                            <option value="0" {% if request.GET.activo == '0' %}selected{% endif %}>Inactivo</option>
-                        </select>
-                    </div>
-
-                    <!-- Botones: Buscar y Limpiar -->
-                    <div class="col-md-2 d-flex gap-2">
-                        <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn btn-secondary w-100"
-                           title="Limpiar filtros">
-                            <i class="fas fa-undo"></i>
-                        </a>
-                    </div>
-
-                </form>
-            </div>
-
-            <!-- Información de filtros aplicados -->
-            {% if request.GET.q or request.GET.rol or request.GET.activo or request.GET.staff %}
-                <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center flex-wrap gap-2">
-                            <i class="fas fa-filter text-primary me-1"></i>
-                            <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
-
-                            {% if request.GET.q %}
-                                <span class="badge bg-primary">
-                                <i class="fas fa-search me-1"></i>Búsqueda: "{{ request.GET.q }}"
-                            </span>
-                            {% endif %}
-
-                            {% if request.GET.rol %}
-                                <span class="badge
-                                {% if request.GET.rol == 'ADMIN' %}bg-danger
-                                {% elif request.GET.rol == 'VENDEDOR' %}bg-info
-                                {% elif request.GET.rol == 'CLIENTE' %}bg-success
-                                {% endif %}">
-                                    <i class="fas fa-user-tag me-1"></i>
-                                    Perfil:
-                                    {% if request.GET.rol == 'ADMIN' %}Administrador
-                                    {% elif request.GET.rol == 'VENDEDOR' %}Vendedor
-                                    {% elif request.GET.rol == 'CLIENTE' %}Cliente
-                                    {% else %}{{ request.GET.rol }}{% endif %}
-                                </span>
-                            {% endif %}
-
-                            {% if request.GET.activo %}
-                                <span class="badge {% if request.GET.activo == '1' %}bg-success{% else %}bg-danger{% endif %}">
-                                <i class="fas fa-toggle-{% if request.GET.activo == '1' %}on{% else %}off{% endif %} me-1"></i>
-                                Estado: {% if request.GET.activo == '1' %}Activo{% else %}Inactivo{% endif %}
-                            </span>
-                            {% endif %}
-
-                            {% if request.GET.staff %}
-                                <span class="badge {% if request.GET.staff == '1' %}bg-warning{% else %}bg-secondary{% endif %} text-dark">
-                                <i class="fas fa-user-shield me-1"></i>
-                                Tipo: {% if request.GET.staff == '1' %}Staff{% else %}Usuario Normal{% endif %}
-                            </span>
-                            {% endif %}
-                        </div>
-                        <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn-close" aria-label="Limpiar filtros"
-                           title="Limpiar todos los filtros"></a>
-                     </div>
-                 </div>
-             {% endif %}
-
-
-             <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap"
-                    style="width:100%">
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Usuario</th>
-                    <th>Correo</th>
-                    <th>Perfil</th>
-                    <th class="text-center">Estado</th>
-                    <th class="text-center">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                    <!-- DataTables llenará esta sección dinámicamente vía AJAX -->
-                </tbody>
-             </table>
-         </div>
-     </div>
- {% endblock %}
-
- {% block extra_scripts %}
-    <!-- DataTables -->
-    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
-    <link rel="stylesheet"
-          href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
-    <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-    <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
-
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-    <!-- Script para DataTable + SweetAlert -->
-    <script>
-        $(document).ready(function () {
+<!-- Script para DataTable + SweetAlert -->
+<script>
+    $(document).ready(function () {
             console.log('=== Inicializando DataTable ===');
 
             // Inicialización de DataTable con server-side processing
@@ -433,5 +231,5 @@
                 });
             });
         });
-    </script>
+</script>
 {% endblock %}

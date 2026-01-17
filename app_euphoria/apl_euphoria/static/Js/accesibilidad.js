@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", function() {
     const buttonLabels = {
         "Readable Font": "Fuente Legible",
-        "Highlight Links": "Resaltar Enlaces",
+        "Underline Links": "Subrayar Enlaces",
         "Highlight Title": "Resaltar Título",
         "Monochrome": "Monocromo",
         "Low Saturation": "Baja Saturación",
@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", function() {
         "Light Contrast": "Bajo Contraste",
         "Big Cursor": "Cursor Grande",
         "Stop Animations": "Detener Animaciones",
-        "Reading Guide": "Guía de Lectura"
+        "Highlight Links": "Resaltar Enlaces",
     };
 
     document.querySelectorAll('.asw-btn').forEach(button => {

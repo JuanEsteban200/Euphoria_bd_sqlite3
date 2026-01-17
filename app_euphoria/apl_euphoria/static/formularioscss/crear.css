@@ -8,7 +8,7 @@
   background: #ffffff;
   padding: 50px;
   border-radius: 30px;
-  box-shadow: 
+  box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.08),
     0 12px 30px rgba(0, 0, 0, 0.12);
   border: 1px solid #d1b3f0;
@@ -180,28 +180,27 @@
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-  .form-container {
-    width: 90%;
-    margin: 30px auto;
-    padding: 30px;
-  }
+    .form-container {
+        width: 90%;
+        margin: 30px auto;
+        padding: 30px;
+    }
 
-  .row {
-    flex-direction: column;
-  }
+    .row {
+        flex-direction: column;
+    }
 
-  .col-md-6 {
-    flex: 1 1 100%;
-  }
+    .col-md-6 {
+        flex: 1 1 100%;
+    }
 
-  .botones-container {
-    flex-direction: column;
-    align-items: stretch;
-  }
+    .botones-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
 
-  .botones-container button {
-    width: 100%;
-    justify-content: center;
-  }
-
-
+    .botones-container button {
+        width: 100%;
+        justify-content: center;
+    }
+}

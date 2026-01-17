@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", function() {
     
     let i = n([
             { label: "Fuente Legible", key: "readable-font", icon: "text_fields" },
-            { label: "Resaltar Enlaces", key: "highlight-links", icon: "link" },
+            { label: "Subrayar Enlaces", key: "underline-links", icon: "format_underlined" },
             { label: "Resaltar Título", key: "highlight-title", icon: "title" },
             { label: "Espaciado entre Letras", key: "letter-spacing", icon: "text_increase" },
             { label: "Altura de Línea", key: "line-height", icon: "format_line_spacing" },
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function() {
             { label: "Monocromo", key: "monochrome", icon: "filter_b_and_w" }
         ], "asw-filter"),
         l = n([
-            { label: "Guía de Lectura", key: "readable-guide", icon: "local_library" },
+            { label: "Lector de Voz", key: "text-to-speech", icon: "record_voice_over" },
             { label: "Detener Animaciones", key: "stop-animations", icon: "motion_photos_off" },
             { label: "Cursor Grande", key: "big-cursor", icon: "mouse" }
         ], "asw-tools");
@@ -78,12 +78,12 @@ document.addEventListener("DOMContentLoaded", function() {
             --asw-bg-light: #ffffff;
             --asw-text-light: #333333;
             --asw-card-light: #ecf3ff;
-            --asw-header-light: #16213e;
+            --asw-header-light: #161719;
             --asw-bg-dark: #0f0f23;
             --asw-text-dark: #e0e0e0;
             --asw-card-dark: #1a1a2e;
             --asw-header-dark: #0f3460;
-            --asw-border-dark: #16213e;
+            --asw-border-dark: #161719;
         }
         
         .asw-menu, .asw-menu-btn { position: fixed; left: 20px; transition: .3s; z-index: 500000; }
@@ -115,9 +115,101 @@ document.addEventListener("DOMContentLoaded", function() {
         .asw-reset-btn { background: #0048ff; color: white; border: none; border-radius: 8px; padding: 15px 30px; width: calc(100% - 30px); margin: 0 15px 20px; cursor: pointer; font-size: 16px; font-weight: 600; transition: .3s; }
         .asw-reset-btn:hover { background: #0038cc; }
         .asw-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; display: none; }
+        
+        /* Estilos para Lector de Voz */
+        .asw-tts-notification {
+            position: fixed;
+            bottom: 90px;
+            left: 20px;
+            background: #0048ff;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 500001;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            max-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .asw-tts-notification.show {
+            display: flex;
+        }
+        
+        .asw-tts-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .asw-tts-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        
+        .asw-tts-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .asw-tts-btn .material-icons {
+            font-size: 18px;
+        }
+        
+        body.text-to-speech-active {
+            cursor: help !important;
+        }
+        
+        body.text-to-speech-active p:hover,
+        body.text-to-speech-active h1:hover,
+        body.text-to-speech-active h2:hover,
+        body.text-to-speech-active h3:hover,
+        body.text-to-speech-active h4:hover,
+        body.text-to-speech-active h5:hover,
+        body.text-to-speech-active h6:hover,
+        body.text-to-speech-active span:hover,
+        body.text-to-speech-active a:hover,
+        body.text-to-speech-active li:hover,
+        body.text-to-speech-active td:hover,
+        body.text-to-speech-active th:hover,
+        body.text-to-speech-active label:hover,
+        body.text-to-speech-active button:hover {
+            background: rgba(0, 72, 255, 0.1) !important;
+            outline: 2px solid #0048ff !important;
+            outline-offset: 2px !important;
+        }
+        
         @media only screen and (max-width: 560px) {
             .asw-menu { width: calc(100vw - 20px); left: 10px; }
             .asw-btn { width: calc(50% - 8px); }
+            .asw-tts-notification {
+                left: 10px;
+                right: 10px;
+                max-width: calc(100vw - 20px);
+                bottom: 80px;
+            }
         }
     </style>
     <div class="asw-widget">
@@ -165,11 +257,138 @@ document.addEventListener("DOMContentLoaded", function() {
                 <button class="asw-reset-btn">Restablecer Configuración</button>
             </div>
             <div class="asw-footer">
-                <a Euphoria Accesibilidad>"Euphoria accesibilidad"</a>
+                <a>Euphoria Accesibilidad</a>
             </div>
         </div>
         <div class="asw-overlay"></div>
+        <div class="asw-tts-notification">
+            <span class="material-icons">record_voice_over</span>
+            <span class="asw-tts-text">Pasa el cursor sobre el texto</span>
+            <div class="asw-tts-controls">
+                <button class="asw-tts-btn asw-tts-stop" title="Detener">
+                    <span class="material-icons">stop</span>
+                </button>
+            </div>
+        </div>
     </div>`;
+    
+    // Sistema de Text-to-Speech mejorado
+    let speechSynth = window.speechSynthesis;
+    let currentUtterance = null;
+    let ttsNotification = null;
+    let lastSpokenText = '';
+    let hoverTimeout = null;
+    let isReady = false;
+    
+    const initTTS = function() {
+        ttsNotification = document.querySelector('.asw-tts-notification');
+        const stopBtn = document.querySelector('.asw-tts-stop');
+        
+        if (stopBtn) {
+            stopBtn.addEventListener('click', function() {
+                if (speechSynth.speaking) {
+                    speechSynth.cancel();
+                }
+            });
+        }
+        
+        // Inicializar voces
+        if (speechSynth.onvoiceschanged !== undefined) {
+            speechSynth.onvoiceschanged = () => {
+                isReady = true;
+            };
+        }
+        
+        // Esperar un momento para que las voces se carguen
+        setTimeout(() => {
+            isReady = true;
+        }, 100);
+        
+        attachHoverListeners();
+    };
+    
+    const attachHoverListeners = function() {
+        const textElements = 'p, h1, h2, h3, h4, h5, h6, span, a, li, td, th, label, button';
+        
+        document.addEventListener('mouseover', function(event) {
+            if (!t.states['text-to-speech']) return;
+            
+            const target = event.target;
+            if (target.closest('.asw-widget')) return;
+            if (target.classList.contains('material-icons')) return;
+            
+            if (target.matches(textElements)) {
+                clearTimeout(hoverTimeout);
+                hoverTimeout = setTimeout(() => {
+                    const text = target.textContent.trim();
+                    if (text && text.length > 0 && text.length < 500) {
+                        speakText(text);
+                    }
+                }, 300);
+            }
+        });
+        
+        document.addEventListener('mouseout', function(event) {
+            if (!t.states['text-to-speech']) return;
+            clearTimeout(hoverTimeout);
+        });
+    };
+    
+    const speakText = function(text) {
+        if (!isReady) return;
+        if (text === lastSpokenText && speechSynth.speaking) return;
+        
+        if (speechSynth.speaking) {
+            speechSynth.cancel();
+        }
+        
+        lastSpokenText = text;
+        
+        // Limitar el texto a 200 caracteres para mejor experiencia
+        if (text.length > 200) {
+            text = text.substring(0, 200);
+        }
+        
+        currentUtterance = new SpeechSynthesisUtterance(text);
+        
+        // Configurar voz en español
+        const voices = speechSynth.getVoices();
+        const spanishVoice = voices.find(voice => voice.lang.startsWith('es'));
+        if (spanishVoice) {
+            currentUtterance.voice = spanishVoice;
+        }
+        
+        currentUtterance.lang = 'es-ES';
+        currentUtterance.rate = 1.1;
+        currentUtterance.pitch = 1.0;
+        currentUtterance.volume = 1.0;
+        
+        const ttsText = ttsNotification.querySelector('.asw-tts-text');
+        ttsText.textContent = 'Leyendo...';
+        ttsNotification.classList.add('show');
+        
+        currentUtterance.onend = function() {
+            ttsText.textContent = 'Pasa el cursor sobre el texto';
+            setTimeout(() => {
+                if (!speechSynth.speaking) {
+                    ttsNotification.classList.remove('show');
+                }
+            }, 1500);
+            lastSpokenText = '';
+        };
+        
+        currentUtterance.onerror = function(event) {
+            console.log('TTS Error:', event);
+            lastSpokenText = '';
+            // No mostrar notificación de error al usuario
+        };
+        
+        try {
+            speechSynth.speak(currentUtterance);
+        } catch (error) {
+            console.log('TTS Error:', error);
+        }
+    };
     
     const c = function(t, e) {
         let s = document.getElementById(e || "") || document.createElement("style");
@@ -194,10 +413,6 @@ document.addEventListener("DOMContentLoaded", function() {
             childrenSelector: ["h1", "h2", "h3", "h4", "h5", "h6"],
             css: "outline: 2px solid " + options.highlightColor + " !important;outline-offset: 2px !important;"
         }, {
-            id: "highlight-links",
-            childrenSelector: ["a[href]"],
-            css: "outline: 2px solid " + options.highlightColor + " !important;outline-offset: 2px !important;"
-        }, {
             id: "readable-font",
             childrenSelector: ["", "h1", "h2", "h3", "h4", "h5", "h6", "img", "p", "i", "svg", "a", "button", "label", "li", "ol"],
             css: "font-family: OpenDyslexic3,Comic Sans MS,Arial,Helvetica,sans-serif !important;"
@@ -213,22 +428,39 @@ document.addEventListener("DOMContentLoaded", function() {
             id: "font-weight",
             childrenSelector: ["p", "span", "a", "li", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6"],
             css: "font-weight: 700 !important;"
+        }, {
+            id: "underline-links",
+            childrenSelector: ["a[href]"],
+            css: "text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 4px !important;"
         }], s = "";
         for (var a = e.length; a--;) {
             let i = e[a];
             if (document.documentElement.classList.toggle(i.id, !!t.states[i.id]), t.states[i.id]) for (var n = i.childrenSelector.length; n--;) s += "." + i.id + " " + i.childrenSelector[n] + "{" + i.css + "}"
         }
-        var i = document.querySelector(".asw-rg-container");
-        if (t.states["readable-guide"]) {
-            if (!i) {
-                var o = document.createElement("div");
-                o.setAttribute("class", "asw-rg-container"), o.innerHTML = '<style>.asw-rg {position: fixed;top: 0;left: 0;right: 0;width: 100%;height: 0;pointer-events: none;background-color: rgba(0,0,0,.5);z-index: 1000000;}</style><div class="asw-rg asw-rg-top"></div><div class="asw-rg asw-rg-bottom" style="top: auto;bottom: 0;"></div>\n';
-                let t = o.querySelector(".asw-rg-top"), e = o.querySelector(".asw-rg-bottom"), s = 20;
-                window.onScrollReadableGuide = function(a) {
-                    t.style.height = a.clientY - s + "px", e.style.height = window.innerHeight - a.clientY - s - s + "px"
-                }, document.addEventListener("mousemove", window.onScrollReadableGuide, !1), document.body.appendChild(o)
+        
+        // Control del Lector de Voz
+        if (t.states['text-to-speech']) {
+            document.body.classList.add('text-to-speech-active');
+            if (ttsNotification) {
+                ttsNotification.classList.add('show');
             }
-        } else i && (i.remove(), document.removeEventListener("mousemove", window.onScrollReadableGuide));
+        } else {
+            document.body.classList.remove('text-to-speech-active');
+            if (ttsNotification) {
+                ttsNotification.classList.remove('show');
+            }
+            if (speechSynth.speaking) {
+                speechSynth.cancel();
+            }
+            clearTimeout(hoverTimeout);
+        }
+        
+        var i = document.querySelector(".asw-rg-container");
+        if (false) {
+            // readable-guide functionality removed
+        } else if (i) {
+            i.remove();
+        }
         t.states["stop-animations"] && (s += `\nbody * {${d("none !important", "transition")}${d("forwards !important", "animation-fill-mode")}${d("1 !important", "animation-iteration-count")}${d(".01s !important", "animation-duration")}\n}`), t.states["big-cursor"] && (s += "\nbody * {cursor: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 512 512'%3E%3Cpath d='M429.742 319.31L82.49 0l-.231 471.744 105.375-100.826 61.89 141.083 96.559-42.358-61.89-141.083 145.549-9.25zM306.563 454.222l-41.62 18.259-67.066-152.879-85.589 81.894.164-333.193 245.264 225.529-118.219 7.512 67.066 152.878z' xmlns='http://www.w3.org/2000/svg'/%3E%3C/svg%3E\") ,default !important;\n}"), t.states["readable-font"] && (s += '\n@font-face {font-family: OpenDyslexic3;src: url("https://website-widgets.pages.dev/fonts/OpenDyslexic3-Regular.woff") format("woff"), url("https://website-widgets.pages.dev/fonts/OpenDyslexic3-Regular.ttf") format("truetype");\n}'), c(s, "asw-content-style")
     };
     
@@ -261,7 +493,7 @@ document.addEventListener("DOMContentLoaded", function() {
         m.style.display = isVisible ? "none" : "block";
         g.style.display = m.style.display;
     }, false);
-    m.querySelector(".asw-menu-close").addEventListener("click", function() {
+    m.querySelector(".asw-menu-close").addEventListener("click", function() {   
         m.style.display = "none";
         g.style.display = m.style.display;
     }, false);
@@ -288,6 +520,9 @@ document.addEventListener("DOMContentLoaded", function() {
         }, false)
     });
     document.body.appendChild(r);
+    
+    // Inicializar Text-to-Speech
+    initTTS();
     
     if (s) {
         u();

@@ -3,102 +3,191 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+<style>
+  .info-pedido {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .info-row:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #6c757d;
+  }
+
+  .info-value {
+    color: #212529;
+    text-align: right;
+  }
+
+  .badge-estado {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .badge-pendiente { background-color: #FFA726; color: white; }
+  .badge-en-transito { background-color: #26A69A; color: white; }
+  .badge-entregado { background-color: #4CAF50; color: white; }
+  .badge-devuelto { background-color: #6c757d; color: white; }
+  .badge-cancelado { background-color: #EF5350; color: white; }
+
+  .badge-pago-pagado { background-color: #28a745; color: white; }
+  .badge-pago-no-pagado { background-color: #dc3545; color: white; }
+  .badge-pago-pendiente { background-color: #ffc107; color: #212529; }
+  .badge-pago-reembolsado { background-color: #17a2b8; color: white; }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="eliminar-container">
-    <div class="card">
-        <h2 class="text-danger mb-4">¿Deseas eliminar este Pedido?</h2>
-        <p><strong>ID del pedido:</strong> {{ object.id_pedido }}</p>
-        <p><strong>ID del cliente:</strong> {{ object.id_cliente }}</p>
-        <p><strong>Fecha:</strong> {{ object.fecha|date:"Y-m-d" }}</p>
+<div style="max-width: 600px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+  <div class="modal-delete-header">
+    Eliminar Pedido #{{ object.id }}
+  </div>
+  <div class="modal-delete-body">
+    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar este pedido?</div>
 
-        <form method="post" class="botones-centrados" id="formEliminar">
-            {% csrf_token %}
-            <input type="hidden" name="confirm_delete" value="1">
-            <button type="submit" class="btn btn-danger">
-                <i class='far fa-trash-alt'></i> Sí, eliminar
-            </button>
-            <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">
-                <i class='fas fa-times'></i> Cancelar
-            </a>
-        </form>
+    <div class="info-pedido">
+      <div class="info-row">
+        <span class="info-label">Número de Pedido:</span>
+        <span class="info-value"><strong>{{ object.numero_pedido }}</strong></span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Cliente:</span>
+        <span class="info-value">{{ object.nombre_completo }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Teléfono:</span>
+        <span class="info-value">{{ object.telefono }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Email:</span>
+        <span class="info-value">{{ object.email|default:"—" }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Dirección:</span>
+        <span class="info-value">{{ object.direccion|truncatechars:40 }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Ciudad:</span>
+        <span class="info-value">{{ object.ciudad }}, {{ object.departamento }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Fecha:</span>
+        <span class="info-value">{{ object.fecha_creacion|date:"d/m/Y H:i" }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Total:</span>
+        <span class="info-value"><strong style="color: #28a745; font-size: 1.1rem;">${{ object.total|floatformat:0 }} COP</strong></span>
+      </div>
+
+      <!-- AQUÍ ESTÁ EL CAMPO QUE QUERÍAS: ESTADO (ACTIVO / INACTIVO) -->
+      <div class="info-row" style="background:#f8f9fa; padding:10px; border-radius:6px; margin:10px 0;">
+        <span class="info-label"><strong>Estado:</strong></span>
+        <span class="info-value">
+          {% if object.activo %}
+            <span style="color:#28a745; font-weight:bold; font-size:1.1rem;">ACTIVO</span>
+          {% else %}
+            <span style="color:#dc3545; font-weight:bold; font-size:1.1rem;">INACTIVO</span>
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Método de Pago:</span>
+        <span class="info-value">{{ object.get_metodo_pago_display }}</span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Estado de Envío:</span>
+        <span class="info-value">
+          {% if object.estado_envio == 'pendiente' %}
+            <span class="badge-estado badge-pendiente">Pendiente</span>
+          {% elif object.estado_envio == 'en_transito' %}
+            <span class="badge-estado badge-en-transito">En tránsito</span>
+          {% elif object.estado_envio == 'entregado' %}
+            <span class="badge-estado badge-entregado">Entregado</span>
+          {% elif object.estado_envio == 'devuelto' %}
+            <span class="badge-estado badge-devuelto">Devuelto</span>
+          {% elif object.estado_envio == 'cancelado' %}
+            <span class="badge-estado badge-cancelado">Cancelado</span>
+          {% else %}
+            <span class="badge-estado" style="background: #6c757d; color: white;">{{ object.estado_envio|capfirst }}</span>
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">Estado de Pago:</span>
+        <span class="info-value">
+          {% if object.estado_pago == 'pagado' %}
+            <span class="badge-estado badge-pago-pagado">Pagado</span>
+          {% elif object.estado_pago == 'no_pagado' %}
+            <span class="badge-estado badge-pago-no-pagado">No Pagado</span>
+          {% elif object.estado_pago == 'pendiente_aprobacion' %}
+            <span class="badge-estado badge-pago-pendiente">Pendiente</span>
+          {% elif object.estado_pago == 'reembolsado' %}
+            <span class="badge-estado badge-pago-reembolsado">Reembolsado</span>
+          {% else %}
+            <span class="badge-estado" style="background: #6c757d; color: white;">{{ object.estado_pago|capfirst }}</span>
+          {% endif %}
+        </span>
+      </div>
+
+      {% if object.empresa_envio %}
+      <div class="info-row">
+        <span class="info-label">Empresa de Envío:</span>
+        <span class="info-value">{{ object.empresa_envio }}</span>
+      </div>
+      {% endif %}
+
+      {% if object.numero_guia %}
+      <div class="info-row">
+        <span class="info-label">Número de Guía:</span>
+        <span class="info-value"><code>{{ object.numero_guia }}</code></span>
+      </div>
+      {% endif %}
+
+      {% if object.notas %}
+      <div class="info-row">
+        <span class="info-label">Notas:</span>
+        <span class="info-value">{{ object.notas|truncatechars:50 }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="modal-delete-footer">
+      <form method="post" class="form-eliminar-clean">
+        {% csrf_token %}
+        <div class="botones-centrados">
+          <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
     </div>
   </div>
 </div>
 
-<!-- Libreria de SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- JavaScript para confirmación de eliminación con mensaje de éxito -->
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('formEliminar');
-
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            Swal.fire({
-                title: '¿Estás seguro?',
-                text: 'Esta acción no se puede deshacer.',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar',
-                customClass: {
-                    popup: 'swal2-center-popup'
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Enviar el formulario de manera asíncrona
-                    const formData = new FormData(form);
-                    fetch(window.location.href, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
-                        }
-                    })
-                    .then(response => {
-                        if (response.ok) {
-                            // Mostrar alerta de éxito y redirigir
-                            Swal.fire({
-                                title: 'Pedido eliminado con éxito',
-                                icon: 'success',
-                                showConfirmButton: false,
-                                timer: 2000,
-                                customClass: {
-                                    popup: 'swal2-center-popup'
-                                },
-                            }).then(() => {
-                                window.location.href = "{% url 'apl_euphoria:pedido_lista' %}";
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: 'No se pudo eliminar el pedido.',
-                                icon: 'error',
-                                customClass: {
-                                    popup: 'swal2-center-popup'
-                                },
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'Ocurrió un problema al procesar la solicitud.',
-                            icon: 'error',
-                            customClass: {
-                                popup: 'swal2-center-popup'
-                            },
-                        });
-                    });
-                }
-            });
-        });
-    });
-</script>
+<!-- YA NO HAY SWEETALERT → ELIMINA DIRECTO AL TOCAR EL BOTÓN -->
 {% endblock %}

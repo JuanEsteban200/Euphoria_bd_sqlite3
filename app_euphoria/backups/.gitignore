@@ -1,0 +1,12 @@
+# Ignorar todos los archivos de backup
+*.sql
+*.sql.gz
+*.sql.zip
+
+# Mantener la carpeta pero no su contenido
+!.gitignore
+
+# Logs
+logs/
+*.log
+

@@ -79,11 +79,7 @@ class PedidoCarrito(models.Model):
         ('pagado', 'Pagado'),
         ('reembolsado', 'Reembolsado'),
     ]
-    estado_pago = models.CharField(
-        max_length=20,
-        choices=ESTADO_PAGO_CHOICES,
-        default='no_pagado'
-    )
+    
 
     # 🔹 MÉTODO DE PAGO (NUEVO)
     METODO_PAGO_CHOICES = [
@@ -96,7 +92,7 @@ class PedidoCarrito(models.Model):
         ('DA', 'Daviplata'),
         ('PSE', 'PSE'),
     ]
-
+    
     # 🔹 NUEVOS CAMPOS
     comprobante = models.FileField(
         upload_to='comprobantes/',
@@ -107,14 +103,33 @@ class PedidoCarrito(models.Model):
 
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='pedidos_carrito')
     numero_pedido = models.CharField(max_length=20, unique=True, editable=False)
+    
+    # === AGREGA ESTOS 2 CAMPOS AL MODELO PedidoCarrito ===
+    requiere_factura_fisica = models.BooleanField(
+    default=False,
+    verbose_name="Requiere factura física",
+    help_text="El cliente quiere factura en papel al recibir el pedido"
+)
+
+    activo = models.BooleanField(default=True, verbose_name='activo', help_text="Si está desactivado, no aparece en el listado principal")
+    
+    
+    guia_enviada = models.BooleanField(default=False, verbose_name="Correo de envío enviado")
+    venta_generada = models.BooleanField(default=False, help_text="Indica si ya se creó la venta/factura")
+    numero_factura = models.CharField(max_length=20, blank=True, null=True, help_text="Ej: F-000123")
+    fecha_facturacion = models.DateField(null=True, blank=True, help_text="Fecha en que se generó la factura")
+
+    correo_factura_enviado = models.BooleanField(
+    default=False,
+    help_text="Indica si ya se envió el correo con factura al cliente"
+)
 
     # Datos de envío
     nombre_completo = models.CharField(max_length=200)
     telefono = models.CharField(max_length=20)
     email = models.EmailField()
     direccion = models.CharField(max_length=255)
-    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True,
-                                            help_text="Dirección secundaria (opcional)")
+    direccion_secundaria = models.CharField(max_length=255, blank=True, null=True, help_text="Dirección secundaria (opcional)")
     ciudad = models.CharField(max_length=100)
     departamento = models.CharField(max_length=100)
     codigo_postal = models.CharField(max_length=10, blank=True, null=True)
@@ -139,8 +154,7 @@ class PedidoCarrito(models.Model):
     )
 
     # Motivo de cancelación
-    motivo_cancelacion = models.TextField(blank=True, null=True,
-                                          help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
+    motivo_cancelacion = models.TextField(blank=True, null=True, help_text="Motivo de cancelación (visible solo si el envío fue cancelado)")
 
     # Fechas
     fecha_creacion = models.DateTimeField(auto_now_add=True)
@@ -159,6 +173,7 @@ class PedidoCarrito(models.Model):
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
+
 
 
 class DetallePedidoCarrito(models.Model):
