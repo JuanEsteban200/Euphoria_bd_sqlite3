@@ -1173,25 +1173,122 @@
   .cart-icon {
     position: relative;
     cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
   }
 
   .cart-count {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background: #dc3545;
-    color: white;
-    font-size: 0.75em;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 10px;
-    min-width: 18px;
-    text-align: center;
+    position: absolute !important;
+    top: -8px !important;
+    right: -8px !important;
+    background: #dc3545 !important;
+    color: white !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 3px 7px !important;
+    border-radius: 12px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    line-height: 1 !important;
+    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.4) !important;
+    z-index: 10 !important;
+    animation: badge-pulse 2s ease-in-out infinite;
+    transition: all 0.3s ease;
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 
+  /* Animación sutil para llamar la atención */
+  @keyframes badge-pulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  .cart-count:hover {
+    transform: scale(1.15);
+    box-shadow: 0 3px 12px rgba(220, 53, 69, 0.6);
+  }
+
+  /* Responsivo para tablets */
+  @media (max-width: 991px) {
+    .cart-count {
+      top: -6px !important;
+      right: -6px !important;
+      font-size: 11px !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      padding: 2px 6px !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+  }
+
+  /* Responsivo para móviles */
   @media (max-width: 768px) {
     .cart-dropdown {
       width: 320px;
       right: -20px;
+    }
+
+    .cart-count {
+      top: -5px !important;
+      right: -5px !important;
+      font-size: 11px !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      padding: 2px 6px !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      background: #dc3545 !important;
+      color: white !important;
+    }
+  }
+
+  /* Responsivo para móviles pequeños */
+  @media (max-width: 480px) {
+    .cart-count {
+      top: -4px !important;
+      right: -4px !important;
+      font-size: 10px !important;
+      min-width: 16px !important;
+      height: 16px !important;
+      padding: 2px 5px !important;
+      border-radius: 8px !important;
+      font-weight: 800 !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      background: #dc3545 !important;
+      color: white !important;
+      z-index: 9999 !important;
+    }
+  }
+
+  /* Asegurar visibilidad en modo landscape móvil */
+  @media (max-height: 600px) and (orientation: landscape) {
+    .cart-count {
+      top: -4px !important;
+      right: -4px !important;
+      font-size: 10px !important;
+      min-width: 16px !important;
+      height: 16px !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      background: #dc3545 !important;
+      color: white !important;
+      z-index: 9999 !important;
     }
   }
