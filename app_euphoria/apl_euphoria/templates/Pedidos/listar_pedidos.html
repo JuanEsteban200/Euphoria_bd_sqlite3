@@ -515,19 +515,20 @@
 
            <!-- Botones -->
     {% if perms.apl_euphoria.add_pedidos %}
-    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_pedidos_excel' %}"
-          class="btn btn-excel btn-responsive">
-            <i class="btn-icon fas fa-file-excel"></i>
-            <span class="btn-text">Exportar a Excel</span>
-        </a>
+    <!-- En la sección de botones de exportación, agregar las clases y data-format -->
+<div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+    <a href="{% url 'apl_euphoria:exportar_pedidos_excel' %}?{{ request.GET.urlencode }}"
+       class="btn btn-excel btn-responsive export-btn-pedidos" data-format="Excel">
+        <i class="btn-icon fas fa-file-excel"></i>
+        <span class="btn-text">Exportar a Excel</span>
+    </a>
 
-        <a href="{% url 'apl_euphoria:exportar_pedidos_pdf' %}"
-           class="btn btn-pdf btn-responsive">
-            <i class="btn-icon fas fa-file-pdf"></i>
-            <span class="btn-text">Exportar a PDF</span>
-        </a>
-    </div>
+    <a href="{% url 'apl_euphoria:exportar_pedidos_pdf' %}?{{ request.GET.urlencode }}"
+       class="btn btn-pdf btn-responsive export-btn-pedidos" data-format="PDF">
+        <i class="btn-icon fas fa-file-pdf"></i>
+        <span class="btn-text">Exportar a PDF</span>
+    </a>
+</div>
     {% endif %}
 </div>
 
@@ -935,6 +936,8 @@ $(document).ready(function() {
             }
         });
 
+        
+
         // Sincronizar nuestro select "Mostrar registros" con DataTables
         var currentLength = dataTable.page.len();
         $dataTableLength.val(currentLength);
@@ -1048,8 +1051,87 @@ $(document).ready(function() {
         {% for message in messages %}
             Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
         {% endfor %}
-    {% endif %}
+    {% endif %}  
+    // Agregar este código al final del bloque $(document).ready(function() { ... }
+// Después del código existente
+
+// Confirmación de exportación con filtros (igual que en productos)
+$(document).on('click', '.export-btn-pedidos', function(e) {
+    e.preventDefault();
+    var url = $(this).attr('href');
+    var format = $(this).data('format');
+    
+    var mensajeFiltros = construirMensajeFiltrosPedidos();
+    
+    Swal.fire({
+        title: '📊 Confirmar Exportación de Pedidos',
+        html: `¿Estás seguro de exportar estos pedidos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '✅ Sí, exportar',
+        cancelButtonText: '❌ Cancelar',
+        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '600px'
+    }).then(result => {
+        if (result.isConfirmed) {
+            window.location.href = url;
+        }
+    });
 });
+
+function construirMensajeFiltrosPedidos() {
+    var mensaje = '';
+    
+    // Estado envío
+    {% if request.GET.estado %}
+        var estadoTexto = {
+            'pendiente': '📭 Pendiente',
+            'en_transito': '🚚 En tránsito', 
+            'entregado': '✅ Entregado',
+            'devuelto': '↩️ Devuelto',
+            'cancelado': '❌ Cancelado'
+        }['{{ request.GET.estado }}'] || '{{ request.GET.estado }}';
+        mensaje += `Estado envío: ${estadoTexto}<br>`;
+    {% endif %}
+    
+    // Estado pago
+    {% if request.GET.estado_pago %}
+        var estadoPagoTexto = {
+            'no_pagado': '💳 No pagado',
+            'pendiente_aprobacion': '⏳ Pendiente aprobación',
+            'pagado': '💰 Pagado',
+            'reembolsado': '↩️ Reembolsado'
+        }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
+        mensaje += `Estado pago: ${estadoPagoTexto}<br>`;
+    {% endif %}
+    
+    // Visibilidad
+    {% if request.GET.visibilidad and request.GET.visibilidad != 'activos' %}
+        var visibilidadTexto = {
+            'inactivos': '👁️ Inactivos',
+            'todos': '🌐 Todos'
+        }['{{ request.GET.visibilidad }}'] || '{{ request.GET.visibilidad }}';
+        mensaje += `Visibilidad: ${visibilidadTexto}<br>`;
+    {% endif %}
+    
+    // Fechas
+    {% if request.GET.fecha_inicio %}
+        mensaje += `📅 Fecha inicio: {{ request.GET.fecha_inicio }}<br>`;
+    {% endif %}
+    
+    {% if request.GET.fecha_fin %}
+        mensaje += `📅 Fecha fin: {{ request.GET.fecha_fin }}<br>`;
+    {% endif %}
+    
+    if (!mensaje) {
+        mensaje = '🌐 <em>Ninguno (todos los pedidos)</em>';
+    }
+    
+    return mensaje;
+}
+});
+
+
 
 
 </script>

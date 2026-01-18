@@ -1,0 +1,99 @@
+<!-- templates/Pagos/detalle_pago_modal.html -->
+<div class="row">
+    <div class="col-md-6">
+        <h6 class="text-muted mb-3">Información del Pago</h6>
+        <div class="mb-3">
+            <strong>ID Pago:</strong>
+            <span class="badge bg-primary ms-2">#{{ pago.id_pago }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Referencia:</strong>
+            <span class="ms-2">{{ pago.referencia_pago|default:"Sin referencia" }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Venta Asociada:</strong>
+            <span class="badge bg-info ms-2">Venta #{{ pago.venta.id_venta }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Cliente:</strong>
+            <span class="ms-2">{{ pago.cliente.nombre|default:"Sin cliente" }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Tipo de Venta:</strong>
+            {% if pago.venta.id_pedido_web %}
+                <span class="badge bg-success ms-2">Pedido Web</span>
+            {% else %}
+                <span class="badge bg-primary ms-2">Presencial</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <h6 class="text-muted mb-3">Detalles del Pago</h6>
+        <div class="mb-3">
+            <strong>Método de Pago:</strong>
+            <span class="badge bg-secondary ms-2">{{ pago.get_metodo_pago_display }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Total:</strong>
+            <span class="fw-bold text-success ms-2">${{ pago.monto_total|floatformat:2 }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Fecha de Pago:</strong>
+            <span class="ms-2">{{ pago.fecha_pago|date:"d/m/Y" }}</span>
+        </div>
+        <div class="mb-3">
+            <strong>Hora de Creación:</strong>
+            <span class="ms-2">{{ pago.fecha_creacion|date:"H:i" }}</span>
+        </div>
+    </div>
+</div>
+
+{% if pago.metodo_pago == 'transferencia' or pago.metodo_pago == 'tarjeta' or pago.metodo_pago == 'nequi' or pago.metodo_pago == 'daviplata' %}
+<div class="row mt-4">
+    <div class="col-12">
+        <h6 class="text-muted mb-3">Información Bancaria/Transferencia</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <tbody>
+                    {% if pago.numero_transaccion %}
+                    <tr>
+                        <th style="width: 40%;">Número de Transacción:</th>
+                        <td>{{ pago.numero_transaccion }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if pago.banco_origen %}
+                    <tr>
+                        <th>Banco Origen:</th>
+                        <td>{{ pago.banco_origen }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if pago.numero_cuenta_origen %}
+                    <tr>
+                        <th>Número de Cuenta:</th>
+                        <td>{{ pago.numero_cuenta_origen }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if pago.fecha_completado %}
+                    <tr>
+                        <th>Fecha de Confirmación:</th>
+                        <td>{{ pago.fecha_completado|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if pago.observaciones %}
+<div class="row mt-3">
+    <div class="col-12">
+        <h6 class="text-muted mb-2">Observaciones</h6>
+        <div class="alert alert-light border">
+            {{ pago.observaciones }}
+        </div>
+    </div>
+</div>
+{% endif %}

@@ -41,7 +41,9 @@ class ProveedorListView(ListView):
             busq = (
                     Q(nombre_Empresa__icontains=buscar) |
                     Q(Nit__icontains=buscar) |
-                    Q(representante__icontains=buscar)
+                    Q(representante__icontains=buscar) |
+                    Q(telefono__icontains=buscar)
+                    
             )
             qs = qs.filter(busq)
 

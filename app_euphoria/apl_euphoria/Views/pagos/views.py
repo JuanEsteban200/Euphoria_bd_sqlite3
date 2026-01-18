@@ -1,5 +1,6 @@
-# views.py - Vistas de Pago Corregidas
+# views.py - Vistas de Pago Corregidas CON FILTROS COMPLETOS
 import json
+from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
@@ -9,35 +10,126 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db import transaction
+from django.db.models import Q, Sum, Count
 from django.utils import timezone
 from dal import autocomplete
-from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, EstadoVentaPago
-from apl_euphoria.forms import PagoForm, PagoRapidoForm, ActualizarEstadoPagoForm
+from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, metodoPago, ConfirmacionPago
+from apl_euphoria.forms import PagoForm, ActualizarEstadoPagoForm
 
-# Vista para listar pagos
+
+# Vista para listar pagos CON FILTROS COMPLETOS Y TIPO VENTA
 class PagoListView(ListView):
     model = PagoNuevo
     template_name = 'Pagos/listar_pago.html'
     context_object_name = 'pagos'
-    paginate_by = 10
+
+    def get_paginate_by(self, queryset):
+        try:
+            per_page = int(self.request.GET.get('per_page', 10))
+        except ValueError:
+            per_page = 10
+        return per_page
+
+    def get_queryset(self):
+        # Incluimos venta y cliente con sus relaciones
+        queryset = PagoNuevo.objects.select_related(
+            'venta',
+            'cliente',
+            'venta__id_pedido_web',
+            'venta__id_cliente'
+        ).order_by('-fecha_creacion')
+
+        # Filtro por búsqueda (q)
+        q = self.request.GET.get('q')
+        if q:
+            queryset = queryset.filter(
+                Q(id_pago__icontains=q) |
+                Q(cliente__nombre__icontains=q) |
+                Q(referencia_pago__icontains=q) |
+                Q(numero_transaccion__icontains=q) |
+                Q(venta__id_venta__icontains=q)
+                # eliminado: búsqueda por venta__id_cliente__nombre__icontains para evitar dependencias
+            )
+
+        # Filtro por método de pago
+        metodo = self.request.GET.get('metodo')
+        if metodo:
+            # Mapear nombres del select a posibles códigos almacenados en la BD
+            mapa_metodos = {
+                'transferencia': ['transferencia', 'tr'],
+                'efectivo': ['efectivo', 'co', 'contraentrega', 'contra_entrega'],
+                'tarjeta': ['tarjeta', 'card', 'tc'],
+                'nequi': ['nequi'],
+                'daviplata': ['daviplata']
+            }
+            buscados = mapa_metodos.get(metodo, [metodo])
+            queryset = queryset.filter(metodo_pago__in=buscados)
+
+        # eliminado: filtro por estado (se solicitó quitarlo)
+
+        # Filtro por tipo de venta (presencial vs pedido web)
+        tipo_venta = self.request.GET.get('tipo_venta')
+        if tipo_venta == 'presencial':
+            queryset = queryset.filter(venta__id_pedido_web__isnull=True)
+        elif tipo_venta == 'pedido':
+            queryset = queryset.filter(venta__id_pedido_web__isnull=False)
+
+        # Filtro por fechas
+        fecha_inicio = self.request.GET.get('fecha_inicio')
+        fecha_fin = self.request.GET.get('fecha_fin')
+
+        if fecha_inicio:
+            queryset = queryset.filter(fecha_pago__gte=fecha_inicio)
+        if fecha_fin:
+            queryset = queryset.filter(fecha_pago__lte=fecha_fin)
+
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Lista de Pagos'
+
+        # Obtener queryset completo para estadísticas
+        queryset_completo = self.get_queryset()
+
+        # Estadísticas TOTALES
+        total_pagos = queryset_completo.count()
+        total_recaudado = queryset_completo.aggregate(
+            total=Sum('monto_total')
+        )['total'] or Decimal('0.00')
+
+        # NUEVO: Estadísticas por tipo de venta
+        pagos_presenciales = queryset_completo.filter(venta__id_pedido_web__isnull=True)
+        pagos_pedidos_web = queryset_completo.filter(venta__id_pedido_web__isnull=False)
+
+        context['estadisticas'] = {
+            'total_pagos': total_pagos,
+            'pagos_completados': queryset_completo.filter(estado='completado').count(),
+            'pagos_pendientes': queryset_completo.filter(estado='pendiente').count(),
+            'pagos_procesando': queryset_completo.filter(estado='procesando').count(),
+            'total_recaudado': total_recaudado,
+            'pagos_presenciales': pagos_presenciales.count(),
+            'pagos_pedidos_web': pagos_pedidos_web.count(),
+            'total_recaudado_presencial': pagos_presenciales.aggregate(
+                total=Sum('monto_total')
+            )['total'] or Decimal('0.00'),
+            'total_recaudado_pedidos': pagos_pedidos_web.aggregate(
+                total=Sum('monto_total')
+            )['total'] or Decimal('0.00'),
+        }
+
+        # Pasar filtros al contexto (quitado filter_estado)
+        context['filter_metodo'] = self.request.GET.get('metodo', '')
+        context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
+        context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
+        context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
+        context['per_page'] = self.request.GET.get('per_page', 10)
+
+        # Métodos de pago para filtro (se mantiene)
+        context['metodos_pago'] = metodoPago.choices
+        # eliminado: context['estados_pago']  (no se necesita el filtro por estado)
+
         return context
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_queryset(self):
-        queryset = PagoNuevo.objects.select_related('venta', 'cliente').all()
-        search = self.request.GET.get('b', '')
-        if search:
-            queryset = queryset.filter(
-                cliente__nombre__icontains=search
-            )
-        return queryset.order_by('-fecha_creacion')
 
 # Vista para crear pagos
 class PagoCreateView(CreateView):
@@ -59,11 +151,11 @@ class PagoCreateView(CreateView):
                 pago = form.save(commit=False)
                 # Si el método es efectivo, marcar como completado automáticamente
                 if pago.metodo_pago == 'efectivo':
-                    pago.estado = EstadoPago.COMPLETADO
+                    pago.estado = 'completado'  # Cambiado de EstadoPago.COMPLETADO
                     pago.fecha_completado = timezone.now()
                     pago.monto_pagado = pago.monto_total
                 else:
-                    pago.estado = EstadoPago.PROCESANDO
+                    pago.estado = 'procesando'  # Cambiado de EstadoPago.PROCESANDO
 
                 pago.save()
 
@@ -83,35 +175,15 @@ class PagoCreateView(CreateView):
 
         return super().form_valid(form)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Procesar Pago'
-        venta_id = self.kwargs.get('venta_id')
-        if venta_id:
-            try:
-                venta = Venta.objects.get(id_venta=venta_id)
-                context['venta'] = venta
-                context['mensaje'] = f'Procesando pago para Venta #{venta.id_venta}'
-            except Venta.DoesNotExist:
-                context['mensaje'] = 'Venta no encontrada'
-        else:
-            context['mensaje'] = 'Seleccione una venta para procesar el pago'
-
-        return context
-
-    # Autocompletado de cliente
-
-
+# Autocompletado de cliente
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Cliente.objects.all()
         if self.q:
             qs = qs.filter(nombre__icontains=self.q)
         return qs
+
 
 # Vista para editar pagos
 class PagoUpdateView(UpdateView):
@@ -124,15 +196,6 @@ class PagoUpdateView(UpdateView):
         messages.success(self.request, 'Estado del pago actualizado exitosamente')
         return super().form_valid(form)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Actualizar Estado de Pago'
-        context['mensaje'] = 'Modifique el estado y observaciones del pago'
-        return context
 
 # Vista para eliminar pagos (solo si están pendientes)
 class PagoDeleteView(DeleteView):
@@ -154,10 +217,6 @@ class PagoDeleteView(DeleteView):
         messages.success(self.request, 'Pago eliminado exitosamente')
         return super().form_valid(form)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Eliminar Pago'
-        return context
 
 # Vista AJAX para confirmar pagos rápidos
 @csrf_exempt
@@ -187,7 +246,7 @@ def confirmar_pago_ajax(request):
                 banco_origen=data.get('banco_origen', ''),
                 numero_cuenta_origen=data.get('numero_cuenta_origen', ''),
                 observaciones=data.get('observaciones', ''),
-                estado=EstadoPago.COMPLETADO if metodo_pago == 'efectivo' else EstadoPago.PROCESANDO
+                estado='completado' if metodo_pago == 'efectivo' else 'procesando'  # Cambiado
             )
 
             return JsonResponse({
@@ -204,59 +263,14 @@ def confirmar_pago_ajax(request):
         })
 
 
-# Vista para actualizar estado de pago
-def actualizar_estado_pago(request, pago_id):
-    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
-
-    if request.method == 'POST':
-        form = ActualizarEstadoPagoForm(request.POST, instance=pago)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Estado del pago actualizado correctamente')
-            return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
-    else:
-        form = ActualizarEstadoPagoForm(instance=pago)
-
-    return render(request, 'Pagos/actualizar_estado.html', {
-        'form': form,
-        'pago': pago,
-        'titulo': 'Actualizar Estado de Pago'
-    })
-
-    return JsonResponse({
-                'success': True,
-                'message': f'Pago #{pago.id_pago} procesado exitosamente',
-                'pago_id': pago.id_pago,
-                'estado': pago.get_estado_display()
-            })
-
 # Vista para mostrar detalle de un pago
 def detalle_pago(request, pago_id):
     pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
-
     return render(request, 'Pagos/detalle_pago.html', {
         'pago': pago,
         'titulo': f'Detalle del Pago #{pago.id_pago}'
     })
 
-# Vista para actualizar estado de pago
-def actualizar_estado_pago(request, pago_id):
-    pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
-    
-    if request.method == 'POST':
-        form = ActualizarEstadoPagoForm(request.POST, instance=pago)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Estado del pago actualizado correctamente')
-            return redirect('apl_euphoria:pago_historial', venta_id=pago.venta.id_venta)
-    else:
-        form = ActualizarEstadoPagoForm(instance=pago)
-    
-    return render(request, 'Pagos/actualizar_estado.html', {
-        'form': form,
-        'pago': pago,
-        'titulo': 'Actualizar Estado de Pago'
-    })
 
 # Vista para mostrar historial de pagos de una venta
 def lista_pagos(request, venta_id=None):

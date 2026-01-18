@@ -10,12 +10,12 @@
 
     {% if perms.apl_euphoria.add_producto %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_productos_excel' %}" class="btn btn-excel btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_productos_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -383,7 +383,77 @@ $(document).ready(function () {
         });
       {% endfor %}
     {% endif %}
+
+    // Confirmación de exportación con filtros
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+        
+        var mensajeFiltros = construirMensajeFiltros();
+        
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Estás seguro de exportar estos productos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    function construirMensajeFiltros() {
+        var mensaje = '';
+        if (filtrosActuales.estado) {
+            mensaje += `Estado: ${filtrosActuales.estado === 'A' ? 'Activo' : 'Inactivo'}<br>`;
+        }
+        if (filtrosActuales.categoria) {
+            var cat = categorias.find(c => c.id == filtrosActuales.categoria);
+            mensaje += `Categoría: ${cat ? cat.nombre : filtrosActuales.categoria}<br>`;
+        }
+        if (filtrosActuales.marca) {
+            var mar = marcas.find(m => m.id == filtrosActuales.marca);
+            mensaje += `Marca: ${mar ? mar.nombre : filtrosActuales.marca}<br>`;
+        }
+        if (filtrosActuales.stock_bajo) {
+            var stockTexto = {
+                'bajo': '📉 Stock Bajo (≤10)',
+                'medio': '📊 Stock Medio (11-30)',
+                'alto': '📈 Stock Alto (>30)'
+            }[filtrosActuales.stock_bajo] || filtrosActuales.stock_bajo;
+            mensaje += `📦 ${stockTexto}<br>`;
+        }
+        if (!mensaje) {
+            mensaje = '🌐 <em>Ninguno (todos los productos)</em>';
+        }
+        return mensaje;
+    }
 });
+</script>
+
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        estado: '{{ filtros_actuales.estado }}',
+        categoria: '{{ filtros_actuales.categoria }}',
+        marca: '{{ filtros_actuales.marca }}',
+        stock_bajo: '{{ filtros_actuales.stock_bajo }}'
+    };
+    var categorias = [
+        {% for cat in categorias %}
+            {id: '{{ cat.id_categoria }}', nombre: '{{ cat.nombre }}'},
+        {% endfor %}
+    ];
+    var marcas = [
+        {% for mar in marcas %}
+            {id: '{{ mar.id_marca }}', nombre: '{{ mar.nombre }}'},
+        {% endfor %}
+    ];
 </script>
 
 <!-- ESTILOS CSS CORREGIDOS - TODOS LOS 4 CAMBIOS APLICADOS -->

@@ -9,12 +9,12 @@
     <h3 class="card-title mb-0">Proveedores</h3>
     {% if perms.apl_euphoria.add_proveedor %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_proveedor_excel' %}" class="btn btn-excel btn-responsive">
+         <a href="{% url 'apl_euphoria:exportar_proveedor_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_proveedores_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_proveedores_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -47,7 +47,7 @@
         <select name="categoria" class="form-select auto-submit">
           <option value="">Todas las categorías</option>
           {% for categoria in categorias %}
-            <option value="{{ categoria.id }}" {% if request.GET.categoria == categoria.id|stringformat:"s" %}selected{% endif %}>
+            <option value="{{ categoria.id_categoria }}" {% if request.GET.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>
               {{ categoria.nombre }}
             </option>
           {% endfor %}
@@ -55,15 +55,15 @@
       </div>
 
       <!-- Búsqueda General -->
-      <div class="col-md-5">
+      <div class="col-md-4">
         <label class="form-label small text-muted mb-1">Buscar</label>
         <input type="text" name="buscar" class="form-control"
                value="{{ request.GET.buscar }}"
-               placeholder="Empresa, NIT o representante...">
+               placeholder="Empresa, NIT, Representante o Telefono...">
       </div>
 
       <!-- Botón limpiar -->
-      <div class="col-md-1">
+      <div class="col-md-2">
         <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
         <a href="{% url 'apl_euphoria:proveedor_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
           <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
@@ -85,7 +85,7 @@
           {% endif %}
           {% if request.GET.categoria %}
             <span class="badge bg-primary">
-              CATEGORÍA: {% for cat in categorias %}{% if cat.id|stringformat:"s" == request.GET.categoria %}{{ cat.nombre }}{% endif %}{% endfor %}
+              CATEGORÍA: {% for cat in categorias %}{% if cat.id_categoria|stringformat:"s" == request.GET.categoria %}{{ cat.nombre }}{% endif %}{% endfor %}
             </span>
           {% endif %}
           {% if request.GET.buscar %}
@@ -141,7 +141,7 @@
             </a>
             <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
                data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
-               class="btn btn-danger btn-xs"
+               class="btn btn-danger btn-xs btn-eliminar"
                title="Eliminar">
               <i class='far fa-trash-alt'></i>
             </a>
@@ -191,24 +191,10 @@ $(document).ready(function () {
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
         language: {
             url: '../../static/json/es-ES.json',
-            sProcessing: "Procesando...",
-            sLengthMenu: "Mostrar _MENU_ registros",
-            sZeroRecords: "No se encontraron resultados",
-            sEmptyTable: "Ningún dato disponible en esta tabla",
-            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            sInfoEmpty: "Mostrando 0 de 0 registros",
-            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-            sSearch: "Buscar:",
-            oPaginate: {
-                sFirst: "Primero",
-                sLast: "Último",
-                sNext: "Siguiente",
-                sPrevious: "Anterior"
-            }
         }
     });
 
-    // AUTO-SUBMIT para select
+   // AUTO-SUBMIT para select
     $('.auto-submit').on('change', function () {
         $('#filtro-form').submit();
     });
@@ -260,13 +246,17 @@ $(document).ready(function () {
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Sí, editar',
-            cancelButtonText: 'Cancelar'
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#6c757d'
         }).then((result) => {
             if (result.isConfirmed) {
                 window.location.href = url;
             }
         });
     });
+
+    
 
     // Mostrar mensajes
     {% if messages %}
@@ -275,11 +265,68 @@ $(document).ready(function () {
             icon: 'success',
             title: '{{ message|escapejs }}',
             showConfirmButton: false,
-            timer: 2000
+            timer: 2000,
+            toast: true,
+            position: 'top-end'
         });
       {% endfor %}
     {% endif %}
+
+    // EXPORTACIÓN CON FILTROS
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+        
+        var mensajeFiltros = construirMensajeFiltros();
+        
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Estás seguro de exportar estos proveedores a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    function construirMensajeFiltros() {
+        var mensaje = '';
+        if (filtrosActuales.ciudad) {
+            mensaje += `Ciudad: ${filtrosActuales.ciudad}<br>`;
+        }
+        if (filtrosActuales.categoria) {
+            var cat = categorias.find(c => c.id == filtrosActuales.categoria);
+            mensaje += `Categoría: ${cat ? cat.nombre : filtrosActuales.categoria}<br>`;
+        }
+        if (filtrosActuales.buscar) {
+            mensaje += `Búsqueda: ${filtrosActuales.buscar}<br>`;
+        }
+        if (!mensaje) {
+            mensaje = '🌐 <em>Ninguno (todos los proveedores)</em>';
+        }
+        return mensaje;
+    }
 });
+</script>
+
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        ciudad: '{{ request.GET.ciudad }}',
+        categoria: '{{ request.GET.categoria }}',
+        buscar: '{{ request.GET.buscar }}'
+    };
+    var categorias = [
+        {% for cat in categorias %}
+            {id: '{{ cat.id_categoria }}', nombre: '{{ cat.nombre }}'},
+        {% endfor %}
+    ];
 </script>
 
 <!-- ESTILOS CSS PARA FILTROS -->
@@ -328,10 +375,6 @@ $(document).ready(function () {
     opacity: 0.75;
 }
 
-.dark-mode .close-filter-icon {
-    color: #ffffff !important;
-}
-
 td.text-center {
     vertical-align: middle;
 }
@@ -339,6 +382,16 @@ td.text-center {
 .alert-light {
     display: flex;
     align-items: center;
+}
+
+.btn-editar,
+.btn-eliminar {
+    transition: all 0.3s ease;
+}
+
+.btn-editar:hover,
+.btn-eliminar:hover {
+    transform: scale(1.1);
 }
 </style>
 

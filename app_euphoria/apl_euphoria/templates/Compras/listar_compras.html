@@ -9,12 +9,12 @@
         <h3 class="card-title mb-0">Tabla de compras</h3>
         {% if perms.apl_euphoria.add_compra %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_compra_excel' %}" class="btn btn-excel btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_compra_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_compras_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_compras_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -129,14 +129,13 @@
                         </span>
                     {% endif %}
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>   <!-- Ícono FUERA del flex container -->
-    <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-       style="right: 1rem; top: 50%; transform: translateY(-50%);"
-       data-bs-dismiss="alert"
-       aria-label="Close"
-       role="button"
-       tabindex="0"></i>
-</div>
+        <!-- Ícono FUERA del flex container -->
+        <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+           style="right: 1rem; top: 50%; transform: translateY(-50%);"
+           data-bs-dismiss="alert"
+           aria-label="Close"
+           role="button"
+           tabindex="0"></i>
             </div>
         </div>
         {% endif %}
@@ -144,7 +143,8 @@
         <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
             <thead>
                 <tr>
-                    <th></th> <th>ID</th>
+                    <th></th>
+                    <th>ID</th>
                     <th>Proveedor</th>
                     <th>Cantidad</th>
                     <th>Producto</th>
@@ -157,14 +157,15 @@
             <tbody>
                 {% for compra in object_list %}
                 <tr>
-                    <td></td> <td>{{ compra.id_compra }}</td>
+                    <td></td>
+                    <td>{{ compra.id_compra }}</td>
                     <td>{{ compra.proveedor }}</td>
                     <td class="text-center">{{ compra.cantidad }}</td>
-                    <td>{{ compra.producto}}</td>
+                    <td>{{ compra.producto }}</td>
                     <td>${{ compra.precio_unitario|floatformat:2 }}</td>
                     <td>{{ compra.fecha_compra|date:"d/m/Y" }}</td>
                     <td>{{ compra.administrador }}</td>
-                    <td class="text-center">
+                       <td class="text-center">
                         <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}"
                             class="btn btn-info btn-sm btn-editar" title="Editar"
                             data-url="{% url 'apl_euphoria:compra_editar' compra.id_compra %}">
@@ -223,36 +224,102 @@
             $('#filtro-form').submit();
         });
 
-        // Confirmaciones con SweetAlert2
-        $(document).on('click', '.btn-editar', function(e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            Swal.fire({
-                title: 'Editar Compra',
-                text: '¿Deseas editar esta compra?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, editar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
-        });
-
-        // Mostrar mensajes
+        // Mostrar mensajes de éxito
         {% if messages %}
         {% for message in messages %}
         Swal.fire({
             icon: 'success',
             title: '{{ message|escapejs }}',
             showConfirmButton: false,
-            timer: 2000
+            timer: 2000,
+            toast: true,
+            position: 'top-end'
         });
         {% endfor %}
         {% endif %}
+
+
+       
+
+        // EXPORTACIÓN CON FILTROS
+        $(document).on('click', '.export-btn', function(e) {
+            e.preventDefault();
+            var url = $(this).attr('href');
+            var format = $(this).data('format');
+            
+            var mensajeFiltros = construirMensajeFiltros();
+            
+            Swal.fire({
+                title: '📊 Confirmar Exportación',
+                html: `¿Estás seguro de exportar estas compras a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '✅ Sí, exportar',
+                cancelButtonText: '❌ Cancelar',
+                confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        });
+
+        function construirMensajeFiltros() {
+            var mensaje = '';
+            if (filtrosActuales.proveedor) {
+                var prov = proveedores.find(p => p.id == filtrosActuales.proveedor);
+                mensaje += `Proveedor: ${prov ? prov.nombre : filtrosActuales.proveedor}<br>`;
+            }
+            if (filtrosActuales.producto) {
+                var prod = productos.find(p => p.id == filtrosActuales.producto);
+                mensaje += `Producto: ${prod ? prod.nombre : filtrosActuales.producto}<br>`;
+            }
+            if (filtrosActuales.administrador) {
+                var admin = administradores.find(a => a.id == filtrosActuales.administrador);
+                mensaje += `Administrador: ${admin ? admin.nombre : filtrosActuales.administrador}<br>`;
+            }
+            if (filtrosActuales.periodo) {
+                var periodoTexto = {
+                    'hoy': 'Hoy',
+                    'semana': 'Última semana',
+                    'mes': 'Último mes',
+                    'trimestre': 'Último trimestre'
+                }[filtrosActuales.periodo] || filtrosActuales.periodo;
+                mensaje += `Periodo: ${periodoTexto}<br>`;
+            }
+            if (!mensaje) {
+                mensaje = '🌐 <em>Ninguno (todas las compras)</em>';
+            }
+            return mensaje;
+        }
+
+        
     });
+</script>
+
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        proveedor: '{{ filtros_actuales.proveedor }}',
+        producto: '{{ filtros_actuales.producto }}',
+        administrador: '{{ filtros_actuales.administrador }}',
+        periodo: '{{ filtros_actuales.periodo }}'
+    };
+    var proveedores = [
+        {% for prov in proveedores %}
+            {id: '{{ prov.id_proveedor }}', nombre: '{{ prov.nombre_Empresa }}'},
+        {% endfor %}
+    ];
+    var productos = [
+        {% for prod in productos %}
+            {id: '{{ prod.id_producto }}', nombre: '{{ prod.nombre }}'},
+        {% endfor %}
+    ];
+    var administradores = [
+        {% for admin in administradores %}
+            {id: '{{ admin.id_administrador }}', nombre: '{{ admin.nombre }}'},
+        {% endfor %}
+    ];
 </script>
 
 <!-- ESTILOS CSS PARA FILTROS -->
@@ -280,7 +347,6 @@
     border: 1px solid #ced4da;
 }
 
-/* CAMBIO 1: Alineación perfecta del botón Limpiar */
 .btn-secondary {
     height: 42px;
     display: flex;
@@ -289,7 +355,6 @@
     padding: 0.5rem 0.75rem;
 }
 
-/* Centrado de contenido */
 td.text-center {
     vertical-align: middle;
 }
@@ -297,6 +362,16 @@ td.text-center {
 .alert-light {
     display: flex;
     align-items: center;
+}
+
+.btn-editar,
+.btn-eliminar {
+    transition: all 0.3s ease;
+}
+
+.btn-editar:hover,
+.btn-eliminar:hover {
+    transform: scale(1.1);
 }
 </style>
 

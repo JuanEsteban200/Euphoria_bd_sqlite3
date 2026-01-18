@@ -141,7 +141,11 @@
     cursor: pointer;
     padding: 8px;
 }
-
+.menu-toggle:focus {
+    outline: 2px solid rgba(255,255,255,0.9);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
 /* ============================================
    MENSAJES
    ============================================ */
@@ -367,29 +371,30 @@
 
     .user-profile-dropdown {
       position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      width: 300px;
-      background: #ffffff; /* Fondo blanco sólido */
-      border: 2px solid #e5e7eb; /* Borde gris claro */
+      top: calc(100% + 8px);        /* desplegar hacia abajo */
+      left: 50%;                   /* centrar respecto al botón */
+      transform: translateX(-50%) translateY(-10px); /* centrado y pequeño offset inicial */
+      min-width: 220px;
+      max-width: 360px;
+      width: auto;
+      background: #ffffff; /* mantener color por defecto */
+      border: 2px solid #e5e7eb;
       border-radius: 12px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-      z-index: 10000;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      z-index: 10001;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(-10px);
-      transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
       pointer-events: none;
-      overflow: visible; /* Asegurar que todo sea visible */
+      overflow: visible;
     }
 
     .user-profile-dropdown.show {
       visibility: visible;
       opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateX(-50%) translateY(0);
       pointer-events: auto;
-      display: block; /* Agregado para compatibilidad */
+      display: block;
     }
 
     .dropdown-header {
@@ -683,541 +688,256 @@
 /* Responsive */
 @media (max-width: 768px) {
   .user-profile-dropdown {
-    width: 260px;
-    right: -20px;
+    /* En móvil mantener centrado debajo del botón, ocupar un poco más de ancho si cabe */
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    width: min(92vw, 320px);
+    right: auto;
   }
 
-  .user-info {
+  /* SIEMPRE mostrar el botón hamburguesa en pantallas pequeñas */
+  .menu-toggle {
+    display: block !important;
+    z-index: 10002;
+    background: transparent;
+    position: relative;
+  }
+
+  /* Ocultar el nav por defecto en mobile */
+  .nav-container {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
     display: none;
-  }
-
-  .user-profile-btn {
-    padding: 8px;
-  }
-}
-
-@media (max-width: 640px) {
-  .modal {
-    padding: 12px;
-  }
-
-  .modal-content {
-    max-width: 100%;
-    max-height: 95vh; /* Aumentar altura máxima en móviles */
-  }
-
-  .modal-body {
-    padding: 16px; /* Reducir padding */
-    max-height: calc(95vh - 140px); /* Ajustar altura máxima */
-  }
-
-  .cliente-info {
     flex-direction: column;
-    text-align: center;
-    gap: 12px;
-    padding: 16px; /* Reducir padding */
-    margin-bottom: 16px; /* Reducir margen */
+    align-items: stretch;
+    padding: 15px 3%;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(54,79,107,0.98) 0%, rgba(166,109,212,0.98) 100%);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    z-index: 10001;
+    animation: slideDown 0.3s ease;
   }
 
-  .cliente-avatar {
-    width: 48px; /* Reducir tamaño del avatar */
-    height: 48px;
-    font-size: 18px; /* Reducir fuente */
-    margin: 0 auto; /* Centrar */
+  /* Mostrar nav cuando tiene la clase active */
+  .nav-container.active {
+    display: flex !important;
   }
 
-  .cliente-datos .data-row {
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nav-links {
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 8px; /* Reducir margen entre filas */
-    align-items: center;
+    gap: 0;
+    margin: 0;
+    width: 100%;
   }
 
-  .data-label {
-    flex: none;
-    width: auto;
-    font-size: 12px; /* Reducir fuente */
-    text-align: center;
+  .nav-link {
+    padding: 14px 16px;
+    border-radius: 8px;
+    color: #ffffff;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    transition: background 0.2s ease;
   }
 
-  .data-value {
-    font-size: 13px; /* Reducir fuente */
-    text-align: center;
-    word-break: break-word;
+  .nav-link:hover {
+    background: rgba(255,255,255,0.12);
+    transform: none;
   }
 
-  .modal-header {
-    padding: 16px; /* Reducir padding */
+  /* Animación del botón hamburguesa cuando está abierto */
+  .menu-toggle.is-open i {
+    transform: rotate(90deg);
+    transition: transform 0.3s ease;
   }
 
-  .modal-title {
-    font-size: 18px; /* Reducir fuente */
+  .menu-toggle i {
+    transition: transform 0.3s ease;
   }
 
-  .modal-footer {
-    padding: 16px; /* Reducir padding */
-    flex-direction: column; /* Apilar botones verticalmente */
+  /* Ajustar otros elementos del header en móvil */
+  .search-container {
+    display: none; /* Ocultar búsqueda en móvil para dar espacio */
+  }
+
+  .header-actions {
     gap: 8px;
   }
 
-  .btn {
-    width: 100%; /* Botones full-width */
-    justify-content: center;
+  .action-btn span {
+    display: none; /* Ocultar texto de botones, solo iconos */
+  }
+
+  .action-btn {
+    padding: 10px 12px;
+  }
+}
+
+/* Pantallas muy pequeñas */
+@media (max-width: 480px) {
+  .header {
+    padding: 10px 2%;
+    min-height: 60px;
+  }
+
+  .logo img {
+    height: 45px;
+  }
+
+  .menu-toggle {
+    font-size: 20px;
+    padding: 6px;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    font-size: 14px;
   }
 }
 
 /* ...existing code... */
 
-    /* Formulario */
-    .form-section {
-      margin-top: 24px;
-      transition: opacity 0.3s ease;
-      margin: 0 auto;         /* lo centra */
-      max-width: 400px;       /* ancho máximo */
-      padding: 20px;          /* espacio interior */
-      transition: opacity 0.3s ease;
-    }
-
-    .form-hidden {
-      display: none;
-      opacity: 0;
-    }
-
-    .form-unavailable {
-      color: #6b7280;
-      text-align: center;
-      padding: 20px;
-      background: #f9fafb;
-      border-radius: 8px;
-      border: 1px solid #e5e7eb;
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #1f2937;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid #e5e7eb;
-    }
-
-    .form-row {
-      margin-bottom: 16px;
-    }
-
-    .field-label {
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 8px;
-      display: block;
-      color: #374151;
-    }
-
-    .field-required {
-      color: #ef4444;
-    }
-
-    /* Estilos para inputs */
-    .form-row input[type="text"],
-    .form-row input[type="email"],
-    .form-row input[type="tel"],
-    .form-row select,
-    .form-row textarea {
-      width: 100%;
-      padding: 12px 16px;
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 14px;
-      color: #374151;
-      background: #ffffff;
-      transition: all 0.2s;
-      box-sizing: border-box;
-    }
-
-    .form-row input:focus,
-    .form-row select:focus,
-    .form-row textarea:focus {
-      outline: none;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-
-    .form-row input:hover,
-    .form-row select:hover {
-      border-color: #d1d5db;
-    }
-
-    /* Área de texto grande */
-    .form-textarea {
-      min-height: 100px;
-      padding: 12px 16px;
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      width: 100%;
-      font-size: 14px;
-      color: #374151;
-      resize: vertical;
-      box-sizing: border-box;
-    }
-
-    /* Errores */
-    .field-error {
-      color: #ef4444;
-      font-size: 13px;
-      margin-top: 4px;
-      display: block;
-    }
-
-    /* Botones */
-    .modal-footer {
-      padding: 20px 24px;
-      border-top: 1px solid #e5e7eb;
-      background: #fafbfc;
-      display: flex;
-      gap: 12px;
-      justify-content: flex-end;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-update {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-      color: #fff;
-    }
-
-    .btn-update:hover {
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: #6b7280;
-      border: 2px solid #e5e7eb;
-    }
-
-    .btn-secondary:hover {
-      background: #f9fafb;
-      border-color: #d1d5db;
-      color: #374151;
-    }
-
-    /* Mensajes */
-    .msg {
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      transition: opacity 0.3s ease;
-    }
-
-    .msg.success {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-
-    .msg.error {
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-    }
-
-  /* ============================================
-     RESPONSIVE DESIGN
-     ============================================ */
-  @media (max-width: 1024px) {
-    .header {
-      padding: 12px 3%;
-      min-height: 70px;
-    }
-
-    .search-container {
-      width: 300px;
-    }
-
-    .nav-links {
-      gap: 15px;
-    }
-
-    .nav-link {
-      font-size: 15px;
-      padding: 8px 12px;
-    }
+/* ============================================
+   NAV RESPONSIVE / BOTÓN HAMBURGUESA
+   ============================================ */
+@media (max-width: 768px) {
+  /* SIEMPRE mostrar el botón hamburguesa en pantallas pequeñas */
+  .menu-toggle {
+    display: block !important;
+    z-index: 10002;
+    background: transparent;
+    position: relative;
   }
 
-  @media (max-width: 768px) {
-    .header {
-      padding: 10px 20px;
-      min-height: 65px;
-      gap: 10px;
-    }
-
-    .logo img {
-      height: 50px;
-    }
-
-    .search-container {
-      display: none;
-    }
-
-    .nav-container {
-      position: fixed;
-      top: 65px;
-      left: 0;
-      right: 0;
-      background: #D14D8B;
-      flex-direction: column;
-      padding: 20px;
-      transform: translateX(-100%);
-      transition: transform 0.3s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .nav-container.active {
-      transform: translateX(0);
-    }
-
-    .nav-links {
-      flex-direction: column;
-      gap: 10px;
-      margin: 0;
-      width: 100%;
-    }
-
-    .nav-link {
-      width: 100%;
-      text-align: left;
-      padding: 12px 16px;
-      font-size: 16px;
-    }
-
-    .menu-toggle {
-      display: block;
-    }
-
-    .messages-container {
-      top: 75px;
-      right: 16px;
-      max-width: calc(100% - 32px);
-    }
-
-    .msg {
-      padding: 14px 16px;
-      font-size: 13px;
-    }
-
-    .user-profile-dropdown {
-      width: 280px;
-      right: 0;
-      left: auto;
-    }
-
-    .user-info {
-      display: none;
-    }
-
-    .user-profile-btn {
-      padding: 6px 8px;
-    }
-
-    .user-avatar {
-      width: 36px;
-      height: 36px;
-    }
-
-    .avatar-initials {
-      font-size: 14px;
-    }
-
-    .modal-content {
-      max-width: 95%;
-      border-radius: 12px;
-    }
-
-    .modal-header {
-      padding: 20px;
-    }
-
-    .modal-title {
-      font-size: 18px;
-    }
-
-    .modal-body {
-      padding: 20px;
-    }
-
-    .cliente-info {
-      padding: 20px;
-      gap: 12px;
-    }
-
-    .cliente-avatar {
-      width: 56px;
-      height: 56px;
-      font-size: 22px;
-    }
-
-    .data-label {
-      flex: 0 0 90px;
-      font-size: 12px;
-    }
-
-    .data-value {
-      font-size: 13px;
-    }
-
-    .modal-footer {
-      padding: 16px 20px;
-      gap: 10px;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      font-size: 13px;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .messages-container {
-      top: 60px;
-      right: 12px;
-      left: 12px;
-      width: auto;
-      max-width: none;
-    }
-
-    .msg {
-      padding: 12px 14px;
-      font-size: 12px;
-      gap: 10px;
-    }
-
-    .msg::before {
-      font-size: 18px;
-      width: 24px;
-      height: 24px;
-    }
-
-    .modal {
-      padding: 12px;
-    }
-
-    .modal-content {
-      max-width: 100%;
-      border-radius: 12px;
-    }
-
-    .modal-header {
-      padding: 16px;
-    }
-
-    .modal-title {
-      font-size: 16px;
-    }
-
-    .modal-body {
-      padding: 16px;
-      max-height: calc(90vh - 160px);
-    }
-
-    .cliente-info {
-      flex-direction: column;
-      text-align: center;
-      align-items: center;
-      padding: 16px;
-    }
-
-    .cliente-datos .data-row {
-      flex-direction: column;
-      gap: 4px;
-      text-align: center;
-    }
-
-    .data-label {
-      width: 100%;
-      flex: none;
-    }
-
-    .modal-footer {
-      flex-direction: column;
-      padding: 16px;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 12px 20px;
-    }
-
-  .user-profile-dropdown {
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%);
-    width: 95vw;
-    min-width: 220px;
-    max-width: 300px;
-    margin-top: 10px;
-    border-radius: 14px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-    z-index: 9999;
+  /* Ocultar el nav por defecto en mobile */
+  .nav-container {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: 100%;
     display: none;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 15px 3%;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(54,79,107,0.98) 0%, rgba(166,109,212,0.98) 100%);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    z-index: 10001;
+    animation: slideDown 0.3s ease;
   }
-  .user-profile-dropdown.show {
+
+  /* Mostrar nav cuando tiene la clase active */
+  .nav-container.active {
+    display: flex !important;
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  .nav-link {
+    padding: 14px 16px;
+    border-radius: 8px;
+    color: #ffffff;
     display: block;
-  }
-  }
-
-  @media (max-width: 480px) {
-    .modal-content {
-      max-height: 95vh;
-    }
-
-    .modal-body {
-      max-height: calc(95vh - 160px);
-    }
-
-    .cliente-avatar {
-      width: 48px;
-      height: 48px;
-      font-size: 20px;
-    }
-
-    .user-avatar {
-      width: 32px;
-      height: 32px;
-    }
-
-    .avatar-initials {
-      font-size: 12px;
-    }
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    transition: background 0.2s ease;
   }
 
+  .nav-link:hover {
+    background: rgba(255,255,255,0.12);
+    transform: none;
+  }
 
+  /* Animación del botón hamburguesa cuando está abierto */
+  .menu-toggle.is-open i {
+    transform: rotate(90deg);
+    transition: transform 0.3s ease;
+  }
 
-  /* ============================================
+  .menu-toggle i {
+    transition: transform 0.3s ease;
+  }
+
+  /* Ajustar otros elementos del header en móvil */
+  .search-container {
+    display: none; /* Ocultar búsqueda en móvil para dar espacio */
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .action-btn span {
+    display: none; /* Ocultar texto de botones, solo iconos */
+  }
+
+  .action-btn {
+    padding: 10px 12px;
+  }
+}
+
+/* Pantallas muy pequeñas */
+@media (max-width: 480px) {
+  .header {
+    padding: 10px 2%;
+    min-height: 60px;
+  }
+
+  .logo img {
+    height: 45px;
+  }
+
+  .menu-toggle {
+    font-size: 20px;
+    padding: 6px;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+
+/* ...existing code... */
+
+/* ============================================
      MEJORAS DE ACCESIBILIDAD
      ============================================ */
   @media (prefers-reduced-motion: reduce) {
@@ -1474,4 +1194,3 @@
       right: -20px;
     }
   }
-

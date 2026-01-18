@@ -29,6 +29,7 @@ from django.conf import settings
 from xhtml2pdf import pisa
 import time
 import os
+from apl_euphoria.Views.ventas.views import crear_pago_desde_pedido  # <-- importar helper existente
 
 # === MODELOS ===
 from apl_euphoria.models import Cliente, Vendedor, MetodoPago, Estado, Producto
@@ -36,7 +37,6 @@ from carrito.models import PedidoCarrito, DetallePedidoCarrito
 from carrito.forms import PedidoCarritoAdminForm
 
 logger = logging.getLogger(__name__)
-
 
 def render_to_pdf(template_src, context_dict={}):
     template = render_to_string(template_src, context_dict)
@@ -58,92 +58,64 @@ class DecimalEncoder(DjangoJSONEncoder):
 # ===================== FUNCIÓN PARA GENERAR FACTURA AUTOMÁTICA (PARA PEDIDOS) =====================
 def generar_factura_automatica_pedido(pedido, request=None):
     """
-    Función reutilizable para generar factura automática cuando un pedido se marca como pagado
+    Función reutilizable para generar factura automática cuando un pedido se marca como pagado.
+    Idempotente: si ya existe factura para la venta asociada devuelve la existente.
+    El envío de correo y tareas pesadas se ejecutan después del commit (transaction.on_commit).
     """
     try:
-        # Verificar si ya existe una factura para este pedido (a través de la venta asociada)
-        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
-            # Buscar la venta asociada a este pedido
-            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
-            if venta_asociada and Factura.objects.filter(venta=venta_asociada).exists():
-                if request:
-                    messages.warning(request, f'Ya existe una factura para el pedido #{pedido.id}')
-                return Factura.objects.get(venta=venta_asociada)
+        # Buscar/crear la venta asociada
+        venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+        if not venta_asociada:
+            ultima_venta = Venta.objects.all().order_by('-id_venta').first()
+            num = (ultima_venta.id_venta + 1) if ultima_venta else 1
+            venta_asociada = Venta.objects.create(
+                id_vendedor=None,
+                id_cliente=getattr(pedido, 'cliente', None),
+                metodo_pago=getattr(pedido, 'metodo_pago', ''),
+                total=getattr(pedido, 'total', Decimal('0.00')),
+                fecha=timezone.now().date(),
+                estado_pago='PA',
+                id_pedido_web=pedido
+            )
+            pedido.venta_generada = True
+            pedido.save(update_fields=['venta_generada'])
 
-        # Obtener datos del cliente
-        cliente = pedido.cliente
-        nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
+        # Si ya existe factura para esa venta, devolverla (evitar duplicados)
+        factura_existente = Factura.objects.filter(venta=venta_asociada).first()
+        if factura_existente:
+            if request:
+                messages.info(request, f'Ya existe la factura {factura_existente.numero_factura} para este pedido.')
+            return factura_existente
 
-        # Intentar obtener email de diferentes formas
+        # Preparar datos de factura
+        cliente = getattr(pedido, 'cliente', None)
+        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
         email = None
         if hasattr(pedido, 'email') and pedido.email:
             email = pedido.email
         elif cliente:
-            if hasattr(cliente, 'email') and cliente.email:
-                email = cliente.email
-            elif hasattr(cliente, 'user') and cliente.user and hasattr(cliente.user, 'email'):
-                email = cliente.user.email
+            email = getattr(cliente, 'email', None) or getattr(getattr(cliente, 'user', None), 'email', None)
 
-        # Intentar obtener identificación
-        identificacion = ""
+        identificacion = ''
         if cliente:
-            if hasattr(cliente, 'identificacion') and cliente.identificacion:
-                identificacion = cliente.identificacion
-            elif hasattr(cliente, 'numero_documento'):
-                identificacion = cliente.numero_documento
+            identificacion = getattr(cliente, 'identificacion', '') or getattr(cliente, 'numero_documento', '') or ''
 
-        # Calcular subtotal, impuesto y total (IVA 19%)
-        total_pedido = pedido.total if hasattr(pedido, 'total') else Decimal('0.00')
-        subtotal = total_pedido / Decimal('1.19')
+        total_pedido = getattr(pedido, 'total', Decimal('0.00'))
+        subtotal = (total_pedido / Decimal('1.19')) if total_pedido else Decimal('0.00')
         impuesto = total_pedido - subtotal
 
-        # Generar número de factura secuencial
-        ultima_factura = Factura.objects.order_by('-id').first()
-        if ultima_factura and ultima_factura.numero_factura:
+        # Generar número secuencial de factura
+        ultima_factura = Factura.objects.order_by('-id_factura').first()
+        if ultima_factura and getattr(ultima_factura, 'numero_factura', None):
             try:
-                # Extraer número de formato FACT-0001
-                ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
+                ultimo_numero = int(ultima_factura.numero_factura.split('-')[-1])
                 nuevo_numero = f"FACT-{ultimo_numero + 1:04d}"
-            except (IndexError, ValueError):
+            except Exception:
                 nuevo_numero = f"FACT-{Factura.objects.count() + 1:04d}"
         else:
             nuevo_numero = "FACT-0001"
 
-        # Primero necesitamos crear o obtener la venta asociada al pedido
-        venta_asociada = None
-        if hasattr(pedido, 'venta_generada') and pedido.venta_generada:
-            # Ya existe una venta generada, buscarla
-            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
-        else:
-            # Crear la venta automáticamente
-            ultima_venta = Venta.objects.all().order_by('-id_venta').first()
-            num = (ultima_venta.id_venta + 1) if ultima_venta else 1
-
-            venta_asociada = Venta.objects.create(
-                id_vendedor=None,
-                id_cliente=cliente,
-                metodo_pago=pedido.metodo_pago if hasattr(pedido, 'metodo_pago') else '',
-                total=total_pedido,
-                fecha=timezone.now().date(),
-                estado_pago='PA',  # Marcamos como pagado
-                id_pedido_web=pedido
-            )
-
-            # Copiar detalles del pedido a la venta
-            for detalle_pedido in pedido.detalles.all():
-                DetalleVenta.objects.create(
-                    venta=venta_asociada,
-                    producto=detalle_pedido.producto,
-                    cantidad=detalle_pedido.cantidad,
-                    precio_unitario=detalle_pedido.precio_unitario,
-                    subtotal=detalle_pedido.subtotal or (detalle_pedido.cantidad * detalle_pedido.precio_unitario)
-                )
-
-            # Marcar el pedido como con venta generada
-            pedido.venta_generada = True
-            pedido.save(update_fields=['venta_generada'])
-
-        # Crear la factura asociada a la venta
+        # Crear factura (esto se hace dentro de la transacción del llamador)
         factura = Factura.objects.create(
             venta=venta_asociada,
             numero_factura=nuevo_numero,
@@ -154,8 +126,19 @@ def generar_factura_automatica_pedido(pedido, request=None):
             impuesto=impuesto,
             total=total_pedido,
             fecha_emision=timezone.now(),
-            estado='no_enviada'  # Por defecto no enviada
+            estado='no_enviada'
         )
+
+        # Enviar correo y tareas pesadas SOLO después del commit para evitar errores dentro del atomic
+        def _enviar_factura_post_commit():
+            try:
+                if factura.email:
+                    from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
+                    enviar_factura_pedido_web_por_email(factura, request=request, es_reenvio=False)
+            except Exception as e:
+                logger.exception(f"Error enviando factura por correo tras commit: {e}")
+
+        transaction.on_commit(_enviar_factura_post_commit)
 
         if request:
             messages.info(request, f'Factura {nuevo_numero} generada automáticamente para pedido #{pedido.id}')
@@ -163,9 +146,9 @@ def generar_factura_automatica_pedido(pedido, request=None):
         return factura
 
     except Exception as e:
+        logger.exception(f"Error al generar factura automática para pedido {getattr(pedido, 'id', 'N/A')}: {e}")
         if request:
             messages.error(request, f'Error al generar factura automática para pedido: {str(e)}')
-        print(f"Error generando factura automática para pedido: {e}")
         return None
 
 
@@ -213,7 +196,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_inicio.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-
+                    
                 from_date = timezone.datetime(year, month, day, 0, 0, 0)
                 # Asegurarnos de que tenga zona horaria
                 from_date = timezone.make_aware(from_date, timezone.get_current_timezone())
@@ -233,7 +216,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_fin.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-
+                    
                 to_date = timezone.datetime(year, month, day, 23, 59, 59)
                 # Asegurarnos de que tenga zona horaria
                 to_date = timezone.make_aware(to_date, timezone.get_current_timezone())
@@ -316,11 +299,11 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
         context['per_page'] = self.request.GET.get('per_page', '10')
-
+        
         # === CONVERTIR FECHAS AL FORMATO HTML5 (YYYY-MM-DD) SI VIENEN EN OTRO FORMATO ===
         fecha_inicio = self.request.GET.get('fecha_inicio', '')
         fecha_fin = self.request.GET.get('fecha_fin', '')
-
+        
         if fecha_inicio:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_inicio:
@@ -333,7 +316,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                 context['fecha_inicio_formateada'] = fecha_inicio
         else:
             context['fecha_inicio_formateada'] = ''
-
+            
         if fecha_fin:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_fin:
@@ -349,7 +332,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
 
         # === INFO PARA PAGINACIÓN ===
         if self.request.GET.get('estado') or self.request.GET.get('estado_pago') or \
-                self.request.GET.get('fecha_inicio') or self.request.GET.get('fecha_fin'):
+           self.request.GET.get('fecha_inicio') or self.request.GET.get('fecha_fin'):
             context['filtros_aplicados'] = True
 
         return context
@@ -405,8 +388,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         else:
             context['detalles_existentes'] = json.dumps([], cls=DecimalEncoder)
 
-        campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia',
-                            'estado_pago']
+        campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia', 'estado_pago']
         if self.object.estado_envio == 'pendiente':
             campos_editables.append('detalles')
         context['campos_editables'] = json.dumps(campos_editables)
@@ -468,13 +450,45 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # NUEVO: GENERAR FACTURA SI EL PEDIDO CAMBIA A PAGADO
                 # ===================================================================
                 if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
-                    generar_factura_automatica_pedido(pedido, self.request)
+                    factura_generada = generar_factura_automatica_pedido(pedido, self.request)
+
+                    # Crear registro de pago asociado al pedido después del commit para evitar errores inside atomic
+                    def _crear_pago_post_commit():
+                        try:
+                            # Evitar que crear_pago_desde_pedido añada mensajes al usuario (por ejemplo "Pago realizado exitosamente").
+                            # Se parchean temporalmente las funciones de mensajes para que no registren notificaciones.
+                            import django.contrib.messages as messages_mod
+                            orig_success = getattr(messages_mod, 'success', None)
+                            orig_info = getattr(messages_mod, 'info', None)
+                            orig_warning = getattr(messages_mod, 'warning', None)
+
+                            def _noop(*args, **kwargs):
+                                return None
+
+                            messages_mod.success = _noop
+                            messages_mod.info = _noop
+                            messages_mod.warning = _noop
+
+                            try:
+                                crear_pago_desde_pedido(pedido, self.request)
+                            finally:
+                                # Restaurar las funciones originales de mensajes
+                                if orig_success is not None:
+                                    messages_mod.success = orig_success
+                                if orig_info is not None:
+                                    messages_mod.info = orig_info
+                                if orig_warning is not None:
+                                    messages_mod.warning = orig_warning
+                        except Exception as e:
+                            logger.exception(f"Error creando pago desde pedido tras commit: {e}")
+
+                    transaction.on_commit(_crear_pago_post_commit)
                 # ===================================================================
 
                 # ===================================================================
                 # DEBUG
                 # ===================================================================
-                print("\n" + "=" * 80)
+                print("\n" + "="*80)
                 print("DEBUG ENVÍO DE CORREO Y FACTURACIÓN")
                 print(f"Guía: '{pedido.numero_guia}'")
                 print(f"Empresa: '{pedido.empresa_envio}'")
@@ -483,13 +497,13 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 print(f"venta_generada: {pedido.venta_generada}")
                 print(f"Email cliente: '{pedido.email}'")
                 print(f"Número pedido: '{pedido.numero_pedido}'")
-                print("=" * 80)
+                print("="*80)
 
                 # ===================================================================
                 # FACTURA AUTOMÁTICA + CORREO (FACTURA 100% IGUAL A LA DE VENTAS)
                 # ===================================================================
-                if (pedido.numero_guia and pedido.empresa_envio and
-                        pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
+                if (pedido.numero_guia and pedido.empresa_envio and 
+                    pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
                     print("→ CONDICIONES CUMPLIDAS → GENERANDO FACTURA AUTOMÁTICA")
 
@@ -511,26 +525,20 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         from reportlab.lib import colors
 
                         pdf_buffer = BytesIO()
-                        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, rightMargin=50, leftMargin=50,
-                                                topMargin=40, bottomMargin=40)
+                        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
                         elements = []
                         styles = getSampleStyleSheet()
 
                         color_morado_header = colors.HexColor("#6A3969")
                         color_borde = colors.HexColor('#CCCCCC')
 
-                        style_title = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, alignment=1,
-                                                     spaceAfter=7, fontName='Helvetica-Bold')
-                        style_info = ParagraphStyle('Info', parent=styles['Normal'], fontSize=10, alignment=1,
-                                                    spaceAfter=2)
-                        style_section = ParagraphStyle('Section', parent=styles['Normal'], fontSize=11,
-                                                       fontName='Helvetica-Bold', spaceBefore=10, spaceAfter=8)
+                        style_title = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, alignment=1, spaceAfter=7, fontName='Helvetica-Bold')
+                        style_info = ParagraphStyle('Info', parent=styles['Normal'], fontSize=10, alignment=1, spaceAfter=2)
+                        style_section = ParagraphStyle('Section', parent=styles['Normal'], fontSize=11, fontName='Helvetica-Bold', spaceBefore=10, spaceAfter=8)
                         style_normal = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=10, spaceAfter=3)
-                        style_total = ParagraphStyle('Total', parent=styles['Normal'], fontSize=12, alignment=2,
-                                                     fontName='Helvetica-Bold')
+                        style_total = ParagraphStyle('Total', parent=styles['Normal'], fontSize=12, alignment=2, fontName='Helvetica-Bold')
                         style_notes = ParagraphStyle('Notes', parent=styles['Normal'], fontSize=9, leading=12)
-                        style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9,
-                                                       textColor=colors.HexColor('#8B4789'), alignment=2)
+                        style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
 
                         # Logo
                         logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
@@ -549,16 +557,14 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         elements.append(Spacer(1, 15))
 
                         # Línea divisoria
-                        elements.append(
-                            Table([['']], colWidths=[500], style=[('LINEABOVE', (0, 0), (0, 0), 1, color_borde)]))
+                        elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0,0), (0,0), 1, color_borde)]))
                         elements.append(Spacer(1, 12))
 
                         # Datos del pedido
                         elements.append(Paragraph("DATOS DEL PEDIDO", style_section))
                         info_izq = f"Número Pedido: {pedido.numero_pedido}<br/>Fecha: {fecha}<br/>Vendedor: EUPHORIA - Venta Online"
                         info_der = f"Método de pago: {pedido.get_metodo_pago_display()}<br/>Empresa envío: {pedido.empresa_envio or '—'}<br/>Guía: {pedido.numero_guia or 'Pendiente'}"
-                        elements.append(Table([[Paragraph(info_izq, style_normal), Paragraph(info_der, style_normal)]],
-                                              colWidths=[250, 250]))
+                        elements.append(Table([[Paragraph(info_izq, style_normal), Paragraph(info_der, style_normal)]], colWidths=[250, 250]))
                         elements.append(Spacer(1, 15))
 
                         # Cliente
@@ -580,29 +586,27 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
 
                         table = Table(data, colWidths=[90, 140, 70, 100, 100])
                         table.setStyle(TableStyle([
-                            ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
-                            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                            ('GRID', (0, 0), (-1, -1), 0.5, color_borde),
-                            ('ALIGN', (2, 1), (-1, -1), 'RIGHT'),
+                            ('BACKGROUND', (0,0), (-1,0), color_morado_header),
+                            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+                            ('GRID', (0,0), (-1,-1), 0.5, color_borde),
+                            ('ALIGN', (2,1), (-1,-1), 'RIGHT'),
                         ]))
                         elements.append(table)
                         elements.append(Spacer(1, 15))
 
                         # Total
-                        elements.append(Table([['', ''], ['Total:', f"${pedido.total:,.2f}"]], colWidths=[400, 100],
-                                              style=TableStyle([
-                                                  ('LINEABOVE', (1, 1), (1, 1), 1, color_borde),
-                                                  ('ALIGN', (1, 1), (1, 1), 'RIGHT'),
-                                                  ('FONTNAME', (0, 1), (1, 1), 'Helvetica-Bold'),
-                                                  ('FONTSIZE', (0, 1), (1, 1), 12),
-                                              ])))
+                        elements.append(Table([['', ''], ['Total:', f"${pedido.total:,.2f}"]], colWidths=[400, 100], style=TableStyle([
+                            ('LINEABOVE', (1,1), (1,1), 1, color_borde),
+                            ('ALIGN', (1,1), (1,1), 'RIGHT'),
+                            ('FONTNAME', (0,1), (1,1), 'Helvetica-Bold'),
+                            ('FONTSIZE', (0,1), (1,1), 12),
+                        ])))
                         elements.append(Spacer(1, 25))
 
                         # Footer
                         notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
                         empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
-                        elements.append(Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]],
-                                              colWidths=[280, 220]))
+                        elements.append(Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220]))
 
                         # Borde rosa delgado
                         def draw_border(canvas, doc):
@@ -699,11 +703,11 @@ def crear_venta_desde_pedido(pedido_carrito):
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
-
+        
         # Cambiamos el estado activo
         pedido.activo = not pedido.activo
         pedido.save(update_fields=['activo'])
-
+        
         accion = "reactivado" if pedido.activo else "desactivado"
         messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')
@@ -809,8 +813,7 @@ class PedidoJSONView(LoginRequiredMixin, View):
         pedido_completo = {
             'id': pedido.id,
             'numero_pedido': getattr(pedido, 'numero_pedido', f'PED{pedido.id}'),
-            'nombre_completo': pedido.cliente.nombre_completo if pedido.cliente else getattr(pedido, 'nombre_completo',
-                                                                                             '') or '',
+            'nombre_completo': pedido.cliente.nombre_completo if pedido.cliente else getattr(pedido, 'nombre_completo', '') or '',
             'telefono': pedido.telefono or (pedido.cliente.telefono if getattr(pedido, 'cliente', None) else ''),
             'email': pedido.email or (pedido.cliente.email if getattr(pedido, 'cliente', None) else ''),
             'direccion': pedido.direccion or '',
@@ -822,8 +825,7 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'total': float(total),
             'fecha_creacion': pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
             'metodo_pago': pedido.metodo_pago,
-            'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (
-                        pedido.metodo_pago or ''),
+            'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (pedido.metodo_pago or ''),
             'estado_pago': pedido.estado_pago,
             'empresa_envio': pedido.empresa_envio or '',
             'numero_guia': pedido.numero_guia or '',
