@@ -336,22 +336,22 @@ def usuarios_datatable_json(request):
         acciones_html = f'''
             <div class="btn-group" role="group">
                 <a class="btn btn-sm btn-primary"
-                   href="/usuarios/{user.pk}/editar/"
+                   href="/gestion/usuarios/{user.pk}/editar/"
                    title="Editar usuario">
                     <i class="fas fa-edit"></i>
                 </a>
                 <a class="btn btn-sm {'btn-warning' if user.is_active else 'btn-success'}"
-                   href="/usuarios/{user.pk}/toggle-active/"
+                   href="/gestion/usuarios/{user.pk}/toggle-active/"
                    title="{'Desactivar' if user.is_active else 'Activar'} usuario">
                     <i class="fas {'fa-user-slash' if user.is_active else 'fa-user-check'}"></i>
                 </a>
                 <a class="btn btn-sm btn-info"
-                   href="/usuarios/{user.pk}/reset-password/"
+                   href="/gestion/usuarios/{user.pk}/reset-password/"
                    title="Restablecer contraseña">
                     <i class="fas fa-key"></i>
                 </a>
                 <button class="btn btn-sm btn-danger btn-eliminar"
-                        data-url="/usuarios/{user.pk}/eliminar/"
+                        data-url="/gestion/usuarios/{user.pk}/eliminar/"
                         data-username="{user.username}"
                         title="Eliminar usuario">
                     <i class="fas fa-trash-alt"></i>
