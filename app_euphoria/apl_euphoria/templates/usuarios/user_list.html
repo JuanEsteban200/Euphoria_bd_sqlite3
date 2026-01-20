@@ -4,6 +4,9 @@
 {% block title %}Lista de Usuarios - Euphoria{% endblock %}
 
 {% block content %}
+        <!-- CSRF Token oculto para peticiones AJAX -->
+{% csrf_token %}
+
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Lista de Usuarios</h3>
@@ -61,6 +64,34 @@
 
 <!-- Script para DataTable + SweetAlert -->
 <script>
+    // Función para obtener el CSRF token de las cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // Configurar AJAX para enviar CSRF token en todas las peticiones
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!(/^http:.*/.test(settings.url) || /^https:.*/.test(settings.url))) {
+                // Solo enviar el token para mismas URLs de origen
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            }
+        }
+    });
+
     $(document).ready(function () {
             console.log('=== Inicializando DataTable ===');
 
@@ -158,8 +189,7 @@
                     url: url,
                     type: 'GET',
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -189,6 +219,8 @@
                 var url = $(this).data('url');
                 var username = $(this).data('username');
 
+                console.log('Intentando eliminar usuario:', username, 'URL:', url);
+
                 Swal.fire({
                     title: '¿Estás seguro?',
                     html: `¿Deseas eliminar al usuario <strong>${username}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer</small>`,
@@ -201,29 +233,42 @@
                     reverseButtons: true
                 }).then((result) => {
                     if (result.isConfirmed) {
+                        console.log('Confirmado, enviando petición POST a:', url);
+
                         // Realizar petición AJAX para eliminar
                         $.ajax({
                             url: url,
                             type: 'POST',
                             headers: {
-                                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val(),
-                                'X-Requested-With': 'XMLHttpRequest'
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRFToken': csrftoken
                             },
                             success: function(response) {
+                                console.log('Respuesta exitosa:', response);
                                 Swal.fire({
                                     icon: 'success',
                                     title: 'Usuario eliminado',
-                                    text: 'El usuario ha sido eliminado correctamente',
+                                    text: response.message || 'El usuario ha sido eliminado correctamente',
                                     timer: 2000,
                                     showConfirmButton: false
                                 });
                                 table.ajax.reload(null, false); // Recargar tabla sin cambiar de página
                             },
                             error: function(xhr) {
+                                console.error('Error al eliminar:', xhr);
+                                let errorMessage = 'No se pudo eliminar el usuario';
+
+                                try {
+                                    let response = JSON.parse(xhr.responseText);
+                                    errorMessage = response.message || errorMessage;
+                                } catch(e) {
+                                    console.error('Error al parsear respuesta:', e);
+                                }
+
                                 Swal.fire({
                                     icon: 'error',
                                     title: 'Error',
-                                    text: 'No se pudo eliminar el usuario',
+                                    text: errorMessage,
                                 });
                             }
                         });
