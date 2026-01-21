@@ -1323,6 +1323,12 @@ html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
     border-color: #ffffff !important;
     border-radius: 28px !important;
 }
+
+html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded, 
+.dark-mode .detalle-item.mb-2.p-3.border.rounded{
+    border: 1px solid #ffffff !important;
+   
+}
     
 /* ================================================================
    FIN DE CORRECCIONES

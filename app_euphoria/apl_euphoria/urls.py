@@ -2,6 +2,7 @@ from django.urls import path, include
 from apl_euphoria.views import dashboard, generar_factura_pdf
 from apl_euphoria import views
 from apl_euphoria import views_export
+from django.contrib.auth.decorators import login_required
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
 from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion, ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
@@ -50,9 +51,9 @@ urlpatterns = [
     path("exportar/administrador/excel/", views_export.exportar_administrador_excel, name="exportar_administrador_excel"),
     path("exportar/vendedor/excel/", views_export.exportar_vendedor_excel, name="exportar_vendedor_excel"),
     path("exportar/usuarios/excel/", views_export.exportar_usuarios_excel, name="exportar_usuarios_excel"),
-    path("exportar/ventas/excel/", views_export.exportar_ventas_excel, name="exportar_ventas_excel"),
+    path("exportar/ventas/excel/", login_required(views_export.exportar_ventas_excel), name="exportar_ventas_excel"),
     path("exportar/pedidos/excel/", views_export.exportar_pedidos_excel, name="exportar_pedidos_excel"),
-    path("exportar/pagos/excel/", views_export.exportar_pagos_excel, name="exportar_pagos_excel"),
+    path('exportar/pagos/excel/', views_export.exportar_pagos_excel, name='exportar_pagos_excel'),
     path("exportar/CategoriaProducto/pdf/", views_export.exportar_categorias_pdf, name="exportar_categorias_pdf"),
     path("exportar/MarcaCosmetico/pdf/", views_export.exportar_marcas_pdf, name="exportar_marcas_pdf"),
     path("exportar/promocion/pdf/", views_export.exportar_promociones_pdf, name="exportar_promociones_pdf"),
@@ -62,9 +63,10 @@ urlpatterns = [
     path("exportar/administrador/pdf/", views_export.exportar_administradores_pdf, name="exportar_administradores_pdf"),
     path("exportar/vendedor/pdf/", views_export.exportar_vendedores_pdf, name="exportar_vendedores_pdf"),
     path("exportar/usuarios/pdf/", views_export.exportar_usuarios_pdf, name="exportar_usuarios_pdf"),
-    path("exportar/ventas/pdf/", views_export.exportar_ventas_pdf, name="exportar_ventas_pdf"),
+    path("exportar/ventas/pdf/", login_required(views_export.exportar_ventas_pdf), name="exportar_ventas_pdf"),
     path("exportar/pedidos/pdf/", views_export.exportar_pedidos_pdf, name="exportar_pedidos_pdf"),
-    path("exportar/pagos/pdf/", views_export.exportar_pagos_pdf, name="exportar_pagos_pdf"),
+    path('exportar/pagos/pdf/', views_export.exportar_pagos_pdf, name='exportar_pagos_pdf'),
+    
 
 # Generar Factura PDF
     path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
@@ -134,6 +136,7 @@ urlpatterns = [
 
    # Pago URLs - CORREGIDAS
    path('pagos/', PagoListView.as_view(), name='pago_lista'),
+   
    path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),
    path('pagos/crear/<int:venta_id>/', PagoCreateView.as_view(), name='pago_procesar'),  # Cambiado: usar pago_procesar
    path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),
