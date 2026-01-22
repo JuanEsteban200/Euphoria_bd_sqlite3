@@ -534,9 +534,18 @@ def producto_detalle_page(request, id_producto):
     if producto.imagen_3:
         imagenes.append(producto.imagen_3.url)
 
+    # Obtener productos relacionados de la misma marca
+    productos_relacionados = Producto.objects.filter(
+        marca=producto.marca,
+        estado='A'
+    ).exclude(
+        id_producto=producto.id_producto
+    ).order_by('-id_producto')[:10]
+
     context = {
         'producto': producto,
         'imagenes': imagenes,
+        'productos_relacionados': productos_relacionados,
     }
 
     return render(request, 'Productos/detalle_producto.html', context)
