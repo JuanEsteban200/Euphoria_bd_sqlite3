@@ -7,6 +7,7 @@ from django.utils import timezone
 from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db.models import Sum, F
+from .image_utils import generate_secure_filename, clean_old_image
 
 TIPO_DOCUMENTO_CHOICES = [
     ('', 'Seleccione un tipo de documento'),
@@ -61,13 +62,38 @@ class Producto(models.Model):
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
-    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
-    imagen_2 = models.ImageField(upload_to='productos/', blank=True, null=True)
-    imagen_3 = models.ImageField(upload_to='productos/', blank=True, null=True)
+    imagen = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
+    imagen_2 = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
+    imagen_3 = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
+
+    def save(self, *args, **kwargs):
+        """
+        Sobrescribir save para limpiar imágenes antiguas cuando se reemplazan
+        """
+        if self.pk:  # Si el producto ya existe (actualización)
+            try:
+                old_producto = Producto.objects.get(pk=self.pk)
+
+                # Limpiar imagen antigua si se cambió
+                if old_producto.imagen and old_producto.imagen != self.imagen:
+                    clean_old_image(old_producto.imagen)
+
+                # Limpiar imagen_2 antigua si se cambió
+                if old_producto.imagen_2 and old_producto.imagen_2 != self.imagen_2:
+                    clean_old_image(old_producto.imagen_2)
+
+                # Limpiar imagen_3 antigua si se cambió
+                if old_producto.imagen_3 and old_producto.imagen_3 != self.imagen_3:
+                    clean_old_image(old_producto.imagen_3)
+
+            except Producto.DoesNotExist:
+                pass
+
+        super().save(*args, **kwargs)
 
     def tiene_relaciones(self):
         """Verifica si el producto tiene relaciones con otras tablas"""

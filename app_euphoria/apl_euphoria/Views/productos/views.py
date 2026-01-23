@@ -7,7 +7,7 @@ from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Fac
 from dal import autocomplete
 from apl_euphoria.forms import ProductoForm, AjusteInventarioForm
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse, Http404
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
@@ -15,6 +15,9 @@ from django.db.models import Exists, OuterRef, Q
 from django.db.models.deletion import ProtectedError
 from datetime import datetime
 from django.core.exceptions import ValidationError
+from apl_euphoria.image_utils import verify_image_token, generate_image_token, get_secure_image_url
+import os
+from django.conf import settings
 
 
 # Vista para listar productos CON FILTROS CORREGIDOS
@@ -525,14 +528,14 @@ def producto_detalle_page(request, id_producto):
     """Vista para mostrar la página de detalle del producto con carrusel de imágenes"""
     producto = get_object_or_404(Producto, id_producto=id_producto)
 
-    # Recopilar todas las imágenes disponibles del producto
+    # Recopilar todas las imágenes disponibles del producto (objetos, no URLs)
     imagenes = []
     if producto.imagen:
-        imagenes.append(producto.imagen.url)
+        imagenes.append(producto.imagen)
     if producto.imagen_2:
-        imagenes.append(producto.imagen_2.url)
+        imagenes.append(producto.imagen_2)
     if producto.imagen_3:
-        imagenes.append(producto.imagen_3.url)
+        imagenes.append(producto.imagen_3)
 
     # Obtener productos relacionados de la misma marca
     productos_relacionados = Producto.objects.filter(
@@ -549,3 +552,36 @@ def producto_detalle_page(request, id_producto):
     }
 
     return render(request, 'Productos/detalle_producto.html', context)
+
+
+def secure_image_view(request, token):
+    """
+    Vista para servir imágenes de productos de forma segura usando tokens firmados.
+    El token verifica que la solicitud es válida y no ha expirado.
+    """
+    # Verificar el token
+    image_path = verify_image_token(token)
+
+    if not image_path:
+        raise Http404("Imagen no encontrada o token inválido")
+
+    # Construir la ruta completa del archivo
+    full_path = os.path.join(settings.MEDIA_ROOT, image_path)
+
+    # Verificar que el archivo existe
+    if not os.path.exists(full_path):
+        raise Http404("Imagen no encontrada")
+
+    # Verificar que la ruta está dentro de MEDIA_ROOT (seguridad)
+    real_path = os.path.realpath(full_path)
+    media_root = os.path.realpath(settings.MEDIA_ROOT)
+
+    if not real_path.startswith(media_root):
+        raise Http404("Acceso denegado")
+
+    # Servir el archivo
+    try:
+        return FileResponse(open(full_path, 'rb'))
+    except Exception as e:
+        raise Http404("Error al cargar la imagen")
+
