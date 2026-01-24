@@ -212,7 +212,7 @@ class Vendedor(models.Model):
     @property
     def estado_display(self):
         """Para acceder al nombre del estado en templates: vendedor.estado_display"""
-        return dict(self.ESTADO_CHOICES).get(self.estado, 'Desconocido')
+        return dict(self.ESTADOV_CHOICES).get(self.estado, 'Desconocido')
 
 
 class Venta(models.Model):
@@ -269,7 +269,6 @@ class Venta(models.Model):
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
-
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
     producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
@@ -298,6 +297,7 @@ class DetalleVenta(models.Model):
 
 
 class Pedido(models.Model):
+
     ESTADO_ENVIO_CHOICES = [
         ('pendiente', 'Pendiente'),
         ('en_transito', 'En tránsito'),
@@ -320,17 +320,17 @@ class Pedido(models.Model):
         ('WSP', 'WhatsApp'),
     ]
     ESTADO_PAGO_CHOICES = [
-        ('pagado', 'Pagado'),
-        ('pendiente', 'No Pagado'),
-        ('reembolsado', 'Reembolsado'),
-    ]
+    ('pagado', 'Pagado'),
+    ('pendiente', 'No Pagado'),
+    ('reembolsado', 'Reembolsado'),
+]
 
     estado_pago = models.CharField(
-        max_length=20,
-        choices=ESTADO_PAGO_CHOICES,
-        default='pendiente',
-        db_index=True
-    )
+    max_length=20,
+    choices=ESTADO_PAGO_CHOICES,
+    default='pendiente',
+    db_index=True
+)
 
     # Campos básicos
     id_pedido = models.AutoField(primary_key=True)
@@ -434,6 +434,7 @@ class Pedido(models.Model):
             Pedido.objects.filter(pk=self.pk).update(total=total_calc)
             self.total = total_calc
 
+
     def puede_editarse(self):
         """Determina si el pedido puede editarse"""
         return self.estado in ['P', 'A']
@@ -461,13 +462,13 @@ class Pedido(models.Model):
             motivo: Motivo del cambio (requerido para cancelación)
         """
         transiciones_validas = {
-            'P': ['A', 'X'],  # Pendiente -> Asignado o Cancelado
-            'A': ['E', 'X'],  # Asignado -> En proceso o Cancelado
-            'E': ['L', 'X'],  # En proceso -> Listo o Cancelado
-            'L': ['N', 'X'],  # Listo -> En tránsito o Cancelado
-            'N': ['C', 'X'],  # En tránsito -> Completado o Cancelado
-            'C': [],  # Completado
-            'X': [],  # Cancelado
+            'P': ['A', 'X'],           # Pendiente -> Asignado o Cancelado
+            'A': ['E', 'X'],           # Asignado -> En proceso o Cancelado
+            'E': ['L', 'X'],           # En proceso -> Listo o Cancelado
+            'L': ['N', 'X'],           # Listo -> En tránsito o Cancelado
+            'N': ['C', 'X'],           # En tránsito -> Completado o Cancelado
+            'C': [],                   # Completado
+            'X': [],                   # Cancelado
         }
 
         if nuevo_estado not in transiciones_validas.get(self.estado, []):
@@ -536,7 +537,7 @@ class Pedido(models.Model):
 class DetallePedido(models.Model):
     id_detalle = models.AutoField(primary_key=True)
     id_pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='detalles_pedido')
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name='detalles_pedido')
     cantidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)])
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, editable=False, default=0.00)
@@ -548,7 +549,6 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
-
 
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
@@ -576,7 +576,6 @@ class EstadoVentaPago(models.TextChoices):
     PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
     PAGADO = 'PA', 'Pagado'
     CANCELADO = 'CA', 'Cancelado'
-
 
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
@@ -910,33 +909,33 @@ class Estado(models.Model):
 
 
 class AjusteInventario(models.Model):
-    """
-    Modelo para registrar todos los ajustes manuales de inventario
-    """
-    TIPO_AJUSTE_CHOICES = [
-        ('establecer', 'Establecer cantidad'),
-        ('incrementar', 'Incrementar stock'),
-        ('decrementar', 'Decrementar stock'),
-    ]
+        """
+        Modelo para registrar todos los ajustes manuales de inventario
+        """
+        TIPO_AJUSTE_CHOICES = [
+            ('establecer', 'Establecer cantidad'),
+            ('incrementar', 'Incrementar stock'),
+            ('decrementar', 'Decrementar stock'),
+        ]
 
-    id_ajuste = models.AutoField(primary_key=True)
-    producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='ajustes_inventario')
-    cantidad_anterior = models.IntegerField(help_text="Cantidad antes del ajuste")
-    cantidad_nueva = models.IntegerField(help_text="Cantidad después del ajuste")
-    diferencia = models.IntegerField(help_text="Diferencia entre cantidad nueva y anterior")
-    tipo_ajuste = models.CharField(max_length=20, choices=TIPO_AJUSTE_CHOICES)
-    motivo = models.TextField(help_text="Razón del ajuste de inventario")
-    usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
-    fecha_ajuste = models.DateTimeField(auto_now_add=True)
+        id_ajuste = models.AutoField(primary_key=True)
+        producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='ajustes_inventario')
+        cantidad_anterior = models.IntegerField(help_text="Cantidad antes del ajuste")
+        cantidad_nueva = models.IntegerField(help_text="Cantidad después del ajuste")
+        diferencia = models.IntegerField(help_text="Diferencia entre cantidad nueva y anterior")
+        tipo_ajuste = models.CharField(max_length=20, choices=TIPO_AJUSTE_CHOICES)
+        motivo = models.TextField(help_text="Razón del ajuste de inventario")
+        usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+        fecha_ajuste = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        ordering = ['-fecha_ajuste']
-        verbose_name = 'Ajuste de Inventario'
-        verbose_name_plural = 'Ajustes de Inventario'
+        class Meta:
+            ordering = ['-fecha_ajuste']
+            verbose_name = 'Ajuste de Inventario'
+            verbose_name_plural = 'Ajustes de Inventario'
 
-    def __str__(self):
-        signo = '+' if self.diferencia > 0 else ''
-        return f"{self.producto.nombre}: {self.cantidad_anterior} → {self.cantidad_nueva} ({signo}{self.diferencia})"
+        def __str__(self):
+            signo = '+' if self.diferencia > 0 else ''
+            return f"{self.producto.nombre}: {self.cantidad_anterior} → {self.cantidad_nueva} ({signo}{self.diferencia})"
 
 
 

@@ -21,23 +21,23 @@ class PagoListView(ListView):
     model = PagoNuevo
     template_name = 'Pagos/listar_pago.html'
     context_object_name = 'pagos'
-    
+
     def get_paginate_by(self, queryset):
         try:
             per_page = int(self.request.GET.get('per_page', 10))
         except ValueError:
             per_page = 10
         return per_page
-    
+
     def get_queryset(self):
         # Incluimos venta y cliente con sus relaciones
         queryset = PagoNuevo.objects.select_related(
-            'venta', 
+            'venta',
             'cliente',
             'venta__id_pedido_web',
             'venta__id_cliente'
         ).order_by('-fecha_creacion')
-        
+
         # Filtro por búsqueda (q)
         q = self.request.GET.get('q')
         if q:
@@ -49,7 +49,7 @@ class PagoListView(ListView):
                 Q(venta__id_venta__icontains=q)
                 # eliminado: búsqueda por venta__id_cliente__nombre__icontains para evitar dependencias
             )
-        
+
         # Filtro por método de pago
         metodo = self.request.GET.get('metodo')
         if metodo:
@@ -63,7 +63,7 @@ class PagoListView(ListView):
             }
             buscados = mapa_metodos.get(metodo, [metodo])
             queryset = queryset.filter(metodo_pago__in=buscados)
-        
+
         # eliminado: filtro por estado (se solicitó quitarlo)
 
         # Filtro por tipo de venta (presencial vs pedido web)
@@ -72,34 +72,34 @@ class PagoListView(ListView):
             queryset = queryset.filter(venta__id_pedido_web__isnull=True)
         elif tipo_venta == 'pedido':
             queryset = queryset.filter(venta__id_pedido_web__isnull=False)
-        
+
         # Filtro por fechas
         fecha_inicio = self.request.GET.get('fecha_inicio')
         fecha_fin = self.request.GET.get('fecha_fin')
-        
+
         if fecha_inicio:
             queryset = queryset.filter(fecha_pago__gte=fecha_inicio)
         if fecha_fin:
             queryset = queryset.filter(fecha_pago__lte=fecha_fin)
-        
+
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        
+
         # Obtener queryset completo para estadísticas
         queryset_completo = self.get_queryset()
-        
+
         # Estadísticas TOTALES
         total_pagos = queryset_completo.count()
         total_recaudado = queryset_completo.aggregate(
             total=Sum('monto_total')
         )['total'] or Decimal('0.00')
-        
+
         # NUEVO: Estadísticas por tipo de venta
         pagos_presenciales = queryset_completo.filter(venta__id_pedido_web__isnull=True)
         pagos_pedidos_web = queryset_completo.filter(venta__id_pedido_web__isnull=False)
-        
+
         context['estadisticas'] = {
             'total_pagos': total_pagos,
             'pagos_completados': queryset_completo.filter(estado='completado').count(),
@@ -115,18 +115,18 @@ class PagoListView(ListView):
                 total=Sum('monto_total')
             )['total'] or Decimal('0.00'),
         }
-        
+
         # Pasar filtros al contexto (quitado filter_estado)
         context['filter_metodo'] = self.request.GET.get('metodo', '')
         context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
         context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
         context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
         context['per_page'] = self.request.GET.get('per_page', 10)
-        
+
         # Métodos de pago para filtro (se mantiene)
         context['metodos_pago'] = metodoPago.choices
         # eliminado: context['estados_pago']  (no se necesita el filtro por estado)
-        
+
         return context
 
 
@@ -183,6 +183,7 @@ class ClienteAutocomplete(autocomplete.Select2QuerySetView):
             qs = qs.filter(nombre__icontains=self.q)
         return qs
 
+
 # Vista para editar pagos
 class PagoUpdateView(UpdateView):
     model = PagoNuevo
@@ -193,6 +194,7 @@ class PagoUpdateView(UpdateView):
     def form_valid(self, form):
         messages.success(self.request, 'Estado del pago actualizado exitosamente')
         return super().form_valid(form)
+
 
 # Vista para eliminar pagos (solo si están pendientes)
 class PagoDeleteView(DeleteView):
@@ -213,6 +215,7 @@ class PagoDeleteView(DeleteView):
     def form_valid(self, form):
         messages.success(self.request, 'Pago eliminado exitosamente')
         return super().form_valid(form)
+
 
 # Vista AJAX para confirmar pagos rápidos
 @csrf_exempt
@@ -258,6 +261,7 @@ def confirmar_pago_ajax(request):
             'message': f'Error al procesar el pago: {str(e)}'
         })
 
+
 # Vista para mostrar detalle de un pago
 def detalle_pago(request, pago_id):
     pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
@@ -265,6 +269,7 @@ def detalle_pago(request, pago_id):
         'pago': pago,
         'titulo': f'Detalle del Pago #{pago.id_pago}'
     })
+
 
 # Vista para mostrar historial de pagos de una venta
 def lista_pagos(request, venta_id=None):

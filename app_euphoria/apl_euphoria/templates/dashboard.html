@@ -77,7 +77,7 @@
                 </div>
                 <i class="fas fa-user me-2"></i>
                 Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
-                <small>{{ ultimo_cliente.numero_documento }}</small>
+                <small>Documento: {{ ultimo_cliente.numero_documento }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                    <span class="click-text">Has clic para ver detalles</span></center>
               </div>
@@ -90,7 +90,7 @@
                 </div>
                 <i class="fas fa-box me-2"></i>
                 Último producto: <strong>{{ ultimo_producto.nombre }}</strong><br>
-                <small>${{ ultimo_producto.precio }}</small>
+                <small>Precio: ${{ ultimo_producto.precio }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                    <span class="click-text">Has clic para ver detalles</span></center>
               </div>
@@ -115,7 +115,7 @@
                 <div class="click-indicator">
                 </div>
                 <i class="fas fa-file-invoice me-2"></i>
-                Último pedido: <strong>ID {{ ultimo_pedido.id_pedido }}</strong><br>
+                Último pedido: <strong>ID {{ ultimo_pedido.numero_pedido }}</strong><br>
                 <small>Fecha: {{ ultimo_pedido.fecha_creacion }}</small>
                  <center><i class="fas fa-mouse-pointer fa-beat"></i>
                   <span class="click-text">Has clic para ver detalles</span></center>

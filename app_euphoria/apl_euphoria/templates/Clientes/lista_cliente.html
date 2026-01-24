@@ -9,12 +9,12 @@
         <h3 class="card-title mb-0">Clientes</h3>
        {% if perms.apl_euphoria.add_cliente %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_cliente_excel' %}" class="btn btn-excel btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_cliente_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_clientes_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -313,8 +313,69 @@
                 });
             {% endfor %}
         {% endif %}
+
+         // EXPORTACIÓN CON FILTROS
+        $(document).on('click', '.export-btn', function(e) {
+            e.preventDefault();
+            var url = $(this).attr('href');
+            var format = $(this).data('format');
+            
+            var mensajeFiltros = construirMensajeFiltros();
+            
+            Swal.fire({
+                title: '📊 Confirmar Exportación',
+                html: `¿Estás seguro de exportar estos clientes a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '✅ Sí, exportar',
+                cancelButtonText: '❌ Cancelar',
+                confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+                
+            }).then(result => {
+                if (result.isConfirmed) {
+                    window.location.href = url;
+                }
+            });
+        });
+
+        function construirMensajeFiltros() {
+            var mensaje = '';
+            if (filtrosActuales.tipo_documento) {
+                var tipoTexto = {
+                    'CC': 'Cédula',
+                    'CE': 'Cédula Extranjería',
+                    'NIT': 'NIT',
+                    'PA': 'Pasaporte'
+                }[filtrosActuales.tipo_documento] || filtrosActuales.tipo_documento;
+                mensaje += `Tipo Doc: ${tipoTexto}<br>`;
+            }
+            if (filtrosActuales.telefono) {
+                mensaje += `Teléfono: ${filtrosActuales.telefono}<br>`;
+            }
+            if (filtrosActuales.desde) {
+                mensaje += `Desde: ${filtrosActuales.desde}<br>`;
+            }
+            if (filtrosActuales.hasta) {
+                mensaje += `Hasta: ${filtrosActuales.hasta}<br>`;
+            }
+            if (!mensaje) {
+                mensaje = '🌐 <em>Ninguno (todos los clientes)</em>';
+            }
+            return mensaje;
+        }
     });
 </script>
+
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        tipo_documento: '{{ request.GET.tipo_documento }}',
+        telefono: '{{ request.GET.telefono }}',
+        desde: '{{ request.GET.desde }}',
+        hasta: '{{ request.GET.hasta }}'
+    };
+</script>
+
 
 <!-- ESTILOS CSS PARA FILTROS -->
 <style>

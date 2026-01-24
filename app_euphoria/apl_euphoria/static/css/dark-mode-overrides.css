@@ -453,12 +453,13 @@ html.dark-mode body.dark-mode .modal .btn-danger:hover,
 
 html.dark-mode body.dark-mode .select2-search__field,
     html.dark-mode .select2-search__field {
-     background-color: rgb(137, 137, 140) !important;
+     background-color: #161719 !important;
+     color: #ffffff !important;
     }
 
 html.dark-mode body.dark-mode .select2-results__option,
     html.dark-mode .select2-results__option {
-     background-color: rgb(61, 61, 62) !important;
+     background-color: #1a1a1a !important;
     }
 
 /* Botón Secondary */
@@ -522,12 +523,6 @@ html.dark-mode body.dark-mode .modal .card-body,
 
 
 
-html.dark-mode body.dark-mode .modal .col-12,
-.dark-mode .modal .col-12 {
-    border: 1px solid #ecedef !important;
-    color: #e6e9f2 !important;
-}
-
 /* === 8. BADGES Y ESTADOS === */
 html.dark-mode body.dark-mode .modal .badge,
 .dark-mode .modal .badge {
@@ -539,16 +534,52 @@ html.dark-mode body.dark-mode .modal .badge.bg-success,
     background-color: #28a745 !important;
 }
 
-html.dark-mode body.dark-mode .modal .badge.bg-warning,
-.dark-mode .modal .badge.bg-warning {
-    background-color: #ffc107 !important;
-    color: #000000 !important;
+html.dark-mode body.dark-mode .badge.bg-warning,
+.dark-mode .badge.bg-warning {
+    background-color: #d2a51d !important;
+
 }
 
 html.dark-mode body.dark-mode .modal .badge.bg-danger,
 .dark-mode .modal .badge.bg-danger {
     background-color: #dc3545 !important;
 }
+
+html.dark-mode body.dark-mode .info-badge.text-center,
+.dark-mode .modal .info-badge.text-center {
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .info-badge,
+.dark-mode .modal .info-badge {
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .text-muted.d-block,
+.dark-mode .modal .text-muted.d-block {
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .text-muted.mt-2,
+.dark-mode .modal .text-muted.mt-2{
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .small,
+.dark-mode .modal .small{
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3,
+.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3{
+  background-color: #0dcaf0 !important;
+}
+
+html.dark-mode body.dark-mode .btn btn-lg btn-modern gradient-success text-white,
+.dark-mode  .btn btn-lg btn-modern gradient-success text-white{
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+}
+
 
 html.dark-mode body.dark-mode .modal .badge.bg-primary,
 .dark-mode .modal .badge.bg-primary {
@@ -608,7 +639,7 @@ html.dark-mode .swal2-container.swal2-backdrop-show,
 .dark-mode .swal2-container.swal2-backdrop-show,
 html.dark-mode .swal2-container,
 .dark-mode .swal2-container {
-    background: transparent !important; /* quitar el fondo semitransparente */
+  background-color: rgba(34, 35, 34, 0.15) !important;
 }
 
 
@@ -822,6 +853,38 @@ html.dark-mode body.dark-mode .stats-card.stats-parcial,
     border: 2px solid #ffffff !important;
 }
 
+/* Bordes blancos en las tarjetas de estadísticas de pagos */
+html.dark-mode body.dark-mode .stats-card.stats-pedidos-web,
+.dark-mode .stats-card.stats-pedidos-web{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-completados,
+.dark-mode .stats-card.stats-completados{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-recaudado,
+.dark-mode .stats-card.stats-recaudado{
+    border: 2px solid #ffffff !important;
+}
+
+/* Bordes blancos en las tarjetas de estadísticas de facturas */
+html.dark-mode body.dark-mode .stats-card.stats-pendientes,
+.dark-mode .stats-card.stats-pendientes{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-completadas,
+.dark-mode .stats-card.stats-completadas{
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .stats-card.stats-facturado,
+.dark-mode .stats-card.stats-facturado{
+    border: 2px solid #ffffff !important;
+}
+
 
 html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido,
 .dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-pedido{
@@ -1018,9 +1081,9 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     /* Popup general (borde y fondo coherente con resto de modales) */
     html.dark-mode .swal2-popup {
         border: 1px solid rgba(255,255,255,0.95) !important;
-        background-color: #161623 !important;
+        background-color: #161616 !important;
         color: #ffffff !important;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.6) !important;
+        box-shadow: 0 10px 30px rgba(10, 10, 10, 0.6) !important;
     }
 
     html.dark-mode .swal2-title,
@@ -1058,7 +1121,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
 
     html.dark-mode .swal2-icon.swal2-success {
         display: inline-block !important;
-        background: transparent !important;
+       background-color: #161616!important;
         box-shadow: none !important;
     }
 
@@ -1255,6 +1318,18 @@ html.dark-mode body.dark-mode .alert-danger,
     border-color: rgba(255,255,255,0.12) !important;
 }
 
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show, 
+.dark-mode .swal2-icon.swal2-question.swal2-icon-show{
+    border-color: #ffffff !important;
+    border-radius: 28px !important;
+}
+
+html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded, 
+.dark-mode .detalle-item.mb-2.p-3.border.rounded{
+    border: 1px solid #ffffff !important;
+   
+}
+    
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */

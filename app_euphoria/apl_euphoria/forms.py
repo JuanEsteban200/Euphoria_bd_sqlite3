@@ -511,7 +511,6 @@ class PromocionForm(forms.ModelForm):
 
 
 class PedidoForm(forms.ModelForm):
-
     class Meta:
         model = Pedido
         fields = [
@@ -568,8 +567,6 @@ class PedidoForm(forms.ModelForm):
                 }
             ),
         }
-
-
 
     # -----------------------------------------------------------
     # INICIALIZACIÓN
@@ -697,11 +694,12 @@ class PedidoForm(forms.ModelForm):
             pedido.save()
 
         return pedido
+
+
 # ===================================================================
 # FORMULARIO PARA ADMIN (NO TOCAR - SOLO PARA VISTAS DE PEDIDOS)
 # ===================================================================
 class PedidoAdminForm(forms.ModelForm):
-
     class Meta:
         model = Pedido
         fields = '__all__'
@@ -802,8 +800,6 @@ class PedidoAdminForm(forms.ModelForm):
         # Mostrar campo de cancelación si el pedido YA está cancelado
         if self.instance and self.instance.estado == 'X':
             self.fields['motivo_cancelacion'].widget.attrs['style'] = ''
-
-
 
 
 class DetallePedidoForm(forms.ModelForm):
@@ -1011,7 +1007,6 @@ DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=D
 
 
 # Formulario básico para Factura (ajusta según necesites)
-
 
 class FacturaForm(forms.ModelForm):
     class Meta:
@@ -1225,6 +1220,7 @@ class PagoForm(forms.ModelForm):
             })
 
         return cleaned_data
+
 
 class PagoRapidoForm(forms.Form):
     """Formulario simplificado para pagos rápidos desde la lista de ventas"""
