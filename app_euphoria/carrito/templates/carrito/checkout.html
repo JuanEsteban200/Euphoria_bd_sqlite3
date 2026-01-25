@@ -190,72 +190,84 @@
     </div>
 </div>
 
-<!-- MODAL PAGO QR -->
+<!-- MODAL PAGO QR - RESPONSIVO -->
 <div class="modal fade" id="modalPagoQR" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Pagar con Transferencia</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-content-responsive">
+            <div class="modal-header modal-header-responsive">
+                <h5 class="modal-title modal-title-responsive">
+                    <i class="fas fa-credit-card me-2"></i>
+                    Pagar con Transferencia
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <div class="modal-body text-center">
+            <div class="modal-body modal-body-responsive">
 
-                <div id="seleccion-cuenta">
-                    <h5 class="mb-4">Elige tu banco</h5>
-                    <div class="row g-4">
-                        <div class="col-4">
-                            <button class="btn btn-outline-info w-100 p-3" onclick="mostrarQR('bancolombia')">
-                                <img src="{% static 'img/bancolombia.png' %}" width="40" alt="Bancolombia"><br>
-                                <strong>Bancolombia</strong>
+                <div id="seleccion-cuenta" class="seleccion-cuenta-responsive">
+                    <h5 class="mb-4 banco-heading-responsive">Elige tu banco</h5>
+                    <div class="row g-3 bancos-grid-responsive">
+                        <div class="col-12 col-sm-4">
+                            <button class="btn btn-outline-info w-100 banco-btn-responsive" onclick="mostrarQR('bancolombia')">
+                                <img src="{% static 'img/bancolombia.png' %}" alt="Bancolombia" class="banco-logo-responsive">
+                                <strong class="banco-name-responsive">Bancolombia</strong>
                             </button>
                         </div>
-                        <div class="col-4">
-                            <button class="btn btn-outline-success w-100 p-3" onclick="mostrarQR('nequi')">
-                                <img src="{% static 'img/nequi.png' %}" width="40" alt="Nequi"><br>
-                                <strong>Nequi</strong>
+                        <div class="col-12 col-sm-4">
+                            <button class="btn btn-outline-success w-100 banco-btn-responsive" onclick="mostrarQR('nequi')">
+                                <img src="{% static 'img/nequi.png' %}" alt="Nequi" class="banco-logo-responsive">
+                                <strong class="banco-name-responsive">Nequi</strong>
                             </button>
                         </div>
-                        <div class="col-4">
-                            <button class="btn btn-outline-warning w-100 p-3" onclick="mostrarQR('daviplata')">
-                                <img src="{% static 'img/daviplata.png' %}" width="40" alt="Daviplata"><br>
-                                <strong>Daviplata</strong>
+                        <div class="col-12 col-sm-4">
+                            <button class="btn btn-outline-warning w-100 banco-btn-responsive" onclick="mostrarQR('daviplata')">
+                                <img src="{% static 'img/daviplata.png' %}" alt="Daviplata" class="banco-logo-responsive">
+                                <strong class="banco-name-responsive">Daviplata</strong>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div id="qr-container" class="mt-4" style="display:none;">
-                    <h4 id="banco-titulo" class="mb-4 text-primary"></h4>
-                    <div class="mb-4">
-                        <img id="qr-img" src="" width="300" height="300" class="img-fluid rounded shadow">
+                <div id="qr-container" class="qr-container-responsive" style="display:none;">
+                    <h4 id="banco-titulo" class="banco-titulo-responsive"></h4>
+                    <div class="qr-image-wrapper-responsive">
+                        <img id="qr-img" src="" alt="Código QR" class="qr-image-responsive">
                     </div>
-                    <div class="bg-light p-4 rounded">
-                        <p class="mb-2"><strong>Titular:</strong> <span id="titular"></span></p>
-                        <p class="mb-2"><strong>Cuenta:</strong> <span id="numero"></span></p>
-                        <p class="h4 text-success"><strong>Monto exacto: $<span id="monto"></span> COP</strong></p>
+                    <div class="info-pago-responsive">
+                        <p class="info-item-responsive"><strong>Titular:</strong> <span id="titular"></span></p>
+                        <p class="info-item-responsive"><strong>Cuenta:</strong> <span id="numero"></span></p>
+                        <p class="monto-responsive"><strong>Monto exacto: $<span id="monto"></span> COP</strong></p>
                     </div>
                 </div>
 
-                <div id="subir-comprobante" class="mt-4" style="display:none;">
-                    <form id="form-comprobante" enctype="multipart/form-data">
+                <div id="subir-comprobante" class="subir-comprobante-responsive" style="display:none;">
+                    <form id="form-comprobante" enctype="multipart/form-data" class="form-comprobante-responsive">
                         <input type="hidden" name="pedido_id" id="pedido_id_input">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Sube tu comprobante de pago</label>
-                            <input type="file" name="comprobante" class="form-control" accept="image/*,application/pdf" required>
+                            <label class="form-label form-label-responsive">
+                                <i class="fas fa-upload me-2"></i>
+                                Sube tu comprobante de pago
+                            </label>
+                            <input type="file" name="comprobante" class="form-control file-input-responsive" accept="image/*,application/pdf" required>
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Formatos: JPG, PNG, PDF (Máx. 5MB)
+                            </small>
                         </div>
-                        <button type="submit" class="btn btn-success btn-lg px-5">
+                        <button type="submit" class="btn btn-success btn-submit-comprobante-responsive">
+                            <i class="fas fa-paper-plane me-2"></i>
                             Enviar Comprobante
                         </button>
                     </form>
                 </div>
 
-                <div id="comprobante-enviado" class="mt-4" style="display:none;">
-                    <div class="text-center py-5">
-                        <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
-                        <h4 class="text-success">¡Comprobante recibido!</h4>
-                        <p class="mb-4">El administrador revisará tu pago en las próximas horas.</p>
-                        <button type="button" class="btn btn-primary btn-lg" onclick="cerrarModalYVolver()">
-                            OK
+                <div id="comprobante-enviado" class="comprobante-enviado-responsive" style="display:none;">
+                    <div class="confirmacion-wrapper-responsive">
+                        <i class="fas fa-check-circle confirmacion-icon-responsive"></i>
+                        <h4 class="confirmacion-title-responsive">¡Comprobante recibido!</h4>
+                        <p class="confirmacion-text-responsive">El administrador revisará tu pago en las próximas horas.</p>
+                        <button type="button" class="btn btn-primary btn-ok-responsive" onclick="cerrarModalYVolver()">
+                            <i class="fas fa-check me-2"></i>
+                            Entendido
                         </button>
                     </div>
                 </div>
@@ -454,6 +466,569 @@
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .section-card { padding: 20px; } }
 @media (max-width: 640px) { .security-badges { grid-template-columns: 1fr; } }
+
+/* ============================================================ */
+/* ESTILOS RESPONSIVOS DEL MODAL DE PAGO */
+/* ============================================================ */
+
+/* Modal base */
+.modal-dialog {
+    margin: 1.75rem auto;
+    max-width: 800px;
+     padding: 0 30px; /* Agrega espacio a los lados */
+}
+
+.modal-content-responsive {
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.modal-header-responsive {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border: none;
+}
+
+.modal-title-responsive {
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.modal-body-responsive {
+    padding: 2rem;
+    background: #f8f9fa;
+}
+
+/* Selección de cuenta */
+.seleccion-cuenta-responsive {
+    text-align: center;
+}
+
+.banco-heading-responsive {
+    font-size: 1.4rem;
+    color: #333;
+    font-weight: 700;
+}
+
+.bancos-grid-responsive {
+    margin-top: 1.5rem;
+}
+
+.banco-btn-responsive {
+    padding: 1.5rem 1rem !important;
+    border-radius: 12px !important;
+    border-width: 2px !important;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 120px;
+    justify-content: center;
+}
+
+.banco-btn-responsive:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.banco-logo-responsive {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.banco-name-responsive {
+    font-size: 1rem;
+    display: block;
+    margin-top: 0.5rem;
+}
+
+/* Contenedor QR */
+.qr-container-responsive {
+    text-align: center;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.banco-titulo-responsive {
+    color: #667eea;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.qr-image-wrapper-responsive {
+    margin: 1.5rem auto;
+    max-width: 320px;
+    padding: 1rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.qr-image-responsive {
+    width: 100%;
+    height: auto;
+    max-width: 280px;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto;
+}
+
+.info-pago-responsive {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+    margin-top: 1.5rem;
+}
+
+.info-item-responsive {
+    font-size: 1.05rem;
+    color: #333;
+    margin-bottom: 0.8rem;
+    word-break: break-word;
+}
+
+.monto-responsive {
+    font-size: 1.6rem;
+    color: #10b981;
+    font-weight: 700;
+    margin-top: 1rem;
+    margin-bottom: 0;
+}
+
+/* Formulario de comprobante */
+.subir-comprobante-responsive {
+    margin-top: 2rem;
+    animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-comprobante-responsive {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+.form-label-responsive {
+    font-weight: 700;
+    color: #333;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.file-input-responsive {
+    padding: 0.8rem;
+    border: 2px dashed #667eea;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.file-input-responsive:hover {
+    border-color: #764ba2;
+    background: #f8f9fa;
+}
+
+.btn-submit-comprobante-responsive {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 10px;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-submit-comprobante-responsive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+}
+
+/* Confirmación */
+.comprobante-enviado-responsive {
+    animation: zoomIn 0.5s ease-out;
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.confirmacion-wrapper-responsive {
+    text-align: center;
+    background: white;
+    padding: 3rem 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.confirmacion-icon-responsive {
+    font-size: 5rem;
+    color: #10b981;
+    margin-bottom: 1.5rem;
+    animation: bounceIn 0.8s ease-out;
+}
+
+@keyframes bounceIn {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.confirmacion-title-responsive {
+    color: #10b981;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.confirmacion-text-responsive {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.btn-ok-responsive {
+    padding: 0.8rem 3rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-ok-responsive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* ============================================================ */
+/* MEDIA QUERIES PARA RESPONSIVIDAD */
+/* ============================================================ */
+
+/* Tablets y dispositivos medianos (768px - 991px) */
+@media (max-width: 991px) {
+    .modal-dialog {
+        margin: 1.5rem auto;
+        max-width: calc(100% - 3rem);
+    }
+
+    .modal-body-responsive {
+        padding: 1.5rem;
+    }
+
+    .banco-btn-responsive {
+        min-height: 100px;
+        padding: 1rem 0.8rem !important;
+    }
+
+    .banco-logo-responsive {
+        width: 40px;
+        height: 40px;
+    }
+
+    .banco-name-responsive {
+        font-size: 0.9rem;
+    }
+
+    .qr-image-wrapper-responsive {
+        max-width: 280px;
+    }
+
+    .qr-image-responsive {
+        max-width: 240px;
+    }
+}
+
+/* Smartphones y dispositivos pequeños (hasta 767px) */
+@media (max-width: 767px) {
+    .modal-dialog {
+        margin: 1rem auto;
+        max-width: calc(100% - 2rem);
+    }
+
+    .modal-header-responsive {
+        padding: 1rem;
+    }
+
+    .modal-title-responsive {
+        font-size: 1.1rem;
+    }
+
+    .modal-body-responsive {
+        padding: 1rem;
+    }
+
+    .banco-heading-responsive {
+        font-size: 1.2rem;
+    }
+
+    .bancos-grid-responsive {
+        gap: 0.8rem !important;
+    }
+
+    .banco-btn-responsive {
+        min-height: 90px;
+        padding: 0.8rem 0.5rem !important;
+        gap: 0.5rem;
+    }
+
+    .banco-logo-responsive {
+        width: 35px;
+        height: 35px;
+    }
+
+    .banco-name-responsive {
+        font-size: 0.85rem;
+    }
+
+    .banco-titulo-responsive {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+    }
+
+    .qr-image-wrapper-responsive {
+        max-width: 250px;
+        padding: 0.8rem;
+    }
+
+    .qr-image-responsive {
+        max-width: 220px;
+    }
+
+    .info-pago-responsive {
+        padding: 1rem;
+    }
+
+    .info-item-responsive {
+        font-size: 0.95rem;
+    }
+
+    .monto-responsive {
+        font-size: 1.3rem;
+    }
+
+    .form-comprobante-responsive {
+        padding: 1.5rem;
+    }
+
+    .form-label-responsive {
+        font-size: 1rem;
+    }
+
+    .btn-submit-comprobante-responsive {
+        font-size: 1rem;
+        padding: 0.9rem;
+    }
+
+    .confirmacion-wrapper-responsive {
+        padding: 2rem 1rem;
+    }
+
+    .confirmacion-icon-responsive {
+        font-size: 4rem;
+    }
+
+    .confirmacion-title-responsive {
+        font-size: 1.5rem;
+    }
+
+    .confirmacion-text-responsive {
+        font-size: 1rem;
+    }
+
+    .btn-ok-responsive {
+        padding: 0.7rem 2rem;
+        font-size: 1rem;
+    }
+}
+
+/* Smartphones muy pequeños (hasta 480px) */
+@media (max-width: 480px) {
+    .modal-dialog {
+        margin: 0.8rem auto;
+        max-width: calc(100% - 1.6rem);
+    }
+
+    .modal-header-responsive {
+        padding: 0.8rem;
+    }
+
+    .modal-title-responsive {
+        font-size: 1rem;
+    }
+
+    .modal-body-responsive {
+        padding: 0.8rem;
+    }
+
+    .banco-heading-responsive {
+        font-size: 1.1rem;
+        margin-bottom: 1rem !important;
+    }
+
+    .banco-btn-responsive {
+        min-height: 80px;
+        padding: 0.6rem 0.4rem !important;
+        gap: 0.4rem;
+    }
+
+    .banco-logo-responsive {
+        width: 30px;
+        height: 30px;
+    }
+
+    .banco-name-responsive {
+        font-size: 0.8rem;
+    }
+
+    .banco-titulo-responsive {
+        font-size: 1.1rem;
+    }
+
+    .qr-image-wrapper-responsive {
+        max-width: 200px;
+        padding: 0.6rem;
+    }
+
+    .qr-image-responsive {
+        max-width: 180px;
+    }
+
+    .info-pago-responsive {
+        padding: 0.8rem;
+    }
+
+    .info-item-responsive {
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .monto-responsive {
+        font-size: 1.1rem;
+    }
+
+    .form-comprobante-responsive {
+        padding: 1rem;
+    }
+
+    .form-label-responsive {
+        font-size: 0.9rem;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .file-input-responsive {
+        font-size: 0.85rem;
+        padding: 0.6rem;
+    }
+
+    .btn-submit-comprobante-responsive {
+        font-size: 0.9rem;
+        padding: 0.8rem;
+    }
+
+    .confirmacion-wrapper-responsive {
+        padding: 1.5rem 0.8rem;
+    }
+
+    .confirmacion-icon-responsive {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .confirmacion-title-responsive {
+        font-size: 1.3rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .confirmacion-text-responsive {
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-ok-responsive {
+        padding: 0.6rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Landscape en móviles */
+@media (max-height: 600px) and (orientation: landscape) {
+    .modal-dialog-scrollable .modal-body {
+        max-height: 60vh;
+    }
+
+    .confirmacion-icon-responsive {
+        font-size: 3rem;
+    }
+
+    .confirmacion-wrapper-responsive {
+        padding: 1.5rem 1rem;
+    }
+
+    .qr-image-wrapper-responsive {
+        max-width: 180px;
+    }
+
+    .qr-image-responsive {
+        max-width: 160px;
+    }
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

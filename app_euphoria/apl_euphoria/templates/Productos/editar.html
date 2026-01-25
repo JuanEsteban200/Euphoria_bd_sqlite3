@@ -30,10 +30,26 @@
                 {% if field.name == "imagen" %}
                     <div style="margin-top:10px;">
                         <img 
-                            id="preview" 
-                            src="{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}" 
-                            alt="Vista previa" 
-                            style="max-width:200px; {% if form.instance.imagen %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px;">
+                            id="preview-imagen"
+                            src="{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}"
+                            alt="Vista previa"
+                            style="max-width:200px; {% if form.instance.imagen %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
+                    </div>
+                {% elif field.name == "imagen_2" %}
+                    <div style="margin-top:10px;">
+                        <img
+                            id="preview-imagen-2"
+                            src="{% if form.instance.imagen_2 %}{{ form.instance.imagen_2.url }}{% endif %}"
+                            alt="Vista previa imagen 2"
+                            style="max-width:200px; {% if form.instance.imagen_2 %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
+                    </div>
+                {% elif field.name == "imagen_3" %}
+                    <div style="margin-top:10px;">
+                        <img
+                            id="preview-imagen-3"
+                            src="{% if form.instance.imagen_3 %}{{ form.instance.imagen_3.url }}{% endif %}"
+                            alt="Vista previa imagen 3"
+                            style="max-width:200px; {% if form.instance.imagen_3 %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
                     </div>
                 {% endif %}
             </div>
@@ -137,102 +153,124 @@
         document.head.appendChild(style);
 
         document.addEventListener("DOMContentLoaded", function() {
-            let inputFile = document.getElementById("id_imagen");
-            let previewImg = document.getElementById("preview");
+            // Función para configurar preview de cada imagen
+            function setupImagePreview(inputId, previewId, hasExistingImage, existingImageUrl) {
+                let inputFile = document.getElementById(inputId);
+                let previewImg = document.getElementById(previewId);
 
-            if (inputFile) {
-                inputFile.addEventListener("change", function(event) {
-                    let file = event.target.files[0];
+                if (inputFile && previewImg) {
+                    inputFile.addEventListener("change", function(event) {
+                        let file = event.target.files[0];
 
-                    if (file) {
-                        // Validar tipo de archivo
-                        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
-                        if (!validTypes.includes(file.type)) {
-                            mostrarMensaje('⚠️ Tipo de archivo no válido. Solo se permiten imágenes (JPG, PNG, GIF, WEBP, BMP).', 'error');
-                            inputFile.value = '';
-                            {% if form.instance.imagen %}
-                            previewImg.src = "{{ form.instance.imagen.url }}";
-                            previewImg.style.display = "block";
-                            {% else %}
-                            previewImg.src = "";
-                            previewImg.style.display = "none";
-                            {% endif %}
-                            return;
-                        }
-
-                        // Validar tamaño del archivo (5MB máximo)
-                        const maxSize = 5 * 1024 * 1024;
-                        if (file.size > maxSize) {
-                            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-                            mostrarMensaje(`⚠️ La imagen es demasiado grande (${sizeMB} MB). El tamaño máximo permitido es 5 MB.`, 'error');
-                            inputFile.value = '';
-                            {% if form.instance.imagen %}
-                            previewImg.src = "{{ form.instance.imagen.url }}";
-                            previewImg.style.display = "block";
-                            {% else %}
-                            previewImg.src = "";
-                            previewImg.style.display = "none";
-                            {% endif %}
-                            return;
-                        }
-
-                        // Crear un objeto temporal para validar dimensiones SIN mostrar la imagen
-                        let reader = new FileReader();
-                        reader.onload = function(e) {
-                            let tempImg = new Image();
-
-                            tempImg.onload = function() {
-                                const width = this.naturalWidth;
-                                const height = this.naturalHeight;
-
-                                // Validar dimensiones mínimas
-                                if (width < 100 || height < 100) {
-                                    mostrarMensaje(`⚠️ La imagen es demasiado pequeña (${width}x${height} px). Las dimensiones mínimas son 100x100 px.`, 'warning');
-                                    inputFile.value = '';
-                                    {% if form.instance.imagen %}
-                                    previewImg.src = "{{ form.instance.imagen.url }}";
+                        if (file) {
+                            // Validar tipo de archivo
+                            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+                            if (!validTypes.includes(file.type)) {
+                                mostrarMensaje('⚠️ Tipo de archivo no válido. Solo se permiten imágenes (JPG, PNG, GIF, WEBP, BMP).', 'error');
+                                inputFile.value = '';
+                                if (hasExistingImage) {
+                                    previewImg.src = existingImageUrl;
                                     previewImg.style.display = "block";
-                                    {% else %}
+                                } else {
                                     previewImg.src = "";
                                     previewImg.style.display = "none";
-                                    {% endif %}
-                                    return;
                                 }
+                                return;
+                            }
 
-                                // Validar dimensiones máximas
-                                if (width > 4000 || height > 4000) {
-                                    mostrarMensaje(`⚠️ La imagen es demasiado grande (${width}x${height} px). Las dimensiones máximas son 4000x4000 px.`, 'error');
-                                    inputFile.value = '';
-                                    {% if form.instance.imagen %}
-                                    previewImg.src = "{{ form.instance.imagen.url }}";
+                            // Validar tamaño del archivo (5MB máximo)
+                            const maxSize = 5 * 1024 * 1024;
+                            if (file.size > maxSize) {
+                                const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                                mostrarMensaje(`⚠️ La imagen es demasiado grande (${sizeMB} MB). El tamaño máximo permitido es 5 MB.`, 'error');
+                                inputFile.value = '';
+                                if (hasExistingImage) {
+                                    previewImg.src = existingImageUrl;
                                     previewImg.style.display = "block";
-                                    {% else %}
+                                } else {
                                     previewImg.src = "";
                                     previewImg.style.display = "none";
-                                    {% endif %}
-                                    return;
                                 }
+                                return;
+                            }
 
-                                // SI PASÓ TODAS LAS VALIDACIONES, AHORA SÍ mostrar la nueva imagen
-                                previewImg.src = e.target.result;
-                                previewImg.style.display = "block";
+                            // Crear un objeto temporal para validar dimensiones
+                            let reader = new FileReader();
+                            reader.onload = function(e) {
+                                let tempImg = new Image();
 
-                                // Y mostrar el mensaje de éxito
-                                console.log(`✓ Imagen válida: ${file.name} (${(file.size / 1024).toFixed(2)} KB, ${width}x${height} px)`);
-                                mostrarMensaje(`✓ Imagen cargada correctamente: ${file.name}`, 'success');
+                                tempImg.onload = function() {
+                                    const width = this.naturalWidth;
+                                    const height = this.naturalHeight;
+
+                                    // Validar dimensiones mínimas
+                                    if (width < 100 || height < 100) {
+                                        mostrarMensaje(`⚠️ La imagen es demasiado pequeña (${width}x${height} px). Las dimensiones mínimas son 100x100 px.`, 'warning');
+                                        inputFile.value = '';
+                                        if (hasExistingImage) {
+                                            previewImg.src = existingImageUrl;
+                                            previewImg.style.display = "block";
+                                        } else {
+                                            previewImg.src = "";
+                                            previewImg.style.display = "none";
+                                        }
+                                        return;
+                                    }
+
+                                    // Validar dimensiones máximas
+                                    if (width > 4000 || height > 4000) {
+                                        mostrarMensaje(`⚠️ La imagen es demasiado grande (${width}x${height} px). Las dimensiones máximas son 4000x4000 px.`, 'error');
+                                        inputFile.value = '';
+                                        if (hasExistingImage) {
+                                            previewImg.src = existingImageUrl;
+                                            previewImg.style.display = "block";
+                                        } else {
+                                            previewImg.src = "";
+                                            previewImg.style.display = "none";
+                                        }
+                                        return;
+                                    }
+
+                                    // SI PASÓ TODAS LAS VALIDACIONES, mostrar la nueva imagen
+                                    previewImg.src = e.target.result;
+                                    previewImg.style.display = "block";
+
+                                    // Mostrar mensaje de éxito
+                                    console.log(`✓ Imagen válida: ${file.name} (${(file.size / 1024).toFixed(2)} KB, ${width}x${height} px)`);
+                                    mostrarMensaje(`✓ Imagen cargada correctamente: ${file.name}`, 'success');
+                                };
+
+                                tempImg.src = e.target.result;
                             };
 
-                            // Cargar la imagen temporal solo para validar
-                            tempImg.src = e.target.result;
-                        };
-
-                        reader.readAsDataURL(file);
-                    } else {
-                        previewImg.src = "";
-                        previewImg.style.display = "none";
-                    }
-                });
+                            reader.readAsDataURL(file);
+                        } else {
+                            previewImg.src = "";
+                            previewImg.style.display = "none";
+                        }
+                    });
+                }
             }
+
+            // Configurar preview para las tres imágenes
+            setupImagePreview(
+                'id_imagen',
+                'preview-imagen',
+                {% if form.instance.imagen %}true{% else %}false{% endif %},
+                "{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}"
+            );
+            setupImagePreview(
+                'id_imagen_2',
+                'preview-imagen-2',
+                {% if form.instance.imagen_2 %}true{% else %}false{% endif %},
+                "{% if form.instance.imagen_2 %}{{ form.instance.imagen_2.url }}{% endif %}"
+            );
+            setupImagePreview(
+                'id_imagen_3',
+                'preview-imagen-3',
+                {% if form.instance.imagen_3 %}true{% else %}false{% endif %},
+                "{% if form.instance.imagen_3 %}{{ form.instance.imagen_3.url }}{% endif %}"
+            );
         });
     </script>
 {% endblock %}

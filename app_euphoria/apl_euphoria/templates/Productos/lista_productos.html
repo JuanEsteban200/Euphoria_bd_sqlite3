@@ -1,5 +1,6 @@
 {% extends 'body.html' %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}Lista de Productos - Euphoria{% endblock %}
 
@@ -10,12 +11,12 @@
 
     {% if perms.apl_euphoria.add_producto %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_productos_excel' %}" class="btn btn-excel btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_productos_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
@@ -164,11 +165,11 @@
             {% endif %}
           </td>
           <td class="text-center">
-            {% if producto.imagen %}
+            {% if producto.imagen|has_image %}
               <button class="btn btn-outline-info btn-xs btn-ver-imagen"
-                      data-imagen-url="{{ producto.imagen.url }}"
+                      data-imagen-url="{% secure_image_url producto.imagen %}"
                       data-nombre-producto="{{ producto.nombre }}"
-                      title="Ver Imagen">
+                      title="Ver Imagen del Producto">
                 <i class="fas fa-eye"></i>
               </button>
             {% else %}
@@ -261,6 +262,113 @@
     </div>
   </div>
 </div>
+
+<!-- Modal para ver imágenes del producto con carrusel -->
+<div class="modal fade modal-imagenes" id="modalImagenesProducto" tabindex="-1" aria-labelledby="modalImagenesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalImagenesLabel">Imágenes del Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="carousel-imagenes-container" id="carouselImagenes">
+                    <!-- Las imágenes se cargarán dinámicamente aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para el modal de imágenes */
+.modal-imagenes .modal-dialog {
+    max-width: 800px;
+}
+
+.carousel-imagenes-container {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.carousel-imagenes-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+}
+
+.carousel-imagenes-slide.active {
+    display: block;
+}
+
+.carousel-imagenes-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.carousel-imagenes-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #333;
+    transition: all 0.3s;
+    z-index: 10;
+}
+
+.carousel-imagenes-nav:hover {
+    background: white;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-imagenes-nav.prev {
+    left: 15px;
+}
+
+.carousel-imagenes-nav.next {
+    right: 15px;
+}
+
+.carousel-imagenes-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.carousel-imagenes-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.carousel-imagenes-indicator.active {
+    background: white;
+    transform: scale(1.2);
+}
+</style>
+
 {% endblock %}
 
 {% block extra_scripts %}
@@ -296,17 +404,33 @@ $(document).ready(function () {
         $('#filtro-form').submit();
     });
 
-    // El resto de tu JavaScript permanece igual
+    // Tooltips
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // Modal de imagen
-    $(document).on('click', '.btn-ver-imagen', function() {
-        $('#imagenProductoModal').attr('src', $(this).data('imagen-url'));
-        $('#imagenModalLabel').text('Imagen de ' + $(this).data('nombre-producto'));
-        new bootstrap.Modal(document.getElementById('imagenModal')).show();
+    // Modal de imagen individual - RESTAURADO
+    $(document).on('click', '.btn-ver-imagen', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const imagenUrl = $(this).data('imagen-url');
+        const nombreProducto = $(this).data('nombre-producto');
+
+        console.log('Ver imagen:', imagenUrl, nombreProducto);
+
+        if (imagenUrl) {
+            $('#imagenProductoModal').attr('src', imagenUrl);
+            $('#imagenModalLabel').text('Imagen de ' + nombreProducto);
+            var modal = new bootstrap.Modal(document.getElementById('imagenModal'));
+            modal.show();
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Sin imagen',
+                text: 'Este producto no tiene imagen disponible'
+            });
+        }
     });
 
     // Confirmación editar
@@ -382,64 +506,254 @@ $(document).ready(function () {
         });
       {% endfor %}
     {% endif %}
+
+    // Confirmación de exportación con filtros
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+
+        var mensajeFiltros = construirMensajeFiltros();
+
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Estás seguro de exportar estos productos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    function construirMensajeFiltros() {
+        var mensaje = '';
+        if (filtrosActuales.estado) {
+            mensaje += `Estado: ${filtrosActuales.estado === 'A' ? 'Activo' : 'Inactivo'}<br>`;
+        }
+        if (filtrosActuales.categoria) {
+            var cat = categorias.find(c => c.id == filtrosActuales.categoria);
+            mensaje += `Categoría: ${cat ? cat.nombre : filtrosActuales.categoria}<br>`;
+        }
+        if (filtrosActuales.marca) {
+            var mar = marcas.find(m => m.id == filtrosActuales.marca);
+            mensaje += `Marca: ${mar ? mar.nombre : filtrosActuales.marca}<br>`;
+        }
+        if (filtrosActuales.stock_bajo) {
+            var stockTexto = {
+                'bajo': '📉 Stock Bajo (≤10)',
+                'medio': '📊 Stock Medio (11-30)',
+                'alto': '📈 Stock Alto (>30)'
+            }[filtrosActuales.stock_bajo] || filtrosActuales.stock_bajo;
+            mensaje += `📦 ${stockTexto}<br>`;
+        }
+        if (!mensaje) {
+            mensaje = '🌐 <em>Ninguno (todos los productos)</em>';
+        }
+        return mensaje;
+    }
 });
 </script>
 
-<!-- ESTILOS CSS CORREGIDOS - TODOS LOS 4 CAMBIOS APLICADOS -->
-<style>
-.auto-submit {
-    font-size: 0.9rem;
-    padding: 0.5rem 0.75rem;
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        estado: '{{ filtros_actuales.estado }}',
+        categoria: '{{ filtros_actuales.categoria }}',
+        marca: '{{ filtros_actuales.marca }}',
+        stock_bajo: '{{ filtros_actuales.stock_bajo }}'
+    };
+    var categorias = [
+        {% for cat in categorias %}
+            {id: '{{ cat.id_categoria }}', nombre: '{{ cat.nombre }}'},
+        {% endfor %}
+    ];
+    var marcas = [
+        {% for mar in marcas %}
+            {id: '{{ mar.id_marca }}', nombre: '{{ mar.nombre }}'},
+        {% endfor %}
+    ];
+</script>
+
+<script>
+// SCRIPT DEL CARRUSEL - Solo para el modal de carrusel (btn-ver-imagenes)
+// Este es independiente del botón de ver imagen individual
+
+let imagenesActuales = [];
+let slideActualImagenes = 0;
+let intervaloImagenes = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const botonesVerCarrusel = document.querySelectorAll('.btn-ver-imagenes');
+    const modalElement = document.getElementById('modalImagenesProducto');
+
+    if (!modalElement || botonesVerCarrusel.length === 0) {
+        console.log('ℹ️ Modal de carrusel o botones no encontrados');
+        return;
+    }
+
+    botonesVerCarrusel.forEach((boton) => {
+        boton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productoNombre = this.dataset.productoNombre || 'Producto sin nombre';
+            const imagen1 = this.dataset.imagen;
+            const imagen2 = this.dataset.imagen2;
+            const imagen3 = this.dataset.imagen3;
+
+            imagenesActuales = [];
+            if (imagen1 && imagen1.trim() !== '' && imagen1 !== 'undefined') {
+                imagenesActuales.push(imagen1);
+            }
+            if (imagen2 && imagen2.trim() !== '' && imagen2 !== 'undefined') {
+                imagenesActuales.push(imagen2);
+            }
+            if (imagen3 && imagen3.trim() !== '' && imagen3 !== 'undefined') {
+                imagenesActuales.push(imagen3);
+            }
+
+            if (imagenesActuales.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Sin imágenes',
+                    text: 'Este producto no tiene imágenes disponibles',
+                    confirmButtonText: 'Entendido'
+                });
+                return;
+            }
+
+            const modalLabel = document.getElementById('modalImagenesLabel');
+            if (modalLabel) {
+                modalLabel.textContent = `Imágenes de: ${productoNombre}`;
+            }
+
+            crearCarruselImagenes();
+
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+
+            setTimeout(() => {
+                iniciarRotacionImagenes();
+            }, 500);
+        });
+    });
+
+    if (modalElement) {
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            detenerRotacionImagenes();
+        });
+
+        modalElement.addEventListener('mouseenter', detenerRotacionImagenes);
+        modalElement.addEventListener('mouseleave', iniciarRotacionImagenes);
+    }
+});
+
+function crearCarruselImagenes() {
+    const container = document.getElementById('carouselImagenes');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    imagenesActuales.forEach((imagen, index) => {
+        const slide = document.createElement('div');
+        slide.className = 'carousel-imagenes-slide' + (index === 0 ? ' active' : '');
+
+        const img = document.createElement('img');
+        img.src = imagen;
+        img.alt = `Imagen ${index + 1}`;
+        img.onerror = function() {
+            this.src = '{% static "img/no-image.png" %}';
+        };
+
+        slide.appendChild(img);
+        container.appendChild(slide);
+    });
+
+    if (imagenesActuales.length > 1) {
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'carousel-imagenes-nav prev';
+        btnPrev.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        btnPrev.onclick = () => cambiarSlideImagenes(-1);
+        container.appendChild(btnPrev);
+
+        const btnNext = document.createElement('button');
+        btnNext.className = 'carousel-imagenes-nav next';
+        btnNext.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        btnNext.onclick = () => cambiarSlideImagenes(1);
+        container.appendChild(btnNext);
+
+        const indicatorsDiv = document.createElement('div');
+        indicatorsDiv.className = 'carousel-imagenes-indicators';
+        imagenesActuales.forEach((_, index) => {
+            const indicator = document.createElement('span');
+            indicator.className = 'carousel-imagenes-indicator' + (index === 0 ? ' active' : '');
+            indicator.onclick = () => irASlideImagenes(index);
+            indicatorsDiv.appendChild(indicator);
+        });
+        container.appendChild(indicatorsDiv);
+    }
+
+    slideActualImagenes = 0;
 }
 
-.form-label {
-    margin-bottom: 0.25rem;
-    font-weight: 500;
+function mostrarSlideImagenes(n) {
+    const slides = document.querySelectorAll('.carousel-imagenes-slide');
+    const indicators = document.querySelectorAll('.carousel-imagenes-indicator');
+
+    if (n >= imagenesActuales.length) {
+        slideActualImagenes = 0;
+    } else if (n < 0) {
+        slideActualImagenes = imagenesActuales.length - 1;
+    } else {
+        slideActualImagenes = n;
+    }
+
+    slides.forEach(slide => slide.classList.remove('active'));
+    indicators.forEach(indicator => indicator.classList.remove('active'));
+
+    if (slides[slideActualImagenes]) {
+        slides[slideActualImagenes].classList.add('active');
+    }
+    if (indicators[slideActualImagenes]) {
+        indicators[slideActualImagenes].classList.add('active');
+    }
 }
 
-.bg-light {
-    background-color: #f8f9fa !important;
+function cambiarSlideImagenes(direccion) {
+    detenerRotacionImagenes();
+    mostrarSlideImagenes(slideActualImagenes + direccion);
+    iniciarRotacionImagenes();
 }
 
-/* Estilos para mejorar el diseño de los filtros */
-.card-body.bg-light {
-    padding: 1rem 1.25rem;
+function irASlideImagenes(n) {
+    detenerRotacionImagenes();
+    mostrarSlideImagenes(n);
+    iniciarRotacionImagenes();
 }
 
-.form-select {
-    border-radius: 0.375rem;
-    border: 1px solid #ced4da;
+function siguienteSlideAutomaticoImagenes() {
+    mostrarSlideImagenes(slideActualImagenes + 1);
 }
 
-/* CAMBIO 1: Alineación perfecta del botón Limpiar */
-.btn-secondary {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 0.75rem;
+function iniciarRotacionImagenes() {
+    if (imagenesActuales.length > 1) {
+        intervaloImagenes = setInterval(siguienteSlideAutomaticoImagenes, 3000);
+    }
 }
 
-/* CAMBIO 3: Centrar botón cerrar de la alerta */
-.alert-dismissible .btn-close {
-    position: absolute;
-    top: -8px;
-    left: 450px:
-    padding: 0.5rem;
-    margin: 0;
-    align-self: left !important;
+function detenerRotacionImagenes() {
+    if (intervaloImagenes) {
+        clearInterval(intervaloImagenes);
+        intervaloImagenes = null;
+    }
 }
-
-/* CAMBIO 4: Asegurar centrado de badges en columna cantidad */
-td.text-center {
-    vertical-align: middle;
-}
-
-.alert-light {
-    display: flex;
-    align-items: center;
-}
-</style>
+</script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
+

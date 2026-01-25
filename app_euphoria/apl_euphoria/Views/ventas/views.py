@@ -16,6 +16,9 @@ from django.http import HttpResponseRedirect
 from django.db.models import Q
 from datetime import datetime
 from django.http import JsonResponse
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class DecimalEncoder(DjangoJSONEncoder):
@@ -63,6 +66,13 @@ def generar_factura_automatica(venta, request=None):
     (modificada para tolerar atributos 'total' o 'total_venta')
     """
     try:
+        # Evitar crear facturas duplicadas: si ya existe una factura para esta venta, devolverla
+        factura_existente = Factura.objects.filter(venta=venta).first()
+        if factura_existente:
+            # No notificar al usuario aquí; registrar en logs para auditoría
+            logger.info("Ya existe la factura %s para la venta #%s", getattr(factura_existente, 'numero_factura', 'N/A'), getattr(venta, 'id_venta', 'N/A'))
+            return factura_existente
+
         # total seguro: soporta 'total' o 'total_venta'
         total_val = getattr(venta, 'total', None)
         if total_val is None:
@@ -378,13 +388,48 @@ class VentaCreateView(CreateView):
 
                 # ======= NUEVO: GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
                 if venta.estado_pago == 'PA':  # PA = Pagado
-                    generar_factura_automatica(venta, self.request)
-                    # Crear registro de pago en la tabla de pagos (evita duplicados internamente)
-                    try:
-                        crear_pago_desde_venta(venta, self.request)
-                    except Exception as e:
-                        print(f"⚠️ Error creando registro de pago automático para venta {venta.id_venta}: {e}")
-                # ============================================================
+                    factura_generada = generar_factura_automatica(venta, self.request)
+
+                    # Ejecutar creación de pago y envío de correo SOLO después del commit
+                    def _post_commit_pago_y_mail():
+                        try:
+                            # Evitar mensajes adicionales desde crear_pago_desde_venta
+                            import django.contrib.messages as messages_mod
+                            orig_success = getattr(messages_mod, 'success', None)
+                            orig_info = getattr(messages_mod, 'info', None)
+                            orig_warning = getattr(messages_mod, 'warning', None)
+
+                            def _noop(*args, **kwargs):
+                                return None
+
+                            messages_mod.success = _noop
+                            messages_mod.info = _noop
+                            messages_mod.warning = _noop
+
+                            try:
+                                crear_pago_desde_venta(venta, self.request)
+                            finally:
+                                # Restaurar mensajes
+                                if orig_success is not None:
+                                    messages_mod.success = orig_success
+                                if orig_info is not None:
+                                    messages_mod.info = orig_info
+                                if orig_warning is not None:
+                                    messages_mod.warning = orig_warning
+
+                            # Enviar correo de factura si se generó y tiene email
+                            try:
+                                if factura_generada and getattr(factura_generada, 'email', None):
+                                    from apl_euphoria.Views.facturas.views import enviar_factura_por_email
+                                    enviar_factura_por_email(factura_generada, request=self.request, es_reenvio=False)
+                            except Exception as e:
+                                logger.exception("Error enviando factura por email post-commit: %s", e)
+
+                        except Exception as e:
+                            logger.exception("Error en post-commit pago y correo venta: %s", e)
+
+                    transaction.on_commit(_post_commit_pago_y_mail)
+                 # ============================================================
 
             messages.success(self.request, 'Venta creada exitosamente.')
             return HttpResponseRedirect(self.success_url)
@@ -431,12 +476,35 @@ class VentaCreateView(CreateView):
 
                 # ======= NUEVO: GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
                 if venta.estado_pago == 'PA':  # PA = Pagado
-                    generar_factura_automatica(venta, self.request)
-                    try:
-                        crear_pago_desde_venta(venta, self.request)
-                    except Exception as e:
-                        print(f"⚠️ Error creando registro de pago automático (pedido->venta) para venta {venta.id_venta}: {e}")
-                # ===================================================
+                    factura_generada = generar_factura_automatica(venta, self.request)
+
+                    def _post_commit_pago_y_mail_pedido():
+                        try:
+                            import django.contrib.messages as messages_mod
+                            orig_success = getattr(messages_mod, 'success', None)
+                            orig_info = getattr(messages_mod, 'info', None)
+                            orig_warning = getattr(messages_mod, 'warning', None)
+
+                            def _noop(*args, **kwargs): return None
+                            messages_mod.success = _noop; messages_mod.info = _noop; messages_mod.warning = _noop
+                            try:
+                                crear_pago_desde_venta(venta, self.request)
+                            finally:
+                                if orig_success is not None: messages_mod.success = orig_success
+                                if orig_info is not None: messages_mod.info = orig_info
+                                if orig_warning is not None: messages_mod.warning = orig_warning
+
+                            if factura_generada and getattr(factura_generada, 'email', None):
+                                try:
+                                    from apl_euphoria.Views.facturas.views import enviar_factura_por_email
+                                    enviar_factura_por_email(factura_generada, request=self.request, es_reenvio=False)
+                                except Exception as e:
+                                    logger.exception("Error enviando factura por email post-commit (pedido->venta): %s", e)
+                        except Exception as e:
+                            logger.exception("Error en post-commit pago y correo venta (pedido path): %s", e)
+
+                    transaction.on_commit(_post_commit_pago_y_mail_pedido)
+                 # ===================================================
 
             messages.success(self.request, f'Venta del pedido #{venta.id_pedido.id_pedido} procesada exitosamente.')
             return HttpResponseRedirect(self.success_url)
@@ -499,11 +567,14 @@ class VentaUpdateView(UpdateView):
                     
                     # ======= NUEVO: VERIFICAR SI CAMBIÓ A PAGADO =======
                     if estado_pago_anterior != 'PA' and venta.estado_pago == 'PA':
-                        generar_factura_automatica(venta, self.request)
-                        try:
-                            crear_pago_desde_venta(venta, self.request)
-                        except Exception as e:
-                            print(f"⚠️ Error creando registro de pago en update venta #{venta.id_venta}: {e}")
+                        factura_generada = generar_factura_automatica(venta, self.request)
+                        # Crear pago DESPUÉS del commit para evitar errores dentro del atomic
+                        def _crear_pago_post_commit():
+                            try:
+                                crear_pago_desde_venta(venta, self.request)
+                            except Exception as e:
+                                print(f"⚠️ Error creando registro de pago en update venta #{venta.id_venta}: {e}")
+                        transaction.on_commit(_crear_pago_post_commit)
                     # ===================================================
                     
                     messages.success(self.request, 'Venta actualizada correctamente.')
@@ -551,7 +622,13 @@ class VentaUpdateView(UpdateView):
 
                 # ======= NUEVO: VERIFICAR SI CAMBIÓ A PAGADO =======
                 if estado_pago_anterior != 'PA' and venta.estado_pago == 'PA':
-                    generar_factura_automatica(venta, self.request)
+                    factura_generada = generar_factura_automatica(venta, self.request)
+                    def _crear_pago_post_commit_2():
+                        try:
+                            crear_pago_desde_venta(venta, self.request)
+                        except Exception as e:
+                            print(f"⚠️ Error creando registro de pago en update venta (presencial) #{venta.id_venta}: {e}")
+                    transaction.on_commit(_crear_pago_post_commit_2)
                 # ===================================================
 
                 messages.success(self.request, 'Venta actualizada correctamente.')

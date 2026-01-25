@@ -1763,7 +1763,7 @@ html.dark-mode body.dark-mode .navbar-custom .container-fluid,
 html.dark-mode body.dark-mode .navbar-custom .header,
 html.dark-mode body.dark-mode .navbar-custom .page-title,
 html.dark-mode body.dark-mode .navbar-custom .header-actions {
-    background-color: #161719 !important;
+    background-color: #0f0f0f !important;
     background-image: none !important;
 }
 
@@ -1888,7 +1888,7 @@ html.dark-mode body.dark-mode .navbar,
 html.dark-mode body.dark-mode header,
 html.dark-mode body.dark-mode .header,
 html.dark-mode body.dark-mode .sticky-top {
-    background-color: #161719 !important;
+    background-color: #0f0f0f !important;
     background-image: none !important;
     box-shadow: none !important;
     border: none !important;
@@ -1988,9 +1988,9 @@ html.dark-mode body.dark-mode * {
 /* === MODO OSCURO - ARMONÍA TOTAL (UN SOLO COLOR) === */
 .dark-mode,
 .dark-mode * {
-    background-color: #1b1b20 !important;
+    background-color: #161616 !important;
     color: #e0e0e0 !important;
-    border-color: #191a1e !important;
+    border-color: #161616!important;
 }
 
 /* === UNIFICAR HEADER, SIDEBAR, MAIN, FOOTER === */
@@ -2000,7 +2000,7 @@ html.dark-mode body.dark-mode * {
 .dark-mode .footer-custom,
 .dark-mode .content-wrapper,
 .dark-mode .container-fluid {
-    background-color: #161719 !important;
+    background-color: #0f0f0f !important;
     border: none !important;
     box-shadow: none !important;
 }
@@ -2054,7 +2054,7 @@ html.dark-mode body.dark-mode * {
 
 /* === FOOTER: TEXTO Y ENLACES === */
 .dark-mode .footer-custom {
-    background-color: #161719 !important;
+    background-color: #0f0f0f !important;
     color: #b0b0e0 !important;
     padding: 16px 24px !important;
 }
