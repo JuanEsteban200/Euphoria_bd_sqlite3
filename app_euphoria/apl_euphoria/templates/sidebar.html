@@ -21,7 +21,7 @@
 <ul class="sidebar-menu">
     <!-- Dashboard -->
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/dashboard/">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
             <span class="nav-icon"><i class="fas fa-home"></i></span>
             <span class="sidebar-text">Dashboard</span>
         </a>
@@ -79,18 +79,24 @@
         </a>
         <ul class="collapse" id="personasSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
+            {% if perms.apl_euphoria.view_administrador %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
+            {% endif %}
+        {% if perms.apl_euphoria.view_vendedor %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
+        {% endif %}
         </ul>
     </li>
 
     <!-- usuarios -->
 
     <li class="nav-item">
+        {% if perms.apl_euphoria.view_usuario %}
         <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
             <span class="nav-icon"><i class='fas fa-address-book'></i></span>
             <span class="sidebar-text">Usuarios</span>
         </a>
+        {% endif %}
     </li>
 
     <!-- Otros -->
@@ -102,7 +108,7 @@
     </li>
 
     <!-- Respaldo (Solo para Superusuarios y Administradores) -->
-    {% if user.is_authenticated and user.is_superuser %}
+    {% if is_superuser or is_administrador %}
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
             <span class="nav-icon"><i class="fas fa-database"></i></span>

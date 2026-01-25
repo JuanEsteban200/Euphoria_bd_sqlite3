@@ -18,11 +18,11 @@
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
         </a>
-        <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-primary btn-sm">
+        {% endif %}
+        <a href="{% url 'apl_euphoria:cliente_crear' %}" class="btn btn-primary btn-sm">
           <i class="fas fa-plus me-1"></i> Agregar Cliente
         </a>
     </div>
-    {% endif %}
   </div>
 
     <!-- SECCIÓN DE FILTROS -->
@@ -154,11 +154,13 @@
                            data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
                             <i class='fas fa-edit'></i>
                         </a>
+                        {% if perms.apl_euphoria.add_cliente %} %}
                         <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}"
                            class="btn btn-danger btn-xs btn-eliminar"
                            data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
                             <i class='far fa-trash-alt'></i>
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}

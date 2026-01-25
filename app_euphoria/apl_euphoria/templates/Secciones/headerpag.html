@@ -87,7 +87,7 @@
 
         <ul class="dropdown-menu">
           <li>
-            {% if request.user|is_admin or request.user.is_superuser or request.user.is_staff %}
+            {% if request.user|is_admin or request.user.is_superuser or request.user.is_staff or request.user|is_vendedor %}
               <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
               </a>

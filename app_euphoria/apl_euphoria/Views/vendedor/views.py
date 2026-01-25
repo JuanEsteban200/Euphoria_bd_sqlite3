@@ -11,13 +11,16 @@ from django.forms import ModelForm
 from apl_euphoria.forms import VendedorForm
 from apl_euphoria.models import Vendedor
 from django.db.models import Q
+from apl_euphoria.mixins import PermissionRedirectMixin
 
 
 # Vista basada en clase para listar Pagos
-class VendedorListView(ListView):
+class VendedorListView(PermissionRedirectMixin, ListView):
     model = Vendedor
     template_name = 'Vendedor/listar.html'
     context_object_name = 'vendedores'
+    permission_required = 'apl_euphoria.view_vendedor'
+    raise_exception = True
 
     # paginate_by = 10  # Número de clientes por página
 
@@ -53,10 +56,12 @@ class VendedorListView(ListView):
 
 
 # Vista para crear nuevos pagos
-class VendedorCreateView(CreateView):
+class VendedorCreateView(PermissionRedirectMixin, CreateView):
     model = Vendedor
     template_name = 'Vendedor/agregar.html'
     form_class = VendedorForm
+    permission_required = 'apl_euphoria.view_vendedor'
+    raise_exception = True
     success_url = reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista al guardar
 
     # Mensaje de éxito que se mostrará con SweetAlert2
@@ -90,10 +95,12 @@ class VendedorCreateView(CreateView):
 
 
 # Vista para editar pagos existentes
-class VendedorUpdateView(UpdateView):
+class VendedorUpdateView(PermissionRedirectMixin, UpdateView):
     model = Vendedor
     template_name = 'Vendedor/editar.html'
     form_class = VendedorForm
+    permission_required = 'apl_euphoria.view_vendedor'
+    raise_exception = True
     success_url = reverse_lazy('apl_euphoria:vendedor_lista')  # Redirige a la lista al guardar
 
     # Mensaje de éxito que se mostrará con SweetAlert2
@@ -127,9 +134,11 @@ class VendedorUpdateView(UpdateView):
 
 
 # Vista para eliminar pagos
-class VendedorDeleteView(DeleteView):
+class VendedorDeleteView(PermissionRedirectMixin, DeleteView):
     model = Vendedor
     template_name = 'Vendedor/eliminar.html'
+    permission_required = 'apl_euphoria.view_vendedor'
+    raise_exception = True
 
     def get_success_url(self):
         messages.success(self.request, "Vendedor eliminado exitosamente.")
