@@ -588,6 +588,15 @@ class VentaUpdateView(UpdateView):
                     messages.error(self.request, 'Debe agregar al menos un producto.')
                     return self.form_invalid(form)
 
+                # Guardar la venta primero para asegurar que tiene PK
+                venta.save()
+
+                # Logging para depuración: mostrar detalles recibidos
+                try:
+                    logger.debug(f"Detalles recibidos para update venta #{venta.pk}: %s", detalles_data)
+                except Exception:
+                    pass
+
                 # Restaurar stock anterior
                 for detalle in venta.detalles.all():
                     producto = detalle.producto
