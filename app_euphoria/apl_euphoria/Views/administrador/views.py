@@ -36,6 +36,8 @@ class AdministradorUpdateView(PermissionRedirectMixin, UpdateView):
     model = Administrador
     template_name = "Administrador/editar.html"
     form_class = AdministradorForm
+    permission_required = 'apl_euphoria.change_administrador'
+    raise_exception = True
 
     
     def get_success_url(self):
@@ -45,6 +47,8 @@ class AdministradorUpdateView(PermissionRedirectMixin, UpdateView):
 class AdministradorDeleteView(PermissionRedirectMixin, DeleteView):
     model = Administrador
     template_name = "Administrador/eliminar.html"
+    permission_required = 'apl_euphoria.delete_administrador'
+    raise_exception = True
 
     
     def get_success_url(self):

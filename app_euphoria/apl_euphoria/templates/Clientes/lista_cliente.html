@@ -154,7 +154,7 @@
                            data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}">
                             <i class='fas fa-edit'></i>
                         </a>
-                        {% if perms.apl_euphoria.add_cliente %} %}
+                        {% if perms.apl_euphoria.add_cliente %}
                         <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}"
                            class="btn btn-danger btn-xs btn-eliminar"
                            data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
@@ -266,44 +266,6 @@
             let valorActual = telefonoInput.val();
             telefonoInput.val('').val(valorActual);
         }
-
-        // Confirmaciones con SweetAlert2 para editar
-        $(document).on('click', '.btn-editar', function (e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            Swal.fire({
-                title: 'Editar Cliente',
-                text: '¿Deseas editar este cliente?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, editar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
-        });
-
-        // Confirmación para eliminar
-        $(document).on('click', '.btn-eliminar', function (e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            Swal.fire({
-                title: 'Eliminar Cliente',
-                text: '¿Estás seguro de eliminar este cliente?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar',
-                confirmButtonColor: '#d33'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
-        });
-
         // Mostrar mensajes flash con SweetAlert2
         {% if messages %}
             {% for message in messages %}

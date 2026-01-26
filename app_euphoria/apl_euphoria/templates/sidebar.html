@@ -51,13 +51,15 @@
         </a>
         <ul class="collapse" id="productosSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+            {% if perms.apl_euphoria.view_administrador %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
-
+            {% endif %}
         </ul>
     </li>
 
     <!-- Gestión de Compras y Proveedores -->
+    {% if perms.apl_euphoria.view_compra or perms.apl_euphoria.view_proveedor %}
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
             <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
@@ -69,6 +71,7 @@
             <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
         </ul>
     </li>
+    {% endif %}
 
     <!-- Gestión de Personas -->
     <li class="nav-item">
@@ -91,7 +94,7 @@
     <!-- usuarios -->
 
     <li class="nav-item">
-        {% if perms.apl_euphoria.view_usuario %}
+        {% if perms.apl_euphoria.view_administrador %}
         <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
             <span class="nav-icon"><i class='fas fa-address-book'></i></span>
             <span class="sidebar-text">Usuarios</span>
@@ -108,7 +111,7 @@
     </li>
 
     <!-- Respaldo (Solo para Superusuarios y Administradores) -->
-    {% if is_superuser or is_administrador %}
+    {% if perms.apl_euphoria.view_administrador or is_superuser %}
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
             <span class="nav-icon"><i class="fas fa-database"></i></span>

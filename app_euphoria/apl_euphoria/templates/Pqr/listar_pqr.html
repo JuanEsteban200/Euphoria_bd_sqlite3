@@ -7,9 +7,11 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">TABLA DE PETICION QUEJA O RECLAMO</h3>
+      {% if perms.apl_euphoria.add_pqr %}
     <a href="{% url 'apl_euphoria:pqr_crear' %}" class="btn btn-primary btn-sm">
       <i class="fas fa-plus me-1"></i> Agregar peticion queja o reclamo
     </a>
+      {% endif %}
   </div>
   <div class="card-body">
      <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
@@ -19,7 +21,9 @@
           <th>Cliente</th>
           <th>Descripcion</th>
           <th>correo_cliente</th>
+            {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr %}
           <th>Acciones</th>
+            {% endif %}
         </tr>
       </thead>
       <tbody>
@@ -30,6 +34,7 @@
           <td>{{ pqr.comentario }}</td>
           <td>{{ pqr.correo_cliente }}</td>
           <!-- Botones de acción -->
+            {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr%}
           <td class="text-center">
             <a href="{% url 'apl_euphoria:pqr_editar' pqr.id_pqr %}"
                class="btn btn-info btn-xs btn-editar" 
@@ -42,8 +47,9 @@
                data-url="{% url 'apl_euphoria:pqr_eliminar' pqr.id_pqr %}"
                title="Eliminar">
               <i class='far fa-trash-alt'></i>
-            </a> 
+            </a>
           </td>
+            {% endif %}
         </tr>
         {% endfor %}
       </tbody>

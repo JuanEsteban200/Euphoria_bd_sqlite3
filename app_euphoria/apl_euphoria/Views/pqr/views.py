@@ -17,6 +17,7 @@ from django.views import View
 from django.shortcuts import render, redirect
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+from apl_euphoria.mixins import PermissionRedirectMixin
 
 class EnviarPqrView(View):
 
@@ -66,11 +67,13 @@ class PqrListView(ListView):
         return context
 
 
-class PqrCreateView(CreateView):
+class PqrCreateView(PermissionRedirectMixin, CreateView):
     model = Pqr
     template_name = "Pqr/crear.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    permission_required = 'apl_euphoria.add_pqr'
+    raise_exception = True
 
     def form_valid(self, form):
         # Mensaje de éxito en SweetAlert2
@@ -105,11 +108,13 @@ class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class PqrUpdateView(UpdateView):
+class PqrUpdateView(PermissionRedirectMixin, UpdateView):
     model = Pqr
     template_name = "Pqr/editar.html"
     form_class = PqrForm
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    permission_required = 'apl_euphoria.change_pqr'
+    raise_exception = True
 
     # formato del mensaje de swetalert2
     def form_valid(self, form):
@@ -127,10 +132,12 @@ class PqrUpdateView(UpdateView):
         return context
 
 
-class PqrDeleteView(DeleteView):
+class PqrDeleteView(PermissionRedirectMixin, DeleteView):
     model = Pqr
     template_name = "Pqr/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:pqr_lista')
+    permission_required = 'apl_euphoria.delete_pqr'
+    raise_exception = True
 
     # formato del mensaje de swetalert2
     def form_valid(self, form):

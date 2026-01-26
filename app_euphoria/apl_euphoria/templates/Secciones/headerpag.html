@@ -20,11 +20,6 @@
       <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
       <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
       <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
-      <li>
-        <a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a>
-      </li>
-      <li><a href="{% url 'apl_euphoria:pagina_nosotros' %}" class="nav-link">Nosotros</a></li>
-     <li><a href="{% url 'apl_euphoria:comentarios' %}" class="nav-link">Comentarios</a></li>
     </ul>
   </nav>
 
@@ -63,13 +58,6 @@
       <div class="user-profile-dropdown" id="userProfileDropdown">
         <div class="dropdown-header">
           <div class="user-avatar large">
-            <span class="avatar-initials">
-              {% if user.first_name %}
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
-              {% else %}
-                {{ user.username|first|upper }}
-              {% endif %}
-            </span>
           </div>
           <div class="user-details">
             <h3>
@@ -87,7 +75,7 @@
 
         <ul class="dropdown-menu">
           <li>
-            {% if request.user|is_admin or request.user.is_superuser or request.user.is_staff or request.user|is_vendedor %}
+            {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
               <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
               </a>
@@ -120,7 +108,6 @@
     <!-- Botón de login para usuarios no autenticados -->
     <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
       <i class="fas fa-user"></i>
-      <span>Login</span>
     </a>
     {% endif %}
 
