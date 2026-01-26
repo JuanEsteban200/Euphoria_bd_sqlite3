@@ -190,7 +190,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
         <div class="header">
             <h1>{'📄 COMPROBANTE RECIBIDO' if comprobante_file or pedido.metodo_pago == 'TR' else '🛒 NUEVO PEDIDO'}</h1>
         </div>
-
+        
         <div class="content">
             <div class="comprobante-alert">
                 <strong>📎 COMPROBANTE ADJUNTO</strong>
@@ -198,7 +198,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                     Se ha adjuntado el comprobante de pago para verificación.
                 </p>
             </div>
-
+            
             <div class="section">
                 <div class="section-title">
                     <span>📦 INFORMACIÓN DEL PEDIDO</span>
@@ -226,7 +226,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                     </div>
                 </div>
             </div>
-
+            
             {f'''
             <div class="section">
                 <div class="section-title">
@@ -254,7 +254,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </table>
             </div>
             ''' if detalles.exists() else ''}
-
+            
             <div class="total-box">
                 <div style="font-size: 14px; color: #666;">TOTAL DEL PEDIDO</div>
                 <div class="total-amount">${pedido.total:,.0f} COP</div>
@@ -263,7 +263,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </div>
                 {'<div style="margin-top: 10px; color: #c62828; font-size: 14px;">⏳ Pendiente de aprobación</div>' if pedido.metodo_pago == 'TR' else ''}
             </div>
-
+            
             <div class="section">
                 <div class="section-title">
                     <span>📝 NOTAS ADICIONALES</span>
@@ -273,7 +273,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </div>
             </div>
         </div>
-
+        
         <div class="footer">
             <p>© 2025 EUPHORIA Beauty Store • Notificación automática</p>
             <p style="font-size: 12px; margin-top: 8px;">ID: {pedido.numero_pedido} • {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}</p>
@@ -344,7 +344,6 @@ Fecha: {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}
         print(f"❌ Error CRÍTICO al enviar correo HTML: {e}")
         raise
 
-
 # ==================================================================
 # FUNCIÓN SEPARADA para enviar correo simple SOLO si es necesario
 # ==================================================================
@@ -362,7 +361,7 @@ Email: {pedido.email}
 Total: ${pedido.total:,.0f} COP
 Método: {'Transferencia' if pedido.metodo_pago == 'TR' else 'Contraentrega'}
         """.strip()
-
+        
         send_mail(
             subject=simple_subject,
             message=simple_message,
@@ -375,7 +374,6 @@ Método: {'Transferencia' if pedido.metodo_pago == 'TR' else 'Contraentrega'}
     except Exception as e:
         print(f"❌ Error en correo simple también: {e}")
         return False
-
 
 # ==================================================================
 # CARRITO Y PRODUCTOS

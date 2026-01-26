@@ -333,15 +333,15 @@
        {% if perms.apl_euphoria.add_venta %}
     <!-- En la sección de botones de acción -->
 <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-    <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}" 
-       class="btn btn-excel btn-responsive export-btn-ventas me-2" 
+    <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}"
+       class="btn btn-excel btn-responsive export-btn-ventas me-2"
        data-format="Excel">
         <i class="fas fa-file-excel btn-icon"></i>
         <span class="btn-text">Exportar a Excel</span>
     </a>
 
-    <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}" 
-       class="btn btn-pdf btn-responsive export-btn-ventas me-2" 
+    <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}"
+       class="btn btn-pdf btn-responsive export-btn-ventas me-2"
        data-format="PDF">
         <i class="fas fa-file-pdf btn-icon"></i>
         <span class="btn-text">Exportar a PDF</span>
@@ -373,7 +373,6 @@
             <option value="">Todos</option>
             <option value="PE" {% if filter_estado_pago == 'PE' %}selected{% endif %}>Pendiente</option>
             <option value="PA" {% if filter_estado_pago == 'PA' %}selected{% endif %}>Pagado</option>
-            <option value="PC" {% if filter_estado_pago == 'PC' %}selected{% endif %}>Parcial</option>
             <option value="CA" {% if filter_estado_pago == 'CA' %}selected{% endif %}>Cancelado</option>
           </select>
         </div>
@@ -420,7 +419,6 @@
                 Estado pago:
                 {% if filter_estado_pago == 'PE' %}Pendiente
                 {% elif filter_estado_pago == 'PA' %}Pagado
-                {% elif filter_estado_pago == 'PC' %}Parcial
                 {% elif filter_estado_pago == 'CA' %}Cancelado
                 {% endif %}
               </span>
@@ -523,8 +521,6 @@
                 {% else %}
                   {% if item.venta.estado_pago == 'PA' %}
                     <span class="badge bg-success">Pagado</span>
-                  {% elif item.venta.estado_pago == 'PC' %}
-                    <span class="badge bg-warning">Parcial</span>
                   {% elif item.venta.estado_pago == 'CA' %}
                     <span class="badge bg-danger">Cancelado</span>
                   {% else %}
@@ -1005,17 +1001,17 @@ console.log("URL PDF: {% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GE
 $(document).on('click', '.export-btn-ventas', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    
+
     var url = $(this).attr('href');
     var format = $(this).data('format');
-    
+
     console.log("=== INICIANDO EXPORTACIÓN VENTAS ===");
     console.log("Formato:", format);
     console.log("URL completa:", url);
-    
+
     // Construir mensaje de filtros
     var filtrosHTML = construirMensajeFiltrosVentas();
-    
+
     // Mostrar SweetAlert de confirmación
     Swal.fire({
         title: '📊 Exportar Ventas a ' + format,
@@ -1031,17 +1027,17 @@ $(document).on('click', '.export-btn-ventas', function(e) {
         preConfirm: () => {
             return new Promise((resolve, reject) => {
                 // Usar fetch para verificar que la vista funciona
-                fetch(url, { 
+                fetch(url, {
                     method: 'GET',
                     headers: {
-                        'Accept': format === 'Excel' ? 
-                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 
+                        'Accept': format === 'Excel' ?
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
                             'application/pdf'
                     }
                 })
                 .then(response => {
                     console.log("Respuesta del servidor:", response.status, response.statusText);
-                    
+
                     if (!response.ok) {
                         throw new Error(`Error ${response.status}: ${response.statusText}`);
                     }
@@ -1049,11 +1045,11 @@ $(document).on('click', '.export-btn-ventas', function(e) {
                 })
                 .then(blob => {
                     console.log("Tamaño del archivo:", blob.size, "bytes");
-                    
+
                     if (blob.size === 0) {
                         throw new Error('El archivo está vacío');
                     }
-                    
+
                     // Crear enlace de descarga
                     const blobUrl = window.URL.createObjectURL(blob);
                     const a = document.createElement('a');
@@ -1062,30 +1058,30 @@ $(document).on('click', '.export-btn-ventas', function(e) {
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
-                    
+
                     // Liberar memoria
                     setTimeout(() => {
                         window.URL.revokeObjectURL(blobUrl);
                     }, 100);
-                    
+
                     resolve({ success: true, message: 'Archivo descargado exitosamente' });
                 })
                 .catch(error => {
                     console.error('Error en exportación:', error);
-                    
+
                     // Método alternativo: crear iframe
                     try {
                         var iframe = document.createElement('iframe');
                         iframe.style.display = 'none';
                         iframe.src = url;
                         document.body.appendChild(iframe);
-                        
+
                         setTimeout(() => {
                             if (iframe.parentNode) {
                                 document.body.removeChild(iframe);
                             }
                         }, 5000);
-                        
+
                         resolve({ success: true, message: 'Exportación iniciada (método alternativo)' });
                     } catch (iframeError) {
                         // Último recurso: redirección
@@ -1112,7 +1108,7 @@ $(document).on('click', '.export-btn-ventas', function(e) {
     }).catch((error) => {
         // Error en el proceso
         console.error('Error en SweetAlert:', error);
-        
+
         // Método de emergencia: redirección directa
         Swal.fire({
             title: '⚠️ Usando método directo',
@@ -1125,7 +1121,7 @@ $(document).on('click', '.export-btn-ventas', function(e) {
             }
         });
     });
-    
+
     return false;
 });
 
@@ -1133,47 +1129,47 @@ $(document).on('click', '.export-btn-ventas', function(e) {
 function construirMensajeFiltrosVentas() {
     var mensaje = '';
     var hayFiltros = false;
-    
+
     // Tipo de venta
     {% if request.GET.tipo_venta %}
         hayFiltros = true;
         var tipoTexto = '{{ request.GET.tipo_venta }}' === 'presencial' ? '🏪 Presencial' : '🛒 Pedido Web';
         mensaje += `${tipoTexto}<br>`;
     {% endif %}
-    
+
     // Estado de pago
     {% if request.GET.estado_pago %}
         hayFiltros = true;
         var estadoTexto = {
             'PE': '⏳ Pendiente',
-            'PA': '✅ Pagado', 
+            'PA': '✅ Pagado',
             'PC': '💰 Parcial',
             'CA': '❌ Cancelado'
         }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
         mensaje += `${estadoTexto}<br>`;
     {% endif %}
-    
+
     // Fechas
     {% if request.GET.fecha_inicio %}
         hayFiltros = true;
         mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
     {% endif %}
-    
+
     {% if request.GET.fecha_fin %}
         hayFiltros = true;
         mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
     {% endif %}
-    
+
     // Búsqueda
     {% if request.GET.q %}
         hayFiltros = true;
         mensaje += `🔍 Búsqueda: "{{ request.GET.q }}"<br>`;
     {% endif %}
-    
+
     if (!hayFiltros) {
         mensaje = '🌐 Todos los registros (sin filtros)';
     }
-    
+
     return mensaje;
 }
 
@@ -1181,17 +1177,17 @@ function construirMensajeFiltrosVentas() {
 // Agrega esto temporalmente para pruebas
 function probarExportacionDirectaVentas() {
     console.log("=== PRUEBA DIRECTA DE EXPORTACIÓN ===");
-    
+
     // Probar Excel
     console.log("Probando Excel...");
     var excelUrl = "{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}";
     window.open(excelUrl, '_blank');
-    
+
     // Probar PDF
     console.log("Probando PDF...");
     var pdfUrl = "{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}";
     window.open(pdfUrl, '_blank');
-    
+
     Swal.fire({
         title: '🔧 Prueba Iniciada',
         text: 'Ambas exportaciones se abrieron en nuevas pestañas',

@@ -7,6 +7,7 @@ from django.utils import timezone
 from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db.models import Sum, F
+from .image_utils import generate_secure_filename, clean_old_image
 
 TIPO_DOCUMENTO_CHOICES = [
     ('', 'Seleccione un tipo de documento'),
@@ -61,11 +62,38 @@ class Producto(models.Model):
     categoria = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
     marca = models.ForeignKey('MarcaCosmetico', on_delete=models.CASCADE)
     descripcion_breve = models.CharField(max_length=150, blank=True, null=True)
-    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
+    imagen = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
+    imagen_2 = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
+    imagen_3 = models.ImageField(upload_to=generate_secure_filename, blank=True, null=True)
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
+
+    def save(self, *args, **kwargs):
+        """
+        Sobrescribir save para limpiar imágenes antiguas cuando se reemplazan
+        """
+        if self.pk:  # Si el producto ya existe (actualización)
+            try:
+                old_producto = Producto.objects.get(pk=self.pk)
+
+                # Limpiar imagen antigua si se cambió
+                if old_producto.imagen and old_producto.imagen != self.imagen:
+                    clean_old_image(old_producto.imagen)
+
+                # Limpiar imagen_2 antigua si se cambió
+                if old_producto.imagen_2 and old_producto.imagen_2 != self.imagen_2:
+                    clean_old_image(old_producto.imagen_2)
+
+                # Limpiar imagen_3 antigua si se cambió
+                if old_producto.imagen_3 and old_producto.imagen_3 != self.imagen_3:
+                    clean_old_image(old_producto.imagen_3)
+
+            except Producto.DoesNotExist:
+                pass
+
+        super().save(*args, **kwargs)
 
     def tiene_relaciones(self):
         """Verifica si el producto tiene relaciones con otras tablas"""
@@ -194,19 +222,19 @@ class Venta(models.Model):
         ('PA', 'Pagado'),
         ('CA', 'Cancelado'),
     ]
-    
+
     id_venta = models.AutoField(primary_key=True)
-    
+
     id_vendedor = models.ForeignKey(
         'Vendedor',
         on_delete=models.SET_NULL,
         null=True,
         blank=True
     )
-    
+
     id_cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE, null=True, blank=True)
     metodo_pago = models.CharField(max_length=20, choices=MetodoPago.choices, null=True, blank=True)
-    
+
     # NUEVO CAMPO
     estado_pago = models.CharField(
         max_length=2,
@@ -214,13 +242,13 @@ class Venta(models.Model):
         default='PE',
         verbose_name='Estado de Pago'
     )
-    
+
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     fecha = models.DateField()
-    
+
     id_pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True)
     id_pedido_web = models.ForeignKey(
-        'carrito.PedidoCarrito', 
+        'carrito.PedidoCarrito',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -357,10 +385,10 @@ class Pedido(models.Model):
     # Control
     activo = models.BooleanField(default=True)
     requiere_factura = models.BooleanField(default=False)
-    
-    
-    
-    
+
+
+
+
 
     class Meta:
         ordering = ['-fecha']
@@ -406,15 +434,15 @@ class Pedido(models.Model):
             Pedido.objects.filter(pk=self.pk).update(total=total_calc)
             self.total = total_calc
 
-    
+
     def puede_editarse(self):
         """Determina si el pedido puede editarse"""
         return self.estado in ['P', 'A']
-    
+
     def puede_cancelarse(self):
         """Determina si el pedido puede cancelarse"""
         return self.estado not in ['C', 'X']
-    
+
     def asignar_vendedor(self, vendedor):
         """Asigna un vendedor y cambia estado a Asignado"""
         if self.estado == 'P':
@@ -423,11 +451,11 @@ class Pedido(models.Model):
             self.save()
             return True
         return False
-    
+
     def cambiar_estado(self, nuevo_estado, usuario=None, motivo=None):
         """
         Cambia el estado del pedido con validaciones
-        
+
         Args:
             nuevo_estado: Nuevo estado del pedido
             usuario: Usuario que realiza el cambio (para auditoría)
@@ -439,29 +467,29 @@ class Pedido(models.Model):
             'E': ['L', 'X'],           # En proceso -> Listo o Cancelado
             'L': ['N', 'X'],           # Listo -> En tránsito o Cancelado
             'N': ['C', 'X'],           # En tránsito -> Completado o Cancelado
-            'C': [],                   # Completado 
-            'X': [],                   # Cancelado 
+            'C': [],                   # Completado
+            'X': [],                   # Cancelado
         }
-        
+
         if nuevo_estado not in transiciones_validas.get(self.estado, []):
             raise ValidationError(
                 f"No se puede cambiar de {self.get_estado_display()} a {dict(self.ESTADO_CHOICES)[nuevo_estado]}"
             )
-        
+
         if nuevo_estado == 'X' and not motivo:
             raise ValidationError("Debe proporcionar un motivo de cancelación")
-        
+
         self.estado_anterior = self.estado
         self.estado = nuevo_estado
-        
+
         if nuevo_estado == 'X':
             self.motivo_cancelacion = motivo
-        
+
         self.save()
-        
+
         # Aquí podrías agregar lógica de notificación al cliente
         # self.notificar_cambio_estado()
-    
+
     def validar_stock_disponible(self):
         """Valida que haya stock suficiente para todos los productos"""
         for detalle in self.detalles.all():
@@ -470,36 +498,36 @@ class Pedido(models.Model):
                     f"Stock insuficiente para {detalle.producto.nombre}. "
                     f"Disponible: {detalle.producto.stock}, Solicitado: {detalle.cantidad}"
                 )
-    
+
     def reservar_stock(self):
         """Reserva el stock de los productos (al cambiar a 'En proceso')"""
         for detalle in self.detalles.all():
             producto = detalle.producto
             if producto.stock < detalle.cantidad:
                 raise ValidationError(f"Stock insuficiente para {producto.nombre}")
-            
+
             producto.stock -= detalle.cantidad
             producto.save()
-    
+
     def liberar_stock(self):
         """Libera el stock reservado (si se cancela el pedido)"""
         for detalle in self.detalles.all():
             producto = detalle.producto
             producto.stock += detalle.cantidad
             producto.save()
-    
+
     @property
     def esta_vencido(self):
         """Verifica si el pedido está vencido (no completado después de fecha estimada)"""
         if self.estado in ['C', 'X']:
             return False
         return timezone.localdate() > self.fecha_entrega_estimada
-    
+
     @property
     def dias_desde_creacion(self):
         """Días transcurridos desde la creación"""
         return (timezone.now() - self.fecha).days
-    
+
     @property
     def tiene_vendedor_asignado(self):
         """Verifica si tiene vendedor asignado"""
@@ -521,7 +549,7 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
-    
+
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -663,47 +691,47 @@ class Compra(models.Model):
 class Factura(models.Model):
     # CAMBIAR LOS ESTADOS PARA QUE COINCIDAN CON LA NUEVA TERMINOLOGÍA
     ESTADO_CHOICES = [
-        ('pendiente', 'Pendiente'),      # Antes: 'no_enviada'
-        ('completada', 'Completada'),    # Antes: 'enviada'
+        ('pendiente', 'Pendiente'),  # Antes: 'no_enviada'
+        ('completada', 'Completada'),  # Antes: 'enviada'
     ]
-    
+
     # Relación con venta
     venta = models.OneToOneField(Venta, on_delete=models.CASCADE, related_name='factura')
-    
+
     # Datos de la factura
     numero_factura = models.CharField(max_length=20, unique=True)
     fecha_emision = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
-    
+
     # Totales
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     impuesto = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2)
-    
+
     # Campos del cliente (copiados de la venta)
     nombre_cliente = models.CharField(max_length=200)
     identificacion = models.CharField(max_length=20, blank=True, null=True)
     direccion = models.TextField(blank=True, null=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
-    
+
     # Campos de la empresa
     nombre_empresa = models.CharField(max_length=200, default='Euphoria')
     nit_empresa = models.CharField(max_length=20, default='123456789-0')
     direccion_empresa = models.TextField(default='Cl. 11 #13-01, Sogamoso-Boyacá')
     telefono_empresa = models.CharField(max_length=20, default='+57 320 4890878')
-    
+
     # PDF
     archivo_pdf = models.FileField(upload_to='facturas_pdf/', blank=True, null=True)
-    
+
     class Meta:
         ordering = ['-fecha_emision']
         verbose_name = 'Factura'
         verbose_name_plural = 'Facturas'
-    
+
     def __str__(self):
         return f"Factura {self.numero_factura} - {self.nombre_cliente}"
-    
+
     def save(self, *args, **kwargs):
         # Generar número de factura automático
         if not self.numero_factura:
@@ -717,9 +745,9 @@ class Factura(models.Model):
             else:
                 nuevo_numero = "FACT-001"
             self.numero_factura = nuevo_numero
-        
-        super().save(*args, **kwargs)
 
+        super().save(*args, **kwargs)
+3
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
@@ -843,35 +871,6 @@ class Backup(models.Model):
         from datetime import timedelta
         return timezone.now() - self.fecha_creacion > timedelta(days=30)
 
-class AjusteInventario(models.Model):
-        """
-        Modelo para registrar todos los ajustes manuales de inventario
-        """
-        TIPO_AJUSTE_CHOICES = [
-            ('establecer', 'Establecer cantidad'),
-            ('incrementar', 'Incrementar stock'),
-            ('decrementar', 'Decrementar stock'),
-        ]
-
-        id_ajuste = models.AutoField(primary_key=True)
-        producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='ajustes_inventario')
-        cantidad_anterior = models.IntegerField(help_text="Cantidad antes del ajuste")
-        cantidad_nueva = models.IntegerField(help_text="Cantidad después del ajuste")
-        diferencia = models.IntegerField(help_text="Diferencia entre cantidad nueva y anterior")
-        tipo_ajuste = models.CharField(max_length=20, choices=TIPO_AJUSTE_CHOICES)
-        motivo = models.TextField(help_text="Razón del ajuste de inventario")
-        usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
-        fecha_ajuste = models.DateTimeField(auto_now_add=True)
-
-        class Meta:
-            ordering = ['-fecha_ajuste']
-            verbose_name = 'Ajuste de Inventario'
-            verbose_name_plural = 'Ajustes de Inventario'
-
-        def __str__(self):
-            signo = '+' if self.diferencia > 0 else ''
-            return f"{self.producto.nombre}: {self.cantidad_anterior} → {self.cantidad_nueva} ({signo}{self.diferencia})"
-
 
 
 
@@ -907,6 +906,38 @@ class Estado(models.Model):
 # ============================================================================
 # SEÑAL PARA CREAR FACTURA AUTOMÁTICA
 # ============================================================================
+
+
+class AjusteInventario(models.Model):
+        """
+        Modelo para registrar todos los ajustes manuales de inventario
+        """
+        TIPO_AJUSTE_CHOICES = [
+            ('establecer', 'Establecer cantidad'),
+            ('incrementar', 'Incrementar stock'),
+            ('decrementar', 'Decrementar stock'),
+        ]
+
+        id_ajuste = models.AutoField(primary_key=True)
+        producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='ajustes_inventario')
+        cantidad_anterior = models.IntegerField(help_text="Cantidad antes del ajuste")
+        cantidad_nueva = models.IntegerField(help_text="Cantidad después del ajuste")
+        diferencia = models.IntegerField(help_text="Diferencia entre cantidad nueva y anterior")
+        tipo_ajuste = models.CharField(max_length=20, choices=TIPO_AJUSTE_CHOICES)
+        motivo = models.TextField(help_text="Razón del ajuste de inventario")
+        usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+        fecha_ajuste = models.DateTimeField(auto_now_add=True)
+
+        class Meta:
+            ordering = ['-fecha_ajuste']
+            verbose_name = 'Ajuste de Inventario'
+            verbose_name_plural = 'Ajustes de Inventario'
+
+        def __str__(self):
+            signo = '+' if self.diferencia > 0 else ''
+            return f"{self.producto.nombre}: {self.cantidad_anterior} → {self.cantidad_nueva} ({signo}{self.diferencia})"
+
+
 
 
 from django.db.models.signals import post_save

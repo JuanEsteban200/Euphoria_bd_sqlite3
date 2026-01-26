@@ -4,12 +4,12 @@ from apl_euphoria import views
 from apl_euphoria import views_export
 from django.contrib.auth.decorators import login_required
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, producto_detalle_json, producto_cambiar_estado, ubicacion, ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, pagina_nosotros, producto_detalle_json, producto_cambiar_estado, ubicacion,ajustar_inventario,historial_ajustes_inventario,ajustar_inventario_rapido, producto_detalle_page, secure_image_view
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, detalle_pago, lista_pagos, ClienteAutocomplete
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
-from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView,ProductoAutocomplete, ProveedorAutocomplete, AdministradorAutocomplete
+from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura_pdf, reenviar_factura_email
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView
@@ -25,7 +25,7 @@ from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
 
-from apl_euphoria.views import generar_factura_pedido_pdf   
+from apl_euphoria.views import generar_factura_pedido_pdf
 from apl_euphoria.views import generar_factura_pedido_web_pdf
 from apl_euphoria.Views.facturas import views as facturas_views
 
@@ -33,12 +33,23 @@ from apl_euphoria.Views.respaldos.views import (
     BackupListView, crear_backup, descargar_backup, eliminar_backup,
     restaurar_backup, cambiar_estado_backup, limpiar_backups_manual, subir_backup
 )
+from apl_euphoria.views import generar_factura_pedido_pdf
+from apl_euphoria.views import generar_factura_pedido_web_pdf
+from apl_euphoria.Views.usuarios.views import (
+    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
+)
+from apl_euphoria.views import generar_factura_pedido_pdf
+from apl_euphoria.views import generar_factura_pedido_web_pdf
+from apl_euphoria.Views.facturas import views as facturas_views
 
 app_name = 'apl_euphoria'
 
 urlpatterns = [
 # Dashboard
     path('dashboard/', dashboard, name='dashboard'),
+# Generar Factura PDF
+    path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
+    #  Administrador URLs
 # Exportar Productos Excel
     path("exportar/productos/excel/", views_export.exportar_productos_excel, name="exportar_productos_excel"),
     path("exportar/productos/pdf/", views_export.exportar_productos_pdf, name="exportar_productos_pdf"),
@@ -66,7 +77,7 @@ urlpatterns = [
     path("exportar/ventas/pdf/", login_required(views_export.exportar_ventas_pdf), name="exportar_ventas_pdf"),
     path("exportar/pedidos/pdf/", views_export.exportar_pedidos_pdf, name="exportar_pedidos_pdf"),
     path('exportar/pagos/pdf/', views_export.exportar_pagos_pdf, name='exportar_pagos_pdf'),
-    
+
 
 # Generar Factura PDF
     path('ventas/<int:venta_id>/factura-pdf/', generar_factura_pdf, name='generar_factura_pdf'),  # Nueva ruta
@@ -111,7 +122,10 @@ urlpatterns = [
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
     path("productos/ventas/", pagina_ventas, name="pagina_ventas"),
+    path("nosotros/", pagina_nosotros, name="pagina_nosotros"),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
+    path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
+    path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
 
      # Pedidos del Carrito (CORREGIDOS)
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -127,7 +141,8 @@ urlpatterns = [
     path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
     path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
     path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
-    
+    path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
+
     # Detalle Pedido URLs
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),
     path('detalles-pedido/crear/', Detalle_PedidoCreateView.as_view(), name='detalle_pedido_crear'),
@@ -135,20 +150,17 @@ urlpatterns = [
     path('detalles-pedido/<int:pk>/eliminar/', Detalle_PedidoDeleteView.as_view(), name='detalle_pedido_eliminar'),
 
    # Pago URLs - CORREGIDAS
-   path('pagos/', PagoListView.as_view(), name='pago_lista'),
-   
-   path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),
-   path('pagos/crear/<int:venta_id>/', PagoCreateView.as_view(), name='pago_procesar'),  # Cambiado: usar pago_procesar
-   path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),
-   path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),
-   path('pagos/confirmar-ajax/', confirmar_pago_ajax, name='confirmar_pago_ajax'),
-   
-   # ELIMINADA: path('pago/actualizar/<int:pago_id>/', actualizar_estado_pago, name='pago_actualizar'),
-   path('pagos/<int:pago_id>/detalle/', detalle_pago, name='pago_detalle'),
-   path('pagos/historial/<int:venta_id>/', lista_pagos, name='pago_historial'),
-   
-   # Pago Autocomplete
-   path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+path('pagos/', PagoListView.as_view(), name='pago_lista'),
+path('pagos/crear/', PagoCreateView.as_view(), name='pago_crear'),
+path('pagos/crear/<int:venta_id>/', PagoCreateView.as_view(), name='pago_procesar'),  # Cambiado: usar pago_procesar
+path('pagos/<int:pk>/editar/', PagoUpdateView.as_view(), name='pago_editar'),
+path('pagos/<int:pk>/eliminar/', PagoDeleteView.as_view(), name='pago_eliminar'),
+path('pagos/confirmar-ajax/', confirmar_pago_ajax, name='confirmar_pago_ajax'),
+# ELIMINADA: path('pago/actualizar/<int:pago_id>/', actualizar_estado_pago, name='pago_actualizar'),
+path('pagos/<int:pago_id>/detalle/', detalle_pago, name='pago_detalle'),
+path('pagos/historial/<int:venta_id>/', lista_pagos, name='pago_historial'),
+# Pago Autocomplete
+path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
 
     # Proveedor URLs
     path('proveedores/', ProveedorListView.as_view(), name='proveedor_lista'),
@@ -172,7 +184,7 @@ urlpatterns = [
     #path('facturas/<int:id_factura>/', detalle_factura, name='factura_detalle'),
     path('facturas/<int:id_factura>/descargar/', descargar_factura_pdf, name='descargar_factura_pdf'),
     path('facturas/<int:id_factura>/reenviar/', reenviar_factura_email, name='reenviar_factura_email'),
-    
+
     #path('facturas/obtener-datos-factura/', obtener_datos_factura, name='obtener_datos_factura'),
     #Factura Autocomplete
     path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
@@ -180,6 +192,14 @@ urlpatterns = [
 
 
 
+
+    #Factura Autocomplete
+    path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autocomplete'),
+
+
+
+
+    #  Promocion URLs
     #  Promocion URLs
     path('promociones/', PromocionListView.as_view(), name='promocion_lista'),
     path('promociones/crear/', PromocionCreateView.as_view(), name='promocion_crear'),
@@ -250,7 +270,9 @@ urlpatterns = [
 
     # Página pública de productos (tienda)
     path('productos/tienda/', views.productos, name='productos'),
+    path('usuarios/<int:pk>/eliminar/', user_delete, name='usuario_eliminar')
 ]
 urlpatterns += [
     path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),
+    path('facturas/preview/<int:id_factura>/', facturas_views.factura_preview, name='factura_preview'),
 ]

@@ -16,7 +16,6 @@ from dal import autocomplete
 from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, metodoPago, ConfirmacionPago
 from apl_euphoria.forms import PagoForm, ActualizarEstadoPagoForm
 
-
 # Vista para listar pagos CON FILTROS COMPLETOS Y TIPO VENTA
 class PagoListView(ListView):
     model = PagoNuevo
@@ -131,6 +130,7 @@ class PagoListView(ListView):
         return context
 
 
+
 # Vista para crear pagos
 class PagoCreateView(CreateView):
     model = PagoNuevo
@@ -174,7 +174,6 @@ class PagoCreateView(CreateView):
             return self.form_invalid(form)
 
         return super().form_valid(form)
-
 
 # Autocompletado de cliente
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):

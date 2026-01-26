@@ -89,7 +89,8 @@ def generar_factura_automatica_pedido(pedido, request=None):
 
         # Preparar datos de factura
         cliente = getattr(pedido, 'cliente', None)
-        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
+        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo',
+                                                                         'Cliente no registrado')
         email = None
         if hasattr(pedido, 'email') and pedido.email:
             email = pedido.email
@@ -196,7 +197,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_inicio.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-                    
+
                 from_date = timezone.datetime(year, month, day, 0, 0, 0)
                 # Asegurarnos de que tenga zona horaria
                 from_date = timezone.make_aware(from_date, timezone.get_current_timezone())
@@ -216,7 +217,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_fin.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-                    
+
                 to_date = timezone.datetime(year, month, day, 23, 59, 59)
                 # Asegurarnos de que tenga zona horaria
                 to_date = timezone.make_aware(to_date, timezone.get_current_timezone())
@@ -299,11 +300,11 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
         context['per_page'] = self.request.GET.get('per_page', '10')
-        
+
         # === CONVERTIR FECHAS AL FORMATO HTML5 (YYYY-MM-DD) SI VIENEN EN OTRO FORMATO ===
         fecha_inicio = self.request.GET.get('fecha_inicio', '')
         fecha_fin = self.request.GET.get('fecha_fin', '')
-        
+
         if fecha_inicio:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_inicio:
@@ -316,7 +317,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                 context['fecha_inicio_formateada'] = fecha_inicio
         else:
             context['fecha_inicio_formateada'] = ''
-            
+
         if fecha_fin:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_fin:
@@ -502,7 +503,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # ===================================================================
                 # FACTURA AUTOMÁTICA + CORREO (FACTURA 100% IGUAL A LA DE VENTAS)
                 # ===================================================================
-                if (pedido.numero_guia and pedido.empresa_envio and 
+                if (pedido.numero_guia and pedido.empresa_envio and
                     pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
                     print("→ CONDICIONES CUMPLIDAS → GENERANDO FACTURA AUTOMÁTICA")
@@ -703,11 +704,11 @@ def crear_venta_desde_pedido(pedido_carrito):
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
-        
+
         # Cambiamos el estado activo
         pedido.activo = not pedido.activo
         pedido.save(update_fields=['activo'])
-        
+
         accion = "reactivado" if pedido.activo else "desactivado"
         messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')

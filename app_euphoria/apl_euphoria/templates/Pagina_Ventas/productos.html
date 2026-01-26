@@ -1,4 +1,5 @@
 {% load static %}
+{% load image_tags %}
 <!-- Meta y dependencias (puedes mover estos enlaces a tu base.html si lo deseas) -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -76,8 +77,8 @@
       {% for producto in productos %}
       <div class="product-card">
         <div class="product-image">
-          {% if producto.imagen %}
-            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+          {% if producto.imagen|has_image %}
+            <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}">
           {% else %}
             <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
           {% endif %}
@@ -112,7 +113,7 @@
               <i class="fas fa-times-circle"></i> Sin Cantidades
             </button>
           {% endif %}
-          <a href="#" class="btn btn-view" onclick="verProducto({{ producto.id_producto }}); return false;">
+          <a href="{% url 'apl_euphoria:producto_detalle_page' producto.id_producto %}" class="btn btn-view">
             <i class="fas fa-eye"></i> Ver
           </a>
         </div>
