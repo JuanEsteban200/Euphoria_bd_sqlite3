@@ -1,10 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 - Error del servidor</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>500 - Error del Servidor | Euphoria</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -13,21 +14,23 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #fff;
-            overflow: hidden;
+            padding: 20px;
         }
 
         .error-container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
             text-align: center;
-            padding: 2rem;
             max-width: 600px;
-            animation: fadeIn 0.8s ease-in-out;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease-in-out;
         }
 
         @keyframes fadeIn {
@@ -41,197 +44,147 @@
             }
         }
 
-        .error-icon {
+        .error-code {
             font-size: 120px;
-            margin-bottom: 1rem;
-            animation: glitch 3s infinite;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
         }
 
-        @keyframes glitch {
-            0%, 90%, 100% {
-                transform: translate(0, 0);
-                filter: none;
-            }
-            92% {
-                transform: translate(-2px, 2px);
-                filter: hue-rotate(30deg);
-            }
-            94% {
-                transform: translate(2px, -2px);
-                filter: hue-rotate(-30deg);
-            }
-            96% {
-                transform: translate(-2px, -2px);
-            }
-            98% {
-                transform: translate(2px, 2px);
-            }
+        .error-icon {
+            font-size: 80px;
+            color: #f5576c;
+            margin-bottom: 20px;
+            animation: shake 0.5s ease-in-out infinite;
         }
 
-        h1 {
-            font-size: 8rem;
-            font-weight: 900;
-            margin-bottom: 0.5rem;
-            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
-            line-height: 1;
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
 
-        h2 {
-            font-size: 2rem;
-            margin-bottom: 1rem;
+        .error-title {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 15px;
             font-weight: 600;
         }
 
-        p {
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
+        .error-message {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
             line-height: 1.6;
         }
 
-        .btn-home {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 1rem 2.5rem;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            color: #fff;
-            text-decoration: none;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        .error-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
-        .btn-home:hover {
-            background: rgba(255, 255, 255, 0.3);
-            border-color: rgba(255, 255, 255, 0.5);
-            transform: translateY(-3px);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+        .btn {
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #f5576c;
+            border: 2px solid #f5576c;
+        }
+
+        .btn-secondary:hover {
+            background: #f5576c;
+            color: white;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            height: 60px;
         }
 
         .error-details {
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            font-size: 0.9rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            text-align: left;
         }
 
-        .floating-shapes {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            z-index: -1;
-            overflow: hidden;
+        .error-details h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
         }
 
-        .shape {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.08);
-            animation: float 18s infinite ease-in-out;
-        }
-
-        .shape:nth-child(1) {
-            width: 100px;
-            height: 100px;
-            top: 20%;
-            left: 10%;
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-            animation-delay: 0s;
-        }
-
-        .shape:nth-child(2) {
-            width: 80px;
-            height: 80px;
-            top: 60%;
-            left: 80%;
-            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-            animation-delay: 4s;
-        }
-
-        .shape:nth-child(3) {
-            width: 70px;
-            height: 70px;
-            top: 40%;
-            left: 85%;
-            clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-            animation-delay: 8s;
-        }
-
-        .shape:nth-child(4) {
-            width: 90px;
-            height: 90px;
-            top: 75%;
-            left: 20%;
-            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-            animation-delay: 12s;
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translate(0, 0) rotate(0deg);
-                opacity: 0.8;
-            }
-            25% {
-                transform: translate(-25px, 25px) rotate(90deg);
-                opacity: 0.4;
-            }
-            50% {
-                transform: translate(25px, -25px) rotate(180deg);
-                opacity: 0.6;
-            }
-            75% {
-                transform: translate(-25px, -25px) rotate(270deg);
-                opacity: 0.5;
-            }
-        }
-
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 5rem;
-            }
-            h2 {
-                font-size: 1.5rem;
-            }
-            p {
-                font-size: 1rem;
-            }
-            .error-icon {
-                font-size: 80px;
-            }
+        .error-details p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
         }
     </style>
 </head>
 <body>
-    <div class="floating-shapes">
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-    </div>
-
     <div class="error-container">
-        <div class="error-icon">
-            <i class="fa-solid fa-server"></i>
+        <div class="logo">
+            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" onerror="this.style.display='none'">
         </div>
-        <h1>500</h1>
-        <h2>Error del Servidor</h2>
-        <p>¡Ups! Algo salió mal en nuestro servidor. Nuestro equipo ya ha sido notificado y está trabajando para resolver el problema lo antes posible.</p>
+
+        <i class="fas fa-exclamation-triangle error-icon"></i>
+        <div class="error-code">500</div>
+        <h1 class="error-title">¡Error del Servidor!</h1>
+        <p class="error-message">
+            Lo sentimos, algo salió mal en nuestro servidor.
+            <br>
+            Nuestro equipo ha sido notificado y está trabajando para solucionar el problema.
+        </p>
+
+        <div class="error-buttons">
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i>
+                Volver al Inicio
+            </a>
+            <a href="javascript:location.reload()" class="btn btn-secondary">
+                <i class="fas fa-redo"></i>
+                Intentar de Nuevo
+            </a>
+        </div>
+
         <div class="error-details">
-            <i class="fa-solid fa-circle-info"></i>
-            Por favor, intenta nuevamente en unos minutos. Si el problema persiste, contacta al administrador del sistema.
+            <h3>¿Qué puedes hacer?</h3>
+            <p>
+                • Intenta recargar la página en unos minutos<br>
+                • Verifica tu conexión a internet<br>
+                • Si el problema persiste, contáctanos: <strong>soporteuphoria@gmail.com</strong>
+            </p>
         </div>
-        <a href="/" class="btn-home" style="margin-top: 1.5rem;">
-            <i class="fa-solid fa-house"></i>
-            Volver al inicio
-        </a>
     </div>
 </body>
 </html>
+

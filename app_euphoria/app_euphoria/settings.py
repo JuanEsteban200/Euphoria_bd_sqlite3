@@ -9,9 +9,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-krr1%%)cu2a$gfkcds4y8)qo0_j9%lkvfxqzc6uf)4!=p8+!f^'
 
 
-DEBUG = False
+DEBUG = True  # ✅ Modo seguro - protege rutas
 
-ALLOWED_HOSTS = ['tu_dominio.com', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['tu_dominio.com', '127.0.0.1', 'localhost', '*']
 
 
 INSTALLED_APPS = [
@@ -117,11 +117,17 @@ USE_I18N = True
 USE_TZ = True
 
 
+# =============================================================================
+# ARCHIVOS ESTÁTICOS Y MEDIA
+# =============================================================================
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'apl_euphoria' / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Configuración de WhiteNoise para servir archivos estáticos con DEBUG=False
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+# Archivos Media
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

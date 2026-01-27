@@ -352,3 +352,4 @@ urlpatterns += [
     path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),
     path('facturas/preview/<int:id_factura>/', facturas_views.factura_preview, name='factura_preview'),
 ]
+
