@@ -50,9 +50,9 @@
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="productosSubmenu">
-            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
 
         </ul>
     </li>

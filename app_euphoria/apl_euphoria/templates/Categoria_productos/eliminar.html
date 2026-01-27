@@ -17,23 +17,42 @@
     <i class="fas fa-trash-alt"></i> Eliminar Categoría #{{ object.id_categoria }}
   </div>
   <div class="modal-delete-body">
-    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta categoría?</div>
-    <div style="margin-bottom: 10px;"><strong>ID de la categoría:</strong> {{ object.id_categoria }}</div>
-    <div style="margin-bottom: 10px;"><strong>Nombre de la categoría:</strong> {{ object.nombre }}</div>
-    <div style="margin-bottom: 10px;"><strong>Descripción:</strong> {{ object.descripcion }}</div>
-    <div class="modal-delete-footer">
-      <form method="post" class="form-eliminar-clean" id="formEliminar">
-        {% csrf_token %}
+    {% if tiene_productos %}
+      <div class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>¡No se puede eliminar esta categoría!</strong>
+        <p class="mb-0">Esta categoría tiene productos asociados. Para evitar productos huérfanos, solo puedes desactivarla, no eliminarla.</p>
+      </div>
+      <div style="margin-bottom: 10px;"><strong>ID de la categoría:</strong> {{ object.id_categoria }}</div>
+      <div style="margin-bottom: 10px;"><strong>Nombre de la categoría:</strong> {{ object.nombre }}</div>
+      <div style="margin-bottom: 10px;"><strong>Descripción:</strong> {{ object.descripcion }}</div>
+      <div style="margin-bottom: 10px;"><strong>Productos asociados:</strong> {{ object.producto_set.count }}</div>
+      <div class="modal-delete-footer">
         <div class="botones-centrados">
-          <button type="submit" class="btn-delete-confirm">
-            <i class="far fa-trash-alt"></i> Sí, eliminar
-          </button>
           <a href="{% url 'apl_euphoria:categoria_lista' %}" class="btn-delete-cancel" style="text-decoration: none;">
-            <i class="fas fa-times"></i> Cancelar
+            <i class="fas fa-arrow-left"></i> Volver a la lista
           </a>
         </div>
-      </form>
-    </div>
+      </div>
+    {% else %}
+      <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta categoría?</div>
+      <div style="margin-bottom: 10px;"><strong>ID de la categoría:</strong> {{ object.id_categoria }}</div>
+      <div style="margin-bottom: 10px;"><strong>Nombre de la categoría:</strong> {{ object.nombre }}</div>
+      <div style="margin-bottom: 10px;"><strong>Descripción:</strong> {{ object.descripcion }}</div>
+      <div class="modal-delete-footer">
+        <form method="post" class="form-eliminar-clean" id="formEliminar">
+          {% csrf_token %}
+          <div class="botones-centrados">
+            <button type="submit" class="btn-delete-confirm">
+              <i class="far fa-trash-alt"></i> Sí, eliminar
+            </button>
+            <a href="{% url 'apl_euphoria:categoria_lista' %}" class="btn-delete-cancel" style="text-decoration: none;">
+              <i class="fas fa-times"></i> Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    {% endif %}
   </div>
 </div>
 
