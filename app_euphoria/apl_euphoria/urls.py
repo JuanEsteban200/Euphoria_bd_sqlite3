@@ -14,7 +14,7 @@ from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
 from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView, toggle_categoria_estado
 from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
-from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView
+from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView, toggle_marca_estado
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView, EnviarPqrView
 from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
 from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
@@ -222,6 +222,7 @@ path('cliente-autocomplete/', ClienteAutocomplete.as_view(), name='cliente-autoc
     path('marcas/crear/', MarcaCosmeticoCreateView.as_view(), name='marca_crear'),
     path('marcas/<int:pk>/editar/', MarcaCosmeticoUpdateView.as_view(), name='marca_editar'),
     path('marcas/<int:pk>/eliminar/', MarcaCosmeticoDeleteView.as_view(), name='marca_eliminar'),
+    path('marcas/<int:pk>/toggle-estado/', toggle_marca_estado, name='marca_toggle_estado'),
 
     # PQR URLs
     path('pqrs/', PqrListView.as_view(), name='pqr_lista'),

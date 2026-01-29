@@ -833,12 +833,43 @@ class CategoriaProducto(models.Model):
 
 
 class MarcaCosmetico(models.Model):
+    ESTADO_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+    ]
+
     id_marca = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     detalles = models.TextField()
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
+
+    def tiene_productos(self):
+        """Verifica si la marca tiene productos relacionados"""
+        return self.producto_set.exists()
+
+    def puede_eliminar(self):
+        """Verifica si la marca puede ser eliminada físicamente"""
+        return not self.tiene_productos()
+
+    def activar(self):
+        """Activa la marca"""
+        self.estado = 'A'
+        self.save()
+
+    def desactivar(self):
+        """Desactiva la marca"""
+        self.estado = 'I'
+        self.save()
+
+    def toggle_estado(self):
+        """Alterna el estado de la marca"""
+        if self.estado == 'A':
+            self.desactivar()
+        else:
+            self.activar()
 
 
 class Pqr(models.Model):

@@ -1,6 +1,6 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect,render
+from django.shortcuts import redirect, render, get_object_or_404
 from django.views.generic import ListView
 from django.contrib import messages
 from apl_euphoria.models import MarcaCosmetico
@@ -78,6 +78,23 @@ class MarcaCosmeticoDeleteView(DeleteView):
     template_name = "Marca_productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:marca_lista')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Eliminar Marca'
+        marca = self.get_object()
+        context['tiene_productos'] = marca.tiene_productos()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        marca = self.get_object()
+        if marca.tiene_productos():
+            messages.error(
+                self.request,
+                'No se puede eliminar esta marca porque tiene productos asociados. Use activar/desactivar en su lugar.'
+            )
+            return redirect(self.success_url)
+        return super().post(request, *args, **kwargs)
+
     # Formato del mensaje de SweetAlert2
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, '¡Marca eliminada con éxito!')
@@ -88,8 +105,22 @@ class MarcaCosmeticoDeleteView(DeleteView):
         print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Eliminar Marca'
-        return context
-    
+
+# Cambiar estado de marca (activar/desactivar)
+@csrf_exempt
+def toggle_marca_estado(request, pk):
+    """Vista para cambiar el estado de una marca (activar/desactivar)"""
+    if request.method == 'POST':
+        marca = get_object_or_404(MarcaCosmetico, pk=pk)
+
+        if marca.estado == 'A':
+            marca.desactivar()
+            messages.success(request, f'La marca "{marca.nombre}" ha sido desactivada.')
+        else:
+            marca.activar()
+            messages.success(request, f'La marca "{marca.nombre}" ha sido activada.')
+
+        return redirect('apl_euphoria:marca_lista')
+
+    return redirect('apl_euphoria:marca_lista')
+
