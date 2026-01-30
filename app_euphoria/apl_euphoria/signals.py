@@ -173,10 +173,15 @@ def pqr_post_save(sender, instance, created, **kwargs):
     except Exception:
         pqr_list = '/pqrs/'
     if created:
-        safe_create_notification(user=None, title=f"Nuevo PQR: {instance.nombre}",
-                                 message=f"PQR recibido de {instance.correo_cliente}", level='info',
-                                 icon='fa-sharp fa-solid fa-envelope',
-                                 url=f"{pqr_list}?highlight_pk={instance.id_pqr}&highlight_model=Pqr")
+        try:
+            # Usar pk (funciona tanto para id como id_pqr)
+            pqr_id = getattr(instance, 'id_pqr', instance.pk)
+            safe_create_notification(user=None, title=f"Nuevo PQR: {instance.nombre}",
+                                     message=f"PQR recibido de {instance.correo_cliente}", level='info',
+                                     icon='fa-sharp fa-solid fa-envelope',
+                                     url=f"{pqr_list}?highlight_pk={pqr_id}&highlight_model=Pqr")
+        except Exception as e:
+            logger.exception(f"Error al crear notificación para PQR: {e}")
 
 
 # Compra: nuevo

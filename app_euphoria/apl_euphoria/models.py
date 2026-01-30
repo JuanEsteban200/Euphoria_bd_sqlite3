@@ -20,7 +20,7 @@ TIPO_DOCUMENTO_CHOICES = [
 
 
 class Administrador(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador")
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="administrador", unique=True)
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
@@ -161,7 +161,7 @@ class Producto(models.Model):
 
 
 class Cliente(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente")
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cliente", unique=True)
     id_cliente = models.AutoField(primary_key=True)
     nombre_completo = models.CharField(max_length=200, blank=True, null=True)  # <--- asegúrate de esto
     Tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
@@ -182,7 +182,7 @@ class Cliente(models.Model):
 
 
 class Vendedor(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="vendedor")
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="vendedor", unique=True)
     ESTADOV_CHOICES = [
         ('A', 'Activo'),
         ('I', 'Inactivo'),
@@ -813,16 +813,43 @@ class MarcaCosmetico(models.Model):
 
 
 class Pqr(models.Model):
+
+    TIPO_SOLICITUD = [
+        ('PETICION', 'Petición'),
+        ('QUEJA', 'Queja'),
+        ('RECLAMO', 'Reclamo'),
+        ('SUGERENCIA', 'Sugerencia'),
+    ]
+
+    ESTADO = [
+        ('PENDIENTE', 'Pendiente'),
+        ('EN_PROCESO', 'En proceso'),
+        ('RESPONDIDO', 'Respondido'),
+    ]
     id_pqr = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     correo_cliente = models.EmailField()
-    calificacion = models.IntegerField(
-        choices=[(5, "Excelente"), (4, "Muy bueno"), (3, "Bueno"), (2, "Regular"), (1, "Malo")]
+
+    # 👇 Le ponemos default para que no pida nada en migración
+    tipo_solicitud = models.CharField(
+        max_length=20,
+        choices=TIPO_SOLICITUD,
+        default='PETICION'
     )
+
     comentario = models.TextField()
 
+    estado = models.CharField(
+        max_length=20,
+        choices=ESTADO,
+        default='PENDIENTE'
+    )
+
+    fecha_creacion = models.DateTimeField(default=timezone.now)
+
+
     def __str__(self):
-        return f"{self.nombre} - {self.calificacion}"
+        return f"{self.nombre} - {self.tipo_solicitud}"
 
 
 class Backup(models.Model):

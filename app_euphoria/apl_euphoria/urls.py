@@ -344,7 +344,7 @@ urlpatterns = [
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
     # Tienda
-    path('productos/tienda/', views.productos, name='productos'),
+
 ]
 
 # Extra small endpoints

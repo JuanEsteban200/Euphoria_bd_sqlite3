@@ -1,6 +1,8 @@
 import re
 from django import forms
 from django.urls import reverse_lazy
+from django.utils.crypto import get_random_string
+
 from apl_euphoria.models import *
 from django.utils import timezone
 from dal import autocomplete
@@ -20,7 +22,6 @@ import string
 from apl_euphoria.validators import validate_image_file, validate_image_size, validate_image_dimensions
 from django.contrib.auth.models import User
 from apl_euphoria.models import Pedido
-
 
 
 
@@ -69,6 +70,30 @@ class VendedorForm(forms.ModelForm):
         if telefono and not telefono.isdigit():
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        # Si estamos editando y es el mismo usuario, permitirlo
+        vendedor = getattr(self.instance, 'user', None)
+        if vendedor and vendedor.username == username:
+            return username
+
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError(
+                f"El nombre de usuario '{username}' ya está en uso."
+            )
+        return username
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+
+        if not email:
+            raise forms.ValidationError("Debes ingresar un correo electrónico.")
+
+        if self.instance.pk and self.instance.user and self.instance.user.email == email:
+            return email
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+        return email
+
 
     def save(self, commit=True):
         from customlogin.models import UserRole
@@ -79,7 +104,7 @@ class VendedorForm(forms.ModelForm):
         # Datos del formulario
         username = self.cleaned_data['username']
         email = self.cleaned_data['email']
-        password = self.cleaned_data.get('password') or User.objects.make_random_password()
+        password = self.cleaned_data.get('password') or get_random_string(10)
 
         # Si el vendedor ya tiene un usuario → editar
         if getattr(vendedor, 'user_id', None):
@@ -160,6 +185,49 @@ class AdministradorForm(forms.ModelForm):
         super().delete(*args, **kwargs)
         user.delete()
 
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+
+        if not username:
+            raise forms.ValidationError("Debes ingresar un nombre de usuario.")
+
+        # Si está editando y es el mismo, permitir
+        if self.instance.pk and self.instance.user and self.instance.user.username == username:
+            return username
+
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError(f"El nombre de usuario '{username}' ya está en uso.")
+
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+
+        if not email:
+            raise forms.ValidationError("Debes ingresar un correo electrónico.")
+
+        # Si está editando y es el mismo email del usuario actual → permitir
+        if self.instance.pk and self.instance.user and self.instance.user.email == email:
+            return email
+
+        # Verificar que no exista otro usuario con ese email
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+
+        return email
+
     def save(self, commit=True):
         from customlogin.models import UserRole
         from django.contrib.auth.models import User
@@ -185,11 +253,7 @@ class AdministradorForm(forms.ModelForm):
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
-            password = self.cleaned_data.get('password') or User.objects.make_random_password()
-
-            # Validar username único
-            if User.objects.filter(username=username).exists():
-                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
+            password = self.cleaned_data.get('password') or get_random_string(10)
 
             with transaction.atomic():
                 user = User.objects.create_user(username=username, email=email, password=password)
@@ -203,17 +267,7 @@ class AdministradorForm(forms.ModelForm):
 
         return admin
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
 
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-        if telefono and not telefono.isdigit():
-            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return telefono
 
 
 from django import forms
@@ -252,6 +306,31 @@ class ClienteForm(forms.ModelForm):
             user = self.instance.user
             self.fields['username'].initial = user.username
             self.fields['email'].initial = user.email
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+
+        # Si estamos editando y es el mismo usuario, permitirlo
+        cliente = getattr(self.instance, 'user', None)
+        if cliente and cliente.username == username:
+            return username
+
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError(
+                f"El nombre de usuario '{username}' ya está en uso."
+            )
+        return username
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+
+        if not email:
+            raise forms.ValidationError("Debes ingresar un correo electrónico.")
+
+        if self.instance.pk and self.instance.user and self.instance.user.email == email:
+            return email
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Este correo electrónico ya está registrado.")
+        return email
 
     def save(self, commit=True):
         from customlogin.models import UserRole
@@ -1391,114 +1470,39 @@ class ProveedorForm(forms.ModelForm):
             'ciudad': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ciudad del proveedor'}),
             'productos_servicios': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
-                attrs={
-                    'class': 'form-control',
-                    'data-placeholder': 'Selecciona una categoria',
-                    'data-minimum-input-length': 0,
-                }
-            ),
-        }
+                    attrs={
+                        'class': 'form-control',
+                        'data-placeholder': 'Selecciona una categoria',
+                        'data-minimum-input-length': 0,
+                    }
+                ),
+            }
 
-    def clean_nombre_Empresa(self):
-        nombre_Empresa = self.cleaned_data.get('nombre_Empresa')
-        if not nombre_Empresa:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre_Empresa
+        def clean_nombre_Empresa(self):
+            nombre_Empresa = self.cleaned_data.get('nombre_Empresa')
+            if not nombre_Empresa:
+                raise forms.ValidationError("El campo Nombre es obligatorio.")
+            return nombre_Empresa
 
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-        if telefono and not telefono.isdigit():
-            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
-        return telefono
+        def clean_telefono(self):
+            telefono = self.cleaned_data.get('telefono')
+            if telefono and not telefono.isdigit():
+                raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+            return telefono
 
-    def clean_correo(self):
-        correo = self.cleaned_data.get('correo')
-        if not correo:
-            raise forms.ValidationError("El campo Correo es obligatorio.")
+        def clean_correo(self):
+            correo = self.cleaned_data.get('correo')
+            if not correo:
+                raise forms.ValidationError("El campo Correo es obligatorio.")
 
-        # Expresión regular para validar el formato del correo
-        patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        if not re.match(patron, correo):
-            raise forms.ValidationError("El formato del correo no es válido.")
+            # Expresión regular para validar el formato del correo
+            patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+            if not re.match(patron, correo):
+                raise forms.ValidationError("El formato del correo no es válido.")
 
-        return correo
+            return correo
 
-class AdministradorForm(forms.ModelForm):
-    username = forms.CharField(label="Nombre de usuario",)
-    email = forms.EmailField(label="Correo electrónico")
-    password = forms.CharField(
-        widget=forms.PasswordInput,
-        label="Contraseña",
-        required=False  # no obligamos a cambiarla al editar
-    )
 
-    class Meta:
-        model = Administrador
-        fields = ['nombre', 'tipo_documento', 'numero_documento','direccion', 'telefono']
-        widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
-            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
-            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento del administrador'}),
-            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del administrador'}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        # Si estamos editando un administrador existente, cargamos los datos del usuario
-        if self.instance and self.instance.pk and self.instance.user:
-            user = self.instance.user
-            self.fields['username'].initial = user.username
-            self.fields['email'].initial = user.email
-
-    def delete(self, *args, **kwargs):
-        user = self.user
-        super().delete(*args, **kwargs)
-        user.delete()
-
-    def save(self, commit=True):
-        from customlogin.models import UserRole
-        from django.contrib.auth.models import User
-        from django.db import transaction
-
-        admin = super().save(commit=False)
-
-        # Si ya existe el usuario, lo actualiza
-        if admin.user_id:
-            user = admin.user
-            user.username = self.cleaned_data['username']
-            user.email = self.cleaned_data['email']
-            password = self.cleaned_data.get('password')
-
-            if password:
-                user.set_password(password)  # solo si se cambió
-            user.save()
-
-            # Forzar rol ADMIN
-            UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
-
-        # Si no existe (nuevo registro)
-        else:
-            username = self.cleaned_data['username']
-            email = self.cleaned_data['email']
-            password = self.cleaned_data.get('password') or User.objects.make_random_password()
-
-            # Validar username único
-            if User.objects.filter(username=username).exists():
-                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
-
-            with transaction.atomic():
-                user = User.objects.create_user(username=username, email=email, password=password)
-                admin.user = user
-
-                # Crear/forzar rol ADMIN inmediatamente
-                UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
-
-        if commit:
-            admin.save()
-
-        return admin
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
@@ -1512,29 +1516,39 @@ class AdministradorForm(forms.ModelForm):
             raise forms.ValidationError("El campo Teléfono debe contener solo números.")
         return telefono
 
+
+# Formulario (solo UNA vez)
 class PqrForm(forms.ModelForm):
     class Meta:
         model = Pqr
-        fields = [
-            'nombre',
-            'correo_cliente',
-            'calificacion',
-            'comentario',
-        ]
+        fields = ['nombre', 'correo_cliente', 'tipo_solicitud', 'estado', 'comentario']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Tu nombre'}),
-            'correo_cliente': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Tu correo electrónico'}),
-            'calificacion': forms.Select(
-                choices=[(5, '5 - Excelente'), (4, '4 - Muy bueno'), (3, '3 - Bueno'), (2, '2 - Regular'), (1, '1 - Malo')],
-                attrs={'class': 'form-control'}
-            ),
-            'comentario': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Escribe tu comentario'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'Tu nombre completo',
+            }),
+            'correo_cliente': forms.EmailInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'ejemplo@correo.com',
+            }),
+            'tipo_solicitud': forms.Select(attrs={
+                'class': 'form-control form-control-lg',
+            }),
+            'estado' : forms.Select(attrs={
+                'class': 'form-control form-control-lg',
+            }),
+            'comentario': forms.Textarea(attrs={
+                'class': 'form-control form-control-lg',
+                'rows': 4,
+                'placeholder': 'Describe tu solicitud...',
+            }),
         }
-
-
-    def clean(self):
-        cleaned_data = super().clean()
-        return cleaned_data
+        labels = {
+            'nombre': 'Nombre completo',
+            'correo_cliente': 'Correo electrónico',
+            'tipo_solicitud': 'Tipo de solicitud',
+            'comentario': 'Comentario',
+        }
 class CompraForm(forms.ModelForm):
     class Meta:
         model = Compra
