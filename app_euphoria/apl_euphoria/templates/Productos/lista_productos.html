@@ -68,12 +68,12 @@
 
       <!-- Filtro por Stock -->
       <div class="col-md-2">
-        <label class="form-label small text-muted mb-1">Stock</label>
+        <label class="form-label small text-muted mb-1">Cantidad</label>
         <select name="stock_bajo" class="form-select auto-submit">
-          <option value="">Todo el stock</option>
-          <option value="bajo" {% if filtros_actuales.stock_bajo == 'bajo' %}selected{% endif %}>Stock Bajo (≤10)</option>
-          <option value="medio" {% if filtros_actuales.stock_bajo == 'medio' %}selected{% endif %}>Stock Medio (11-30)</option>
-          <option value="alto" {% if filtros_actuales.stock_bajo == 'alto' %}selected{% endif %}>Stock Alto (>30)</option>
+          <option value="">Todo la cantidad</option>
+          <option value="bajo" {% if filtros_actuales.stock_bajo == 'bajo' %}selected{% endif %}>Cantidad Baja (≤10)</option>
+          <option value="medio" {% if filtros_actuales.stock_bajo == 'medio' %}selected{% endif %}>Cantidad Media (11-30)</option>
+          <option value="alto" {% if filtros_actuales.stock_bajo == 'alto' %}selected{% endif %}>Cantidad Alta (>30)</option>
         </select>
       </div>
 
