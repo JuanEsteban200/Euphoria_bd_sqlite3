@@ -12,15 +12,28 @@
 body {
     font-family: 'Arial', sans-serif;
     margin: 0;
+<<<<<<< HEAD
+    padding: 20px;
+=======
     padding: 0;
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     background-color: #f9f3f3;
     color: #333;
 }
 
+<<<<<<< HEAD
+
+
+.back-button:hover {
+    color: #d14d8b; /* Color rosa más oscuro al hacer hover */
+    transform: scale(1.05);
+    text-shadow: 0 5px 15px rgba(209, 77, 139, 0.4);
+=======
 .back-button:hover {
     color: #d14d8b; /* Color rosa más oscuro al hacer hover */
     transform: scale(1.05);
     text-shadow: none; /* SIN SOMBRA */
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .back-button:hover::before {
@@ -37,13 +50,19 @@ body {
     color: #d14d8b;
     font-size: 2.5rem;
     margin-bottom: 10px;
+<<<<<<< HEAD
+=======
     text-shadow: none; /* SIN SOMBRA */
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 .products-header p {
     color: #666;
     font-size: 1.1rem;
+<<<<<<< HEAD
+=======
     text-shadow: none; /* SIN SOMBRA */
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 }
 
 /* Filtros de categoría */
@@ -241,7 +260,11 @@ body {
             max-width: 1800px;
             margin: 0 auto;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .section-title {
             font-family: 'Montserrat', sans-serif;
             color: var(--primary-color);
@@ -250,7 +273,11 @@ body {
             text-align: center;
             position: relative;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .section-title::after {
             content: '';
             display: block;
@@ -259,14 +286,22 @@ body {
             background: var(--primary-color);
             margin: 15px auto 0;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .section-subtitle {
             color: var(--gray-color);
             margin-bottom: 50px;
             text-align: center;
             font-size: 1.1rem;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         /* Grid de productos */
         .product-grid {
             display: grid;
@@ -274,7 +309,11 @@ body {
             gap: 30px;
             margin-bottom: 50px;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         /* Tarjeta de producto */
         .product-card {
             background: white;
@@ -284,12 +323,20 @@ body {
             transition: transform 0.3s, box-shadow 0.3s;
             position: relative;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-card:hover {
             transform: translateY(-10px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-badge {
             position: absolute;
             top: 0px;
@@ -302,6 +349,17 @@ body {
             font-weight: bold;
             z-index: 2;
         }
+<<<<<<< HEAD
+        
+        .product-badge.new {
+            background: var(--primary-color);
+        }
+        
+        .product-badge.sale {
+            background: #e74c3c;
+        }
+        
+=======
 
         .product-badge.new {
             background: var(--primary-color);
@@ -311,11 +369,25 @@ body {
             background: #e74c3c;
         }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-img-container {
             position: relative;
             overflow: hidden;
             height: 250px;
         }
+<<<<<<< HEAD
+        
+        
+        
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+=======
 
 
 
@@ -327,44 +399,69 @@ body {
             padding: 20px;
         }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-name {
             font-family: 'Montserrat', sans-serif;
             color: var(--dark-color);
             margin-bottom: 10px;
             font-size: 1.3rem;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-desc {
             color: var(--gray-color);
             margin-bottom: 15px;
             font-size: 0.95rem;
             line-height: 1.5;
         }
+<<<<<<< HEAD
+        
+        .product-price-container {
+            margin: 15px 0;
+        }
+        
+=======
 
         .product-price-container {
             margin: 15px 0;
         }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .product-price {
             font-weight: bold;
             color: var(--secondary-color);
             font-size: 1.4rem;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .old-price {
             text-decoration: line-through;
             color: var(--gray-color);
             font-size: 1rem;
             margin-right: 10px;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         /* Controles de cantidad */
         .quantity-controls {
             display: flex;
             align-items: center;
             margin: 15px 0;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .quantity-btn {
             width: 35px;
             height: 35px;
@@ -378,12 +475,20 @@ body {
             justify-content: center;
             transition: var(--transition);
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .quantity-btn:hover {
             background: var(--secondary-color);
             color: white;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
         .quantity-input {
             width: 50px;
             text-align: center;
@@ -393,7 +498,11 @@ body {
             border-radius: 5px;
             padding: 5px;
         }
+<<<<<<< HEAD
+        
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
 /* Botones de acción */
 .product-actions {
     display: flex;
@@ -413,7 +522,11 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+<<<<<<< HEAD
+    
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     font-size: 0.9rem;
 }
 
@@ -619,6 +732,17 @@ body {
     .modal-body {
         flex-direction: row;
     }
+<<<<<<< HEAD
+    
+    .modal-img-container {
+        flex: 1;
+    }
+    
+    .modal-info {
+        flex: 1;
+    }
+    
+=======
 
     .modal-img-container {
         flex: 1;
@@ -628,6 +752,7 @@ body {
         flex: 1;
     }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .modal-img {
         max-height: 400px;
     }
@@ -637,20 +762,47 @@ body {
     .products-header h1 {
         font-size: 1.8rem;
     }
+<<<<<<< HEAD
+    
+    .products-header p {
+        font-size: 1rem;
+    }
+    
+=======
 
     .products-header p {
         font-size: 1rem;
     }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .category-buttons button {
         padding: 6px 15px;
         font-size: 0.8rem;
     }
+<<<<<<< HEAD
+    
+=======
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .products-container {
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
         gap: 15px;
     }
+<<<<<<< HEAD
+    
+    .product-img-container {
+        height: 200px;
+    }
+    
+    .product-info {
+        padding: 15px;
+    }
+    
+    .product-name, .product-title {
+        font-size: 1.1rem;
+    }
+    
+=======
 
     .product-img-container {
         height: 200px;
@@ -664,10 +816,22 @@ body {
         font-size: 1.1rem;
     }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .btn {
         font-size: 0.8rem;
         padding: 8px;
     }
+<<<<<<< HEAD
+    
+    .modal-content {
+        margin: 20px auto;
+    }
+    
+    .modal-title {
+        font-size: 1.3rem;
+    }
+    
+=======
 
     .modal-content {
         margin: 20px auto;
@@ -677,6 +841,7 @@ body {
         font-size: 1.3rem;
     }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .modal-price {
         font-size: 1.4rem;
     }
@@ -686,6 +851,37 @@ body {
     .products-container {
         grid-template-columns: 1fr;
     }
+<<<<<<< HEAD
+    
+    .product-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .modal-header {
+        padding: 10px 15px;
+    }
+    
+    .modal-title {
+        font-size: 1.2rem;
+    }
+    
+    .close-modal {
+        font-size: 1.5rem;
+    }
+    
+    .modal-img-container {
+        padding: 15px;
+    }
+    
+    .modal-info {
+        padding: 15px;
+    }
+    
+=======
 
     .product-actions {
         flex-direction: column;
@@ -715,6 +911,7 @@ body {
         padding: 15px;
     }
 
+>>>>>>> a2c53891bf60e3b059e369128fa3d1910280ff62
     .modal-actions {
         flex-direction: column;
     }

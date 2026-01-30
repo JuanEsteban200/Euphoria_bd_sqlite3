@@ -10,13 +10,16 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.forms import ModelForm
 from django.db.models import Q
+from apl_euphoria.mixins import PermissionRedirectMixin
 
 
 # Vista basada en clase para listar Proveedores con filtros
-class ProveedorListView(ListView):
+class ProveedorListView(PermissionRedirectMixin, ListView):
     model = Proveedor
     template_name = 'Proveedores/listar_proveedor.html'
     context_object_name = 'proveedores'
+    permission_required = 'apl_euphoria.view_proveedor'
+    raise_exception = True
 
     def get_queryset(self):
         """Devuelve queryset filtrado según parámetros GET"""
@@ -71,11 +74,13 @@ class ProveedorListView(ListView):
 
 
 # Vista para crear nuevos proveedores
-class ProveedorCreateView(CreateView):
+class ProveedorCreateView(PermissionRedirectMixin, CreateView):
     model = Proveedor
     template_name = 'Proveedores/crear.html'
     form_class = ProveedorForm
     success_url = reverse_lazy('apl_euphoria:proveedor_lista')
+    permission_required = 'apl_euphoria.add_proveedor'
+    raise_exception = True
 
     def form_valid(self, form):
         """Mensaje de éxito que se mostrará con SweetAlert2"""
@@ -107,11 +112,13 @@ class ProveedorCreateView(CreateView):
 
 
 # Vista para editar proveedores existentes
-class ProveedorUpdateView(UpdateView):
+class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
     model = Proveedor
     template_name = 'Proveedores/editar.html'
     form_class = ProveedorForm
     success_url = reverse_lazy('apl_euphoria:proveedor_lista')
+    permission_required = 'apl_euphoria.change_proveedor'
+    raise_exception = True
 
     def form_valid(self, form):
         """Mensaje de éxito que se mostrará con SweetAlert2"""
@@ -143,11 +150,13 @@ class ProveedorUpdateView(UpdateView):
 
 
 # Vista para eliminar proveedores
-class ProveedorDeleteView(DeleteView):
+class ProveedorDeleteView(PermissionRedirectMixin, DeleteView):
     model = Proveedor
     template_name = 'Proveedores/eliminar.html'
     success_url = reverse_lazy('apl_euphoria:proveedor_lista')
-
+    permission_required = 'apl_euphoria.delete_proveedor'
+    raise_exception = True
+    
     def form_valid(self, form):
         """Mensaje de éxito que se mostrará con SweetAlert2"""
         messages.success(self.request, '¡Proveedor eliminado exitosamente!')

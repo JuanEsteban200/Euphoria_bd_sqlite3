@@ -12,12 +12,14 @@ from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from datetime import datetime, timedelta
 from django.utils import timezone
+from apl_euphoria.mixins import PermissionRedirectMixin
 
-
-class CompraListView(ListView):
+class CompraListView(PermissionRedirectMixin, ListView):
     model = Compra
     template_name = "Compras/listar_compras.html"
     context_object_name = 'compra_list'
+    permission_required = 'apl_euphoria.view_compra'
+    raise_exception = True
 
     def get_queryset(self):
         queryset = self.model.objects.all()
@@ -120,11 +122,13 @@ class CompraListView(ListView):
         return context
 
 
-class CompraCreateView(CreateView):
+class CompraCreateView(PermissionRedirectMixin, CreateView):
     model = Compra
     template_name = "Compras/crear.html"
     form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    permission_required = 'apl_euphoria.add_compra'
+    raise_exception = True
 
     def form_valid(self, form):
         messages.success(self.request, '¡Compra creada con éxito!')
@@ -167,11 +171,13 @@ class AdministradorAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class CompraUpdateView(UpdateView):
+class CompraUpdateView(PermissionRedirectMixin, UpdateView):
     model = Compra
     template_name = "Compras/editar.html"
     form_class = CompraForm
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    permission_required = 'apl_euphoria.change_compra'
+    raise_exception = True
 
     def form_valid(self, form):
         messages.success(self.request, '¡Compra editada con éxito!')
@@ -188,10 +194,12 @@ class CompraUpdateView(UpdateView):
         return context
 
 
-class CompraDeleteView(DeleteView):
+class CompraDeleteView(PermissionRedirectMixin, DeleteView):
     model = Compra
     template_name = "Compras/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:compra_lista')
+    permission_required = 'apl_euphoria.delete_compra'
+    raise_exception = True
 
     def form_valid(self, form):
         messages.success(self.request, '¡Compra eliminada con éxito!')

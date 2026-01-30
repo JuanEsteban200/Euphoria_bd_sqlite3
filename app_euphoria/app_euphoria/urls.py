@@ -19,7 +19,7 @@ urlpatterns = [
     path('auth/', include('customlogin.urls')),
 
     # Rutas de la aplicación principal
-    path('', include('apl_euphoria.urls')),
+    path('gestion/', include('apl_euphoria.urls')),
     #path('registro/', views.registro, name='registro'),
 
     # Rutas del carrito
@@ -28,3 +28,5 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    # Django también sirve automáticamente desde STATICFILES_DIRS cuando DEBUG=True

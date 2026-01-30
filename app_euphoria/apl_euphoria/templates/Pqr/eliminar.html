@@ -3,25 +3,19 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
-<style>
-    /* Estilo adicional para quitar el subrayado del enlace Cancelar */
-    .btn-delete-cancel {
-        text-decoration: none !important;
-    }
-</style>
 {% endblock %}
 
 {% block content %}
-<div style="max-width: 480px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+<div style="max-width: 500px; margin: 60px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden;">
   <div class="modal-delete-header">
-    <i class="fas fa-trash-alt"></i> Eliminar PQR #{{ object.id_pqr }}
+    <i class="fas fa-trash-alt"></i> ELIMINAR PETICIÓN, QUEJA O RECLAMO
   </div>
   <div class="modal-delete-body">
-    <div class="modal-delete-label mb-3">¿Estás seguro de eliminar este PQR?</div>
-    <div style="margin-bottom: 10px;"><strong>ID del PQR:</strong> {{ object.id_pqr }}</div>
-    <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.cliente }}</div>
-    <div style="margin-bottom: 10px;"><strong>Dirección:</strong> {{ object.direccion_cliente }}</div>
-    <div style="margin-bottom: 10px;"><strong>Administrador:</strong> {{ object.administrador }}</div>
+    <p class="mb-3">¿Estás seguro de eliminar este PQR?</p>
+    <p><strong>Cliente:</strong> {{ object.nombre }}</p>
+    <p><strong>Correo:</strong> {{ object.correo_cliente }}</p>
+    <p><strong>Calificación:</strong> {{ object.calificacion }}</p>
+
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}
@@ -38,35 +32,67 @@
   </div>
 </div>
 
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+<!-- Script de confirmación -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('formEliminar');
 
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
 
-<!-- Estilos CSS -->
- <style>
-.eliminar-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background-color: #f5f5f5;
-  padding: 40px 20px;
-  min-height: 100vh;
-}
+    Swal.fire({
+      title: 'Eliminar PQR',
+      text: '¿Deseas eliminar este PQR?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true,
+      confirmButtonColor: '#7b2cbf',
+      cancelButtonColor: '#6c757d',
+      backdrop: true,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      customClass: {
+        popup: 'rounded-3 shadow-lg',
+        confirmButton: 'px-4 py-2 fw-bold',
+        cancelButton: 'px-4 py-2 fw-bold'
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: 'Eliminando...',
+          text: 'Por favor espera.',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+            form.submit();
+          }
+        });
+      }
+    });
+  });
+});
+</script>
 
-.titulo {
-  margin-bottom: 20px;
-  font-size: 2em;
-  text-align: center;
-}
-
-.eliminar-box {
-  background-color: #fff0ff;
-  padding: 30px 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0,0,0,0.15);
-  width: 100%;
-  max-width: 520px;
-  font-family: sans-serif;
-}
-</style>
+<!-- Mostrar alerta de éxito después de eliminar -->
+{% if messages %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      {% for message in messages %}
+        Swal.fire({
+          title: 'Éxito',
+          text: '{{ message }}',
+          icon: 'success',
+          confirmButtonColor: '#7b2cbf',
+          confirmButtonText: 'Aceptar'
+        });
+      {% endfor %}
+    });
+  </script>
+{% endif %}
 
 {% endblock %}

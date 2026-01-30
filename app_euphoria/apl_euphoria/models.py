@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 from decimal import Decimal
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db.models import Sum, F
 from .image_utils import generate_secure_filename, clean_old_image
@@ -269,6 +270,7 @@ class Venta(models.Model):
             return sum(detalle.subtotal for detalle in self.detalles.all())
         return 0
 
+
 class DetalleVenta(models.Model):
     venta = models.ForeignKey('Venta', on_delete=models.CASCADE, related_name='detalles')
     producto = models.ForeignKey('Producto', on_delete=models.PROTECT, related_name='detalles')
@@ -297,7 +299,6 @@ class DetalleVenta(models.Model):
 
 
 class Pedido(models.Model):
-
     ESTADO_ENVIO_CHOICES = [
         ('pendiente', 'Pendiente'),
         ('en_transito', 'En tránsito'),
@@ -434,7 +435,6 @@ class Pedido(models.Model):
             Pedido.objects.filter(pk=self.pk).update(total=total_calc)
             self.total = total_calc
 
-
     def puede_editarse(self):
         """Determina si el pedido puede editarse"""
         return self.estado in ['P', 'A']
@@ -550,6 +550,7 @@ class DetallePedido(models.Model):
     def __str__(self):
         return f"Detalle #{self.id_detalle} - Pedido #{self.id_pedido.id_pedido} - {self.producto.nombre}"
 
+
 class metodoPago(models.TextChoices):
     EFECTIVO = 'efectivo', 'Efectivo'
     TARJETA = 'tarjeta', 'Tarjeta'
@@ -576,6 +577,7 @@ class EstadoVentaPago(models.TextChoices):
     PENDIENTE_PAGO = 'PP', 'Pendiente de Pago'
     PAGADO = 'PA', 'Pagado'
     CANCELADO = 'CA', 'Cancelado'
+
 
 class PagoNuevo(models.Model):
     id_pago = models.AutoField(primary_key=True)
@@ -965,6 +967,35 @@ class Estado(models.Model):
     def __str__(self):
         return self.get_nombre_display()
 
+class Notification(models.Model):
+    """Notificación simple para in-app notifications.
+    - user = destinatario (null = global)
+    - title, message, url: información básica
+    - level: info/success/warning/danger
+    - read: estado leído
+    """
+    LEVELS = (
+        ('info', 'Info'),
+        ('success', 'Success'),
+        ('warning', 'Warning'),
+        ('danger', 'Danger'),
+    )
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications', null=True, blank=True)
+    title = models.CharField(max_length=200)
+    message = models.TextField(blank=True)
+    url = models.CharField(max_length=255, blank=True)
+    # Aceptar NULL para compatibilidad con DB existentes y permitir longitudes mayores
+    icon = models.CharField(max_length=255, blank=True, null=True)
+    level = models.CharField(max_length=20, choices=LEVELS, default='info')
+    read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({'global' if self.user is None else self.user})"
 # ============================================================================
 # SEÑAL PARA CREAR FACTURA AUTOMÁTICA
 # ============================================================================

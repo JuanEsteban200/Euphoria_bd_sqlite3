@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView
 from apl_euphoria.models import Backup
+from apl_euphoria.mixins import PermissionRedirectMixin
 
 
 def encontrar_mysql_binarios():

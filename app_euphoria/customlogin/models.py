@@ -1,12 +1,15 @@
+"""
+Modelos de autenticación y roles para customlogin.
+Este archivo centraliza toda la lógica de roles de usuario.
+"""
 from django.db import models
 from django.contrib.auth.models import User
-from django.db.models.signals import post_save
-from django.dispatch import receiver
 
 
 class UserRole(models.Model):
     """
-    Modelo para manejar roles de usuarios de forma centralizada
+    Modelo que almacena el rol de cada usuario en el sistema.
+    Cada usuario puede tener un único rol.
     """
     ROLE_CHOICES = [
         ('ADMIN', 'Administrador'),
@@ -15,68 +18,52 @@ class UserRole(models.Model):
         ('PROVEEDOR', 'Proveedor'),
     ]
 
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='role')
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='CLIENTE')
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    user = models.OneToOneField(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='userrole',
+        verbose_name='Usuario'
+    )
+    role = models.CharField(
+        max_length=20, 
+        choices=ROLE_CHOICES, 
+        default='CLIENTE',
+        verbose_name='Rol'
+    )
+    is_active = models.BooleanField(default=True, verbose_name='Activo')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Fecha de creación')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Última actualización')
 
     class Meta:
         verbose_name = 'Rol de Usuario'
-        verbose_name_plural = 'Roles de Usuarios'
+        verbose_name_plural = 'Roles de Usuario'
+        ordering = ['-created_at']
 
     def __str__(self):
         return f"{self.user.username} - {self.get_role_display()}"
 
     def is_admin(self):
+        """Verifica si el usuario es administrador"""
         return self.role == 'ADMIN'
 
     def is_vendedor(self):
+        """Verifica si el usuario es vendedor"""
         return self.role == 'VENDEDOR'
 
     def is_cliente(self):
+        """Verifica si el usuario es cliente"""
         return self.role == 'CLIENTE'
 
     def is_proveedor(self):
+        """Verifica si el usuario es proveedor"""
         return self.role == 'PROVEEDOR'
 
-
-@receiver(post_save, sender=User)
-def create_user_role(sender, instance, created, **kwargs):
-    """
-    Signal para crear automáticamente un rol de usuario cuando se crea un User
-    - Superusuarios y staff → ADMIN
-    - Usuarios normales → CLIENTE
-    """
-    if created:
-        # Si es superusuario o staff, asignar rol de ADMIN
-        if instance.is_superuser or instance.is_staff:
-            role = 'ADMIN'
-        else:
-            role = 'CLIENTE'
-
-        UserRole.objects.get_or_create(user=instance, defaults={'role': role})
+    @property
+    def display_role(self):
+        """Retorna el nombre legible del rol"""
+        return self.get_role_display()
 
 
-@receiver(post_save, sender=User)
-def save_user_role(sender, instance, **kwargs):
-    """
-    Signal para actualizar el rol del usuario
-    Si un usuario se convierte en superuser o staff, cambiar su rol a ADMIN
-    """
-    if hasattr(instance, 'role'):
-        # Si es superusuario o staff y no tiene rol ADMIN, actualizar
-        if (instance.is_superuser or instance.is_staff) and instance.role.role != 'ADMIN':
-            instance.role.role = 'ADMIN'
-            instance.role.save()
-        # Si ya tiene rol, solo guardarlo
-        else:
-            instance.role.save()
-    elif not kwargs.get('created', False):
-        # Si no tiene rol y no es creación, intentar crear uno
-        if instance.is_superuser or instance.is_staff:
-            UserRole.objects.get_or_create(user=instance, defaults={'role': 'ADMIN'})
-        else:
-            UserRole.objects.get_or_create(user=instance, defaults={'role': 'CLIENTE'})
-
-
+# ============================================
+# NOTA: Los signals se manejan en signals.py
+# ============================================

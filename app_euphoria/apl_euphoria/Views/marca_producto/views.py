@@ -9,12 +9,14 @@ from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
-
+from apl_euphoria.mixins import PermissionRedirectMixin
 # Lista de marcas
-class MarcaCosmeticoListView(ListView):
+class MarcaCosmeticoListView(PermissionRedirectMixin, ListView):
     model = MarcaCosmetico
     template_name = "Marca_productos/lista_marca.html"
     context_object_name = 'marca_cosmetico'
+    permission_required = 'apl_euphoria.view_administrador'
+    raise_exception = True
 
     def get_queryset(self):
         return self.model.objects.all()
@@ -29,11 +31,13 @@ class MarcaCosmeticoListView(ListView):
         context['titulo'] = 'Lista de Marcas'
         return context
 # Crear marca
-class MarcaCosmeticoCreateView(CreateView):
+class MarcaCosmeticoCreateView(PermissionRedirectMixin, CreateView):
     model = MarcaCosmetico
     template_name = "Marca_productos/crear.html"
     form_class = MarcaCosmeticoForm
     success_url = reverse_lazy('apl_euphoria:marca_lista')
+    permission_required = 'apl_euphoria.view_administrador'
+    raise_exception = True
 
     # Formato del mensaje de SweetAlert2
     def form_valid(self, form):
@@ -51,11 +55,13 @@ class MarcaCosmeticoCreateView(CreateView):
         return context
     
 # Actualizar marca
-class MarcaCosmeticoUpdateView(UpdateView):
+class MarcaCosmeticoUpdateView(PermissionRedirectMixin, UpdateView):
     model = MarcaCosmetico
     template_name = "Marca_productos/editar.html"
     form_class = MarcaCosmeticoForm
     success_url = reverse_lazy('apl_euphoria:marca_lista')
+    permission_required = 'apl_euphoria.view_administrador'
+    raise_exception = True
 
     # Formato del mensaje de SweetAlert2
     def form_valid(self, form):
@@ -73,10 +79,12 @@ class MarcaCosmeticoUpdateView(UpdateView):
         return context
     
 # Eliminar marca
-class MarcaCosmeticoDeleteView(DeleteView):
+class MarcaCosmeticoDeleteView(PermissionRedirectMixin, DeleteView):
     model = MarcaCosmetico
     template_name = "Marca_productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:marca_lista')
+    permission_required = 'apl_euphoria.view_administrador'
+    raise_exception = True
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
