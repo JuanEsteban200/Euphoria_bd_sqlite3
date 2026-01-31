@@ -7,6 +7,8 @@ from django.db import transaction
 from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.conf import settings
 from django.core.mail import send_mail
+from django.urls import reverse  
+
 import mimetypes, os
 
 from .models import Carrito, ItemCarrito, PedidoCarrito, DetallePedidoCarrito
@@ -291,8 +293,8 @@ Cliente: {pedido.nombre_completo}
 Teléfono: {pedido.telefono}
 Email: {pedido.email}
 Dirección: {pedido.direccion}
-Ciudad: {pedido.ciudad}
 Departamento: {pedido.departamento}
+Municipio: {pedido.municipio}
 Total: ${pedido.total:,.0f} COP
 Método: {'Transferencia (pendiente)' if pedido.metodo_pago == 'TR' else 'Contraentrega'}
 Fecha: {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}
@@ -581,167 +583,279 @@ def vaciar_carrito(request):
         })
 
 
-# ==================================================================
 # CHECKOUT - VERSIÓN MEJORADA CON COMPROBANTE
-# ==================================================================
+
+
 @login_required
 def checkout(request):
     """Vista para el proceso de checkout (solo usuarios autenticados)"""
-    viene_de_comprobante = request.GET.get('de_comprobante') == '1'
+    print("=== DEBUG CHECKOUT ===")
+    print(f"Método: {request.method}")
+    print(f"Usuario: {request.user}")
 
     carrito = obtener_o_crear_carrito(request)
     items = carrito.items.all().select_related('producto')
-
-    # Permitir entrar aunque carrito vacío si viene de comprobante
-    if not items.exists() and not viene_de_comprobante:
-        messages.warning(request, 'Tu carrito está vacío')
-        return redirect('index')
+    
+    print(f"Items en carrito: {items.count()}")
+    
+    # MOSTRAR DETALLES DE LOS ITEMS EN EL CARRITO
+    for item in items:
+        print(f"  - {item.producto.nombre} x {item.cantidad} = ${item.get_subtotal()}")
 
     # Validar que existe un cliente asociado
     try:
         cliente = Cliente.objects.get(user=request.user)
+        print(f"Cliente: {cliente.nombre_completo}")
     except Cliente.DoesNotExist:
+        print("ERROR: Cliente no encontrado")
         messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
         return redirect('index')
 
-    # Buscar si ya hay un pedido en transferencia pendiente con comprobante
-    pedido_pendiente = None
-    if not items.exists():
-        pedido_pendiente = PedidoCarrito.objects.filter(
-            cliente=cliente,
-            metodo_pago='TR',
-            estado_pago='pendiente_aprobacion',
-            comprobante__isnull=False
-        ).first()
+    # ⭐ BUSCAR PEDIDO PENDIENTE CON COMPROBANTE
+    pedido_pendiente = PedidoCarrito.objects.filter(
+        cliente__user=request.user,
+        estado_pago='pendiente_aprobacion'
+    ).order_by('-fecha_creacion').first()
+    
+    print(f"Pedido pendiente: {pedido_pendiente}")
+    if pedido_pendiente:
+        print(f"Tiene comprobante: {pedido_pendiente.comprobante}")
+
+    # ⭐ SI HAY PEDIDO PENDIENTE PERO YA FUE CONFIRMADO (estado != pendiente_aprobacion), ELIMINAR DE LA SESIÓN
+    if pedido_pendiente and pedido_pendiente.estado_pago != 'pendiente_aprobacion':
+        pedido_pendiente = None
+
+    # Verificar si el carrito está vacío
+    if items.count() == 0 and not pedido_pendiente:
+        messages.warning(request, 'Tu carrito está vacío')
+        return redirect('carrito:ver_carrito')
+
+    # ====== PREPARAR ITEMS PARA LA PLANTILLA ======
+    # ⭐¡IMPORTANTE! SIEMPRE USAR ITEMS DEL CARRITO CUANDO NO HAY PEDIDO PENDIENTE CON COMPROBANTE
+    items_para_template = []
+    total_para_template = 0
+    
+    if pedido_pendiente and pedido_pendiente.comprobante:
+        # ⭐ CASO 1: Hay pedido pendiente con comprobante (ya subió comprobante)
+        print(f"CASO 1: Usando detalles del pedido pendiente: {pedido_pendiente.detalles.count()} productos")
+        detalles = pedido_pendiente.detalles.all().select_related('producto')
+        
+        for detalle in detalles:
+            # Crear un objeto compatible con ItemCarrito para la plantilla
+            class ItemSimulado:
+                def __init__(self, detalle):
+                    self.producto = detalle.producto
+                    self.cantidad = detalle.cantidad
+                    self._subtotal = detalle.subtotal
+                
+                def get_subtotal(self):
+                    return self._subtotal
+            
+            items_para_template.append(ItemSimulado(detalle))
+        
+        total_para_template = pedido_pendiente.total
+        print(f"Total del pedido pendiente: {total_para_template}")
+    
+    else:
+        # ⭐ CASO 2: Usuario viene del carrito (NUEVO PEDIDO o pedido sin comprobante)
+        print(f"CASO 2: Usando items del carrito: {items.count()} productos")
+        items_para_template = list(items)  # Convertir QuerySet a lista de ItemCarrito
+        total_para_template = carrito.get_total()
+        print(f"Total del carrito: {total_para_template}")
+        
+        # Si hay un pedido pendiente pero SIN comprobante, limpiarlo
+        if pedido_pendiente and not pedido_pendiente.comprobante:
+            print("Limpiando pedido pendiente sin comprobante")
+            pedido_pendiente.delete()
+            pedido_pendiente = None
 
     # ====== MANEJO DEL POST ======
     if request.method == 'POST':
-        # CASO 1: Confirmar pedido pendiente con comprobante
-        if pedido_pendiente:
-            try:
-                # Eliminado: envío duplicado (EmailMessage simple)
-                # Ahora sólo enviamos el correo HTML bonito que maneja adjuntos
-                notificar_pedido_admin(pedido_pendiente, pedido_pendiente.comprobante)
-
-                print("✅ Correo con comprobante (HTML) enviado correctamente")
-                messages.success(request,
-                                 f'¡Pedido {pedido_pendiente.numero_pedido} confirmado! Pronto revisaremos tu pago.')
-                return redirect('carrito:confirmacion_pedido', pedido_id=pedido_pendiente.id)
-
-            except Exception as e:
-                print(f"❌ Error al enviar correo: {e}")
-                messages.error(request, 'Hubo un error al enviar la notificación, pero tu pedido fue guardado.')
-                return redirect('carrito:confirmacion_pedido', pedido_id=pedido_pendiente.id)
-
-        # CASO 2: Crear nuevo pedido desde el formulario
+        print("=== POST DATA ===")
+        for key, value in request.POST.items():
+            print(f"  {key}: {value}")
+        
         form = CheckoutForm(request.POST)
-        if form.is_valid():
+        print(f"Formulario válido: {form.is_valid()}")
+        
+        if not form.is_valid():
+            print("=== ERRORES DE VALIDACIÓN ===")
+            for field, errors in form.errors.items():
+                print(f"  {field}: {errors}")
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                errors = {k: [str(e) for e in v] for k, v in form.errors.items()}
+                return JsonResponse({
+                    'success': False, 
+                    'errors': errors,
+                    'message': 'Por favor corrige los errores en el formulario'
+                })
+            
+            messages.error(request, 'Por favor corrige los errores en el formulario')
+        else:
+            print("=== FORMULARIO VÁLIDO ===")
+            print(f"Datos limpios: {form.cleaned_data}")
+            
             try:
                 with transaction.atomic():
-                    # Crear el pedido
-                    pedido = form.save(commit=False)
-                    pedido.cliente = cliente
-                    pedido.total = carrito.get_total()
-
                     metodo_pago = form.cleaned_data['metodo_pago']
-                    pedido.estado_pago = 'pendiente' if metodo_pago == 'CO' else 'pendiente_aprobacion'
-                    pedido.save()
-
-                    # Crear los detalles del pedido y actualizar stock
-                    for item in items:
-                        # Verificar stock nuevamente - USA cantidades
-                        if item.cantidad > item.producto.cantidades:
-                            raise ValueError(f'Stock insuficiente para {item.producto.nombre}')
-
-                        DetallePedidoCarrito.objects.create(
-                            pedido=pedido,
-                            producto=item.producto,
-                            cantidad=item.cantidad,
-                            precio_unitario=item.producto.precio,
-                            subtotal=item.get_subtotal()
-                        )
-
-                        # Actualizar stock del producto - USA cantidades
-                        item.producto.cantidades -= item.cantidad
-                        item.producto.save()
-
-                    # Vaciar el carrito
-                    carrito.items.all().delete()
-
-                    # Si es contraentrega, enviar correo inmediatamente
-                    if metodo_pago == 'CO':
-                        notificar_pedido_admin(pedido)
-                        messages.success(request,
-                                         f'¡Pedido {pedido.numero_pedido} realizado exitosamente! Pagarás al recibir.')
-                        return redirect('carrito:confirmacion_pedido', pedido_id=pedido.id)
-
-                    # Si es transferencia, devolver JSON para modal de pago
+                    
+                    # ⭐ SI YA HAY UN PEDIDO PENDIENTE CON COMPROBANTE
+                    if pedido_pendiente and pedido_pendiente.comprobante:
+                        print("⭐ CONFIRMANDO PEDIDO PENDIENTE CON COMPROBANTE")
+                        
+                        # Actualizar datos del pedido existente
+                        pedido_pendiente.nombre_completo = form.cleaned_data['nombre_completo']
+                        pedido_pendiente.telefono = form.cleaned_data['telefono']
+                        pedido_pendiente.email = form.cleaned_data['email']
+                        pedido_pendiente.direccion = form.cleaned_data['direccion']
+                        pedido_pendiente.departamento = form.cleaned_data['departamento']
+                        pedido_pendiente.municipio = form.cleaned_data['municipio']
+                        pedido_pendiente.notas = form.cleaned_data['notas']
+                        pedido_pendiente.requiere_factura_fisica = form.cleaned_data['requiere_factura_fisica']
+                        pedido_pendiente.metodo_pago = metodo_pago
+                        
+                        # ⭐ IMPORTANTE: Cambiar el estado para que no aparezca más como pendiente
+                        pedido_pendiente.estado_pago = 'aprobado'  # o 'completado', dependiendo de tu lógica
+                        pedido_pendiente.save()
+                        
+                        # Enviar correo con el comprobante
+                        try:
+                            notificar_pedido_admin(pedido_pendiente)
+                            print(f"✅ Correo enviado para pedido {pedido_pendiente.numero_pedido}")
+                            
+                            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                                return JsonResponse({
+                                    'success': True,
+                                    'message': f'¡Pedido {pedido_pendiente.numero_pedido} finalizado y enviado al administrador!',
+                                    'pedido_id': pedido_pendiente.id,
+                                    'redirect_url': reverse('carrito:confirmacion_pedido', kwargs={'pedido_id': pedido_pendiente.id})
+                                })
+                            
+                            messages.success(request, f'¡Pedido {pedido_pendiente.numero_pedido} finalizado y enviado al administrador!')
+                            return redirect('carrito:confirmacion_pedido', pedido_id=pedido_pendiente.id)
+                            
+                        except Exception as e:
+                            print(f"Error enviando correo: {e}")
+                            messages.error(request, 'Error al enviar el correo al administrador')
+                            return redirect('carrito:checkout')
+                    
+                    # ⭐ CREAR NUEVO PEDIDO (sin comprobante previo)
                     else:
-                        return JsonResponse({
-                            'success': True,
-                            'pedido_id': pedido.id,
-                            'total': str(pedido.total)
-                        })
+                        print("⭐ CREANDO NUEVO PEDIDO")
+                        
+                        # Crear el pedido
+                        pedido = form.save(commit=False)
+                        pedido.cliente = cliente
+                        pedido.total = carrito.get_total()
+                        
+                        # 🔹 Asignar el municipio desde el formulario
+                        pedido.municipio = form.cleaned_data['municipio']
+                        
+                        pedido.estado_pago = 'pendiente' if metodo_pago == 'CO' else 'pendiente_aprobacion'
+                        pedido.save()
+                        
+                        print(f"Pedido creado: {pedido.numero_pedido}")
 
-            except ValueError as e:
-                messages.error(request, str(e))
+                        # Crear los detalles del pedido y actualizar stock
+                        for item in items:
+                            DetallePedidoCarrito.objects.create(
+                                pedido=pedido,
+                                producto=item.producto,
+                                cantidad=item.cantidad,
+                                precio_unitario=item.producto.precio,
+                                subtotal=item.get_subtotal()
+                            )
+                            
+                            # Actualizar stock del producto
+                            item.producto.cantidades -= item.cantidad
+                            item.producto.save()
+
+                        # Vaciar el carrito
+                        carrito.items.all().delete()
+
+                        # Si es contraentrega, enviar correo inmediatamente
+                        if metodo_pago == 'CO':
+                            try:
+                                notificar_pedido_admin(pedido)
+                            except Exception as e:
+                                print(f"Error enviando correo: {e}")
+                            
+                            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                                return JsonResponse({
+                                    'success': True,
+                                    'message': f'¡Pedido {pedido.numero_pedido} realizado exitosamente!',
+                                    'pedido_id': pedido.id,
+                                    'redirect_url': reverse('carrito:confirmacion_pedido', kwargs={'pedido_id': pedido.id})
+                                })
+                            messages.success(request,
+                                             f'¡Pedido {pedido.numero_pedido} realizado exitosamente! Pagarás al recibir.')
+                            return redirect('carrito:confirmacion_pedido', pedido_id=pedido.id)
+
+                        # Si es transferencia
+                        else:
+                            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                                return JsonResponse({
+                                    'success': True,
+                                    'message': f'¡Pedido {pedido.numero_pedido} creado exitosamente!',
+                                    'pedido_id': pedido.id,
+                                    'total': str(pedido.total),
+                                    'has_comprobante': False
+                                })
+                            # Redirigir a la misma página (para mostrar modal de pago)
+                            return redirect('carrito:checkout')
+
             except Exception as e:
+                print(f"Error en transacción: {e}")
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return JsonResponse({
+                        'success': False,
+                        'message': f'Error al procesar el pedido: {str(e)}'
+                    })
                 messages.error(request, f'Error al procesar el pedido: {str(e)}')
-        else:
-            messages.error(request, 'Por favor corrige los errores en el formulario')
 
     # ====== GET REQUEST ======
     else:
-        # Pre-llenar el formulario con los datos del cliente o pedido pendiente
-        if pedido_pendiente:
+        # ⭐ SI HAY PEDIDO PENDIENTE CON COMPROBANTE, USAR SUS DATOS
+        if pedido_pendiente and pedido_pendiente.comprobante:
             initial_data = {
                 'nombre_completo': pedido_pendiente.nombre_completo,
                 'telefono': pedido_pendiente.telefono,
                 'email': pedido_pendiente.email,
                 'direccion': pedido_pendiente.direccion,
-                'direccion_secundaria': pedido_pendiente.direccion_secundaria or '',
-                'ciudad': pedido_pendiente.ciudad,
                 'departamento': pedido_pendiente.departamento,
-                'codigo_postal': pedido_pendiente.codigo_postal or '',
+                'municipio': pedido_pendiente.municipio,
                 'notas': pedido_pendiente.notas,
-                'metodo_pago': 'TR'
+                'metodo_pago': pedido_pendiente.metodo_pago,
+                'requiere_factura_fisica': pedido_pendiente.requiere_factura_fisica
             }
         else:
+            # Usar datos del cliente
             initial_data = {
                 'nombre_completo': cliente.nombre_completo,
-                'telefono': cliente.numero_telefono,
-                'email': getattr(getattr(cliente, 'user', None), 'email', ''),
+                'telefono': cliente.numero_telefono or '',
+                'email': request.user.email,
+                'requiere_factura_fisica': False
             }
         form = CheckoutForm(initial=initial_data)
 
     context = {
         'form': form,
         'carrito': carrito,
-        'items': items,
-        'total': carrito.get_total() if items.exists() else (pedido_pendiente.total if pedido_pendiente else 0),
+        'items': items_para_template,  # ⭐ SIEMPRE tendrá items (del carrito o del pedido)
+        'total': total_para_template,  # ⭐ SIEMPRE tendrá total
         'cliente': cliente,
         'pedido_pendiente': pedido_pendiente,
-        'viene_de_comprobante': viene_de_comprobante
     }
+
+    print(f"=== CONTEXT ENVIADO A TEMPLATE ===")
+    print(f"Items en template: {len(items_para_template)}")
+    print(f"Total en template: {total_para_template}")
+    
+    for item in items_para_template:
+        print(f"  - {item.producto.nombre} x {item.cantidad}")
 
     return render(request, 'carrito/checkout.html', context)
-
-
-# ==================================================================
-# CONFIRMACIÓN DE PEDIDO
-# ==================================================================
-@login_required
-def confirmacion_pedido(request, pedido_id):
-    """Vista de confirmación del pedido"""
-    pedido = get_object_or_404(PedidoCarrito, id=pedido_id, cliente__user=request.user)
-    detalles = pedido.detalles.all().select_related('producto')
-
-    context = {
-        'pedido': pedido,
-        'detalles': detalles
-    }
-
-    return render(request, 'carrito/confirmacion.html', context)
 
 
 # ==================================================================
@@ -778,6 +892,8 @@ def subir_comprobante(request):
 
         comprobante = request.FILES['comprobante']
         pedido.comprobante = comprobante
+        # Asegurar que el pedido se marque como transferencia al subir comprobante
+        pedido.metodo_pago = 'TR'
         pedido.estado_pago = 'pendiente_aprobacion'
         pedido.save()
 
@@ -789,3 +905,77 @@ def subir_comprobante(request):
         })
 
     return JsonResponse({'error': 'Método no permitido'}, status=400)
+# ==================================================================
+# VERIFICAR SI HAY COMPROBANTE (PARA AJAX)
+# ==================================================================
+@login_required
+def verificar_comprobante(request):
+    """Verifica si el usuario tiene un pedido pendiente con comprobante"""
+    try:
+        # Buscar el último pedido PENDIENTE del usuario
+        pedido_pendiente = PedidoCarrito.objects.filter(
+            cliente__user=request.user,
+            estado_pago='pendiente_aprobacion'
+        ).order_by('-fecha_creacion').first()
+        
+        tiene_comprobante = pedido_pendiente and pedido_pendiente.comprobante
+        
+        return JsonResponse({
+            'tiene_comprobante': tiene_comprobante,
+            'pedido_id': pedido_pendiente.id if pedido_pendiente else None,
+            'comprobante_url': pedido_pendiente.comprobante.url if tiene_comprobante else None
+        })
+    except Exception as e:
+        print(f"Error en verificar_comprobante: {e}")
+        return JsonResponse({'tiene_comprobante': False})
+
+
+
+
+# ELIMINAR COMPROBANTE DE PEDIDO PENDIENTE
+@login_required
+def eliminar_comprobante(request, pedido_id):
+    """Elimina el comprobante de un pedido pendiente"""
+    if request.method == 'POST':
+        pedido = get_object_or_404(PedidoCarrito, id=pedido_id, cliente__user=request.user)
+        
+        # Solo permitir eliminar si el pedido está pendiente de aprobación y tiene comprobante
+        if pedido.estado_pago == 'pendiente_aprobacion' and pedido.comprobante:
+            # Eliminar el archivo del comprobante
+            pedido.comprobante.delete(save=False)
+            pedido.comprobante = None
+            pedido.save()
+            
+            return JsonResponse({
+                'status': 'ok',
+                'message': 'Comprobante eliminado. Puedes subir uno nuevo.'
+            })
+        else:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'No se puede eliminar el comprobante'
+            }, status=400)
+    
+    return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+
+# ==================================================================
+# CONFIRMACIÓN DE PEDIDO
+# ==================================================================
+@login_required
+def confirmacion_pedido(request, pedido_id):
+    """Vista de confirmación después de realizar un pedido"""
+    try:
+        pedido = get_object_or_404(PedidoCarrito, id=pedido_id, cliente__user=request.user)
+        detalles = pedido.detalles.all().select_related('producto')
+        
+        context = {
+            'pedido': pedido,
+            'detalles': detalles
+        }
+        
+        return render(request, 'carrito/confirmacion.html', context)
+        
+    except Exception as e:
+        messages.error(request, f'Error al cargar la confirmación: {str(e)}')
+        return redirect('carrito:mis_pedidos')

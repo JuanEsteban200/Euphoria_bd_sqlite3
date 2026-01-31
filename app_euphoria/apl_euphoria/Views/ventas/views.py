@@ -17,8 +17,25 @@ from django.db.models import Q
 from datetime import datetime
 from django.http import JsonResponse
 import logging
+import random
 
 logger = logging.getLogger(__name__)
+
+# Generador simple de identificadores para clientes ocasionales
+def generar_nombre_random():
+    # Patrones: "Cliente 1", "Cliente AB12", "Cliente 1234", "Cliente x9y"
+    def p_num():
+        return f"Cliente {random.randint(1,999)}"
+    def p_letters_num():
+        letters = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZ', k=2))
+        return f"Cliente {letters}{random.randint(1,99)}"
+    def p_big():
+        return f"Cliente {random.randint(1000,9999)}"
+    def p_code():
+        code = ''.join(random.choices('abcdefghijklmnopqrstuvwxyz0123456789', k=3))
+        return f"Cliente {code}"
+
+    return random.choice([p_num, p_letters_num, p_big, p_code])()
 
 
 class DecimalEncoder(DjangoJSONEncoder):
@@ -242,10 +259,18 @@ class VentaListView(ListView):
             # No se puede si está pagada (PA)
             puede_editar_eliminar = venta.estado_pago != 'PA'
 
+            # Determinar nombre para mostrar del cliente: si no hay cliente, generar uno aleatorio
+            cliente_obj = getattr(venta, 'id_cliente', None)
+            if cliente_obj and getattr(cliente_obj, 'nombre_completo', None):
+                cliente_display = cliente_obj.nombre_completo
+            else:
+                cliente_display = generar_nombre_random()
+
             item_dict = {
                 'venta': venta,
                 'tipo_venta': 'pedido_web' if venta.id_pedido_web else 'presencial',
                 'puede_editar_eliminar': puede_editar_eliminar,
+                'cliente_display': cliente_display,
                 'detalles_json': json.dumps([
                     {
                         'id': detalle.id,
@@ -559,8 +584,28 @@ class VentaUpdateView(UpdateView):
     def form_valid(self, form):
         try:
             with transaction.atomic():
+                # Obtener objeto original para preservar campos que no deben modificarse
+                original = self.get_object()
                 venta = form.save(commit=False)
-                estado_pago_anterior = Venta.objects.get(pk=venta.pk).estado_pago
+                # Preservar valores no editables: vendedor, cliente, método, fecha
+                try:
+                    venta.id_vendedor = original.id_vendedor
+                except Exception:
+                    pass
+                try:
+                    venta.id_cliente = original.id_cliente
+                except Exception:
+                    pass
+                try:
+                    venta.metodo_pago = original.metodo_pago
+                except Exception:
+                    pass
+                try:
+                    venta.fecha = original.fecha
+                except Exception:
+                    pass
+
+                estado_pago_anterior = original.estado_pago
                 
                 if venta.id_pedido or venta.id_pedido_web:
                     venta.save()
@@ -587,6 +632,15 @@ class VentaUpdateView(UpdateView):
                 if not detalles_data:
                     messages.error(self.request, 'Debe agregar al menos un producto.')
                     return self.form_invalid(form)
+
+                # Guardar la venta primero para asegurar que tiene PK
+                venta.save()
+
+                # Logging para depuración: mostrar detalles recibidos
+                try:
+                    logger.debug(f"Detalles recibidos para update venta #{venta.pk}: %s", detalles_data)
+                except Exception:
+                    pass
 
                 # Restaurar stock anterior
                 for detalle in venta.detalles.all():
@@ -722,7 +776,8 @@ def pedido_json(request, pedido_id):
             'requiere_factura_fisica': getattr(pedido, 'requiere_factura_fisica', False) or getattr(pedido, 'requiere_factura', False),
             'direccion': getattr(pedido, 'direccion', None) or getattr(pedido, 'direccion_entrega', 'Sin dirección'),
             'direccion_secundaria': getattr(pedido, 'direccion_secundaria', '') or getattr(pedido, 'referencia_direccion', ''),
-            'ciudad': getattr(pedido, 'ciudad', 'Sin ciudad'),
+            # ⭐⭐ CAMBIA 'ciudad' por 'municipio'
+            'municipio': getattr(pedido, 'municipio', None) or getattr(pedido, 'ciudad', 'Sin municipio'),  # ⭐⭐ CORREGIDO
             'departamento': getattr(pedido, 'departamento', 'Sin departamento'),
             'fecha_creacion': pedido.fecha.strftime('%d/%m/%Y %H:%M') if hasattr(pedido, 'fecha') else 'Sin fecha',
             'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else 'Sin método',

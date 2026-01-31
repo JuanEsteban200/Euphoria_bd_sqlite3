@@ -847,15 +847,16 @@
                     </div>
 
                     <!-- DIRECCIÓN -->
-                    <div class="col-md-6">
-                        <div class="detalle-pedido-section">
-                            <h6>Dirección de Envío</h6>
-                            <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Ciudad:</span><span id="ciudad" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
-                        </div>
-                    </div>
+<div class="col-md-6">
+    <div class="detalle-pedido-section">
+        <h6>Dirección de Envío</h6>
+        <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
+        <!-- ⭐⭐ CAMBIA "Ciudad" por "Municipio" -->
+        <div class="info-row"><span class="info-label">Municipio:</span><span id="municipio" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
+    </div>
+</div>
 
                     <!-- PEDIDO -->
                     <div class="col-md-6">
@@ -1072,7 +1073,7 @@ $(document).ready(function() {
 
             $('#direccion').text(p.direccion || '—');
             $('#direccionSecundaria').text(p.direccion_secundaria || '—');
-            $('#ciudad').text(p.ciudad || '—');
+            $('#municipio').text(p.municipio || '—');
             $('#departamento').text(p.departamento || '—');
             $('#fechaPedido').text(p.fecha_creacion || '—');
             $('#metodoPago').text(p.metodo_pago_display || '—');

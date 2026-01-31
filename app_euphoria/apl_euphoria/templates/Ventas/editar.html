@@ -51,12 +51,22 @@
               {% if field.name == 'id_cliente' and es_venta_pedido %}<span class="text-danger">*</span>{% endif %}
               {% if field.name == 'id_pedido' and es_venta_pedido %}<span class="text-danger">*</span>{% endif %}
             </label>
-            {% if field.name == 'id_cliente' %}
-              {{ field|add_class:'form-control cliente-field' }}
-              {% if es_venta_pedido %}
-                <small class="text-muted">Cliente requerido para ventas por pedido</small>
+            {# Campos no editables en la vista de editar: id_vendedor, id_cliente, metodo_pago, fecha #}
+            {% if field.name == 'id_vendedor' or field.name == 'id_cliente' or field.name == 'metodo_pago' or field.name == 'fecha' %}
+              {% if field.field.choices %}
+                {# Selects: mostrar disabled con fondo blanco y enviar un hidden con el valor #}
+                {% render_field field class="form-control bg-white" disabled="disabled" %}
+                <input type="hidden" name="{{ field.name }}" value="{{ field.value }}">
               {% else %}
-                <small class="text-muted">Opcional para ventas presenciales</small>
+                {# Inputs: mostrar readonly con fondo blanco para que conserven apariencia y se envíen #}
+                {% render_field field class="form-control bg-white" readonly="readonly" %}
+              {% endif %}
+              {% if field.name == 'id_cliente' %}
+                {% if es_venta_pedido %}
+                  <small class="text-muted">Cliente requerido para ventas por pedido</small>
+                {% else %}
+                  <small class="text-muted">Opcional para ventas presenciales</small>
+                {% endif %}
               {% endif %}
             {% elif field.name == 'id_pedido' and es_venta_pedido %}
               {{ field|add_class:'form-control pedido-field' }}

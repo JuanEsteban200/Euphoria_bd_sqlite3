@@ -540,12 +540,34 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         style_notes = ParagraphStyle('Notes', parent=styles['Normal'], fontSize=9, leading=12)
                         style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
 
-                        # Logo
-                        logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
-                        if os.path.exists(logo_path):
-                            img = Image(logo_path, width=200, height=65)
-                            img.hAlign = 'CENTER'
-                            elements.append(img)
+                        # Logo: usar la función encontrar_logo() de la app principal si está disponible
+                        logo_path = None
+                        try:
+                            from apl_euphoria.views import encontrar_logo
+                            logo_path = encontrar_logo()
+                        except Exception:
+                            # Si no se puede importar, intentar rutas relativas conocidas
+                            posibles = [
+                                os.path.join('static', 'img-pagina', 'logo index.png'),
+                                os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
+                                os.path.join('static', 'img', 'logo.png'),
+                            ]
+                            for p in posibles:
+                                if os.path.exists(p):
+                                    logo_path = p
+                                    break
+
+                        if logo_path and os.path.exists(logo_path):
+                            try:
+                                img = Image(logo_path, width=200, height=65)
+                                img.hAlign = 'CENTER'
+                                elements.append(img)
+                                elements.append(Spacer(1, 8))
+                            except Exception as e:
+                                print(f"Error cargando logo {logo_path}: {e}")
+                        else:
+                            # Mantener diseño si no hay logo
+                            elements.append(Paragraph("EUPHORIA", style_title))
                             elements.append(Spacer(1, 8))
 
                         # Título
@@ -818,8 +840,8 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'email': pedido.email or (pedido.cliente.email if getattr(pedido, 'cliente', None) else ''),
             'direccion': pedido.direccion or '',
             'direccion_secundaria': pedido.direccion_secundaria or '',
-            'ciudad': pedido.ciudad or '',
             'departamento': pedido.departamento or '',
+            'municipio': pedido.municipio or '',  # ⭐⭐ ESTE ES EL CAMPO CORRECTO
             'codigo_postal': pedido.codigo_postal or '',
             'notas': pedido.notas or '',
             'total': float(total),

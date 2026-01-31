@@ -462,7 +462,15 @@
               <td class="control"></td>
               <td class="text-center fw-bold">{{ pago.id_pago }}</td>
               <td><small class="text-muted">{{ pago.referencia_pago|default:"—" }}</small></td>
-              <td>{{ pago.cliente.nombre|default:"Sin cliente" }}</td> <!-- MODIFICADO: Permite sin cliente -->
+              <td>
+                {% if pago.cliente.nombre_completo %}
+                  {{ pago.cliente.nombre_completo }}
+                {% elif pago.cliente.user.get_full_name %}
+                  {{ pago.cliente.user.get_full_name }}
+                {% else %}
+                  {{ pago.cliente.user.username }}
+                {% endif %}
+              </td> <!-- MODIFICADO: Mostrar nombre correcto del cliente -->
               <td class="text-center">
                 <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ pago.venta.id_venta }}" 
                    class="badge bg-info">

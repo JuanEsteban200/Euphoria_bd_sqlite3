@@ -1166,31 +1166,23 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
     style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9,
                                    textColor=colors.HexColor('#8B4789'), alignment=2)
     
-    # LOGO - CORREGIR LA RUTA
-    logo_path = None
-    # Buscar el logo en diferentes ubicaciones posibles
-    posibles_logos = [
-        'static/img-pagina/logo index.png',
-        'apl_euphoria/static/img-pagina/logo index.png',
-        'apl_euphoria/static/img/logo.png',
-        'static/img/logo.png',
-    ]
-    
-    for path in posibles_logos:
-        if os.path.exists(path):
-            logo_path = path
-            break
-    
+    # LOGO - usar la función auxiliar encontrar_logo() (resuelve rutas absolutas y relativas)
+    logo_path = encontrar_logo()
+    logo_displayed = False
     if logo_path and os.path.exists(logo_path):
         try:
             img = ReportLabImage(logo_path, width=200, height=65)
             img.hAlign = 'CENTER'
             elements.append(img)
             elements.append(Spacer(1, 8))
+            logo_displayed = True
         except Exception as e:
             print(f"Error cargando logo {logo_path}: {e}")
-            # Si hay error con el logo, continuar sin él
             pass
+    if not logo_displayed:
+        # Si no hay logo, mostrar un título simple para mantener el diseño
+        elements.append(Paragraph("EUPHORIA", style_factura_title))
+        elements.append(Spacer(1, 8))
     
     # TÍTULO
     elements.append(Paragraph("FACTURA DE PEDIDO", style_factura_title))

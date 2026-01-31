@@ -12,15 +12,15 @@
       </div>
     {% endfor %}
   {% endif %}
-  
+
   <form method="post" id="VentaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    
+
     <!-- Campo oculto para enviar datos de detalles -->
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
     <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="presencial">
-    
+
     <!-- Campos de la Venta Principal -->
     <div class="row">
       {% for field in form %}
@@ -52,14 +52,14 @@
     </div>
 
     <hr>
-    
+
     <!-- Sección para venta presencial -->
     <div id="seccion_presencial">
       <h4>Detalles de Productos</h4>
       <div id="detalle-list">
         <!-- Los detalles se añadirán aquí dinámicamente -->
       </div>
-      
+
       <!-- Campo Total (solo lectura) -->
       <div class="row">
         <div class="col-md-4 mb-4">
@@ -154,7 +154,7 @@ $(document).ready(function() {
             const dia = String(hoy.getDate()).padStart(2, '0');
             const fechaHoy = `${año}-${mes}-${dia}`;
             campoFecha.setAttribute('min', fechaHoy);
-            
+
             // Si no tiene valor, poner fecha de hoy
             if (!campoFecha.value) {
                 campoFecha.value = fechaHoy;
@@ -208,6 +208,49 @@ $(document).ready(function() {
         detallesVenta.forEach(d => total += d.cantidad * d.precio_unitario);
         $('#id_total_display').val('$' + total.toFixed(2));
         $('#detalles_data').val(JSON.stringify(detallesVenta));
+    }
+
+    // Marcar inputs/selects como requeridos, excepto el campo de cliente
+    function marcarRequeridos() {
+      $('#VentaForm .campo-formulario').each(function() {
+        const $fieldDiv = $(this);
+        const $input = $fieldDiv.find('input, select, textarea').first();
+        if (!$input.length) return;
+        const name = ($input.attr('name') || '').toString();
+        // Omitir campos ocultos o deshabilitados y el campo cliente/id_pedido
+        if ($fieldDiv.is(':hidden') || $input.is(':hidden') || $input.prop('disabled')) return;
+        if (name === 'id_cliente' || name === 'id_pedido' || $input.is('[type="hidden"]')) {
+          $input.prop('required', false);
+        } else {
+          $input.prop('required', true);
+        }
+      });
+    }
+
+    // Validar campos obligatorios antes de enviar (cliente es opcional)
+    function validarCamposRequeridos() {
+      let invalid = null;
+      $('#VentaForm .campo-formulario').each(function() {
+        const $fieldDiv = $(this);
+        const $input = $fieldDiv.find('input, select, textarea').first();
+        if (!$input.length) return true;
+        // Omitir campos ocultos o deshabilitados
+        if ($fieldDiv.is(':hidden') || $input.is(':hidden') || $input.prop('disabled')) return true;
+        const name = ($input.attr('name') || '').toString();
+        if (name === 'id_cliente' || name === 'id_pedido' || $input.is('[type="hidden"]')) return true;
+        const val = $input.val();
+        if (val === undefined || val === null || (typeof val === 'string' && val.trim() === '')) {
+          invalid = $input;
+          return false; // break
+        }
+        return true;
+      });
+      if (invalid) {
+        Swal.fire('Error', 'Complete todos los campos obligatorios (excepto nombre del cliente).', 'error');
+        invalid.focus();
+        return false;
+      }
+      return true;
     }
 
     // Eventos del modal
@@ -272,37 +315,45 @@ $(document).ready(function() {
         $('.modal-backdrop').remove();
     });
 
+    // Nota: el campo cliente puede dejarse vacío para que la lista muestre un identificador aleatorio.
+
     $(document).on('click', '.remove-item', function() {
         const index = $(this).closest('.detalle-item').data('index');
         const productoId = detallesVenta[index].producto;
-        
+
         // Remover producto del array de agregados
         const indexEnAgregados = productosAgregados.indexOf(productoId);
         if (indexEnAgregados > -1) {
             productosAgregados.splice(indexEnAgregados, 1);
         }
-        
+
         // Remover detalle
         detallesVenta.splice(index, 1);
         $(this).closest('.detalle-item').remove();
-        
+
         // Reindexar elementos restantes
         $('#detalle-list .detalle-item').each(function(i) {
             $(this).attr('data-index', i);
         });
-        
+
         actualizarTotal();
         llenarSelectProductos();
     });
 
     $('#VentaForm').on('submit', function(e) {
-        // Validar que haya productos
-        if (detallesVenta.length === 0) {
-            e.preventDefault();
-            Swal.fire('Error', 'Debe agregar al menos un producto', 'error');
-            return false;
-        }
-        
+      // Validar campos requeridos (excepto nombre del cliente)
+      if (!validarCamposRequeridos()) {
+        e.preventDefault();
+        return false;
+      }
+
+      // Validar que haya productos
+      if (detallesVenta.length === 0) {
+        e.preventDefault();
+        Swal.fire('Error', 'Debe agregar al menos un producto', 'error');
+        return false;
+      }
+
         // Validar que se haya seleccionado un estado de pago
         const estadoPago = $('.estado-pago-field').val();
         if (!estadoPago) {
@@ -310,7 +361,7 @@ $(document).ready(function() {
             Swal.fire('Error', 'Debe seleccionar un estado de pago', 'error');
             return false;
         }
-        
+
         $('#detalles_data').val(JSON.stringify(detallesVenta));
     });
 
@@ -319,7 +370,7 @@ $(document).ready(function() {
       try {
           detallesVenta = {{ detalles_preservados|safe }};
           productosAgregados = [];
-          
+
           detallesVenta.forEach((d, i) => {
               productosAgregados.push(d.producto);
               const subtotal = d.cantidad * d.precio_unitario;
@@ -341,6 +392,7 @@ $(document).ready(function() {
 
     llenarSelectProductos();
     actualizarTotal();
+    marcarRequeridos();
 
     // Eliminar la opción "contraentrega" del select metodo_pago (si existe)
     (function eliminarContraentrega() {
