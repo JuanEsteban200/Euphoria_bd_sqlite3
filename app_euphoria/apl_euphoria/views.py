@@ -537,32 +537,45 @@ def index(request):
         # 🔒 VALIDACIÓN CRÍTICA: Verificar el rol antes de crear cliente
         from customlogin.models import UserRole
 
+        # Verificar si el usuario es ADMIN o VENDEDOR
+        es_admin_o_vendedor = False
         try:
             user_role = UserRole.objects.get(user=request.user)
+            es_admin_o_vendedor = user_role.role in ['ADMIN', 'VENDEDOR']
 
-            # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
-            if user_role.role in ['ADMIN', 'VENDEDOR']:
+            if es_admin_o_vendedor:
                 print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
-                productos = Producto.objects.all()
-                context['productos'] = productos
-                return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+            else:
+                print(f"✓ [index] Usuario {request.user.username} es {user_role.role}")
         except UserRole.DoesNotExist:
             print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
 
-        # Buscar cliente vinculado directamente por relación user
-        cliente = Cliente.objects.filter(user=request.user).first()
+        # Solo buscar/crear cliente si NO es ADMIN ni VENDEDOR
+        if not es_admin_o_vendedor:
+            # Buscar cliente vinculado directamente por relación user
+            cliente = Cliente.objects.filter(user=request.user).first()
 
-        if cliente:
-            # Asegurar la relación con el User y sincronizar nombre
-            cliente.user = request.user
-            cliente.nombre_completo = request.user.get_full_name() or request.user.username
-            cliente.save()
-        else:
-            # Solo crear si el usuario tiene rol CLIENTE o no tiene rol definido
-            try:
-                user_role = UserRole.objects.get(user=request.user)
-                if user_role.role == 'CLIENTE':
-                    # Crear uno nuevo solo con los campos que sí existen en Cliente
+            if cliente:
+                # Asegurar la relación con el User y sincronizar nombre
+                cliente.user = request.user
+                cliente.nombre_completo = request.user.get_full_name() or request.user.username
+                cliente.save()
+            else:
+                # Solo crear si el usuario tiene rol CLIENTE o no tiene rol definido
+                try:
+                    user_role = UserRole.objects.get(user=request.user)
+                    if user_role.role == 'CLIENTE':
+                        # Crear uno nuevo solo con los campos que sí existen en Cliente
+                        cliente = Cliente.objects.create(
+                            user=request.user,
+                            nombre_completo=request.user.get_full_name() or request.user.username,
+                            Tipo_documento='',
+                            numero_documento=f"TEMP-{request.user.id}",
+                            numero_telefono='',
+                        )
+                        print(f"✅ [index] Cliente creado para {request.user.username}")
+                except UserRole.DoesNotExist:
+                    # Si no tiene rol, crear cliente por defecto
                     cliente = Cliente.objects.create(
                         user=request.user,
                         nombre_completo=request.user.get_full_name() or request.user.username,
@@ -570,17 +583,8 @@ def index(request):
                         numero_documento=f"TEMP-{request.user.id}",
                         numero_telefono='',
                     )
-                    print(f"✅ [index] Cliente creado para {request.user.username}")
-            except UserRole.DoesNotExist:
-                # Si no tiene rol, crear cliente por defecto
-                cliente = Cliente.objects.create(
-                    user=request.user,
-                    nombre_completo=request.user.get_full_name() or request.user.username,
-                    Tipo_documento='',
-                    numero_documento=f"TEMP-{request.user.id}",
-                    numero_telefono='',
-                )
-                print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
+                    print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
+
 
         if cliente:
             # Actualizar nombre completo si cambió en el User

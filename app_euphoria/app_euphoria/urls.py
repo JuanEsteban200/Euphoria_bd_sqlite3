@@ -3,6 +3,8 @@ from django.urls import path, include
 from apl_euphoria.views import index
 from django.conf import settings
 from django.conf.urls.static import static
+from apl_euphoria import views
+from apl_euphoria.Views.productos.views import pagina_nosotros
 
 app_name = 'apl_euphoria'
 
@@ -11,6 +13,9 @@ urlpatterns = [
 
     # Rutas generales (index y home)
     path('', index, name='index'),
+
+    path('productos/tienda/', views.productos, name='productos'),
+    path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
 
     # Autenticación (allauth)
     path('accounts/', include('allauth.urls')),

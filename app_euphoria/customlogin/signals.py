@@ -170,3 +170,37 @@ def on_user_created(sender, instance, created, **kwargs):
         UserRole.objects.create(user=instance, role='ADMIN', is_active=True)
         print(f"✅ [customlogin] Rol ADMIN creado para superusuario: {instance.username}")
 
+
+# ============================================
+# SIGNAL: ASIGNACIÓN AUTOMÁTICA DE GRUPOS POR ROL
+# ============================================
+
+@receiver(django.db.models.signals.post_save, sender=UserRole)
+def asignar_grupo_permisos_por_rol(sender, instance, created, **kwargs):
+    """
+    Signal que asigna automáticamente el grupo de permisos correspondiente
+    cuando se crea o actualiza un UserRole.
+
+    Este signal se ejecuta después de guardar un UserRole y asigna al usuario
+    al grupo de Django correspondiente según su rol (ADMIN, VENDEDOR, CLIENTE, etc.)
+    """
+    print(f"🔐 [asignar_grupo_permisos] Signal activado para usuario: {instance.user.username}")
+    print(f"🔐 [asignar_grupo_permisos] Rol: {instance.role}")
+
+    try:
+        # Importar la función de utilidades
+        from apl_euphoria.permissions_utils import asignar_grupo_por_rol
+
+        # Asignar el grupo correspondiente al rol
+        grupo = asignar_grupo_por_rol(instance.user, instance.role)
+
+        if grupo:
+            print(f"✅ [asignar_grupo_permisos] Grupo '{grupo.name}' asignado a {instance.user.username}")
+        else:
+            print(f"⚠️ [asignar_grupo_permisos] No se pudo asignar grupo para rol '{instance.role}'")
+
+    except Exception as e:
+        print(f"❌ [asignar_grupo_permisos] ERROR: {e}")
+        traceback.print_exc()
+
+

@@ -985,7 +985,7 @@ function agregarAlCarrito(productoId, cantidad = 1) {
 }
 
 function verProducto(productoId) {
-  fetch(`/productos/detalle/${productoId}/`)
+  fetch(`/gestion/productos/detalle/${productoId}/`)
     .then(response => {
       if (!response.ok) throw new Error('Error al cargar producto');
       return response.json();
@@ -997,7 +997,14 @@ function verProducto(productoId) {
       document.getElementById('modalNombre').textContent = data.nombre;
       document.getElementById('modalPrecio').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
       document.getElementById('modalDescripcion').textContent = data.descripcion || 'Sin descripción disponible';
-      document.getElementById('modalImagen').src = data.imagen_url;
+
+      // Cargar imagen con fallback
+      const imgElement = document.getElementById('modalImagen');
+      imgElement.src = data.imagen_url || '/static/img-pagina/default-product.png';
+      imgElement.alt = data.nombre;
+      imgElement.onerror = function() {
+        this.src = '/static/img-pagina/default-product.png';
+      };
 
       // Mostrar marca y categoría
       const marcaElement = document.getElementById('modalMarca');

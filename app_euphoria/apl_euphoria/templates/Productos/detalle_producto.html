@@ -1811,38 +1811,74 @@
         // Abrir modal de producto relacionado
         function abrirModalRelacionado(productoId) {
             // Obtener detalles del producto via AJAX
-            fetch(`/productos/detalle/${productoId}/`)
-                .then(response => response.json())
+            fetch(`/gestion/productos/detalle/${productoId}/`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Error al cargar producto');
+                    return response.json();
+                })
                 .then(data => {
                     const modal = document.getElementById('modalProductoRelacionado');
 
                     // Llenar datos del modal usando el formato de la respuesta
-                    document.getElementById('modalImagenRel').src = data.imagen_url || '{% static "img-pagina/default-product.png" %}';
+                    const imgElement = document.getElementById('modalImagenRel');
+                    imgElement.src = data.imagen_url || '{% static "img-pagina/default-product.png" %}';
+                    imgElement.alt = data.nombre;
+                    imgElement.onerror = function() {
+                        this.src = '{% static "img-pagina/default-product.png" %}';
+                    };
+
                     document.getElementById('modalNombreRel').textContent = data.nombre;
                     document.getElementById('modalMarcaRel').textContent = data.marca;
                     document.getElementById('modalCategoriaRel').textContent = data.categoria;
-                    document.getElementById('modalPrecioRel').textContent = `$${parseFloat(data.precio).toFixed(0)} COP`;
-                    document.getElementById('modalStockRel').innerHTML = `<i class="bi bi-box"></i> ${data.cantidades} unidades disponibles`;
+                    document.getElementById('modalPrecioRel').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
+
+                    // Mostrar stock de forma más visual
+                    const cantidades = parseInt(data.cantidades) || 0;
+                    const stockElement = document.getElementById('modalStockRel');
+
+                    if (cantidades > 5) {
+                        stockElement.innerHTML = `<i class="bi bi-check-circle"></i> ${cantidades} unidades disponibles`;
+                        stockElement.style.background = '#d1fae5';
+                        stockElement.style.color = '#065f46';
+                    } else if (cantidades > 0) {
+                        stockElement.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Solo ${cantidades} unidades`;
+                        stockElement.style.background = '#fef3c7';
+                        stockElement.style.color = '#92400e';
+                    } else {
+                        stockElement.innerHTML = `<i class="bi bi-x-circle"></i> Sin stock`;
+                        stockElement.style.background = '#fee2e2';
+                        stockElement.style.color = '#991b1b';
+                    }
+
                     document.getElementById('modalDescripcionRel').textContent = data.descripcion || 'Sin descripción disponible';
 
                     // Configurar datos del modal
                     modal.dataset.productoId = productoId;
-                    modal.dataset.stock = data.cantidades;
+                    modal.dataset.stock = cantidades;
 
                     // Configurar enlace de ver detalle completo
-                    document.getElementById('btnVerDetalleRel').href = `/productos/ver/${productoId}/`;
+                    document.getElementById('btnVerDetalleRel').href = `/gestion/productos/ver/${productoId}/`;
 
                     // Resetear cantidad
                     document.getElementById('cantidadInputRel').value = 1;
 
                     // Mostrar/ocultar botón de agregar según stock
                     const btnAgregar = document.getElementById('btnAgregarModalRel');
-                    if (data.cantidades <= 0) {
+                    const btnDisminuir = document.getElementById('btnDisminuirRel');
+                    const btnAumentar = document.getElementById('btnAumentarRel');
+
+                    if (cantidades <= 0) {
                         btnAgregar.disabled = true;
                         btnAgregar.innerHTML = '<i class="bi bi-x-circle"></i> Sin Stock';
+                        btnAgregar.style.opacity = '0.5';
+                        btnDisminuir.disabled = true;
+                        btnAumentar.disabled = true;
                     } else {
                         btnAgregar.disabled = false;
                         btnAgregar.innerHTML = '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                        btnAgregar.style.opacity = '1';
+                        btnDisminuir.disabled = false;
+                        btnAumentar.disabled = false;
                     }
 
                     // Mostrar modal
@@ -1851,7 +1887,7 @@
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    mostrarMensaje('✗ Error al conectar con el servidor', 'error');
+                    mostrarMensaje('✗ Error al cargar los detalles del producto', 'error');
                 });
         }
 
