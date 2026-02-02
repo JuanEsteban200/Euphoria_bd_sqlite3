@@ -14,11 +14,11 @@ class UserRoleInline(admin.StackedInline):
 class UserAdmin(BaseUserAdmin):
     inlines = (UserRoleInline,)
     list_display = ['username', 'email', 'first_name', 'last_name', 'get_role', 'is_staff']
-    list_filter = ['is_staff', 'is_superuser', 'is_active', 'role__role']
+    list_filter = ['is_staff', 'is_superuser', 'is_active']
 
     def get_role(self, obj):
         try:
-            return obj.role.get_role_display()
+            return obj.userrole.get_role_display()
         except UserRole.DoesNotExist:
             return 'Sin rol'
     get_role.short_description = 'Rol'

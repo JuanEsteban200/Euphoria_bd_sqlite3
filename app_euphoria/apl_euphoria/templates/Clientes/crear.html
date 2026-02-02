@@ -1,13 +1,20 @@
 {% extends 'body.html' %}
-{% load widget_tweaks %}
 {% load static %}
+{% load widget_tweaks %}  {# Esto habilita el filtro add_class #}
 
-{% block title %}Crear Cliente - Euphoria{% endblock %}
+{% block title %}Lista de Clientes - Euphoria{% endblock %}
 
 {% block content %}
-<div class="form-container">
-  <h2><i class="fas fa-plus"></i> Crear nuevo cliente</h2>
 
+<!-- ✅ Enlace al archivo CSS personalizado -->
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
+
+<div class="form-container">
+  <h2> Crear nuevo cliente</h2>
+
+  <div class="card mb-9">
+  <div class="card-body">
+   <div class="d-flex gap-3 flex-wrap">
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -21,57 +28,19 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
 
-    <!-- Campos de usuario -->
-    <div class="mb-3">
-      <label for="{{ form.username.id_for_label }}" class="form-label"><strong>{{ form.username.label }}</strong></label>
-      {{ form.username|add_class:'form-control' }}
-      {% if form.username.errors %}
-        <div class="text-danger small">{{ form.username.errors }}</div>
+<div class="row">
+  {% for field in form %}
+    <div class="col-md-6 mb-3">
+      <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
+      {{ field|add_class:'form-control' }}
+      {% if field.errors %}
+        <div class="text-danger small">{{ field.errors }}</div>
       {% endif %}
     </div>
+  {% endfor %}
+</div>
 
-    <div class="mb-3">
-      <label for="{{ form.email.id_for_label }}" class="form-label"><strong>{{ form.email.label }}</strong></label>
-      {{ form.email|add_class:'form-control' }}
-      {% if form.email.errors %}
-        <div class="text-danger small">{{ form.email.errors }}</div>
-      {% endif %}
-    </div>
 
-    <div class="mb-3">
-      <label for="{{ form.password.id_for_label }}" class="form-label"><strong>{{ form.password.label }}</strong></label>
-      {{ form.password|add_class:'form-control' }}
-      {% if form.password.errors %}
-        <div class="text-danger small">{{ form.password.errors }}</div>
-      {% endif %}
-    </div>
-
-    <!-- Campos de cliente -->
-    <div class="mb-3">
-      <label for="{{ form.Tipo_documento.id_for_label }}" class="form-label"><strong>{{ form.Tipo_documento.label }}</strong></label>
-      {{ form.Tipo_documento|add_class:'form-control' }}
-      {% if form.Tipo_documento.errors %}
-        <div class="text-danger small">{{ form.Tipo_documento.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="mb-3">
-      <label for="{{ form.numero_documento.id_for_label }}" class="form-label"><strong>{{ form.numero_documento.label }}</strong></label>
-      {{ form.numero_documento|add_class:'form-control' }}
-      {% if form.numero_documento.errors %}
-        <div class="text-danger small">{{ form.numero_documento.errors }}</div>
-      {% endif %}
-    </div>
-
-    <div class="mb-3">
-      <label for="{{ form.numero_telefono.id_for_label }}" class="form-label"><strong>{{ form.numero_telefono.label }}</strong></label>
-      {{ form.numero_telefono|add_class:'form-control' }}
-      {% if form.numero_telefono.errors %}
-        <div class="text-danger small">{{ form.numero_telefono.errors }}</div>
-      {% endif %}
-    </div>
-
-    <!-- Botones -->
     <div class="botones-container">
       <button type="submit" class="btn btn-primary btn-agregar">
         <i class="fas fa-save"></i> Guardar

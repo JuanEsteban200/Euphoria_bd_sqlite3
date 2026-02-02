@@ -49,3 +49,4 @@ def mask_email(email):
         return f"{masked_user}@{masked_domain}"
     except Exception:
         return email
+

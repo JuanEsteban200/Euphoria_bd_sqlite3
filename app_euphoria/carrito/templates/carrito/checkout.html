@@ -129,7 +129,7 @@
     <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2" onclick="eliminarComprobante({{ pedido_pendiente.id }})" style="z-index: 10; width: 32px; height: 32px; border-radius: 50%; padding: 0;">
         <i class="fas fa-minus"></i>
     </button>
-    
+
     <h4 class="text-success mb-3">
         <i class="fas fa-check-circle"></i> Tu comprobante de pago:
     </h4>
@@ -291,7 +291,7 @@
     <div class="text-center py-5">
         <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
         <h4 class="text-success">¡Comprobante guardado!</h4>
-        <p class="mb-4">Ahora verifica tu comprobante y finaliza el pedido.</p>  
+        <p class="mb-4">Ahora verifica tu comprobante y finaliza el pedido.</p>
         <button type="button" class="btn btn-primary btn-lg mt-3" onclick="volverAlFormulario()">
             <i class="fas fa-arrow-left"></i> Volver al formulario
         </button>
@@ -465,16 +465,16 @@ function cargarMunicipios(departamento) {
 document.addEventListener('DOMContentLoaded', function() {
     const selectDepartamento = document.getElementById('departamento');
     const selectMunicipio = document.getElementById('municipio');
-    
+
     if (selectMunicipio.value) {
         selectMunicipio.setAttribute('data-selected', selectMunicipio.value);
     }
-    
+
     if (selectDepartamento) {
         selectDepartamento.addEventListener('change', function() {
             cargarMunicipios(this.value);
         });
-        
+
         if (selectDepartamento.value) {
             cargarMunicipios(selectDepartamento.value);
         }
@@ -487,11 +487,11 @@ document.addEventListener('DOMContentLoaded', function() {
 function restaurarDatosFormulario() {
     const fromDelete = sessionStorage.getItem('fromDeleteComprobante');
     const savedData = sessionStorage.getItem('checkoutFormData');
-    
+
     if (fromDelete === 'true' && savedData) {
         try {
             const formData = JSON.parse(savedData);
-            
+
             // Restaurar campos del formulario
             for (const [key, value] of Object.entries(formData)) {
                 const element = document.querySelector(`[name="${key}"]`);
@@ -505,12 +505,12 @@ function restaurarDatosFormulario() {
                     }
                 }
             }
-            
+
             // Si hay departamento seleccionado, cargar municipios
             const departamento = document.getElementById('departamento');
             if (departamento && departamento.value) {
                 cargarMunicipios(departamento.value);
-                
+
                 // Después de cargar municipios, restaurar el valor seleccionado
                 setTimeout(() => {
                     const municipioValue = formData['municipio'];
@@ -520,11 +520,11 @@ function restaurarDatosFormulario() {
                     }
                 }, 100);
             }
-            
+
             // Limpiar session storage
             sessionStorage.removeItem('fromDeleteComprobante');
             sessionStorage.removeItem('checkoutFormData');
-            
+
         } catch (error) {
             console.error('Error restaurando datos:', error);
             sessionStorage.clear();
@@ -535,7 +535,7 @@ function restaurarDatosFormulario() {
 // Ejecutar cuando se cargue la página
 document.addEventListener('DOMContentLoaded', function() {
     // ... tu código existente ...
-    
+
     // ⭐ AGREGAR ESTA LÍNEA AL FINAL
     setTimeout(restaurarDatosFormulario, 100);
 });
@@ -545,19 +545,19 @@ document.addEventListener('DOMContentLoaded', function() {
 // ============================================================
 document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    
+
     console.log("🔍 Formulario interceptado");
 
     // Validaciones
     const departamento = document.getElementById('departamento')?.value;
     const municipio = document.getElementById('municipio')?.value;
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
-    
+
     if (!departamento) {
         Swal.fire('Error', 'Por favor selecciona un departamento', 'error');
         return;
     }
-    
+
     if (!municipio || municipio === '') {
         Swal.fire('Error', 'Por favor selecciona un municipio', 'error');
         return;
@@ -571,21 +571,21 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     // ⭐ DETECTAR SI HAY COMPROBANTE PREVISUALIZADO
     const hayComprobantePreview = document.querySelector('.comprobante-preview') !== null;
     console.log("🔍 ¿Hay comprobante preview?:", hayComprobantePreview);
-    
+
     // ⭐ SI HAY COMPROBANTE PREVIEW, ENVIAR FORMULARIO DIRECTAMENTE (no abrir modal)
     if (hayComprobantePreview) {
         console.log("🔍 Hay comprobante preview - enviando formulario directamente");
-        
+
         // Deshabilitar botón
         const submitBtn = this.querySelector('button[type="submit"]');
         const originalText = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Confirmando...';
-        
+
         // Enviar formulario normalmente
         const formData = new FormData(this);
         const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-        
+
         fetch(window.location.href, {
             method: 'POST',
             body: formData,
@@ -600,7 +600,7 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
         })
         .then(data => {
             console.log("🔍 Respuesta del servidor:", data);
-            
+
             if (data.success) {
                 // Redirigir a confirmación
                 if (data.redirect_url) {
@@ -640,26 +640,26 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
         });
-        
+
         return;
     }
-    
+
     // ⭐ SI YA HAY UN PEDIDO CREADO Y ES TRANSFERENCIA (pero SIN comprobante), ABRIR MODAL
     if (pedidoCreado && metodoPago === 'TR') {
         console.log("🔍 Reabriendo modal para pedido existente:", pedidoCreado);
-        
+
         document.getElementById('pedido_id_input').value = pedidoCreado;
         document.getElementById('monto').textContent = "{{ total|floatformat:0 }}";
-        
+
         // Resetear modal
         document.getElementById('seleccion-cuenta').style.display = 'block';
         document.getElementById('qr-container').style.display = 'none';
         document.getElementById('subir-comprobante').style.display = 'none';
         document.getElementById('comprobante-enviado').style.display = 'none';
-        
+
         const modal = new bootstrap.Modal(document.getElementById('modalPagoQR'));
         modal.show();
-        
+
         return; // ⭐ NO ENVIAR FORMULARIO DE NUEVO
     }
 
@@ -688,10 +688,10 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     })
     .then(data => {
         console.log("🔍 Respuesta del servidor:", data);
-        
+
         if (data.success) {
             pedidoCreado = data.pedido_id; // ⭐ GUARDAR PEDIDO CREADO
-            
+
             if (metodoPago === 'CO') {
                 // Contraentrega - redirigir
                 Swal.fire({
@@ -715,7 +715,7 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
                 document.getElementById('qr-container').style.display = 'none';
                 document.getElementById('subir-comprobante').style.display = 'none';
                 document.getElementById('comprobante-enviado').style.display = 'none';
-                
+
                 // Mostrar modal directamente sin alerta
                 const modal = new bootstrap.Modal(document.getElementById('modalPagoQR'));
                 modal.show();
@@ -752,7 +752,7 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
 // ============================================================
 function mostrarQR(banco) {
     console.log("🔍 Mostrando QR para:", banco);
-    
+
     const d = datosCuentas[banco];
     if (!d) {
         console.error("❌ Banco no encontrado:", banco);
@@ -767,10 +767,10 @@ function mostrarQR(banco) {
 
     document.getElementById('titular').textContent = d.titular;
     document.getElementById('numero').textContent = d.numero;
-    
+
     const qrImg = document.getElementById('qr-img');
     qrImg.src = d.qr + '?v=' + new Date().getTime();
-    
+
     console.log("🔍 URL del QR:", qrImg.src);
 
     document.getElementById('seleccion-cuenta').style.display = 'none';
@@ -792,7 +792,7 @@ function volverSeleccionCuenta() {
 // ============================================================
 document.getElementById('form-comprobante')?.addEventListener('submit', function(e) {
     e.preventDefault();
-    
+
     const formData = new FormData(this);
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
@@ -811,7 +811,7 @@ document.getElementById('form-comprobante')?.addEventListener('submit', function
     .then(response => response.json())
     .then(data => {
         if (data.status === 'ok') {
-            // ⭐ MOSTRAR PANTALLA DE "COMPROBANTE GUARDADO" 
+            // ⭐ MOSTRAR PANTALLA DE "COMPROBANTE GUARDADO"
             document.getElementById('subir-comprobante').style.display = 'none';
             document.getElementById('comprobante-enviado').style.display = 'block';
         } else {
@@ -832,7 +832,7 @@ document.getElementById('form-comprobante')?.addEventListener('submit', function
 function volverAlFormulario() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
     if (modal) modal.hide();
-    
+
     // ⭐ Redirigir directamente al checkout
     window.location.href = "{% url 'carrito:checkout' %}";
 }
@@ -845,16 +845,16 @@ function eliminarComprobante(pedidoId) {
     // ⭐ GUARDAR LOS DATOS ACTUALES DEL FORMULARIO
     const formData = new FormData(document.getElementById('checkoutForm'));
     const formDataObj = {};
-    
+
     for (let [key, value] of formData.entries()) {
         if (key !== 'csrfmiddlewaretoken') {
             formDataObj[key] = value;
         }
     }
-    
+
     // ⭐ GUARDAR EN SESSION STORAGE
     sessionStorage.setItem('checkoutFormData', JSON.stringify(formDataObj));
-    
+
     Swal.fire({
         title: '¿Eliminar comprobante?',
         text: "Esta acción no se puede deshacer. Tendrás que subir un nuevo comprobante.",
@@ -876,9 +876,9 @@ function eliminarComprobante(pedidoId) {
                     Swal.showLoading();
                 }
             });
-            
+
             const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-            
+
             fetch(`/carrito/eliminar-comprobante/${pedidoId}/`, {
                 method: 'POST',
                 headers: {

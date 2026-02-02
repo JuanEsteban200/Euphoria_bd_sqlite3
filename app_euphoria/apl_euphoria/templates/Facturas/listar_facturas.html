@@ -9,6 +9,18 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+    /* CENTRAR PAGINACIÓN */
+nav .pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.pagination-info {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
   .btn-gradient-primary {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border: none;
@@ -333,7 +345,7 @@
         <!-- Fecha inicio -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha inicio</label>
-          <input type="date" name="fecha_inicio" class="form-control auto-submit" 
+          <input type="date" name="fecha_inicio" class="form-control auto-submit"
                  value="{{ filter_fecha_inicio }}"
                  autocomplete="off">
         </div>
@@ -341,7 +353,7 @@
         <!-- Fecha fin -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha fin</label>
-          <input type="date" name="fecha_fin" class="form-control auto-submit" 
+          <input type="date" name="fecha_fin" class="form-control auto-submit"
                  value="{{ filter_fecha_fin }}"
                  autocomplete="off">
         </div>
@@ -385,7 +397,7 @@
       </div>
       {% endif %}
 
-      
+
 <!-- CONTROLES SUPERIORES -->
 <div class="top-controls">
     <!-- Mostrar registros - LADO IZQUIERDO -->
@@ -403,8 +415,8 @@
     <!-- Buscar - LADO DERECHO -->
     <div class="buscar-container">
         <label>Buscar:</label>
-        <input type="text" id="inputBusqueda" class="form-control" 
-               value="{{ filter_q }}" 
+        <input type="text" id="inputBusqueda" class="form-control"
+               value="{{ filter_q }}"
                placeholder="N° factura, cliente, email..."
                autocomplete="off">
     </div>
@@ -455,24 +467,24 @@
                 ${{ factura.total|floatformat:2 }}
               </td>
               <td class="text-center">
-                <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ factura.venta.id_venta }}" 
+                <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ factura.venta.id_venta }}"
                    class="badge bg-info">
                   Venta #{{ factura.venta.id_venta }}
                 </a>
               </td>
               <td class="text-center">
     <!-- SOLO EL BOTÓN PARA DESCARGAR PDF - IGUAL QUE EN VENTAS -->
-    <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}" 
-       class="btn btn-success btn-xs me-1" 
-       title="Descargar Factura PDF" 
+    <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}"
+       class="btn btn-success btn-xs me-1"
+       title="Descargar Factura PDF"
        target="_blank">
       <i class="fas fa-file-pdf"></i>
     </a>
-    
+
     <!-- SOLO MOSTRAR BOTÓN DE REENVIAR PARA PEDIDOS WEB -->
     {% if factura.venta.id_pedido_web and factura.email %}
-      <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}" 
-         class="btn btn-warning btn-xs me-1" 
+      <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}"
+         class="btn btn-warning btn-xs me-1"
          title="Reenviar por email">
         <i class="fas fa-paper-plane"></i>
       </a>

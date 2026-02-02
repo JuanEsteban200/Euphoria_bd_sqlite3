@@ -2,40 +2,43 @@
 {% load static %}
 {% load role_tags %}
 
+<link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
+
 <header class="header">
   <div class="logo">
     <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
-      <link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
   </div>
-  <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal">
-    <i class="fas fa-bars"></i>
+
+  <!-- Menú hamburguesa -->
+  <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks" aria-expanded="false" type="button">
+    <i class="fa-solid fa-bars"></i>
   </button>
+
+  <!-- Navegación -->
   <nav class="nav-container" id="navLinks">
     <ul class="nav-links">
       <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
-      <li>
-        <a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a>
-      </li>
+      <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
       <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
-     <li><a href="{% url 'apl_euphoria:comentarios' %}" class="nav-link">Comentarios</a></li>
     </ul>
   </nav>
+
+  <!-- Búsqueda -->
   <div class="search-container">
     <input type="text" placeholder="¿Qué estás buscando?" />
     <button type="button">
-      <i class="fas fa-search"></i>
+      <i class="fa-solid fa-magnifying-glass"></i>
     </button>
   </div>
+
+  <!-- Actions -->
   <div class="header-actions">
-  <a href="{% url 'apl_euphoria:ubicacion' %}" class="action-btn map-btn">
-      <i class="fas fa-map-marker-alt"></i>
-      <span>Ubicacion</span>
-    </a>
 
     {% if user.is_authenticated %}
     <!-- Menú de usuario autenticado -->
     <div class="user-profile-menu" id="userProfileMenu">
-      <div class="user-profile-btn" id="userProfileBtn">
+      <!-- Añadimos atributos ARIA y tabindex para accesibilidad -->
+      <div class="user-profile-btn" id="userProfileBtn" role="button" tabindex="0" aria-haspopup="true" aria-controls="userProfileDropdown" aria-expanded="false">
         <div class="user-avatar">
           <span class="avatar-initials">
             {% if user.first_name %}
@@ -55,13 +58,6 @@
       <div class="user-profile-dropdown" id="userProfileDropdown">
         <div class="dropdown-header">
           <div class="user-avatar large">
-            <span class="avatar-initials">
-              {% if user.first_name %}
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
-              {% else %}
-                {{ user.username|first|upper }}
-              {% endif %}
-            </span>
           </div>
           <div class="user-details">
             <h3>
@@ -79,7 +75,7 @@
 
         <ul class="dropdown-menu">
           <li>
-            {% if request.user|is_admin or request.user.is_superuser or request.user.is_staff %}
+            {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
               <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
                 <i class="fas fa-tachometer-alt"></i> Dashboard
               </a>
@@ -112,7 +108,6 @@
     <!-- Botón de login para usuarios no autenticados -->
     <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
       <i class="fas fa-user"></i>
-      <span>Login</span>
     </a>
     {% endif %}
 
@@ -300,9 +295,6 @@
   </div>
 </div>
 {% endif %}
-
-
-
   <script>
     {% if user.is_authenticated %}
     // Funciones globales para el modal
@@ -490,18 +482,31 @@
     console.log('User Profile Dropdown:', userProfileDropdown);
 
     if (userProfileBtn && userProfileDropdown) {
+      // Toggle por click
       userProfileBtn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
-        console.log('Toggle dropdown, current state:', userProfileDropdown.classList.contains('show'));
         userProfileDropdown.classList.toggle('show');
-        console.log('New state:', userProfileDropdown.classList.contains('show'));
+        // sincronizar atributo aria-expanded
+        const expanded = userProfileDropdown.classList.contains('show');
+        userProfileBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        userProfileDropdown.style.display = expanded ? 'block' : 'none';
+      });
+
+      // Toggle por teclado (Enter / Space)
+      userProfileBtn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          userProfileBtn.click();
+        }
       });
 
       // Cerrar dropdown al hacer click fuera
       document.addEventListener('click', function(e) {
         if (!userProfileBtn.contains(e.target) && !userProfileDropdown.contains(e.target)) {
           userProfileDropdown.classList.remove('show');
+          userProfileDropdown.style.display = 'none';
+          userProfileBtn.setAttribute('aria-expanded', 'false');
         }
       });
 
@@ -512,6 +517,102 @@
     } else {
       console.error('No se encontraron elementos del perfil de usuario');
     }
+
+    // -------------------------
+    // Hamburguesa / menú responsivo
+    // -------------------------
+    (function() {
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const navContainer = document.getElementById('navLinks');
+      const navLinks = navContainer ? navContainer.querySelectorAll('.nav-link') : [];
+
+      if (!hamburgerBtn || !navContainer) {
+        console.error('No se encontraron elementos del menú hamburguesa');
+        return;
+      }
+
+      function openMenu() {
+        navContainer.classList.add('active');
+        hamburgerBtn.classList.add('is-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'true');
+
+        // Enfocar en primer link para accesibilidad
+        const firstLink = navContainer.querySelector('.nav-link');
+        if (firstLink) {
+          setTimeout(() => firstLink.focus(), 100);
+        }
+      }
+
+      function closeMenu() {
+        navContainer.classList.remove('active');
+        hamburgerBtn.classList.remove('is-open');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function toggleMenu(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        if (navContainer.classList.contains('active')) {
+          closeMenu();
+        } else {
+          openMenu();
+        }
+      }
+
+      // Toggle al hacer click en el botón hamburguesa
+      hamburgerBtn.addEventListener('click', toggleMenu);
+
+      // Cerrar menú al hacer click en cualquier enlace de navegación
+      navLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+          // Cerrar siempre que el menú esté en modo mobile (tenga clase active)
+          if (navContainer.classList.contains('active')) {
+            closeMenu();
+          }
+        });
+      });
+
+      // Cerrar al hacer click fuera del menú
+      document.addEventListener('click', function(e) {
+        const isClickInsideNav = navContainer.contains(e.target);
+        const isClickOnButton = hamburgerBtn.contains(e.target);
+
+        if (!isClickInsideNav && !isClickOnButton && navContainer.classList.contains('active')) {
+          closeMenu();
+        }
+      });
+
+      // Cerrar con tecla Escape
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && navContainer.classList.contains('active')) {
+          closeMenu();
+          hamburgerBtn.focus(); // Devolver foco al botón
+        }
+      });
+
+      // Asegurar estado consistente al redimensionar
+      let resizeTimer;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          // Si la pantalla es grande (>768px), asegurar que el menú esté cerrado
+          if (window.innerWidth > 768 && navContainer.classList.contains('active')) {
+            closeMenu();
+          }
+        }, 250);
+      });
+
+      // Soporte para navegación por teclado en el botón
+      hamburgerBtn.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleMenu(e);
+        }
+      });
+    })();
 
     // Cerrar modal con ESC
     document.addEventListener('keydown', function(e) {
@@ -781,5 +882,85 @@
       }
     });
   }
-</script>
+
+  // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
+  (function() {
+    const searchContainer = document.querySelector('.search-container');
+    const searchInput = searchContainer?.querySelector('input');
+    const searchButton = searchContainer?.querySelector('button');
+
+    if (!searchContainer || !searchInput || !searchButton) return;
+
+    // Expandir al hacer click en el contenedor o botón
+    function expandSearch(e) {
+      if (!searchContainer.classList.contains('expanded')) {
+        e.preventDefault();
+        e.stopPropagation();
+        searchContainer.classList.add('expanded');
+
+        // Enfocar el input después de la animación
+        setTimeout(() => {
+          searchInput.focus();
+        }, 200);
+      }
+    }
+
+    // Colapsar al hacer click fuera
+    function collapseSearch(e) {
+      if (searchContainer.classList.contains('expanded')) {
+        if (!searchContainer.contains(e.target)) {
+          if (!searchInput.value.trim()) {
+            searchContainer.classList.remove('expanded');
+            searchInput.blur();
+          }
+        }
+      }
+    }
+
+    // Buscar al hacer click en el botón cuando está expandido
+    function handleSearch(e) {
+      if (searchContainer.classList.contains('expanded')) {
+        const searchTerm = searchInput.value.trim();
+        if (searchTerm) {
+          e.preventDefault();
+          window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+        }
+      } else {
+        expandSearch(e);
+      }
+    }
+
+    // Buscar con Enter
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const searchTerm = this.value.trim();
+        if (searchTerm) {
+          window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+        }
+      }
+    });
+
+    // Eventos
+    searchContainer.addEventListener('click', expandSearch);
+    searchButton.addEventListener('click', handleSearch);
+    document.addEventListener('click', collapseSearch);
+
+    // Prevenir cierre al hacer click dentro del input
+    searchInput.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+
+    // ESC para cerrar
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && searchContainer.classList.contains('expanded')) {
+        if (!searchInput.value.trim()) {
+          searchContainer.classList.remove('expanded');
+          searchInput.blur();
+        }
+      }
+    });
+  })();
+
 {% endblock header %}
+</script>

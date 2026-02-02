@@ -7,35 +7,77 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Tabla de marcas</h3>
-    <a href="{% url 'apl_euphoria:marca_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar marca
-    </a>
+
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_MarcaCosmetico_excel' %}" class="btn btn-excel btn-responsive">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+        <a href="{% url 'apl_euphoria:exportar_marcas_pdf' %}" class="btn btn-pdf btn-responsive">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        <a href="{% url 'apl_euphoria:marca_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Marca</a>
+    </div>
   </div>
+
   <div class="card-body">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th></th> <th>Id</th>
+          <th></th>
+          <th>Id</th>
           <th>Nombre</th>
           <th>Detalles</th>
+          <th>Estado</th>
+          <th>Productos</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for marca in marca_cosmetico %}
         <tr>
-          <td></td> <td>{{ marca.id_marca }}</td>
+          <td></td>
+          <td>{{ marca.id_marca }}</td>
           <td>{{ marca.nombre }}</td>
           <td>{{ marca.detalles }}</td>
+          <td>
+            {% if marca.estado == 'A' %}
+              <span class="badge badge-success">Activo</span>
+            {% else %}
+              <span class="badge badge-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if marca.tiene_productos %}
+              <span class="badge badge-info">{{ marca.producto_set.count }} producto(s)</span>
+            {% else %}
+              <span class="badge badge-light">Sin productos</span>
+            {% endif %}
+          </td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:marca_editar' marca.id_marca %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:marca_editar' marca.id_marca %}">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
-              data-url="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}">
-              <i class='far fa-trash-alt'></i>
-            </a>
+
+            {% if marca.tiene_productos %}
+              <!-- Si tiene productos, solo se puede activar/desactivar -->
+              <button type="button" class="btn btn-xs btn-toggle-estado {% if marca.estado == 'A' %}btn-warning{% else %}btn-success{% endif %}"
+                      title="{% if marca.estado == 'A' %}Desactivar{% else %}Activar{% endif %}"
+                      data-url="{% url 'apl_euphoria:marca_toggle_estado' marca.id_marca %}"
+                      data-estado="{{ marca.estado }}"
+                      data-nombre="{{ marca.nombre }}">
+                <i class="fas {% if marca.estado == 'A' %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+              </button>
+            {% else %}
+              <!-- Si no tiene productos, se puede eliminar completamente -->
+              <a href="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
+                data-url="{% url 'apl_euphoria:marca_eliminar' marca.id_marca %}">
+                <i class='far fa-trash-alt'></i>
+              </a>
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -76,7 +118,7 @@ $(document).ready(function () {
     ],
     autoWidth: false,
     dom: '<"top"lf>rt<"bottom"ip><"clear">',
-    lengthMenu: [[ 10, 25, 50, -1], [ 10, 25, 50, "Todos"]],
+    lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
     language: {
       url: '../../static/json/es-ES.json',
       sProcessing: "Procesando...",
@@ -94,7 +136,7 @@ $(document).ready(function () {
     }
   });
 
-  // Confirmaciones con SweetAlert2 para editar y eliminar
+  // Confirmaciones con SweetAlert2 para editar
   $(document).on('click', '.btn-editar', function(e) {
     e.preventDefault();
     var url = $(this).data('url');
@@ -112,7 +154,44 @@ $(document).ready(function () {
     });
   });
 
-    
+  // Confirmación para cambiar estado (activar/desactivar)
+  $(document).on('click', '.btn-toggle-estado', function(e) {
+    e.preventDefault();
+    var url = $(this).data('url');
+    var estado = $(this).data('estado');
+    var nombre = $(this).data('nombre');
+    var accion = estado === 'A' ? 'desactivar' : 'activar';
+    var tituloAccion = estado === 'A' ? 'Desactivar' : 'Activar';
+
+    Swal.fire({
+      title: tituloAccion + ' marca',
+      text: '¿Estás seguro de que deseas ' + accion + ' la marca "' + nombre + '"?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, ' + accion,
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: estado === 'A' ? '#ffc107' : '#28a745'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Crear un formulario y enviarlo
+        var form = $('<form>', {
+          'method': 'POST',
+          'action': url
+        });
+
+        form.append($('<input>', {
+          'type': 'hidden',
+          'name': 'csrfmiddlewaretoken',
+          'value': '{{ csrf_token }}'
+        }));
+
+        $('body').append(form);
+        form.submit();
+      }
+    });
+  });
+
+
 
     // Mostrar mensajes
     {% if messages %}

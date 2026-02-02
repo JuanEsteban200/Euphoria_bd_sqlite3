@@ -9,6 +9,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+
+    /* CENTRAR PAGINACIÓN */
+nav .pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.pagination-info {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
   .btn-gradient-primary {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border: none;
@@ -42,7 +55,7 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
   }
 
-  .stats-card .number { font-size: 1.8rem; display: block; }
+ .stats-card .number { font-size: 1.8rem; display: block; }
 
   .stats-total { background: #667eea; }
   .stats-presencial { background: #4CAF50; }
@@ -327,13 +340,31 @@
     <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
   </div>
 
-  <div class="card">
+   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Tabla de Ventas</h3>
-      <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
+       {% if perms.apl_euphoria.add_venta %}
+    <!-- En la sección de botones de acción -->
+<div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+    <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}"
+       class="btn btn-excel btn-responsive export-btn-ventas me-2"
+       data-format="Excel">
+        <i class="fas fa-file-excel btn-icon"></i>
+        <span class="btn-text">Exportar a Excel</span>
+    </a>
+
+    <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}"
+       class="btn btn-pdf btn-responsive export-btn-ventas me-2"
+       data-format="PDF">
+        <i class="fas fa-file-pdf btn-icon"></i>
+        <span class="btn-text">Exportar a PDF</span>
+    </a>
+    <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
         <i class="fas fa-plus me-1"></i> Agregar Venta
-      </a>
-    </div>
+    </a>
+</div>
+    {% endif %}
+  </div>
 
     <!-- SECCIÓN DE FILTROS - ESTILO PEDIDOS -->
     <div class="card-body bg-light py-3">
@@ -438,8 +469,8 @@
         <!-- Buscar - LADO DERECHO -->
         <div class="buscar-container">
           <label>Buscar:</label>
-          <input type="text" id="inputBusqueda" class="form-control" 
-                 value="{{ filter_q }}" 
+          <input type="text" id="inputBusqueda" class="form-control"
+                 value="{{ filter_q }}"
                  placeholder="ID, cliente, email...">
         </div>
       </div>
@@ -466,7 +497,7 @@
             <tr data-productos='{{ item.detalles_json|safe }}'
                 data-tipo-venta='{{ item.tipo_venta }}'
                 data-venta-id='{{ item.venta.id_venta }}'>
-              
+
               <td class="control"></td>
 
               <td class="text-center fw-bold">{{ item.venta.id_venta }}</td>
@@ -532,8 +563,8 @@
                     <i class="fas fa-eye"></i>
                   </button>
 
-                  <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}" 
-                     class="btn btn-success btn-xs me-1" 
+                  <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}"
+                     class="btn btn-success btn-xs me-1"
                      target="_blank">
                     <i class="fas fa-file-invoice"></i>
                   </a>
@@ -543,37 +574,41 @@
                   </span>
 
                 {% else %}
-                  <!-- VENTA PRESENCIAL -->
-                  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1" 
-                          data-venta-id="{{ item.venta.id_venta }}">
-                    <i class="fas fa-eye"></i>
-                  </button>
+ <!-- VENTA PRESENCIAL -->
+  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
+          data-venta-id="{{ item.venta.id_venta }}">
+    <i class="fas fa-eye"></i>
+  </button>
 
-                  {% if item.puede_editar_eliminar %}
-                    <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}" 
-                       class="btn btn-warning btn-xs me-1">
-                      <i class="fas fa-edit"></i>
-                    </a>
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}" 
-                       class="btn btn-success btn-xs me-1" 
-                       target="_blank">
-                      <i class="fas fa-file-invoice"></i>
-                    </a>
-                    <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}" 
-                       class="btn btn-danger btn-xs">
-                      <i class="far fa-trash-alt"></i>
-                    </a>
-                  {% else %}
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}" 
-                       class="btn btn-success btn-xs me-1" 
-                       target="_blank">
-                      <i class="fas fa-file-invoice"></i>
-                    </a>
-                    <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
-                      <i class="fas fa-lock"></i> Pagada
-                    </span>
-                  {% endif %}
-                {% endif %}
+  {% if perms.apl_euphoria.view_usuario %}
+    <!-- Botón de factura (siempre visible) -->
+    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
+       class="btn btn-success btn-xs me-1"
+       target="_blank"
+       title="Descargar factura">
+      <i class="fas fa-file-invoice"></i>
+    </a>
+
+    <!-- ✅ CONDICIÓN: Solo mostrar editar/eliminar si NO está pagada -->
+    {% if item.venta.estado_pago != 'PA' %}
+      <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
+         class="btn btn-warning btn-xs me-1"
+         title="Editar venta">
+        <i class="fas fa-edit"></i>
+      </a>
+      <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
+         class="btn btn-danger btn-xs"
+         title="Eliminar venta">
+        <i class="far fa-trash-alt"></i>
+      </a>
+    {% else %}
+      <!-- ✅ BADGE solo si está pagada -->
+      <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
+        <i class="fas fa-lock"></i> Pagada
+      </span>
+    {% endif %}
+  {% endif %}
+{% endif %}
               </td>
             </tr>
             {% empty %}
@@ -732,6 +767,7 @@
 </div>
 {% endblock %}
 
+
 {% block extra_scripts %}
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
@@ -835,7 +871,7 @@ $(document).ready(function () {
         let productosTable = '';
         if (productos.length > 0) {
             productosTable = `
-            <div class="mt-3">
+            <div class="detalle-pedido-section">
                 <h6 class="text-primary">Productos de la Venta:</h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-borderless">
@@ -870,12 +906,12 @@ $(document).ready(function () {
 
         const modalContent = `
             <div class="row">
-                <div class="col-12 mb-3 text-center">
+            <div class="detalle-pedido-section mb-3 text-center">
                     <span class="badge bg-info fs-6">Venta Presencial</span>
                 </div>
                 <div class="col-md-6">
                     <div class="card border-0 bg-light mb-3">
-                        <div class="card-body">
+                        <div class="detalle-pedido-section">
                             <h6 class="card-title text-primary">Información General</h6>
                             <div class="row g-2">
                                 <div class="col-sm-4"><strong>ID Venta:</strong></div>
@@ -892,7 +928,7 @@ $(document).ready(function () {
                 </div>
                 <div class="col-md-6">
                     <div class="card border-0 bg-light mb-3">
-                        <div class="card-body">
+                       <div class="detalle-pedido-section">
                             <h6 class="card-title text-success">Participantes</h6>
                             <div class="row g-2">
                                 <div class="col-sm-4"><strong>Vendedor:</strong></div>
@@ -916,7 +952,7 @@ $(document).ready(function () {
     // Ver detalles PEDIDO WEB
     $(document).on('click', '.btn-ver-detalle-pedido', function() {
         const url = $(this).data('url');
-        
+
         fetch(url)
             .then(r => {
                 if (!r.ok) throw new Error('Error en la petición');
@@ -978,12 +1014,220 @@ $(document).ready(function () {
 });
 </script>
 
-<!-- SCRIPT SEPARADO PARA ALERTAS DE MENSAJES -->
+<!-- SCRIPT DE EXPORTACIÓN SIMPLE Y FUNCIONAL -->
+<script>
+// ====================== CONFIGURACIÓN INICIAL ======================
+console.log("=== EXPORTACIÓN VENTAS - CONFIGURACIÓN ===");
+console.log("URL Excel: {% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}");
+console.log("URL PDF: {% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}");
+
+// ====================== FUNCIÓN PRINCIPAL DE EXPORTACIÓN ======================
+$(document).on('click', '.export-btn-ventas', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var url = $(this).attr('href');
+    var format = $(this).data('format');
+
+    console.log("=== INICIANDO EXPORTACIÓN VENTAS ===");
+    console.log("Formato:", format);
+    console.log("URL completa:", url);
+
+    // Construir mensaje de filtros
+    var filtrosHTML = construirMensajeFiltrosVentas();
+
+    // Mostrar SweetAlert de confirmación
+    Swal.fire({
+        title: '📊 Exportar Ventas a ' + format,
+        html: `¿Estás seguro de exportar estas ventas a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '✅ Sí, exportar',
+        cancelButtonText: '❌ Cancelar',
+        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '600px',
+        allowOutsideClick: false,
+        showLoaderOnConfirm: true,
+        preConfirm: () => {
+            return new Promise((resolve, reject) => {
+                // Usar fetch para verificar que la vista funciona
+                fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': format === 'Excel' ?
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
+                            'application/pdf'
+                    }
+                })
+                .then(response => {
+                    console.log("Respuesta del servidor:", response.status, response.statusText);
+
+                    if (!response.ok) {
+                        throw new Error(`Error ${response.status}: ${response.statusText}`);
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    console.log("Tamaño del archivo:", blob.size, "bytes");
+
+                    if (blob.size === 0) {
+                        throw new Error('El archivo está vacío');
+                    }
+
+                    // Crear enlace de descarga
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `ventas_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    // Liberar memoria
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(blobUrl);
+                    }, 100);
+
+                    resolve({ success: true, message: 'Archivo descargado exitosamente' });
+                })
+                .catch(error => {
+                    console.error('Error en exportación:', error);
+
+                    // Método alternativo: crear iframe
+                    try {
+                        var iframe = document.createElement('iframe');
+                        iframe.style.display = 'none';
+                        iframe.src = url;
+                        document.body.appendChild(iframe);
+
+                        setTimeout(() => {
+                            if (iframe.parentNode) {
+                                document.body.removeChild(iframe);
+                            }
+                        }, 5000);
+
+                        resolve({ success: true, message: 'Exportación iniciada (método alternativo)' });
+                    } catch (iframeError) {
+                        // Último recurso: redirección
+                        window.open(url, '_blank');
+                        resolve({ success: true, message: 'Exportación abierta en nueva pestaña' });
+                    }
+                });
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (result.value && result.value.success) {
+                // Éxito
+                Swal.fire({
+                    title: '✅ Exportación Completada',
+                    text: result.value.message,
+                    icon: 'success',
+                    timer: 3000,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
+            }
+        }
+    }).catch((error) => {
+        // Error en el proceso
+        console.error('Error en SweetAlert:', error);
+
+        // Método de emergencia: redirección directa
+        Swal.fire({
+            title: '⚠️ Usando método directo',
+            text: 'Iniciando descarga directa...',
+            icon: 'info',
+            timer: 1500,
+            showConfirmButton: false,
+            willClose: () => {
+                window.location.href = url;
+            }
+        });
+    });
+
+    return false;
+});
+
+// ====================== FUNCIÓN PARA CONSTRUIR MENSAJE DE FILTROS ======================
+function construirMensajeFiltrosVentas() {
+    var mensaje = '';
+    var hayFiltros = false;
+
+    // Tipo de venta
+    {% if request.GET.tipo_venta %}
+        hayFiltros = true;
+        var tipoTexto = '{{ request.GET.tipo_venta }}' === 'presencial' ? '🏪 Presencial' : '🛒 Pedido Web';
+        mensaje += `${tipoTexto}<br>`;
+    {% endif %}
+
+    // Estado de pago
+    {% if request.GET.estado_pago %}
+        hayFiltros = true;
+        var estadoTexto = {
+            'PE': '⏳ Pendiente',
+            'PA': '✅ Pagado',
+            'PC': '💰 Parcial',
+            'CA': '❌ Cancelado'
+        }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
+        mensaje += `${estadoTexto}<br>`;
+    {% endif %}
+
+    // Fechas
+    {% if request.GET.fecha_inicio %}
+        hayFiltros = true;
+        mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
+    {% endif %}
+
+    {% if request.GET.fecha_fin %}
+        hayFiltros = true;
+        mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
+    {% endif %}
+
+    // Búsqueda
+    {% if request.GET.q %}
+        hayFiltros = true;
+        mensaje += `🔍 Búsqueda: "{{ request.GET.q }}"<br>`;
+    {% endif %}
+
+    if (!hayFiltros) {
+        mensaje = '🌐 Todos los registros (sin filtros)';
+    }
+
+    return mensaje;
+}
+
+// ====================== BOTÓN DE PRUEBA DIRECTA ======================
+// Agrega esto temporalmente para pruebas
+function probarExportacionDirectaVentas() {
+    console.log("=== PRUEBA DIRECTA DE EXPORTACIÓN ===");
+
+    // Probar Excel
+    console.log("Probando Excel...");
+    var excelUrl = "{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}";
+    window.open(excelUrl, '_blank');
+
+    // Probar PDF
+    console.log("Probando PDF...");
+    var pdfUrl = "{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}";
+    window.open(pdfUrl, '_blank');
+
+    Swal.fire({
+        title: '🔧 Prueba Iniciada',
+        text: 'Ambas exportaciones se abrieron en nuevas pestañas',
+        icon: 'info',
+        timer: 2000,
+        showConfirmButton: false
+    });
+}
+</script>
+
+<!-- SCRIPT PARA ALERTAS DE MENSAJES DE DJANGO -->
 <script>
     {% if messages %}
         {% for message in messages %}
             Swal.fire({
-                icon: '{% if message.tags == "error" %}error{% else %}success{% endif %}',
+                icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
                 title: '{{ message|escapejs }}',
                 showConfirmButton: false,
                 timer: 3000,
@@ -992,4 +1236,6 @@ $(document).ready(function () {
         {% endfor %}
     {% endif %}
 </script>
+
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

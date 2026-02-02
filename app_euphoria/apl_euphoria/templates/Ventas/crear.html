@@ -1,7 +1,8 @@
 {% extends "body.html" %}
-{% load widget_tweaks static %}
-
+{% load widget_tweaks %}
+{% load static %}
 {% block content %}
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 <div class="form-container">
   <h2>Crear nueva venta</h2>
   {% if messages %}
@@ -20,7 +21,7 @@
     <!-- Campo oculto para enviar datos de detalles -->
     <input type="hidden" id="detalles_data" name="detalles_data" value="{% if detalles_preservados %}{{ detalles_preservados|escapejs }}{% endif %}">
     <input type="hidden" id="tipo_venta_hidden" name="tipo_venta_hidden" value="presencial">
-
+    
     <!-- Campos de la Venta Principal -->
     <div class="row">
       {% for field in form %}
@@ -52,14 +53,14 @@
     </div>
 
     <hr>
-
+    
     <!-- Sección para venta presencial -->
     <div id="seccion_presencial">
       <h4>Detalles de Productos</h4>
       <div id="detalle-list">
         <!-- Los detalles se añadirán aquí dinámicamente -->
       </div>
-
+      
       <!-- Campo Total (solo lectura) -->
       <div class="row">
         <div class="col-md-4 mb-4">
@@ -154,7 +155,7 @@ $(document).ready(function() {
             const dia = String(hoy.getDate()).padStart(2, '0');
             const fechaHoy = `${año}-${mes}-${dia}`;
             campoFecha.setAttribute('min', fechaHoy);
-
+            
             // Si no tiene valor, poner fecha de hoy
             if (!campoFecha.value) {
                 campoFecha.value = fechaHoy;

@@ -71,6 +71,9 @@ class VendedorForm(forms.ModelForm):
         return telefono
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
+        from django.db import transaction
+
         vendedor = super().save(commit=False)
 
         # Datos del formulario
@@ -86,6 +89,12 @@ class VendedorForm(forms.ModelForm):
             if password:
                 user.set_password(password)
             user.save()
+
+            # Asegurar que tiene rol VENDEDOR usando update_or_create (FUERZA el rol correcto)
+            user_role, created = UserRole.objects.update_or_create(
+                user=user,
+                defaults={'role': 'VENDEDOR'}
+            )
         else:
             # Crear nuevo usuario → VALIDAR QUE EL USERNAME NO EXISTA
             if User.objects.filter(username=username).exists():
@@ -93,12 +102,25 @@ class VendedorForm(forms.ModelForm):
                     f"¡Error! El nombre de usuario '{username}' ya está registrado. "
                     "Prueba con otro o usa tu correo como nombre de usuario."
                 )
-            user = User.objects.create_user(
-                username=username,
-                email=email,
-                password=password
-            )
-            vendedor.user = user
+
+            # Usar transacción atómica para garantizar consistencia
+            with transaction.atomic():
+                # Crear usuario
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password
+                )
+                vendedor.user = user
+
+                # Asignar rol VENDEDOR FORZOSAMENTE (sobrescribe cualquier rol asignado por el signal)
+                # IMPORTANTE: El signal puede haber creado un UserRole con rol CLIENTE
+                # Por eso usamos update_or_create que SIEMPRE actualiza el rol a VENDEDOR
+                user_role, created = UserRole.objects.update_or_create(
+                    user=user,
+                    defaults={'role': 'VENDEDOR'}
+                )
+                # update_or_create garantiza que el rol sea VENDEDOR sin importar qué existía antes
 
         if commit:
             vendedor.save()
@@ -107,63 +129,98 @@ class VendedorForm(forms.ModelForm):
 
 # Si no existe un AdministradorForm, lo definimos con la misma lógica
 class AdministradorForm(forms.ModelForm):
-    username = forms.CharField(label="Nombre de usuario", required=True)
-    email = forms.EmailField(label="Correo electrónico", required=True)
+    username = forms.CharField(label="Nombre de usuario",)
+    email = forms.EmailField(label="Correo electrónico")
     password = forms.CharField(
         widget=forms.PasswordInput,
         label="Contraseña",
-        required=False
+        required=False  # no obligamos a cambiarla al editar
     )
 
     class Meta:
         model = Administrador
-        fields = ['nombre', 'tipo_documento', 'numero_documento', 'direccion', 'telefono']
+        fields = ['nombre', 'tipo_documento', 'numero_documento','direccion', 'telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del administrador'}),
+            'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Número de documento del administrador'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección del administrador'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono del administrador'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance and getattr(self.instance, 'pk', None):
-            try:
-                user = self.instance.user
-                self.fields['username'].initial = user.username
-                self.fields['email'].initial = user.email
-            except Exception:
-                pass
+        if self.instance and self.instance.pk and self.instance.user:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['email'].initial = user.email
 
-    def clean_numero_documento(self):
-        numero = self.cleaned_data.get('numero_documento')
-        if not numero:
-            raise forms.ValidationError("El campo Número de documento es obligatorio.")
-        return numero
+    def delete(self, *args, **kwargs):
+        user = self.user
+        super().delete(*args, **kwargs)
+        user.delete()
 
     def save(self, commit=True):
-        administrador = super().save(commit=False)
+        from customlogin.models import UserRole
+        from django.contrib.auth.models import User
+        from django.db import transaction
 
-        if getattr(administrador, 'user_id', None):
-            user = administrador.user
+        admin = super().save(commit=False)
+
+        # Si ya existe el usuario, lo actualiza
+        if admin.user_id:
+            user = admin.user
             user.username = self.cleaned_data['username']
             user.email = self.cleaned_data['email']
             password = self.cleaned_data.get('password')
+
             if password:
-                user.set_password(password)
+                user.set_password(password)  # solo si se cambió
             user.save()
+
+            # Forzar rol ADMIN
+            UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
+
+        # Si no existe (nuevo registro)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password') or User.objects.make_random_password()
-            user = User.objects.create_user(username=username, email=email, password=password)
-            administrador.user = user
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
+
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password)
+                admin.user = user
+
+                # Crear/forzar rol ADMIN inmediatamente
+                UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
 
         if commit:
-            administrador.save()
+            admin.save()
 
-        return administrador
+        return admin
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if not nombre:
+            raise forms.ValidationError("El campo Nombre es obligatorio.")
+        return nombre
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and not telefono.isdigit():
+            raise forms.ValidationError("El campo Teléfono debe contener solo números.")
+        return telefono
+
 
 from django import forms
 from dal import autocomplete
 from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 from django.forms import (
-
     TextInput,
     NumberInput,
     EmailInput,
@@ -197,6 +254,9 @@ class ClienteForm(forms.ModelForm):
             self.fields['email'].initial = user.email
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
+        from django.db import transaction
+
         cliente = super().save(commit=False)
 
         # Si ya existe, actualiza el usuario
@@ -210,13 +270,38 @@ class ClienteForm(forms.ModelForm):
                 user.set_password(password)  # solo si el usuario quiso cambiarla
             user.save()
 
+            # Asegurar que tiene rol CLIENTE usando update_or_create (FUERZA el rol correcto)
+            user_role, created = UserRole.objects.update_or_create(
+                user=user,
+                defaults={'role': 'CLIENTE'}
+            )
+
         # Si no existe (registro nuevo)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password')
-            user = User.objects.create_user(username=username, email=email, password=password)
-            cliente.user = user
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(
+                    f"¡Error! El nombre de usuario '{username}' ya está registrado."
+                )
+
+            # Usar transacción atómica para garantizar consistencia
+            with transaction.atomic():
+                # Crear usuario
+                user = User.objects.create_user(username=username, email=email, password=password)
+                cliente.user = user
+
+                # Asignar rol CLIENTE FORZOSAMENTE (sobrescribe cualquier rol asignado por el signal)
+                # IMPORTANTE: El signal puede haber creado un UserRole con rol por defecto
+                # Por eso usamos update_or_create que SIEMPRE actualiza el rol a CLIENTE
+                user_role, created = UserRole.objects.update_or_create(
+                    user=user,
+                    defaults={'role': 'CLIENTE'}
+                )
+                # update_or_create garantiza que el rol sea CLIENTE sin importar qué existía antes
 
         if commit:
             cliente.save()
@@ -229,14 +314,10 @@ class CategoriaProductoForm(forms.ModelForm):
         fields = '__all__'
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la categoría'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Descripción de la categoría'})
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Descripción de la categoría'}),
+            'estado': forms.Select(attrs={'class': 'form-control'})
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
     # validacion para que no se pueda crear una categoria con el mismo nombre
     def clean_nombre(self):
 
@@ -268,12 +349,6 @@ class MarcaCosmeticoForm(forms.ModelForm):
 
         }
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if not nombre:
-            raise forms.ValidationError("El campo Nombre es obligatorio.")
-        return nombre
-
     # validacion para evitar creacion de marca con el mismo nombre
     def clean_nombre(self):
 
@@ -298,7 +373,7 @@ class MarcaCosmeticoForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen']
+        fields = ['nombre', 'precio', 'cantidades', 'categoria', 'marca','descripcion_breve', 'imagen', 'imagen_2', 'imagen_3']
 
         widgets = {
 
@@ -334,8 +409,16 @@ class ProductoForm(forms.ModelForm):
                 'class': 'form-control',
                 'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
             }),
+            'imagen_2': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
+            'imagen_3': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp',
+            }),
         }
-     # validacion del nombre
+    # validacion del nombre
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         if not nombre:
@@ -411,6 +494,38 @@ class ProductoForm(forms.ModelForm):
 
         return imagen
 
+    def clean_imagen_2(self):
+        """Validar imagen_2 con las mismas reglas que imagen"""
+        imagen_2 = self.cleaned_data.get('imagen_2')
+
+        if not imagen_2:
+            if self.instance and self.instance.pk and self.instance.imagen_2:
+                return self.instance.imagen_2
+            return imagen_2
+
+        if imagen_2:
+            validate_image_file(imagen_2)
+            validate_image_size(imagen_2)
+            validate_image_dimensions(imagen_2)
+
+        return imagen_2
+
+    def clean_imagen_3(self):
+        """Validar imagen_3 con las mismas reglas que imagen"""
+        imagen_3 = self.cleaned_data.get('imagen_3')
+
+        if not imagen_3:
+            if self.instance and self.instance.pk and self.instance.imagen_3:
+                return self.instance.imagen_3
+            return imagen_3
+
+        if imagen_3:
+            validate_image_file(imagen_3)
+            validate_image_size(imagen_3)
+            validate_image_dimensions(imagen_3)
+
+        return imagen_3
+
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
     class Meta:
@@ -471,7 +586,6 @@ class PromocionForm(forms.ModelForm):
 
 
 class PedidoForm(forms.ModelForm):
-
     class Meta:
         model = Pedido
         fields = [
@@ -528,8 +642,6 @@ class PedidoForm(forms.ModelForm):
                 }
             ),
         }
-
-
 
     # -----------------------------------------------------------
     # INICIALIZACIÓN
@@ -657,11 +769,12 @@ class PedidoForm(forms.ModelForm):
             pedido.save()
 
         return pedido
+
+
 # ===================================================================
 # FORMULARIO PARA ADMIN (NO TOCAR - SOLO PARA VISTAS DE PEDIDOS)
 # ===================================================================
 class PedidoAdminForm(forms.ModelForm):
-
     class Meta:
         model = Pedido
         fields = '__all__'
@@ -762,8 +875,6 @@ class PedidoAdminForm(forms.ModelForm):
         # Mostrar campo de cancelación si el pedido YA está cancelado
         if self.instance and self.instance.estado == 'X':
             self.fields['motivo_cancelacion'].widget.attrs['style'] = ''
-
-
 
 
 class DetallePedidoForm(forms.ModelForm):
@@ -881,7 +992,7 @@ class VentaForm(forms.ModelForm):
 
         self.fields['id_cliente'].required = self.es_venta_pedido
         self.fields['id_pedido'].required = self.es_venta_pedido
-        
+
         # Estado de pago siempre es requerido
         self.fields['estado_pago'].required = True
 
@@ -975,7 +1086,7 @@ DetallePedidoFormSet = forms.inlineformset_factory(Pedido, DetallePedido, form=D
 class FacturaForm(forms.ModelForm):
     class Meta:
         model = Factura
-        fields = ['nombre_cliente', 'identificacion', 'email', 'telefono', 
+        fields = ['nombre_cliente', 'identificacion', 'email', 'telefono',
                   'direccion', 'subtotal', 'impuesto', 'total', 'estado']
         widgets = {
             'nombre_cliente': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
@@ -988,13 +1099,33 @@ class FacturaForm(forms.ModelForm):
             'total': forms.NumberInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
             'estado': forms.Select(attrs={'class': 'form-control'}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Hacer todos los campos requeridos excepto estado
         for field in self.fields:
             if field != 'estado':
                 self.fields[field].required = True
+
+    def clean_cantidad(self):
+        cantidad = self.cleaned_data.get('cantidad')
+        if cantidad is None or cantidad <= 0:
+            raise forms.ValidationError("La cantidad debe ser mayor que 0.")
+        return cantidad
+
+    def clean_total(self):
+        total = self.cleaned_data.get('total')
+        cantidad = self.cleaned_data.get('cantidad')
+        precio_unitario = self.cleaned_data.get('precio_unitario')
+        if total is not None and cantidad and precio_unitario:
+            expected_total = cantidad * precio_unitario
+            if total != expected_total:
+                self.add_error('total', f"El total debe ser {expected_total} (cantidad * precio unitario).")
+        if total is not None and total <= 0:
+            raise forms.ValidationError("El total debe ser mayor que 0.")
+        return total
+
+
 
 # -------------------------------
 # Formulario de Pago
@@ -1165,6 +1296,7 @@ class PagoForm(forms.ModelForm):
 
         return cleaned_data
 
+
 class PagoRapidoForm(forms.Form):
     """Formulario simplificado para pagos rápidos desde la lista de ventas"""
     metodo_pago = forms.ChoiceField(
@@ -1327,6 +1459,10 @@ class AdministradorForm(forms.ModelForm):
         user.delete()
 
     def save(self, commit=True):
+        from customlogin.models import UserRole
+        from django.contrib.auth.models import User
+        from django.db import transaction
+
         admin = super().save(commit=False)
 
         # Si ya existe el usuario, lo actualiza
@@ -1340,13 +1476,25 @@ class AdministradorForm(forms.ModelForm):
                 user.set_password(password)  # solo si se cambió
             user.save()
 
+            # Forzar rol ADMIN
+            UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
+
         # Si no existe (nuevo registro)
         else:
             username = self.cleaned_data['username']
             email = self.cleaned_data['email']
             password = self.cleaned_data.get('password') or User.objects.make_random_password()
-            user = User.objects.create_user(username=username, email=email, password=password)
-            admin.user = user
+
+            # Validar username único
+            if User.objects.filter(username=username).exists():
+                raise forms.ValidationError(f"¡Error! El nombre de usuario '{username}' ya está registrado.")
+
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password)
+                admin.user = user
+
+                # Crear/forzar rol ADMIN inmediatamente
+                UserRole.objects.update_or_create(user=user, defaults={'role': 'ADMIN'})
 
         if commit:
             admin.save()
@@ -1488,4 +1636,129 @@ class UserAdminForm(forms.Form):
         if qs.exists():
             raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
         return email
+
+
+# Formulario para subir copias de seguridad
+class SubirBackupForm(forms.Form):
+    archivo_backup = forms.FileField(
+        label='Archivo de copia de seguridad',
+        required=True,
+        help_text='Seleccione un archivo .sql para subir',
+        widget=forms.FileInput(attrs={
+            'class': 'form-control',
+            'accept': '.sql'
+        })
+    )
+    descripcion = forms.CharField(
+        label='Descripción',
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Descripción opcional del respaldo (ej: Backup antes de actualización)'
+        })
+    )
+
+    def clean_archivo_backup(self):
+        archivo = self.cleaned_data.get('archivo_backup')
+        if archivo:
+            # Validar extensión
+            if not archivo.name.endswith('.sql'):
+                raise forms.ValidationError('Solo se permiten archivos con extensión .sql')
+
+            # Validar tamaño (máximo 500MB)
+            max_size = 500 * 1024 * 1024  # 500MB en bytes
+            if archivo.size > max_size:
+                raise forms.ValidationError(f'El archivo es demasiado grande. Tamaño máximo: 500MB')
+
+        return archivo
+
+
+class AjusteInventarioForm(forms.Form):
+    """
+    Formulario para ajustar la cantidad de inventario de un producto
+    """
+    TIPO_AJUSTE_CHOICES = [
+        ('', 'Seleccione tipo de ajuste'),
+        ('establecer', 'Establecer cantidad exacta'),
+        ('incrementar', 'Incrementar stock (agregar)'),
+        ('decrementar', 'Decrementar stock (retirar)'),
+    ]
+
+    tipo_ajuste = forms.ChoiceField(
+        choices=TIPO_AJUSTE_CHOICES,
+        required=True,
+        label='Tipo de Ajuste',
+        widget=forms.Select(attrs={
+            'class': 'form-control',
+            'id': 'id_tipo_ajuste'
+        })
+    )
+
+    cantidad = forms.IntegerField(
+        required=True,
+        min_value=0,
+        label='Cantidad',
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ingrese la cantidad',
+            'min': '0',
+            'id': 'id_cantidad'
+        })
+    )
+
+    motivo = forms.CharField(
+        required=True,
+        label='Motivo del Ajuste',
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Ej: Inventario físico, producto dañado, corrección de error, recepción de mercancía, etc.',
+            'maxlength': '500'
+        }),
+        help_text='Explique la razón del ajuste de inventario (máximo 500 caracteres)'
+    )
+
+    def __init__(self, *args, producto=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.producto = producto
+
+        if producto:
+            self.fields['cantidad'].help_text = f'Stock actual: {producto.cantidades} unidades'
+
+    def clean_tipo_ajuste(self):
+        tipo_ajuste = self.cleaned_data.get('tipo_ajuste')
+        if not tipo_ajuste:
+            raise forms.ValidationError("Debe seleccionar un tipo de ajuste")
+        return tipo_ajuste
+
+    def clean(self):
+        cleaned_data = super().clean()
+        tipo_ajuste = cleaned_data.get('tipo_ajuste')
+        cantidad = cleaned_data.get('cantidad')
+
+        if tipo_ajuste and cantidad is not None:
+            # Validaciones específicas según el tipo de ajuste
+            if tipo_ajuste == 'establecer':
+                if cantidad < 0:
+                    raise forms.ValidationError("La cantidad no puede ser negativa")
+
+            elif tipo_ajuste == 'incrementar':
+                if cantidad <= 0:
+                    raise forms.ValidationError("El incremento debe ser mayor a 0")
+
+            elif tipo_ajuste == 'decrementar':
+                if cantidad <= 0:
+                    raise forms.ValidationError("El decremento debe ser mayor a 0")
+
+                # Verificar que no se exceda el stock disponible
+                if self.producto and cantidad > self.producto.cantidades:
+                    raise forms.ValidationError(
+                        f"No se puede decrementar {cantidad} unidades. "
+                        f"Stock actual: {self.producto.cantidades} unidades"
+                    )
+
+        return cleaned_data
+
+
 

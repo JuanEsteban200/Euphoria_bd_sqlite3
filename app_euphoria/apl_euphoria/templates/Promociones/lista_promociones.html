@@ -7,11 +7,138 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Tabla de Promociones</h3>
-    <a href="{% url 'apl_euphoria:promocion_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar promoción
-    </a>
+    {% if perms.apl_euphoria.add_promocion %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_promocion_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+
+        <a href="{% url 'apl_euphoria:exportar_promociones_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Promoción
+        </a>
+    </div>
+    {% endif %}
   </div>
+
+  <!-- SECCIÓN DE FILTROS -->
+  <div class="card-body bg-light py-3">
+    <form method="get" class="row g-3 align-items-center" id="filtro-form">
+      <!-- Filtro por Estado -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Estado</label>
+        <select name="estado" class="form-select auto-submit">
+          <option value="">Todos los estados</option>
+          <option value="activa" {% if filtros_actuales.estado == 'activa' %}selected{% endif %}>Activas</option>
+          <option value="inactiva" {% if filtros_actuales.estado == 'inactiva' %}selected{% endif %}>Inactivas</option>
+          <option value="expirada" {% if filtros_actuales.estado == 'expirada' %}selected{% endif %}>Expiradas</option>
+        </select>
+      </div>
+
+      <!-- Filtro por Producto -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Producto</label>
+        <select name="producto" class="form-select auto-submit">
+          <option value="">Todos los productos</option>
+          {% for producto in productos %}
+            <option value="{{ producto.id_producto }}" {% if filtros_actuales.producto == producto.id_producto|stringformat:"s" %}selected{% endif %}>
+              {{ producto.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Filtro por Descuento -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Descuento</label>
+        <select name="descuento" class="form-select auto-submit">
+          <option value="">Todos los descuentos</option>
+          <option value="bajo" {% if filtros_actuales.descuento == 'bajo' %}selected{% endif %}>Bajo (0-20%)</option>
+          <option value="medio" {% if filtros_actuales.descuento == 'medio' %}selected{% endif %}>Medio (21-40%)</option>
+          <option value="alto" {% if filtros_actuales.descuento == 'alto' %}selected{% endif %}>Alto (>40%)</option>
+        </select>
+      </div>
+
+      <!-- Filtro por Fecha -->
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">Periodo</label>
+        <select name="periodo" class="form-select auto-submit">
+          <option value="">Todas las fechas</option>
+          <option value="proximas" {% if filtros_actuales.periodo == 'proximas' %}selected{% endif %}>Próximas a iniciar</option>
+          <option value="vigentes" {% if filtros_actuales.periodo == 'vigentes' %}selected{% endif %}>Vigentes hoy</option>
+          <option value="finalizadas" {% if filtros_actuales.periodo == 'finalizadas' %}selected{% endif %}>Finalizadas</option>
+        </select>
+      </div>
+
+      <!-- Botón limpiar -->
+      <div class="col-md-1">
+        <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+        <a href="{% url 'apl_euphoria:promocion_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
+          <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+        </a>
+      </div>
+    </form>
+  </div>
+
   <div class="card-body">
+    <!-- Información de filtros aplicados -->
+    {% if request.GET %}
+    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <i class="fas fa-filter text-primary me-1"></i>
+          <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+          {% if filtros_actuales.estado %}
+            <span class="badge bg-primary">
+              Estado:
+              {% if filtros_actuales.estado == 'activa' %}Activas
+              {% elif filtros_actuales.estado == 'inactiva' %}Inactivas
+              {% elif filtros_actuales.estado == 'expirada' %}Expiradas
+              {% endif %}
+            </span>
+          {% endif %}
+          {% if filtros_actuales.producto %}
+            {% for prod in productos %}
+              {% if prod.id_producto|stringformat:"s" == filtros_actuales.producto %}
+                <span class="badge bg-success">Producto: {{ prod.nombre }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if filtros_actuales.descuento %}
+            <span class="badge bg-warning text-dark">
+              Descuento:
+              {% if filtros_actuales.descuento == 'bajo' %}Bajo (0-20%)
+              {% elif filtros_actuales.descuento == 'medio' %}Medio (21-40%)
+              {% elif filtros_actuales.descuento == 'alto' %}Alto (>40%)
+              {% endif %}
+            </span>
+          {% endif %}
+          {% if filtros_actuales.periodo %}
+            <span class="badge bg-info">
+              Periodo:
+              {% if filtros_actuales.periodo == 'proximas' %}Próximas a iniciar
+              {% elif filtros_actuales.periodo == 'vigentes' %}Vigentes hoy
+              {% elif filtros_actuales.periodo == 'finalizadas' %}Finalizadas
+              {% endif %}
+            </span>
+          {% endif %}
+        </div>
+           <!-- Ícono FUERA del flex container -->
+    <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+       style="right: 1rem; top: 50%; transform: translateY(-50%);"
+       data-bs-dismiss="alert"
+       aria-label="Close"
+       role="button"
+       tabindex="0"></i>
+</div>
+      </div>
+    </div>
+    {% endif %}
+
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
@@ -35,11 +162,12 @@
           <td>{{ promocion.descripcion }}</td>
           <td>{{ promocion.fecha_inicio|date:"d/m/Y h:i A" }}</td>
           <td>{{ promocion.fecha_fin|date:"d/m/Y h:i A" }}</td>
-          <td>{{ promocion.descuento }}</td>
+          <td class="text-center">
+            {{ promocion.descuento }}%
+          </td>
           <td>{{ promocion.producto }}</td>
           <td>{{ promocion.requisitos }}</td>
-          {#Estado de la promocion #}
-          <td class="estado"
+          <td class="estado text-center"
              data-inicio="{{ promocion.fecha_inicio|date:'Y-m-d\\TH:i:s' }}"
              data-fin="{{ promocion.fecha_fin|date:'Y-m-d\\TH:i:s' }}">
           {% if promocion.fecha_inicio and promocion.fecha_fin %}
@@ -54,9 +182,9 @@
               <span class="estado sin-fecha">Sin fecha</span>
           {% endif %}
          </td>
-          <td>
+          <td class="text-center">
             <a href="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}"
-               class="btn btn-info btn-xs btn-editar" 
+               class="btn btn-info btn-xs btn-editar"
                title="Editar"
                data-url="{% url 'apl_euphoria:promocion_editar' promocion.id_promocion %}">
               <i class='fas fa-edit'></i>
@@ -100,12 +228,13 @@ $(document).ready(function () {
             },
             {
                 responsivePriority: 2,
-                targets: -1 // Última columna (Acciones)
-            }
+                targets: -1
+            },
+            { orderable: false, searchable: false, targets: [8, 9] }
         ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+        lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
         language: {
             url: '../../static/json/es-ES.json',
             sProcessing: "Procesando...",
@@ -121,6 +250,11 @@ $(document).ready(function () {
                 sPrevious: "Anterior"
             }
         }
+    });
+
+    // AUTO-SUBMIT - Aplicar filtros automáticamente
+    $('.auto-submit').on('change', function () {
+        $('#filtro-form').submit();
     });
 
     $('#tabla-generica').on('draw.dt', function () {
@@ -156,13 +290,140 @@ $(document).ready(function () {
         });
       {% endfor %}
     {% endif %}
+
+    // Confirmación de exportación con filtros
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+        
+        var mensajeFiltros = construirMensajeFiltros();
+        
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Estás seguro de exportar estas promociones a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    function construirMensajeFiltros() {
+        var mensaje = '';
+        if (filtrosActuales.estado) {
+            var estadoTexto = {
+                'activa': 'Activas',
+                'inactiva': 'Inactivas',
+                'expirada': 'Expiradas'
+            }[filtrosActuales.estado] || filtrosActuales.estado;
+            mensaje += `Estado: ${estadoTexto}<br>`;
+        }
+        if (filtrosActuales.producto) {
+            var prod = productos.find(p => p.id == filtrosActuales.producto);
+            mensaje += `Producto: ${prod ? prod.nombre : filtrosActuales.producto}<br>`;
+        }
+        if (filtrosActuales.descuento) {
+            var descuentoTexto = {
+                'bajo': 'Bajo (0-20%)',
+                'medio': 'Medio (21-40%)',
+                'alto': 'Alto (>40%)'
+            }[filtrosActuales.descuento] || filtrosActuales.descuento;
+            mensaje += `Descuento: ${descuentoTexto}<br>`;
+        }
+        if (filtrosActuales.periodo) {
+            var periodoTexto = {
+                'proximas': 'Próximas a iniciar',
+                'vigentes': 'Vigentes hoy',
+                'finalizadas': 'Finalizadas'
+            }[filtrosActuales.periodo] || filtrosActuales.periodo;
+            mensaje += `Periodo: ${periodoTexto}<br>`;
+        }
+        if (!mensaje) {
+            mensaje = '🌐 <em>Ninguno (todas las promociones)</em>';
+        }
+        return mensaje;
+    }
 });
 </script>
 
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        estado: '{{ filtros_actuales.estado }}',
+        producto: '{{ filtros_actuales.producto }}',
+        descuento: '{{ filtros_actuales.descuento }}',
+        periodo: '{{ filtros_actuales.periodo }}'
+    };
+    var productos = [
+        {% for prod in productos %}
+            {id: '{{ prod.id_producto }}', nombre: '{{ prod.nombre }}'},
+        {% endfor %}
+    ];
+</script>
+
+<!-- ESTILOS CSS PARA FILTROS -->
+<style>
+.auto-submit {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.form-label {
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.card-body.bg-light {
+    padding: 1rem 1.25rem;
+}
+
+.form-select {
+    border-radius: 0.375rem;
+    border: 1px solid #ced4da;
+}
+
+/* CAMBIO 1: Alineación perfecta del botón Limpiar */
+.btn-secondary {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+}
+
+/* CAMBIO 3: Centrar botón cerrar de la alerta */
+.alert-dismissible .btn-close {
+    position: absolute;
+    top: -8px;
+    left: 450px:
+    padding: 0.5rem;
+    margin: 0;
+    align-self: left !important;
+}
+
+/* Centrado de badges */
+td.text-center {
+    vertical-align: middle;
+}
+
+.alert-light {
+    display: flex;
+    align-items: center;
+}
+</style>
+
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-
 <script src="{% static 'Js/Js_pagina/est_promocione.js' %}"></script>
-
 
 {% endblock %}

@@ -24,7 +24,7 @@ from django.views.decorators.csrf import csrf_exempt
 import tempfile
 from PIL import Image as PILImage  # <-- CAMBIA AQUÍ TAMBIÉN
 from django.conf import settings
-
+from django.db.models import Q
 
 def encontrar_logo():
     """
@@ -366,13 +366,10 @@ Vencimiento: {fecha_vencimiento}
     if venta.id_cliente and hasattr(venta.id_cliente, 'user') and venta.id_cliente.user:
         cliente_email = getattr(venta.id_cliente.user, 'email', cliente_email) or cliente_email
 
-    if venta.id_cliente:
-        if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.numero_telefono:
-            cliente_telefono = venta.id_cliente.numero_telefono
-        else:
-            cliente_telefono = "[Teléfono del cliente]"
+    if venta.id_cliente and hasattr(venta.id_cliente, 'numero_telefono') and venta.id_cliente.numero_telefono:
+        cliente_telefono = venta.id_cliente.numero_telefono
     else:
-        cliente_telefono = "[Teléfono del cliente]"
+        cliente_telefono = "No registrado"
 
     cliente_info = f"""
 Nombre: {cliente_nombre}<br/>
@@ -400,7 +397,7 @@ Teléfono: {cliente_telefono}
             subtotal_formateado
         ])
 
-    productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
+    productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
         # Header morado
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
@@ -453,8 +450,8 @@ Teléfono: {cliente_telefono}
         ('FONTSIZE', (0, 1), (1, 1), 12),
         ('TOPPADDING', (0, 1), (1, 1), 8),
         ('BOTTOMPADDING', (0, 1), (1, 1), 0),
-        ('LEFTPADDING', (0, 0), (-1, -1), 0),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),  # era 8
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),  # era 8
     ]))
 
     elements.append(total_table)
@@ -977,7 +974,7 @@ Teléfono: {pedido_web.telefono}
             f"{d.subtotal:.2f}"
         ])
 
-    productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
+    productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -1240,7 +1237,7 @@ Teléfono: {pedido_web.telefono}
             f"{d.subtotal:.2f}"
         ])
     
-    productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
+    productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
@@ -1285,3 +1282,407 @@ Teléfono: {pedido_web.telefono}
     except Exception as e:
         print(f"Error generando PDF: {e}")
         return None
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+def index(request):
+    """
+    Vista principal del ecommerce.
+    - Pública para cualquier visitante.
+    - Si el usuario está logeado Y es CLIENTE, se asegura de vincular/crear el Cliente.
+    - Si es ADMIN o VENDEDOR, NO se crea perfil de cliente.
+    """
+    context = {
+        'form': None,
+        'cliente': None,
+    }
+
+    cliente = None
+
+    if request.user.is_authenticated:
+        # 🔒 VALIDACIÓN CRÍTICA: Verificar el rol antes de crear cliente
+        from customlogin.models import UserRole
+
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+
+            # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
+                productos = Producto.objects.all()
+                context['productos'] = productos
+                return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+        except UserRole.DoesNotExist:
+            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+
+        # Buscar cliente vinculado directamente por relación user
+        cliente = Cliente.objects.filter(user=request.user).first()
+
+        if cliente:
+            # Asegurar la relación con el User y sincronizar nombre
+            cliente.user = request.user
+            cliente.nombre_completo = request.user.get_full_name() or request.user.username
+            cliente.save()
+        else:
+            # Solo crear si el usuario tiene rol CLIENTE o no tiene rol definido
+            try:
+                user_role = UserRole.objects.get(user=request.user)
+                if user_role.role == 'CLIENTE':
+                    # Crear uno nuevo solo con los campos que sí existen en Cliente
+                    cliente = Cliente.objects.create(
+                        user=request.user,
+                        nombre_completo=request.user.get_full_name() or request.user.username,
+                        Tipo_documento='',
+                        numero_documento=f"TEMP-{request.user.id}",
+                        numero_telefono='',
+                    )
+                    print(f"✅ [index] Cliente creado para {request.user.username}")
+            except UserRole.DoesNotExist:
+                # Si no tiene rol, crear cliente por defecto
+                cliente = Cliente.objects.create(
+                    user=request.user,
+                    nombre_completo=request.user.get_full_name() or request.user.username,
+                    Tipo_documento='',
+                    numero_documento=f"TEMP-{request.user.id}",
+                    numero_telefono='',
+                )
+                print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
+
+        if cliente:
+            # Actualizar nombre completo si cambió en el User
+            nuevo_nombre = request.user.get_full_name() or request.user.username
+            if cliente.nombre_completo != nuevo_nombre:
+                cliente.nombre_completo = nuevo_nombre
+                cliente.save()
+
+            # Procesar formulario solo si está logeado
+            if request.method == 'POST':
+                form = ClienteExtraForm(request.POST, instance=cliente)
+                if form.is_valid():
+                    form.save()
+                    messages.success(request, "¡Datos actualizados correctamente!")
+                    return redirect('index')
+                else:
+                    messages.error(request, "Por favor corrige los errores en el formulario.")
+            else:
+                form = ClienteExtraForm(instance=cliente)
+
+            context.update({
+                'form': form,
+                'cliente': cliente,
+            })
+
+    # Productos destacados: máximo 8 (4 arriba, 4 abajo en grid)
+    from django.db.models import Sum, FloatField
+    from django.db.models.functions import Coalesce
+
+    productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
+
+    # Productos más vendidos
+    productos_mas_vendidos = (
+        Producto.objects.filter(estado='A')
+        .annotate(
+            total_vendido=Coalesce(
+                Sum('detalles__cantidad'),
+                0,
+                output_field=FloatField()
+            )
+        )
+        .filter(total_vendido__gt=0)
+        .order_by('-total_vendido')[:8]
+    )
+
+    context['productos'] = productos
+    context['productos_destacados'] = productos
+    context['productos_mas_vendidos'] = productos_mas_vendidos
+    return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+
+
+@login_required
+def gestion(request):
+    return render(request, 'pagina_ventas/home.html')
+
+
+def productos(request):
+    # Solo mostrar productos activos en la tienda con filtrado sencillo por marca y categoría
+    qs = Producto.objects.filter(estado='A')
+
+    # Parámetros GET
+    marca_id = request.GET.get('marca')
+    categoria_id = request.GET.get('categoria')
+    orden = request.GET.get('orden')  # nuevo parámetro de ordenación
+
+    # Aplicar filtros si existen (IDs válidos)
+    if marca_id:
+        try:
+            qs = qs.filter(marca_id=int(marca_id))
+        except (ValueError, TypeError):
+            pass
+    if categoria_id:
+        try:
+            qs = qs.filter(categoria_id=int(categoria_id))
+        except (ValueError, TypeError):
+            pass
+
+    # Ordenar - por defecto recientes (id descendente)
+    orden_map = {
+        'recientes': '-id_producto',
+        'precio_asc': 'precio',
+        'precio_desc': '-precio',
+        'nombre_asc': 'nombre',
+        'nombre_desc': '-nombre',
+    }
+    qs = qs.order_by(orden_map.get(orden, '-id_producto'))
+
+    # Listas para selects de filtros
+    try:
+        marcas = MarcaCosmetico.objects.all().order_by('nombre')
+    except Exception:
+        marcas = []
+    try:
+        categorias = CategoriaProducto.objects.all().order_by('nombre')
+    except Exception:
+        categorias = []
+
+    context = {
+        'productos': qs,
+        'marcas': marcas,
+        'categorias': categorias,
+        'marca_seleccionada': int(marca_id) if (marca_id and marca_id.isdigit()) else None,
+        'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
+        'orden_seleccionado': orden or 'recientes',
+        'total_resultados': qs.count(),
+    }
+    return render(request, 'Pagina_ventas/productos.html', context)
+
+
+def ubicacion(request):
+    return render(request, 'Pagina_ventas/ubicacion.html')
+
+
+def comentario_view(request):
+    return render(request, 'Pagina_ventas/comentarios.html')
+
+
+
+
+
+# Vista auxiliar para debugging
+def debug_cliente(request):
+    """Vista para debug - eliminar en producción"""
+    if request.user.is_authenticated:
+        try:
+            cliente = Cliente.objects.get(user=request.user)
+            debug_info = {
+                'user_email': request.user.email,
+                'user_username': request.user.username,
+                'cliente_email': getattr(cliente.user, 'email', None) if getattr(cliente, 'user', None) else None,
+                'cliente_username': cliente.user.username if getattr(cliente, 'user', None) else None,
+                'cliente_nombre': cliente.nombre_completo,
+            }
+        except Cliente.DoesNotExist:
+            debug_info = {'error': 'Cliente no existe'}
+
+        return HttpResponse(f"<pre>{debug_info}</pre>")
+
+    return HttpResponse("Usuario no autenticado")
+
+
+def obtener_producto_detalle(request, producto_id):
+    """Vista AJAX para obtener detalles de un producto"""
+    try:
+        producto = get_object_or_404(Producto, id_producto=producto_id)
+
+        data = {
+            'success': True,
+            'id': producto.id_producto,
+            'nombre': producto.nombre,
+            'precio': str(producto.precio),
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'descripcion': producto.descripcion_breve or 'Sin descripción disponible',
+            'imagen_url': producto.imagen.url if producto.imagen else None,
+        }
+        return JsonResponse(data)
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'message': 'Error al obtener el producto'
+        })
+
+
+def _mask_email_simple(email):
+    """Función auxiliar para enmascarar el email y guardarlo en sesión.
+    Muestra los 2 primeros caracteres del usuario y enmascara el resto,
+    enmascara el nombre del dominio manteniendo la extensión.
+    """
+    try:
+        if not email:
+            return ''
+        email = str(email).strip()
+        if '@' not in email:
+            return email
+        user, domain = email.split('@', 1)
+        user = user.strip()
+        domain = domain.strip()
+
+        # Usuario: mostrar los primeros 2 caracteres
+        if len(user) <= 2:
+            if len(user) == 1:
+                masked_user = user[0]
+            else:
+                masked_user = user[:2]
+        else:
+            masked_user = user[:2] + '*' * (len(user) - 2)
+
+        # Dominio: enmascarar el nombre antes del primer punto
+        if '.' in domain:
+            domain_name, domain_rest = domain.split('.', 1)
+            if len(domain_name) <= 1:
+                masked_domain = '*' + '.' + domain_rest
+            else:
+                masked_domain = domain_name[0] + '*' * (len(domain_name) - 1) + '.' + domain_rest
+        else:
+            if len(domain) <= 1:
+                masked_domain = '*'
+            else:
+                masked_domain = domain[0] + '*' * (len(domain) - 1)
+
+        return f"{masked_user}@{masked_domain}"
+    except Exception:
+        return email
+
+@require_POST
+def save_password_reset_email(request):
+    """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
+    Además, guarda una versión enmascarada bajo 'password_reset_email_masked' para asegurar
+    que la plantilla pueda mostrarla incluso si por alguna razón el filtro no se aplica.
+    """
+    email = request.POST.get('email') or request.POST.get('login') or ''
+    if not email:
+        return JsonResponse({'status': 'error', 'message': 'No se proporcionó email'}, status=400)
+    request.session['password_reset_email'] = email
+    request.session['password_reset_email_masked'] = _mask_email_simple(email)
+    return JsonResponse({'status': 'ok'})
+
+@require_POST
+def check_reset_email(request):
+    """
+    Valida si existe un usuario con el email o username proporcionado.
+    Devuelve JSON: { "found": bool, "masked_email": "te**@d**.com" }
+    """
+    email_or_login = (request.POST.get('email') or request.POST.get('login') or '').strip()
+
+    if not email_or_login:
+        return JsonResponse({'found': False, 'masked_email': ''})
+
+    found = False
+    masked = ''
+
+    # Buscar por email o username
+    if '@' in email_or_login:
+        # Es un email
+        user = User.objects.filter(email__iexact=email_or_login).first()
+    else:
+        # Es un username
+        user = User.objects.filter(username__iexact=email_or_login).first()
+
+    if user:
+        found = True
+        # Obtener el email real para enmascarar
+        real_email = user.email if user.email else email_or_login
+        masked = _mask_email_simple(real_email)
+
+    return JsonResponse({'found': found, 'masked_email': masked})
+
+def clear_password_reset_email(request):
+    """Limpia las claves de email de restablecimiento en la sesión."""
+    request.session.pop('password_reset_email', None)
+    request.session.pop('password_reset_email_masked', None)
+    return JsonResponse({'status': 'ok'})
+
+# Notificaciones: endpoints JSON usados por el header
+@login_required
+def notifications_list(request):
+    # Trae notificaciones del usuario y globales (user null)
+    qs = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True)).order_by('-created_at')[:20]
+    data = []
+    from urllib.parse import urlparse, parse_qs
+    for n in qs:
+        # Extraer parámetros de query si la url los tiene (convención: highlight_pk, highlight_model)
+        highlight_pk = None
+        highlight_model = None
+        try:
+            if n.url:
+                parsed = urlparse(n.url)
+                qs_parsed = parse_qs(parsed.query)
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id')
+                if hp:
+                    highlight_pk = hp[0]
+                hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
+                if hm:
+                    highlight_model = hm[0]
+        except Exception:
+            highlight_pk = None
+            highlight_model = None
+
+        data.append({
+            'id': n.id,
+            'title': n.title,
+            'message': n.message,
+            'url': n.url,
+            'icon': n.icon,
+            'level': n.level,
+            'read': n.read,
+            'created_at': n.created_at.isoformat(),
+            'highlight_pk': highlight_pk,
+            'highlight_model': highlight_model,
+        })
+    unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
+    return JsonResponse({'notifications': data, 'unread_count': unread_count})
+
+@require_POST
+@login_required
+def notifications_mark_read(request):
+    Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).update(read=True)
+    return JsonResponse({'ok': True})
+
+@require_POST
+@login_required
+def notifications_mark_one_read(request, pk):
+    try:
+        n = Notification.objects.get(pk=pk)
+    except Notification.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+    if n.user is None or n.user == request.user:
+        n.read = True
+        n.save(update_fields=['read'])
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False}, status=403)
+
+# Helper para crear notificaciones desde código
+def create_notification(title, message='', user=None, url='', level='info', icon='fas fa-info-circle'):
+    Notification.objects.create(
+        user=user,
+        title=title,
+        message=message,
+        url=url,
+        level=level,
+        icon=icon
+    )

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo PQR Recibido - EUPHORIA</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f5ff;
+            color: #333;
+            padding: 40px 0;
+        }
+
+        .email-container {
+            background: #ffffff;
+            max-width: 650px;
+            margin: 0 auto;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(130, 86, 200, 0.2);
+            border: 1px solid #e2d6fa;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8148c0, #b785ff);
+            color: #fff;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 20px;
+            letter-spacing: 1px;
+        }
+
+        .content {
+            padding: 30px 40px;
+        }
+
+        .content p {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 14px;
+            color: #4a3b70;
+        }
+
+        .highlight {
+            background-color: #f6f1ff;
+            border-left: 4px solid #9b6ef3;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .highlight p {
+            margin: 6px 0;
+            font-size: 0.97rem;
+        }
+
+        .highlight strong {
+            color: #8148c0;
+        }
+
+        .footer {
+            background: #f4f1fb;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            color: #777;
+            border-top: 1px solid #e0d6f9;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">🌸 EUPHORIA - Nuevo PQR Recibido</div>
+        <div class="content">
+            <p>Hola <strong>Soporte Euphoria</strong>,</p>
+
+            <p>Has recibido una nueva <strong>Petición, Queja o Reclamo</strong> enviada por uno de nuestros clientes. A continuación encontrarás los detalles del mensaje recibido:</p>
+
+            <div class="highlight">
+                <p><strong>👤 Nombre del cliente:</strong> {{ nombre }}</p>
+                <p><strong>⭐ Calificación:</strong> {{ calificacion }}</p>
+                <p><strong>💬 Comentario:</strong> {{ comentario }}</p>
+                <p><strong>📧 Correo del cliente:</strong> {{ correo }}</p>
+            </div>
+
+            <p>Te recomendamos revisar esta solicitud y ponerte en contacto con el cliente si es necesario.</p>
+
+            <p>Gracias por mantener la excelencia en la atención al cliente de <strong>EUPHORIA</strong>.</p>
+        </div>
+        <div class="footer">
+            © 2025 EUPHORIA Beauty Store • Este es un mensaje automático generado por el sistema de atención al cliente.
+        </div>
+    </div>
+</body>
+</html>
