@@ -1,74 +1,106 @@
 {% load static %}
-    <style>
+<style>
+    #ubicacion {
+        margin-top: 100px;
+        padding: 60px 20px;
+        width: 100%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+    }
+
+    #ubicacion h2 {
+        text-align: center;
+        font-size: 2.5em;
+        color: #A66DD4;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    #ubicacion p {
+        text-align: center;
+        font-size: 1.2em;
+        color: #666;
+        margin: 10px 0;
+    }
+
+    .direccion {
+        font-weight: 600;
+        color: #333;
+        font-size: 1.3em;
+    }
+
+    .map-container {
+        text-align: center;
+        margin-top: 30px;
+        width: 100%;
+        position: relative;
+        padding-bottom: 56.25%; /* Aspect ratio 16:9 */
+        height: 0;
+        overflow: hidden;
+    }
+
+    .map-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
         #ubicacion {
-            margin-top: 100px;
-            padding: 60px 20px;
-            max-width: 1200px;
-            margin-left: auto;
-            margin-right: auto;
+            margin-top: 80px;
+            padding: 40px 15px;
         }
 
         #ubicacion h2 {
-            text-align: center;
-            font-size: 2.5em;
-            color: #A66DD4;
-            margin-bottom: 20px;
-            font-weight: 700;
+            font-size: 2em;
         }
 
         #ubicacion p {
-            text-align: center;
-            font-size: 1.2em;
-            color: #666;
-            margin: 10px 0;
+            font-size: 1em;
         }
 
         .direccion {
-            font-weight: 600;
-            color: #333;
-            font-size: 1.3em;
+            font-size: 1.1em;
         }
 
         .map-container {
-            text-align: center;
-            margin-top: 30px;
+            padding-bottom: 75%; /* Más alto en móvil */
+        }
+    }
+
+    @media (max-width: 480px) {
+        #ubicacion {
+            margin-top: 60px;
+            padding: 30px 10px;
         }
 
-        .map-container iframe {
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        #ubicacion h2 {
+            font-size: 1.6em;
         }
 
-        @media (max-width: 768px) {
-            #ubicacion {
-                margin-top: 80px;
-                padding: 40px 15px;
-            }
-
-            #ubicacion h2 {
-                font-size: 2em;
-            }
-
-            .map-container iframe {
-                width: 100% !important;
-                height: 300px !important;
-            }
+        .map-container {
+            padding-bottom: 100%; /* Casi cuadrado en móviles pequeños */
         }
-    </style>
+    }
+</style>
 
-    <div id="ubicacion" class="section">
-        <h2>📍 Nuestra Ubicación</h2>
-        <p>Estamos ubicados en la dirección:</p>
-        <p class="direccion">Cl. 11 #1301, Sogamoso, Boyacá</p>
-        <div class="map-container">
-            <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3969.9836111143386!2d-72.9328830263554!3d5.715497932028001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e6a45dbc42445cf%3A0x58d027e30aa2a891!2sEuphoria!5e0!3m2!1ses!2sco!4v1743110037523!5m2!1ses!2sco"
-                width="800"
-                height="450"
-                style="border:0;"
-                allowfullscreen=""
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade">
-            </iframe>
-        </div>
+<section id="ubicacion">
+    <h2>📍 Nuestra Ubicación</h2>
+    <p>Estamos ubicados en la dirección:</p>
+    <p class="direccion">Cl. 11 #1301, Sogamoso, Boyacá</p>
+    <div class="map-container">
+        <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3969.9836111143386!2d-72.9328830263554!3d5.715497932028001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e6a45dbc42445cf%3A0x58d027e30aa2a891!2sEuphoria!5e0!3m2!1ses!2sco!4v1743110037523!5m2!1ses!2sco"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
     </div>
+</section>

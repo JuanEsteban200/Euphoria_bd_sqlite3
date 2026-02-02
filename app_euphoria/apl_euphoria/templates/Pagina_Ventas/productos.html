@@ -1,16 +1,28 @@
 {% load static %}
 {% load image_tags %}
-<!-- Meta y dependencias (puedes mover estos enlaces a tu base.html si lo deseas) -->
+
+<!-- Meta tags -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Productos Cosméticos</title>
+
+<!-- Estilos en orden correcto -->
+<!-- 1. Bootstrap (si es necesario para el grid) -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- 2. Font Awesome (iconos) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-<link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}">
-<!-- CSS de Sienna Accessibility -->
-    <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+
+<!-- 3. CSS del sistema base (incluye fuentes) -->
 <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
-<!-- JS de Sienna Accessibility: cargar primero sienna (widget) y luego ajustes locales -->
+
+<!-- 4. CSS específico de productos (SIN conflictos) -->
+<link rel="stylesheet" href="{% static 'Css-Pagina/productos_limpio.css' %}">
+
+<!-- 5. CSS de accesibilidad -->
+<link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+
+<!-- Scripts de accesibilidad -->
 <script src="{% static 'Js/sienna.js' %}"></script>
 <script src="{% static 'Js/accesibilidad.js' %}"></script>
 
