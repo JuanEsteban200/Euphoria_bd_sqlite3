@@ -19,7 +19,14 @@
     <ul class="nav-links">
       <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
       <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
-      <li><a href="../Pagina_Ventas/nosotros.html" class="nav-link">Nosotros</a></li>
+      <li class="nav-dropdown">
+        <a href="{% url 'apl_euphoria:pagina_nosotros' %}" class="nav-link">Nosotros <i class="fas fa-chevron-down"></i></a>
+        <ul class="nav-dropdown-menu">
+          <li><a href="{% url 'apl_euphoria:pagina_nosotros' %}">Acerca de Nosotros</a></li>
+          <li><a href="{% url 'apl_euphoria:ubicacion' %}">Ubicación</a></li>
+          <li><a href="{% url 'apl_euphoria:comentarios' %}">Comentarios</a></li>
+        </ul>
+      </li>
     </ul>
   </nav>
 
@@ -567,7 +574,13 @@
 
       // Cerrar menú al hacer click en cualquier enlace de navegación
       navLinks.forEach(function(link) {
-        link.addEventListener('click', function() {
+        link.addEventListener('click', function(e) {
+          // No cerrar si es el link del dropdown
+          const parentDropdown = link.closest('.nav-dropdown');
+          if (parentDropdown && link.querySelector('.fa-chevron-down')) {
+            return; // Dejar que el handler del dropdown lo maneje
+          }
+
           // Cerrar siempre que el menú esté en modo mobile (tenga clase active)
           if (navContainer.classList.contains('active')) {
             closeMenu();
@@ -610,6 +623,54 @@
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           toggleMenu(e);
+        }
+      });
+    })();
+
+    // -------------------------
+    // Dropdown de navegación (Nosotros)
+    // -------------------------
+    (function() {
+      const navDropdowns = document.querySelectorAll('.nav-dropdown');
+
+      navDropdowns.forEach(function(dropdown) {
+        const dropdownLink = dropdown.querySelector('.nav-link');
+        const dropdownMenu = dropdown.querySelector('.nav-dropdown-menu');
+
+        if (!dropdownLink || !dropdownMenu) return;
+
+        // En mobile (cuando el menú está activo), toggle con click
+        dropdownLink.addEventListener('click', function(e) {
+          const navContainer = document.getElementById('navLinks');
+
+          // Solo prevenir default en mobile
+          if (navContainer && navContainer.classList.contains('active')) {
+            e.preventDefault();
+            dropdown.classList.toggle('active');
+          }
+          // En desktop, el hover maneja el dropdown, así que el click navega
+        });
+
+        // Cerrar otros dropdowns cuando se abre uno
+        dropdown.addEventListener('mouseenter', function() {
+          navDropdowns.forEach(function(otherDropdown) {
+            if (otherDropdown !== dropdown) {
+              otherDropdown.classList.remove('active');
+            }
+          });
+        });
+      });
+
+      // Cerrar todos los dropdowns al hacer click fuera
+      document.addEventListener('click', function(e) {
+        const isClickInsideDropdown = Array.from(navDropdowns).some(function(dropdown) {
+          return dropdown.contains(e.target);
+        });
+
+        if (!isClickInsideDropdown) {
+          navDropdowns.forEach(function(dropdown) {
+            dropdown.classList.remove('active');
+          });
         }
       });
     })();
