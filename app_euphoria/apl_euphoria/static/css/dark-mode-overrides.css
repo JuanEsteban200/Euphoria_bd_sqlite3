@@ -570,9 +570,9 @@ html.dark-mode body.dark-mode .small,
     color: #ffffff !important;
 }
 
-html.dark-mode body.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3,
-.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3{
-  background-color: #0dcaf0 !important;
+html.dark-mode body.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0,
+.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0{
+  background-color: #287c8d !important;
 }
 
 html.dark-mode body.dark-mode .btn btn-lg btn-modern gradient-success text-white,

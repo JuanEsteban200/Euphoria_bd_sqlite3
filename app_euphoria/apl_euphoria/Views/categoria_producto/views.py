@@ -1,7 +1,7 @@
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.shortcuts import redirect,render
+from django.shortcuts import redirect, render, get_object_or_404
 from dal import autocomplete
 from django.views.generic import ListView
 from apl_euphoria.models import CategoriaProducto
@@ -40,7 +40,7 @@ class CategoriaProductoCreateView(CreateView):
     
     #formato del mensaje de swetalert2
     def form_valid(self, form):
-        messages.success(self.request, '¡Categotegoria creada con éxito!')
+        messages.success(self.request, '¡Categoria creada con éxito!')
         return super().form_valid(form)
 
     #@method_decorator(login_required)
@@ -83,6 +83,23 @@ class CategoriaProductoDeleteView(DeleteView):
     template_name = "Categoria_productos/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Eliminar Categoria'
+        categoria = self.get_object()
+        context['tiene_productos'] = categoria.tiene_productos()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        categoria = self.get_object()
+        if categoria.tiene_productos():
+            messages.error(
+                self.request,
+                'No se puede eliminar esta categoría porque tiene productos asociados. Use activar/desactivar en su lugar.'
+            )
+            return redirect(self.success_url)
+        return super().post(request, *args, **kwargs)
+
     #formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡Categoria eliminada con éxito!')
@@ -93,12 +110,25 @@ class CategoriaProductoDeleteView(DeleteView):
        print("Interceptando en dispatch")
        
        return super().dispatch(request, *args, **kwargs)
-   
-    def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Eliminar Categoria'
-       
-       return context
-   
+
+
+# Cambiar estado de categoria (activar/desactivar)
+@csrf_exempt
+def toggle_categoria_estado(request, pk):
+    """Vista para cambiar el estado de una categoría (activar/desactivar)"""
+    if request.method == 'POST':
+        categoria = get_object_or_404(CategoriaProducto, pk=pk)
+
+        if categoria.estado == 'A':
+            categoria.desactivar()
+            messages.success(request, f'La categoría "{categoria.nombre}" ha sido desactivada.')
+        else:
+            categoria.activar()
+            messages.success(request, f'La categoría "{categoria.nombre}" ha sido activada.')
+
+        return redirect('apl_euphoria:categoria_lista')
+
+    return redirect('apl_euphoria:categoria_lista')
+
 
     

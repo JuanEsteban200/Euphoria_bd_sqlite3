@@ -28,27 +28,58 @@
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th></th> <th>Id</th>
+          <th></th>
+          <th>Id</th>
           <th>Nombre</th>
           <th>Descripción</th>
+          <th>Estado</th>
+          <th>Productos</th>
           <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for categoria in categoria_productos %}
         <tr>
-          <td></td> <td>{{ categoria.id_categoria }}</td>
+          <td></td>
+          <td>{{ categoria.id_categoria }}</td>
           <td>{{ categoria.nombre }}</td>
           <td>{{ categoria.descripcion }}</td>
+          <td>
+            {% if categoria.estado == 'A' %}
+              <span class="badge badge-success">Activo</span>
+            {% else %}
+              <span class="badge badge-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if categoria.tiene_productos %}
+              <span class="badge badge-info">{{ categoria.producto_set.count }} producto(s)</span>
+            {% else %}
+              <span class="badge badge-light">Sin productos</span>
+            {% endif %}
+          </td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
-              data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
-              <i class='far fa-trash-alt'></i>
-            </a>
+
+            {% if categoria.tiene_productos %}
+              <!-- Si tiene productos, solo se puede activar/desactivar -->
+              <button type="button" class="btn btn-xs btn-toggle-estado {% if categoria.estado == 'A' %}btn-warning{% else %}btn-success{% endif %}"
+                      title="{% if categoria.estado == 'A' %}Desactivar{% else %}Activar{% endif %}"
+                      data-url="{% url 'apl_euphoria:categoria_toggle_estado' categoria.id_categoria %}"
+                      data-estado="{{ categoria.estado }}"
+                      data-nombre="{{ categoria.nombre }}">
+                <i class="fas {% if categoria.estado == 'A' %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+              </button>
+            {% else %}
+              <!-- Si no tiene productos, se puede eliminar completamente -->
+              <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
+                data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
+                <i class='far fa-trash-alt'></i>
+              </a>
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -83,7 +114,7 @@ $(document).ready(function () {
             },
             {
                 responsivePriority: 1,
-                targets: 1 // La última columna (Acciones)
+                targets: -1 // La última columna (Acciones)
             }
         ],
         autoWidth: false,
@@ -122,6 +153,43 @@ $(document).ready(function () {
       }).then((result) => {
         if (result.isConfirmed) {
           window.location.href = url;
+        }
+      });
+    });
+
+    // Confirmación para cambiar estado (activar/desactivar)
+    $(document).on('click', '.btn-toggle-estado', function(e) {
+      e.preventDefault();
+      var url = $(this).data('url');
+      var estado = $(this).data('estado');
+      var nombre = $(this).data('nombre');
+      var accion = estado === 'A' ? 'desactivar' : 'activar';
+      var tituloAccion = estado === 'A' ? 'Desactivar' : 'Activar';
+
+      Swal.fire({
+        title: tituloAccion + ' categoría',
+        text: '¿Estás seguro de que deseas ' + accion + ' la categoría "' + nombre + '"?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, ' + accion,
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: estado === 'A' ? '#ffc107' : '#28a745'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Crear un formulario y enviarlo
+          var form = $('<form>', {
+            'method': 'POST',
+            'action': url
+          });
+
+          form.append($('<input>', {
+            'type': 'hidden',
+            'name': 'csrfmiddlewaretoken',
+            'value': '{{ csrf_token }}'
+          }));
+
+          $('body').append(form);
+          form.submit();
         }
       });
     });

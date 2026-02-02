@@ -793,12 +793,43 @@ class Promocion(models.Model):
 
 
 class CategoriaProducto(models.Model):
+    ESTADO_CHOICES = [
+        ('A', 'Activo'),
+        ('I', 'Inactivo'),
+    ]
+
     id_categoria = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     descripcion = models.TextField()
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='A')
 
     def __str__(self):
         return self.nombre
+
+    def tiene_productos(self):
+        """Verifica si la categoría tiene productos relacionados"""
+        return self.producto_set.exists()
+
+    def puede_eliminar(self):
+        """Verifica si la categoría puede ser eliminada físicamente"""
+        return not self.tiene_productos()
+
+    def activar(self):
+        """Activa la categoría"""
+        self.estado = 'A'
+        self.save()
+
+    def desactivar(self):
+        """Desactiva la categoría"""
+        self.estado = 'I'
+        self.save()
+
+    def toggle_estado(self):
+        """Alterna el estado de la categoría"""
+        if self.estado == 'A':
+            self.desactivar()
+        else:
+            self.activar()
 
 
 class MarcaCosmetico(models.Model):
