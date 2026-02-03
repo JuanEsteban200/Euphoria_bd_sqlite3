@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.utils.dateparse import parse_date
 from apl_euphoria.forms import ClienteForm
 from apl_euphoria.models import Cliente
+from apl_euphoria.mixins import PermissionRedirectMixin
 
 
 # Create your views here.
@@ -66,7 +67,6 @@ class ClienteCreateView(CreateView):
         messages.success(self.request, "Cliente agregado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
 
-
 class ClienteUpdateView(UpdateView):
     model = Cliente
     template_name = "Clientes/editar.html"
@@ -93,9 +93,11 @@ class ClienteUpdateView(UpdateView):
         return super().form_valid(form)
 
 
-class ClienteDeleteView(DeleteView):
+class ClienteDeleteView(PermissionRedirectMixin, DeleteView):
     model = Cliente
     template_name = "Clientes/eliminar.html"
+    permission_required = 'apl_euphoria.delete_cliente'
+    raise_exception = True
 
     def get_success_url(self):
         messages.success(self.request, "Cliente eliminado exitosamente.")

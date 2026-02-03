@@ -396,6 +396,12 @@ html.dark-mode body.dark-mode .btn.btn-warning.btn-xs,
 background-color: #ffc107 !important; /* Pie del panel */
 }
 
+/* Boton restablecer contraseña usuarios*/
+html.dark-mode body.dark-mode .btn.btn-warning,
+.dark-mode .btn.btn-warning{
+background-color: #ffc107 !important; /* Pie del panel */
+}
+
 /* Boton ver detalles pedidos*/
 html.dark-mode body.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle,
 .dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle {
@@ -552,6 +558,11 @@ html.dark-mode body.dark-mode .info-badge.text-center,
 
 html.dark-mode body.dark-mode .info-badge,
 .dark-mode .modal .info-badge {
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .form-container,
+.dark-mode .modal .form-container {
     border: 1px solid #ffffff !important;
 }
 

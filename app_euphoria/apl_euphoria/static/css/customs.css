@@ -1628,7 +1628,6 @@ body.preload * {
   border: 1px solid #f5c6cb;
 }
 
-
 /* === MODO OSCURO - SOBREESCRIBIR TUS GRADIENTES === */
 .dark-mode .navbar-custom {
     background: #161719 !important;
@@ -1837,7 +1836,7 @@ html.dark-mode body.dark-mode .btn * {
     color: #ffffff !important;
 }
 html.dark-mode body.dark-mode .btn-primary {
-    background: linear-gradient(135deg,#161719,#5a52d5) !important;
+    background: linear-gradient(135deg,#102f72,#5a52d5) !important;
     color: #fff !important;
     border: none !important;
 }

@@ -12,7 +12,7 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #3d0066 0%, #1a001f 100%);
+  background: transparent;
 }
 
 /* =================== CONTENEDOR =================== */
@@ -27,14 +27,15 @@ body {
 /* =================== CARD =================== */
 .card {
   width: 100%;
-  max-width: 420px;
+  max-width: 500px;
   background: #fff;
-  border-radius: 15px;
-  padding: 30px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
   align-items: center;
+  border: 1px solid rgba(166, 109, 212, 0.1);
 }
 
 /* =================== LOGO =================== */
@@ -51,8 +52,8 @@ body {
 }
 
 .logo h1 {
-  font-size: 1.3rem;
-  color: #5d0dcf;
+  font-size: 1.5rem;
+  color: #A66DD4;
   font-weight: 700;
   margin-top: 10px;
 }
@@ -76,7 +77,7 @@ form {
   top: 50%;
   left: 12px;
   transform: translateY(-50%);
-  color: rgba(93, 13, 207, 0.5);
+  color: rgba(166, 109, 212, 0.6);
   font-size: 18px;
   pointer-events: none;
   transition: color 0.3s;
@@ -95,20 +96,20 @@ form {
 }
 
 .input-group .input:focus {
-  border-color: #6a11cb;
-  box-shadow: 0 0 6px rgba(106, 17, 203, 0.3);
+  border-color: #A66DD4;
+  box-shadow: 0 0 8px rgba(166, 109, 212, 0.3);
   background: #fff;
 }
 
 .input-group .input::placeholder {
-  color: rgba(93, 13, 207, 0.4);
+  color: rgba(166, 109, 212, 0.5);
   font-weight: 500;
 }
 
 /* Select */
 .select-group select {
   appearance: none;
-  color: rgba(93, 13, 207, 0.7);
+  color: rgba(166, 109, 212, 0.8);
 }
 
 /* Textarea */
@@ -123,7 +124,7 @@ form {
   opacity: 0;
 }
 .input-group .input:focus ~ i {
-  color: #6a11cb;
+  color: #A66DD4;
 }
 
 /* =================== BOTÓN =================== */
@@ -131,12 +132,12 @@ button,
 input[type="submit"],
 .btn {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   border: none;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #6a11cb 0%, #5d0dcf 100%);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #A66DD4 0%, #364F6B 100%);
   color: #fff;
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -147,7 +148,7 @@ button:hover,
 input[type="submit"]:hover,
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(90, 0, 150, 0.3);
+  box-shadow: 0 8px 20px rgba(166, 109, 212, 0.4);
 }
 
 /* =================== FOOTER =================== */

@@ -9,6 +9,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+
+    /* CENTRAR PAGINACIÓN */
+nav .pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.pagination-info {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
   .btn-gradient-primary {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border: none;
@@ -498,8 +511,14 @@
                 {% endif %}
               </td>
               <td>
-                {{ item.venta.id_cliente.nombre_completo|default:"Sin cliente" }}<br>
-                <small class="text-muted">{{ item.venta.id_cliente.user.email|default:"Sin email" }}</small>
+                {{ item.cliente_display }}<br>
+                <small class="text-muted">
+                  {% if item.venta.id_cliente and item.venta.id_cliente.user and item.venta.id_cliente.user.email %}
+                    {{ item.venta.id_cliente.user.email }}
+                  {% else %}
+                    cliente.ocasional@euphoria.local
+                  {% endif %}
+                </small>
               </td>
               <td class="text-center">
                 {% if item.venta.id_pedido_web %}
@@ -555,37 +574,41 @@
                   </span>
 
                 {% else %}
-                  <!-- VENTA PRESENCIAL -->
-                  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
-                          data-venta-id="{{ item.venta.id_venta }}">
-                    <i class="fas fa-eye"></i>
-                  </button>
+ <!-- VENTA PRESENCIAL -->
+  <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
+          data-venta-id="{{ item.venta.id_venta }}">
+    <i class="fas fa-eye"></i>
+  </button>
 
-                  {% if item.puede_editar_eliminar %}
-                    <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
-                       class="btn btn-warning btn-xs me-1">
-                      <i class="fas fa-edit"></i>
-                    </a>
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                       class="btn btn-success btn-xs me-1"
-                       target="_blank">
-                      <i class="fas fa-file-invoice"></i>
-                    </a>
-                    <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
-                       class="btn btn-danger btn-xs">
-                      <i class="far fa-trash-alt"></i>
-                    </a>
-                  {% else %}
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                       class="btn btn-success btn-xs me-1"
-                       target="_blank">
-                      <i class="fas fa-file-invoice"></i>
-                    </a>
-                    <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
-                      <i class="fas fa-lock"></i> Pagada
-                    </span>
-                  {% endif %}
-                {% endif %}
+  {% if perms.apl_euphoria.view_usuario %}
+    <!-- Botón de factura (siempre visible) -->
+    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
+       class="btn btn-success btn-xs me-1"
+       target="_blank"
+       title="Descargar factura">
+      <i class="fas fa-file-invoice"></i>
+    </a>
+
+    <!-- ✅ CONDICIÓN: Solo mostrar editar/eliminar si NO está pagada -->
+    {% if item.venta.estado_pago != 'PA' %}
+      <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
+         class="btn btn-warning btn-xs me-1"
+         title="Editar venta">
+        <i class="fas fa-edit"></i>
+      </a>
+      <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
+         class="btn btn-danger btn-xs"
+         title="Eliminar venta">
+        <i class="far fa-trash-alt"></i>
+      </a>
+    {% else %}
+      <!-- ✅ BADGE solo si está pagada -->
+      <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
+        <i class="fas fa-lock"></i> Pagada
+      </span>
+    {% endif %}
+  {% endif %}
+{% endif %}
               </td>
             </tr>
             {% empty %}
@@ -680,15 +703,16 @@
           </div>
 
           <!-- DIRECCIÓN -->
-          <div class="col-md-6">
-            <div class="detalle-pedido-section">
-              <h6>Dirección de Envío</h6>
-              <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Ciudad:</span><span id="ciudad" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
-            </div>
-          </div>
+<div class="col-md-6">
+    <div class="detalle-pedido-section">
+        <h6>Dirección de Envío</h6>
+        <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
+        <!-- ⭐⭐ CAMBIA "Ciudad" por "Municipio" -->
+        <div class="info-row"><span class="info-label">Municipio:</span><span id="municipio" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
+    </div>
+</div>
 
           <!-- PEDIDO -->
           <div class="col-md-6">
@@ -950,7 +974,7 @@ $(document).ready(function () {
 
                 $('#direccion').text(p.direccion || '—');
                 $('#direccionSecundaria').text(p.direccion_secundaria || '—');
-                $('#ciudad').text(p.ciudad || '—');
+                $('#municipio').text(p.municipio || '—');
                 $('#departamento').text(p.departamento || '—');
                 $('#fechaPedido').text(p.fecha_creacion || '—');
                 $('#metodoPago').text(p.metodo_pago_display || '—');

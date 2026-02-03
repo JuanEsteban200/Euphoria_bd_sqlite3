@@ -21,7 +21,7 @@
 <ul class="sidebar-menu">
     <!-- Dashboard -->
     <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/dashboard/">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
             <span class="nav-icon"><i class="fas fa-home"></i></span>
             <span class="sidebar-text">Dashboard</span>
         </a>
@@ -50,14 +50,17 @@
             <i class="fas fa-chevron-down ms-auto"></i>
         </a>
         <ul class="collapse" id="productosSubmenu">
-            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+        {% if perms.apl_euphoria.view_administrador %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
 
+            {% endif %}
         </ul>
     </li>
 
     <!-- Gestión de Compras y Proveedores -->
+    {% if perms.apl_euphoria.view_compra or perms.apl_euphoria.view_proveedor %}
     <li class="nav-item">
         <a class="nav-link collapsed" data-bs-toggle="collapse" href="#comprasSubmenu" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
             <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
@@ -69,6 +72,7 @@
             <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
         </ul>
     </li>
+    {% endif %}
 
     <!-- Gestión de Personas -->
     <li class="nav-item">
@@ -79,18 +83,24 @@
         </a>
         <ul class="collapse" id="personasSubmenu">
             <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
+            {% if perms.apl_euphoria.view_administrador %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
+            {% endif %}
+        {% if perms.apl_euphoria.view_vendedor %}
             <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
+        {% endif %}
         </ul>
     </li>
 
     <!-- usuarios -->
 
     <li class="nav-item">
+        {% if perms.apl_euphoria.view_administrador %}
         <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
             <span class="nav-icon"><i class='fas fa-address-book'></i></span>
             <span class="sidebar-text">Usuarios</span>
         </a>
+        {% endif %}
     </li>
 
     <!-- Otros -->
@@ -102,7 +112,7 @@
     </li>
 
     <!-- Respaldo (Solo para Superusuarios y Administradores) -->
-    {% if user.is_authenticated and user.is_superuser %}
+    {% if perms.apl_euphoria.view_administrador or is_superuser %}
     <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
             <span class="nav-icon"><i class="fas fa-database"></i></span>

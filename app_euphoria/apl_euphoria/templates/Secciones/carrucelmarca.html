@@ -480,6 +480,15 @@ let touchStartX = 0;
 let touchEndX = 0;
 let autoplayInterval;
 
+// Verificar que las imágenes carguen correctamente
+document.querySelectorAll('.brand-circle img').forEach(img => {
+    img.addEventListener('error', function() {
+        console.error('Error cargando imagen:', this.src);
+        this.style.backgroundColor = '#f0f0f0';
+        this.alt = 'Imagen no disponible';
+    });
+});
+
 function updateCarousel() {
     const track = document.querySelector('.carousel-track');
 
@@ -570,7 +579,14 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-// Inicializar
-updateCarousel();
-startAutoplay();
+// Inicializar cuando el DOM esté listo
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCarousel();
+        startAutoplay();
+    });
+} else {
+    updateCarousel();
+    startAutoplay();
+}
 </script>

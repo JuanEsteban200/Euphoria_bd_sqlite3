@@ -1,0 +1,212 @@
+{% comment %}
+Partial que inserta el dropdown de notificaciones y el JS que:
+- carga `/notifications/list/` por AJAX
+- renderiza la lista
+- en click marca la notificación como leída y redirige guardando en sessionStorage highlight info
+- la plantilla espera que `notifications_list` devuelva `highlight_pk` y `highlight_model` si corresponde
+{% endcomment %}
+
+<div class="dropdown notification-container" id="headerNotifications"
+     data-url="{% url 'apl_euphoria:notifications_list' %}"
+     data-url-mark-read="{% url 'apl_euphoria:notifications_mark_read' %}"
+     data-url-mark-one="{% url 'apl_euphoria:notifications_mark_one_read' 0 %}">
+
+  <!-- Botón -->
+  <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+    <i class="fas fa-bell"></i>
+    <span class="notification-badge" id="notificationBadge">0</span>
+  </button>
+
+  <!-- Dropdown -->
+  <div class="dropdown-menu dropdown-menu-end notification-dropdown" id="notificationDropdown" aria-labelledby="notificationBtn">
+
+    <div class="notification-header">
+      <h6>Notificaciones</h6>
+      <button class="btn-mark-read" id="markAllRead">Marcar todas como leídas</button>
+    </div>
+
+    <div class="notification-list" id="notificationList">
+      <div class="notification-empty">Cargando...</div>
+    </div>
+
+    <div class="notification-footer">
+      <a href="#" id="viewAllNotifications">Ver todas las notificaciones</a>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<script>
+(function () {
+  const header = document.getElementById('headerNotifications');
+  if (!header) return; // defensivo
+  const endpoint = header.dataset.url;
+  const urlMarkRead = header.dataset.urlMarkRead;
+  const urlMarkOneTemplate = header.dataset.urlMarkOne;
+  const badge = document.getElementById('notificationBadge');
+  const list = document.getElementById('notificationList');
+  const markAllBtn = document.getElementById('markAllRead');
+  const dropdown = document.getElementById('notificationDropdown');
+  const btn = document.getElementById('notificationBtn');
+
+  /* ------------------ FETCH NOTIFICATIONS ------------------ */
+  async function fetchNotifications() {
+    try {
+      const res = await fetch(endpoint, { credentials: 'same-origin' });
+
+      if (!res.ok) {
+        if (list) list.innerHTML = `<div class="notification-empty">Error ${res.status}</div>`;
+        if (badge) badge.textContent = "0";
+        return;
+      }
+
+      const data = await res.json();
+      renderNotifications(data.notifications, data.unread_count);
+    } catch (e) {
+      if (list) list.innerHTML = `<div class="notification-empty">Error al cargar</div>`;
+      if (badge) badge.textContent = "0";
+    }
+  }
+
+  /* ------------------ RENDER ------------------ */
+  function renderNotifications(items, unread_count) {
+    if (badge) badge.textContent = unread_count || 0;
+
+    if (!items || items.length === 0) {
+      if (list) list.innerHTML = `<div class="notification-empty">Sin notificaciones</div>`;
+      return;
+    }
+
+    if (!list) return;
+    list.innerHTML = "";
+
+    const modelPaths = {
+      Cliente: "/clientes/",
+      Producto: "/productos/",
+      Venta: "/ventas/",
+      Pedido: "/pedidos/",
+      Compra: "/compras/",
+      Proveedor: "/proveedores/",
+      Promocion: "/promociones/",
+      Pqr: "/pqrs/"
+    };
+
+    items.forEach(n => {
+      const base = modelPaths[n.highlight_model] || "/";
+      const href = n.url ||
+        (n.highlight_pk
+          ? `${base}?highlight_pk=${n.highlight_pk}&highlight_model=${n.highlight_model}`
+          : "#");
+
+      const el = document.createElement("a");
+      el.href = href;
+      el.className = "notification-item" + (n.read ? "" : " unread");
+      el.dataset.notificationId = n.id;
+
+      // icon
+      const icon = document.createElement("div");
+      icon.className = "notification-icon";
+      icon.innerHTML = `<i class="${n.icon || "fas fa-info-circle"}"></i>`;
+
+      // content
+      const content = document.createElement("div");
+      content.className = "notification-content";
+      content.innerHTML = `
+        <div class="notification-title">${escapeHtml(n.title)}</div>
+        <div class="notification-time">${timeAgo(new Date(n.created_at))}</div>
+        <div class="notification-message">${escapeHtml(n.message)}</div>
+      `;
+
+      el.appendChild(icon);
+      el.appendChild(content);
+
+      // CLICK → mark read + redirect
+      el.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+
+        if (!urlMarkOneTemplate) {
+          window.location.href = el.href;
+          return;
+        }
+
+        const markUrl = urlMarkOneTemplate.replace(/0\/?$/, n.id + "/");
+
+        try {
+          await fetch(markUrl, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": getCsrfToken() }
+          });
+        } catch (e) {
+          console.warn('Error marcando notificación como leída', e);
+        }
+
+        window.location.href = el.href;
+      });
+
+      list.appendChild(el);
+    });
+  }
+
+  /* ------------------ HELPERS ------------------ */
+  function getCsrfToken() {
+    const cookie = document.cookie.split(";").find(c => c.trim().startsWith("csrftoken="));
+    return cookie ? cookie.split("=")[1] : "";
+  }
+
+  function escapeHtml(s) {
+    return (s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function timeAgo(date) {
+    const diff = (Date.now() - date.getTime()) / 1000;
+    if (diff < 60) return `${Math.floor(diff)}s`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+    return `${Math.floor(diff / 86400)}d`;
+  }
+
+  /* ------------------ MARK ALL ------------------ */
+  if (markAllBtn) {
+    markAllBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!urlMarkRead) return;
+      try {
+        await fetch(urlMarkRead, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCsrfToken() }
+        });
+        fetchNotifications();
+      } catch (e) {
+        console.warn('Error marcando todas las notificaciones', e);
+      }
+    });
+  }
+
+  /* ------------------ DROPDOWN (Bootstrap maneja show) ------------------ */
+  // Fallback: si bootstrap no está inicializado en header, permitir toggle manualmente
+  if (btn && dropdown) {
+    btn.addEventListener('click', function (e) {
+      // Si Bootstrap Dropdown está presente, no interferimos
+      if (typeof bootstrap !== 'undefined' && bootstrap.Dropdown) return;
+      dropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.remove('show');
+      }
+    });
+  }
+
+  /* ------------------ INIT ------------------ */
+  fetchNotifications();
+})();
+</script>

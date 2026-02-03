@@ -23,7 +23,7 @@ from django.db.models.functions import TruncDate
 # Modelos
 from apl_euphoria.models import (
     Producto, CategoriaProducto, MarcaCosmetico, Promocion, Compra, 
-    Proveedor, Cliente, Administrador, Vendedor, Venta, Pedido, PagoNuevo,User,
+    Proveedor, Cliente, Administrador, Vendedor, Venta, Pedido, PagoNuevo,User,Factura,
     MetodoPago, ConfirmacionPago, EstadoPago, EstadoVentaPago  
 )
 
@@ -1690,7 +1690,167 @@ def exportar_pagos_excel(request):
         response['Content-Disposition'] = 'attachment; filename="error_pagos.xlsx"'
         wb.save(response)
         return response
+    
+ 
+# ====================== EXCEL FACTURAS ======================
+def exportar_facturas_excel(request):
 
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Alignment
+    from datetime import datetime
+    from django.http import HttpResponse
+    from django.db.models import Q, Sum
+    from django.utils import timezone
+    
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Facturas"
+
+    # ========== ENCABEZADOS ==========
+    ws.append(["N° Factura", "Cliente", "Email", "Fecha Emisión", "Estado", "Tipo de Venta", "Total"])
+    
+    # Encabezados en NEGRITA y CENTRADOS
+    for cell in ws[1]:
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center')
+
+    # ========== APLICAR FILTROS ==========
+    facturas = Factura.objects.select_related('venta', 'venta__id_cliente').all()
+    
+    tipo_venta = request.GET.get('tipo_venta', '').strip()
+    fecha_inicio = request.GET.get('fecha_inicio', '').strip()
+    fecha_fin = request.GET.get('fecha_fin', '').strip()
+
+    # Filtro por tipo de venta
+    if tipo_venta:
+        if tipo_venta == 'presencial':
+            facturas = facturas.filter(venta__id_pedido_web__isnull=True)
+        elif tipo_venta == 'pedido':
+            facturas = facturas.filter(venta__id_pedido_web__isnull=False)
+
+    # Filtro por fecha inicio
+    if fecha_inicio:
+        try:
+            fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d')
+            fecha_inicio_obj = timezone.make_aware(fecha_inicio_obj)
+            facturas = facturas.filter(fecha_emision__gte=fecha_inicio_obj)
+        except (ValueError, TypeError):
+            pass
+
+    # Filtro por fecha fin
+    if fecha_fin:
+        try:
+            fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d')
+            fecha_fin_obj = fecha_fin_obj.replace(hour=23, minute=59, second=59)
+            fecha_fin_obj = timezone.make_aware(fecha_fin_obj)
+            facturas = facturas.filter(fecha_emision__lte=fecha_fin_obj)
+        except (ValueError, TypeError):
+            pass
+
+    # Ordenar por fecha descendente
+    facturas = facturas.order_by('-fecha_emision')
+
+    # ========== DATOS ==========
+    for factura in facturas:
+        tipo_venta_texto = "Pedido Web" if factura.venta.id_pedido_web else "Presencial"
+        
+        # IMPORTANTE: Las facturas siempre son "Completadas" porque solo se generan cuando están pagadas
+        # Si tienes un campo 'estado' en el modelo Factura, usar:
+        # estado = factura.estado if hasattr(factura, 'estado') and factura.estado else "Completada"
+        # Pero por defecto, todas las facturas deben ser "Completadas"
+        estado = "Completada"
+        
+        ws.append([
+            factura.numero_factura,
+            factura.nombre_cliente,
+            factura.email or "",
+            factura.fecha_emision.strftime("%d/%m/%Y %H:%M") if factura.fecha_emision else "",
+            estado,  # Siempre "Completada"
+            tipo_venta_texto,
+            float(factura.total)
+        ])
+
+    # ========== RESUMEN FACTURAS ==========
+    summary_start_row = ws.max_row + 2
+    
+    ws.cell(row=summary_start_row, column=1, value="RESUMEN")
+    ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
+    
+    total_facturas = facturas.count()
+    
+    # IMPORTANTE: Todas las facturas están completadas
+    completadas = total_facturas
+    pendientes = 0  # Siempre 0
+    
+    total_facturado = facturas.aggregate(Sum('total'))['total__sum'] or 0
+    
+    ws.cell(row=summary_start_row + 1, column=1, value="Total de facturas")
+    ws.cell(row=summary_start_row + 1, column=2, value=total_facturas)
+    ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
+    
+    ws.cell(row=summary_start_row + 2, column=1, value="Facturas completadas")
+    ws.cell(row=summary_start_row + 2, column=2, value=completadas)
+    ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
+    
+    ws.cell(row=summary_start_row + 3, column=1, value="Facturas pendientes")
+    ws.cell(row=summary_start_row + 3, column=2, value=pendientes)
+    ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
+    
+    ws.cell(row=summary_start_row + 4, column=1, value="Total facturado")
+    ws.cell(row=summary_start_row + 4, column=2, value=float(total_facturado))
+    ws.cell(row=summary_start_row + 4, column=2).font = Font(bold=True)
+    
+    ws.cell(row=summary_start_row + 5, column=1, value="Fecha exportación")
+    ws.cell(row=summary_start_row + 5, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
+    ws.cell(row=summary_start_row + 5, column=1).font = Font(bold=True)
+
+    # ========== NOTA IMPORTANTE ==========
+    summary_start_row = summary_start_row + 7
+    ws.cell(row=summary_start_row, column=1, value="NOTA:")
+    ws.cell(row=summary_start_row, column=1).font = Font(bold=True, color="FF0000", size=11)
+    ws.cell(row=summary_start_row + 1, column=1, value="Las facturas solo se generan cuando el pago está completo.")
+    ws.cell(row=summary_start_row + 2, column=1, value="Por lo tanto, todas las facturas tienen estado 'Completada'.")
+
+    # ========== INFORMACIÓN DE FILTROS APLICADOS ==========
+    summary_start_row = summary_start_row + 4
+    ws.cell(row=summary_start_row, column=1, value="FILTROS APLICADOS")
+    ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=11)
+    
+    filtro_row = summary_start_row + 1
+    if tipo_venta:
+        tipo_texto = "Presencial" if tipo_venta == 'presencial' else "Pedido Web"
+        ws.cell(row=filtro_row, column=1, value="Tipo de Venta")
+        ws.cell(row=filtro_row, column=2, value=tipo_texto)
+        filtro_row += 1
+    
+    if fecha_inicio:
+        ws.cell(row=filtro_row, column=1, value="Fecha inicio")
+        ws.cell(row=filtro_row, column=2, value=fecha_inicio)
+        filtro_row += 1
+    
+    if fecha_fin:
+        ws.cell(row=filtro_row, column=1, value="Fecha fin")
+        ws.cell(row=filtro_row, column=2, value=fecha_fin)
+        filtro_row += 1
+    
+    if not (tipo_venta or fecha_inicio or fecha_fin):
+        ws.cell(row=filtro_row, column=1, value="Ninguno (todas las facturas)")
+
+    # ========== AJUSTAR ANCHO DE COLUMNAS ==========
+    ws.column_dimensions['A'].width = 15
+    ws.column_dimensions['B'].width = 25
+    ws.column_dimensions['C'].width = 25
+    ws.column_dimensions['D'].width = 18
+    ws.column_dimensions['E'].width = 12
+    ws.column_dimensions['F'].width = 15
+    ws.column_dimensions['G'].width = 12
+
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = 'attachment; filename="facturas_euphoria.xlsx"'
+    wb.save(response)
+    return response
 
 # ====================== PDF PRODUCTOS======================
 def exportar_productos_pdf(request):
@@ -2777,7 +2937,7 @@ def exportar_clientes_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo Documento', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
+    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
 
     # Aplicar filtros desde request.GET
     clientes = Cliente.objects.select_related('user').all()
@@ -2823,12 +2983,12 @@ def exportar_clientes_pdf(request):
 
     col_widths = [
         0.6 * inch,
-        1.2 * inch,
+        1.3 * inch,
         1.8 * inch,
-        1.2 * inch,
+        0.9 * inch,
         1.2 * inch,
         1.0 * inch,
-        1.5 * inch,
+        1.8 * inch,
         1.2 * inch,
     ]
 
@@ -4214,3 +4374,234 @@ def exportar_pagos_pdf(request):
         response['Content-Disposition'] = 'attachment; filename="error_pagos.pdf"'
         
         return response
+    
+    # ====================== PDF FACTURAS ======================
+def exportar_facturas_pdf(request):
+    """
+    Exporta facturas a PDF aplicando los filtros seleccionados
+    Filtros: tipo_venta, fecha_inicio, fecha_fin
+    NOTA: Las facturas siempre son "Completadas" porque solo se generan cuando están pagadas
+    """
+    from reportlab.lib.pagesizes import landscape, A4
+    from reportlab.lib import colors
+    from reportlab.lib.units import inch
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.enums import TA_CENTER
+    from datetime import datetime
+    from django.http import HttpResponse
+    from django.db.models import Sum
+    from django.utils import timezone
+    
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="facturas_euphoria.pdf"'
+
+    doc = SimpleDocTemplate(
+        response,
+        pagesize=landscape(A4),
+        rightMargin=30, leftMargin=30,
+        topMargin=40, bottomMargin=30
+    )
+
+    elements = []
+    styles = getSampleStyleSheet()
+
+    # ========== TÍTULO ==========
+    title_style = ParagraphStyle(
+        'Title',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#8B4789'),
+        alignment=TA_CENTER,
+        spaceAfter=10,
+        fontName='Helvetica-Bold'
+    )
+    elements.append(Paragraph("LISTA DE FACTURAS - EUPHORIA", title_style))
+
+    fecha = obtener_fecha_spanish_colombia()
+    subtitle_style = ParagraphStyle(
+        'Subtitle',
+        fontSize=11,
+        textColor=colors.HexColor('#555555'),
+        alignment=TA_CENTER,
+        spaceAfter=20
+    )
+    elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
+    elements.append(Spacer(1, 0.2 * inch))
+
+    # ========== APLICAR FILTROS ==========
+    facturas = Factura.objects.select_related('venta', 'venta__id_cliente').all()
+    
+    tipo_venta = request.GET.get('tipo_venta', '').strip()
+    fecha_inicio = request.GET.get('fecha_inicio', '').strip()
+    fecha_fin = request.GET.get('fecha_fin', '').strip()
+
+    # Filtro por tipo de venta
+    if tipo_venta:
+        if tipo_venta == 'presencial':
+            facturas = facturas.filter(venta__id_pedido_web__isnull=True)
+        elif tipo_venta == 'pedido':
+            facturas = facturas.filter(venta__id_pedido_web__isnull=False)
+
+    # Filtro por fecha inicio
+    if fecha_inicio:
+        try:
+            fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d')
+            fecha_inicio_obj = timezone.make_aware(fecha_inicio_obj)
+            facturas = facturas.filter(fecha_emision__gte=fecha_inicio_obj)
+        except (ValueError, TypeError):
+            pass
+
+    # Filtro por fecha fin
+    if fecha_fin:
+        try:
+            fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d')
+            fecha_fin_obj = fecha_fin_obj.replace(hour=23, minute=59, second=59)
+            fecha_fin_obj = timezone.make_aware(fecha_fin_obj)
+            facturas = facturas.filter(fecha_emision__lte=fecha_fin_obj)
+        except (ValueError, TypeError):
+            pass
+
+    # Ordenar por fecha descendente
+    facturas = facturas.order_by('-fecha_emision')
+
+    # ========== TABLA ==========
+    data = [['N° Factura', 'Cliente', 'Email', 'Fecha Emisión', 'Estado', 'Tipo de Venta', 'Total']]
+    
+    for factura in facturas:
+        tipo_venta_texto = "Pedido Web" if factura.venta.id_pedido_web else "Presencial"
+        
+        # IMPORTANTE: Las facturas siempre son "Completadas" porque solo se generan cuando están pagadas
+        estado = "Completada"
+        
+        data.append([
+            str(factura.numero_factura),
+            factura.nombre_cliente[:30],
+            factura.email[:25] if factura.email else '-',
+            factura.fecha_emision.strftime("%d/%m/%Y") if factura.fecha_emision else '-',
+            estado,  # Siempre "Completada"
+            tipo_venta_texto,
+            f"${float(factura.total):,.2f}"
+        ])
+
+    col_widths = [
+        1.0 * inch,  # N° Factura
+        2.2 * inch,  # Cliente
+        1.8 * inch,  # Email
+        1.4 * inch,  # Fecha Emisión
+        1.2 * inch,  # Estado
+        1.4 * inch,  # Tipo de Venta
+        1.0 * inch   # Total
+    ]
+
+    table = Table(data, colWidths=col_widths, repeatRows=1)
+
+    table_style = TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#DDDDDD")),
+        ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4789")),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#FAF0FA'), colors.white]),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 1), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+        ('ALIGN', (6, 0), (6, -1), 'RIGHT'),  # Alinear totales a la derecha
+    ])
+
+    table.setStyle(table_style)
+    elements.append(table)
+
+    elements.append(Spacer(1, 0.4 * inch))
+
+    # ========== RESUMEN ==========
+    total_facturas = facturas.count()
+    
+    # IMPORTANTE: Todas las facturas están completadas
+    completadas = total_facturas
+    pendientes = 0  # Siempre 0
+    
+    total_facturado = facturas.aggregate(Sum('total'))['total__sum'] or 0
+
+    summary_data = [
+        ['RESUMEN DEL REPORTE'],
+        [f'Total de facturas: {total_facturas}'],
+        [f'Facturas completadas: {completadas}'],
+        [f'Facturas pendientes: {pendientes}'],
+        [f'Total facturado: ${float(total_facturado):,.2f}'],
+    ]
+
+    summary_table = Table(summary_data, colWidths=[5 * inch])
+    summary_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 12),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor("#FAF0FA")),
+        ('FONTSIZE', (0, 1), (-1, -1), 10),
+        ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4789")),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    elements.append(summary_table)
+
+    elements.append(Spacer(1, 0.3 * inch))
+
+
+    # ========== INFORMACIÓN DE FILTROS ==========
+    filtros_text = "<strong>FILTROS APLICADOS:</strong><br/>"
+    
+    if tipo_venta:
+        tipo_texto = "Presencial" if tipo_venta == 'presencial' else "Pedido Web"
+        filtros_text += f"Tipo de Venta: {tipo_texto}<br/>"
+    
+    if fecha_inicio:
+        filtros_text += f"Fecha inicio: {fecha_inicio}<br/>"
+    
+    if fecha_fin:
+        filtros_text += f"Fecha fin: {fecha_fin}<br/>"
+    
+    if not (tipo_venta or fecha_inicio or fecha_fin):
+        filtros_text += "Ninguno (todas las facturas)"
+
+    filtros_style = ParagraphStyle(
+                'Filtros',
+                parent=styles['Normal'],
+                fontSize=10,
+                textColor=colors.HexColor('#666666'),
+                alignment=TA_CENTER,
+                spaceAfter=15
+    )
+    elements.append(Paragraph(filtros_text, filtros_style))
+      
+    # ========== NOTA IMPORTANTE ==========
+    nota_style = ParagraphStyle(
+        name='Nota',
+        fontSize=9,
+        textColor=colors.HexColor('#FF0000'),
+        alignment=TA_CENTER,
+        spaceAfter=10,
+        fontName='Helvetica-Bold'
+    )
+    elements.append(Paragraph("NOTA: Las facturas solo se generan cuando el pago está completo.", nota_style))
+    elements.append(Paragraph("Por lo tanto, todas las facturas tienen estado 'Completada'.", nota_style))
+    
+    elements.append(Spacer(1, 0.2 * inch))
+
+    elements.append(Spacer(1, 0.2 * inch))
+    footer = Paragraph(
+        "© Euphoria - Sistema de Gestión de Belleza | Reporte generado automáticamente",
+        ParagraphStyle(name='Footer', fontSize=9, textColor=colors.grey, alignment=TA_CENTER)
+    )
+    elements.append(footer)
+
+    doc.build(elements)
+    return response

@@ -20,7 +20,10 @@ from reportlab.lib.units import inch
 import os
 from django.contrib.auth.forms import PasswordResetForm
 from django.views.decorators.http import require_POST
+from django.shortcuts import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.db.models import Q
+
 import tempfile
 from io import BytesIO
 from PIL import Image
@@ -168,7 +171,6 @@ def dashboard(request):
         'productos_mas_vendidos': productos_mas_vendidos,
     }
     return render(request, 'dashboard.html', context)
-
 
 
 # --- GENERAR FACTURA PDF ---
@@ -366,13 +368,10 @@ Vencimiento: {fecha_vencimiento}
     if venta.id_cliente and hasattr(venta.id_cliente, 'user') and venta.id_cliente.user:
         cliente_email = getattr(venta.id_cliente.user, 'email', cliente_email) or cliente_email
 
-    if venta.id_cliente:
-        if hasattr(venta.id_cliente, 'telefono') and venta.id_cliente.numero_telefono:
-            cliente_telefono = venta.id_cliente.numero_telefono
-        else:
-            cliente_telefono = "[Teléfono del cliente]"
+    if venta.id_cliente and hasattr(venta.id_cliente, 'numero_telefono') and venta.id_cliente.numero_telefono:
+        cliente_telefono = venta.id_cliente.numero_telefono
     else:
-        cliente_telefono = "[Teléfono del cliente]"
+        cliente_telefono = "No registrado"
 
     cliente_info = f"""
 Nombre: {cliente_nombre}<br/>
@@ -400,7 +399,7 @@ Teléfono: {cliente_telefono}
             subtotal_formateado
         ])
 
-    productos_table = Table(productos_data, colWidths=[90, 140, 70, 100, 100])
+    productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
         # Header morado
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
@@ -453,8 +452,8 @@ Teléfono: {cliente_telefono}
         ('FONTSIZE', (0, 1), (1, 1), 12),
         ('TOPPADDING', (0, 1), (1, 1), 8),
         ('BOTTOMPADDING', (0, 1), (1, 1), 0),
-        ('LEFTPADDING', (0, 0), (-1, -1), 0),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+        ('LEFTPADDING', (0, 0), (-1, -1), 6),  # era 8
+        ('RIGHTPADDING', (0, 0), (-1, -1), 6),  # era 8
     ]))
 
     elements.append(total_table)
@@ -520,7 +519,8 @@ def index(request):
     """
     Vista principal del ecommerce.
     - Pública para cualquier visitante.
-    - Si el usuario está logeado, se asegura de vincular/crear el Cliente.
+    - Si el usuario está logeado Y es CLIENTE, se asegura de vincular/crear el Cliente.
+    - Si es ADMIN o VENDEDOR, NO se crea perfil de cliente.
     """
     context = {
         'form': None,
@@ -530,51 +530,77 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
+        # 🔒 VALIDACIÓN CRÍTICA: Verificar el rol antes de crear cliente
+        from customlogin.models import UserRole
+
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+
+            # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
+                productos = Producto.objects.all()
+                context['productos'] = productos
+                return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+        except UserRole.DoesNotExist:
+            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+
         # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
-
-        # Si no existe, intentar buscar por el email del User en la relación
-        if not cliente and getattr(request.user, 'email', None):
-            cliente = Cliente.objects.filter(user__email=request.user.email).first()
 
         if cliente:
             # Asegurar la relación con el User y sincronizar nombre
             cliente.user = request.user
             cliente.nombre_completo = request.user.get_full_name() or request.user.username
-            # No tocar atributos que no existen en el modelo Cliente (como email o username)
             cliente.save()
         else:
-            # Crear uno nuevo solo con los campos que sí existen en Cliente
-            cliente = Cliente.objects.create(
-                user=request.user,
-                nombre_completo=request.user.get_full_name() or request.user.username,
-                Tipo_documento='',
-                numero_documento=f"TEMP-{request.user.id}",
-                numero_telefono='',
-            )
+            # Solo crear si el usuario tiene rol CLIENTE o no tiene rol definido
+            try:
+                user_role = UserRole.objects.get(user=request.user)
+                if user_role.role == 'CLIENTE':
+                    # Crear uno nuevo solo con los campos que sí existen en Cliente
+                    cliente = Cliente.objects.create(
+                        user=request.user,
+                        nombre_completo=request.user.get_full_name() or request.user.username,
+                        Tipo_documento='',
+                        numero_documento=f"TEMP-{request.user.id}",
+                        numero_telefono='',
+                    )
+                    print(f"✅ [index] Cliente creado para {request.user.username}")
+            except UserRole.DoesNotExist:
+                # Si no tiene rol, crear cliente por defecto
+                cliente = Cliente.objects.create(
+                    user=request.user,
+                    nombre_completo=request.user.get_full_name() or request.user.username,
+                    Tipo_documento='',
+                    numero_documento=f"TEMP-{request.user.id}",
+                    numero_telefono='',
+                )
+                print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
 
-        # Actualizar nombre completo si cambió en el User
-        nuevo_nombre = request.user.get_full_name() or request.user.username
-        if cliente.nombre_completo != nuevo_nombre:
-            cliente.nombre_completo = nuevo_nombre
-            cliente.save()
+        if cliente:
+            # Actualizar nombre completo si cambió en el User
+            nuevo_nombre = request.user.get_full_name() or request.user.username
+            if cliente.nombre_completo != nuevo_nombre:
+                cliente.nombre_completo = nuevo_nombre
+                cliente.save()
 
-        # Procesar formulario solo si está logeado
-        if request.method == 'POST':
-            form = ClienteExtraForm(request.POST, instance=cliente)
-            if form.is_valid():
-                form.save()
-                messages.success(request, "¡Datos actualizados correctamente!")
-                return redirect('index')
+            # Procesar formulario solo si está logeado
+            if request.method == 'POST':
+                form = ClienteExtraForm(request.POST, instance=cliente)
+                if form.is_valid():
+                    form.save()
+                    messages.success(request, "¡Datos actualizados correctamente!")
+                    return redirect('index')
+                else:
+                    messages.error(request, "Por favor corrige los errores en el formulario.")
             else:
-                messages.error(request, "Por favor corrige los errores en el formulario.")
-        else:
-            form = ClienteExtraForm(instance=cliente)
+                form = ClienteExtraForm(instance=cliente)
 
-        context.update({
-            'form': form,
-            'cliente': cliente,
-        })
+            context.update({
+                'form': form,
+                'cliente': cliente,
+            })
 
     # Productos destacados: máximo 8 (4 arriba, 4 abajo en grid)
     from django.db.models import Sum, FloatField
@@ -668,101 +694,7 @@ def comentario_view(request):
     return render(request, 'Pagina_ventas/comentarios.html')
 
 
-def registro(request):
-    if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        password_confirm = request.POST.get('password_confirm')
 
-        if password != password_confirm:
-            return render(request, 'account/login.html', {
-                'error': 'Las contraseñas no coinciden',
-                'show_register': True
-            })
-
-        if User.objects.filter(username=username).exists():
-            return render(request, 'account/login.html', {
-                'error': 'El nombre de usuario ya está en uso',
-                'show_register': True
-            })
-
-        if User.objects.filter(email=email).exists():
-            return render(request, 'account/login.html', {
-                'error': 'El correo electrónico ya está registrado',
-                'show_register': True
-            })
-
-        # Crear el User (el signal se encarga de crear el Cliente)
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password
-        )
-
-        messages.success(request, 'Registro exitoso. Ahora puedes iniciar sesión.')
-        return redirect('login/')
-
-    return render(request, 'account/login.html', {'show_register': True})
-
-
-@login_required
-def completar_datos_cliente(request):
-    """
-    Vista dedicada solo para completar datos (opcional)
-    Puedes usar esta si quieres una página separada
-    """
-    # obtiene o crea el perfil cliente si no existe
-    cliente, created = Cliente.objects.get_or_create(
-        user=request.user,
-        defaults={
-            'nombre_completo': request.user.get_full_name() or request.user.username,
-            'Tipo_documento': '',
-            'numero_documento': f"TEMP-{request.user.id}",
-            'numero_telefono': '',
-        }
-    )
-
-    if request.method == 'POST':
-        form = ClienteExtraForm(request.POST, instance=cliente)
-        if form.is_valid():
-            cliente_actualizado = form.save()
-
-            # Sincronizar con User solo si el modelo Cliente tiene 'email'
-            if hasattr(cliente_actualizado,
-                       'email') and cliente_actualizado.email and cliente_actualizado.email != getattr(request.user,
-                                                                                                       'email', None):
-                request.user.email = cliente_actualizado.email
-                request.user.save()
-
-            messages.success(request, "Datos actualizados correctamente.")
-            return redirect('index')
-        else:
-            messages.error(request, "Por favor corrige los errores.")
-    else:
-        form = ClienteExtraForm(instance=cliente)
-
-    return render(request, 'Pagina_Ventas/completar_datos.html', {
-        'form': form,
-        'cliente': cliente
-    })
-
-
-def logout_view(request):
-    """Cerrar la sesión del usuario y redirigir al index sin requerir login.
-
-    Esta vista puede vincularse a un enlace GET para permitir un cierre de
-    sesión simple desde la interfaz pública.
-    """
-    # usa la función logout importada al inicio del archivo
-    try:
-        logout(request)
-    except Exception:
-        # No queremos que un error al cerrar sesión impida la redirección
-        pass
-    messages.info(request, "Has cerrado sesión.")
-    # Redirigir al index de la app (usar namespace si la app está incluida así)
-    return redirect('apl_euphoria:index')
 
 
 # Vista auxiliar para debugging
@@ -851,7 +783,6 @@ def _mask_email_simple(email):
     except Exception:
         return email
 
-
 @require_POST
 def save_password_reset_email(request):
     """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
@@ -864,7 +795,6 @@ def save_password_reset_email(request):
     request.session['password_reset_email'] = email
     request.session['password_reset_email_masked'] = _mask_email_simple(email)
     return JsonResponse({'status': 'ok'})
-
 
 @require_POST
 def check_reset_email(request):
@@ -896,20 +826,81 @@ def check_reset_email(request):
 
     return JsonResponse({'found': found, 'masked_email': masked})
 
-
 def clear_password_reset_email(request):
     """Limpia las claves de email de restablecimiento en la sesión."""
     request.session.pop('password_reset_email', None)
     request.session.pop('password_reset_email_masked', None)
     return JsonResponse({'status': 'ok'})
 
+# Notificaciones: endpoints JSON usados por el header
+@login_required
+def notifications_list(request):
+    # Trae notificaciones del usuario y globales (user null)
+    qs = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True)).order_by('-created_at')[:20]
+    data = []
+    from urllib.parse import urlparse, parse_qs
+    for n in qs:
+        # Extraer parámetros de query si la url los tiene (convención: highlight_pk, highlight_model)
+        highlight_pk = None
+        highlight_model = None
+        try:
+            if n.url:
+                parsed = urlparse(n.url)
+                qs_parsed = parse_qs(parsed.query)
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id')
+                if hp:
+                    highlight_pk = hp[0]
+                hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
+                if hm:
+                    highlight_model = hm[0]
+        except Exception:
+            highlight_pk = None
+            highlight_model = None
 
-# Vista de debugging para inspeccionar la sesión (temporal)
-def debug_reset_email(request):
-    """Devuelve el valor actual de la clave en sesión (raw y masked). Útil para depurar."""
-    raw = request.session.get('password_reset_email')
-    masked = request.session.get('password_reset_email_masked')
-    return HttpResponse(f"raw={raw!r} masked={masked!r}")
+        data.append({
+            'id': n.id,
+            'title': n.title,
+            'message': n.message,
+            'url': n.url,
+            'icon': n.icon,
+            'level': n.level,
+            'read': n.read,
+            'created_at': n.created_at.isoformat(),
+            'highlight_pk': highlight_pk,
+            'highlight_model': highlight_model,
+        })
+    unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
+    return JsonResponse({'notifications': data, 'unread_count': unread_count})
+
+@require_POST
+@login_required
+def notifications_mark_read(request):
+    Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).update(read=True)
+    return JsonResponse({'ok': True})
+
+@require_POST
+@login_required
+def notifications_mark_one_read(request, pk):
+    try:
+        n = Notification.objects.get(pk=pk)
+    except Notification.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+    if n.user is None or n.user == request.user:
+        n.read = True
+        n.save(update_fields=['read'])
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False}, status=403)
+
+# Helper para crear notificaciones desde código
+def create_notification(title, message='', user=None, url='', level='info', icon='fas fa-info-circle'):
+    Notification.objects.create(
+        user=user,
+        title=title,
+        message=message,
+        url=url,
+        level=level,
+        icon=icon
+    )
 
 
 
@@ -1362,3 +1353,4 @@ Teléfono: {pedido_web.telefono}
     except Exception as e:
         print(f"Error generando PDF: {e}")
         return None
+

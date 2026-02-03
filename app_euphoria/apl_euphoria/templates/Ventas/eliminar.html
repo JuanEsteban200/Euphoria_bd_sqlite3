@@ -1,4 +1,10 @@
 {% extends "body.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
+{% endblock %}
+
 {% block content %}
 
 <style>
@@ -44,15 +50,15 @@
   </div>
   <div class="modal-delete-body">
     <div class="text-center fw-bold mb-4">¿Estás seguro de eliminar permanentemente esta venta?</div>
-    
+
     <div style="margin-bottom: 10px;"><strong>ID:</strong> {{ object.id_venta }}</div>
     <div style="margin-bottom: 10px;">
-      <strong>Vendedor:</strong> 
+      <strong>Vendedor:</strong>
       {% if object.id_vendedor %}{{ object.id_vendedor.nombre_completo }}{% else %}<span class="text-muted">Venta Web</span>{% endif %}
     </div>
     <div style="margin-bottom: 10px;"><strong>Cliente:</strong> {{ object.id_cliente.nombre_completo|default:"Sin cliente" }}</div>
     <div style="margin-bottom: 10px;">
-      <strong>Método de pago:</strong> 
+      <strong>Método de pago:</strong>
       {% if object.id_pedido_web %}
         {{ object.id_pedido_web.get_metodo_pago_display }}
       {% else %}
@@ -60,7 +66,7 @@
       {% endif %}
     </div>
     <div style="margin-bottom: 10px;">
-      <strong>Tipo:</strong> 
+      <strong>Tipo:</strong>
       {% if object.id_pedido_web %}<span class="badge bg-info">Pedido Web</span>
       {% elif object.id_pedido %}<span class="badge bg-primary">Por Pedido</span>
       {% else %}<span class="badge bg-success">Presencial</span>{% endif %}
