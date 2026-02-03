@@ -8,6 +8,9 @@ from django.utils.decorators import method_decorator
 from apl_euphoria.forms import UserAdminForm
 from django.db.models import Q
 from django.http import JsonResponse
+import string
+# Agregar esta importación
+from django.utils.crypto import get_random_string
 
 
 def superuser_or_admin_required(user):
@@ -184,6 +187,8 @@ def toggle_user_active(request, pk):
     return redirect('apl_euphoria:usuarios_lista')
 
 
+
+
 from django.utils.crypto import get_random_string
 import string
 
@@ -206,6 +211,7 @@ def reset_user_password(request, pk):
         'Contraseña restablecida. Se mostrará temporalmente en la edición del usuario.'
     )
     return redirect('apl_euphoria:usuario_editar', pk=pk)
+
 @login_required
 @user_passes_test(superuser_or_admin_required)
 def user_delete(request, pk):

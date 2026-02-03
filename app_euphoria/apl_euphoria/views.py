@@ -170,7 +170,6 @@ def dashboard(request):
     return render(request, 'dashboard.html', context)
 
 
-
 # --- GENERAR FACTURA PDF ---
 def generar_factura_pdf(request, venta_id):
     """

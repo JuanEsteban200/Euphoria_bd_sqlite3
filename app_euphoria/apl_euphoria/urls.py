@@ -192,6 +192,7 @@ urlpatterns = [
     path('exportar/ventas/excel/', login_required(views_export.exportar_ventas_excel), name='exportar_ventas_excel'),
     path('exportar/pedidos/excel/', views_export.exportar_pedidos_excel, name='exportar_pedidos_excel'),
     path('exportar/pagos/excel/', views_export.exportar_pagos_excel, name='exportar_pagos_excel'),
+    path('exportar/facturas/excel/', views_export.exportar_facturas_excel, name='exportar_facturas_excel'),
 
     path('exportar/CategoriaProducto/pdf/', views_export.exportar_categorias_pdf, name='exportar_categorias_pdf'),
     path('exportar/MarcaCosmetico/pdf/', views_export.exportar_marcas_pdf, name='exportar_marcas_pdf'),
@@ -205,6 +206,7 @@ urlpatterns = [
     path('exportar/ventas/pdf/', login_required(views_export.exportar_ventas_pdf), name='exportar_ventas_pdf'),
     path('exportar/pedidos/pdf/', views_export.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
     path('exportar/pagos/pdf/', views_export.exportar_pagos_pdf, name='exportar_pagos_pdf'),
+    path('exportar/facturas/pdf/', views_export.exportar_facturas_pdf, name='exportar_facturas_pdf'),
 
     # Administradores
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),

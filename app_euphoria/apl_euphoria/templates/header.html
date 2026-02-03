@@ -292,7 +292,6 @@ body.dark-mode,
 }
 .dark-mode .notification-footer {
    background-color: #212329ff !important;
-
 }
 
 .dark-mode .notification-footer a {
@@ -302,7 +301,15 @@ body.dark-mode,
 .dark-mode .notification-footer a:hover {
     color: #d0d6ff !important;
 }
-                </style>
+
+.notification-icon i{
+    color: #161719 !important;
+}
+
+.notification-time{
+    color: #161719 !important;
+}
+</style>
                 <!-- Sección izquierda: Toggle y título de página -->
                 <div class="page-title">
                     <button class="btn btn-menu-toggle" title="Menu" id="sidebarToggle" aria-label="Menú">
@@ -680,6 +687,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.querySelectorAll('.notification-icon i').forEach(function (el) {
                     el.textContent = '🔔'; // fallback simple
                     el.className = '';
+                   
                     el.style.fontSize = '16px';
                     el.style.lineHeight = '1';
                 });
