@@ -714,6 +714,10 @@ class VentaDeleteView(DeleteView):
             return redirect(f"{reverse_lazy('apl_euphoria:venta_lista')}?alert_type=error&alert_message=No+se+puede+eliminar+una+venta+ya+pagada")
         return super().dispatch(request, *args, **kwargs)
 
+    def get_success_url(self):
+        messages.success(self.request, "Venta eliminada exitosamente.")
+        return reverse_lazy('apl_euphoria:venta_lista')
+
     def delete(self, request, *args, **kwargs):
         try:
             with transaction.atomic():
