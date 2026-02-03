@@ -54,10 +54,9 @@
             <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
-
-            {% endif %}
         </ul>
     </li>
+        {% endif %}
 
     <!-- Gestión de Compras y Proveedores -->
     {% if perms.apl_euphoria.view_compra or perms.apl_euphoria.view_proveedor %}

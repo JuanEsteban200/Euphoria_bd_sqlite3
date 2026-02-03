@@ -130,8 +130,17 @@ class PedidoCarrito(models.Model):
     email = models.EmailField()
     direccion = models.CharField(max_length=255)
     direccion_secundaria = models.CharField(max_length=255, blank=True, null=True, help_text="Dirección secundaria (opcional)")
-    ciudad = models.CharField(max_length=100)
-    departamento = models.CharField(max_length=100)
+    
+    # 🔹 CAMBIO: Departamento y Municipio separados
+    departamento = models.CharField(max_length=100, verbose_name="Departamento")
+    municipio = models.CharField(
+        max_length=100, 
+        verbose_name="Municipio/Ciudad",
+        default="Sin especificar",  # 🔹 VALOR POR DEFECTO
+        blank=True,  # 🔹 Permite vacío temporalmente
+        null=True    # 🔹 Permite nulo temporalmente
+    )
+    
     codigo_postal = models.CharField(max_length=10, blank=True, null=True)
     notas = models.TextField(blank=True, null=True)
 
@@ -172,6 +181,11 @@ class PedidoCarrito(models.Model):
         if not self.numero_pedido:
             import uuid
             self.numero_pedido = f"PED-{uuid.uuid4().hex[:8].upper()}"
+        
+        # 🔹 Para compatibilidad con datos existentes que usan 'ciudad'
+        if not self.municipio and hasattr(self, 'ciudad'):
+            self.municipio = self.ciudad
+        
         super().save(*args, **kwargs)
 
 

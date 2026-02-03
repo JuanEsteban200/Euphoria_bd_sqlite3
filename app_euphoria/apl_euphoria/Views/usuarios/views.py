@@ -189,6 +189,9 @@ def toggle_user_active(request, pk):
 
 
 
+from django.utils.crypto import get_random_string
+import string
+
 @login_required
 @user_passes_test(superuser_or_admin_required)
 def reset_user_password(request, pk):
