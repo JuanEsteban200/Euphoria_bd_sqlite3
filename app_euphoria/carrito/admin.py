@@ -77,7 +77,7 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         'estado_pago',           # FILTRO POR ESTADO DE PAGO
         'estado_envio',
         'empresa_envio',
-        'ciudad',
+        'departamento',          # 🔹 CAMBIO: 'ciudad' por 'departamento' (o 'municipio')
         'fecha_creacion',
         'metodo_pago'
     )
@@ -87,7 +87,9 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         'email',
         'telefono',
         'cliente__nombre_completo',
-        'numero_guia'
+        'numero_guia',
+        'departamento',          # 🔹 AGREGAR departamento a búsqueda
+        'municipio'              # 🔹 AGREGAR municipio a búsqueda
     )
     readonly_fields = (
         'numero_pedido',
@@ -108,7 +110,7 @@ class PedidoCarritoAdmin(admin.ModelAdmin):
         }),
         ('Datos de Envío', {
             'fields': ('empresa_envio', 'numero_guia', 'direccion', 'direccion_secundaria',
-                       'ciudad', 'departamento', 'codigo_postal')
+                       'departamento', 'municipio', 'codigo_postal')  # 🔹 CAMBIO: 'ciudad' por 'municipio'
         }),
         ('Detalles del Pedido', {
             'fields': ('total', 'requiere_factura_fisica', 'notas', 'comprobante')

@@ -89,8 +89,7 @@ def generar_factura_automatica_pedido(pedido, request=None):
 
         # Preparar datos de factura
         cliente = getattr(pedido, 'cliente', None)
-        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo',
-                                                                         'Cliente no registrado')
+        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
         email = None
         if hasattr(pedido, 'email') and pedido.email:
             email = pedido.email
@@ -197,7 +196,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_inicio.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-
+                    
                 from_date = timezone.datetime(year, month, day, 0, 0, 0)
                 # Asegurarnos de que tenga zona horaria
                 from_date = timezone.make_aware(from_date, timezone.get_current_timezone())
@@ -217,7 +216,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_fin.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-
+                    
                 to_date = timezone.datetime(year, month, day, 23, 59, 59)
                 # Asegurarnos de que tenga zona horaria
                 to_date = timezone.make_aware(to_date, timezone.get_current_timezone())
@@ -300,11 +299,11 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
         context['per_page'] = self.request.GET.get('per_page', '10')
-
+        
         # === CONVERTIR FECHAS AL FORMATO HTML5 (YYYY-MM-DD) SI VIENEN EN OTRO FORMATO ===
         fecha_inicio = self.request.GET.get('fecha_inicio', '')
         fecha_fin = self.request.GET.get('fecha_fin', '')
-
+        
         if fecha_inicio:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_inicio:
@@ -317,7 +316,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                 context['fecha_inicio_formateada'] = fecha_inicio
         else:
             context['fecha_inicio_formateada'] = ''
-
+            
         if fecha_fin:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_fin:
@@ -503,7 +502,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # ===================================================================
                 # FACTURA AUTOMÁTICA + CORREO (FACTURA 100% IGUAL A LA DE VENTAS)
                 # ===================================================================
-                if (pedido.numero_guia and pedido.empresa_envio and
+                if (pedido.numero_guia and pedido.empresa_envio and 
                     pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
                     print("→ CONDICIONES CUMPLIDAS → GENERANDO FACTURA AUTOMÁTICA")
@@ -541,12 +540,34 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         style_notes = ParagraphStyle('Notes', parent=styles['Normal'], fontSize=9, leading=12)
                         style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
 
-                        # Logo
-                        logo_path = os.path.join('static', 'img-pagina', 'logo index.png')
-                        if os.path.exists(logo_path):
-                            img = Image(logo_path, width=200, height=65)
-                            img.hAlign = 'CENTER'
-                            elements.append(img)
+                        # Logo: usar la función encontrar_logo() de la app principal si está disponible
+                        logo_path = None
+                        try:
+                            from apl_euphoria.views import encontrar_logo
+                            logo_path = encontrar_logo()
+                        except Exception:
+                            # Si no se puede importar, intentar rutas relativas conocidas
+                            posibles = [
+                                os.path.join('static', 'img-pagina', 'logo index.png'),
+                                os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
+                                os.path.join('static', 'img', 'logo.png'),
+                            ]
+                            for p in posibles:
+                                if os.path.exists(p):
+                                    logo_path = p
+                                    break
+
+                        if logo_path and os.path.exists(logo_path):
+                            try:
+                                img = Image(logo_path, width=200, height=65)
+                                img.hAlign = 'CENTER'
+                                elements.append(img)
+                                elements.append(Spacer(1, 8))
+                            except Exception as e:
+                                print(f"Error cargando logo {logo_path}: {e}")
+                        else:
+                            # Mantener diseño si no hay logo
+                            elements.append(Paragraph("EUPHORIA", style_title))
                             elements.append(Spacer(1, 8))
 
                         # Título
@@ -704,11 +725,11 @@ def crear_venta_desde_pedido(pedido_carrito):
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
-
+        
         # Cambiamos el estado activo
         pedido.activo = not pedido.activo
         pedido.save(update_fields=['activo'])
-
+        
         accion = "reactivado" if pedido.activo else "desactivado"
         messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')
@@ -819,8 +840,8 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'email': pedido.email or (pedido.cliente.email if getattr(pedido, 'cliente', None) else ''),
             'direccion': pedido.direccion or '',
             'direccion_secundaria': pedido.direccion_secundaria or '',
-            'ciudad': pedido.ciudad or '',
             'departamento': pedido.departamento or '',
+            'municipio': pedido.municipio or '',  # ⭐⭐ ESTE ES EL CAMPO CORRECTO
             'codigo_postal': pedido.codigo_postal or '',
             'notas': pedido.notas or '',
             'total': float(total),
