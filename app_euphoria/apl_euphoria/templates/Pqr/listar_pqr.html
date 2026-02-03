@@ -19,7 +19,9 @@
         <tr>
           <th>Id pqr</th>
           <th>Cliente</th>
+            <th>Tipo solicitud</th>
           <th>Descripcion</th>
+        <th>Estado</th>
           <th>correo_cliente</th>
             {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr %}
           <th>Acciones</th>
@@ -31,7 +33,27 @@
         <tr>
           <td>{{ pqr.id_pqr }}</td>
           <td>{{ pqr.nombre }}</td>
+            <td class="text-center">
+                <span class="badge
+                    {% if pqr.tipo_solicitud == 'PETICION' %}bg-info
+                    {% elif pqr.tipo_solicitud == 'QUEJA' %}bg-warning text-dark
+                    {% elif pqr.tipo_solicitud == 'RECLAMO' %}bg-danger
+                    {% elif pqr.tipo_solicitud == 'SUGERENCIA' %}bg-success
+                    {% else %}bg-secondary
+                    {% endif %}">
+                    {{ pqr.get_tipo_solicitud_display }}
+                </span>
+            </td>
           <td>{{ pqr.comentario }}</td>
+        <td class="text-center">
+    <span class="badge
+        {% if pqr.estado == 'PENDIENTE' %}bg-warning text-dark
+        {% elif pqr.estado == 'EN_PROCESO' %}bg-info
+        {% elif pqr.estado == 'RESPONDIDO' %}bg-success
+        {% endif %}">
+        {{ pqr.get_estado_display }}
+    </span>
+</td>
           <td>{{ pqr.correo_cliente }}</td>
           <!-- Botones de acción -->
             {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr%}

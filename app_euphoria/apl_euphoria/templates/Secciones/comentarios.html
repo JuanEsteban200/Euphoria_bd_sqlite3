@@ -1,0 +1,85 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css-pagina/comentarios.css' %}">
+
+<section id="seccion-pqr">
+  <div class="pqr-container">
+    <div class="pqr-card">
+      <div class="pqr-logo">
+        <img src="{% static 'img-pagina/logo_empresa-removebg-preview.png' %}" alt="logo">
+        <h1>Envíanos tu mensaje</h1>
+        <p class="subtitle">¿Tienes una duda, queja o sugerencia? Estamos para ayudarte.</p>
+      </div>
+
+      <!-- Mensajes de Django -->
+      {% if messages %}
+        <div class="messages-container">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" id="pqrForm" action="{% url 'apl_euphoria:enviar_pqr' %}">
+        {% csrf_token %}
+
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" name="nombre" class="input" placeholder="Nombre" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" name="correo_cliente" class="input" placeholder="Correo electrónico" required />
+        </div>
+
+        <div class="input-group select-group">
+          <i class="fas fa-star"></i>
+          <select name="tipo_solicitud" class="input" required>
+            <option value="" disabled selected>Tipo de mensaje</option>
+            <option value="PETICION">Petición</option>
+            <option value="QUEJA">Queja</option>
+            <option value="RECLAMO">Reclamo</option>
+            <option value="SUGERENCIA">Sugerencia</option>
+          </select>
+        </div>
+
+        <div class="input-group textarea-group">
+          <i class="fas fa-comment"></i>
+          <textarea name="comentario" class="input textarea"
+              placeholder="Cuéntanos en detalle cómo podemos ayudarte..." rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span id="btnText">Enviar mensaje</span>
+          <span id="btnSpinner" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i> Enviando...
+          </span>
+        </button>
+      </form>
+
+      <div class="pqr-footer">
+        <p>designed by Euphoria</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('pqrForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const btnSpinner = document.getElementById('btnSpinner');
+
+  if (form && submitBtn) {
+    form.addEventListener('submit', function(e) {
+      btnText.style.display = 'none';
+      btnSpinner.style.display = 'inline';
+      submitBtn.disabled = true;
+      console.log('✅ Formulario PQR enviado');
+    });
+  }
+});
+</script>

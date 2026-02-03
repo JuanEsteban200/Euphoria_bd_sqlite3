@@ -15,7 +15,7 @@ from io import BytesIO
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportLabImage  
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportLabImage
 from reportlab.lib.units import inch
 import os
 from django.contrib.auth.forms import PasswordResetForm
@@ -42,12 +42,12 @@ def encontrar_logo():
         os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
         os.path.join('static', 'img-pagina', 'logo index.png'),
     ]
-    
+
     for path in posibles_logos:
         if os.path.exists(path):
             print(f"✅ Logo encontrado en: {path}")  # Para debug
             return path
-    
+
     print("❌ No se encontró el logo")  # Para debug
     return None
 
@@ -278,7 +278,7 @@ def generar_factura_pdf(request, venta_id):
 
     # ===== LOGO - USANDO LA FUNCIÓN AUXILIAR =====
     logo_path = encontrar_logo()
-    
+
     logo_displayed = False
     if logo_path and os.path.exists(logo_path):
         try:
@@ -527,6 +527,46 @@ def index(request):
     cliente = None
 
     if request.user.is_authenticated:
+        # 🔒 VALIDACIÓN CRÍTICA: Verificar el rol antes de crear cliente
+        from customlogin.models import UserRole
+
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+
+            # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
+
+                # Preparar productos para admin/vendedor (igual que para clientes)
+                from django.db.models import Sum, FloatField
+                from django.db.models.functions import Coalesce
+
+                productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
+
+                # Productos más vendidos
+                productos_mas_vendidos = (
+                    Producto.objects.filter(estado='A')
+                    .annotate(
+                        total_vendido=Coalesce(
+                            Sum('detalles__cantidad'),
+                            0,
+                            output_field=FloatField()
+                        )
+                    )
+                    .filter(total_vendido__gt=0)
+                    .order_by('-total_vendido')[:8]
+                )
+
+                context.update({
+                    'productos': productos,
+                    'productos_destacados': productos,
+                    'productos_mas_vendidos': productos_mas_vendidos,
+                })
+
+                return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
+        except UserRole.DoesNotExist:
+            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+
         # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
 
@@ -589,11 +629,11 @@ def productos(request):
 
 
 def ubicacion(request):
-    return render(request, 'Pagina_ventas/ubicacion.html')
+    return render(request, 'Pagina_ventas/templates/Secciones/ubicacion.html')
 
 
 def comentario_view(request):
-    return render(request, 'Pagina_ventas/comentarios.html')
+    return render(request, 'Pagina_ventas/templates/Secciones/comentarios.html')
 
 
 def registro(request):
@@ -899,7 +939,7 @@ def generar_factura_pedido_web_pdf(request, venta_id):
 
     # ===== LOGO - USANDO LA FUNCIÓN AUXILIAR =====
     logo_path = encontrar_logo()
-    
+
     logo_displayed = False
     if logo_path and os.path.exists(logo_path):
         try:
@@ -1045,7 +1085,7 @@ def generar_factura_pedido_pdf(request, pedido_id):
 
     # ===== LOGO - USANDO LA FUNCIÓN AUXILIAR =====
     logo_path = encontrar_logo()
-    
+
     logo_found = False
     if logo_path and os.path.exists(logo_path):
         try:
@@ -1057,7 +1097,7 @@ def generar_factura_pedido_pdf(request, pedido_id):
         except Exception as e:
             print(f"Error cargando logo {logo_path}: {e}")
             pass
-    
+
     if not logo_found:
         elements.append(Paragraph("EUPHORIA", ParagraphStyle('Title', fontSize=28, alignment=1,
                                                              textColor=colors.HexColor("#8148c0"))))
@@ -1135,20 +1175,20 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib import colors
     import os
-    
+
     venta = get_object_or_404(Venta, id_venta=venta_id)
     pedido_web = venta.id_pedido_web
     if not pedido_web:
         return None
-    
+
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
     elements = []
     styles = getSampleStyleSheet()
-    
+
     color_morado_header = colors.HexColor("#6A3969")
     color_borde = colors.HexColor('#CCCCCC')
-    
+
     style_factura_title = ParagraphStyle('FacturaTitle', parent=styles['Title'], fontSize=20, textColor=colors.black,
                                          spaceAfter=7, alignment=1, fontName='Helvetica-Bold')
     style_factura_info = ParagraphStyle('FacturaInfo', parent=styles['Normal'], fontSize=10, textColor=colors.black,
@@ -1162,7 +1202,7 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
     style_notes = ParagraphStyle('NotesStyle', parent=styles['Normal'], fontSize=9, leading=12)
     style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9,
                                    textColor=colors.HexColor('#8B4789'), alignment=2)
-    
+
     # LOGO - usar la función auxiliar encontrar_logo() (resuelve rutas absolutas y relativas)
     logo_path = encontrar_logo()
     logo_displayed = False
@@ -1180,7 +1220,7 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
         # Si no hay logo, mostrar un título simple para mantener el diseño
         elements.append(Paragraph("EUPHORIA", style_factura_title))
         elements.append(Spacer(1, 8))
-    
+
     # TÍTULO
     elements.append(Paragraph("FACTURA DE PEDIDO", style_factura_title))
     numero_factura = f"F-{str(venta.id_venta).zfill(6)}"
@@ -1188,15 +1228,15 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
     elements.append(Paragraph(f"Número: {numero_factura} | Fecha: {fecha_formateada}", style_factura_info))
     elements.append(Paragraph("<b>Tipo:</b> Pedido por Página Web", style_factura_info))
     elements.append(Spacer(1, 15))
-    
+
     # LÍNEA DIVISORIA
     elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0, 0), (0, 0), 1, color_borde)]))
     elements.append(Spacer(1, 12))
-    
+
     # DATOS DEL PEDIDO
     elements.append(Paragraph("DATOS DEL PEDIDO", style_section_title))
     elements.append(Spacer(1, 4))
-    
+
     pedido_info = f"""
 Número Pedido: {pedido_web.numero_pedido}<br/>
 Fecha Pedido: {pedido_web.fecha_creacion.strftime('%d/%m/%Y %H:%M')}<br/>
@@ -1207,17 +1247,17 @@ Método de pago: {pedido_web.get_metodo_pago_display()}<br/>
 Empresa de envío: {pedido_web.empresa_envio or '—'}<br/>
 Número de guía: {pedido_web.numero_guia or 'Pendiente'}
     """
-    
+
     table_data = [[Paragraph(pedido_info.strip(), style_normal), Paragraph(pedido_info_derecha.strip(), style_normal)]]
     table = Table(table_data, colWidths=[250, 250])
     table.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP')]))
     elements.append(table)
     elements.append(Spacer(1, 15))
-    
+
     # DATOS DEL CLIENTE
     elements.append(Paragraph("DATOS DEL CLIENTE", style_section_title))
     elements.append(Spacer(1, 4))
-    
+
     cliente_info = f"""
 Nombre: {pedido_web.cliente.nombre_completo}<br/>
 Email: {pedido_web.email}<br/>
@@ -1225,7 +1265,7 @@ Teléfono: {pedido_web.telefono}
     """
     elements.append(Paragraph(cliente_info.strip(), style_normal))
     elements.append(Spacer(1, 15))
-    
+
     # PRODUCTOS
     productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
     for d in pedido_web.detalles.all():
@@ -1236,7 +1276,7 @@ Teléfono: {pedido_web.telefono}
             f"{d.precio_unitario:.2f}",
             f"{d.subtotal:.2f}"
         ])
-    
+
     productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
@@ -1247,7 +1287,7 @@ Teléfono: {pedido_web.telefono}
     ]))
     elements.append(productos_table)
     elements.append(Spacer(1, 15))
-    
+
     # TOTAL
     total_table = Table([['', ''], ['Total:', f"${venta.total:,.2f}"]], colWidths=[400, 100])
     total_table.setStyle(TableStyle([
@@ -1258,15 +1298,15 @@ Teléfono: {pedido_web.telefono}
     ]))
     elements.append(total_table)
     elements.append(Spacer(1, 25))
-    
+
     # NOTAS Y EMPRESA
     notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
     empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
-    
+
     footer = Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220])
     footer.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT')]))
     elements.append(footer)
-    
+
     # BORDE ROSA DELGADO
     def _draw_border(canvas, doc):
         canvas.saveState()
@@ -1274,7 +1314,7 @@ Teléfono: {pedido_web.telefono}
         canvas.setLineWidth(2)
         canvas.rect(30, 30, 522, 728, stroke=1, fill=0)
         canvas.restoreState()
-    
+
     try:
         doc.build(elements, onFirstPage=_draw_border, onLaterPages=_draw_border)
         buffer.seek(0)

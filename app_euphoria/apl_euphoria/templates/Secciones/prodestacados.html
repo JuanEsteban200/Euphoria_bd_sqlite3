@@ -58,7 +58,7 @@
                             <i class="fas fa-times-circle"></i> Sin Cantidades
                         </button>
                     {% endif %}
-                    <a href="{% url 'apl_euphoria:producto_detalle_page' producto.id_producto %}" class="btn btn-view">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="btn btn-view">
                         <i class="fas fa-eye"></i> Ver
                     </a>
                 </div>
@@ -133,7 +133,7 @@
 
     <!-- Botón para ver todos los productos -->
     <div class="view-all-container">
-        <a href="{% url 'apl_euphoria:productos' %}" class="btn-view-all">
+        <a href="{% url 'productos' %}" class="btn-view-all">
             <span>Ver mas</span>
             <i class="fas fa-arrow-right"></i>
         </a>

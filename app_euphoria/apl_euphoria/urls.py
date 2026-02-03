@@ -242,11 +242,7 @@ urlpatterns = [
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
-    path('productos/ventas/', pagina_ventas, name='pagina_ventas'),
-    path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
-    path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
-    path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
-    path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
+
 
     # Pedidos
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -367,7 +363,7 @@ urlpatterns = [
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
     # Tienda
-    path('productos/tienda/', views.productos, name='productos'),
+
 ]
 
 # Extra small endpoints

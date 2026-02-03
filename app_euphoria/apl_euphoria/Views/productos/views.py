@@ -391,7 +391,7 @@ def producto_cambiar_estado(request, pk):
 
 
 def ubicacion(request):
-    return render(request, 'Pagina_Ventas/ubicacion.html')
+    return render(request, 'Pagina_Ventas/../../templates/Secciones/ubicacion.html')
 
 
 # Funciones de exportación
