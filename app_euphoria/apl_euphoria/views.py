@@ -543,8 +543,33 @@ def index(request):
             # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
             if user_role.role in ['ADMIN', 'VENDEDOR']:
                 print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
-                productos = Producto.objects.all()
-                context['productos'] = productos
+
+                # Preparar productos para admin/vendedor (igual que para clientes)
+                from django.db.models import Sum, FloatField
+                from django.db.models.functions import Coalesce
+
+                productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
+
+                # Productos más vendidos
+                productos_mas_vendidos = (
+                    Producto.objects.filter(estado='A')
+                    .annotate(
+                        total_vendido=Coalesce(
+                            Sum('detalles__cantidad'),
+                            0,
+                            output_field=FloatField()
+                        )
+                    )
+                    .filter(total_vendido__gt=0)
+                    .order_by('-total_vendido')[:8]
+                )
+
+                context.update({
+                    'productos': productos,
+                    'productos_destacados': productos,
+                    'productos_mas_vendidos': productos_mas_vendidos,
+                })
+
                 return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
         except UserRole.DoesNotExist:
             print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")

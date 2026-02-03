@@ -597,12 +597,33 @@ def checkout(request):
         messages.warning(request, 'Tu carrito está vacío')
         return redirect('index')
 
-    # Validar que existe un cliente asociado
+        # Validar que existe un cliente asociado o crear uno temporal para ADMIN/VENDEDOR
     try:
         cliente = Cliente.objects.get(user=request.user)
     except Cliente.DoesNotExist:
-        messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
-        return redirect('index')
+        # Verificar si el usuario es ADMIN o VENDEDOR
+        from customlogin.models import UserRole
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                # Crear un cliente temporal para ADMIN/VENDEDOR si quieren hacer una compra de prueba
+                cliente, created = Cliente.objects.get_or_create(
+                    user=request.user,
+                    defaults={
+                        'nombre_completo': request.user.get_full_name() or request.user.username,
+                        'Tipo_documento': 'CC',
+                        'numero_documento': f"ADMIN-{request.user.id}",
+                        'numero_telefono': '0000000000',
+                    }
+                )
+                if created:
+                    messages.info(request, 'Se ha creado un perfil temporal para realizar la compra')
+            else:
+                messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
+                return redirect('index')
+        except UserRole.DoesNotExist:
+            messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
+            return redirect('index')
 
     # Buscar si ya hay un pedido en transferencia pendiente con comprobante
     pedido_pendiente = None
@@ -754,6 +775,16 @@ def mis_pedidos(request):
         cliente = Cliente.objects.get(user=request.user)
         pedidos = PedidoCarrito.objects.filter(cliente=cliente).prefetch_related('detalles__producto')
     except Cliente.DoesNotExist:
+        # Si no tiene cliente, mostrar mensaje informativo
+        from customlogin.models import UserRole
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                messages.info(request, 'No tienes pedidos como cliente. Accede al panel de gestión para ver todos los pedidos.')
+            else:
+                messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
+        except UserRole.DoesNotExist:
+            messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
         pedidos = []
 
     context = {
