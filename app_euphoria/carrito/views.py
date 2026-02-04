@@ -192,7 +192,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
         <div class="header">
             <h1>{'📄 COMPROBANTE RECIBIDO' if comprobante_file or pedido.metodo_pago == 'TR' else '🛒 NUEVO PEDIDO'}</h1>
         </div>
-        
+
         <div class="content">
             <div class="comprobante-alert">
                 <strong>📎 COMPROBANTE ADJUNTO</strong>
@@ -200,7 +200,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                     Se ha adjuntado el comprobante de pago para verificación.
                 </p>
             </div>
-            
+
             <div class="section">
                 <div class="section-title">
                     <span>📦 INFORMACIÓN DEL PEDIDO</span>
@@ -228,7 +228,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                     </div>
                 </div>
             </div>
-            
+
             {f'''
             <div class="section">
                 <div class="section-title">
@@ -256,7 +256,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </table>
             </div>
             ''' if detalles.exists() else ''}
-            
+
             <div class="total-box">
                 <div style="font-size: 14px; color: #666;">TOTAL DEL PEDIDO</div>
                 <div class="total-amount">${pedido.total:,.0f} COP</div>
@@ -265,7 +265,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </div>
                 {'<div style="margin-top: 10px; color: #c62828; font-size: 14px;">⏳ Pendiente de aprobación</div>' if pedido.metodo_pago == 'TR' else ''}
             </div>
-            
+
             <div class="section">
                 <div class="section-title">
                     <span>📝 NOTAS ADICIONALES</span>
@@ -275,7 +275,7 @@ def notificar_pedido_admin(pedido, comprobante_file=None):
                 </div>
             </div>
         </div>
-        
+
         <div class="footer">
             <p>© 2025 EUPHORIA Beauty Store • Notificación automática</p>
             <p style="font-size: 12px; margin-top: 8px;">ID: {pedido.numero_pedido} • {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}</p>
@@ -346,6 +346,7 @@ Fecha: {pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M')}
         print(f"❌ Error CRÍTICO al enviar correo HTML: {e}")
         raise
 
+
 # ==================================================================
 # FUNCIÓN SEPARADA para enviar correo simple SOLO si es necesario
 # ==================================================================
@@ -363,7 +364,7 @@ Email: {pedido.email}
 Total: ${pedido.total:,.0f} COP
 Método: {'Transferencia' if pedido.metodo_pago == 'TR' else 'Contraentrega'}
         """.strip()
-        
+
         send_mail(
             subject=simple_subject,
             message=simple_message,
@@ -376,6 +377,7 @@ Método: {'Transferencia' if pedido.metodo_pago == 'TR' else 'Contraentrega'}
     except Exception as e:
         print(f"❌ Error en correo simple también: {e}")
         return False
+
 
 # ==================================================================
 # CARRITO Y PRODUCTOS
@@ -602,34 +604,14 @@ def checkout(request):
     for item in items:
         print(f"  - {item.producto.nombre} x {item.cantidad} = ${item.get_subtotal()}")
 
-        # Validar que existe un cliente asociado o crear uno temporal para ADMIN/VENDEDOR
+    # Validar que existe un cliente asociado
     try:
         cliente = Cliente.objects.get(user=request.user)
         print(f"Cliente: {cliente.nombre_completo}")
     except Cliente.DoesNotExist:
-        # Verificar si el usuario es ADMIN o VENDEDOR
-        from customlogin.models import UserRole
-        try:
-            user_role = UserRole.objects.get(user=request.user)
-            if user_role.role in ['ADMIN', 'VENDEDOR']:
-                # Crear un cliente temporal para ADMIN/VENDEDOR si quieren hacer una compra de prueba
-                cliente, created = Cliente.objects.get_or_create(
-                    user=request.user,
-                    defaults={
-                        'nombre_completo': request.user.get_full_name() or request.user.username,
-                        'Tipo_documento': 'CC',
-                        'numero_documento': f"ADMIN-{request.user.id}",
-                        'numero_telefono': '0000000000',
-                    }
-                )
-                if created:
-                    messages.info(request, 'Se ha creado un perfil temporal para realizar la compra')
-            else:
-                messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
-                return redirect('index')
-        except UserRole.DoesNotExist:
-            messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
-            return redirect('index')
+        print("ERROR: Cliente no encontrado")
+        messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
+        return redirect('index')
 
     # ⭐ BUSCAR PEDIDO PENDIENTE CON COMPROBANTE
     pedido_pendiente = PedidoCarrito.objects.filter(
@@ -749,10 +731,12 @@ def checkout(request):
                                     'success': True,
                                     'message': f'¡Pedido {pedido_pendiente.numero_pedido} finalizado y enviado al administrador!',
                                     'pedido_id': pedido_pendiente.id,
-                                    'redirect_url': reverse('carrito:confirmacion_pedido', kwargs={'pedido_id': pedido_pendiente.id})
+                                    'redirect_url': reverse('carrito:confirmacion_pedido',
+                                                            kwargs={'pedido_id': pedido_pendiente.id})
                                 })
 
-                            messages.success(request, f'¡Pedido {pedido_pendiente.numero_pedido} finalizado y enviado al administrador!')
+                            messages.success(request,
+                                             f'¡Pedido {pedido_pendiente.numero_pedido} finalizado y enviado al administrador!')
                             return redirect('carrito:confirmacion_pedido', pedido_id=pedido_pendiente.id)
 
                         except Exception as e:
@@ -806,7 +790,8 @@ def checkout(request):
                                     'success': True,
                                     'message': f'¡Pedido {pedido.numero_pedido} realizado exitosamente!',
                                     'pedido_id': pedido.id,
-                                    'redirect_url': reverse('carrito:confirmacion_pedido', kwargs={'pedido_id': pedido.id})
+                                    'redirect_url': reverse('carrito:confirmacion_pedido',
+                                                            kwargs={'pedido_id': pedido.id})
                                 })
                             messages.success(request,
                                              f'¡Pedido {pedido.numero_pedido} realizado exitosamente! Pagarás al recibir.')
@@ -888,16 +873,6 @@ def mis_pedidos(request):
         cliente = Cliente.objects.get(user=request.user)
         pedidos = PedidoCarrito.objects.filter(cliente=cliente).prefetch_related('detalles__producto')
     except Cliente.DoesNotExist:
-        # Si no tiene cliente, mostrar mensaje informativo
-        from customlogin.models import UserRole
-        try:
-            user_role = UserRole.objects.get(user=request.user)
-            if user_role.role in ['ADMIN', 'VENDEDOR']:
-                messages.info(request, 'No tienes pedidos como cliente. Accede al panel de gestión para ver todos los pedidos.')
-            else:
-                messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
-        except UserRole.DoesNotExist:
-            messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
         pedidos = []
 
     context = {
@@ -935,6 +910,8 @@ def subir_comprobante(request):
         })
 
     return JsonResponse({'error': 'Método no permitido'}, status=400)
+
+
 # ==================================================================
 # VERIFICAR SI HAY COMPROBANTE (PARA AJAX)
 # ==================================================================
@@ -958,8 +935,6 @@ def verificar_comprobante(request):
     except Exception as e:
         print(f"Error en verificar_comprobante: {e}")
         return JsonResponse({'tiene_comprobante': False})
-
-
 
 
 # ELIMINAR COMPROBANTE DE PEDIDO PENDIENTE

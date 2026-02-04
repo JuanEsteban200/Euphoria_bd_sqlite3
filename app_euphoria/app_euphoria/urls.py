@@ -37,6 +37,8 @@ urlpatterns = [
 
     # Rutas del carrito
     path('carrito/', include('carrito.urls')),
+
+
 ]
 
 if settings.DEBUG:
@@ -46,4 +48,10 @@ if settings.DEBUG:
 # Servir archivos MEDIA siempre (incluso con DEBUG=False)
 # Esto es necesario para las imágenes de productos en la página pública
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+
+
+
+
 

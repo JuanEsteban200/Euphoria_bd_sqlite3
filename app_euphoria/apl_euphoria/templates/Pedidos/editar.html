@@ -25,6 +25,35 @@
 
 /* Motivo de cancelación: oculto por defecto */
 #motivo-cancelacion-row { display: none; }
+
+/* ===== CORRECCIÓN CRÍTICA PARA BOTONES ===== */
+.form-actions button,
+.form-actions .btn,
+button[type="submit"],
+.btn-primary,
+.btn-secondary {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 9999 !important;
+}
+
+/* Remover bg-readonly de botones */
+button.bg-readonly,
+.btn.bg-readonly {
+    background-color: #8b5cf6 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+}
+
+/* Nunca deshabilitar botones */
+button[disabled],
+.btn[disabled] {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+}
 </style>
 {% endblock %}
 
@@ -103,7 +132,7 @@
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Actualizar Pedido</button>
+            <button type="submit" class="btn btn-primary" id="btn-actualizar-pedido">Actualizar Pedido</button>
             <a href="{% url 'apl_euphoria:pedido_lista' %}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
@@ -182,11 +211,19 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('no-productos').innerText = 'No hay productos agregados';
     }
 
-    // Marcar campos no editables
+    // ===== CORRECCIÓN: Marcar campos no editables SIN AFECTAR BOTONES =====
     (function markReadOnlyFields() {
         const selectors = 'form#PedidoForm input, form#PedidoForm textarea, form#PedidoForm select';
         document.querySelectorAll(selectors).forEach(el => {
-            if (el.type === 'hidden' || el.name === 'csrfmiddlewaretoken') return;
+            // ⚠️ EXCLUIR BOTONES Y ELEMENTOS DE CONTROL
+            if (el.type === 'hidden' ||
+                el.type === 'submit' ||
+                el.type === 'button' ||
+                el.name === 'csrfmiddlewaretoken' ||
+                el.tagName.toLowerCase() === 'button') {
+                return; // NO aplicar readonly a botones
+            }
+
             if (el.name && camposEditables.indexOf(el.name) !== -1) {
                 el.removeAttribute('readonly');
                 el.removeAttribute('disabled');
@@ -202,6 +239,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     })();
+
+    // ===== ASEGURAR QUE TODOS LOS BOTONES FUNCIONEN =====
+    document.querySelectorAll('button, .btn, input[type="submit"]').forEach(btn => {
+        btn.removeAttribute('disabled');
+        btn.removeAttribute('readonly');
+        btn.classList.remove('bg-readonly');
+        btn.style.pointerEvents = 'auto';
+        btn.style.cursor = 'pointer';
+    });
 
     // Llenar select productos
     function llenarSelectProductos() {
@@ -368,7 +414,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (estado === 'cancelado') {
             motivoRow.style.display = 'block';
             motivoField.setAttribute('required', 'required');
-            // Cargar motivo existente si hay
             const motivoActual = "{{ object.motivo_cancelacion|escapejs }}";
             if (motivoActual && motivoActual !== 'None') {
                 motivoField.value = motivoActual;
@@ -394,7 +439,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const select = formEl.querySelector('select[name="estado_envio"]');
         const estado = select ? select.value.toLowerCase() : null;
 
-        // Si cancelado, exigir motivo
         if (estado === 'cancelado') {
             const motivo = (document.getElementById('motivo_cancelacion') || {}).value || '';
             if (!motivo.trim()) {
@@ -404,7 +448,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        // Validar que haya productos en detalles_data
         const detallesRaw = document.getElementById('detalles_data') ? document.getElementById('detalles_data').value : '';
         let parsed = [];
         try { parsed = detallesRaw ? JSON.parse(detallesRaw) : []; } catch (err) { parsed = []; }
@@ -414,7 +457,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return false;
         }
 
-        // Añadir inputs ocultos para selects disabled (evitar duplicados)
         const disabledSelects = Array.from(formEl.querySelectorAll('select[disabled]'));
         disabledSelects.forEach(s => {
             if (!formEl.querySelector(`input[name="${s.name}"]`)) {
@@ -428,9 +470,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
-        // Permitir envío normal para que la vista haga redirect y muestre mensajes
         return true;
     });
 });
 </script>
+<link rel="stylesheet" href="{% static 'formularioscss/Editar.css' %}">
+
 {% endblock %}

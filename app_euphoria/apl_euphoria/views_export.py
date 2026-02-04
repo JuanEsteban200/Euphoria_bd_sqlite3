@@ -2937,7 +2937,7 @@ def exportar_clientes_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
+    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número. Doc', 'Teléfono', 'Email', 'Fecha Registro']]
 
     # Aplicar filtros desde request.GET
     clientes = Cliente.objects.select_related('user').all()
@@ -2982,13 +2982,13 @@ def exportar_clientes_pdf(request):
         ])
 
     col_widths = [
-        0.6 * inch,
-        1.3 * inch,
-        1.8 * inch,
-        0.9 * inch,
-        1.2 * inch,
+        0.5 * inch,
+        1.4 * inch,
+        1.9 * inch,
+        0.8 * inch,
         1.0 * inch,
-        1.8 * inch,
+        1.0 * inch,
+        2.5 * inch,
         1.2 * inch,
     ]
 

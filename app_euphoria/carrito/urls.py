@@ -16,12 +16,10 @@ urlpatterns = [
     # Checkout
     path('checkout/', views.checkout, name='checkout'),
     path('confirmacion/<int:pedido_id>/', views.confirmacion_pedido, name='confirmacion_pedido'),
-    
-    
+
     path('eliminar-comprobante/<int:pedido_id>/', views.eliminar_comprobante, name='eliminar_comprobante'),
     # Mis pedidos
     path('mis-pedidos/', views.mis_pedidos, name='mis_pedidos'),
     path('subir-comprobante/', views.subir_comprobante, name='subir_comprobante'),
 
 ]
-

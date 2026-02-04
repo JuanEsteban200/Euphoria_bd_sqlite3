@@ -264,18 +264,39 @@ class VentaListView(ListView):
             # No se puede si está pagada (PA)
             puede_editar_eliminar = venta.estado_pago != 'PA'
 
-            # Determinar nombre para mostrar del cliente: si no hay cliente, generar uno aleatorio
+            # === MODIFICACIÓN: Determinar nombre para mostrar del CLIENTE ===
             cliente_obj = getattr(venta, 'id_cliente', None)
             if cliente_obj and getattr(cliente_obj, 'nombre_completo', None):
                 cliente_display = cliente_obj.nombre_completo
             else:
                 cliente_display = generar_nombre_random()
 
+            # === NUEVO: Determinar nombre para mostrar del VENDEDOR ===
+            vendedor_obj = getattr(venta, 'id_vendedor', None)
+            if vendedor_obj and getattr(vendedor_obj, 'nombre_completo', None):
+                vendedor_display = vendedor_obj.nombre_completo
+            else:
+                vendedor_display = 'Sin vendedor asignado'
+
+            # === NUEVO: Determinar email del cliente ===
+            cliente_email = None
+            if cliente_obj:
+                if hasattr(cliente_obj, 'email') and cliente_obj.email:
+                    cliente_email = cliente_obj.email
+                elif hasattr(cliente_obj, 'user') and cliente_obj.user and hasattr(cliente_obj.user, 'email'):
+                    cliente_email = cliente_obj.user.email
+            # Si no se encontró email, usar uno por defecto
+            if not cliente_email:
+                cliente_email = 'cliente.ocasional@euphoria.local'
+            # === FIN DE MODIFICACIÓN ===
+
             item_dict = {
                 'venta': venta,
                 'tipo_venta': 'pedido_web' if venta.id_pedido_web else 'presencial',
                 'puede_editar_eliminar': puede_editar_eliminar,
                 'cliente_display': cliente_display,
+                'vendedor_display': vendedor_display,  # <-- NUEVO
+                'cliente_email': cliente_email,        # <-- NUEVO
                 'detalles_json': json.dumps([
                     {
                         'id': detalle.id,
@@ -310,6 +331,26 @@ class VentaCreateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear Venta'
+
+        # === MODIFICACIÓN: Personalizar labels del formulario ===
+        if 'form' in context and context['form']:
+            form = context['form']
+            # Cambiar los labels de los campos
+            if 'id_vendedor' in form.fields:
+                form.fields['id_vendedor'].label = 'Vendedor'
+            if 'id_cliente' in form.fields:
+                form.fields['id_cliente'].label = 'Cliente'
+            if 'id_pedido' in form.fields:
+                form.fields['id_pedido'].label = 'Pedido'
+            if 'metodo_pago' in form.fields:
+                form.fields['metodo_pago'].label = 'Método de Pago'
+            if 'estado_pago' in form.fields:
+                form.fields['estado_pago'].label = 'Estado del Pago'
+            if 'fecha' in form.fields:
+                form.fields['fecha'].label = 'Fecha'
+            if 'total' in form.fields:
+                form.fields['total'].label = 'Total'
+        # === FIN DE MODIFICACIÓN ===
 
         if self.request.POST:
             context['detalle_formset'] = DetalleVentaFormSet(self.request.POST)
@@ -568,6 +609,26 @@ class VentaUpdateView(UpdateView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = f'Editar Venta #{self.object.id_venta}'
         context['es_venta_pedido'] = bool(self.object.id_pedido or self.object.id_pedido_web)
+
+        # === MODIFICACIÓN: Personalizar labels del formulario ===
+        if 'form' in context and context['form']:
+            form = context['form']
+            # Cambiar los labels de los campos
+            if 'id_vendedor' in form.fields:
+                form.fields['id_vendedor'].label = 'Vendedor'
+            if 'id_cliente' in form.fields:
+                form.fields['id_cliente'].label = 'Cliente'
+            if 'id_pedido' in form.fields:
+                form.fields['id_pedido'].label = 'Pedido'
+            if 'metodo_pago' in form.fields:
+                form.fields['metodo_pago'].label = 'Método de Pago'
+            if 'estado_pago' in form.fields:
+                form.fields['estado_pago'].label = 'Estado del Pago'
+            if 'fecha' in form.fields:
+                form.fields['fecha'].label = 'Fecha'
+            if 'total' in form.fields:
+                form.fields['total'].label = 'Total'
+        # === FIN DE MODIFICACIÓN ===
 
         # Productos disponibles (solo presenciales)
         if not context['es_venta_pedido']:

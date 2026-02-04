@@ -312,9 +312,9 @@ def generar_factura_pdf(request, venta_id):
     elements.append(Spacer(1, 15))
 
     # LÍNEA DIVISORIA superior
-    elements.append(Table([['']], colWidths=[500], style=[
-        ('LINEABOVE', (0, 0), (0, 0), 1, color_borde),
-    ]))
+    elements.append(Table([['']], colWidths=[85, 130, 65, 95, 95])
+
+    )
     elements.append(Spacer(1, 12))
 
     # DATOS DE LA VENTA
