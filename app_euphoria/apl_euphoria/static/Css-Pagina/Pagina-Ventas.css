@@ -866,11 +866,4 @@ input[type="submit"]:hover {
     text-decoration: underline;
 }
 
-/* Responsive Design */
-/* ===== MEDIA QUERIES MOVIDOS A responsive.css ===== */
-/* Los estilos responsive ahora están centralizados en:
-   /static/Css-Pagina/responsive.css
 
-   Esto previene conflictos y facilita el mantenimiento.
-   Asegúrate de cargar responsive.css DESPUÉS de este archivo en el HTML.
-*/

@@ -1,535 +1,380 @@
 {% block header %}
-{% load static %}
-{% load role_tags %}
+    {% load static %}
+    {% load role_tags %}
 
-<link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
 
-  <header class="header">
-  <!-- Overlay para cerrar menús -->
-  <div class="nav-overlay" id="navOverlay"></div>
+    <header class="header">
+        <!-- Overlay para cerrar menús -->
+        <div class="nav-overlay" id="navOverlay"></div>
 
-  <!-- Logo -->
-  <div class="logo">
-    <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
-  </div>
+        <!-- Logo -->
+        <div class="logo">
+            <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo"/>
+        </div>
 
-  <!-- Menú hamburguesa -->
-  <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks" aria-expanded="false" type="button">
+        <!-- Menú hamburguesa -->
+        <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks"
+                aria-expanded="false" type="button">
     <span class="hamburger-icon">
       <span></span>
       <span></span>
       <span></span>
     </span>
-  </button>
+        </button>
 
-  <!-- Navegación Principal -->
-  <nav class="nav-container" id="navLinks">
-    <div class="nav-header-mobile">
-      <button class="nav-close" id="navCloseBtn" aria-label="Cerrar menú">
-        <i class="fa-solid fa-times"></i>
-      </button>
-    </div>
+        <!-- Navegación Principal -->
+        <nav class="nav-container" id="navLinks">
+            <div class="nav-header-mobile">
+                <button class="nav-close" id="navCloseBtn" aria-label="Cerrar menú">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
 
-    <ul class="nav-links">
-      <li>
-        <a href="{% url 'index' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
-          <i class="fa-solid fa-home"></i>
-          <span>Inicio</span>
-        </a>
-      </li>
+            <ul class="nav-links">
+                <li>
+                    <a href="{% url 'index' %}"
+                       class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                        <i class="fa-solid fa-home"></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
 
-      <li>
-        <a href="{% url 'productos' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'productos' %}active{% endif %}">
-          <i class="fa-solid fa-shopping-bag"></i>
-          <span>Productos</span>
-        </a>
-      </li>
+                <li>
+                    <a href="{% url 'productos' %}"
+                       class="nav-link {% if request.resolver_match.url_name == 'productos' %}active{% endif %}">
+                        <i class="fa-solid fa-shopping-bag"></i>
+                        <span>Productos</span>
+                    </a>
+                </li>
 
-      <li>
-        <a href="{% url 'pagina_nosotros' %}"
-           class="nav-link {% if request.resolver_match.url_name == 'pagina_nosotros' %}active{% endif %}">
-          <i class="fa-solid fa-users"></i>
-          <span>Nosotros</span>
-        </a>
-      </li>
+                <li>
+                    <a href="{% url 'pagina_nosotros' %}"
+                       class="nav-link {% if request.resolver_match.url_name == 'pagina_nosotros' %}active{% endif %}">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Nosotros</span>
+                    </a>
+                </li>
 
-      <!-- Búsqueda en móvil -->
-      <li class="nav-search-mobile">
-        <form class="search-form-mobile">
-          <div class="search-input-wrapper">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" placeholder="¿Qué estás buscando?" />
-          </div>
-        </form>
-      </li>
+                <!-- Búsqueda en móvil -->
+                <li class="nav-search-mobile">
+                    <form class="search-form-mobile">
+                        <div class="search-input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" placeholder="¿Qué estás buscando?"/>
+                        </div>
+                    </form>
+                </li>
 
-      <!-- Usuario en móvil -->
-      {% if user.is_authenticated %}
-      <li class="nav-user-mobile">
-        <div class="user-info-mobile">
-          <div class="user-avatar-mobile">
+                <!-- Usuario en móvil -->
+                {% if user.is_authenticated %}
+                    <li class="nav-user-mobile">
+                        <div class="user-info-mobile">
+                            <div class="user-avatar-mobile">
             <span class="avatar-initials">
               {% if user.first_name %}
-                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
+                  {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
               {% else %}
-                {{ user.username|first|upper }}
+                  {{ user.username|first|upper }}
               {% endif %}
             </span>
-          </div>
-          <div class="user-details-mobile">
+                            </div>
+                            <div class="user-details-mobile">
             <span class="user-name-mobile">
               {% if user.first_name %}
-                {{ user.first_name }} {{ user.last_name|default:"" }}
+                  {{ user.first_name }} {{ user.last_name|default:"" }}
               {% else %}
-                {{ user.username }}
+                  {{ user.username }}
               {% endif %}
             </span>
-          </div>
+                            </div>
+                        </div>
+
+                        <ul class="user-menu-mobile">
+                            <li>
+                                {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
+                                    <a href="{% url 'apl_euphoria:dashboard' %}" class="nav-link">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'customlogin:perfil_cliente' %}" class="nav-link">
+                                        <i class="fas fa-user-circle"></i>
+                                        <span>Mi Perfil</span>
+                                    </a>
+                                {% endif %}
+                            </li>
+                            <li>
+                                <a href="{% url 'customlogin:mis_compras' %}" class="nav-link">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span>Mis Compras</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'customlogin:logout' %}" class="nav-link logout-link">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Cerrar Sesión</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-login-mobile">
+                        <a href="{% url 'customlogin:login' %}" class="nav-link login-link">
+                            <i class="fas fa-user"></i>
+                            <span>Iniciar Sesión</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Búsqueda Desktop -->
+        <div class="search-container search-desktop">
+            <input type="text" placeholder="¿Qué estás buscando?"/>
+            <button type="button">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
         </div>
 
-        <ul class="user-menu-mobile">
-          <li>
-            {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
-              <a href="{% url 'apl_euphoria:dashboard' %}" class="nav-link">
-                <i class="fas fa-tachometer-alt"></i>
-                <span>Dashboard</span>
-              </a>
-            {% else %}
-              <a href="{% url 'customlogin:perfil_cliente' %}" class="nav-link">
-                <i class="fas fa-user-circle"></i>
-                <span>Mi Perfil</span>
-              </a>
-            {% endif %}
-          </li>
-          <li>
-            <a href="{% url 'customlogin:mis_compras' %}" class="nav-link">
-              <i class="fas fa-shopping-bag"></i>
-              <span>Mis Compras</span>
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'customlogin:logout' %}" class="nav-link logout-link">
-              <i class="fas fa-sign-out-alt"></i>
-              <span>Cerrar Sesión</span>
-            </a>
-          </li>
-        </ul>
-      </li>
-      {% else %}
-      <li class="nav-login-mobile">
-        <a href="{% url 'customlogin:login' %}" class="nav-link login-link">
-          <i class="fas fa-user"></i>
-          <span>Iniciar Sesión</span>
-        </a>
-      </li>
-      {% endif %}
-    </ul>
-  </nav>
-
-  <!-- Búsqueda Desktop -->
-  <div class="search-container search-desktop">
-    <input type="text" placeholder="¿Qué estás buscando?" />
-    <button type="button">
-      <i class="fa-solid fa-magnifying-glass"></i>
-    </button>
-  </div>
-
-  <!-- Actions Desktop -->
-  <div class="header-actions">
-    {% if user.is_authenticated %}
-    <!-- Menú de usuario autenticado (Desktop) -->
-    <div class="user-profile-menu" id="userProfileMenu">
-      <div class="user-profile-btn" id="userProfileBtn" role="button" tabindex="0" aria-haspopup="true" aria-controls="userProfileDropdown" aria-expanded="false">
-        <div class="user-avatar">
+        <!-- Actions Desktop -->
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <!-- Menú de usuario autenticado (Desktop) -->
+                <div class="user-profile-menu" id="userProfileMenu">
+                    <div class="user-profile-btn" id="userProfileBtn" role="button" tabindex="0" aria-haspopup="true"
+                         aria-controls="userProfileDropdown" aria-expanded="false">
+                        <div class="user-avatar">
           <span class="avatar-initials">
             {% if user.first_name %}
-              {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
             {% else %}
-              {{ user.username|first|upper }}
+                {{ user.username|first|upper }}
             {% endif %}
           </span>
-        </div>
-        <div class="user-info">
-          <span class="user-name">{{ user.first_name|default:user.username }}</span>
-          <span class="user-profile-link" role="button" tabindex="0">Mi perfil &gt;</span>
-        </div>
-      </div>
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">{{ user.first_name|default:user.username }}</span>
+                            <span class="user-profile-link" role="button" tabindex="0">Mi perfil &gt;</span>
+                        </div>
+                    </div>
 
-      <!-- Dropdown del usuario -->
-      <div class="user-profile-dropdown" id="userProfileDropdown">
-        <div class="dropdown-header">
-          <div class="user-avatar large"></div>
-          <div class="user-details">
-            <h3>
-              {% if user.first_name %}
-                {{ user.first_name }} {{ user.last_name|default:"" }}
-              {% else %}
-                {{ user.username }}
-              {% endif %}
-            </h3>
-          </div>
-        </div>
-
-        <ul class="dropdown-menu">
-          <li>
-            {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
-              <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
-              </a>
+                    <!-- Dropdown del usuario -->
+                    <div class="user-profile-dropdown" id="userProfileDropdown">
+                        <div class="dropdown-header">
+                            <div class="user-avatar large">
+            {% if user.first_name %}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
             {% else %}
-              <a href="{% url 'customlogin:perfil_cliente' %}" class="dropdown-item">
-                <i class="fas fa-user-circle"></i> Mi Perfil
-              </a>
+                {{ user.username|first|upper }}
             {% endif %}
-          </li>
-          <li>
-            <a href="{% url 'customlogin:mis_compras' %}" class="dropdown-item">
-              <i class="fas fa-shopping-bag"></i> Mis Compras
-            </a>
-          </li>
-          <li class="dropdown-divider"></li>
-          <li>
-            <a href="{% url 'customlogin:logout' %}" class="dropdown-item logout-item">
-              <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-    {% else %}
-    <!-- Botón de login para usuarios no autenticados -->
-    <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
-      <i class="fas fa-user"></i>
-    </a>
+                            </div>
+                            <div class="user-details">
+                                <h3>
+                                    {% if user.first_name %}
+                                        {{ user.first_name }} {{ user.last_name|default:"" }}
+                                    {% else %}
+                                        {{ user.username }}
+                                    {% endif %}
+                                </h3>
+                                                    <span class="user-role">
+                        <i class="fas fa-user"></i> {{ user.userrole.get_role_display }}
+                    </span>
+                            </div>
+                        </div>
+
+                        <ul class="dropdown-menu">
+                        <li class="dropdown-divider"></li>
+                            <li>
+                                {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
+                                    <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
+                                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'customlogin:perfil_cliente' %}" class="dropdown-item">
+                                        <i class="fas fa-user-circle"></i> Mi Perfil
+                                    </a>
+                                {% endif %}
+                            </li>
+                            <li>
+                                <a href="{% url 'customlogin:mis_compras' %}" class="dropdown-item">
+                                    <i class="fas fa-shopping-bag"></i> Mis Compras
+                                </a>
+                            </li>
+                            <li class="dropdown-divider"></li>
+                            <li>
+                                <a href="{% url 'customlogin:logout' %}" class="dropdown-item logout-item">
+                                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Botón de login para usuarios no autenticados -->
+                <a href="{% url 'customlogin:login' %}" class="action-btn login-btn">
+                    <i class="fas fa-user"></i>
+                </a>
+            {% endif %}
+
+            <!-- Carrito -->
+            <div class="cart-icon action-btn" id="cartIcon">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </div>
+
+            <!-- Dropdown del Carrito -->
+            <div id="cartDropdown" class="cart-dropdown">
+                <div class="cart-header">
+                    <h3>Tu Carrito</h3>
+                    <button class="close-cart" aria-label="Cerrar carrito">&times;</button>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <!-- Los items se llenarán con JS -->
+                </div>
+                <div class="cart-footer">
+                    <div class="cart-total" id="cartTotal">Total: $0 COP</div>
+                    <a href="#" class="checkout-btn">Ir a pagar</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mensajes fuera del header -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="msg {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
     {% endif %}
+    <!-- Dropdown Usuario -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Manejo del dropdown del usuario
+            const userProfileBtn = document.getElementById('userProfileBtn');
+            const userProfileDropdown = document.getElementById('userProfileDropdown');
 
-    <!-- Carrito -->
-    <div class="cart-icon action-btn" id="cartIcon">
-      <i class="fas fa-shopping-cart"></i>
-      <span class="cart-count">0</span>
-    </div>
+            console.log('User Profile Btn:', userProfileBtn);
+            console.log('User Profile Dropdown:', userProfileDropdown);
 
-    <!-- Dropdown del Carrito -->
-    <div id="cartDropdown" class="cart-dropdown">
-      <div class="cart-header">
-        <h3>Tu Carrito</h3>
-        <button class="close-cart" aria-label="Cerrar carrito">&times;</button>
-      </div>
-      <div class="cart-items" id="cartItems">
-        <!-- Los items se llenarán con JS -->
-      </div>
-      <div class="cart-footer">
-        <div class="cart-total" id="cartTotal">Total: $0 COP</div>
-        <a href="#" class="checkout-btn">Ir a pagar</a>
-      </div>
-    </div>
-  </div>
-</header>
+            if (userProfileBtn && userProfileDropdown) {
+                // Toggle por click
+                userProfileBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    userProfileDropdown.classList.toggle('show');
+                    // sincronizar atributo aria-expanded
+                    const expanded = userProfileDropdown.classList.contains('show');
+                    userProfileBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                    userProfileDropdown.style.display = expanded ? 'block' : 'none';
+                });
 
-<!-- Mensajes fuera del header -->
-{% if messages %}
-<div class="messages-container">
-  {% for message in messages %}
-  <div class="msg {{ message.tags }}">{{ message }}</div>
-  {% endfor %}
-</div>
-{% endif %}
-  <script>
-    {% if user.is_authenticated %}
-    // Funciones globales para el modal
-    function abrirModal() {
-      const modal = document.getElementById("modalMiperfil");
-      if (modal) {
-        resetFormState();
-        modal.style.display = "flex";
-      }
-    }
+                // Toggle por teclado (Enter / Space)
+                userProfileBtn.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        userProfileBtn.click();
+                    }
+                });
 
-    function cerrarModal() {
-      const modal = document.getElementById("modalMiperfil");
-      if (modal) {
-        modal.style.display = "none";
-        resetFormState();
-      }
-    }
+                // Cerrar dropdown al hacer click fuera
+                document.addEventListener('click', function (e) {
+                    if (!userProfileBtn.contains(e.target) && !userProfileDropdown.contains(e.target)) {
+                        userProfileDropdown.classList.remove('show');
+                        userProfileDropdown.style.display = 'none';
+                        userProfileBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
 
-    function toggleModal() {
-      const modal = document.getElementById("modalMiperfil");
-      if (modal) {
-        if (modal.style.display === "flex") {
-          cerrarModal();
-        } else {
-          abrirModal();
-        }
-      }
-    }
-
-  function ocultarFormulario() {
-    const clienteInfo = document.getElementById('clienteInfo');
-    const formSection = document.getElementById('formSection');
-    const btnActualizar = document.getElementById('btnActualizarInfo');
-    const saveBtn = document.getElementById('saveBtn');
-    const btnCancelar = document.getElementById('btnCancelar');
-    const modalTitle = document.querySelector('.modal-title');
-
-  if (formSection) {
-    // Animación para ocultar el formulario
-    formSection.style.opacity = '0';
-    setTimeout(() => {
-      formSection.classList.add('form-hidden');
-      formSection.style.display = 'none';
-
-      // Mostrar la info del cliente
-      if (clienteInfo) {
-        clienteInfo.style.display = 'flex';
-      }
-
-      // Cambiar título de vuelta
-      if (modalTitle) {
-        modalTitle.textContent = 'Información del cliente';
-      }
-
-      // Deshabilitar inputs del form para que no sean editables
-      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
-        el.setAttribute('disabled', true);
-        el.setAttribute('readonly', true);
-      });
-
-      // Mostrar botón "Actualizar" y ocultar "Guardar"
-      if (btnActualizar) {
-        btnActualizar.style.display = 'inline-flex';
-      }
-      if (saveBtn) {
-        saveBtn.style.display = 'none';
-      }
-      // ocultar botón cancelar
-      if (btnCancelar) {
-      btnCancelar.style.display = 'none';
-      }
-    }, 300);
+                // Prevenir que el dropdown se cierre al hacer click dentro
+                userProfileDropdown.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+            } else {
+                console.error('No se encontraron elementos del perfil de usuario');
+            }
 
 
+        });
 
 
-  }
-}
+    </script>
 
-  function mostrarFormulario() {
-    const formSection = document.getElementById('formSection');
-    const clienteInfo = document.getElementById('clienteInfo');
-    const btnActualizar = document.getElementById('btnActualizarInfo');
-    const saveBtn = document.getElementById('saveBtn');
-    const modalTitle = document.querySelector('.modal-title');
-    const btnCancelar = document.getElementById('btnCancelar');
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    if (formSection) {
-      // Ocultar info del cliente
-      if (clienteInfo) {
-        clienteInfo.style.display = 'none';
-      }
-
-      // Mostrar formulario
-      formSection.classList.remove('form-hidden');
-      formSection.style.display = 'block';
-      setTimeout(function() {
-        formSection.style.opacity = '1';
-      }, 10);
-
-      // Cambiar título
-      if (modalTitle) {
-        modalTitle.textContent = 'Actualizar datos';
-      }
-
-      // Habilitar inputs
-      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
-        el.removeAttribute('disabled');
-        el.removeAttribute('readonly');
-      });
-
-      // Mostrar botón guardar y ocultar actualizar
-      if (saveBtn) {
-        saveBtn.style.display = 'inline-flex';
-      }
-      if (btnActualizar) {
-        btnActualizar.style.display = 'none';
-      }
-      if (btnCancelar) {
-        btnCancelar.style.display = 'inline-flex';
-      }
-
-      // Enfocar primer campo
-      setTimeout(function() {
-        const first = formSection.querySelector('input, select, textarea');
-        if (first) {
-          first.focus();
-        }
-      }, 200);
-    }
-  }
-
-
-  function resetFormState() {
-    const formSection = document.getElementById('formSection');
-    const clienteInfo = document.getElementById('clienteInfo');
-    const btnActualizar = document.getElementById('btnActualizarInfo');
-    const saveBtn = document.getElementById('saveBtn');
-    const modalTitle = document.querySelector('.modal-title');
-
-    // Mostrar info del cliente
-    if (clienteInfo) {
-      clienteInfo.style.display = 'flex';
-    }
-
-    // Ocultar formulario
-    if (formSection) {
-      formSection.style.opacity = '0';
-      setTimeout(function() {
-        formSection.classList.add('form-hidden');
-        formSection.style.display = 'none';
-      }, 300);
-
-      // Deshabilitar inputs
-      formSection.querySelectorAll('input, select, textarea').forEach(function(el) {
-        el.setAttribute('disabled', 'disabled');
-      });
-    }
-
-    // Restablecer título
-    if (modalTitle) {
-      modalTitle.textContent = 'Mi perfil';
-    }
-
-    // Mostrar/ocultar botones
-    if (saveBtn) {
-      saveBtn.style.display = 'none';
-    }
-    if (btnActualizar) {
-      btnActualizar.style.display = 'inline-flex';
-    }
-    if (btnCancelar) {
-      btnCancelar.style.display = 'none';
-    }
-  }
-  {% endif %}
-
-  document.addEventListener('DOMContentLoaded', function() {
-    // Manejo del dropdown del usuario
-    const userProfileBtn = document.getElementById('userProfileBtn');
-    const userProfileDropdown = document.getElementById('userProfileDropdown');
-
-    console.log('User Profile Btn:', userProfileBtn);
-    console.log('User Profile Dropdown:', userProfileDropdown);
-
-    if (userProfileBtn && userProfileDropdown) {
-      // Toggle por click
-      userProfileBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        userProfileDropdown.classList.toggle('show');
-        // sincronizar atributo aria-expanded
-        const expanded = userProfileDropdown.classList.contains('show');
-        userProfileBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        userProfileDropdown.style.display = expanded ? 'block' : 'none';
-      });
-
-      // Toggle por teclado (Enter / Space)
-      userProfileBtn.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          userProfileBtn.click();
-        }
-      });
-
-      // Cerrar dropdown al hacer click fuera
-      document.addEventListener('click', function(e) {
-        if (!userProfileBtn.contains(e.target) && !userProfileDropdown.contains(e.target)) {
-          userProfileDropdown.classList.remove('show');
-          userProfileDropdown.style.display = 'none';
-          userProfileBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-
-      // Prevenir que el dropdown se cierre al hacer click dentro
-      userProfileDropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-      });
-    } else {
-      console.error('No se encontraron elementos del perfil de usuario');
-    }
-
-
-  });
-
-
-</script>
-
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Scripts para el carrito de compras -->
-<script>
-  // Cargar el carrito al cargar la página
-  document.addEventListener('DOMContentLoaded', function() {
-    actualizarCarritoModal();
-
-    // Event listeners para el carrito
-    const cartIcon = document.getElementById('cartIcon');
-    const cartDropdown = document.getElementById('cartDropdown');
-    const closeCart = document.querySelector('.close-cart');
-
-    if (cartIcon) {
-      cartIcon.addEventListener('click', function() {
-        cartDropdown.classList.toggle('show');
+    <!-- Scripts para el carrito de compras -->
+    <script>
+    // Cargar el carrito al cargar la página
+    document.addEventListener('DOMContentLoaded', function () {
         actualizarCarritoModal();
-      });
-    }
 
-    if (closeCart) {
-      closeCart.addEventListener('click', function() {
-        cartDropdown.classList.remove('show');
-      });
-    }
+        // Event listeners para el carrito
+        const cartIcon = document.getElementById('cartIcon');
+        const cartDropdown = document.getElementById('cartDropdown');
+        const closeCart = document.querySelector('.close-cart');
 
-    // Cerrar carrito al hacer clic fuera
-    document.addEventListener('click', function(event) {
-      if (!cartIcon.contains(event.target) && !cartDropdown.contains(event.target)) {
-        cartDropdown.classList.remove('show');
-      }
+        if (cartIcon) {
+            cartIcon.addEventListener('click', function () {
+                cartDropdown.classList.toggle('show');
+                actualizarCarritoModal();
+            });
+        }
+
+        if (closeCart) {
+            closeCart.addEventListener('click', function () {
+                cartDropdown.classList.remove('show');
+            });
+        }
+
+        // Cerrar carrito al hacer clic fuera
+        document.addEventListener('click', function (event) {
+            if (!cartIcon.contains(event.target) && !cartDropdown.contains(event.target)) {
+                cartDropdown.classList.remove('show');
+            }
+        });
+        // Cerrar carrito al hacer clic en userProfileBtn
+        const userProfileBtn = document.getElementById('userProfileBtn');
+        if (userProfileBtn) {
+            userProfileBtn.addEventListener('click', function () {
+                cartDropdown.classList.remove('show');
+            });
+        }
     });
-  });
 
-  // Función para actualizar el modal del carrito
-  function actualizarCarritoModal() {
-    fetch('/carrito/json/')
-      .then(response => response.json())
-      .then(data => {
-        const cartItems = document.getElementById('cartItems');
-        const cartTotal = document.getElementById('cartTotal');
-        const cartCount = document.querySelector('.cart-count');
 
-        // Actualizar contador
-        if (cartCount) {
-          cartCount.textContent = data.cantidad_items;
-        }
 
-        // Actualizar total
-        if (cartTotal) {
-          cartTotal.textContent = `Total: $${parseFloat(data.total).toLocaleString('es-CO')} COP`;
-        }
+    // Función para actualizar el modal del carrito
+    function actualizarCarritoModal() {
+        fetch('/carrito/json/')
+            .then(response => response.json())
+            .then(data => {
+                const cartItems = document.getElementById('cartItems');
+                const cartTotal = document.getElementById('cartTotal');
+                const cartCount = document.querySelector('.cart-count');
 
-        // Actualizar items
-        if (cartItems) {
-          if (data.items.length === 0) {
-            cartItems.innerHTML = `
+                // Actualizar contador
+                if (cartCount) {
+                    cartCount.textContent = data.cantidad_items;
+                }
+
+                // Actualizar total
+                if (cartTotal) {
+                    cartTotal.textContent = `Total: $${parseFloat(data.total).toLocaleString('es-CO')} COP`;
+                }
+
+                // Actualizar items
+                if (cartItems) {
+                    if (data.items.length === 0) {
+                        cartItems.innerHTML = `
               <div class="cart-empty">
                 <i class="fas fa-shopping-cart"></i>
                 <p>Tu carrito está vacío</p>
               </div>
             `;
-          } else {
-            cartItems.innerHTML = data.items.map(item => `
+                    } else {
+                        cartItems.innerHTML = data.items.map(item => `
               <div class="cart-item" data-item-id="${item.id}">
                 <div class="item-image">
                   ${item.imagen ? `<img src="${item.imagen}" alt="${item.nombre}">` : '<i class="fas fa-image"></i>'}
@@ -551,461 +396,329 @@
                 </div>
               </div>
             `).join('');
-          }
-        }
+                    }
+                }
 
-        // Actualizar botón de checkout
-        const checkoutBtn = document.querySelector('.checkout-btn');
-        if (checkoutBtn) {
-          if (data.items.length === 0) {
-            checkoutBtn.style.display = 'none';
-          } else {
-            checkoutBtn.style.display = 'block';
-            {% if user.is_authenticated %}
-              checkoutBtn.href = '/carrito/checkout/';
-              checkoutBtn.onclick = null;
-            {% else %}
-              checkoutBtn.href = '#';
-              checkoutBtn.onclick = function(e) {
-                e.preventDefault();
-                Swal.fire({
-                  title: 'Iniciar Sesión Requerido',
-                  text: 'Debes iniciar sesión para proceder al pago',
-                  icon: 'warning',
-                  showCancelButton: true,
-                  confirmButtonColor: '#667eea',
-                  cancelButtonColor: '#6b7280',
-                  confirmButtonText: '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión',
-                  cancelButtonText: 'Cancelar',
-                  reverseButtons: true
-                }).then((result) => {
-                  if (result.isConfirmed) {
-                    window.location.href = '/auth/login/?next=/carrito/checkout/';
-                  }
-                });
-              };
-            {% endif %}
-          }
-        }
-      })
-      .catch(error => {
-        console.error('Error al cargar el carrito:', error);
-      });
-  }
-
-  // Función ESPECÍFICA para cambiar cantidad en el carrito (renombrada para evitar conflictos)
-  function cambiarCantidadCarrito(itemId, nuevaCantidad, stock) {
-    // Validaciones previas
-    if (nuevaCantidad < 1) {
-      mostrarMensaje('La cantidad mínima es 1', 'error');
-      return;
+                // Actualizar botón de checkout
+                const checkoutBtn = document.querySelector('.checkout-btn');
+                if (checkoutBtn) {
+                    if (data.items.length === 0) {
+                        checkoutBtn.style.display = 'none';
+                    } else {
+                        checkoutBtn.style.display = 'block';
+                        {% if user.is_authenticated %}
+                            checkoutBtn.href = '/carrito/checkout/';
+                            checkoutBtn.onclick = null;
+                        {% else %}
+                            checkoutBtn.href = '#';
+                            checkoutBtn.onclick = function (e) {
+                                e.preventDefault();
+                                Swal.fire({
+                                    title: 'Iniciar Sesión Requerido',
+                                    text: 'Debes iniciar sesión para proceder al pago',
+                                    icon: 'warning',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#667eea',
+                                    cancelButtonColor: '#6b7280',
+                                    confirmButtonText: '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión',
+                                    cancelButtonText: 'Cancelar',
+                                    reverseButtons: true
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = '/auth/login/?next=/carrito/checkout/';
+                                    }
+                                });
+                            };
+                        {% endif %}
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar el carrito:', error);
+            });
     }
 
-    if (nuevaCantidad > stock) {
-      mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
-      return;
-    }
-
-    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
-    fetch(`/carrito/actualizar/${itemId}/`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'X-CSRFToken': csrftoken
-      },
-      body: `cantidad=${nuevaCantidad}`
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        actualizarCarritoModal();
-        if (data.message) {
-          mostrarMensaje(data.message, 'success');
+    // Función ESPECÍFICA para cambiar cantidad en el carrito (renombrada para evitar conflictos)
+    function cambiarCantidadCarrito(itemId, nuevaCantidad, stock) {
+        // Validaciones previas
+        if (nuevaCantidad < 1) {
+            mostrarMensaje('La cantidad mínima es 1', 'error');
+            return;
         }
-      } else {
-        mostrarMensaje(data.message || 'Error al actualizar cantidad', 'error');
-        actualizarCarritoModal(); // Recargar para mostrar el estado correcto
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      mostrarMensaje('Error al actualizar cantidad', 'error');
-      actualizarCarritoModal();
-    });
-  }
 
-  // Función para eliminar un item del carrito
-  function eliminarItemCarrito(itemId) {
-    Swal.fire({
-      title: '¿Eliminar producto?',
-      text: '¿Estás seguro de eliminar este producto del carrito?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#dc3545',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
-      reverseButtons: true
-    }).then((result) => {
-      if (result.isConfirmed) {
+        if (nuevaCantidad > stock) {
+            mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
+            return;
+        }
+
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-        fetch(`/carrito/eliminar/${itemId}/`, {
-          method: 'POST',
-          headers: {
-            'X-CSRFToken': csrftoken
-          }
+        fetch(`/carrito/actualizar/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: `cantidad=${nuevaCantidad}`
         })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            actualizarCarritoModal();
-            mostrarMensaje(data.message || 'Producto eliminado del carrito', 'success');
-          } else {
-            mostrarMensaje(data.message || 'Error al eliminar producto', 'error');
-          }
-        })
-        .catch(error => {
-          console.error('Error:', error);
-          mostrarMensaje('Error al eliminar producto', 'error');
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    actualizarCarritoModal();
+                    if (data.message) {
+                        mostrarMensaje(data.message, 'success');
+                    }
+                } else {
+                    mostrarMensaje(data.message || 'Error al actualizar cantidad', 'error');
+                    actualizarCarritoModal(); // Recargar para mostrar el estado correcto
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarMensaje('Error al actualizar cantidad', 'error');
+                actualizarCarritoModal();
+            });
+    }
+
+    // Función para eliminar un item del carrito
+    function eliminarItemCarrito(itemId) {
+        Swal.fire({
+            title: '¿Eliminar producto?',
+            text: '¿Estás seguro de eliminar este producto del carrito?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                fetch(`/carrito/eliminar/${itemId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            actualizarCarritoModal();
+                            mostrarMensaje(data.message || 'Producto eliminado del carrito', 'success');
+                        } else {
+                            mostrarMensaje(data.message || 'Error al eliminar producto', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        mostrarMensaje('Error al eliminar producto', 'error');
+                    });
+            }
         });
-      }
-    });
-  }
-
-  // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
-  (function() {
-    const searchContainer = document.querySelector('.search-container');
-    const searchInput = searchContainer?.querySelector('input');
-    const searchButton = searchContainer?.querySelector('button');
-
-    if (!searchContainer || !searchInput || !searchButton) return;
-
-    // Expandir al hacer click en el contenedor o botón
-    function expandSearch(e) {
-      if (!searchContainer.classList.contains('expanded')) {
-        e.preventDefault();
-        e.stopPropagation();
-        searchContainer.classList.add('expanded');
-
-        // Enfocar el input después de la animación
-        setTimeout(() => {
-          searchInput.focus();
-        }, 200);
-      }
     }
 
-    // Colapsar al hacer click fuera
-    function collapseSearch(e) {
-      if (searchContainer.classList.contains('expanded')) {
-        if (!searchContainer.contains(e.target)) {
-          if (!searchInput.value.trim()) {
-            searchContainer.classList.remove('expanded');
-            searchInput.blur();
-          }
+    // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
+    (function () {
+        const searchContainer = document.querySelector('.search-container');
+        const searchInput = searchContainer?.querySelector('input');
+        const searchButton = searchContainer?.querySelector('button');
+
+        if (!searchContainer || !searchInput || !searchButton) return;
+
+        // Expandir al hacer click en el contenedor o botón
+        function expandSearch(e) {
+            if (!searchContainer.classList.contains('expanded')) {
+                e.preventDefault();
+                e.stopPropagation();
+                searchContainer.classList.add('expanded');
+
+                // Enfocar el input después de la animación
+                setTimeout(() => {
+                    searchInput.focus();
+                }, 200);
+            }
         }
-      }
-    }
 
-    // Buscar al hacer click en el botón cuando está expandido
-    function handleSearch(e) {
-      if (searchContainer.classList.contains('expanded')) {
-        const searchTerm = searchInput.value.trim();
-        if (searchTerm) {
-          e.preventDefault();
-          window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+        function collapseSearch(e) {
+            if (searchContainer.classList.contains('expanded')) {
+                if (!searchContainer.contains(e.target)) {
+                    searchContainer.classList.remove('expanded');
+                    searchInput.blur();
+                }
+            }
         }
-      } else {
-        expandSearch(e);
-      }
-    }
 
-    // Buscar con Enter
-    searchInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const searchTerm = this.value.trim();
-        if (searchTerm) {
-          window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+        // Buscar al hacer click en el botón cuando está expandido
+        function handleSearch(e) {
+            if (searchContainer.classList.contains('expanded')) {
+                const searchTerm = searchInput.value.trim();
+                if (searchTerm) {
+                    e.preventDefault();
+                    window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+                }
+            } else {
+                expandSearch(e);
+            }
         }
-      }
-    });
 
-    // Eventos
-    searchContainer.addEventListener('click', expandSearch);
-    searchButton.addEventListener('click', handleSearch);
-    document.addEventListener('click', collapseSearch);
+        // Buscar con Enter
+        searchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const searchTerm = this.value.trim();
+                if (searchTerm) {
+                    window.location.href = `/productos/?search=${encodeURIComponent(searchTerm)}`;
+                }
+            }
+        });
 
-    // Prevenir cierre al hacer click dentro del input
-    searchInput.addEventListener('click', function(e) {
-      e.stopPropagation();
-    });
 
-    // ESC para cerrar
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && searchContainer.classList.contains('expanded')) {
-        if (!searchInput.value.trim()) {
-          searchContainer.classList.remove('expanded');
-          searchInput.blur();
-        }
-      }
-    });
-  })();
+        // Eventos
+        searchContainer.addEventListener('click', expandSearch);
+        searchButton.addEventListener('click', handleSearch);
+        document.addEventListener('click', collapseSearch);
+
+        // Prevenir cierre al hacer click dentro del input
+        searchInput.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+
+        // ESC para cerrar
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && searchContainer.classList.contains('expanded')) {
+                searchContainer.classList.remove('expanded');
+                searchInput.blur();
+            }
+        });
+    })();
 
 {% endblock header %}
 
 </script>
 <script>
-  // ============================================
-// VARIABLES GLOBALES
-// ============================================
-const hamburgerBtn = document.getElementById('hamburgerBtn');
-const navLinks = document.getElementById('navLinks');
-const navOverlay = document.getElementById('navOverlay');
-const navCloseBtn = document.getElementById('navCloseBtn');
-const userProfileBtn = document.getElementById('userProfileBtn');
-const userProfileMenu = document.getElementById('userProfileMenu');
-const cartIcon = document.getElementById('cartIcon');
-const cartDropdown = document.getElementById('cartDropdown');
-const closeCartBtn = document.querySelector('.close-cart');
+    // ============================================
+    // VARIABLES GLOBALES
+    // ============================================
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navLinks = document.getElementById('navLinks');
+    const navOverlay = document.getElementById('navOverlay');
+    const navCloseBtn = document.getElementById('navCloseBtn');
+    const userProfileBtn = document.getElementById('userProfileBtn');
+    const userProfileMenu = document.getElementById('userProfileMenu');
+    const cartIcon = document.getElementById('cartIcon');
+    const cartDropdown = document.getElementById('cartDropdown');
+    const closeCartBtn = document.querySelector('.close-cart');
 
-// ============================================
-// MENÚ HAMBURGUESA
-// ============================================
-function toggleMobileMenu() {
-  const isActive = navLinks.classList.toggle('active');
-  navOverlay.classList.toggle('active');
-  hamburgerBtn.classList.toggle('active');
-  hamburgerBtn.setAttribute('aria-expanded', isActive);
+    // ============================================
+    // MENÚ HAMBURGUESA
+    // ============================================
+    function toggleMobileMenu() {
+        const isActive = navLinks.classList.toggle('active');
+        navOverlay.classList.toggle('active');
+        hamburgerBtn.classList.toggle('active');
+        hamburgerBtn.setAttribute('aria-expanded', isActive);
 
-  // Prevenir scroll del body cuando el menú está abierto
-  if (isActive) {
-    document.body.style.overflow = 'hidden';
-  } else {
-    document.body.style.overflow = '';
-  }
-}
-
-function closeMobileMenu() {
-  navLinks.classList.remove('active');
-  navOverlay.classList.remove('active');
-  hamburgerBtn.classList.remove('active');
-  hamburgerBtn.setAttribute('aria-expanded', 'false');
-  document.body.style.overflow = '';
-}
-
-// Event Listeners para menú móvil
-if (hamburgerBtn) {
-  hamburgerBtn.addEventListener('click', toggleMobileMenu);
-}
-
-if (navCloseBtn) {
-  navCloseBtn.addEventListener('click', closeMobileMenu);
-}
-
-if (navOverlay) {
-  navOverlay.addEventListener('click', () => {
-    closeMobileMenu();
-    closeUserMenu();
-    closeCart();
-  });
-}
-
-// Cerrar menú al hacer clic en un enlace (opcional)
-const navLinksElements = document.querySelectorAll('.nav-link');
-navLinksElements.forEach(link => {
-  link.addEventListener('click', (e) => {
-    // Solo cerrar en móvil
-    if (window.innerWidth <= 768) {
-      // Dar un pequeño delay para que se vea la animación
-      setTimeout(closeMobileMenu, 150);
-    }
-  });
-});
-
-// ============================================
-// MENÚ DE USUARIO (DESKTOP)
-// ============================================
-function toggleUserMenu() {
-  const isActive = userProfileMenu?.classList.toggle('active');
-  if (userProfileBtn) {
-    userProfileBtn.setAttribute('aria-expanded', isActive);
-  }
-
-  // Cerrar carrito si está abierto
-  if (isActive) {
-    closeCart();
-  }
-}
-
-function closeUserMenu() {
-  userProfileMenu?.classList.remove('active');
-  if (userProfileBtn) {
-    userProfileBtn.setAttribute('aria-expanded', 'false');
-  }
-}
-
-// Event Listeners para menú de usuario
-if (userProfileBtn) {
-  userProfileBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleUserMenu();
-  });
-
-  // Soporte para teclado
-  userProfileBtn.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleUserMenu();
-    }
-  });
-}
-
-// ============================================
-// CARRITO
-// ============================================
-function toggleCart() {
-  const isActive = cartDropdown?.classList.toggle('active');
-
-  // Cerrar menú de usuario si está abierto
-  if (isActive) {
-    closeUserMenu();
-  }
-}
-
-function closeCart() {
-  cartDropdown?.classList.remove('active');
-}
-
-// Event Listeners para carrito
-if (cartIcon) {
-  cartIcon.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleCart();
-  });
-}
-
-if (closeCartBtn) {
-  closeCartBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    closeCart();
-  });
-}
-
-// ============================================
-// CERRAR MENÚS AL HACER CLIC FUERA
-// ============================================
-document.addEventListener('click', (e) => {
-  // Cerrar menú de usuario si se hace clic fuera
-  if (userProfileMenu && !userProfileMenu.contains(e.target)) {
-    closeUserMenu();
-  }
-
-  // Cerrar carrito si se hace clic fuera
-  if (cartDropdown && !cartDropdown.contains(e.target) &&
-      !cartIcon.contains(e.target)) {
-    closeCart();
-  }
-});
-
-// ============================================
-// MANEJO DE RESIZE
-// ============================================
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    // Cerrar menú móvil si se cambia a desktop
-    if (window.innerWidth > 768) {
-      closeMobileMenu();
+        // Prevenir scroll del body cuando el menú está abierto
+        if (isActive) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
     }
 
-    // Cerrar menús desktop si se cambia a móvil
-    if (window.innerWidth <= 768) {
-      closeUserMenu();
-      closeCart();
+    function closeMobileMenu() {
+        navLinks.classList.remove('active');
+        navOverlay.classList.remove('active');
+        hamburgerBtn.classList.remove('active');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
     }
-  }, 250);
-});
 
-// ============================================
-// FUNCIONES DEL CARRITO (EJEMPLO)
-// ============================================
-function updateCartCount(count) {
-  const cartCount = document.querySelector('.cart-count');
-  if (cartCount) {
-    cartCount.textContent = count;
-    cartCount.style.display = count > 0 ? 'flex' : 'none';
-  }
-}
-
-function updateCartTotal(total) {
-  const cartTotal = document.getElementById('cartTotal');
-  if (cartTotal) {
-    cartTotal.textContent = `Total: $${total.toLocaleString('es-CO')} COP`;
-  }
-}
-
-function addToCart(product) {
-  // Aquí irá tu lógica para agregar productos
-  console.log('Producto agregado:', product);
-
-  // Ejemplo: actualizar contador
-  const currentCount = parseInt(document.querySelector('.cart-count')?.textContent || '0');
-  updateCartCount(currentCount + 1);
-}
-
-function removeFromCart(productId) {
-  // Aquí irá tu lógica para remover productos
-  console.log('Producto removido:', productId);
-}
-
-function clearCart() {
-  // Aquí irá tu lógica para limpiar el carrito
-  const cartItems = document.getElementById('cartItems');
-  if (cartItems) {
-    cartItems.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;">Tu carrito está vacío</p>';
-  }
-  updateCartCount(0);
-  updateCartTotal(0);
-}
-
-// ============================================
-// ACCESSIBILITY: ESC para cerrar menús
-// ============================================
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeMobileMenu();
-    closeUserMenu();
-    closeCart();
-  }
-});
-
-// ============================================
-// INICIALIZACIÓN
-// ============================================
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('Header inicializado correctamente');
-
-  // Inicializar estado del carrito
-  updateCartCount(0);
-
-  // Cargar carrito desde localStorage si existe
-  const savedCart = localStorage.getItem('cart');
-  if (savedCart) {
-    try {
-      const cart = JSON.parse(savedCart);
-      // Renderizar items del carrito
-      console.log('Carrito cargado:', cart);
-    } catch (error) {
-      console.error('Error al cargar carrito:', error);
+    // Event Listeners para menú móvil
+    if (hamburgerBtn) {
+        hamburgerBtn.addEventListener('click', toggleMobileMenu);
     }
-  }
-});
 
-// ============================================
-// EXPORTAR FUNCIONES (si usas módulos)
-// ============================================
-// export { addToCart, removeFromCart, clearCart, updateCartCount, updateCartTotal };
+    if (navCloseBtn) {
+        navCloseBtn.addEventListener('click', closeMobileMenu);
+    }
+
+    if (navOverlay) {
+        navOverlay.addEventListener('click', () => {
+            closeMobileMenu();
+            closeUserMenu();
+            closeCartBtn();
+        });
+    }
+
+    // Cerrar menú al hacer clic en un enlace (opcional)
+    const navLinksElements = document.querySelectorAll('.nav-link');
+    navLinksElements.forEach(link => {
+        link.addEventListener('click', (e) => {
+            // Solo cerrar en móvil
+            if (window.innerWidth <= 768) {
+                // Dar un pequeño delay para que se vea la animación
+                setTimeout(closeMobileMenu, 150);
+            }
+        });
+    });
+
+    // ============================================
+    // MENÚ DE USUARIO (DESKTOP)
+    // ============================================
+
+    // ============================================
+    // CARRITO
+    // ============================================
+
+    // ============================================
+    // CERRAR MENÚS AL HACER CLIC FUERA
+    // ============================================
+
+
+    // ============================================
+    // MANEJO DE RESIZE
+    // ============================================
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            // Cerrar menú móvil si se cambia a desktop
+            if (window.innerWidth > 768) {
+                closeMobileMenu();
+            }
+
+            // Cerrar menús desktop si se cambia a móvil
+            if (window.innerWidth <= 768) {
+                closeUserMenu();
+                closeCart();
+            }
+        }, 250);
+    });
+
+    // ============================================
+    // FUNCIONES DEL CARRITO (EJEMPLO)
+    // ============================================
+    // ============================================
+    // ACCESSIBILITY: ESC para cerrar menús
+    // ============================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeMobileMenu();
+            closeUserMenu();
+            closeCart();
+        }
+    });
+
+    // ============================================
+    // INICIALIZACIÓN
+    // ============================================
+
+
+    // ============================================
+    // EXPORTAR FUNCIONES (si usas módulos)
+    // ============================================
+    // export { addToCart, removeFromCart, clearCart, updateCartCount, updateCartTotal };
 </script>
