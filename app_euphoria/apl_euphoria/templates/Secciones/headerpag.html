@@ -4,38 +4,143 @@
 
 <link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
 
-<header class="header">
+  <header class="header">
+  <!-- Overlay para cerrar menús -->
+  <div class="nav-overlay" id="navOverlay"></div>
+
+  <!-- Logo -->
   <div class="logo">
     <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
   </div>
+
   <!-- Menú hamburguesa -->
   <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks" aria-expanded="false" type="button">
-    <i class="fa-solid fa-bars"></i>
+    <span class="hamburger-icon">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
   </button>
-  <!-- Navegación -->
+
+  <!-- Navegación Principal -->
   <nav class="nav-container" id="navLinks">
+    <div class="nav-header-mobile">
+      <button class="nav-close" id="navCloseBtn" aria-label="Cerrar menú">
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </div>
+
     <ul class="nav-links">
-      <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
-      <li><a href="{% url 'productos' %}" class="nav-link">Productos</a></li>
-      <li><a href="{% url 'pagina_nosotros' %}" class="nav-link">Nosotros</a></li>
+      <li>
+        <a href="{% url 'index' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+          <i class="fa-solid fa-home"></i>
+          <span>Inicio</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="{% url 'productos' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'productos' %}active{% endif %}">
+          <i class="fa-solid fa-shopping-bag"></i>
+          <span>Productos</span>
+        </a>
+      </li>
+
+      <li>
+        <a href="{% url 'pagina_nosotros' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'pagina_nosotros' %}active{% endif %}">
+          <i class="fa-solid fa-users"></i>
+          <span>Nosotros</span>
+        </a>
+      </li>
+
+      <!-- Búsqueda en móvil -->
+      <li class="nav-search-mobile">
+        <form class="search-form-mobile">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="¿Qué estás buscando?" />
+          </div>
+        </form>
+      </li>
+
+      <!-- Usuario en móvil -->
+      {% if user.is_authenticated %}
+      <li class="nav-user-mobile">
+        <div class="user-info-mobile">
+          <div class="user-avatar-mobile">
+            <span class="avatar-initials">
+              {% if user.first_name %}
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper|default:'' }}
+              {% else %}
+                {{ user.username|first|upper }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="user-details-mobile">
+            <span class="user-name-mobile">
+              {% if user.first_name %}
+                {{ user.first_name }} {{ user.last_name|default:"" }}
+              {% else %}
+                {{ user.username }}
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <ul class="user-menu-mobile">
+          <li>
+            {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
+              <a href="{% url 'apl_euphoria:dashboard' %}" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+              </a>
+            {% else %}
+              <a href="{% url 'customlogin:perfil_cliente' %}" class="nav-link">
+                <i class="fas fa-user-circle"></i>
+                <span>Mi Perfil</span>
+              </a>
+            {% endif %}
+          </li>
+          <li>
+            <a href="{% url 'customlogin:mis_compras' %}" class="nav-link">
+              <i class="fas fa-shopping-bag"></i>
+              <span>Mis Compras</span>
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'customlogin:logout' %}" class="nav-link logout-link">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Cerrar Sesión</span>
+            </a>
+          </li>
+        </ul>
+      </li>
+      {% else %}
+      <li class="nav-login-mobile">
+        <a href="{% url 'customlogin:login' %}" class="nav-link login-link">
+          <i class="fas fa-user"></i>
+          <span>Iniciar Sesión</span>
+        </a>
+      </li>
+      {% endif %}
     </ul>
   </nav>
 
-  <!-- Búsqueda -->
-  <div class="search-container">
+  <!-- Búsqueda Desktop -->
+  <div class="search-container search-desktop">
     <input type="text" placeholder="¿Qué estás buscando?" />
     <button type="button">
       <i class="fa-solid fa-magnifying-glass"></i>
     </button>
   </div>
 
-  <!-- Actions -->
+  <!-- Actions Desktop -->
   <div class="header-actions">
-
     {% if user.is_authenticated %}
-    <!-- Menú de usuario autenticado -->
+    <!-- Menú de usuario autenticado (Desktop) -->
     <div class="user-profile-menu" id="userProfileMenu">
-      <!-- Añadimos atributos ARIA y tabindex para accesibilidad -->
       <div class="user-profile-btn" id="userProfileBtn" role="button" tabindex="0" aria-haspopup="true" aria-controls="userProfileDropdown" aria-expanded="false">
         <div class="user-avatar">
           <span class="avatar-initials">
@@ -55,8 +160,7 @@
       <!-- Dropdown del usuario -->
       <div class="user-profile-dropdown" id="userProfileDropdown">
         <div class="dropdown-header">
-          <div class="user-avatar large">
-          </div>
+          <div class="user-avatar large"></div>
           <div class="user-details">
             <h3>
               {% if user.first_name %}
@@ -85,11 +189,6 @@
               <i class="fas fa-shopping-bag"></i> Mis Compras
             </a>
           </li>
-          <li>
-            <a href="{% url 'customlogin:mis_compras' %}" class="dropdown-item">
-              <i class="fas fa-history"></i> Historial
-            </a>
-          </li>
           <li class="dropdown-divider"></li>
           <li>
             <a href="{% url 'customlogin:logout' %}" class="dropdown-item logout-item">
@@ -106,15 +205,17 @@
     </a>
     {% endif %}
 
+    <!-- Carrito -->
     <div class="cart-icon action-btn" id="cartIcon">
       <i class="fas fa-shopping-cart"></i>
       <span class="cart-count">0</span>
     </div>
+
     <!-- Dropdown del Carrito -->
     <div id="cartDropdown" class="cart-dropdown">
       <div class="cart-header">
         <h3>Tu Carrito</h3>
-        <button class="close-cart">&times;</button>
+        <button class="close-cart" aria-label="Cerrar carrito">&times;</button>
       </div>
       <div class="cart-items" id="cartItems">
         <!-- Los items se llenarán con JS -->
@@ -358,134 +459,6 @@
       console.error('No se encontraron elementos del perfil de usuario');
     }
 
-    // -------------------------
-    // Hamburguesa / menú responsivo
-    // -------------------------
-    (function() {
-      const hamburgerBtn = document.getElementById('hamburgerBtn');
-      const navContainer = document.getElementById('navLinks');
-      const navLinks = navContainer ? navContainer.querySelectorAll('.nav-link') : [];
-
-      if (!hamburgerBtn || !navContainer) {
-        console.error('No se encontraron elementos del menú hamburguesa');
-        return;
-      }
-
-      function openMenu() {
-        navContainer.classList.add('active');
-        hamburgerBtn.classList.add('is-open');
-        hamburgerBtn.setAttribute('aria-expanded', 'true');
-
-        // Enfocar en primer link para accesibilidad
-        const firstLink = navContainer.querySelector('.nav-link');
-        if (firstLink) {
-          setTimeout(() => firstLink.focus(), 100);
-        }
-      }
-
-      function closeMenu() {
-        navContainer.classList.remove('active');
-        hamburgerBtn.classList.remove('is-open');
-        hamburgerBtn.setAttribute('aria-expanded', 'false');
-      }
-
-      function toggleMenu(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-
-        if (navContainer.classList.contains('active')) {
-          closeMenu();
-        } else {
-          openMenu();
-        }
-      }
-
-      // Toggle al hacer click en el botón hamburguesa
-      hamburgerBtn.addEventListener('click', toggleMenu);
-
-      // Cerrar menú al hacer click en cualquier enlace de navegación
-      navLinks.forEach(function(link) {
-        link.addEventListener('click', function() {
-          // Cerrar siempre que el menú esté en modo mobile (tenga clase active)
-          if (navContainer.classList.contains('active')) {
-            closeMenu();
-          }
-        });
-      });
-
-      // Cerrar al hacer click fuera del menú
-      document.addEventListener('click', function(e) {
-        const isClickInsideNav = navContainer.contains(e.target);
-        const isClickOnButton = hamburgerBtn.contains(e.target);
-
-        if (!isClickInsideNav && !isClickOnButton && navContainer.classList.contains('active')) {
-          closeMenu();
-        }
-      });
-
-      // Cerrar con tecla Escape
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && navContainer.classList.contains('active')) {
-          closeMenu();
-          hamburgerBtn.focus(); // Devolver foco al botón
-        }
-      });
-
-      // Asegurar estado consistente al redimensionar
-      let resizeTimer;
-      window.addEventListener('resize', function() {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(function() {
-          // Si la pantalla es grande (>768px), asegurar que el menú esté cerrado
-          if (window.innerWidth > 768 && navContainer.classList.contains('active')) {
-            closeMenu();
-          }
-        }, 250);
-      });
-
-      // Soporte para navegación por teclado en el botón
-      hamburgerBtn.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleMenu(e);
-        }
-      });
-    })();
-
-    // Cerrar modal con ESC
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        {% if user.is_authenticated %}
-        cerrarModal();
-        {% endif %}
-      }
-    });
-
-    // Auto-cerrar mensajes después de 5 segundos
-    setTimeout(function() {
-      document.querySelectorAll('.msg').forEach(function(msg) {
-        msg.style.opacity = '0';
-        setTimeout(function() {
-          msg.remove();
-        }, 300);
-      });
-    }, 5000);
-
-    // Cerrar modal al hacer click en el fondo
-    {% if user.is_authenticated %}
-    const modal = document.getElementById('modalMiperfil');
-    if (modal) {
-      modal.addEventListener('click', function(e) {
-        if (e.target === modal) {
-          cerrarModal();
-        }
-      });
-    }
-    {% endif %}
-
-    // Logout con SweetAlert2
 
   });
 
@@ -781,4 +754,258 @@
   })();
 
 {% endblock header %}
+
+</script>
+<script>
+  // ============================================
+// VARIABLES GLOBALES
+// ============================================
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const navLinks = document.getElementById('navLinks');
+const navOverlay = document.getElementById('navOverlay');
+const navCloseBtn = document.getElementById('navCloseBtn');
+const userProfileBtn = document.getElementById('userProfileBtn');
+const userProfileMenu = document.getElementById('userProfileMenu');
+const cartIcon = document.getElementById('cartIcon');
+const cartDropdown = document.getElementById('cartDropdown');
+const closeCartBtn = document.querySelector('.close-cart');
+
+// ============================================
+// MENÚ HAMBURGUESA
+// ============================================
+function toggleMobileMenu() {
+  const isActive = navLinks.classList.toggle('active');
+  navOverlay.classList.toggle('active');
+  hamburgerBtn.classList.toggle('active');
+  hamburgerBtn.setAttribute('aria-expanded', isActive);
+
+  // Prevenir scroll del body cuando el menú está abierto
+  if (isActive) {
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = '';
+  }
+}
+
+function closeMobileMenu() {
+  navLinks.classList.remove('active');
+  navOverlay.classList.remove('active');
+  hamburgerBtn.classList.remove('active');
+  hamburgerBtn.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+// Event Listeners para menú móvil
+if (hamburgerBtn) {
+  hamburgerBtn.addEventListener('click', toggleMobileMenu);
+}
+
+if (navCloseBtn) {
+  navCloseBtn.addEventListener('click', closeMobileMenu);
+}
+
+if (navOverlay) {
+  navOverlay.addEventListener('click', () => {
+    closeMobileMenu();
+    closeUserMenu();
+    closeCart();
+  });
+}
+
+// Cerrar menú al hacer clic en un enlace (opcional)
+const navLinksElements = document.querySelectorAll('.nav-link');
+navLinksElements.forEach(link => {
+  link.addEventListener('click', (e) => {
+    // Solo cerrar en móvil
+    if (window.innerWidth <= 768) {
+      // Dar un pequeño delay para que se vea la animación
+      setTimeout(closeMobileMenu, 150);
+    }
+  });
+});
+
+// ============================================
+// MENÚ DE USUARIO (DESKTOP)
+// ============================================
+function toggleUserMenu() {
+  const isActive = userProfileMenu?.classList.toggle('active');
+  if (userProfileBtn) {
+    userProfileBtn.setAttribute('aria-expanded', isActive);
+  }
+
+  // Cerrar carrito si está abierto
+  if (isActive) {
+    closeCart();
+  }
+}
+
+function closeUserMenu() {
+  userProfileMenu?.classList.remove('active');
+  if (userProfileBtn) {
+    userProfileBtn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+// Event Listeners para menú de usuario
+if (userProfileBtn) {
+  userProfileBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleUserMenu();
+  });
+
+  // Soporte para teclado
+  userProfileBtn.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleUserMenu();
+    }
+  });
+}
+
+// ============================================
+// CARRITO
+// ============================================
+function toggleCart() {
+  const isActive = cartDropdown?.classList.toggle('active');
+
+  // Cerrar menú de usuario si está abierto
+  if (isActive) {
+    closeUserMenu();
+  }
+}
+
+function closeCart() {
+  cartDropdown?.classList.remove('active');
+}
+
+// Event Listeners para carrito
+if (cartIcon) {
+  cartIcon.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleCart();
+  });
+}
+
+if (closeCartBtn) {
+  closeCartBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeCart();
+  });
+}
+
+// ============================================
+// CERRAR MENÚS AL HACER CLIC FUERA
+// ============================================
+document.addEventListener('click', (e) => {
+  // Cerrar menú de usuario si se hace clic fuera
+  if (userProfileMenu && !userProfileMenu.contains(e.target)) {
+    closeUserMenu();
+  }
+
+  // Cerrar carrito si se hace clic fuera
+  if (cartDropdown && !cartDropdown.contains(e.target) &&
+      !cartIcon.contains(e.target)) {
+    closeCart();
+  }
+});
+
+// ============================================
+// MANEJO DE RESIZE
+// ============================================
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // Cerrar menú móvil si se cambia a desktop
+    if (window.innerWidth > 768) {
+      closeMobileMenu();
+    }
+
+    // Cerrar menús desktop si se cambia a móvil
+    if (window.innerWidth <= 768) {
+      closeUserMenu();
+      closeCart();
+    }
+  }, 250);
+});
+
+// ============================================
+// FUNCIONES DEL CARRITO (EJEMPLO)
+// ============================================
+function updateCartCount(count) {
+  const cartCount = document.querySelector('.cart-count');
+  if (cartCount) {
+    cartCount.textContent = count;
+    cartCount.style.display = count > 0 ? 'flex' : 'none';
+  }
+}
+
+function updateCartTotal(total) {
+  const cartTotal = document.getElementById('cartTotal');
+  if (cartTotal) {
+    cartTotal.textContent = `Total: $${total.toLocaleString('es-CO')} COP`;
+  }
+}
+
+function addToCart(product) {
+  // Aquí irá tu lógica para agregar productos
+  console.log('Producto agregado:', product);
+
+  // Ejemplo: actualizar contador
+  const currentCount = parseInt(document.querySelector('.cart-count')?.textContent || '0');
+  updateCartCount(currentCount + 1);
+}
+
+function removeFromCart(productId) {
+  // Aquí irá tu lógica para remover productos
+  console.log('Producto removido:', productId);
+}
+
+function clearCart() {
+  // Aquí irá tu lógica para limpiar el carrito
+  const cartItems = document.getElementById('cartItems');
+  if (cartItems) {
+    cartItems.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;">Tu carrito está vacío</p>';
+  }
+  updateCartCount(0);
+  updateCartTotal(0);
+}
+
+// ============================================
+// ACCESSIBILITY: ESC para cerrar menús
+// ============================================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeMobileMenu();
+    closeUserMenu();
+    closeCart();
+  }
+});
+
+// ============================================
+// INICIALIZACIÓN
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('Header inicializado correctamente');
+
+  // Inicializar estado del carrito
+  updateCartCount(0);
+
+  // Cargar carrito desde localStorage si existe
+  const savedCart = localStorage.getItem('cart');
+  if (savedCart) {
+    try {
+      const cart = JSON.parse(savedCart);
+      // Renderizar items del carrito
+      console.log('Carrito cargado:', cart);
+    } catch (error) {
+      console.error('Error al cargar carrito:', error);
+    }
+  }
+});
+
+// ============================================
+// EXPORTAR FUNCIONES (si usas módulos)
+// ============================================
+// export { addToCart, removeFromCart, clearCart, updateCartCount, updateCartTotal };
 </script>
