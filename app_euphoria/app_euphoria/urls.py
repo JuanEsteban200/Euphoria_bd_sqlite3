@@ -9,11 +9,16 @@ from apl_euphoria.Views.productos.views import pagina_ventas
 from apl_euphoria.Views.productos.views import secure_image_view
 from apl_euphoria.Views.productos.views import producto_detalle_json
 from apl_euphoria.Views.productos.views import producto_detalle_page
+from apl_euphoria.Views.pqr.views import (
+    EnviarPqrView,
+)
+from apl_euphoria.Views.productos.views import ubicacion
 
 app_name = 'apl_euphoria'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("__reload__/", include("django_browser_reload.urls")),
 
     # Rutas generales (index y home)
     path('', index, name='index'),
@@ -24,6 +29,9 @@ urlpatterns = [
     path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
     path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
     path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
+    path('comentarios_pag/', views.comentario_view, name='comentarios'),
+    path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
+    path('ubicacion/', ubicacion, name='ubicacion'),
 
     # Autenticación (allauth)
     path('accounts/', include('allauth.urls')),

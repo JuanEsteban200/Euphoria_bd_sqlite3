@@ -34,6 +34,7 @@
 
 </head>
 {% include 'header.html' %}
+
 <body class="preload">
     
     {% include 'sidebar.html' %}
@@ -396,6 +397,9 @@
 
 
 {% include 'footer.html' %}
+{% load django_browser_reload %}
+{% django_browser_reload_script %}
+
 </body>
 </html>
 

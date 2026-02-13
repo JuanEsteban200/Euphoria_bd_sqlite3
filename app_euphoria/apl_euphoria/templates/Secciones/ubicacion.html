@@ -1,106 +1,154 @@
 {% load static %}
 <style>
-    #ubicacion {
-        margin-top: 100px;
-        padding: 60px 20px;
-        width: 100%;
-        max-width: 1200px;
-        margin-left: auto;
-        margin-right: auto;
-        box-sizing: border-box;
-    }
+/* ===== SECCIÓN ===== */
+.seccion-card {
+  width: 100%;
+  min-height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
 
-    #ubicacion h2 {
-        text-align: center;
-        font-size: 2.5em;
-        color: #A66DD4;
-        margin-bottom: 20px;
-        font-weight: 700;
-    }
+/* ===== CONTENEDOR ===== */
+.card-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
 
-    #ubicacion p {
-        text-align: center;
-        font-size: 1.2em;
-        color: #666;
-        margin: 10px 0;
-    }
+/* ===== CARD UBICACIÓN ===== */
+.card-box {
+  width: 100%;
+  max-width: 440px;
+  min-height: 500px;
+  background: #FFFFFF;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 10px 25px rgba(173, 121, 121, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
 
-    .direccion {
-        font-weight: 600;
-        color: #333;
-        font-size: 1.3em;
-    }
+/* ===== HEADER ===== */
+.pqr-logo h1 {
+  font-size: 1.4rem;
+  color: #5d0dcf;
+  font-weight: 700;
+  margin-bottom: 5px;
+  text-align: center;
+}
 
-    .map-container {
-        text-align: center;
-        margin-top: 30px;
-        width: 100%;
-        position: relative;
-        padding-bottom: 56.25%; /* Aspect ratio 16:9 */
-        height: 0;
-        overflow: hidden;
-    }
+.pqr-logo .subtitle {
+  font-size: 0.9rem;
+  color: #666;
+  text-align: center;
+}
 
-    .map-container iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 15px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-    }
+/* ===== MAPA ===== */
+.card-box iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  flex-grow: 1;
+  border-radius: 10px;
+  border: none;
+  margin-top: 20px;
+}
 
-    @media (max-width: 768px) {
-        #ubicacion {
-            margin-top: 80px;
-            padding: 40px 15px;
-        }
+/* =================== RESPONSIVE =================== */
+/* Tablets */
+@media (max-width: 768px) {
+  .seccion-card {
+    padding: 15px;
+  }
 
-        #ubicacion h2 {
-            font-size: 2em;
-        }
+  .card-box {
+    padding: 20px;
+    min-height: 450px;
+  }
 
-        #ubicacion p {
-            font-size: 1em;
-        }
+  .pqr-logo h1 {
+    font-size: 1.3rem;
+  }
 
-        .direccion {
-            font-size: 1.1em;
-        }
+  .pqr-logo .subtitle {
+    font-size: 0.85rem;
+  }
 
-        .map-container {
-            padding-bottom: 75%; /* Más alto en móvil */
-        }
-    }
+  .card-box iframe {
+    min-height: 320px;
+    margin-top: 15px;
+  }
+}
 
-    @media (max-width: 480px) {
-        #ubicacion {
-            margin-top: 60px;
-            padding: 30px 10px;
-        }
+/* Móviles */
+@media (max-width: 480px) {
+  .seccion-card {
+    padding: 10px;
+  }
 
-        #ubicacion h2 {
-            font-size: 1.6em;
-        }
+  .card-box {
+    padding: 20px 16px;
+    border-radius: 12px;
+    min-height: 400px;
+  }
 
-        .map-container {
-            padding-bottom: 100%; /* Casi cuadrado en móviles pequeños */
-        }
-    }
+  .pqr-logo h1 {
+    font-size: 1.2rem;
+  }
+
+  .pqr-logo .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .card-box iframe {
+    min-height: 280px;
+    border-radius: 8px;
+  }
+}
+
+/* Móviles pequeños */
+@media (max-width: 360px) {
+  .card-box {
+    padding: 16px 12px;
+    min-height: 380px;
+  }
+
+  .pqr-logo h1 {
+    font-size: 1.1rem;
+  }
+
+  .pqr-logo .subtitle {
+    font-size: 0.75rem;
+  }
+
+  .card-box iframe {
+    min-height: 250px;
+  }
+}
 </style>
+<section id="seccion-ubicacion" class="seccion-card">
+    <div class="card-container">
+        <div class="card-box">
 
-<section id="ubicacion">
-    <h2>📍 Nuestra Ubicación</h2>
-    <p>Estamos ubicados en la dirección:</p>
-    <p class="direccion">Cl. 11 #1301, Sogamoso, Boyacá</p>
-    <div class="map-container">
-        <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3969.9836111143386!2d-72.9328830263554!3d5.715497932028001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e6a45dbc42445cf%3A0x58d027e30aa2a891!2sEuphoria!5e0!3m2!1ses!2sco!4v1743110037523!5m2!1ses!2sco"
-            style="border:0;"
-            allowfullscreen=""
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
+            <div class="pqr-logo">
+                <h1>Nuestra Ubicación</h1>
+                <p class="subtitle">Visítanos en nuestro punto físico</p>
+            </div>
+
+            <!-- Mapa o dirección -->
+            <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3969.9836111143386!2d-72.9328830263554!3d5.715497932028001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e6a45dbc42445cf%3A0x58d027e30aa2a891!2sEuphoria!5e0!3m2!1ses!2sco!4v1743110037523!5m2!1ses!2sco"
+                    width="100%"
+                    height="250"
+                    style="border:0; border-radius:10px;"
+                    loading="lazy">
+            </iframe>
+
+        </div>
     </div>
 </section>

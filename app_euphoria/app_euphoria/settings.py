@@ -1,18 +1,16 @@
-from pathlib import Path
 import os
-from django.contrib.messages import constants as messages
-from decouple import config
+from pathlib import Path
 
+from decouple import config
+from django.contrib.messages import constants as messages
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-krr1%%)cu2a$gfkcds4y8)qo0_j9%lkvfxqzc6uf)4!=p8+!f^'
 
-
 DEBUG = True  # ✅ Modo seguro - protege rutas
 
 ALLOWED_HOSTS = ['tu_dominio.com', '127.0.0.1', 'localhost', '*']
-
 
 INSTALLED_APPS = [
 
@@ -41,6 +39,8 @@ INSTALLED_APPS = [
     'apl_euphoria.apps.AplEuphoriaConfig',
     'customlogin.apps.CustomloginConfig',
     'carrito',
+    "django_browser_reload",
+
 ]
 
 SITE_ID = 1
@@ -64,8 +64,8 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    "django_browser_reload.middleware.BrowserReloadMiddleware",
 ]
-
 
 ROOT_URLCONF = 'app_euphoria.urls'
 
@@ -101,7 +101,6 @@ DATABASES = {
     }
 }
 
-
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -115,7 +114,6 @@ LANGUAGE_CODE = 'es'
 TIME_ZONE = 'America/Bogota'
 USE_I18N = True
 USE_TZ = True
-
 
 # =============================================================================
 # ARCHIVOS ESTÁTICOS Y MEDIA

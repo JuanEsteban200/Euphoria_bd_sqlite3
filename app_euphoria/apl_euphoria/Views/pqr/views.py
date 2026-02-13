@@ -43,7 +43,7 @@ class EnviarPqrView(View):
             if not all([nombre, correo_cliente, tipo_solicitud, comentario]):
                 print("❌ Error: Faltan datos requeridos")
                 messages.error(request, '❌ Por favor completa todos los campos')
-                return redirect('apl_euphoria:pagina_ventas')
+                return redirect('app_euphoria:pagina_ventas')
 
             # PASO 2: Guardar PQR en la base de datos
             print("\n📝 [PASO 2] Guardando PQR en la base de datos...")
@@ -65,7 +65,7 @@ class EnviarPqrView(View):
             if not existe:
                 print("❌ ERROR: PQR NO se guardó en BD")
                 messages.error(request, '❌ Error al guardar tu mensaje. Intenta nuevamente.')
-                return redirect('apl_euphoria:pagina_ventas')
+                return redirect('app_euphoria:pagina_ventas')
 
             # PASO 3: Enviar email en segundo plano (no bloqueante)
             print("\n📧 [PASO 3] Programando envío de email...")
@@ -110,7 +110,7 @@ class EnviarPqrView(View):
             print("🎉 PQR GUARDADO Y EMAIL ENVIADO EXITOSAMENTE")
             print("="*70 + "\n")
 
-            return redirect('apl_euphoria:pagina_ventas')
+            return redirect('pagina_ventas')
 
         except Exception as e:
             print(f"\n❌ ERROR CRÍTICO en EnviarPqrView: {e}")
@@ -119,7 +119,7 @@ class EnviarPqrView(View):
             print("="*70 + "\n")
 
             messages.error(request, '❌ Ocurrió un error al procesar tu mensaje. Por favor intenta nuevamente.')
-            return redirect('apl_euphoria:pagina_ventas')
+            return redirect('app_euphoria:pagina_ventas')
 
 
 class PqrListView(ListView):

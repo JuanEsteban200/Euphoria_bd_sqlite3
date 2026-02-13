@@ -21,7 +21,7 @@
         </div>
       {% endif %}
 
-      <form method="post" id="pqrForm" action="{% url 'apl_euphoria:enviar_pqr' %}">
+      <form method="post" id="pqrForm" action="{% url 'enviar_pqr' %}">
         {% csrf_token %}
 
         <div class="input-group">

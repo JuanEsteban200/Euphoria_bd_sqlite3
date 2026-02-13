@@ -1,11 +1,11 @@
 /* =================== SECCIÓN PRINCIPAL =================== */
 #seccion-pqr {
   width: 100%;
-  min-height: 100vh;
+  min-height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 120px 20px 60px 20px; /* padding-top para el header */
+  padding: 20px;
   box-sizing: border-box;
 }
 
@@ -191,19 +191,55 @@
 }
 
 /* =================== RESPONSIVE =================== */
+/* Tablets */
 @media (max-width: 768px) {
   #seccion-pqr {
-    padding: 100px 15px 40px 15px;
+    padding: 15px;
   }
-}
 
-@media (max-width: 480px) {
-  #seccion-pqr {
-    padding: 80px 10px 30px 10px;
+  .pqr-container {
+    max-width: 100%;
   }
 
   .pqr-card {
-    padding: 20px;
+    padding: 25px 20px;
+  }
+
+  .pqr-logo h1 {
+    font-size: 1.2rem;
+  }
+
+  .pqr-logo .subtitle {
+    font-size: 0.85rem;
+  }
+
+  #pqrForm {
+    gap: 15px;
+  }
+
+  .input-group .input {
+    font-size: 0.95rem;
+    padding: 11px 11px 11px 38px;
+  }
+
+  .textarea-group .textarea {
+    min-height: 90px;
+  }
+
+  .btn-submit {
+    font-size: 0.95rem;
+  }
+}
+
+/* Móviles */
+@media (max-width: 480px) {
+  #seccion-pqr {
+    padding: 10px;
+  }
+
+  .pqr-card {
+    padding: 20px 16px;
+    border-radius: 12px;
   }
 
   .pqr-logo img {
@@ -215,13 +251,55 @@
     font-size: 1.1rem;
   }
 
+  .pqr-logo .subtitle {
+    font-size: 0.8rem;
+  }
+
+  #pqrForm {
+    gap: 12px;
+  }
+
   .input-group .input {
     font-size: 0.9rem;
-    padding: 10px 10px 10px 38px;
+    padding: 10px 10px 10px 36px;
+  }
+
+  .input-group i {
+    font-size: 16px;
+    left: 10px;
+  }
+
+  .textarea-group .textarea {
+    min-height: 80px;
   }
 
   .btn-submit {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    padding: 11px;
+  }
+
+  .messages-container .alert {
+    font-size: 0.85rem;
     padding: 10px;
   }
 }
+
+/* Móviles pequeños */
+@media (max-width: 360px) {
+  .pqr-card {
+    padding: 16px 12px;
+  }
+
+  .pqr-logo h1 {
+    font-size: 1rem;
+  }
+
+  .pqr-logo .subtitle {
+    font-size: 0.75rem;
+  }
+
+  .input-group .input {
+    font-size: 0.85rem;
+  }
+}
+
