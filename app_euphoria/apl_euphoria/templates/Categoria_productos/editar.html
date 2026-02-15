@@ -1,11 +1,14 @@
 {% extends "body.html" %}
-
 {% load widget_tweaks %}
 {% load static %}
+
+{% block title %}Editar Categoría - Euphoria{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="{% static 'formularioscss/editar.css' %}">
+
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> Editar Categoria </h2>
+  <h2><i class="fas fa-tags me-2"></i> Editar Categoría</h2>
+
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -14,9 +17,11 @@
       </div>
     {% endfor %}
   {% endif %}
-  <form method="post" id="CategoriaProductoForm">
+
+  <form method="post" id="categoriaForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
+
     {% for field in form %}
       <div class="mb-3">
         <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
@@ -26,12 +31,82 @@
         {% endif %}
       </div>
     {% endfor %}
+
     <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
-      <a href="{% url 'apl_euphoria:categoria_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+      <button type="submit" class="btn btn-primary" id="btn-guardar-categoria">
+        <i class="fas fa-save me-2"></i> Guardar Cambios
+      </button>
+      <a href="{% url 'apl_euphoria:categoria_lista' %}" class="btn btn-secondary">
+        <i class="fas fa-times me-2"></i> Cancelar
+      </a>
     </div>
   </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Formulario categoría cargado');
+
+        // 1. ASEGURAR QUE TODOS LOS BOTONES FUNCIONEN
+        document.querySelectorAll('button, .btn, input[type="submit"]').forEach(btn => {
+            // Remover cualquier atributo que bloquee
+            btn.removeAttribute('disabled');
+            btn.removeAttribute('readonly');
+
+            // Remover clases problemáticas
+            btn.classList.remove('bg-readonly');
+
+            // Forzar estilos
+            btn.style.pointerEvents = 'auto';
+            btn.style.cursor = 'pointer';
+            btn.style.opacity = '1';
+            btn.style.position = 'relative';
+            btn.style.zIndex = '9999';
+
+            // Debug
+            console.log('Botón preparado:', btn.className);
+        });
+
+        // 2. ESPECÍFICO PARA EL BOTÓN DE GUARDAR
+        const btnGuardar = document.getElementById('btn-guardar-categoria');
+        if (btnGuardar) {
+            console.log('Botón guardar categoría encontrado');
+
+            // Añadir evento de clic para debug
+            btnGuardar.addEventListener('click', function(e) {
+                console.log('✅ Botón GUARDAR clickeado');
+                console.log('Formulario se enviará...');
+            });
+
+            // Estilos adicionales de seguridad
+            btnGuardar.style.cssText += ';pointer-events:auto !important; cursor:pointer !important; z-index:10000 !important;';
+        }
+
+        // 3. MANEJAR EL ENVÍO DEL FORMULARIO
+        const form = document.getElementById('categoriaForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                console.log('📤 Formulario categoría enviándose...');
+                // Dejar que se envíe normalmente
+                return true;
+            });
+        }
+
+        // 4. PREVENIR DOBLE CLIC (opcional)
+        let enviando = false;
+        form.addEventListener('submit', function(e) {
+            if (enviando) {
+                e.preventDefault();
+                return false;
+            }
+            enviando = true;
+
+            return true;
+        });
+    });
+</script>
+
+{# ⚠️ CARGAR EL CSS DE EDITAR AL FINAL, DESPUÉS DE TODO #}
+<link rel="stylesheet" href="{% static 'formularioscss/editar.css' %}">
+
 {% endblock %}
-
-

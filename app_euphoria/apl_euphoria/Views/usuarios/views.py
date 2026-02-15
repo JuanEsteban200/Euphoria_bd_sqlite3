@@ -249,42 +249,32 @@ def user_delete(request, pk):
 def usuarios_datatable_json(request):
     import logging
     logger = logging.getLogger(__name__)
-    logger.info("=== Iniciando usuarios_datatable_json ===")
 
     draw = int(request.GET.get('draw', 1))
     start = int(request.GET.get('start', 0))
     length = int(request.GET.get('length', 10))
 
+    # Obtener búsqueda de DataTable
     search_value = request.GET.get('search[value]', '').strip()
-    order_column_index = int(request.GET.get('order[0][column]', 0))
-    order_direction = request.GET.get('order[0][dir]', 'desc')
 
-    q = request.GET.get('q', '').strip()
+    # Obtener filtros personalizados
     rol = request.GET.get('rol', '')
-    activo = request.GET.get('activo', '')
-    staff = request.GET.get('staff', '')
+    estado = request.GET.get('estado', '')
 
+    # Query base
     queryset = User.objects.select_related('userrole').all()
 
-    # Filtros personalizados
-    if q:
-        queryset = queryset.filter(
-            Q(username__icontains=q) |
-            Q(first_name__icontains=q) |
-            Q(last_name__icontains=q) |
-            Q(email__icontains=q)
-        )
-
+    # FILTROS
     if rol:
-        queryset = queryset.filter(userrole__role=rol)
+        if rol == 'SIN_ROL':
+            queryset = queryset.filter(userrole__isnull=True)
+        else:
+            queryset = queryset.filter(userrole__role=rol)
 
-    if activo in ('0', '1'):
-        queryset = queryset.filter(is_active=bool(int(activo)))
+    if estado in ('0', '1'):
+        queryset = queryset.filter(is_active=bool(int(estado)))
 
-    if staff in ('0', '1'):
-        queryset = queryset.filter(is_staff=bool(int(staff)))
-
-    # Búsqueda de DataTables
+    # BÚSQUEDA DE DATATABLE
     if search_value:
         queryset = queryset.filter(
             Q(username__icontains=search_value) |
@@ -293,8 +283,9 @@ def usuarios_datatable_json(request):
             Q(last_name__icontains=search_value)
         )
 
-    records_total = User.objects.count()
-    records_filtered = queryset.count()
+    # Ordenamiento
+    order_column_index = int(request.GET.get('order[0][column]', 0))
+    order_direction = request.GET.get('order[0][dir]', 'desc')
 
     order_columns = ['id', 'username', 'email', '', '', '']
     order_column = order_columns[order_column_index] if order_column_index < len(order_columns) else 'id'
@@ -304,32 +295,30 @@ def usuarios_datatable_json(request):
             order_column = f'-{order_column}'
         queryset = queryset.order_by(order_column)
 
+    # Paginación
+    records_total = User.objects.count()
+    records_filtered = queryset.count()
     users = queryset[start:start + length]
 
+    # Construir datos
     data = []
     for user in users:
+        # Determinar rol
         rol_display = 'Sin rol'
         rol_badge_class = 'bg-secondary'
         rol_icon = 'fa-user-circle'
 
-        try:
-            if hasattr(user, 'userrole') and user.userrole:
-                rol_display = user.userrole.get_role_display()
-
-                if user.userrole.role == 'ADMIN':
-                    rol_badge_class = 'bg-danger'
-                    rol_icon = 'fa-user-shield'
-                elif user.userrole.role == 'VENDEDOR':
-                    rol_badge_class = 'bg-info'
-                    rol_icon = 'fa-user-tie'
-                elif user.userrole.role == 'CLIENTE':
-                    rol_badge_class = 'bg-success'
-                    rol_icon = 'fa-user'
-                elif user.userrole.role == 'PROVEEDOR':
-                    rol_badge_class = 'bg-warning'
-                    rol_icon = 'fa-truck'
-        except Exception as e:
-            logger.warning(f"Error al obtener rol del usuario {user.username}: {e}")
+        if hasattr(user, 'userrole') and user.userrole:
+            rol_display = user.userrole.get_role_display()
+            if user.userrole.role == 'ADMIN':
+                rol_badge_class = 'bg-danger'
+                rol_icon = 'fa-user-shield'
+            elif user.userrole.role == 'VENDEDOR':
+                rol_badge_class = 'bg-info'
+                rol_icon = 'fa-user-tie'
+            elif user.userrole.role == 'CLIENTE':
+                rol_badge_class = 'bg-success'
+                rol_icon = 'fa-user'
 
         rol_html = f'''
             <span class="badge {rol_badge_class}">
@@ -343,26 +332,27 @@ def usuarios_datatable_json(request):
             else '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Inactivo</span>'
         )
 
+        # TITULOS DE LOS BOTONES
         acciones_html = f'''
             <div class="btn-group" role="group">
-                <a class="btn btn-sm btn-primary"
-                   href="/gestion/usuarios/{user.pk}/editar/"
+                <a class="btn btn-sm btn-primary" 
+                   href="/gestion/usuarios/{user.pk}/editar/" 
                    title="Editar usuario">
                     <i class="fas fa-edit"></i>
                 </a>
-                <a class="btn btn-sm {'btn-warning' if user.is_active else 'btn-success'}"
-                   href="/gestion/usuarios/{user.pk}/toggle-active/"
-                   title="{'Desactivar' if user.is_active else 'Activar'} usuario">
-                    <i class="fas {'fa-user-slash' if user.is_active else 'fa-user-check'}"></i>
+                <a class="btn btn-sm {"btn-warning" if user.is_active else "btn-success"}" 
+                   href="/gestion/usuarios/{user.pk}/toggle-active/" 
+                   title="{"Desactivar usuario" if user.is_active else "Activar usuario"}">
+                    <i class="fas {"fa-user-slash" if user.is_active else "fa-user-check"}"></i>
                 </a>
-                <a class="btn btn-sm btn-info"
-                   href="/gestion/usuarios/{user.pk}/reset-password/"
+                <a class="btn btn-sm btn-info" 
+                   href="/gestion/usuarios/{user.pk}/reset-password/" 
                    title="Restablecer contraseña">
                     <i class="fas fa-key"></i>
                 </a>
-                <button class="btn btn-sm btn-danger btn-eliminar"
-                        data-url="/gestion/usuarios/{user.pk}/eliminar/"
-                        data-username="{user.username}"
+                <button class="btn btn-sm btn-danger btn-eliminar" 
+                        data-url="/gestion/usuarios/{user.pk}/eliminar/" 
+                        data-username="{user.username}" 
                         title="Eliminar usuario">
                     <i class="fas fa-trash-alt"></i>
                 </button>

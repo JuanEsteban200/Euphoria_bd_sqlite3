@@ -682,6 +682,12 @@ nav .pagination {
                                 Visibilidad: {{ request.GET.visibilidad|title }}
                             </span>
                         {% endif %}
+                        {% if request.GET.fecha_inicio %}
+                        <span class="badge bg-info">Desde: {{ request.GET.fecha_inicio }}</span>
+                    {% endif %}
+                    {% if request.GET.fecha_fin %}
+                        <span class="badge bg-info">Hasta: {{ request.GET.fecha_fin }}</span>
+                    {% endif %}
                     </div>
                     <!-- Ícono FUERA del flex container -->
                     <i class="fas fa-times fa-lg close-filter-icon position-absolute"
@@ -712,7 +718,7 @@ nav .pagination {
                 <!-- Buscar - LADO DERECHO -->
                 <div class="buscar-container">
                     <label>Buscar:</label>
-                    <input type="text" id="dataTableSearch">
+                    <input type="text" id="dataTableSearch": placeholder="ID, cliente, fecha pedido...">
                 </div>
             </div>
 

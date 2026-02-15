@@ -38,6 +38,7 @@ from carrito.forms import PedidoCarritoAdminForm
 
 logger = logging.getLogger(__name__)
 
+
 def render_to_pdf(template_src, context_dict={}):
     template = render_to_string(template_src, context_dict)
     result = BytesIO()
@@ -89,7 +90,8 @@ def generar_factura_automatica_pedido(pedido, request=None):
 
         # Preparar datos de factura
         cliente = getattr(pedido, 'cliente', None)
-        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
+        nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo',
+                                                                         'Cliente no registrado')
         email = None
         if hasattr(pedido, 'email') and pedido.email:
             email = pedido.email
@@ -196,7 +198,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_inicio.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-                    
+
                 from_date = timezone.datetime(year, month, day, 0, 0, 0)
                 # Asegurarnos de que tenga zona horaria
                 from_date = timezone.make_aware(from_date, timezone.get_current_timezone())
@@ -216,7 +218,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                     day, month, year = map(int, fecha_fin.split('/'))
                 else:
                     raise ValueError("Formato de fecha no reconocido")
-                    
+
                 to_date = timezone.datetime(year, month, day, 23, 59, 59)
                 # Asegurarnos de que tenga zona horaria
                 to_date = timezone.make_aware(to_date, timezone.get_current_timezone())
@@ -299,11 +301,11 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
         context['per_page'] = self.request.GET.get('per_page', '10')
-        
+
         # === CONVERTIR FECHAS AL FORMATO HTML5 (YYYY-MM-DD) SI VIENEN EN OTRO FORMATO ===
         fecha_inicio = self.request.GET.get('fecha_inicio', '')
         fecha_fin = self.request.GET.get('fecha_fin', '')
-        
+
         if fecha_inicio:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_inicio:
@@ -316,7 +318,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
                 context['fecha_inicio_formateada'] = fecha_inicio
         else:
             context['fecha_inicio_formateada'] = ''
-            
+
         if fecha_fin:
             # Si la fecha está en formato dd/mm/aaaa, convertir a YYYY-MM-DD
             if '/' in fecha_fin:
@@ -332,7 +334,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
 
         # === INFO PARA PAGINACIÓN ===
         if self.request.GET.get('estado') or self.request.GET.get('estado_pago') or \
-           self.request.GET.get('fecha_inicio') or self.request.GET.get('fecha_fin'):
+                self.request.GET.get('fecha_inicio') or self.request.GET.get('fecha_fin'):
             context['filtros_aplicados'] = True
 
         return context
@@ -388,7 +390,8 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         else:
             context['detalles_existentes'] = json.dumps([], cls=DecimalEncoder)
 
-        campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia', 'estado_pago']
+        campos_editables = ['estado_envio', 'notas', 'motivo_cancelacion', 'empresa_envio', 'numero_guia',
+                            'estado_pago']
         if self.object.estado_envio == 'pendiente':
             campos_editables.append('detalles')
         context['campos_editables'] = json.dumps(campos_editables)
@@ -488,7 +491,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 # ===================================================================
                 # DEBUG
                 # ===================================================================
-                print("\n" + "="*80)
+                print("\n" + "=" * 80)
                 print("DEBUG ENVÍO DE CORREO Y FACTURACIÓN")
                 print(f"Guía: '{pedido.numero_guia}'")
                 print(f"Empresa: '{pedido.empresa_envio}'")
@@ -497,13 +500,13 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                 print(f"venta_generada: {pedido.venta_generada}")
                 print(f"Email cliente: '{pedido.email}'")
                 print(f"Número pedido: '{pedido.numero_pedido}'")
-                print("="*80)
+                print("=" * 80)
 
                 # ===================================================================
                 # FACTURA AUTOMÁTICA + CORREO (FACTURA 100% IGUAL A LA DE VENTAS)
                 # ===================================================================
-                if (pedido.numero_guia and pedido.empresa_envio and 
-                    pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
+                if (pedido.numero_guia and pedido.empresa_envio and
+                        pedido.estado_pago == 'pagado' and not pedido.guia_enviada):
 
                     print("→ CONDICIONES CUMPLIDAS → GENERANDO FACTURA AUTOMÁTICA")
 
@@ -525,20 +528,26 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         from reportlab.lib import colors
 
                         pdf_buffer = BytesIO()
-                        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
+                        doc = SimpleDocTemplate(pdf_buffer, pagesize=letter, rightMargin=50, leftMargin=50,
+                                                topMargin=40, bottomMargin=40)
                         elements = []
                         styles = getSampleStyleSheet()
 
                         color_morado_header = colors.HexColor("#6A3969")
                         color_borde = colors.HexColor('#CCCCCC')
 
-                        style_title = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, alignment=1, spaceAfter=7, fontName='Helvetica-Bold')
-                        style_info = ParagraphStyle('Info', parent=styles['Normal'], fontSize=10, alignment=1, spaceAfter=2)
-                        style_section = ParagraphStyle('Section', parent=styles['Normal'], fontSize=11, fontName='Helvetica-Bold', spaceBefore=10, spaceAfter=8)
+                        style_title = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, alignment=1,
+                                                     spaceAfter=7, fontName='Helvetica-Bold')
+                        style_info = ParagraphStyle('Info', parent=styles['Normal'], fontSize=10, alignment=1,
+                                                    spaceAfter=2)
+                        style_section = ParagraphStyle('Section', parent=styles['Normal'], fontSize=11,
+                                                       fontName='Helvetica-Bold', spaceBefore=10, spaceAfter=8)
                         style_normal = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=10, spaceAfter=3)
-                        style_total = ParagraphStyle('Total', parent=styles['Normal'], fontSize=12, alignment=2, fontName='Helvetica-Bold')
+                        style_total = ParagraphStyle('Total', parent=styles['Normal'], fontSize=12, alignment=2,
+                                                     fontName='Helvetica-Bold')
                         style_notes = ParagraphStyle('Notes', parent=styles['Normal'], fontSize=9, leading=12)
-                        style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9, textColor=colors.HexColor('#8B4789'), alignment=2)
+                        style_company = ParagraphStyle('Company', parent=styles['Normal'], fontSize=9,
+                                                       textColor=colors.HexColor('#8B4789'), alignment=2)
 
                         # Logo: usar la función encontrar_logo() de la app principal si está disponible
                         logo_path = None
@@ -579,14 +588,16 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         elements.append(Spacer(1, 15))
 
                         # Línea divisoria
-                        elements.append(Table([['']], colWidths=[500], style=[('LINEABOVE', (0,0), (0,0), 1, color_borde)]))
+                        elements.append(
+                            Table([['']], colWidths=[500], style=[('LINEABOVE', (0, 0), (0, 0), 1, color_borde)]))
                         elements.append(Spacer(1, 12))
 
                         # Datos del pedido
                         elements.append(Paragraph("DATOS DEL PEDIDO", style_section))
                         info_izq = f"Número Pedido: {pedido.numero_pedido}<br/>Fecha: {fecha}<br/>Vendedor: EUPHORIA - Venta Online"
                         info_der = f"Método de pago: {pedido.get_metodo_pago_display()}<br/>Empresa envío: {pedido.empresa_envio or '—'}<br/>Guía: {pedido.numero_guia or 'Pendiente'}"
-                        elements.append(Table([[Paragraph(info_izq, style_normal), Paragraph(info_der, style_normal)]], colWidths=[250, 250]))
+                        elements.append(Table([[Paragraph(info_izq, style_normal), Paragraph(info_der, style_normal)]],
+                                              colWidths=[250, 250]))
                         elements.append(Spacer(1, 15))
 
                         # Cliente
@@ -606,29 +617,32 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                                 f"{d.subtotal:.2f}"
                             ])
 
-                        table = Table(data, colWidths=[90, 140, 70, 100, 100])
+                        table = Table(data, colWidths=[90, 140, 70, 100, 70])
                         table.setStyle(TableStyle([
-                            ('BACKGROUND', (0,0), (-1,0), color_morado_header),
-                            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
-                            ('GRID', (0,0), (-1,-1), 0.5, color_borde),
-                            ('ALIGN', (2,1), (-1,-1), 'RIGHT'),
+                            ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
+                            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+                            ('GRID', (0, 0), (-1, -1), 0.5, color_borde),
+                            ('ALIGN', (2, 1), (-1, -1), 'RIGHT'),
                         ]))
                         elements.append(table)
                         elements.append(Spacer(1, 15))
 
                         # Total
-                        elements.append(Table([['', ''], ['Total:', f"${pedido.total:,.2f}"]], colWidths=[400, 100], style=TableStyle([
-                            ('LINEABOVE', (1,1), (1,1), 1, color_borde),
-                            ('ALIGN', (1,1), (1,1), 'RIGHT'),
-                            ('FONTNAME', (0,1), (1,1), 'Helvetica-Bold'),
-                            ('FONTSIZE', (0,1), (1,1), 12),
-                        ])))
+                        elements.append(Table([['', ''], ['Total:', f"${pedido.total:,.2f}"]], colWidths=[400, 100],
+                                              style=TableStyle([
+                                                  ('LINEABOVE', (1, 1), (1, 1), 1, color_borde),
+                                                  ('ALIGN', (1, 1), (1, 1), 'RIGHT'),
+                                                  ('FONTNAME', (0, 1), (1, 1), 'Helvetica-Bold'),
+                                                  ('FONTSIZE', (0, 1), (1, 1), 12),
+
+                                              ])))
                         elements.append(Spacer(1, 25))
 
                         # Footer
                         notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
                         empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
-                        elements.append(Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220]))
+                        elements.append(Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]],
+                                              colWidths=[280, 220]))
 
                         # Borde rosa delgado
                         def draw_border(canvas, doc):
@@ -725,11 +739,11 @@ def crear_venta_desde_pedido(pedido_carrito):
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
-        
+
         # Cambiamos el estado activo
         pedido.activo = not pedido.activo
         pedido.save(update_fields=['activo'])
-        
+
         accion = "reactivado" if pedido.activo else "desactivado"
         messages.success(request, f'Pedido #{pedido.id} {accion} correctamente.')
         return redirect('apl_euphoria:pedido_lista')
@@ -835,7 +849,8 @@ class PedidoJSONView(LoginRequiredMixin, View):
         pedido_completo = {
             'id': pedido.id,
             'numero_pedido': getattr(pedido, 'numero_pedido', f'PED{pedido.id}'),
-            'nombre_completo': pedido.cliente.nombre_completo if pedido.cliente else getattr(pedido, 'nombre_completo', '') or '',
+            'nombre_completo': pedido.cliente.nombre_completo if pedido.cliente else getattr(pedido, 'nombre_completo',
+                                                                                             '') or '',
             'telefono': pedido.telefono or (pedido.cliente.telefono if getattr(pedido, 'cliente', None) else ''),
             'email': pedido.email or (pedido.cliente.email if getattr(pedido, 'cliente', None) else ''),
             'direccion': pedido.direccion or '',
@@ -847,7 +862,8 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'total': float(total),
             'fecha_creacion': pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
             'metodo_pago': pedido.metodo_pago,
-            'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (pedido.metodo_pago or ''),
+            'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (
+                        pedido.metodo_pago or ''),
             'estado_pago': pedido.estado_pago,
             'empresa_envio': pedido.empresa_envio or '',
             'numero_guia': pedido.numero_guia or '',

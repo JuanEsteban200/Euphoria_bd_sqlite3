@@ -1,0 +1,850 @@
+/* =================== ESTILOS RESPONSIVOS PARA TABLAS =================== */
+/* Archivo: tabla-responsive.css */
+/* Descripción: Mejoras de responsividad para todas las tablas del sistema */
+
+/* =================== CONFIGURACIÓN BASE =================== */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    border-radius: 0.5rem;
+}
+
+/* Mejorar scroll en móviles */
+.table-responsive::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* =================== ESTILOS DE TABLA MEJORADOS =================== */
+.table {
+    margin-bottom: 0;
+    table-layout: auto;
+}
+
+.table thead th {
+    vertical-align: middle;
+    white-space: nowrap;
+    background-color: #7c5ba8;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 8px;
+    border-bottom: 2px solid #6a4d94;
+    text-align: left;
+}
+
+.table tbody td {
+    vertical-align: top;
+    padding: 10px 8px;
+    text-align: left;
+}
+
+/* Alineación específica para columnas de números y badges */
+.table tbody td.text-center,
+.table thead th.text-center {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Columna de estado */
+.table tbody td.estado-badge {
+    vertical-align: middle;
+}
+
+/* =================== COLUMNAS ESPECÍFICAS =================== */
+/* Columna de ID - más estrecha */
+.table th:nth-child(2),
+.table td:nth-child(2) {
+    width: 80px;
+    text-align: center;
+}
+
+/* Columna de Estado - ancho fijo */
+.table .estado-badge {
+    width: 100px;
+    text-align: center;
+}
+
+/* Columna de Acciones - ancho fijo */
+.table th:last-child,
+.table td:last-child {
+    min-width: 120px;
+    text-align: center;
+}
+
+/* =================== BADGES RESPONSIVOS =================== */
+.badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.375rem;
+}
+
+/* =================== BOTONES DE ACCIÓN RESPONSIVOS =================== */
+.btn-xs {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+    margin: 2px;
+}
+
+.btn-xs i {
+    font-size: 0.875rem;
+}
+
+/* =================== RESPONSIVE BREAKPOINTS =================== */
+
+/* Desktop Grande (1200px+) - Sin cambios */
+@media (min-width: 1200px) {
+    .table thead th {
+        font-size: 14px;
+        padding: 12px 10px;
+    }
+
+    .table tbody td {
+        padding: 10px;
+    }
+}
+
+/* Tablets Horizontal (992px - 1199px) */
+@media (max-width: 1199px) {
+    .table thead th {
+        font-size: 13px;
+        padding: 10px 8px;
+    }
+
+    .table tbody td {
+        font-size: 13px;
+        padding: 8px 6px;
+    }
+
+    .btn-xs {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+    }
+
+    table td.descripcion-cell {
+        max-width: 280px;
+        min-width: 160px;
+    }
+
+    .descripcion-wrapper {
+        max-width: 280px;
+    }
+
+    .descripcion-texto {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    /* Truncado en tablet - respeta la clase .truncado */
+    .descripcion-texto.truncado {
+        -webkit-line-clamp: 3 !important;
+        max-height: 4.2em !important;
+    }
+
+    /* Expandido en tablet - respeta la clase .expandido */
+    .descripcion-texto.expandido {
+        -webkit-line-clamp: unset !important;
+        max-height: none !important;
+    }
+
+    .btn-ver-mas {
+        font-size: 10px;
+    }
+}
+
+/* Tablets Vertical (768px - 991px) */
+@media (max-width: 991px) {
+    .table {
+        font-size: 12px;
+    }
+
+    .table thead th {
+        font-size: 12px;
+        padding: 8px 6px;
+    }
+
+    .table tbody td {
+        font-size: 12px;
+        padding: 6px 4px;
+    }
+
+    .badge {
+        font-size: 10px;
+        padding: 0.25em 0.5em;
+    }
+
+    .btn-xs {
+        padding: 0.15rem 0.3rem;
+        font-size: 0.65rem;
+        margin: 1px;
+    }
+
+    .btn-xs i {
+        font-size: 0.75rem;
+    }
+
+    /* Ocultar columna de ID en tablets */
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        display: none;
+    }
+
+    table td.descripcion-cell {
+        max-width: 220px;
+        min-width: 140px;
+    }
+
+    .descripcion-wrapper {
+        max-width: 220px;
+    }
+
+    .descripcion-texto {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    /* Truncado en tablet vertical - respeta la clase .truncado */
+    .descripcion-texto.truncado {
+        -webkit-line-clamp: 3 !important;
+        max-height: 4.2em !important;
+    }
+
+    /* Expandido en tablet vertical - respeta la clase .expandido */
+    .descripcion-texto.expandido {
+        -webkit-line-clamp: unset !important;
+        max-height: none !important;
+    }
+
+    .btn-ver-mas {
+        font-size: 10px;
+    }
+}
+
+/* Móviles Grandes (576px - 767px) */
+@media (max-width: 767px) {
+    .table-responsive {
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+    }
+
+    .table {
+        font-size: 11px;
+        min-width: 700px; /* Forzar scroll horizontal */
+    }
+
+    .table thead th {
+        font-size: 11px;
+        padding: 6px 4px;
+        background-color: #7c5ba8;
+        color: #ffffff;
+    }
+
+    .table tbody td {
+        font-size: 11px;
+        padding: 5px 3px;
+    }
+
+    .badge {
+        font-size: 9px;
+        padding: 0.2em 0.4em;
+    }
+
+    .btn-xs {
+        padding: 0.1rem 0.25rem;
+        font-size: 0.6rem;
+        margin: 1px;
+    }
+
+    .btn-xs i {
+        font-size: 0.7rem;
+    }
+
+    /* Ocultar columnas menos importantes */
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        display: none; /* Ocultar ID */
+    }
+
+    table td.descripcion-cell {
+        max-width: 180px;
+        min-width: 130px;
+        padding: 8px 4px;
+    }
+
+    .descripcion-wrapper {
+        max-width: 180px;
+    }
+
+    .descripcion-texto {
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    /* Truncado en móvil grande - 2 líneas - respeta la clase .truncado */
+    .descripcion-texto.truncado {
+        -webkit-line-clamp: 2 !important;
+        max-height: 2.6em !important; /* 2 líneas × 1.3 line-height */
+    }
+
+    /* Expandido en móvil grande - respeta la clase .expandido */
+    .descripcion-texto.expandido {
+        -webkit-line-clamp: unset !important;
+        max-height: none !important;
+    }
+
+    .btn-ver-mas {
+        font-size: 9px;
+        padding: 3px 0;
+    }
+
+    .btn-ver-mas i {
+        font-size: 8px;
+    }
+
+    /* Mejorar visualización cuando DataTables está en modo responsive */
+    table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > td:first-child {
+        padding-left: 30px;
+        position: relative;
+    }
+
+    /* Ajustar descripción en filas expandidas */
+    table.dtr-inline.collapsed tbody tr.child .dtr-details {
+        padding: 15px;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .descripcion-wrapper {
+        max-width: 100%;
+        background: rgba(0, 123, 255, 0.03);
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 123, 255, 0.1);
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .descripcion-texto {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .btn-ver-mas {
+        font-size: 11px;
+        padding: 5px 10px;
+        margin-top: 8px;
+        background: #007bff;
+        color: white;
+        border-radius: 4px;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .btn-ver-mas:hover {
+        background: #0056b3;
+    }
+}
+
+/* Móviles Pequeños (menos de 576px) */
+@media (max-width: 575px) {
+    /* Forzar scroll horizontal suave */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        font-size: 10px;
+        min-width: 650px; /* Forzar scroll horizontal */
+    }
+
+    .table thead th {
+        font-size: 10px;
+        padding: 5px 3px;
+    }
+
+    .table tbody td {
+        font-size: 10px;
+        padding: 4px 2px;
+    }
+
+    .badge {
+        font-size: 8px;
+        padding: 0.15em 0.3em;
+    }
+
+    .btn-xs {
+        padding: 0.1rem 0.2rem;
+        font-size: 0.55rem;
+        margin: 1px;
+    }
+
+    .btn-xs i {
+        font-size: 0.65rem;
+    }
+
+    table td.descripcion-cell {
+        max-width: 150px;
+        min-width: 110px;
+        padding: 6px 3px;
+    }
+
+    .descripcion-wrapper {
+        max-width: 150px;
+    }
+
+    .descripcion-texto {
+        font-size: 9px;
+        line-height: 1.3;
+    }
+
+    /* Truncado en móvil pequeño - 2 líneas - respeta la clase .truncado */
+    .descripcion-texto.truncado {
+        -webkit-line-clamp: 2 !important;
+        max-height: 2.6em !important; /* 2 líneas × 1.3 line-height */
+    }
+
+    /* Expandido en móvil pequeño - respeta la clase .expandido */
+    .descripcion-texto.expandido {
+        -webkit-line-clamp: unset !important;
+        max-height: none !important;
+    }
+
+    .btn-ver-mas {
+        font-size: 8px;
+        padding: 2px 0;
+    }
+
+    .btn-ver-mas i {
+        font-size: 7px;
+    }
+
+    /* Mejorar filas expandidas en móviles pequeños */
+    table.dtr-inline.collapsed tbody tr.child {
+        background: #f8f9fa;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child ul.dtr-details {
+        width: 100%;
+        padding: 10px;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .dtr-details li {
+        padding: 10px 5px;
+        margin-bottom: 8px;
+        background: white;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .dtr-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: #007bff;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .dtr-data {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* Descripción en filas expandidas - móvil pequeño */
+    table.dtr-inline.collapsed tbody tr.child .descripcion-wrapper {
+        max-width: 100%;
+        width: 100%;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 3px solid #007bff;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .descripcion-texto {
+        font-size: 11px;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .descripcion-texto.truncado {
+        -webkit-line-clamp: unset;
+        max-height: none;
+        display: block;
+    }
+
+    table.dtr-inline.collapsed tbody tr.child .btn-ver-mas {
+        font-size: 10px;
+        padding: 6px 12px;
+        margin-top: 10px;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0,123,255,0.3);
+        border: none;
+    }
+}
+
+/* =================== DATATABLES RESPONSIVE =================== */
+/* Mejorar el control de columnas responsivas de DataTables */
+.dtr-control {
+    cursor: pointer;
+    position: relative;
+}
+
+.dtr-control:before {
+    content: '+';
+    display: inline-block;
+    background-color: #007bff;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    line-height: 20px;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.dtr-control.dtr-open:before {
+    content: '-';
+    background-color: #dc3545;
+}
+
+/* Detalles expandidos */
+.dtr-details {
+    width: 100% !important;
+    background-color: #f8f9fa;
+    padding: 10px;
+}
+
+.dtr-details li {
+    padding: 8px 12px;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dtr-details li:last-child {
+    border-bottom: none;
+}
+
+.dtr-title {
+    font-weight: 600;
+    color: #495057;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dtr-data {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.5;
+}
+
+/* Descripción dentro de detalles expandidos de DataTables */
+.dtr-details .descripcion-wrapper {
+    width: 100%;
+    max-width: 100%;
+}
+
+.dtr-details .descripcion-texto {
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 8px 0;
+}
+
+.dtr-details .descripcion-texto.truncado {
+    max-height: none;
+    -webkit-line-clamp: unset;
+    display: block;
+}
+
+.dtr-details .btn-ver-mas {
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* =================== CONTROLES DE DATATABLES RESPONSIVOS =================== */
+@media (max-width: 767px) {
+    /* Wrapper de DataTables */
+    .dataTables_wrapper {
+        font-size: 12px;
+    }
+
+    /* Controles superiores */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        float: none !important;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+
+    .dataTables_wrapper .dataTables_length label,
+    .dataTables_wrapper .dataTables_filter label {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        width: 100%;
+        margin-left: 0 !important;
+        margin-top: 5px;
+    }
+
+    /* Controles inferiores */
+    .dataTables_wrapper .dataTables_info {
+        float: none !important;
+        text-align: center;
+        padding-top: 10px;
+        font-size: 11px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate {
+        float: none !important;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .pagination {
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .page-link {
+        padding: 0.25rem 0.5rem;
+    }
+
+    /* Mejorar visualización de filas expandidas */
+    table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+    table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control {
+        padding-left: 30px;
+    }
+
+    table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+    table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
+        left: 5px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* Descripción en vista móvil expandida */
+    .dtr-details .descripcion-wrapper {
+        background: white;
+        padding: 10px;
+        border-radius: 6px;
+        margin-top: 5px;
+    }
+
+    .dtr-details .descripcion-texto {
+        font-size: 12px;
+        color: #495057;
+    }
+
+    .dtr-details .btn-ver-mas {
+        margin-top: 10px;
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+}
+
+/* =================== MODO OSCURO =================== */
+[data-theme="dark"] .table thead th,
+html.dark-mode .table thead th {
+    background-color: #2d2d44;
+    color: #e6e9f2;
+    border-color: #4a4a6a;
+}
+
+[data-theme="dark"] .table-bordered td,
+[data-theme="dark"] .table-bordered th,
+html.dark-mode .table-bordered td,
+html.dark-mode .table-bordered th {
+    border-color: #4a4a6a;
+}
+
+[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd),
+html.dark-mode .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme="dark"] .dtr-details,
+html.dark-mode .dtr-details {
+    background-color: #2d2d44;
+}
+
+[data-theme="dark"] .dtr-details li,
+html.dark-mode .dtr-details li {
+    border-bottom-color: #4a4a6a;
+}
+
+[data-theme="dark"] .dtr-title,
+html.dark-mode .dtr-title {
+    color: #e6e9f2;
+}
+
+[data-theme="dark"] .dtr-data,
+html.dark-mode .dtr-data {
+    color: #d0d3e0;
+}
+
+[data-theme="dark"] .table-responsive::-webkit-scrollbar-track,
+html.dark-mode .table-responsive::-webkit-scrollbar-track {
+    background: #2d2d44;
+}
+
+[data-theme="dark"] .table-responsive::-webkit-scrollbar-thumb,
+html.dark-mode .table-responsive::-webkit-scrollbar-thumb {
+    background: #4a4a6a;
+}
+
+[data-theme="dark"] .table-responsive::-webkit-scrollbar-thumb:hover,
+html.dark-mode .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #6a6a8a;
+}
+
+/* Modo oscuro para descripción en detalles expandidos */
+[data-theme="dark"] .dtr-details .descripcion-wrapper,
+html.dark-mode .dtr-details .descripcion-wrapper {
+    background: #1a1a2e;
+    border: 1px solid #4a4a6a;
+}
+
+[data-theme="dark"] .dtr-details .descripcion-texto,
+html.dark-mode .dtr-details .descripcion-texto {
+    color: #e6e9f2;
+}
+
+/* Modo oscuro para filas expandidas en móvil */
+@media (max-width: 767px) {
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .descripcion-wrapper,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .descripcion-wrapper {
+        background: linear-gradient(135deg, #2d2d44 0%, #1a1a2e 100%);
+        border-left-color: #66b3ff;
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .descripcion-texto,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .descripcion-texto {
+        color: #e6e9f2;
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .btn-ver-mas,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .btn-ver-mas {
+        background: linear-gradient(135deg, #66b3ff 0%, #4d9fff 100%);
+        color: #1a1a2e;
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child {
+        background: #1a1a2e;
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .dtr-details li,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .dtr-details li {
+        background: #2d2d44;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .dtr-title,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .dtr-title {
+        color: #66b3ff;
+    }
+
+    [data-theme="dark"] table.dtr-inline.collapsed tbody tr.child .dtr-data,
+    html.dark-mode table.dtr-inline.collapsed tbody tr.child .dtr-data {
+        color: #d0d3e0;
+    }
+}
+
+/* =================== INDICADOR DE SCROLL =================== */
+.table-scroll-indicator {
+    position: relative;
+}
+
+.table-scroll-indicator::after {
+    content: '← Desliza para ver más →';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 123, 255, 0.9);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+@media (max-width: 767px) {
+    .table-scroll-indicator::after {
+        opacity: 1;
+    }
+
+    .table-scroll-indicator.scrolled::after {
+        opacity: 0;
+    }
+}
+
+/* =================== ANIMACIONES =================== */
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+[data-theme="dark"] .table tbody tr:hover,
+html.dark-mode .table tbody tr:hover {
+    background-color: rgba(124, 91, 168, 0.1);
+}
+
+/* =================== OPTIMIZACIONES DE RENDIMIENTO =================== */
+.table {
+    will-change: scroll-position;
+}
+
+.table-responsive {
+    contain: layout style paint;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

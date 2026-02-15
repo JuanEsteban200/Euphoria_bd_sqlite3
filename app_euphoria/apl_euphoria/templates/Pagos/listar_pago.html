@@ -413,11 +413,12 @@ nav .pagination {
                 Tipo: {% if filter_tipo_venta == 'presencial' %}Presencial{% else %}Pedido Web{% endif %}
               </span>
             {% endif %}
-            {% if filter_fecha_inicio or filter_fecha_fin %}
-              <span class="badge bg-secondary">
-                Fechas: {{ filter_fecha_inicio|default:"Inicio" }} a {{ filter_fecha_fin|default:"Fin" }}
-              </span>
-            {% endif %}
+            {% if filter_fecha_inicio %}
+                        <span class="badge bg-info">Desde: {{ filter_fecha_inicio }}</span>
+                    {% endif %}
+                    {% if filter_fecha_fin %}
+                        <span class="badge bg-info">Hasta: {{ filter_fecha_fin }}</span>
+                    {% endif %}
           </div>
           <i class="fas fa-times fa-lg close-filter-icon"
              data-bs-dismiss="alert"

@@ -92,7 +92,6 @@
             <span class="badge bg-primary">BÚSQUEDA: {{ request.GET.buscar }}</span>
           {% endif %}
         </div>
-        <!-- Ícono FUERA del flex container -->
         <i class="fas fa-times fa-lg close-filter-icon position-absolute"
            style="right: 1rem; top: 50%; transform: translateY(-50%);"
            data-bs-dismiss="alert"
@@ -168,6 +167,35 @@
 
 <script>
 $(document).ready(function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const action = urlParams.get('action');
+
+    if (action === 'created') {
+        Swal.fire({
+            icon: 'success',
+            title: '¡Proveedor creado con éxito!',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (action === 'updated') {
+        Swal.fire({
+            icon: 'success',
+            title: '¡Proveedor editado con éxito!',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (action === 'deleted') {
+        Swal.fire({
+            icon: 'success',
+            title: '¡Proveedor eliminado con éxito!',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
     // Inicialización general de DataTable
     $('#tabla-generica').DataTable({
         responsive: {
@@ -199,7 +227,7 @@ $(document).ready(function () {
         $('#filtro-form').submit();
     });
 
-    // Búsqueda en tiempo real SIN recargar la página (igual que clientes)
+    // Búsqueda en tiempo real
     let searchTimeout;
     let buscarInput = $('input[name="buscar"]');
 
@@ -208,30 +236,25 @@ $(document).ready(function () {
 
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(function() {
-            // Obtener valores actuales de los filtros
             let ciudad = $('select[name="ciudad"]').val();
             let categoria = $('select[name="categoria"]').val();
 
-            // Construir URL con parámetros
             let params = new URLSearchParams();
             if (ciudad) params.append('ciudad', ciudad);
             if (categoria) params.append('categoria', categoria);
             if (valorBuscar) params.append('buscar', valorBuscar);
 
-            // Cambiar URL sin recargar
             let newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
             window.history.pushState({}, '', newUrl);
 
-            // Recargar solo la tabla manteniendo el foco
             window.location.reload();
-        }, 1000); // Espera 1 segundo después de que el usuario deje de escribir
+        }, 1000);
     });
 
-    // Restaurar foco después de la recarga si había búsqueda
-    let urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('buscar')) {
+    // Restaurar foco
+    let urlParams2 = new URLSearchParams(window.location.search);
+    if (urlParams2.has('buscar')) {
         buscarInput.focus();
-        // Mover cursor al final del texto
         let valorActual = buscarInput.val();
         buscarInput.val('').val(valorActual);
     }
@@ -255,22 +278,6 @@ $(document).ready(function () {
             }
         });
     });
-
-    
-
-    // Mostrar mensajes
-    {% if messages %}
-      {% for message in messages %}
-        Swal.fire({
-            icon: 'success',
-            title: '{{ message|escapejs }}',
-            showConfirmButton: false,
-            timer: 2000,
-            toast: true,
-            position: 'top-end'
-        });
-      {% endfor %}
-    {% endif %}
 
     // EXPORTACIÓN CON FILTROS
     $(document).on('click', '.export-btn', function(e) {

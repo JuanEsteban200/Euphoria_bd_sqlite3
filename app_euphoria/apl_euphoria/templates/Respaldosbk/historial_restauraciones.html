@@ -1,0 +1,136 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Historial de Restauraciones - Euphoria{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-history"></i>
+                        Historial de Restauraciones
+                        <span class="badge bg-light text-dark ms-2">{{ total }}</span>
+                    </h4>
+                    <a href="{% url 'apl_euphoria:backup_lista' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Volver a Backups
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Alerta informativa -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Historial de Restauraciones</h5>
+                        <p class="mb-0">Este historial se guarda en un archivo JSON externo y <strong>NO en la base de datos</strong>,
+                        por lo que persiste incluso después de restaurar backups.</p>
+                    </div>
+
+                    {% if historial %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Backup</th>
+                                        <th>Usuario</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Duración</th>
+                                        <th>Estado</th>
+                                        <th>Resultado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for registro in historial %}
+                                    <tr>
+                                        <td>{{ registro.id }}</td>
+                                        <td>
+                                            <small class="text-muted">ID: {{ registro.backup_id }}</small><br>
+                                            <strong>{{ registro.backup_nombre|truncatechars:40 }}</strong>
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-user"></i> {{ registro.usuario }}
+                                        </td>
+                                        <td>
+                                            <small>{{ registro.fecha_inicio|slice:":10" }}</small><br>
+                                            <strong>{{ registro.fecha_inicio|slice:"11:19" }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if registro.fecha_fin %}
+                                                <small>{{ registro.fecha_fin|slice:":10" }}</small><br>
+                                                <strong>{{ registro.fecha_fin|slice:"11:19" }}</strong>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if registro.duracion_segundos %}
+                                                <span class="badge bg-secondary">
+                                                    {{ registro.duracion_segundos|floatformat:1 }}s
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if registro.estado == 'COMPLETADA' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle"></i> Completada
+                                                </span>
+                                            {% elif registro.estado == 'FALLIDA' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle"></i> Fallida
+                                                </span>
+                                            {% elif registro.estado == 'EN_PROCESO' %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-spinner"></i> En Proceso
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ registro.estado }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if registro.resultado == 'EXITO' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check"></i> Éxito
+                                                </span>
+                                            {% elif registro.resultado == 'ERROR' %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times"></i> Error
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">-</span>
+                                            {% endif %}
+                                            {% if registro.mensaje %}
+                                                <br>
+                                                <small class="text-muted" title="{{ registro.mensaje }}">
+                                                    {{ registro.mensaje|truncatechars:60 }}
+                                                </small>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="alert alert-secondary mt-3">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Total de restauraciones:</strong> {{ total }}
+                            | <strong>Mostrando:</strong> Últimas {{ historial|length }}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning text-center py-5">
+                            <i class="fas fa-history fa-3x mb-3 text-warning"></i>
+                            <h4>No hay historial de restauraciones</h4>
+                            <p class="mb-0">Aún no se han realizado restauraciones de backups.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

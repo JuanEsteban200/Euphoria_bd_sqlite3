@@ -98,13 +98,12 @@ class Producto(models.Model):
 
     def tiene_relaciones(self):
         """Verifica si el producto tiene relaciones con otras tablas"""
-        # Usando los nombres correctos de relaciones
+        # Usando los nombres correctos de relaciones según los related_name definidos
         return (
-            hasattr(self, 'detalleventa_set') and self.detalleventa_set.exists() or  # Relación con DetalleVenta
-            hasattr(self, 'detallepedido_set') and self.detallepedido_set.exists() or  # Relación con DetallePedido
-            hasattr(self, 'factura_set') and self.factura_set.exists() or  # Relación con Factura
-            hasattr(self, 'compra_set') and self.compra_set.exists() or  # Relación con Compra
-            hasattr(self, 'promocion_set') and self.promocion_set.exists()  # Relación con Promocion
+            hasattr(self, 'detalles') and self.detalles.exists() or  # Relación con DetalleVenta (related_name='detalles')
+            hasattr(self, 'detalles_pedido') and self.detalles_pedido.exists() or  # Relación con DetallePedido (related_name='detalles_pedido')
+            hasattr(self, 'compra_set') and self.compra_set.exists() or  # Relación con Compra (usa nombre por defecto)
+            hasattr(self, 'promocion_set') and self.promocion_set.exists()  # Relación con Promocion (usa nombre por defecto)
         )
 
     def ajustar_cantidad(self, nueva_cantidad, tipo_ajuste, motivo, usuario):
@@ -678,16 +677,104 @@ class Proveedor(models.Model):
 
 
 class Compra(models.Model):
+    ESTADO_CHOICES = [
+        ('pendiente', 'Pendiente'),
+        ('recibida', 'Recibida'),
+        ('cancelada', 'Cancelada'),
+    ]
+
+    METODO_PAGO_CHOICES = [
+        ('efectivo', 'Efectivo'),
+        ('transferencia', 'Transferencia'),
+        ('tarjeta', 'Tarjeta'),
+    ]
+
     id_compra = models.AutoField(primary_key=True)
-    proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    proveedor = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT)
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
-    administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
+    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+
+    # ===== CAMPOS ADICIONALES =====
+    estado = models.CharField(
+        max_length=20,
+        choices=ESTADO_CHOICES,
+        default='recibida',
+        verbose_name="Estado de la Compra"
+    )
+
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=METODO_PAGO_CHOICES,
+        default='efectivo',
+        verbose_name="Método de Pago"
+    )
+
+    numero_factura = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        verbose_name="Número de Factura"
+    )
+
+    observaciones = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name="Observaciones"
+    )
+
+    @property
+    def total(self):
+        """Calcula el total de la compra (cantidad × precio unitario)"""
+        return self.cantidad * self.precio_unitario
 
     def __str__(self):
-        return self.nombre
+        return f"Compra #{self.id_compra} - {self.producto.nombre} ({self.fecha_compra})"
+
+    class Meta:
+        verbose_name = "Compra"
+        verbose_name_plural = "Compras"
+        ordering = ['-fecha_compra']
+
+    def save(self, *args, **kwargs):
+        """
+        Al guardar una compra con estado 'recibida',
+        actualizar automáticamente el stock del producto
+        """
+        # Verificar si es una compra nueva o actualización
+        is_new = self.pk is None
+
+        if is_new:
+            # Nueva compra - guardar primero
+            super().save(*args, **kwargs)
+
+            # Si el estado es 'recibida', actualizar stock
+            if self.estado == 'recibida':
+                self.producto.cantidades += self.cantidad
+                self.producto.save()
+        else:
+            # Compra existente - verificar cambio de estado
+            old_compra = Compra.objects.get(pk=self.pk)
+
+            # Si cambió de NO recibida a recibida, sumar al stock
+            if old_compra.estado != 'recibida' and self.estado == 'recibida':
+                self.producto.cantidades += self.cantidad
+                self.producto.save()
+
+            # Si cambió de recibida a NO recibida, restar del stock
+            elif old_compra.estado == 'recibida' and self.estado != 'recibida':
+                self.producto.cantidades -= old_compra.cantidad
+                self.producto.save()
+
+            # Si sigue recibida pero cambió la cantidad
+            elif old_compra.estado == 'recibida' and self.estado == 'recibida':
+                diferencia = self.cantidad - old_compra.cantidad
+                self.producto.cantidades += diferencia
+                self.producto.save()
+
+            super().save(*args, **kwargs)
 
 
 class Factura(models.Model):
@@ -919,6 +1006,7 @@ class Backup(models.Model):
         ('P', 'Pendiente'),
         ('C', 'Completado'),
         ('F', 'Fallido'),
+        ('R', 'Restaurado'),
     ]
 
     TIPO_CHOICES = [
@@ -929,6 +1017,7 @@ class Backup(models.Model):
     ORIGEN_CHOICES = [
         ('C', 'Creado'),
         ('S', 'Subido'),
+        ('W', 'Web'),
     ]
 
     id_backup = models.AutoField(primary_key=True)
@@ -942,6 +1031,23 @@ class Backup(models.Model):
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     descripcion = models.TextField(blank=True, null=True)
     mensaje_error = models.TextField(blank=True, null=True)
+
+    # Campos de versionado y validación agregados por migraciones
+    version = models.IntegerField(default=1, help_text="Número de versión del backup")
+    checksum = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum del archivo")
+    checksum_sha256 = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum completo")
+    django_version = models.CharField(max_length=20, blank=True, null=True, help_text="Versión de Django")
+    git_commit = models.CharField(max_length=40, blank=True, null=True, help_text="Hash del commit de Git")
+    encriptado = models.BooleanField(default=False, help_text="Indica si el backup está encriptado")
+
+    # Nuevos campos para encriptación automática
+    descargado_encriptado = models.BooleanField(default=True, help_text="Si la descarga está encriptada con hash")
+    hash_descarga = models.CharField(max_length=128, blank=True, null=True, help_text="Hash usado para encriptar descargas")
+    comprimido = models.BooleanField(default=False, help_text="Indica si el backup está comprimido")
+
+    # Campos para validación de subida
+    validado = models.BooleanField(default=False, help_text="Indica si el backup fue validado")
+    fecha_validacion = models.DateTimeField(null=True, blank=True, help_text="Fecha de validación")
 
     class Meta:
         ordering = ['-fecha_creacion']
@@ -961,6 +1067,63 @@ class Backup(models.Model):
         """Verifica si el backup tiene más de 30 días"""
         from datetime import timedelta
         return timezone.now() - self.fecha_creacion > timedelta(days=30)
+
+
+class RestauracionPendiente(models.Model):
+    """Modelo para gestionar restauraciones que esperan confirmación"""
+    ESTADO_CHOICES = [
+        ('P', 'Pendiente'),
+        ('A', 'Aceptada'),
+        ('R', 'Rechazada'),
+        ('E', 'Ejecutada'),
+        ('F', 'Fallida'),
+    ]
+
+    id_restauracion = models.AutoField(primary_key=True)
+    backup = models.ForeignKey(Backup, on_delete=models.CASCADE, related_name='restauraciones')
+    backup_seguridad = models.ForeignKey(Backup, on_delete=models.SET_NULL, null=True, blank=True,
+                                        related_name='restauraciones_seguridad',
+                                        help_text="Backup de seguridad creado antes de restaurar")
+    usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
+    fecha_solicitud = models.DateTimeField(auto_now_add=True)
+    fecha_respuesta = models.DateTimeField(null=True, blank=True)
+    estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
+
+    # Información de validación
+    validacion_integridad = models.BooleanField(default=False)
+    validacion_compatibilidad = models.BooleanField(default=False)
+    advertencias = models.TextField(blank=True, null=True, help_text="JSON con advertencias")
+
+    # Datos de la restauración
+    archivo_temporal = models.CharField(max_length=500, blank=True, null=True,
+                                       help_text="Ruta del archivo desencriptado temporal")
+    password_usado = models.CharField(max_length=255, blank=True, null=True,
+                                     help_text="Hash del password usado (no el password real)")
+    forzar = models.BooleanField(default=False, help_text="Forzar restauración ignorando advertencias")
+
+    # Resultado
+    mensaje_resultado = models.TextField(blank=True, null=True)
+    fecha_ejecucion = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-fecha_solicitud']
+        verbose_name = 'Restauración Pendiente'
+        verbose_name_plural = 'Restauraciones Pendientes'
+
+    def __str__(self):
+        return f"Restauración {self.id_restauracion} - Backup {self.backup.id_backup} ({self.get_estado_display()})"
+
+    @property
+    def tiempo_pendiente(self):
+        """Retorna el tiempo que lleva pendiente"""
+        if self.estado == 'P':
+            return timezone.now() - self.fecha_solicitud
+        return None
+
+    @property
+    def puede_ejecutarse(self):
+        """Verifica si la restauración puede ejecutarse"""
+        return self.estado == 'A' and self.validacion_integridad
 
 
 
@@ -1086,9 +1249,16 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
             direccion = getattr(cliente, 'direccion', '') if cliente else ''
             telefono = getattr(cliente, 'numero_telefono', '') if cliente else ''
 
-            # Obtener email de forma segura (cliente.user.email o cliente.email)
+            # Obtener email de forma segura
+            # PRIORIDAD: 1) Pedido web, 2) Cliente.user.email, 3) Cliente.email
             email = ''
-            if cliente:
+
+            # Si es un pedido web, obtener email del pedido
+            pedido_web = getattr(instance, 'id_pedido_web', None)
+            if pedido_web and hasattr(pedido_web, 'email'):
+                email = pedido_web.email
+            # Si no hay pedido web, buscar en el cliente
+            elif cliente:
                 user = getattr(cliente, 'user', None)
                 if user and getattr(user, 'email', None):
                     email = user.email

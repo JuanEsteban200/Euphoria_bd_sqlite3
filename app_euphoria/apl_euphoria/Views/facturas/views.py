@@ -14,6 +14,7 @@ from django.utils.html import strip_tags
 from django.conf import settings
 import logging
 from django.shortcuts import render
+import uuid
 
 logger = logging.getLogger(__name__)
 
@@ -124,11 +125,18 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
                 messages.error(request, 'La factura no tiene email asociado.')
             return False
 
+        # ✅ DEBUG: Verificar datos del pedido ANTES de generar PDF
+        pedido = factura.venta.id_pedido_web
+        logger.info(f"📋 Pedido Web: {pedido.numero_pedido}")
+        logger.info(f"📦 Detalles del pedido: {pedido.detalles.count()}")
+
         # Generar el PDF usando tu función existente
         pdf_content = None
         try:
             from apl_euphoria.views import generar_factura_pedido_web_pdf_bytes
 
+            # ✅ CRÍTICO: Pasar el ID de la venta correctamente
+            logger.info(f"🔍 Generando PDF para venta ID: {factura.venta.id_venta}")
             pdf_content = generar_factura_pedido_web_pdf_bytes(factura.venta.id_venta)
 
             if not pdf_content:
@@ -160,7 +168,6 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
             timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
             asunto = f"Factura {pedido.numero_pedido} - Reenvío {timestamp} - EUPHORIA"
             # O también puedes usar un UUID
-            import uuid
             unique_id = str(uuid.uuid4())[:8]
             asunto = f"Factura #{pedido.numero_pedido} - Reenvío {unique_id} - EUPHORIA"
         else:
@@ -250,29 +257,47 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
 # ============================================================================
 
 def reenviar_factura_email(request, id_factura):
-    """
-    Reenviar factura por email al cliente como CORREO NUEVO INDEPENDIENTE
-    """
-    factura = get_object_or_404(Factura, id=id_factura)
+        """
+        Reenviar factura por email al cliente - SOLO PARA PEDIDOS WEB
+        """
+        factura = get_object_or_404(Factura, id=id_factura)
 
-    # Verificar que sea un pedido web
-    if not factura.venta.id_pedido_web:
-        messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
+        # Verificar que sea un pedido web
+        if not factura.venta.id_pedido_web:
+            messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
+            return redirect('apl_euphoria:factura_lista')
+
+        # Obtener el email del pedido web
+        pedido = factura.venta.id_pedido_web
+        email_cliente = None
+
+        # PRIORIDAD 1: Email del pedido web (es el más confiable)
+        if hasattr(pedido, 'email') and pedido.email:
+            email_cliente = pedido.email
+        # PRIORIDAD 2: Email en el modelo de cliente del pedido
+        elif hasattr(pedido, 'cliente') and pedido.cliente:
+            cliente = pedido.cliente
+            # Intentar obtener email del User asociado al cliente
+            if hasattr(cliente, 'user') and hasattr(cliente.user, 'email') and cliente.user.email:
+                email_cliente = cliente.user.email
+            # Si no, intentar campo email directo en cliente
+            elif hasattr(cliente, 'email') and cliente.email:
+                email_cliente = cliente.email
+
+        if not email_cliente:
+            messages.error(request, 'No se encontró un email asociado al pedido web. Por favor, verifica los datos del cliente.')
+            return redirect('apl_euphoria:factura_lista')
+
+        # Actualizar el email de la factura si es diferente o está vacío
+        if not factura.email or factura.email != email_cliente:
+            factura.email = email_cliente
+            factura.save()
+            logger.info(f"Email de factura {factura.numero_factura} actualizado a: {email_cliente}")
+
+        # Enviar la factura por email como reenvío
+        enviada = enviar_factura_pedido_web_por_email(factura, request, es_reenvio=True)
+
         return redirect('apl_euphoria:factura_lista')
-
-    # Verificar que tenga email
-    if not factura.email:
-        messages.error(request, 'La factura no tiene email asociado.')
-        return redirect('apl_euphoria:factura_lista')
-
-    # Confirmación antes de reenviar
-    if request.method == 'GET':
-        return render(request, 'facturas/confirmar_reenvio.html', {'factura': factura})
-
-    # Enviar la factura por email como REENVÍO INDEPENDIENTE
-    enviada = enviar_factura_pedido_web_por_email(factura, request, es_reenvio=True)
-
-    return redirect('apl_euphoria:factura_lista')
 
 
 # ============================================================================
@@ -295,28 +320,6 @@ def descargar_factura_pdf(request, id_factura):
         # Usar la función para ventas presenciales
         from apl_euphoria import views as main_views
         return main_views.generar_factura_pdf(request, venta.id_venta)
-
-
-def reenviar_factura_email(request, id_factura):
-    """
-    Reenviar factura por email al cliente - SOLO PARA PEDIDOS WEB
-    """
-    factura = get_object_or_404(Factura, id=id_factura)
-
-    # Verificar que sea un pedido web
-    if not factura.venta.id_pedido_web:
-        messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
-        return redirect('apl_euphoria:factura_lista')
-
-    # Verificar que tenga email
-    if not factura.email:
-        messages.error(request, 'La factura no tiene email asociado.')
-        return redirect('apl_euphoria:factura_lista')
-
-    # Enviar la factura por email
-    enviada = enviar_factura_pedido_web_por_email(factura, request)
-
-    return redirect('apl_euphoria:factura_lista')
 
 
 def factura_preview(request, id_factura):

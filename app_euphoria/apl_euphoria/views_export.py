@@ -736,32 +736,65 @@ def exportar_vendedor_excel(request):
 
 # ====================== EXCEL USUARIO ======================
 def exportar_usuarios_excel(request):
+    from openpyxl.styles import Font, Alignment
+    from openpyxl import Workbook
+    from datetime import datetime
+
     wb = Workbook()
     ws = wb.active
     ws.title = "Usuarios"
 
-    # Encabezados
-    headers = ["ID Usuario", "Username", "Email", "Nombre Completo", "Rol Asignado", "Estado", "Fecha Registro",
-               "Último Login"]
-    
+    # ========== OBTENER FILTROS DE LA URL ==========
+    rol = request.GET.get('rol', '')
+    estado = request.GET.get('estado', '')
+    q = request.GET.get('q', '')
+
+    # ========== APLICAR FILTROS AL QUERYSET ==========
+    queryset = User.objects.prefetch_related(
+        'cliente', 'vendedor', 'administrador', 'userrole'
+    ).all()
+
+    # 1. FILTRO POR ROL (PERFIL)
+    if rol:
+        if rol == 'SIN_ROL':
+            queryset = queryset.filter(userrole__isnull=True)
+        else:
+            queryset = queryset.filter(userrole__role=rol)
+
+    # 2. FILTRO POR ESTADO
+    if estado in ('0', '1'):
+        queryset = queryset.filter(is_active=bool(int(estado)))
+
+    # 3. BÚSQUEDA POR USUARIO O CORREO
+    if q:
+        queryset = queryset.filter(
+            Q(username__icontains=q) |
+            Q(email__icontains=q) |
+            Q(first_name__icontains=q) |
+            Q(last_name__icontains=q)
+        )
+
+    usuarios = queryset.order_by('-date_joined')
+
+    # ========== ENCABEZADOS ==========
+    headers = ["ID Usuario", "Username", "Email", "Nombre Completo", "Rol", "Estado", "Fecha Registro", "Último Login"]
     ws.append(headers)
-    
-    # Encabezados en NEGRITA solamente
+
+    # Estilo para encabezados
     for cell in ws[1]:
         cell.font = Font(bold=True)
         cell.alignment = Alignment(horizontal='center')
 
-    # Obtener todos los usuarios
-    usuarios = User.objects.prefetch_related(
-        'cliente', 'vendedor', 'administrador'
-    ).all()
-
+    # ========== DATOS DE USUARIOS FILTRADOS ==========
     for user in usuarios:
-        # Determinar rol real basado en modelos relacionados
-        rol_real = "DESCONOCIDO"
+        # Determinar rol
+        rol_real = "Sin rol"
 
-        # Verificar todos los modelos posibles
-        if hasattr(user, 'vendedor') and user.vendedor:
+        # Primero verificar UserRole (nuevo sistema)
+        if hasattr(user, 'userrole') and user.userrole:
+            rol_real = user.userrole.get_role_display()
+        # Fallback a los modelos antiguos
+        elif hasattr(user, 'vendedor') and user.vendedor:
             rol_real = "Vendedor"
         elif hasattr(user, 'cliente') and user.cliente:
             rol_real = "Cliente"
@@ -775,32 +808,32 @@ def exportar_usuarios_excel(request):
             user.get_full_name() or "",
             rol_real,
             "Activo" if user.is_active else "Inactivo",
-            user.date_joined.strftime("%Y-%m-%d"),
+            user.date_joined.strftime("%Y-%m-%d") if user.date_joined else "",
             user.last_login.strftime("%Y-%m-%d %H:%M") if user.last_login else "Nunca"
         ])
 
     # ========== RESUMEN USUARIOS ==========
     summary_start_row = ws.max_row + 2
-    
+
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
+
     total_usuarios = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total_usuarios - activos
-    
+
     ws.cell(row=summary_start_row + 1, column=1, value="Total de usuarios")
     ws.cell(row=summary_start_row + 1, column=2, value=total_usuarios)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 2, column=1, value="Usuarios activos")
     ws.cell(row=summary_start_row + 2, column=2, value=activos)
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 3, column=1, value="Usuarios inactivos")
     ws.cell(row=summary_start_row + 3, column=2, value=inactivos)
     ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 4, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 4, column=1).font = Font(bold=True)
@@ -3052,8 +3085,26 @@ def exportar_clientes_pdf(request):
 
 # ====================== PDF USUARIOS ======================
 def exportar_usuarios_pdf(request):
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib import colors
+    from reportlab.lib.units import inch
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from datetime import datetime
+
     response = HttpResponse(content_type='application/pdf')
-    response['Content-Disposition'] = 'attachment; filename="usuarios_euphoria.pdf"'
+
+    # ========== OBTENER FILTROS DE LA URL ==========
+    rol = request.GET.get('rol', '')
+    estado = request.GET.get('estado', '')
+    q = request.GET.get('q', '')
+
+    # ========== CONSTRUIR NOMBRE DEL ARCHIVO ==========
+    filename = "usuarios_euphoria"
+    if rol or estado or q:
+        filename += "_filtrados"
+    response['Content-Disposition'] = f'attachment; filename="{filename}.pdf"'
 
     doc = SimpleDocTemplate(
         response,
@@ -3065,35 +3116,85 @@ def exportar_usuarios_pdf(request):
     elements = []
     styles = getSampleStyleSheet()
 
+    # ========== TÍTULO ==========
     title_style = ParagraphStyle(
         'Title',
         parent=styles['Heading1'],
         fontSize=24,
         textColor=colors.HexColor('#8B4789'),
         alignment=TA_CENTER,
-        spaceAfter=10,
+        spaceAfter=5,
         fontName='Helvetica-Bold'
     )
     elements.append(Paragraph("LISTA DE USUARIOS - EUPHORIA", title_style))
 
+    # ========== SUBTÍTULO CON FILTROS ==========
     fecha = obtener_fecha_spanish_colombia()
+
+    # Construir texto de filtros aplicados
+    filtros_texto = []
+    if rol:
+        rol_texto = {
+            'ADMIN': 'Administrador',
+            'VENDEDOR': 'Vendedor',
+            'CLIENTE': 'Cliente',
+            'PROVEEDOR': 'Proveedor',
+            'SIN_ROL': 'Sin rol'
+        }.get(rol, rol)
+        filtros_texto.append(f"Perfil: {rol_texto}")
+    if estado:
+        filtros_texto.append(f"Estado: {'Activo' if estado == '1' else 'Inactivo'}")
+
+    filtros_str = " | ".join(filtros_texto) if filtros_texto else "Sin filtros aplicados"
+
     subtitle_style = ParagraphStyle(
         'Subtitle',
         fontSize=11,
         textColor=colors.HexColor('#555555'),
         alignment=TA_CENTER,
-        spaceAfter=20
+        spaceAfter=5
     )
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
+    elements.append(Paragraph(f"<b>Filtros Aplicados:</b> {filtros_str}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
+    # ========== APLICAR FILTROS AL QUERYSET ==========
+    queryset = User.objects.prefetch_related(
+        'cliente', 'vendedor', 'administrador', 'userrole'
+    ).all()
+
+    # 1. FILTRO POR ROL
+    if rol:
+        if rol == 'SIN_ROL':
+            queryset = queryset.filter(userrole__isnull=True)
+        else:
+            queryset = queryset.filter(userrole__role=rol)
+
+    # 2. FILTRO POR ESTADO
+    if estado in ('0', '1'):
+        queryset = queryset.filter(is_active=bool(int(estado)))
+
+    # 3. BÚSQUEDA
+    if q:
+        queryset = queryset.filter(
+            Q(username__icontains=q) |
+            Q(email__icontains=q) |
+            Q(first_name__icontains=q) |
+            Q(last_name__icontains=q)
+        )
+
+    usuarios = queryset.order_by('-date_joined')
+
+    # ========== TABLA DE DATOS ==========
     data = [['ID', 'Username', 'Email', 'Nombre Completo', 'Rol', 'Estado', 'Fecha Registro', 'Último Login']]
 
-    usuarios = User.objects.prefetch_related('cliente', 'vendedor', 'administrador').all()
-
     for user in usuarios:
-        rol_real = "DESCONOCIDO"
-        if hasattr(user, 'vendedor') and user.vendedor:
+        # Determinar rol
+        rol_real = "Sin rol"
+
+        if hasattr(user, 'userrole') and user.userrole:
+            rol_real = user.userrole.get_role_display()
+        elif hasattr(user, 'vendedor') and user.vendedor:
             rol_real = "Vendedor"
         elif hasattr(user, 'cliente') and user.cliente:
             rol_real = "Cliente"
@@ -3112,14 +3213,14 @@ def exportar_usuarios_pdf(request):
         ])
 
     col_widths = [
-        0.6 * inch,
-        1.2 * inch,
+        0.5 * inch,
         1.5 * inch,
-        1.8 * inch,
-        1.2 * inch,
+        2.2 * inch,
+        2.0 * inch,
         1.0 * inch,
-        1.2 * inch,
-        1.5 * inch,
+        0.8 * inch,
+        1.1 * inch,
+        1.0 * inch,
     ]
 
     table = Table(data, colWidths=col_widths, repeatRows=1)
@@ -3129,28 +3230,26 @@ def exportar_usuarios_pdf(request):
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#DDDDDD")),
         ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4789")),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#FAF0FA'), colors.white]),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 6),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 1), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
     ])
 
     table.setStyle(table_style)
     elements.append(table)
 
+    # ========== RESUMEN CON FILTROS ==========
     elements.append(Spacer(1, 0.4 * inch))
+
     total = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total - activos
 
+    # Título del resumen
     summary_data = [
         ['RESUMEN DE USUARIOS'],
         [f'Total de usuarios: {total}'],

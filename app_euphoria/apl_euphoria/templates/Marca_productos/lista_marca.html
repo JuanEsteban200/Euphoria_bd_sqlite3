@@ -23,16 +23,17 @@
   </div>
 
   <div class="card-body">
+    <div class="table-responsive">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
           <th></th>
           <th>Id</th>
           <th>Nombre</th>
-          <th>Detalles</th>
-          <th>Estado</th>
-          <th>Productos</th>
-          <th>Acciones</th>
+          <th class="descripcion-header">Detalles</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Productos</th>
+          <th class="text-center">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -41,7 +42,19 @@
           <td></td>
           <td>{{ marca.id_marca }}</td>
           <td>{{ marca.nombre }}</td>
-          <td>{{ marca.detalles }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-marca-{{ marca.id_marca }}">
+                {{ marca.detalles|default_if_none:"Sin detalles" }}
+              </div>
+              {% if marca.detalles and marca.detalles|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-marca-{{ marca.id_marca }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
           <td>
             {% if marca.estado == 'A' %}
               <span class="badge badge-success">Activo</span>
@@ -83,6 +96,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div><!-- Cierre de table-responsive -->
   </div>
 </div>
 {% endblock %}

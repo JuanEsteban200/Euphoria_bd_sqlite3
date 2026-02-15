@@ -155,9 +155,9 @@ from apl_euphoria.Views.respaldos.views import (
     descargar_backup,
     eliminar_backup,
     restaurar_backup,
-    cambiar_estado_backup,
     limpiar_backups_manual,
     subir_backup,
+    historial_restauraciones,
 )
 from apl_euphoria.Views.usuarios.views import (
     UserListView,
@@ -361,8 +361,10 @@ urlpatterns = [
     path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
     path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
     path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
-    path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
+
+    # Historial de Restauraciones (JSON)
+    path('backups/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),
 
     # Tienda
 
