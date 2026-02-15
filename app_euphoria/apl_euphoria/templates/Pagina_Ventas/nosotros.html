@@ -1158,6 +1158,15 @@ img {
   .hero-subtitle {
     font-size: 1.2rem;
   }
+
+  .content-grid {
+     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .image-card {
+      padding: 16px;
+  }
+
 }
 
 @media (max-width: 768px) {
@@ -1239,36 +1248,104 @@ img {
 /* ============================================
    CONTENT SECTION
    ============================================ */
-@media (max-width: 1200px) {
+/* ============================================
+   TABLETS GRANDES (iPad Pro / pantallas grandes)
+   1200px – 1400px
+   ============================================ */
+@media (max-width: 1400px) and (min-width: 1200px) {
+
+  /* HERO */
+  .hero-section {
+    height: 65vh;
+  }
+
+  .hero-title {
+    font-size: 3.2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  /* CONTENT */
   .content-section {
-    padding: 70px 4%;
+    padding: 80px 6%;
   }
+
   .content-grid {
-    gap: 50px;
+    gap: 60px;
+    align-items: center;
   }
+
+  .image-card img {
+    height: 420px;
+  }
+
   .text-card h2 {
-    font-size: 2.3rem;
+    font-size: 2.4rem;
+  }
+
+  .text-card p {
+    font-size: 1.05rem;
+  }
+
+  /* VALUES */
+  .values-section {
+    padding: 70px 6%;
+  }
+
+  .values-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+
+  /* FEATURES */
+  .features-section {
+    padding: 70px 6%;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  /* LOCATION + COMMENTS */
+  .location-comments-wrapper {
+    padding: 70px 6%;
+  }
+
+  .location-comments-grid {
+    gap: 40px;
   }
 }
 
-@media (max-width: 992px) {
+/* ============================================
+   TABLET GRANDE (1200px – 993px)
+   Ajuste antes del breakpoint de 992px
+   ============================================ */
+@media (max-width: 1200px) and (min-width: 993px) {
+
   .content-section {
-    padding: 60px 4%;
+    padding: 70px 5%;
   }
-  .content-section::before {
-    display: none;
-  }
+
   .text-card {
-    padding: 36px 30px;
+    padding: 40px 34px;
+      background: #0a53be;
   }
+
   .text-card h2 {
-    font-size: 2rem;
-    letter-spacing: -1px;
+    font-size: 2.2rem;
+    letter-spacing: -0.5px;
   }
+
   .image-card img {
-    height: 380px;
+    height: 420px;
   }
 }
+
 
 @media (max-width: 768px) {
   .content-section {
@@ -1509,7 +1586,6 @@ img {
   .features-title {
     font-size: 1.9rem;
     margin-bottom: 40px;
-      padding: 0 35px 0 35px;
   }
   .features-subtitle {
     font-size: 0.97rem;

@@ -39,6 +39,8 @@
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
             <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
+            <li><a class="nav-link {% if request.resolver_match.url_name == 'promociones' %}active{% endif %}" href="{% url 'apl_euphoria:promocion_lista' %}">Promociones</a></li>
+
         </ul>
     </li>
 
