@@ -132,7 +132,10 @@ class BackupListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
         
         # Estadísticas de versionado
         context['ultima_version'] = Backup.objects.aggregate(models.Max('version'))['version__max'] or 0
-        context['backups_encriptados'] = Backup.objects.filter(encriptado=True).count()
+
+        # CAMBIO: Backups restaurados en lugar de encriptados
+        context['backups_restaurados'] = Backup.objects.filter(estado='R').count()
+
         # Backups validados = aquellos que tienen checksum_sha256
         context['backups_validados'] = Backup.objects.exclude(checksum_sha256__isnull=True).exclude(checksum_sha256='').count()
 
@@ -506,7 +509,7 @@ def restaurar_backup(request, backup_id):
         # ============================================================
 
         if resultado['exito']:
-            logger.info(f"✅ RESTORE COMPLETADO EXITOSAMENTE")
+            logger.info(f"✅ RESTAURACIÓN COMPLETADA EXITOSAMENTE")
             RestauracionHistorial.registrar_fin_restauracion(
                 registro_id=registro_id,
                 exito=True,
@@ -685,24 +688,24 @@ def subir_backup(request):
 
                 # Verificar que el archivo se guardó correctamente
                 if not os.path.exists(filepath_encrypted):
-                    logger.error(f"El archivo temporal no existe después de guardarlo: {filepath_encrypted}")
+                    logger.error(f"El archivo temporal no existe después de guardarlo: {filepath_encriptado}")
                     messages.error(request, '❌ Error: No se pudo guardar el archivo temporal.')
                     return redirect('apl_euphoria:backup_lista')
 
-                file_size = os.path.getsize(filepath_encrypted)
+                file_size = os.path.getsize(filepath_encriptado)
                 logger.info(f"Archivo temporal: {file_size} bytes")
 
                 # Desencriptar archivo
                 logger.info(f"Desencriptando backup con contraseña proporcionada...")
                 resultado = BackupEncryptionSystem.decrypt_file(
-                    filepath_encrypted,
+                    filepath_encriptado,
                     filepath_decrypted,
                     password=password
                 )
 
                 # Eliminar archivo encriptado temporal
-                if os.path.exists(filepath_encrypted):
-                    os.remove(filepath_encrypted)
+                if os.path.exists(filepath_encriptado):
+                    os.remove(filepath_encriptado)
                     logger.info(f"Archivo temporal encriptado eliminado")
 
                 if not resultado['exito']:
