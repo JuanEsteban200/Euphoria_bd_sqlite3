@@ -319,7 +319,7 @@ def descargar_backup(request, backup_id):
 @login_required
 @require_POST
 def eliminar_backup(request, backup_id):
-    """Vista para eliminar un backup"""
+    """Vista para eliminar un backup - ELIMINA ARCHIVO FÍSICO Y REGISTRO"""
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
@@ -330,26 +330,64 @@ def eliminar_backup(request, backup_id):
         }, status=403)
 
     backup = get_object_or_404(Backup, id_backup=backup_id)
+    nombre = backup.nombre_archivo
+    ruta = backup.ruta_archivo
 
     try:
-        # Eliminar archivo físico si existe
-        if os.path.exists(backup.ruta_archivo):
-            os.remove(backup.ruta_archivo)
-            logger.info(f"Archivo de backup {backup.ruta_archivo} eliminado")
+        archivos_eliminados = []
+        archivos_no_encontrados = []
 
-        # Eliminar registro
-        nombre = backup.nombre_archivo
+        # 1. Eliminar archivo principal
+        if os.path.exists(ruta):
+            try:
+                os.remove(ruta)
+                archivos_eliminados.append(ruta)
+                logger.info(f"✅ Archivo principal eliminado: {ruta}")
+            except Exception as e:
+                logger.error(f"❌ Error al eliminar archivo principal {ruta}: {e}")
+                raise
+        else:
+            archivos_no_encontrados.append(ruta)
+            logger.warning(f"⚠️ Archivo principal no encontrado: {ruta}")
+
+        # 2. Eliminar posibles archivos temporales relacionados
+        archivos_temp = [
+            ruta + '.tmp',
+            ruta + '.temp',
+            ruta.replace('.enc', '') if ruta.endswith('.enc') else None,  # Versión sin encriptar
+        ]
+
+        for archivo_temp in archivos_temp:
+            if archivo_temp and os.path.exists(archivo_temp):
+                try:
+                    os.remove(archivo_temp)
+                    archivos_eliminados.append(archivo_temp)
+                    logger.info(f"✅ Archivo temporal eliminado: {archivo_temp}")
+                except Exception as e:
+                    logger.warning(f"⚠️ No se pudo eliminar archivo temporal {archivo_temp}: {e}")
+
+        # 3. Eliminar registro de la base de datos PERMANENTEMENTE
         backup.delete()
+        logger.info(f"✅ Registro de backup {backup_id} ({nombre}) eliminado de la base de datos")
 
-        logger.info(f"Backup {backup_id} ({nombre}) eliminado por {request.user.username}")
+        # 4. Log final
+        logger.info(f"🗑️ Backup {backup_id} ELIMINADO COMPLETAMENTE por {request.user.username}")
+        logger.info(f"   - Archivos eliminados: {len(archivos_eliminados)}")
+        logger.info(f"   - Archivos no encontrados: {len(archivos_no_encontrados)}")
+
+        mensaje = f'Respaldo "{nombre}" eliminado exitosamente.'
+        if archivos_no_encontrados:
+            mensaje += f' (Nota: {len(archivos_no_encontrados)} archivo(s) ya no existía(n))'
 
         return JsonResponse({
             'success': True,
-            'message': f'Respaldo {nombre} eliminado exitosamente.'
+            'message': mensaje,
+            'archivos_eliminados': len(archivos_eliminados),
+            'archivos_no_encontrados': len(archivos_no_encontrados)
         })
 
     except Exception as e:
-        logger.exception(f"Error al eliminar backup {backup_id}: {e}")
+        logger.exception(f"❌ Error al eliminar backup {backup_id}: {e}")
         return JsonResponse({
             'success': False,
             'message': f'Error al eliminar el respaldo: {str(e)}'
@@ -572,32 +610,54 @@ def restaurar_backup(request, backup_id):
 
 
 def limpiar_backups_antiguos():
-    """Función para eliminar backups con más de 30 días"""
+    """Función para eliminar backups con más de 30 días - ELIMINA ARCHIVOS Y REGISTROS"""
     try:
         fecha_limite = timezone.now() - timedelta(days=30)
         backups_antiguos = Backup.objects.filter(fecha_creacion__lt=fecha_limite)
 
         contador = 0
+        archivos_eliminados_total = 0
+
         for backup in backups_antiguos:
             try:
-                # Eliminar archivo físico si existe
-                if os.path.exists(backup.ruta_archivo):
-                    os.remove(backup.ruta_archivo)
+                ruta = backup.ruta_archivo
 
-                # Eliminar registro
+                # 1. Eliminar archivo principal
+                if os.path.exists(ruta):
+                    os.remove(ruta)
+                    archivos_eliminados_total += 1
+                    logger.info(f"✅ Archivo antiguo eliminado: {ruta}")
+
+                # 2. Eliminar archivos temporales relacionados
+                archivos_temp = [
+                    ruta + '.tmp',
+                    ruta + '.temp',
+                    ruta.replace('.enc', '') if ruta.endswith('.enc') else None,
+                ]
+
+                for archivo_temp in archivos_temp:
+                    if archivo_temp and os.path.exists(archivo_temp):
+                        try:
+                            os.remove(archivo_temp)
+                            archivos_eliminados_total += 1
+                            logger.info(f"✅ Archivo temporal antiguo eliminado: {archivo_temp}")
+                        except Exception as e:
+                            logger.warning(f"⚠️ No se pudo eliminar archivo temporal {archivo_temp}: {e}")
+
+                # 3. Eliminar registro PERMANENTEMENTE
                 backup.delete()
                 contador += 1
 
             except Exception as e:
-                logger.error(f"Error al eliminar respaldo antiguo {backup.id_backup}: {e}")
+                logger.error(f"❌ Error al eliminar respaldo antiguo {backup.id_backup}: {e}")
 
         if contador > 0:
-            logger.info(f"Se eliminaron {contador} respaldos antiguos (más de 30 días)")
+            logger.info(f"🗑️ Se eliminaron {contador} respaldos antiguos (más de 30 días) - {archivos_eliminados_total} archivo(s) físico(s)")
 
         return contador
 
     except Exception as e:
-        logger.exception(f"Error en limpieza automática de backups: {e}")
+        logger.exception(f"❌ Error en limpieza automática de backups: {e}")
         return 0
 
 

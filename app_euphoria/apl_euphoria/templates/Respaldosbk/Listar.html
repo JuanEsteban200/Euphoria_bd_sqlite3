@@ -1160,16 +1160,42 @@
                 const backupNombre = $(this).data('backup-nombre');
 
                 Swal.fire({
-                    title: '¿Eliminar backup?',
-                    text: `¿Está seguro de eliminar el respaldo "${backupNombre}"? Esta acción no se puede deshacer.`,
+                    title: '🗑️ ¿Eliminar respaldo?',
+                    html: `
+                        <div style="text-align: left; padding: 10px;">
+                            <p><strong>¿Está seguro de eliminar el respaldo?</strong></p>
+                            <p style="margin: 10px 0;"><strong>Archivo:</strong> <code>${backupNombre}</code></p>
+                            <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                                <strong>⚠️ Esta acción:</strong>
+                                <ul style="margin: 5px 0; padding-left: 20px;">
+                                    <li>Eliminará el archivo físico del servidor</li>
+                                    <li>Eliminará el registro de la base de datos</li>
+                                    <li><strong>NO SE PUEDE DESHACER</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    `,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar'
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fas fa-trash"></i> Sí, eliminar permanentemente',
+                    cancelButtonText: '<i class="fas fa-times"></i> Cancelar',
+                    width: 600
                 }).then((result) => {
                     if (result.isConfirmed) {
+                        // Mostrar loading
+                        Swal.fire({
+                            title: 'Eliminando...',
+                            text: 'Por favor espere',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            willOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
                         $.ajax({
                             url: '{% url "apl_euphoria:backup_eliminar" 0 %}'.replace('0', backupId),
                             type: 'POST',
@@ -1178,8 +1204,14 @@
                             },
                             success: function (response) {
                                 Swal.fire({
-                                    title: '¡Eliminado!',
-                                    text: response.message,
+                                    title: '✅ ¡Eliminado!',
+                                    html: `
+                                        <div style="text-align: left; padding: 10px;">
+                                            <p>${response.message}</p>
+                                            ${response.archivos_eliminados ? `<p><strong>Archivos eliminados:</strong> ${response.archivos_eliminados}</p>` : ''}
+                                            ${response.archivos_no_encontrados ? `<p><em>Archivos que ya no existían:</em> ${response.archivos_no_encontrados}</p>` : ''}
+                                        </div>
+                                    `,
                                     icon: 'success',
                                     confirmButtonText: 'Aceptar'
                                 }).then(() => {
@@ -1189,7 +1221,7 @@
                             error: function (xhr) {
                                 const response = xhr.responseJSON;
                                 Swal.fire({
-                                    title: 'Error',
+                                    title: '❌ Error',
                                     text: response ? response.message : 'Error al eliminar el respaldo',
                                     icon: 'error',
                                     confirmButtonText: 'Aceptar'
