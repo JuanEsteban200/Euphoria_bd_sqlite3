@@ -688,24 +688,24 @@ def subir_backup(request):
 
                 # Verificar que el archivo se guardó correctamente
                 if not os.path.exists(filepath_encrypted):
-                    logger.error(f"El archivo temporal no existe después de guardarlo: {filepath_encriptado}")
+                    logger.error(f"El archivo temporal no existe después de guardarlo: {filepath_encrypted}")
                     messages.error(request, '❌ Error: No se pudo guardar el archivo temporal.')
                     return redirect('apl_euphoria:backup_lista')
 
-                file_size = os.path.getsize(filepath_encriptado)
+                file_size = os.path.getsize(filepath_encrypted)
                 logger.info(f"Archivo temporal: {file_size} bytes")
 
                 # Desencriptar archivo
                 logger.info(f"Desencriptando backup con contraseña proporcionada...")
                 resultado = BackupEncryptionSystem.decrypt_file(
-                    filepath_encriptado,
+                    filepath_encrypted,
                     filepath_decrypted,
                     password=password
                 )
 
                 # Eliminar archivo encriptado temporal
-                if os.path.exists(filepath_encriptado):
-                    os.remove(filepath_encriptado)
+                if os.path.exists(filepath_encrypted):
+                    os.remove(filepath_encrypted)
                     logger.info(f"Archivo temporal encriptado eliminado")
 
                 if not resultado['exito']:
