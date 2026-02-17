@@ -777,30 +777,30 @@ nav .pagination {
                             <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
 
                             <!-- ACCIONES (DEL PRIMER CÓDIGO) -->
-                            <td class="text-center">
-                                <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
-                                    <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                    <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
+<td class="text-center">
+    <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
+        <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
+            <i class="fas fa-eye"></i>
+        </button>
+        <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
 
-                                    {% if item.pedido.activo %}
-                                     <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
-                                     <i class="fas fa-power-off"></i>
-                                     </button>
-                                    {% else %}
-                                    <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
-                                    <i class="fas fa-check-circle"></i>
-                                    </button>
-                                    {% endif %}
+        {% if item.pedido.activo %}
+         <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
+         <i class="fas fa-power-off"></i>
+         </button>
+        {% else %}
+        <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
+        <i class="fas fa-check-circle"></i>
+        </button>
+        {% endif %}
 
-                                    <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" 
-                                     class="btn btn-danger btn-xs" 
-                                 title="Eliminar">
-                                    <i class="far fa-trash-alt"></i>
-                                    </a>
-                                </div>
-                            </td>
+        <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}"
+         class="btn btn-danger btn-xs"
+     title="Eliminar">
+        <i class="far fa-trash-alt"></i>
+        </a>
+    </div>
+</td>
                         </tr>
                         {% empty %}
                         <tr class="table-secondary" style="opacity: 0.8;">

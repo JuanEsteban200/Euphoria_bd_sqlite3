@@ -23,10 +23,12 @@
     </div>
 
     <div style="margin-bottom: 10px;"><strong>ID:</strong> {{ object.id_cliente }}</div>
-    <div style="margin-bottom: 10px;"><strong>Nombre:</strong> {{ object.nombre }}</div>
-    <div style="margin-bottom: 10px;"><strong>Correo:</strong> {{ object.correo }}</div>
-    <div style="margin-bottom: 10px;"><strong>Teléfono:</strong> {{ object.telefono }}</div>
-    <div style="margin-bottom: 10px;"><strong>Dirección:</strong> {{ object.direccion }}</div>
+    <div style="margin-bottom: 10px;"><strong>Nombre:</strong> {{ object.user.username }}</div>
+    <div style="margin-bottom: 10px;"><strong>Tipo Doc:</strong> {{ object.Tipo_documento }}</div>
+    <div style="margin-bottom: 10px;"><strong>Numero Doc:</strong> {{ object.numero_documento }}</div>
+    <div style="margin-bottom: 10px;"><strong>Correo:</strong> {{ object.user.email }}</div>
+    <div style="margin-bottom: 10px;"><strong>Teléfono:</strong> {{ object.numero_telefono }}</div>
+    <div style="margin-bottom: 10px;"><strong>Dirección:</strong> {{ object.fecha_registro|date:"d/m/Y" }}</div>
 
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">

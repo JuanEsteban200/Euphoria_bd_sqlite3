@@ -58,7 +58,7 @@
                             <i class="fas fa-times-circle"></i> Sin Cantidades
                         </button>
                     {% endif %}
-                    <a href="{% url 'apl_euphoria:producto_detalle_page' producto.id_producto %}" class="btn btn-view">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="btn btn-view">
                         <i class="fas fa-eye"></i> Ver
                     </a>
                 </div>
@@ -117,7 +117,7 @@
                             <i class="fas fa-times-circle"></i> Sin Cantidades
                         </button>
                     {% endif %}
-                    <a href="{% url 'apl_euphoria:producto_detalle_page' producto.id_producto %}" class="btn btn-view">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="btn btn-view">
                         <i class="fas fa-eye"></i> Ver
                     </a>
                 </div>
@@ -133,54 +133,11 @@
 
     <!-- Botón para ver todos los productos -->
     <div class="view-all-container">
-        <a href="{% url 'apl_euphoria:productos' %}" class="btn-view-all">
+        <a href="{% url 'productos' %}" class="btn-view-all">
             <span>Ver mas</span>
             <i class="fas fa-arrow-right"></i>
         </a>
     </div>
-
-<!-- Modal Detalles del Producto -->
-<div id="modalProducto" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="cerrarModal()">&times;</span>
-    <div class="modal-body">
-      <div class="modal-image">
-        <img id="modalImagen" src="" alt="Imagen del producto">
-      </div>
-      <div class="modal-info">
-        <h2 id="modalNombre"></h2>
-        <div class="modal-meta">
-          <span class="product-brand" id="modalMarca"></span>
-          <span class="meta-sep">-</span>
-          <span class="product-category" id="modalCategoria"></span>
-        </div>
-        <p id="modalPrecio" class="precio"></p>
-        <div id="modalcantidades" class="cantidades-info"></div>
-        <p id="modalDescripcion" class="descripcion-modal"></p>
-        <div class="beneficios-section">
-          <h3>Beneficios:</h3>
-          <ul id="modalBeneficios"></ul>
-        </div>
-        <div class="cantidad-wrapper">
-          <label for="cantidadInput">Cantidad:</label>
-          <div class="cantidad">
-            <button id="btnDisminuir" onclick="cambiarCantidadModal(-1)">-</button>
-            <input type="text" id="cantidadInput" value="1" readonly>
-            <button id="btnAumentar" onclick="cambiarCantidadModal(1)">+</button>
-          </div>
-        </div>
-        <div class="modal-buttons">
-          <button id="btnAgregarModal" class="btn-add-cart" onclick="agregarAlCarritoDesdeModal()">
-            <i class="fas fa-shopping-cart"></i> Agregar al Carrito
-          </button>
-          <button class="btn-view" onclick="cerrarModal()">
-            <i class="fas fa-eye"></i> Seguir viendo
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 </section>
 
@@ -545,7 +502,7 @@
 }
 
 /* === MODAL DETALLES DE PRODUCTO (FIJO SIN SCROLL) === */
-.modal {
+.prod-modal {
   display: none;
   position: fixed;
   z-index: 999;
@@ -556,17 +513,17 @@
   background-color: rgba(0, 0, 0, 0.6);
   justify-content: center;
   align-items: center;
-  overflow: hidden; /* Sin scroll en el overlay */
+  overflow: hidden;
   padding: 0;
 }
 
-.modal-content {
+.prod-modal-content {
   background: #ffffff;
   border-radius: 16px;
   max-width: 850px;
   width: 90%;
   max-height: 90vh;
-  overflow: hidden; /* Sin scroll interno */
+  overflow: hidden;
   box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
   animation: fadeIn 0.3s ease;
   position: relative;
@@ -574,7 +531,7 @@
   flex-direction: column;
 }
 
-.close-btn {
+.prod-modal-close {
   position: absolute;
   right: 12px;
   top: 12px;
@@ -592,12 +549,12 @@
   z-index: 10;
 }
 
-.close-btn:hover {
+.prod-modal-close:hover {
   background: #667eea;
   color: white;
 }
 
-.modal-body {
+.prod-modal-body {
   display: flex;
   flex-wrap: nowrap;
   padding: 20px 18px;
@@ -606,7 +563,7 @@
   overflow: hidden;
 }
 
-.modal-image {
+.prod-modal-image {
   flex: 0 0 320px;
   max-width: 320px;
   display: flex;
@@ -614,14 +571,14 @@
   align-items: center;
 }
 
-.modal-image img {
+.prod-modal-image img {
   width: 100%;
   max-height: 300px;
   border-radius: 10px;
   object-fit: cover;
 }
 
-.modal-info {
+.prod-modal-info {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -630,7 +587,7 @@
   overflow: hidden;
 }
 
-.modal-info h2 {
+.prod-modal-info h2 {
   color: #333;
   font-size: 1.5em;
   font-weight: 700;
@@ -639,7 +596,7 @@
   text-align: center;
 }
 
-.modal-meta {
+.prod-modal-meta {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -649,20 +606,20 @@
   margin-bottom: 2px;
 }
 
-.modal-meta .product-brand {
+.prod-modal-meta .product-brand {
   font-weight: 600;
   color: #667eea;
 }
 
-.modal-meta .meta-sep {
+.prod-modal-meta .meta-sep {
   color: #999;
 }
 
-.modal-meta .product-category {
+.prod-modal-meta .product-category {
   font-weight: 500;
 }
 
-.precio {
+.prod-modal-precio {
   color: #667eea;
   font-size: 1.3em;
   font-weight: 700;
@@ -670,7 +627,7 @@
   text-align: center;
 }
 
-.catidades-info {
+.prod-modal-cantidades {
   font-size: 0.8em;
   font-weight: 600;
   padding: 4px 10px;
@@ -680,170 +637,152 @@
   text-align: center;
 }
 
-.cantidades-disponible {
+.prod-modal-cantidades.cantidades-disponible {
   background: #d1fae5;
   color: #065f46;
   border: 1px solid #a7f3d0;
 }
 
-.cantidades-limitado {
+.prod-modal-cantidades.cantidades-limitado {
   background: #fef3c7;
   color: #92400e;
   border: 1px solid #fde68a;
 }
 
-.catidades-agotado {
+.prod-modal-cantidades.cantidades-agotado {
   background: #fee2e2;
   color: #991b1b;
   border: 1px solid #fecaca;
 }
 
-.descripcion-modal {
+.prod-modal-descripcion {
+  font-size: 0.85em;
   color: #555;
-  font-size: 0.82em;
-  line-height: 1.3;
-  margin: 3px 0;
   text-align: center;
-  max-height: 3em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.beneficios-section {
-  margin: 4px 0;
-  max-height: 80px;
+  margin: 3px 0;
+  line-height: 1.3;
+  max-height: 60px;
   overflow-y: auto;
 }
 
-.beneficios-section h3 {
+.prod-modal-beneficios {
+  background: #f8f9ff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 3px 0;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.prod-modal-beneficios h3 {
   font-size: 0.9em;
+  color: #667eea;
+  margin: 0 0 4px 0;
   font-weight: 700;
-  color: #333;
-  margin: 0 0 3px 0;
   text-align: center;
 }
 
-#modalBeneficios {
+.prod-modal-beneficios ul {
+  list-style: none;
+  padding: 0;
   margin: 0;
-  padding-left: 18px;
-  font-size: 0.75em;
+  font-size: 0.8em;
+}
+
+.prod-modal-beneficios ul li {
+  padding: 2px 0;
   color: #555;
-  line-height: 1.3;
+  text-align: center;
 }
 
-#modalBeneficios li {
-  margin-bottom: 1px;
+.prod-modal-beneficios ul li:before {
+  content: '✓ ';
+  color: #667eea;
+  font-weight: bold;
+  margin-right: 4px;
 }
 
-/* Contenedor para centrar los controles de cantidad */
-.cantidad-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  margin: 8px 0 6px 0;
-}
-
-.cantidad-wrapper label {
-  font-weight: 600;
-  color: #333;
-  font-size: 0.85em;
-}
-
-.cantidad {
+.prod-modal-cantidad-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  margin: 6px 0;
 }
 
-.cantidad button {
-  width: 32px;
-  height: 32px;
-  border: 2px solid #667eea;
-  background: white;
-  color: #667eea;
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.3s ease;
+.prod-modal-cantidad-wrapper label {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
 }
 
-.cantidad button:hover:not(:disabled) {
+.prod-modal-cantidad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 2px;
+  background: #fff;
+}
+
+.prod-modal-cantidad button {
   background: #667eea;
+  border: none;
   color: white;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
 }
 
-.cantidad button:disabled {
+.prod-modal-cantidad button:hover {
+  background: #5568d3;
+}
+
+.prod-modal-cantidad button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.cantidad input {
-  width: 45px;
-  height: 32px;
+.prod-modal-cantidad input {
+  width: 40px;
   text-align: center;
-  font-size: 15px;
-  font-weight: 600;
-  border: 2px solid #e0e0e0;
-  border-radius: 6px;
-  color: #333;
-}
-
-.modal-buttons {
-  display: flex;
-  gap: 12px;
-  margin-top: 15px;
-  justify-content: center;
-}
-
-.modal-buttons .btn-add-cart,
-.modal-buttons .btn-view {
-  flex: 0 1 auto;
-  padding: 12px 24px;
+  border: none;
   font-size: 0.9em;
-  border-radius: 8px;
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  color: #333;
+  background: transparent;
+}
+
+.prod-modal-buttons {
+  display: flex;
   gap: 8px;
-  white-space: nowrap;
+  justify-content: center;
+  margin-top: 8px;
 }
 
-.modal-buttons .btn-add-cart {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-.modal-buttons .btn-add-cart:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-  transform: translateY(-2px);
-}
-
-.modal-buttons .btn-add-cart:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.modal-buttons .btn-view {
-  background: white;
-  color: #667eea;
-  border: 2px solid #667eea;
-}
-
-.modal-buttons .btn-view:hover {
-  background: #667eea;
-  color: white;
-  transform: translateY(-2px);
+.prod-modal-buttons .btn-add-cart,
+.prod-modal-buttons .btn-view {
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 600;
+  transition: all 0.3s;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
 }
 
 @keyframes fadeIn {
@@ -857,71 +796,72 @@
   }
 }
 
+/* Media queries para responsive */
 @media (max-width: 768px) {
-  .modal-content {
+  .prod-modal-content {
     max-width: 95%;
     max-height: 95vh;
     width: 95%;
   }
 
-  .modal-body {
+  .prod-modal-body {
     flex-direction: column;
     padding: 18px 15px;
     gap: 12px;
     align-items: stretch;
   }
 
-  .modal-image {
+  .prod-modal-image {
     flex: 0 0 auto;
     max-width: 100%;
     align-items: center;
   }
 
-  .modal-image img {
+  .prod-modal-image img {
     max-height: 220px;
   }
 
-  .modal-info {
+  .prod-modal-info {
     justify-content: flex-start;
   }
 
-  .modal-info h2 {
+  .prod-modal-info h2 {
     font-size: 1.3em;
   }
 
-  .precio {
+  .prod-modal-precio {
     font-size: 1.2em;
   }
 
-  .descripcion-modal {
+  .prod-modal-descripcion {
     font-size: 0.8em;
   }
 
-  .beneficios-section {
+  .prod-modal-beneficios {
     max-height: 60px;
   }
 
-  .modal-buttons {
+  .prod-modal-buttons {
     flex-direction: column;
     width: 100%;
   }
 
-  .modal-buttons .btn-add-cart,
-  .modal-buttons .btn-view {
+  .prod-modal-buttons .btn-add-cart,
+  .prod-modal-buttons .btn-view {
     width: 100%;
   }
 }
 
 @media (max-width: 480px) {
-  .modal-body {
+  .prod-modal-body {
     padding: 15px 12px;
   }
 
-  .modal-info h2 {
+  .prod-modal-info h2 {
     font-size: 1.2em;
   }
 
-  .precio {
+  .prod-modal-precio {
     font-size: 1.1em;
   }
 }
@@ -984,7 +924,7 @@ function agregarAlCarrito(productoId, cantidad = 1) {
 }
 
 function verProducto(productoId) {
-  fetch(`/productos/detalle/${productoId}/`)
+  fetch(`/gestion/productos/detalle/${productoId}/`)
     .then(response => {
       if (!response.ok) throw new Error('Error al cargar producto');
       return response.json();
@@ -996,7 +936,14 @@ function verProducto(productoId) {
       document.getElementById('modalNombre').textContent = data.nombre;
       document.getElementById('modalPrecio').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
       document.getElementById('modalDescripcion').textContent = data.descripcion || 'Sin descripción disponible';
-      document.getElementById('modalImagen').src = data.imagen_url;
+
+      // Cargar imagen con fallback
+      const imgElement = document.getElementById('modalImagen');
+      imgElement.src = data.imagen_url || '/static/img-pagina/default-product.png';
+      imgElement.alt = data.nombre;
+      imgElement.onerror = function() {
+        this.src = '/static/img-pagina/default-product.png';
+      };
 
       // Mostrar marca y categoría
       const marcaElement = document.getElementById('modalMarca');

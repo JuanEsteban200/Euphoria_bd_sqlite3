@@ -42,7 +42,7 @@ class CategoriaProductoCreateView(PermissionRedirectMixin, CreateView):
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     permission_required = 'apl_euphoria.add_categoriaproducto'
     raise_exception = True
-    
+
     #formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡Categoria creada con éxito!')
@@ -67,7 +67,7 @@ class CategoriaProductoUpdateView(PermissionRedirectMixin, UpdateView):
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     permission_required = 'apl_euphoria.change_categoriaproducto'
     raise_exception = True
-    
+
     #formato del mensaje de swetalert2
     def form_valid(self, form):
         messages.success(self.request, '¡Categoria editada con éxito!')
@@ -91,7 +91,7 @@ class CategoriaProductoDeleteView(PermissionRedirectMixin, DeleteView):
     success_url = reverse_lazy('apl_euphoria:categoria_lista')
     permission_required = 'apl_euphoria.delete_categoriaproducto'
     raise_exception = True
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Eliminar Categoria'
@@ -140,4 +140,4 @@ def toggle_categoria_estado(request, pk):
     return redirect('apl_euphoria:categoria_lista')
 
 
-    
+

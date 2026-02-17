@@ -21,7 +21,7 @@ from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutoc
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
-
+from apl_euphoria.views import (respaldo_index,respaldo_ventas,respaldo_pedidos,respaldo_pagos,respaldo_productos,respaldo_compras,respaldo_facturas,)
 from apl_euphoria import views, views_export
 from apl_euphoria.views import (
     dashboard,
@@ -192,6 +192,7 @@ urlpatterns = [
     path('exportar/ventas/excel/', login_required(views_export.exportar_ventas_excel), name='exportar_ventas_excel'),
     path('exportar/pedidos/excel/', views_export.exportar_pedidos_excel, name='exportar_pedidos_excel'),
     path('exportar/pagos/excel/', views_export.exportar_pagos_excel, name='exportar_pagos_excel'),
+    path('exportar/facturas/excel/', views_export.exportar_facturas_excel, name='exportar_facturas_excel'),
 
     path('exportar/CategoriaProducto/pdf/', views_export.exportar_categorias_pdf, name='exportar_categorias_pdf'),
     path('exportar/MarcaCosmetico/pdf/', views_export.exportar_marcas_pdf, name='exportar_marcas_pdf'),
@@ -205,6 +206,7 @@ urlpatterns = [
     path('exportar/ventas/pdf/', login_required(views_export.exportar_ventas_pdf), name='exportar_ventas_pdf'),
     path('exportar/pedidos/pdf/', views_export.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
     path('exportar/pagos/pdf/', views_export.exportar_pagos_pdf, name='exportar_pagos_pdf'),
+    path('exportar/facturas/pdf/', views_export.exportar_facturas_pdf, name='exportar_facturas_pdf'),
 
     # Administradores
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),
@@ -242,11 +244,7 @@ urlpatterns = [
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
 
-    path('productos/ventas/', pagina_ventas, name='pagina_ventas'),
-    path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
-    path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
-    path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
-    path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
+
 
     # Pedidos
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -366,8 +364,15 @@ urlpatterns = [
     path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
-    # Tienda
-    path('productos/tienda/', views.productos, name='productos'),
+# RESPALDO Y REPORTES
+path('respaldo/', respaldo_index, name='respaldo_index'),
+path('respaldo/ventas/', respaldo_ventas, name='respaldo_ventas'),
+path('respaldo/pedidos/', respaldo_pedidos, name='respaldo_pedidos'),
+path('respaldo/pagos/', respaldo_pagos, name='respaldo_pagos'),
+path('respaldo/productos/', respaldo_productos, name='respaldo_productos'),
+path('respaldo/compras/', respaldo_compras, name='respaldo_compras'),
+path('respaldo/facturas/', respaldo_facturas, name='respaldo_facturas'),
+
 ]
 
 # Extra small endpoints

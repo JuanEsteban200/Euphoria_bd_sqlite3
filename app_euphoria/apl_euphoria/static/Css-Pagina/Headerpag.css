@@ -56,6 +56,7 @@ body {
 
   z-index: 1000;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
 }
 
 /* Overlay sutil */
@@ -1040,163 +1041,45 @@ body {
   box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
 }
 
-/* ============================================
-   RESPONSIVE - TABLET
-   ============================================ */
-@media (max-width: 992px) {
-  .header {
-    padding: 12px 24px;
-    gap: 16px;
-  }
+/* ======================================
+   MOBILE HEADER RESPONSIVE STYLES
+   Orden: Hamburger | Logo | Icons (perfil y carrito)
+          Search Bar (Row 2)
+          Nav Menu (Row 3, toggle)
+   ====================================== */
 
-  .nav-links {
-    gap: 12px;
-  }
-
-  .search-container {
-    width: 48px;
-    height: 48px;
-  }
-
-  .search-container.expanded {
-    max-width: 300px;
-  }
-}
-
-/* ============================================
-   RESPONSIVE - MOBILE
-   ============================================ */
 @media (max-width: 768px) {
-  .header {
-    padding: 10px 16px;
-    min-height: 64px;
-    gap: 12px;
-  }
 
-  .logo img {
-    height: 48px;
-  }
-
-  .menu-toggle {
-    display: block !important;
-    z-index: 10002;
-  }
-
-  .nav-container {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    width: 100%;
-    display: none;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 15px 16px;
-    gap: 8px;
-    background: linear-gradient(
-      180deg,
-      rgba(54, 79, 107, 0.98) 0%,
-      rgba(166, 109, 212, 0.98) 100%
-    );
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-    border-radius: 0 0 12px 12px;
-    z-index: 10001;
-    animation: slideDown 0.3s ease;
-  }
-
-  .nav-container.active {
-    display: flex !important;
-  }
-
-  .nav-links {
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
-    width: 100%;
-  }
-
-  .nav-link {
-    padding: 14px 16px;
-    border-radius: 8px;
-    width: 100%;
-    text-align: left;
-  }
-
-  .nav-link::after {
-    display: none;
-  }
-
-  .nav-link:hover {
-    background: rgba(255, 255, 255, 0.12);
-    transform: none;
-  }
-
-  .search-container {
-    width: 45px !important;
-    height: 45px !important;
-  }
-
-  .search-container.expanded {
-    width: calc(100% - 20px) !important;
-    max-width: 280px !important;
-  }
-
-  .search-container button {
-    font-size: 18px !important;
-    width: 45px !important;
-    height: 45px !important;
-  }
-
-  .search-container.expanded button {
-    width: 36px !important;
-    height: 36px !important;
-    font-size: 14px !important;
-  }
-
-  .header-actions {
-    gap: 8px;
-  }
-
-  .action-btn span {
-    display: none;
-  }
-
-  .action-btn {
-    padding: 10px 12px;
-  }
-
-  .user-info {
-    display: none;
-  }
-
-  .user-profile-btn {
-    padding: 8px;
-  }
-
-  .user-profile-dropdown {
-    left: 50%;
-    transform: translateX(-50%) translateY(-6px);
-    width: min(92vw, 320px);
-    right: auto;
-  }
-
-  .cart-dropdown {
-    width: 100%;
-    max-width: 320px;
-  }
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-/* ============================================
-   RESPONSIVE - MOBILE SMALL
-   ============================================ */
-@media (max-width: 480px) {
-  .header {
-    padding: 10px 12px;
-    min-height: 60px;
-  }
+/* FILA 1 */
+.menu-toggle { order: 1; }
+.logo        { order: 2; margin-left: 10px; }
+.header-actions { order: 3; margin-left: auto; }
 
+/* FILA 2 */
+.search-container {
+  order: 4;
+  width: 100%;
+}
+
+/* FILA 3 (menú desplegable) */
+.nav-container {
+  order: 5;
+  width: 100%;
+}
+.menu-toggle,
+.logo,
+.header-actions {
+  display: flex;
+  align-items: center;
+}
   .logo img {
-    height: 45px;
+    height: 36px;
   }
 
   .menu-toggle {
@@ -1204,62 +1087,121 @@ body {
     padding: 8px 10px;
   }
 
+/* ===== ESTILOS PARA TABLETS ===== */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .header {
+    padding: 12px 24px;
+    gap: 16px;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .logo img {
+    height: 48px;
+  }
+
+  .nav-links {
+    gap: 6px;
+  }
+
   .nav-link {
-    padding: 12px 14px;
+    padding: 10px 16px;
     font-size: 14px;
   }
 
   .search-container {
-    width: 42px !important;
-    height: 42px !important;
+    max-width: 280px;
   }
 
   .search-container.expanded {
-    max-width: 220px !important;
+    max-width: 320px;
   }
 
-  .search-container button {
-    font-size: 16px !important;
-    width: 42px !important;
-    height: 42px !important;
+  .header-actions {
+    gap: 8px;
   }
 
-  .search-container.expanded button {
-    width: 34px !important;
-    height: 34px !important;
+  .action-btn {
+    padding: 8px 14px;
   }
 
-  .search-container.expanded input {
-    padding: 10px 40px 10px 16px !important;
-    font-size: 13px !important;
+  .action-btn i {
+    font-size: 16px;
+  }
+
+  .user-info {
+    font-size: 13px;
   }
 
   .messages-container {
-    top: 70px;
-    right: 10px;
-    width: calc(100% - 20px);
-    max-width: 100%;
+    max-width: 380px;
   }
 }
 
-/* ============================================
-   ACCESIBILIDAD
-   ============================================ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+/* ===== ESTILOS PARA PANTALLAS PEQUEÑAS (móviles pequeños) ===== */
+@media (max-width: 480px) {
+  .header {
+    padding: 8px 12px;
+    gap: 8px;
   }
-}
 
-.btn:focus-visible,
-.close-btn:focus-visible,
-.dropdown-item:focus-visible,
-.nav-link:focus-visible,
-.action-btn:focus-visible {
-  outline: 2px solid #3b82f6;
-  outline-offset: 2px;
+  .menu-toggle {
+    font-size: 18px;
+    padding: 6px 8px;
+  }
+
+  .logo img {
+    height: 34px;
+  }
+
+  .action-btn {
+    font-size: 16px;
+    padding: 6px 8px;
+  }
+
+  .user-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .cart-count {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+
+  .search-container {
+    padding: 6px 14px;
+  }
+
+  .search-container input {
+    padding: 6px 4px;
+    font-size: 13px;
+  }
+
+  .search-container button {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .nav-link {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .cart-dropdown,
+  .user-profile-dropdown {
+    width: 95%;
+  }
+
+  .messages-container {
+    top: 60px;
+    right: 8px;
+    max-width: calc(100% - 16px);
+  }
 }
 

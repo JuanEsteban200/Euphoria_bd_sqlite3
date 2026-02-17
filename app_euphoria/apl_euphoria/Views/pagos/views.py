@@ -276,7 +276,7 @@ def lista_pagos(request, venta_id=None):
     if venta_id:
         venta = get_object_or_404(Venta, id_venta=venta_id)
         pagos = PagoNuevo.objects.filter(venta=venta).order_by('-fecha_creacion')
-        template = 'Pagos/historial_pagos.html'
+        template = 'Pagos/listar_pago.html'
         context = {
             'venta': venta,
             'pagos': pagos,

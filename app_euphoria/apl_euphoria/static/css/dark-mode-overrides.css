@@ -396,6 +396,12 @@ html.dark-mode body.dark-mode .btn.btn-warning.btn-xs,
 background-color: #ffc107 !important; /* Pie del panel */
 }
 
+/* Boton restablecer contraseña usuarios*/
+html.dark-mode body.dark-mode .btn.btn-warning,
+.dark-mode .btn.btn-warning{
+background-color: #ffc107 !important; /* Pie del panel */
+}
+
 /* Boton ver detalles pedidos*/
 html.dark-mode body.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle,
 .dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle {
@@ -555,6 +561,11 @@ html.dark-mode body.dark-mode .info-badge,
     border: 1px solid #ffffff !important;
 }
 
+html.dark-mode body.dark-mode .form-container,
+.dark-mode .modal .form-container {
+    border: 1px solid #ffffff !important;
+}
+
 html.dark-mode body.dark-mode .text-muted.d-block,
 .dark-mode .modal .text-muted.d-block {
     color: #ffffff !important;
@@ -570,9 +581,9 @@ html.dark-mode body.dark-mode .small,
     color: #ffffff !important;
 }
 
-html.dark-mode body.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3,
-.dark-mode .btn.btn-lg.btn-info.btn-modern.me-3{
-  background-color: #0dcaf0 !important;
+html.dark-mode body.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0,
+.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0{
+  background-color: #287c8d !important;
 }
 
 html.dark-mode body.dark-mode .btn btn-lg btn-modern gradient-success text-white,
@@ -1328,6 +1339,33 @@ html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
 .dark-mode .detalle-item.mb-2.p-3.border.rounded{
     border: 1px solid #ffffff !important;
    
+}
+/* Bordes opciones de exportar*/
+html.dark-mode body.dark-mode .export-options,
+body.dark-mode .export-options {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes recuadros de conteo reportes*/
+html.dark-mode body.dark-mode .checkbox-item,
+body.dark-mode .checkbox-item {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes contenedor de recuadros de reportes*/
+html.dark-mode body.dark-mode .stats-overview,
+body.dark-mode .stats-overview{
+    border: 2px solid #ffffff !important;
+
+}
+
+/* Bordes reportes*/
+html.dark-mode body.dark-mode .stat-item,
+body.dark-mode .stat-item{
+    border: 2px solid #ffffff !important;
+
 }
     
 /* ================================================================

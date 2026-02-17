@@ -56,33 +56,6 @@ nav .pagination {
 
   .stats-card .number { font-size: 1.8rem; display: block; }
 
-  /* Ajustes para evitar overflow en números grandes en pantallas pequeñas */
-  .stats-card .number {
-    font-size: 1.8rem;
-    display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  @media (max-width: 576px) {
-    .stats-card {
-      padding: 10px;
-      min-width: 100px;
-    }
-    .stats-card .number {
-      font-size: 1.1rem; /* reducir para que quepa */
-    }
-    .stats-card .number::after {
-      content: "";
-    }
-  }
-  @media (max-width: 420px) {
-    .stats-card .number {
-      font-size: 1rem;
-    }
-  }
-
   .stats-total { background: #667eea; }
   .stats-pendientes { background: #FFA726; }
   .stats-completadas { background: #28a745; }
@@ -164,13 +137,12 @@ nav .pagination {
   }
 
   .badge.bg-primary,
-  .badge.bg-warning,
+  .badge.bg-secondary,
   .badge.bg-info {
     font-size: 0.70rem;
     padding: 0.55rem 0.98rem;
   }
 
-  /* CONTROLES SUPERIORES - ESTILO PEDIDOS */
   .top-controls {
     display: flex;
     justify-content: space-between;
@@ -205,12 +177,6 @@ nav .pagination {
     color: #495057 !important;
     min-width: 80px !important;
     cursor: pointer;
-  }
-
-  .mostrar-registros-container select:focus {
-    outline: none;
-    border-color: #80bdff;
-    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
   }
 
   .buscar-container {
@@ -260,7 +226,6 @@ nav .pagination {
     }
   }
 
-  /* TABLA RESPONSIVE CON BOTÓN + */
   td.control {
     text-align: center;
     cursor: pointer;
@@ -305,10 +270,70 @@ nav .pagination {
     opacity: 1;
   }
 
-  /* Estilos para la columna de tipo de venta */
   .tipo-venta-badge {
     font-size: 0.75rem;
     padding: 0.25rem 0.5rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .export-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-excel {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+  }
+
+  .btn-excel:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  }
+
+  .btn-pdf {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+  }
+
+  .btn-pdf:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+  }
+
+  .btn-icon {
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 768px) {
+    .action-buttons {
+      width: 100%;
+    }
+
+    .export-btn {
+      flex: 1;
+      min-width: 120px;
+      justify-content: center;
+    }
   }
 </style>
 {% endblock %}
@@ -316,7 +341,6 @@ nav .pagination {
 {% block content %}
 <div class="container-fluid">
 
-  <!-- ESTADÍSTICAS - TODAS COMPLETADAS -->
   <div class="stats-container">
     <div class="stats-card stats-total"><span class="number">{{ estadisticas.total_facturas }}</span>Total</div>
     <div class="stats-card stats-pendientes"><span class="number">{{ estadisticas.pendientes }}</span>Pendientes</div>
@@ -327,12 +351,26 @@ nav .pagination {
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Tabla de Facturas</h3>
+
+      <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_facturas_excel' %}?{{ request.GET.urlencode }}" 
+           class="btn btn-excel btn-responsive export-btn-facturas" 
+           data-format="Excel">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+
+        <a href="{% url 'apl_euphoria:exportar_facturas_pdf' %}?{{ request.GET.urlencode }}" 
+           class="btn btn-pdf btn-responsive export-btn-facturas" 
+           data-format="PDF">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+      </div>
     </div>
 
-    <!-- SECCIÓN DE FILTROS - SOLO TIPO DE VENTA Y FECHAS -->
     <div class="card-body bg-light py-3">
       <form method="get" class="form-row-filtros" id="formFiltros">
-        <!-- Tipo de Venta -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Tipo de Venta</label>
           <select name="tipo_venta" class="form-select auto-submit filtro-select" autocomplete="off">
@@ -342,7 +380,6 @@ nav .pagination {
           </select>
         </div>
 
-        <!-- Fecha inicio -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha inicio</label>
           <input type="date" name="fecha_inicio" class="form-control auto-submit"
@@ -350,7 +387,6 @@ nav .pagination {
                  autocomplete="off">
         </div>
 
-        <!-- Fecha fin -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha fin</label>
           <input type="date" name="fecha_fin" class="form-control auto-submit"
@@ -358,7 +394,6 @@ nav .pagination {
                  autocomplete="off">
         </div>
 
-        <!-- Botón limpiar -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
           <a href="{% url 'apl_euphoria:factura_lista' %}" class="btn btn-secondary w-100 btn-limpiar-facturas">
@@ -369,7 +404,6 @@ nav .pagination {
     </div>
 
     <div class="card-body">
-      <!-- Información de filtros aplicados -->
       {% if filter_tipo_venta or filter_fecha_inicio or filter_fecha_fin %}
       <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
         <div class="d-flex align-items-center justify-content-between">
@@ -387,8 +421,7 @@ nav .pagination {
               </span>
             {% endif %}
           </div>
-          <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-             style="right: 1rem; top: 50%; transform: translateY(-50%);"
+          <i class="fas fa-times fa-lg close-filter-icon"
              data-bs-dismiss="alert"
              aria-label="Close"
              role="button"
@@ -397,32 +430,27 @@ nav .pagination {
       </div>
       {% endif %}
 
-
-<!-- CONTROLES SUPERIORES -->
-<div class="top-controls">
-    <!-- Mostrar registros - LADO IZQUIERDO -->
-    <div class="mostrar-registros-container">
-        <label>Mostrar</label>
-        <select name="per_page" class="form-select" onchange="location.href='?per_page='+this.value+'{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if filter_tipo_venta %}&tipo_venta={{ filter_tipo_venta }}{% endif %}{% if filter_fecha_inicio %}&fecha_inicio={{ filter_fecha_inicio }}{% endif %}{% if filter_fecha_fin %}&fecha_fin={{ filter_fecha_fin }}{% endif %}'">
+      <div class="top-controls">
+        <div class="mostrar-registros-container">
+          <label>Mostrar</label>
+          <select name="per_page" class="form-select" onchange="location.href='?per_page='+this.value+'{% if filter_tipo_venta %}&tipo_venta={{ filter_tipo_venta }}{% endif %}{% if filter_fecha_inicio %}&fecha_inicio={{ filter_fecha_inicio }}{% endif %}{% if filter_fecha_fin %}&fecha_fin={{ filter_fecha_fin }}{% endif %}'">
             <option value="8" {% if per_page == '8' %}selected{% endif %}>8</option>
             <option value="16" {% if per_page == '16' %}selected{% endif %}>16</option>
             <option value="24" {% if per_page == '24' %}selected{% endif %}>24</option>
             <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
-        </select>
-        <label>registros</label>
-    </div>
+          </select>
+          <label>registros</label>
+        </div>
 
-    <!-- Buscar - LADO DERECHO -->
-    <div class="buscar-container">
-        <label>Buscar:</label>
-        <input type="text" id="inputBusqueda" class="form-control"
-               value="{{ filter_q }}"
-               placeholder="N° factura, cliente, email..."
-               autocomplete="off">
-    </div>
-</div>
+        <div class="buscar-container">
+          <label>Buscar:</label>
+          <input type="text" id="inputBusqueda" class="form-control"
+                 value="{{ filter_q }}"
+                 placeholder="N° factura, cliente, email..."
+                 autocomplete="off">
+        </div>
+      </div>
 
-      <!-- TABLA CON RESPONSIVE -->
       <div class="table-responsive">
         <table id="tabla-factura" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
           <thead class="table-dark">
@@ -434,7 +462,6 @@ nav .pagination {
               <th>Fecha Emisión</th>
               <th>Estado</th>
               <th>Tipo de Venta</th>
-              <!-- SUPRIMIDAS COLUMNAS: Subtotal y IVA -->
               <th>Total</th>
               <th>Venta Asociada</th>
               <th>Acciones</th>
@@ -452,7 +479,6 @@ nav .pagination {
                 <small class="text-muted">{{ factura.fecha_emision|date:"H:i" }}</small>
               </td>
               <td class="text-center">
-                <!-- TODAS las facturas se muestran como Completada -->
                 <span class="badge bg-success">Completada</span>
               </td>
               <td class="text-center">
@@ -462,7 +488,6 @@ nav .pagination {
                   <span class="badge bg-primary tipo-venta-badge">Presencial</span>
                 {% endif %}
               </td>
-              <!-- SUPRIMIDAS CELDAS: subtotal e impuesto -->
               <td class="text-end text-success fw-bold fs-5">
                 ${{ factura.total|floatformat:2 }}
               </td>
@@ -473,27 +498,24 @@ nav .pagination {
                 </a>
               </td>
               <td class="text-center">
-    <!-- SOLO EL BOTÓN PARA DESCARGAR PDF - IGUAL QUE EN VENTAS -->
-    <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}"
-       class="btn btn-success btn-xs me-1"
-       title="Descargar Factura PDF"
-       target="_blank">
-      <i class="fas fa-file-pdf"></i>
-    </a>
+                <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}"
+                   class="btn btn-success btn-xs me-1"
+                   title="Descargar Factura PDF"
+                   target="_blank">
+                  <i class="fas fa-file-pdf"></i>
+                </a>
 
-    <!-- SOLO MOSTRAR BOTÓN DE REENVIAR PARA PEDIDOS WEB -->
-    {% if factura.venta.id_pedido_web and factura.email %}
-      <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}"
-         class="btn btn-warning btn-xs me-1"
-         title="Reenviar por email">
-        <i class="fas fa-paper-plane"></i>
-      </a>
-    {% endif %}
-</td>
+                {% if factura.venta.id_pedido_web and factura.email %}
+                  <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}"
+                     class="btn btn-warning btn-xs me-1"
+                     title="Reenviar por email">
+                    <i class="fas fa-paper-plane"></i>
+                  </a>
+                {% endif %}
+              </td>
             </tr>
             {% empty %}
             <tr>
-              <!-- Cambiado colspan de 12 a 10 porque eliminamos 2 columnas -->
               <td colspan="10" class="text-center py-5 text-muted">
                 <i class="fas fa-file-invoice fa-3x mb-3"></i>
                 <h5>No hay facturas registradas</h5>
@@ -505,7 +527,6 @@ nav .pagination {
         </table>
       </div>
 
-      <!-- PAGINACIÓN -->
       {% if is_paginated %}
       <nav class="mt-3">
         <ul class="pagination pagination-sm justify-content-center">
@@ -545,7 +566,6 @@ nav .pagination {
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
 $(document).ready(function () {
@@ -553,72 +573,173 @@ $(document).ready(function () {
     var $searchInput = $('#inputBusqueda');
     var typingTimerSearch;
 
-    // DataTable con botón + responsive - EXACTAMENTE IGUAL QUE EN VENTAS
     if ($('#tabla-factura tbody tr').length > 0 && !$('#tabla-factura tbody tr td[colspan]').length) {
-        $('#tabla-factura').DataTable({
+        var table = $('#tabla-factura').DataTable({
             responsive: { details: { type: 'column' } },
+            dom: 'rtip',
             columnDefs: [
                 { className: 'control', orderable: false, searchable: false, targets: 0 },
-                { targets: [7], type: 'num' }, // Cambiado de [7, 8, 9] a [7] (solo Total)
-                { targets: [8, 9], orderable: false, searchable: false } // Cambiado de [10, 11] a [8, 9] (Venta Asociada y Acciones)
+                { targets: [7], type: 'num' },
+                { targets: [9], orderable: false, searchable: false }
             ],
-            order: [[1, 'desc']],  // Ordenar por N° Factura descendente
-            paging: false,         // IMPORTANTE: DataTable NO maneja paginación
-            info: false,           // Ocultar info de DataTable
-            searching: false,      // Usamos búsqueda de Django
-            ordering: false,       // IMPORTANTE: DataTable NO ordena
+            order: [[1, 'desc']],
+            paging: false,
+            info: false,
+            searching: true,
+            ordering: false,
             autoWidth: false,
             language: { url: '{% static "json/es-ES.json" %}' }
         });
+
+        $searchInput.on('keyup', function() {
+            table.search(this.value).draw();
+        });
     }
 
-    // Cerrar alerta de filtros aplicados
     $(document).on('click', '.close-filter-icon', function() {
         $(this).closest('.alert').alert('close');
     });
 
-    // Auto-submit para filtros (tipo_venta y fechas)
     $('.auto-submit').on('change', function() {
         $form[0].submit();
     });
 
-    // Búsqueda en tiempo real con delay (para búsqueda general)
-    $searchInput.on('input', function() {
-        clearTimeout(typingTimerSearch);
-        typingTimerSearch = setTimeout(() => {
-            if ($searchInput.val().trim()) {
-                // Si ya existe un input 'q', eliminarlo primero
-                $form.find('input[name="q"]').remove();
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 'q',
-                    value: $searchInput.val().trim()
-                }).appendTo($form);
-            } else {
-                // Si el campo está vacío, eliminar el parámetro 'q'
-                $form.find('input[name="q"]').remove();
-            }
-            $form[0].submit();
-        }, 800);
-    });
-
-    // Enfocar y seleccionar texto en el campo de búsqueda
     $(document).on('focus', '#inputBusqueda', function() {
         const len = this.value.length;
         this.setSelectionRange(len, len);
     });
 
-    // Auto-focus en búsqueda después de cargar
     setTimeout(() => {
         if ($searchInput.length) {
-            const len = $searchInput.val().length;
-            $searchInput[0].setSelectionRange(len, len);
             $searchInput.focus();
         }
     }, 100);
 });
 
-// SCRIPT PARA ALERTAS DE MENSAJES
+console.log("=== EXPORTACIÓN FACTURAS - CONFIGURACIÓN ===");
+console.log("URL Excel: {% url 'apl_euphoria:exportar_facturas_excel' %}?{{ request.GET.urlencode }}");
+console.log("URL PDF: {% url 'apl_euphoria:exportar_facturas_pdf' %}?{{ request.GET.urlencode }}");
+
+$(document).on('click', '.export-btn-facturas', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    var url = $(this).attr('href');
+    var format = $(this).data('format');
+    
+    console.log("=== INICIANDO EXPORTACIÓN ===");
+    console.log("Formato:", format);
+    console.log("URL completa:", url);
+    
+    var filtrosHTML = construirMensajeFiltrosFacturas();
+    
+    Swal.fire({
+        title: '📊 Exportar Facturas a ' + format,
+        html: `¿Estás seguro de exportar estas facturas a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '✅ Sí, exportar',
+        cancelButtonText: '❌ Cancelar',
+        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '600px',
+        preConfirm: () => {
+            Swal.showLoading();
+            
+            return fetch(url, { 
+                method: 'GET',
+                headers: {
+                    'Accept': format === 'Excel' ? 
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 
+                        'application/pdf'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                if (blob.size === 0) {
+                    throw new Error('El archivo está vacío');
+                }
+                
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `facturas_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                window.URL.revokeObjectURL(blobUrl);
+                
+                return { success: true, message: 'Archivo descargado exitosamente' };
+            })
+            .catch(error => {
+                console.error('Error en exportación:', error);
+                throw new Error(`Error al exportar: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (result.value && result.value.success) {
+                Swal.fire({
+                    title: '✅ Exportación Completada',
+                    text: result.value.message,
+                    icon: 'success',
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            }
+        }
+    }).catch((error) => {
+        console.error('Error en SweetAlert:', error);
+        
+        Swal.fire({
+            title: '⚠️ Método alternativo',
+            text: 'Usando método alternativo de descarga...',
+            icon: 'info',
+            timer: 2000,
+            showConfirmButton: false
+        }).then(() => {
+            window.open(url, '_blank');
+        });
+    });
+    
+    return false;
+});
+
+function construirMensajeFiltrosFacturas() {
+    var mensaje = '';
+    var hayFiltros = false;
+    
+    {% if request.GET.tipo_venta %}
+        hayFiltros = true;
+        var tipoVentaTexto = {
+            'presencial': '🏪 Presencial',
+            'pedido': '🛒 Pedido Web'
+        }['{{ request.GET.tipo_venta }}'] || '{{ request.GET.tipo_venta }}';
+        mensaje += `${tipoVentaTexto}<br>`;
+    {% endif %}
+    
+    {% if request.GET.fecha_inicio %}
+        hayFiltros = true;
+        mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
+    {% endif %}
+    
+    {% if request.GET.fecha_fin %}
+        hayFiltros = true;
+        mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
+    {% endif %}
+    
+    if (!hayFiltros) {
+        mensaje = '🌐 Todos los registros';
+    }
+    
+    return mensaje;
+}
+
 {% if messages %}
     {% for message in messages %}
         Swal.fire({
@@ -631,4 +752,6 @@ $(document).ready(function () {
     {% endfor %}
 {% endif %}
 </script>
-{% endblock extra_scripts %}
+
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+{% endblock %}

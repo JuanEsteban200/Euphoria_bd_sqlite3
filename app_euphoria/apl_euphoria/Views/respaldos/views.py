@@ -310,6 +310,26 @@ def restaurar_backup(request, backup_id):
                 'message': 'No se encontró mysql. Por favor, instala MySQL o agrega MySQL al PATH del sistema.'
             }, status=500)
 
+        # ============================================
+        # GUARDAR SESIÓN ACTUAL ANTES DE RESTAURAR
+        # ============================================
+        from django.contrib.sessions.models import Session
+
+        # Guardar información de la sesión actual
+        session_key = request.session.session_key
+        session_data = None
+
+        if session_key:
+            try:
+                current_session = Session.objects.get(session_key=session_key)
+                session_data = {
+                    'session_key': current_session.session_key,
+                    'session_data': current_session.session_data,
+                    'expire_date': current_session.expire_date
+                }
+            except Session.DoesNotExist:
+                pass
+
         # Obtener configuración de la base de datos
         db_config = settings.DATABASES['default']
         db_name = db_config['NAME']
@@ -339,6 +359,23 @@ def restaurar_backup(request, backup_id):
             )
 
         if result.returncode == 0:
+            # ============================================
+            # RESTAURAR SESIÓN DESPUÉS DE RESTAURAR BD
+            # ============================================
+            if session_data:
+                try:
+                    # Recrear la sesión con los mismos datos
+                    Session.objects.update_or_create(
+                        session_key=session_data['session_key'],
+                        defaults={
+                            'session_data': session_data['session_data'],
+                            'expire_date': session_data['expire_date']
+                        }
+                    )
+                except Exception as session_error:
+                    # Si hay error al restaurar sesión, continuar de todos modos
+                    print(f"Advertencia: No se pudo restaurar la sesión: {session_error}")
+
             # Actualizar el estado del backup a Completado
             backup.estado = 'C'
             backup.mensaje_error = None
@@ -346,7 +383,7 @@ def restaurar_backup(request, backup_id):
 
             return JsonResponse({
                 'success': True,
-                'message': f'Backup {backup.nombre_archivo} restaurado exitosamente.'
+                'message': f'Backup {backup.nombre_archivo} restaurado exitosamente. Tu sesión se ha mantenido activa.'
             })
         else:
             # Actualizar el estado del backup a Fallido

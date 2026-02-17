@@ -598,7 +598,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: `/backups/${backupId}/cambiar-estado/`,
+                            url: '{% url "apl_euphoria:backup_cambiar_estado" 0 %}'.replace('0', backupId),
                             type: 'POST',
                             headers: {
                                 'X-CSRFToken': '{{ csrf_token }}'
@@ -647,7 +647,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: `/backups/${backupId}/eliminar/`,
+                            url: '{% url "apl_euphoria:backup_eliminar" 0 %}'.replace('0', backupId),
                             type: 'POST',
                             headers: {
                                 'X-CSRFToken': '{{ csrf_token }}'
@@ -705,7 +705,7 @@
                         });
 
                         $.ajax({
-                            url: `/backups/${backupId}/restaurar/`,
+                            url: '{% url "apl_euphoria:backup_restaurar" 0 %}'.replace('0', backupId),
                             type: 'POST',
                             headers: {
                                 'X-CSRFToken': '{{ csrf_token }}'

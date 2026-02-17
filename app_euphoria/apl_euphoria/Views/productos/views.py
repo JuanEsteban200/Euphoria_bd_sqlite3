@@ -332,18 +332,49 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
 
 
 def producto_detalle_json(request, id_producto):
-    producto = Producto.objects.get(id_producto=id_producto)
-    data = {
-        'nombre': producto.nombre,
-        'precio': producto.precio,
-        'descripcion': producto.descripcion_breve,
-        'imagen_url': producto.imagen.url if producto.imagen else '',
-        'cantidades': producto.cantidades,
-        'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
-        'marca': producto.marca.nombre if producto.marca else 'Sin marca',
-        'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
-    }
-    return JsonResponse(data)
+    """API JSON para obtener detalles de un producto con imágenes seguras"""
+    try:
+        producto = Producto.objects.get(id_producto=id_producto)
+
+        # Generar URL segura para la imagen
+        imagen_url = ''
+        if producto.imagen and producto.imagen.name:
+            try:
+                token = generate_image_token(producto.imagen.name)
+                from django.urls import reverse
+                imagen_url = request.build_absolute_uri(reverse('apl_euphoria:secure_image', kwargs={'token': token}))
+            except Exception as e:
+                print(f"Error generando URL de imagen: {e}")
+                # Intentar usar URL estática como fallback
+                try:
+                    imagen_url = request.build_absolute_uri(producto.imagen.url)
+                except:
+                    imagen_url = ''
+
+        data = {
+            'success': True,
+            'nombre': producto.nombre,
+            'precio': float(producto.precio),
+            'descripcion': producto.descripcion_breve or 'Sin descripción disponible',
+            'imagen_url': imagen_url,
+            'cantidades': producto.cantidades,
+            'categoria': producto.categoria.nombre if producto.categoria else 'Sin categoría',
+            'marca': producto.marca.nombre if producto.marca else 'Sin marca',
+            'beneficios': ['Hidratación intensa', 'Protección contra rayos UV', 'Textura ligera']
+        }
+        return JsonResponse(data)
+    except Producto.DoesNotExist:
+        return JsonResponse({
+            'success': False,
+            'error': 'Producto no encontrado'
+        }, status=404)
+    except Exception as e:
+        print(f"Error en producto_detalle_json: {e}")
+        return JsonResponse({
+            'success': False,
+            'error': 'Error al cargar el producto'
+        }, status=500)
+
 
 
 @login_required
@@ -360,7 +391,7 @@ def producto_cambiar_estado(request, pk):
 
 
 def ubicacion(request):
-    return render(request, 'Pagina_Ventas/ubicacion.html')
+    return render(request, 'Pagina_Ventas/../../templates/Secciones/ubicacion.html')
 
 
 # Funciones de exportación

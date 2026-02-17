@@ -8,18 +8,16 @@
   <div class="logo">
     <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo" />
   </div>
-
   <!-- Menú hamburguesa -->
   <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks" aria-expanded="false" type="button">
     <i class="fa-solid fa-bars"></i>
   </button>
-
   <!-- Navegación -->
   <nav class="nav-container" id="navLinks">
     <ul class="nav-links">
       <li><a href="{% url 'index' %}" class="nav-link">Inicio</a></li>
-      <li><a href="{% url 'apl_euphoria:productos-pagina' %}" class="nav-link">Productos</a></li>
-      <li><a href="../Html/nosotros.html" class="nav-link">Nosotros</a></li>
+      <li><a href="{% url 'productos' %}" class="nav-link">Productos</a></li>
+      <li><a href="{% url 'pagina_nosotros' %}" class="nav-link">Nosotros</a></li>
     </ul>
   </nav>
 
@@ -67,9 +65,6 @@
                 {{ user.username }}
               {% endif %}
             </h3>
-            <a class="user-profile-link" id="btninfo" href="#" onclick="abrirModal(); return false;">
-              Ver perfil &gt;
-            </a>
           </div>
         </div>
 
@@ -138,161 +133,6 @@
   {% for message in messages %}
   <div class="msg {{ message.tags }}">{{ message }}</div>
   {% endfor %}
-</div>
-{% endif %}
-
-<!-- Modal Mi Perfil - SOLO para usuarios autenticados -->
-{% if user.is_authenticated %}
-<div id="modalMiperfil" class="modal" role="dialog" aria-modal="true" style="display: none">
-  <div class="modal-content">
-    <!-- Header -->
-    <div class="modal-header">
-      <h2 class="modal-title">Mi perfil</h2>
-      <button onclick="cerrarModal()" class="close-btn" title="Cerrar" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- Contenido -->
-    <div class="modal-body">
-      <!-- Información actual del cliente -->
-      <div class="cliente-info" id="clienteInfo" aria-live="polite">
-        <div class="cliente-avatar">
-          {% if cliente and cliente.nombre_completo %}
-            {{ cliente.nombre_completo|slice:":1"|upper }}
-          {% elif user.first_name %}
-            {{ user.first_name|slice:":1"|upper }}
-          {% else %}
-            {{ user.username|slice:":1"|upper }}
-          {% endif %}
-        </div>
-        <div class="cliente-datos">
-          <div class="data-row">
-            <span class="data-label">Usuario:</span>
-            <span class="data-value">
-              {% if cliente and cliente.username %}
-                {{ cliente.username }}
-              {% else %}
-                {{ user.username|default:"No registrado" }}
-              {% endif %}
-            </span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Nombre:</span>
-            <span class="data-value">
-              {% if cliente and cliente.nombre_completo %}
-                {{ cliente.nombre_completo }}
-              {% elif user.first_name %}
-                {{ user.first_name }} {{ user.last_name|default:"" }}
-              {% else %}
-                No registrado
-              {% endif %}
-            </span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Correo:</span>
-            <span class="data-value">
-              {% if cliente and cliente.email %}
-                {{ cliente.email }}
-              {% elif user.email %}
-                {{ user.email }}
-              {% else %}
-                No registrado
-              {% endif %}
-            </span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Documento:</span>
-            <span class="data-value">
-              {% if cliente %}
-                {{ cliente.Tipo_documento|default:"-" }} {{ cliente.numero_documento|default:"Sin número" }}
-              {% else %}
-                Sin información
-              {% endif %}
-            </span>
-          </div>
-          <div class="data-row">
-            <span class="data-label">Teléfono:</span>
-            <span class="data-value">
-              {% if cliente and cliente.numero_telefono %}
-                {{ cliente.numero_telefono }}
-              {% else %}
-                No registrado
-              {% endif %}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Formulario oculto  -->
-      <div class="form-section form-hidden" id="formSection">
-        <div class="section-title">Detalles del Usuario</div>
-
-        {% if form %}
-        <form method="post" action="{% url 'index' %}" id="ClienteExtraForm" novalidate>
-          {% csrf_token %}
-          {{ form.non_field_errors }}
-          {% for field in form %}
-          <div class="form-row">
-            <label class="field-label" for="{{ field.id_for_label }}">
-              {{ field.label }}
-              {% if field.field.required %}
-              <span class="field-required">*</span>
-              {% endif %}
-            </label>
-
-            {% if field.name == 'descripcion' %}
-            <textarea class="form-textarea" name="{{ field.name }}" id="{{ field.id_for_label }}" placeholder="Ingresa una descripción...">{{ field.value|default:"" }}</textarea>
-            {% else %}
-            {{ field }}
-            {% endif %}
-
-            {% if field.errors %}
-            <span class="field-error">{{ field.errors|striptags }}</span>
-            {% endif %}
-          </div>
-          {% endfor %}
-        </form>
-        {% else %}
-        <div class="form-unavailable">
-          <p><strong>Formulario no disponible</strong></p>
-          <p style="font-size: 13px; margin-top: 8px">
-            Por favor recarga la página o contacta al administrador.
-          </p>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Footer con botones -->
-    <div class="modal-footer">
-      <!-- Botón actualizar (siempre visible inicialmente) -->
-      <button type="button" id="btnActualizarInfo" class="btn btn-update" onclick="mostrarFormulario();">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
-        </svg>
-        Actualizar información
-      </button>
-
-      <button type="button" id="btnCancelar" class="btn btn-secondary " href="#" onclick="ocultarFormulario();">
-        Cancelar
-      </button>
-
-      {% if form %}
-      <button type="submit" form="ClienteExtraForm" class="btn btn-primary save-btn" id="saveBtn" style="display: none;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-          <polyline points="17,21 17,13 7,13 7,21" />
-          <polyline points="7,3 7,8 15,8" />
-        </svg>
-        Guardar cambios
-      </button>
-      {% endif %}
-    </div>
-  </div>
 </div>
 {% endif %}
   <script>
@@ -646,29 +486,7 @@
     {% endif %}
 
     // Logout con SweetAlert2
-    const logoutBtn = document.querySelector('.logout-item');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', function(e) {
-        e.preventDefault();
 
-        Swal.fire({
-          title: '¿Cerrar sesión?',
-          text: "¿Estás seguro de que deseas salir de tu cuenta?",
-          icon: 'question',
-          showCancelButton: true,
-          confirmButtonColor: '#667eea',
-          cancelButtonColor: '#6b7280',
-          confirmButtonText: 'Sí, cerrar sesión',
-          cancelButtonText: 'Cancelar',
-          reverseButtons: true
-        }).then((result) => {
-          if (result.isConfirmed) {
-            // Redirigir al logout
-            window.location.href = "{% url 'customlogin:logout' %}";
-          }
-        });
-      });
-    }
   });
 
 
