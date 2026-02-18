@@ -519,6 +519,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const wrapper = $(button).closest('.descripcion-wrapper');
         const descripcionDiv = wrapper.find('.descripcion-texto')[0];
         const textoBtn = button.querySelector('.texto-btn');
+        const iconoBtn = button.querySelector('i');
 
         if (!descripcionDiv) {
             console.error('❌ No se encontró .descripcion-texto');
@@ -547,6 +548,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (textoBtn) textoBtn.textContent = 'Ver menos';
             button.classList.add('expandido');
 
+            // Rotar icono manualmente como backup
+            if (iconoBtn) {
+                iconoBtn.style.transform = 'rotate(180deg)';
+            }
+
             // Verificar cambio
             setTimeout(() => {
                 console.log('✅ Después de expandir:', {
@@ -563,6 +569,11 @@ document.addEventListener('DOMContentLoaded', function() {
             descripcionDiv.classList.add('truncado');
             if (textoBtn) textoBtn.textContent = 'Ver más';
             button.classList.remove('expandido');
+
+            // Restaurar icono manualmente como backup
+            if (iconoBtn) {
+                iconoBtn.style.transform = 'rotate(0deg)';
+            }
 
             // Verificar cambio
             setTimeout(() => {

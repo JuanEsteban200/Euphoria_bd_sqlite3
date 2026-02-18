@@ -1280,3 +1280,66 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
     except Exception as e:
         # No detener arranque por errores aquí; loguear para depuración
         print(f"Error al crear factura automática: {e}")
+
+
+class ReportePersonalizado(models.Model):
+    """
+    Modelo para guardar configuraciones de reportes personalizados
+    que pueden ser reutilizados por los usuarios
+    """
+
+    TIPO_MODULO_CHOICES = [
+        ('ventas', 'Ventas'),
+        ('pedidos', 'Pedidos'),
+        ('pagos', 'Pagos'),
+        ('productos', 'Productos'),
+        ('compras', 'Compras'),
+        ('facturas', 'Facturas'),
+    ]
+
+    # Información básica
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reportes')
+    nombre = models.CharField(max_length=150, verbose_name="Nombre del Reporte")
+    modulo = models.CharField(
+        max_length=20,
+        choices=TIPO_MODULO_CHOICES,
+        verbose_name="Módulo"
+    )
+
+    # Filtros guardados como JSON
+    filtros = models.JSONField(
+        default=dict,
+        verbose_name="Filtros Aplicados",
+        help_text="Filtros personalizados en formato JSON"
+    )
+    # Ejemplo: {"tipo_venta": "presencial", "estado": "PA", "fecha_inicio": "2024-12-01"}
+
+    # Columnas seleccionadas como JSON
+    columnas = models.JSONField(
+        default=dict,
+        verbose_name="Columnas Incluidas",
+        help_text="Columnas y datos relacionados a incluir"
+    )
+    # Ejemplo: {"principales": ["id", "fecha", "total"], "productos": true, "cliente": ["nombre", "email"]}
+
+    # Metadatos
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+    ultima_ejecucion = models.DateTimeField(null=True, blank=True)
+
+    # Estado
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Reporte Personalizado"
+        verbose_name_plural = "Reportes Personalizados"
+        ordering = ['-fecha_creacion']
+        unique_together = ['usuario', 'nombre', 'modulo']
+
+    def __str__(self):
+        return f"{self.nombre} ({self.get_modulo_display()})"
+
+    def marcar_ejecutado(self):
+        """Actualiza la fecha de última ejecución"""
+        self.ultima_ejecucion = timezone.now()
+        self.save(update_fields=['ultima_ejecucion'])

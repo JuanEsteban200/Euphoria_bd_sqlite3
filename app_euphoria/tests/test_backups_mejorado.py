@@ -61,7 +61,7 @@ try:
     import os
     from django.conf import settings
 
-    backup_dir = os.path.join(settings.BASE_DIR, 'backups')
+    backup_dir = os.path.join(settings.BASE_DIR, '../backups')
 
     if os.path.exists(backup_dir):
         print(f"   ✅ Directorio de backups existe: {backup_dir}")
@@ -140,7 +140,7 @@ try:
     import os
     from django.conf import settings
 
-    logs_dir = os.path.join(settings.BASE_DIR, 'logs')
+    logs_dir = os.path.join(settings.BASE_DIR, '../logs')
 
     if os.path.exists(logs_dir):
         print(f"   ✅ Directorio de logs existe: {logs_dir}")

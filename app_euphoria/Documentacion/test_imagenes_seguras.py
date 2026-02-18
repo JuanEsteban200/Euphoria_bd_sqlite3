@@ -146,7 +146,7 @@ def test_estadisticas():
     print(f"\nCobertura de imágenes: {(productos_con_imagen/total_productos*100):.1f}%")
 
     # Verificar archivos en disco
-    media_root = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'media', 'productos')
+    media_root = os.path.join(os.path.dirname(os.path.dirname(__file__)), '../media', 'productos')
     if os.path.exists(media_root):
         archivos = [f for f in os.listdir(media_root) if os.path.isfile(os.path.join(media_root, f))]
         archivos_img = [f for f in archivos if f.startswith('IMG_')]

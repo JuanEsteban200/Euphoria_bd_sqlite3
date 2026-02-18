@@ -367,6 +367,34 @@ body.dark-mode .stats-card.stats-pendiente {
 
 }
 
+/* Bordes opciones de exportar*/
+html.dark-mode body.dark-mode .export-options,
+body.dark-mode .export-options {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes recuadros de conteo reportes*/
+html.dark-mode body.dark-mode .checkbox-item,
+body.dark-mode .checkbox-item {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes contenedor de recuadros de reportes*/
+html.dark-mode body.dark-mode .stats-overview,
+body.dark-mode .stats-overview{
+    border: 2px solid #ffffff !important;
+
+}
+
+/* Bordes reportes*/
+html.dark-mode body.dark-mode .stat-item,
+body.dark-mode .stat-item{
+    border: 2px solid #ffffff !important;
+
+}
+
 html.dark-mode body.dark-mode .badge.bg-primary,
 body.dark-mode .badge.bg-primary {
     background-color :#0d6ef0 !important;
@@ -889,18 +917,18 @@ html.dark-mode body.dark-mode .asw-menu,
 
 html.dark-mode body.dark-mode .asw-menu-header,
 .dark-mode .asw-menu-header {
-    background-color: #161719!important; /* Encabezado oscuro */
+    background-color: #0f0f0f!important; /* Encabezado oscuro */
     color: #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-menu-close,
 .dark-mode .asw-menu-close{
-    background-color: #161719!important; /* Encabezado oscuro */
+    background-color: #0f0f0f !important; /* Encabezado oscuro */
 }
 
 html.dark-mode body.dark-mode .material-icons,
 .dark-mode .span-material-icons{
-      background-color: #161719 !important; /* Encabezado oscuro */
+      background-color: #0f0f0f !important; /* Encabezado oscuro */
 
 }
 /* Bordes blancos en las tarjetas de estadísticas de ventas */
@@ -969,7 +997,7 @@ html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detal
 
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
-    background-color: #161719 !important; /* Fondo de los botones */
+    background-color: #0f0f0f !important; /* Fondo de los botones */
     color: #e6e9f2 !important; /* Texto de los botones */
     border: 3px solid #161719 !important;
 }
@@ -988,12 +1016,12 @@ html.dark-mode body.dark-mode .asw-btn.asw-selected,
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
-    background-color: #2b2c2f !important; /* Fondo del ajuste de fuente */
+    background-color: #0f0f0f !important; /* Fondo del ajuste de fuente */
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
 .dark-mode .asw-adjust-font div[role=button] {
-    background-color: #313336 !important; /* Botones + y - */
+    background-color: #0f0f0f !important; /* Botones + y - */
     color: #ffffff !important;
 }
 
@@ -1197,7 +1225,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
 
     html.dark-mode .swal2-icon.swal2-success {
         display: inline-block !important;
-       background-color: #161616!important;
+        background-color: #161616!important;
         box-shadow: none !important;
     }
 

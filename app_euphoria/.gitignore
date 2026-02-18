@@ -34,4 +34,6 @@ staticfiles/
 *.bat
 *.txt
 .env
+.env.prod
+tests/
 

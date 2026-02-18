@@ -8,6 +8,14 @@
     -webkit-overflow-scrolling: touch;
     margin-bottom: 1rem;
     border-radius: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Asegurar que la tabla no se salga del contenedor */
+.table-responsive .table {
+    margin-bottom: 0;
+    max-width: 100%;
 }
 
 /* Mejorar scroll en móviles */
@@ -33,6 +41,17 @@
 .table {
     margin-bottom: 0;
     table-layout: auto;
+    width: 100% !important;
+    max-width: 100%;
+}
+
+/* Prevenir que las celdas se expandan más allá del contenedor */
+.table td,
+.table th {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-wrap: break-word;
 }
 
 .table thead th {
@@ -66,16 +85,35 @@
 }
 
 /* =================== COLUMNAS ESPECÍFICAS =================== */
+/* Columna de control responsive (primera columna) */
+.table th.control,
+.table td.control {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+}
+
 /* Columna de ID - más estrecha */
 .table th:nth-child(2),
 .table td:nth-child(2) {
-    width: 80px;
+    width: 60px;
+    min-width: 60px;
+    max-width: 80px;
     text-align: center;
+}
+
+/* Columna de Nombre - ancho flexible pero controlado */
+.table td:nth-child(3),
+.table th:nth-child(3) {
+    min-width: 150px;
+    max-width: 250px;
 }
 
 /* Columna de Estado - ancho fijo */
 .table .estado-badge {
     width: 100px;
+    min-width: 100px;
+    max-width: 100px;
     text-align: center;
 }
 
@@ -83,7 +121,17 @@
 .table th:last-child,
 .table td:last-child {
     min-width: 120px;
+    max-width: 180px;
     text-align: center;
+    white-space: nowrap;
+}
+
+/* Columna de descripción con ancho controlado */
+.table td.descripcion-cell,
+.table th.descripcion-header {
+    max-width: 300px;
+    min-width: 180px;
+    width: auto;
 }
 
 /* =================== BADGES RESPONSIVOS =================== */
@@ -128,6 +176,15 @@
 
 /* Tablets Horizontal (992px - 1199px) */
 @media (max-width: 1199px) {
+    .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .table {
+        min-width: 800px; /* Forzar scroll horizontal si es necesario */
+    }
+
     .table thead th {
         font-size: 13px;
         padding: 10px 8px;
@@ -144,12 +201,12 @@
     }
 
     table td.descripcion-cell {
-        max-width: 280px;
-        min-width: 160px;
+        max-width: 250px;
+        min-width: 150px;
     }
 
     .descripcion-wrapper {
-        max-width: 280px;
+        max-width: 250px;
     }
 
     .descripcion-texto {
@@ -176,8 +233,16 @@
 
 /* Tablets Vertical (768px - 991px) */
 @media (max-width: 991px) {
+    .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+    }
+
     .table {
         font-size: 12px;
+        min-width: 700px; /* Forzar scroll horizontal */
     }
 
     .table thead th {
@@ -212,12 +277,12 @@
     }
 
     table td.descripcion-cell {
-        max-width: 220px;
-        min-width: 140px;
+        max-width: 200px;
+        min-width: 130px;
     }
 
     .descripcion-wrapper {
-        max-width: 220px;
+        max-width: 200px;
     }
 
     .descripcion-texto {
@@ -247,11 +312,14 @@
     .table-responsive {
         border: 1px solid #dee2e6;
         border-radius: 0.5rem;
+        max-width: 100%;
+        overflow-x: auto;
     }
 
     .table {
         font-size: 11px;
-        min-width: 700px; /* Forzar scroll horizontal */
+        min-width: 600px; /* Forzar scroll horizontal en móvil */
+        width: 100%;
     }
 
     .table thead th {
@@ -288,13 +356,13 @@
     }
 
     table td.descripcion-cell {
-        max-width: 180px;
-        min-width: 130px;
+        max-width: 150px;
+        min-width: 120px;
         padding: 8px 4px;
     }
 
     .descripcion-wrapper {
-        max-width: 180px;
+        max-width: 150px;
     }
 
     .descripcion-texto {
@@ -345,19 +413,12 @@
     table.dtr-inline.collapsed tbody tr.child .descripcion-texto {
         font-size: 12px;
         line-height: 1.5;
+        max-width: 100%;
     }
 
     table.dtr-inline.collapsed tbody tr.child .btn-ver-mas {
         font-size: 11px;
-        padding: 5px 10px;
-        margin-top: 8px;
-        background: #007bff;
-        color: white;
-        border-radius: 4px;
-    }
-
-    table.dtr-inline.collapsed tbody tr.child .btn-ver-mas:hover {
-        background: #0056b3;
+        padding: 6px 0;
     }
 }
 
@@ -367,13 +428,17 @@
     .table-responsive {
         display: block;
         width: 100%;
+        max-width: 100%;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
     }
 
     .table {
         font-size: 10px;
-        min-width: 650px; /* Forzar scroll horizontal */
+        min-width: 550px; /* Ancho mínimo menor para móviles pequeños */
+        width: 100%;
     }
 
     .table thead th {

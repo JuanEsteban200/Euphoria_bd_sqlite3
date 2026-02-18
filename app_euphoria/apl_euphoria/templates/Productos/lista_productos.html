@@ -136,7 +136,7 @@
           <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
-          <th>Descripción</th>
+          <th class="descripcion-header">Descripción</th>
           <th>Estado</th>
           <th>Imagen</th>
           <th>Acciones</th>
@@ -156,7 +156,19 @@
           </td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
-          <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                {{ producto.descripcion_breve|default_if_none:"Sin descripción" }}
+              </div>
+              {% if producto.descripcion_breve and producto.descripcion_breve|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
           <td class="text-center estado-badge">
             {% if producto.estado == 'A' %}
               <span class="badge bg-success">Activo</span>
@@ -384,16 +396,27 @@
 $(document).ready(function () {
     var table = $('#tabla-generica').DataTable({
         responsive: {
-            details: { type: 'column' }
+            details: {
+                type: 'column',
+                target: 0
+            }
         },
         columnDefs: [
             { className: 'control', orderable: false, targets: 0 },
-            { responsivePriority: 1, targets: 1 },
-            { responsivePriority: 2, targets: 2 },
-            { responsivePriority: 3, targets: 1 },
-            { orderable: false, searchable: false, targets: [8, 9, 10] }
+            { responsivePriority: 1, targets: 2 }, // Nombre (siempre visible)
+            { responsivePriority: 2, targets: -1 }, // Acciones (última columna)
+            { responsivePriority: 3, targets: 3 }, // Precio
+            { responsivePriority: 4, targets: 4 }, // Cantidad
+            { responsivePriority: 5, targets: 8 }, // Estado
+            { responsivePriority: 6, targets: 7 }, // Descripción
+            { responsivePriority: 7, targets: 5 }, // Categoría
+            { responsivePriority: 8, targets: 6 }, // Marca
+            { responsivePriority: 9, targets: 9 }, // Imagen
+            { responsivePriority: 10, targets: 1 }, // ID (se oculta primero)
+            { orderable: false, searchable: false, targets: [0, 9, 10] }
         ],
         autoWidth: false,
+        scrollX: true,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
         language: { url: '../../static/json/es-ES.json' }
@@ -754,5 +777,6 @@ function detenerRotacionImagenes() {
 }
 </script>
 
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}

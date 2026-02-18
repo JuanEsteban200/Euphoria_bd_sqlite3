@@ -1,0 +1,470 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Respaldo de Productos - Euphoria{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ========================================
+   ESTILOS COMUNES PARA TODOS LOS MÓDULOS
+   Agregar al <style> de cada HTML
+   ======================================== */
+
+/* BOTÓN VOLVER - SIEMPRE GRIS */
+.btn-volver-respaldo {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+}
+
+.btn-volver-respaldo:hover {
+    background-color: #5a6268 !important;
+    border-color: #545b62 !important;
+    color: white !important;
+}
+
+/* SECCIÓN DE EXPORTACIÓN - COMO CARD */
+.export-options {
+    background: #fff;
+    padding: 25px !important;
+    border-radius: 8px;
+    border: none;
+    margin-top: 20px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.export-options h5 {
+    font-size: 1.2rem !important;  /* MÁS GRANDE */
+}
+
+.export-options h6 {
+    font-size: 1.1rem !important;
+    text-align: center;
+}
+
+/* CHECKBOXES - MÁS GRANDES */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    padding: 14px !important;  /* Antes: 10px */
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 20px !important;   /* NUEVO */
+    height: 20px !important;  /* NUEVO */
+    margin-right: 12px !important;
+    cursor: pointer;
+}
+
+.checkbox-item label {
+    font-size: 1.05rem !important;  /* MÁS GRANDE */
+    cursor: pointer;
+    margin-bottom: 0 !important;
+}
+
+.checkbox-item label strong {
+    font-size: 1.1rem !important;  /* MÁS GRANDE */
+}
+
+.checkbox-item label small {
+    font-size: 0.95rem !important;  /* MÁS GRANDE */
+}
+
+/* BOTONES DE EXPORTACIÓN - TOTALMENTE RESPONSIVOS */
+.btn-exportar {
+    padding: 15px 35px !important;
+    font-size: 1.05rem !important;
+    border-radius: 6px !important;
+    font-weight: 600;
+    width: 100%;
+}
+
+.btn-exportar i {
+    font-size: 1.15rem !important;
+}
+
+.export-buttons-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    width: 100%;
+}
+
+.export-buttons-col .d-grid {
+    width: 100%;
+    max-width: 350px;
+}
+
+/* Responsive para tablets y móviles */
+@media (max-width: 992px) {
+    .export-buttons-col {
+        margin-top: 25px;
+    }
+
+    .export-buttons-col .d-grid {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .export-options {
+        padding: 20px !important;
+    }
+
+    .export-options h5 {
+        font-size: 1rem !important;
+    }
+
+    .export-options h6 {
+        font-size: 1rem !important;
+        text-align: center;
+        margin-top: 20px !important;
+    }
+
+    .export-buttons-col {
+        margin-top: 20px;
+    }
+
+    .export-buttons-col .d-grid {
+        max-width: 100%;
+    }
+
+    .btn-exportar {
+        padding: 12px 20px !important;
+        font-size: 0.95rem !important;
+    }
+
+    .export-options .row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .checkbox-group {
+        gap: 8px;
+    }
+
+    .checkbox-item {
+        padding: 10px !important;
+    }
+
+    .checkbox-item label {
+        font-size: 0.95rem !important;
+    }
+
+    .checkbox-item label strong {
+        font-size: 0.95rem !important;
+    }
+
+    .checkbox-item label small {
+        font-size: 0.85rem !important;
+    }
+}
+
+/* Colores específicos */
+.btn-success.btn-exportar {
+    background-color: #28a745 !important;
+    border-color: #28a745 !important;
+}
+
+.btn-success.btn-exportar:hover {
+    background-color: #218838 !important;
+    border-color: #1e7e34 !important;
+}
+
+.btn-danger.btn-exportar {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+
+.btn-danger.btn-exportar:hover {
+    background-color: #c82333 !important;
+    border-color: #bd2130 !important;
+}
+
+/* BADGES DE FILTROS - MÁS GRANDES */
+.filtro-badge {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;  /* Antes: 0.5rem 1rem */
+    background: #e7e3f5;
+    color: #6B4FA3;
+    border-radius: 20px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;  /* Antes: 0.9rem */
+}
+
+.total-registros {
+    font-size: 1.15rem;  /* Antes: 1.1rem */
+    font-weight: 600;
+    color: #6B4FA3;
+}
+    .filtros-container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+
+    .preview-table {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'apl_euphoria:respaldo_index' %}">Reportes</a></li>
+            <li class="breadcrumb-item active">Productos</li>
+        </ol>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-shopping-bag me-2"></i>Reportes de Productos</h3>
+        <a href="{% url 'apl_euphoria:respaldo_index' %}" class="btn btn-volver-respaldo">
+            <i class="fas fa-arrow-left me-2"></i>Volver
+        </a>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Filtros</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" id="formFiltros">
+                <div class="row g-3">
+
+                    <!-- Estado -->
+                    <div class="col-md-2">
+                        <label class="form-label">Estado</label>
+                        <select name="estado" class="form-select">
+                            <option value="">Todos</option>
+                            {% for value, label in estados %}
+                            <option value="{{ value }}" {% if request.GET.estado == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Categoría -->
+                    <div class="col-md-3">
+                        <label class="form-label">Categoría</label>
+                        <select name="categoria" class="form-select">
+                            <option value="">Todas</option>
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria.id_categoria }}"
+                                    {% if request.GET.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>
+                                {{ categoria.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Marca -->
+                    <div class="col-md-3">
+                        <label class="form-label">Marca</label>
+                        <select name="marca" class="form-select">
+                            <option value="">Todas</option>
+                            {% for marca in marcas %}
+                            <option value="{{ marca.id_marca }}"
+                                    {% if request.GET.marca == marca.id_marca|stringformat:"s" %}selected{% endif %}>
+                                {{ marca.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Stock -->
+                    <div class="col-md-2">
+                        <label class="form-label">Filtro de Stock</label>
+                        <select name="stock" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="sin_stock" {% if request.GET.stock == 'sin_stock' %}selected{% endif %}>
+                                Sin stock (0)
+                            </option>
+                            <option value="bajo_stock" {% if request.GET.stock == 'bajo_stock' %}selected{% endif %}>
+                                Bajo stock (≤10)
+                            </option>
+                            <option value="con_stock" {% if request.GET.stock == 'con_stock' %}selected{% endif %}>
+                                Con stock (>10)
+                            </option>
+                        </select>
+                    </div>
+
+                   <!-- Botón Limpiar -->
+                    <div class="col-md-2 d-flex align-items-end">
+                     <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="btn btn-secondary w-100 py-2">
+                    <i class="fas fa-eraser me-2"></i>Limpiar
+                   </a>
+                </div>
+            </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FILTROS APLICADOS -->
+    {% if filtros_aplicados %}
+    <div class="mb-3">
+        <strong>Filtros aplicados:</strong>
+        {% for key, value in filtros_aplicados.items %}
+        <span class="filtro-badge">{{ key }}: {{ value }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- VISTA PREVIA -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Vista Previa</h5>
+            <span class="total-registros">
+                <i class="fas fa-database me-2"></i>{{ total_registros }} registros encontrados
+            </span>
+        </div>
+        <div class="card-body">
+            {% if productos %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Marca</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for producto in productos %}
+                        <tr>
+                            <td>{{ producto.id_producto }}</td>
+                            <td>{{ producto.nombre }}</td>
+                            <td>{{ producto.categoria.nombre|default:"—" }}</td>
+                            <td>{{ producto.marca.nombre|default:"—" }}</td>
+                            <td class="text-end">${{ producto.precio|floatformat:2 }}</td>
+                            <td class="text-center">
+                                {% if producto.cantidades == 0 %}
+                                <span class="badge bg-danger">{{ producto.cantidades }}</span>
+                                {% elif producto.cantidades <= 10 %}
+                                <span class="badge bg-warning">{{ producto.cantidades }}</span>
+                                {% else %}
+                                <span class="badge bg-success">{{ producto.cantidades }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if producto.estado == 'A' %}
+                                <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mt-2">
+                <small>Mostrando los primeros 10 productos. La exportación incluirá todos los {{ total_registros }} productos.</small>
+            </p>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No se encontraron productos con los filtros aplicados</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- OPCIONES DE EXPORTACIÓN -->
+    {% if productos %}
+    <div class="export-options">
+        <h5 class="mb-3"><i class="fas fa-download me-2"></i>Opciones de Exportación</h5>
+
+        <form method="get" id="formExportar">
+            {% for key, value in request.GET.items %}
+                {% if key != 'export' and key != 'formato' %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                {% endif %}
+            {% endfor %}
+
+            <input type="hidden" name="export" value="1">
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="mb-3">Datos a Incluir:</h6>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="incluir_categoria" id="incluir_categoria" checked>
+                            <label for="incluir_categoria" class="mb-0">
+                                <strong>Información de categoría</strong>
+                                <small class="d-block text-muted">Nombre de la categoría</small>
+                            </label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="incluir_marca" id="incluir_marca" checked>
+                            <label for="incluir_marca" class="mb-0">
+                                <strong>Información de marca</strong>
+                                <small class="d-block text-muted">Nombre de la marca</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                  <div class="col-md-6 col-12">
+                    <h6 class="mb-3">Formato de Exportación:</h6>
+                    <div class="export-buttons-col">
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="formato" value="excel"
+                                    class="btn btn-success btn-exportar">
+                                <i class="fas fa-file-excel me-2"></i>Exportar a Excel
+                            </button>
+                            <button type="submit" name="formato" value="pdf"
+                                    class="btn btn-danger btn-exportar">
+                                <i class="fas fa-file-pdf me-2"></i>Exportar a PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    {%endif%}
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+$(document).ready(function() {
+    $('#formFiltros select').on('change', function() {
+        $('#formFiltros').submit();
+    });
+});
+</script>
+{% endblock %}

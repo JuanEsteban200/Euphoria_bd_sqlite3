@@ -62,7 +62,7 @@ def test_directorio_backups():
     """Verifica que el directorio de backups existe y tiene archivos"""
     print_header("TEST 2: Verificar Directorio de Backups")
 
-    backup_dir = os.path.join(settings.BASE_DIR, 'backups')
+    backup_dir = os.path.join(settings.BASE_DIR, '../backups')
 
     if not os.path.exists(backup_dir):
         print(f"⚠️  El directorio de backups no existe: {backup_dir}")
@@ -107,7 +107,7 @@ def test_verificar_sin_migraciones():
     """Verifica que los backups no contengan django_migrations"""
     print_header("TEST 3: Verificar Exclusión de django_migrations")
 
-    backup_dir = os.path.join(settings.BASE_DIR, 'backups')
+    backup_dir = os.path.join(settings.BASE_DIR, '../backups')
 
     if not os.path.exists(backup_dir):
         print("⚠️  No hay directorio de backups para verificar")

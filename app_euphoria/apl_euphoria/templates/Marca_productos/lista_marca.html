@@ -112,11 +112,12 @@
 
 <script>
 $(document).ready(function () {
-  // Inicialización de la DataTable
+  // Inicialización de la DataTable con configuración responsive mejorada
   $('#tabla-generica').DataTable({
     responsive: {
       details: {
-        type: 'column'
+        type: 'column',
+        target: 0
       }
     },
     columnDefs: [
@@ -127,10 +128,31 @@ $(document).ready(function () {
       },
       {
         responsivePriority: 1,
-        targets: 1 // Acciones (la última columna)
+        targets: 2 // Nombre (siempre visible)
+      },
+      {
+        responsivePriority: 2,
+        targets: -1 // Acciones (última columna, alta prioridad)
+      },
+      {
+        responsivePriority: 3,
+        targets: 4 // Estado
+      },
+      {
+        responsivePriority: 4,
+        targets: 3 // Detalles
+      },
+      {
+        responsivePriority: 5,
+        targets: 5 // Productos
+      },
+      {
+        responsivePriority: 10,
+        targets: 1 // ID (se oculta primero en móvil)
       }
     ],
     autoWidth: false,
+    scrollX: true,
     dom: '<"top"lf>rt<"bottom"ip><"clear">',
     lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
     language: {
@@ -221,6 +243,7 @@ $(document).ready(function () {
   });
 </script>
 
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}
 

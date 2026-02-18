@@ -33,9 +33,9 @@ def test_directorios():
     """Verifica que los directorios necesarios existan"""
     print("\n2. Verificando directorios...")
 
-    backup_dir = os.path.join(BASE_DIR, 'backups')
-    templates_dir = os.path.join(BASE_DIR, 'apl_euphoria', 'templates', 'Respaldosbk')
-    views_dir = os.path.join(BASE_DIR, 'apl_euphoria', 'Views', 'respaldos')
+    backup_dir = os.path.join(BASE_DIR, '../backups')
+    templates_dir = os.path.join(BASE_DIR, '../apl_euphoria', 'templates', 'Respaldosbk')
+    views_dir = os.path.join(BASE_DIR, '../apl_euphoria', 'Views', 'respaldos')
 
     dirs = {
         'Directorio de backups': backup_dir,
@@ -58,9 +58,9 @@ def test_archivos_clave():
     print("\n3. Verificando archivos clave...")
 
     files = {
-        'Views': os.path.join(BASE_DIR, 'apl_euphoria', 'Views', 'respaldos', 'views.py'),
-        'Template Listar': os.path.join(BASE_DIR, 'apl_euphoria', 'templates', 'Respaldosbk', 'Listar.html'),
-        'Script automático': os.path.join(BASE_DIR, 'backup_automatico.py'),
+        'Views': os.path.join(BASE_DIR, '../apl_euphoria', 'Views', 'respaldos', 'views.py'),
+        'Template Listar': os.path.join(BASE_DIR, '../apl_euphoria', 'templates', 'Respaldosbk', 'Listar.html'),
+        'Script automático': os.path.join(BASE_DIR, '../backup_automatico.py'),
         'Configurador PS': os.path.join(BASE_DIR, 'configurar_backup_automatico.ps1'),
     }
 

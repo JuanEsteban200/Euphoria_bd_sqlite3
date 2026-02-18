@@ -1,0 +1,279 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %} Reportes - Euphoria{% endblock %}
+
+{% block extra_head %}
+<style>
+    .module-card {
+        border: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        height: 100%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .module-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(107, 79, 163, 0.3);
+    }
+    
+    .module-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #6B4FA3;
+    }
+    
+    .module-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .module-count {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #6B4FA3;
+        margin-bottom: 0.5rem;
+    }
+    
+    .module-description {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .stats-overview {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stats-overview h2 {
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    
+    .stat-item {
+        background: rgba(255,255,255,0.2);
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .recent-reports {
+        margin-top: 2rem;
+    }
+    
+    .report-item {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .report-name {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .report-meta {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- HEADER CON ESTADÍSTICAS -->
+    <div class="stats-overview">
+        <h2><i class="fas fa-chart-bar me-2"></i> Reportes</h2>
+        <p class="mb-0">Exporta datos con filtros personalizados en Excel o PDF</p>
+        
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_ventas }}</span>
+                <span class="stat-label">Ventas</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_pedidos }}</span>
+                <span class="stat-label">Pedidos</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_pagos }}</span>
+                <span class="stat-label">Pagos</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_productos }}</span>
+                <span class="stat-label">Productos</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_compras }}</span>
+                <span class="stat-label">Compras</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">{{ stats.total_facturas }}</span>
+                <span class="stat-label">Facturas</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MÓDULOS DISPONIBLES -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="mb-0"><i class="fas fa-folder-open me-2"></i>Selecciona el módulo a exportar</h4>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-4">
+                
+                <!-- VENTAS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_ventas' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-cash-register module-icon"></i>
+                                <div class="module-title">Ventas</div>
+                                <div class="module-count">{{ stats.total_ventas }}</div>
+                                <div class="module-description">
+                                    Exporta ventas con filtros por tipo, estado, fecha, vendedor y cliente
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- PEDIDOS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_pedidos' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-box module-icon"></i>
+                                <div class="module-title">Pedidos</div>
+                                <div class="module-count">{{ stats.total_pedidos }}</div>
+                                <div class="module-description">
+                                    Exporta pedidos con filtros por estado de envío, pago y fecha
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- PAGOS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-credit-card module-icon"></i>
+                                <div class="module-title">Pagos</div>
+                                <div class="module-count">{{ stats.total_pagos }}</div>
+                                <div class="module-description">
+                                    Exporta pagos con filtros por estado, método y fecha
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- PRODUCTOS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_productos' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-shopping-bag module-icon"></i>
+                                <div class="module-title">Productos</div>
+                                <div class="module-count">{{ stats.total_productos }}</div>
+                                <div class="module-description">
+                                    Exporta productos con filtros por categoría, marca y stock
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- COMPRAS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_compras' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-shopping-cart module-icon"></i>
+                                <div class="module-title">Compras</div>
+                                <div class="module-count">{{ stats.total_compras }}</div>
+                                <div class="module-description">
+                                    Exporta compras con filtros por estado, proveedor y fecha
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- FACTURAS -->
+                <div class="col-md-4">
+                    <a href="{% url 'apl_euphoria:respaldo_facturas' %}" class="text-decoration-none">
+                        <div class="card module-card">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-file-invoice module-icon"></i>
+                                <div class="module-title">Facturas</div>
+                                <div class="module-count">{{ stats.total_facturas }}</div>
+                                <div class="module-description">
+                                    Exporta facturas con filtros por estado y fecha de emisión
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- REPORTES GUARDADOS (Opcional - para futuro) -->
+    {% if reportes %}
+    <div class="recent-reports">
+        <h4 class="mb-3"><i class="fas fa-history me-2"></i>Reportes Recientes</h4>
+        {% for reporte in reportes|slice:":5" %}
+        <div class="report-item">
+            <div>
+                <div class="report-name">{{ reporte.nombre }}</div>
+                <div class="report-meta">
+                    {{ reporte.get_modulo_display }} • 
+                    Última ejecución: {{ reporte.ultima_ejecucion|date:"d/m/Y H:i"|default:"Nunca" }}
+                </div>
+            </div>
+            <div>
+                <button class="btn btn-sm btn-outline-primary" onclick="alert('Funcionalidad en desarrollo')">
+                    <i class="fas fa-download"></i> Exportar
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+</div>
+{% endblock %}
