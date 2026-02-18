@@ -7,7 +7,7 @@ from apl_euphoria.forms import VentaForm, DetalleVentaForm
 from django.contrib import messages
 from django.forms import inlineformset_factory
 from django.core.serializers.json import DjangoJSONEncoder
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import json
 from django.utils import timezone
 from apl_euphoria.models import PagoNuevo, Cliente
@@ -70,10 +70,31 @@ def _obtener_cliente_por_venta(venta):
             return pedido_web.cliente
 
         # 3) fallback: crear o usar un cliente invitado (único)
+        # CORRECCIÓN: Buscar por user__email en lugar de email directamente
+        from django.contrib.auth.models import User
         invitado_email = 'invitado@euphoria.local'
+
+        # Primero buscar si existe un usuario con ese email
+        user_invitado = User.objects.filter(email=invitado_email).first()
+
+        if not user_invitado:
+            # Crear usuario invitado si no existe
+            user_invitado = User.objects.create_user(
+                username='cliente_invitado_generico',
+                email=invitado_email,
+                first_name='Cliente',
+                last_name='Invitado'
+            )
+
+        # Buscar o crear el cliente asociado al usuario
         cliente_invitado, created = Cliente.objects.get_or_create(
-            email=invitado_email,
-            defaults={'nombre_completo': 'Cliente Invitado', 'numero_telefono': ''}
+            user=user_invitado,
+            defaults={
+                'nombre_completo': 'Cliente Invitado',
+                'Tipo_documento': '',
+                'numero_documento': None,
+                'numero_telefono': '0000000000'
+            }
         )
         return cliente_invitado
     except Exception as e:
@@ -90,19 +111,28 @@ def generar_factura_automatica(venta, request=None):
         # Evitar crear facturas duplicadas: si ya existe una factura para esta venta, devolverla
         factura_existente = Factura.objects.filter(venta=venta).first()
         if factura_existente:
-            # No notificar al usuario aquí; registrar en logs para auditoría
-            logger.info("Ya existe la factura %s para la venta #%s",
+            # Solo registrar en logs sin mostrar mensaje al usuario (evita confusión)
+            logger.debug("Ya existe la factura %s para la venta #%s",
                         getattr(factura_existente, 'numero_factura', 'N/A'), getattr(venta, 'id_venta', 'N/A'))
             return factura_existente
 
         # total seguro: soporta 'total' o 'total_venta'
         total_val = getattr(venta, 'total', None)
         if total_val is None:
-            total_val = getattr(venta, 'total_venta', Decimal('0.00'))
+            total_val = getattr(venta, 'total_venta', None)
+
+        # Asegurar que total_val sea un Decimal válido
+        if total_val is None or total_val == '':
+            total_val = Decimal('0.00')
+        else:
+            try:
+                total_val = Decimal(str(total_val))
+            except (ValueError, TypeError, InvalidOperation):
+                total_val = Decimal('0.00')
 
         # Evitar división por cero / asegurar Decimal
         try:
-            subtotal = Decimal(total_val) / Decimal('1.19') if total_val else Decimal('0.00')
+            subtotal = total_val / Decimal('1.19') if total_val > 0 else Decimal('0.00')
         except Exception:
             subtotal = Decimal('0.00')
 
@@ -146,10 +176,10 @@ def generar_factura_automatica(venta, request=None):
             identificacion=identificacion,
             email=email,
             subtotal=subtotal,
-            impuesto=(Decimal(total_val) - subtotal) if total_val else Decimal('0.00'),
-            total=Decimal(total_val) if total_val else Decimal('0.00'),
+            impuesto=(total_val - subtotal) if total_val > 0 else Decimal('0.00'),
+            total=total_val,
             fecha_emision=timezone.now(),
-            estado='enviada' if not venta.id_pedido_web else 'no_enviada'
+            estado='completada'
         )
 
         if request:

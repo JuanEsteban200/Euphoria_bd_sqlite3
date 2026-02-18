@@ -1249,16 +1249,9 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
             direccion = getattr(cliente, 'direccion', '') if cliente else ''
             telefono = getattr(cliente, 'numero_telefono', '') if cliente else ''
 
-            # Obtener email de forma segura
-            # PRIORIDAD: 1) Pedido web, 2) Cliente.user.email, 3) Cliente.email
+            # Obtener email de forma segura (cliente.user.email o cliente.email)
             email = ''
-
-            # Si es un pedido web, obtener email del pedido
-            pedido_web = getattr(instance, 'id_pedido_web', None)
-            if pedido_web and hasattr(pedido_web, 'email'):
-                email = pedido_web.email
-            # Si no hay pedido web, buscar en el cliente
-            elif cliente:
+            if cliente:
                 user = getattr(cliente, 'user', None)
                 if user and getattr(user, 'email', None):
                     email = user.email
@@ -1267,6 +1260,7 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
 
             Factura.objects.create(
                 venta=instance,
+                estado='completada',  # ← CORRECCIÓN AQUÍ
                 subtotal=subtotal,
                 impuesto=impuesto,
                 total=Decimal(total),
@@ -1280,7 +1274,6 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
     except Exception as e:
         # No detener arranque por errores aquí; loguear para depuración
         print(f"Error al crear factura automática: {e}")
-
 
 class ReportePersonalizado(models.Model):
     """

@@ -128,7 +128,7 @@ def generar_factura_automatica_pedido(pedido, request=None):
             impuesto=impuesto,
             total=total_pedido,
             fecha_emision=timezone.now(),
-            estado='no_enviada'
+            estado='completada'  # ← CORRECCIÓN AQUÍ (antes era 'no_enviada')
         )
 
         # Enviar correo y tareas pesadas SOLO después del commit para evitar errores dentro del atomic
@@ -152,7 +152,6 @@ def generar_factura_automatica_pedido(pedido, request=None):
         if request:
             messages.error(request, f'Error al generar factura automática para pedido: {str(e)}')
         return None
-
 
 # ===================== LISTADO - VERSIÓN CON PAGINACIÓN DEL SERVIDOR =====================
 class PedidoListView(LoginRequiredMixin, ListView):
