@@ -482,18 +482,7 @@
 
     // Función para eliminar un item del carrito
     function eliminarItemCarrito(itemId) {
-        Swal.fire({
-            title: '¿Eliminar producto?',
-            text: '¿Estás seguro de eliminar este producto del carrito?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
+
                 const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
                 fetch(`/carrito/eliminar/${itemId}/`, {
@@ -515,8 +504,6 @@
                         console.error('Error:', error);
                         mostrarMensaje('Error al eliminar producto', 'error');
                     });
-            }
-        });
     }
 
     // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
