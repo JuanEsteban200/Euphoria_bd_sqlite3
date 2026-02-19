@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{% static 'css/customs.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tabla-overflow-global.css' %}">
   <!-- Overrides específicos para modo oscuro (carga posterior para tener prioridad) -->
   <link rel="stylesheet" href="{% static 'css/dark-mode-overrides.css' %}">
   <link rel="stylesheet" href="{% static 'css/footer.css' %}">
@@ -54,14 +55,15 @@
     {% endblock %}
 
     <script src="{% static 'lib/js/select2.min.js' %}"></script>
-    
+
     <!-- CSS de Sienna Accessibility -->
     <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
-    
-<script src="{% static 'lib/js/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'lib/js/dataTables.bootstrap5.min.js' %}"></script>
-<script src="{% static 'lib/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/js/responsive.bootstrap5.min.js' %}"></script>
+
+    <!-- DataTables (Bootstrap 5) - carga global para evitar duplicados por template -->
+    <script src="{% static 'lib/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'lib/js/dataTables.bootstrap5.min.js' %}"></script>
+    <script src="{% static 'lib/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'lib/js/responsive.bootstrap5.min.js' %}"></script>
 
 
 

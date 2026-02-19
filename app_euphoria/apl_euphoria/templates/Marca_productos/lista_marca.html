@@ -39,7 +39,7 @@
       <tbody>
         {% for marca in marca_cosmetico %}
         <tr>
-          <td></td>
+          <td class="control"></td>
           <td>{{ marca.id_marca }}</td>
           <td>{{ marca.nombre }}</td>
           <td class="descripcion-cell">
@@ -69,7 +69,7 @@
               <span class="badge badge-light">Sin productos</span>
             {% endif %}
           </td>
-          <td class="text-center">
+          <td class="text-center dt-actions">
             <a href="{% url 'apl_euphoria:marca_editar' marca.id_marca %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:marca_editar' marca.id_marca %}">
               <i class='fas fa-edit'></i>
@@ -102,11 +102,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -115,44 +111,40 @@ $(document).ready(function () {
   // Inicialización de la DataTable con configuración responsive mejorada
   $('#tabla-generica').DataTable({
     responsive: {
-      details: {
-        type: 'column',
-        target: 0
-      }
+        details: {
+            type: 'column',
+            target: 0
+        }
     },
     columnDefs: [
-      {
-        className: 'control',
-        orderable: false,
-        targets: 0
-      },
-      {
-        responsivePriority: 1,
-        targets: 2 // Nombre (siempre visible)
-      },
-      {
-        responsivePriority: 2,
-        targets: -1 // Acciones (última columna, alta prioridad)
-      },
-      {
-        responsivePriority: 3,
-        targets: 4 // Estado
-      },
-      {
-        responsivePriority: 4,
-        targets: 3 // Detalles
-      },
-      {
-        responsivePriority: 5,
-        targets: 5 // Productos
-      },
-      {
-        responsivePriority: 10,
-        targets: 1 // ID (se oculta primero en móvil)
-      }
+        { className: 'control', orderable: false, searchable: false, targets: 0 },
+        {
+          responsivePriority: 1,
+          targets: 2 // Nombre (siempre visible)
+        },
+        {
+          responsivePriority: 2,
+          targets: -1 // Acciones (última columna, alta prioridad)
+        },
+        {
+          responsivePriority: 3,
+          targets: 4 // Estado
+        },
+        {
+          responsivePriority: 4,
+          targets: 3 // Detalles
+        },
+        {
+          responsivePriority: 5,
+          targets: 5 // Productos
+        },
+        {
+          responsivePriority: 10,
+          targets: 1 // ID (se oculta primero en móvil)
+        }
     ],
     autoWidth: false,
-    scrollX: true,
+    scrollX: false,
     dom: '<"top"lf>rt<"bottom"ip><"clear">',
     lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
     language: {
@@ -246,4 +238,3 @@ $(document).ready(function () {
 <link rel="stylesheet" href="{% static 'css/customs.css' %}">
 <link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}
-

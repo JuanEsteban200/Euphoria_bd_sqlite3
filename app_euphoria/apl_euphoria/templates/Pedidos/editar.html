@@ -5,7 +5,8 @@
 {% block title %}Editar Pedido Carrito - Euphoria{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}">
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
+{{ block.super }}
     <style>
         /* Layout */
         .form-container {

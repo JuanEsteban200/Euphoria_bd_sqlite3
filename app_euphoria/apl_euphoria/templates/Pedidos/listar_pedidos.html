@@ -4,10 +4,8 @@
 {% block title %}Gestión de Pedidos - Euphoria{% endblock %}
 
 {% block extra_head %}
-<!-- DataTables CSS LOCAL -->
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargas duplicadas aquí -->
 <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-<link rel="stylesheet" href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
-<link rel="stylesheet" href="{% static 'css/responsive.bootstrap5.min.css' %}"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -277,7 +275,7 @@ nav .pagination {
     .info-label { font-weight: 600; color: #6c757d; }
     .info-value { color: #212529; text-align: right; }
 
-    .table-responsive { overflow-x: hidden !important; }
+    .table-responsive { overflow-x: auto !important; }
 
     .dataTables_wrapper .dataTables_paginate,
     .dataTables_wrapper .dataTables_length,
@@ -964,10 +962,7 @@ nav .pagination {
 
 {% endblock %}
 {% block extra_scripts %}
-<script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
-<script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'Js/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
@@ -1068,13 +1063,13 @@ $(document).ready(function() {
         });
     });
 
-    // === VER DETALLE PEDIDO (DEL PRIMER CÓDIGO) ===
-    $(document).on('click', '.btn-ver-detalle', function () {
+// === VER DETALLE PEDIDO (DEL PRIMER CÓDIGO) ===
+$(document).on('click', '.btn-ver-detalle', function () {
     const url = $(this).data('url');
 
     fetch(url)
         .then(r => r.json())
-        .then(data => {
+        .then((data) => {
             const p = data.pedido || {};
             const d = data.detalles || [];
 
@@ -1177,18 +1172,17 @@ function construirMensajeFiltrosPedidos() {
 
     // Visibilidad
     {% if request.GET.visibilidad and request.GET.visibilidad != 'activos' %}
-        var visibilidadTexto = {
+        var visTexto = {
             'inactivos': '👁️ Inactivos',
             'todos': '🌐 Todos'
         }['{{ request.GET.visibilidad }}'] || '{{ request.GET.visibilidad }}';
-        mensaje += `Visibilidad: ${visibilidadTexto}<br>`;
+        mensaje += `Visibilidad: ${visTexto}<br>`;
     {% endif %}
 
     // Fechas
     {% if request.GET.fecha_inicio %}
         mensaje += `📅 Fecha inicio: {{ request.GET.fecha_inicio }}<br>`;
     {% endif %}
-
     {% if request.GET.fecha_fin %}
         mensaje += `📅 Fecha fin: {{ request.GET.fecha_fin }}<br>`;
     {% endif %}
@@ -1199,7 +1193,12 @@ function construirMensajeFiltrosPedidos() {
 
     return mensaje;
 }
-});
 
+});
 </script>
 {% endblock %}
+
+
+
+
+

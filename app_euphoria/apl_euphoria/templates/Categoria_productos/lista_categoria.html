@@ -39,7 +39,7 @@
       <tbody>
         {% for categoria in categoria_productos %}
         <tr>
-          <td></td>
+          <td class="control"></td>
           <td>{{ categoria.id_categoria }}</td>
           <td>{{ categoria.nombre }}</td>
           <td class="descripcion-cell">
@@ -69,7 +69,7 @@
               <span class="badge badge-light">Sin productos</span>
             {% endif %}
           </td>
-          <td class="text-center">
+          <td class="text-center dt-actions">
             <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
               <i class='fas fa-edit'></i>
@@ -102,11 +102,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -152,7 +148,7 @@ $(document).ready(function () {
             }
         ],
         autoWidth: false,
-        scrollX: true,
+        scrollX: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
         language: {
@@ -248,6 +244,6 @@ $(document).ready(function () {
 {% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
+{{ block.super }}
 {% endblock %}
