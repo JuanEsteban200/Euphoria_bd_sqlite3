@@ -1,9 +1,7 @@
 {% load static %}
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
 <style>
 
 *, *::before, *::after {
@@ -30,7 +28,7 @@
         rgba(14, 8, 17, 0.75) 50%,
         rgba(10, 6, 20, 0.82) 100%
     ),
-    url("{% static 'img-pagina/img_carrucel.jpeg' %}") no-repeat center center;
+    url("{% static 'img-pagina/carrusel_principal.png' %}") no-repeat center center;
     background-size: cover;
 
     color: white;
@@ -625,84 +623,166 @@
 }
 
 </style>
-
 <div class="content-panel">
     <div class="content-wrapper">
-
-        <!-- LEFT -->
         <div class="content-left">
-
-            <!-- Logo -->
             <div class="brand">
                 <img src="{% static 'img-pagina/logo index.png' %}" alt="Euphoria Logo">
             </div>
 
-            <!-- Eyebrow -->
-            <div class="hero-tag">
-                <span class="dot"></span>
-                Sogamoso, Boyacá · Colombia
-            </div>
-
-            <!-- Título -->
             <h1 class="main-title">
-                La mejor tienda de<br>
-                cosméticos de <span class="highlight">Boyacá</span>
+                La mejor tienda de cosméticos de <span class="highlight">Boyacá</span>
             </h1>
 
-            <!-- Subtítulo -->
-            <p class="subtitle">para toda Colombia</p>
+            <div class="subtitle">para toda Colombia</div>
 
-            <!-- Separador -->
-            <div class="hero-divider"></div>
-
-            <!-- Descripción -->
             <p class="description">
-                En EUPHORIA encuentras maquillaje, cuidado de la piel,
-                fragancias y accesorios de calidad, elegidos para resaltar
-                tu belleza y hacerte sentir increíble cada día.
+                En Explorería encuentras maquillaje, cuidado de la piel, fragancias y accesorios de calidad, elegidos para resaltar tu belleza y hacerte sentir increíble cada día.
             </p>
 
-            <!-- CTA -->
-            <a href="{% url 'productos' %}" class="catalog-btn">
-                <span class="label">Ver Catálogo</span>
-                <span class="btn-icon">
-                    <svg class="arrow-icon" viewBox="0 0 24 24">
-                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                    </svg>
-                </span>
+            <a href="{% url 'productos' %}"  class="catalog-btn">
+                <i class="fas fa-gem"></i>
+                Ver Catálogo
             </a>
-
-            <!-- Stats -->
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <strong>+500</strong>
-                    <span>Productos</span>
-                </div>
-                <div class="stat-sep"></div>
-                <div class="hero-stat">
-                    <strong>100%</strong>
-                    <span>Calidad</span>
-                </div>
-                <div class="stat-sep"></div>
-                <div class="hero-stat">
-                    <strong>+1K</strong>
-                    <span>Clientes</span>
-                </div>
-            </div>
-
         </div>
 
-        <!-- CARRUSEL (sin cambios) -->
-        <div class="team-carousel">
-            <div class="carousel-container">
-                <div class="member"><img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Producto 1"><div class="member-depth"></div></div>
-                <div class="member"><img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}" alt="Producto 2"><div class="member-depth"></div></div>
-                <div class="member"><img src="{% static 'img-pagina/imgtienda.png' %}" alt="Producto 3"><div class="member-depth"></div></div>
-                <div class="member"><img src="{% static 'img-pagina/Gemini_Generated_Image_scvnzpscvnzpscvn.png' %}" alt="Producto 4"><div class="member-depth"></div></div>
-            </div>
-        </div>
+<div class="team-carousel">
+                <div class="carousel-container">
+                    <div class="member"><img src="{% static 'img-pagina/cremas_ponds.jpg' %}" alt="Producto 1"></div>
+                    <div class="member"><img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}" alt="Producto 2"></div>
+                    <div class="member"><img src="{% static 'img-pagina/imgtienda.png' %}" alt="Producto 3"></div>
+                    <div class="member"><img src="{% static 'img-pagina/Gemini_Generated_Image_scvnzpscvnzpscvn.png' %}" alt="Producto 4"></div>
+                </div> <!-- cierra carousel-container -->
+        </div> <!-- cierra team-carousel -->
+    </div> <!-- cierra content-wrapper -->
+</div> <!-- cierra content-panel -->
 
-    </div>
-</div>
 
-<script src="{% static 'Js/Js_pagina/script.js' %}"></script>
+
+    <script>
+        // Animación sencilla para los elementos flotantes
+        document.addEventListener('DOMContentLoaded', function() {
+            const floatingElements = document.querySelectorAll('.floating-element');
+
+            floatingElements.forEach((element, index) => {
+                // Añadir animación diferente para cada elemento
+                element.style.animation = `float ${3 + index}s ease-in-out infinite alternate`;
+            });
+
+            // Añadir estilos de animación dinámicamente
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+                @keyframes float {
+                    0% { transform: translateY(0px) rotate(0deg); }
+                    100% { transform: translateY(-20px) rotate(5deg); }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+
+            // Efecto de hover en el botón de catálogo
+            const catalogBtn = document.querySelector('.catalog-btn');
+            catalogBtn.addEventListener('mouseenter', function() {
+                this.style.background = 'linear-gradient(135deg, #b86be4, #ff6ec7)';
+            });
+
+            catalogBtn.addEventListener('mouseleave', function() {
+                this.style.background = 'linear-gradient(135deg, #ff6ec7, #b86be4)';
+            });
+
+            // CARRUSEL DE PRODUCTOS
+            let currentSlide = 0;
+            const members = document.querySelectorAll('.member');
+            const totalSlides = members.length;
+            let autoplayInterval;
+
+            function updateCarousel() {
+                members.forEach((member, index) => {
+                    member.classList.remove('active', 'left', 'right');
+
+                    if (index === currentSlide) {
+                        member.classList.add('active');
+                    } else if (index === (currentSlide - 1 + totalSlides) % totalSlides) {
+                        member.classList.add('left');
+                    } else if (index === (currentSlide + 1) % totalSlides) {
+                        member.classList.add('right');
+                    }
+                });
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                updateCarousel();
+            }
+
+            function prevSlide() {
+                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                updateCarousel();
+            }
+
+            // Auto avanzar cada 3 segundos
+            function startAutoplay() {
+                autoplayInterval = setInterval(nextSlide, 3000);
+            }
+
+            function stopAutoplay() {
+                clearInterval(autoplayInterval);
+            }
+
+            // Click en imágenes laterales
+            members.forEach((member, index) => {
+                member.addEventListener('click', function() {
+                    stopAutoplay();
+                    if (this.classList.contains('left')) {
+                        prevSlide();
+                    } else if (this.classList.contains('right')) {
+                        nextSlide();
+                    }
+                    // Reiniciar autoplay después de 5 segundos
+                    setTimeout(startAutoplay, 5000);
+                });
+            });
+
+            // Touch events para móviles
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            const carouselContainer = document.querySelector('.carousel-container');
+
+            carouselContainer.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+                stopAutoplay();
+            });
+
+            carouselContainer.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+                setTimeout(startAutoplay, 5000);
+            });
+
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                const diff = touchStartX - touchEndX;
+
+                if (Math.abs(diff) > swipeThreshold) {
+                    if (diff > 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            }
+
+            // Inicializar carrusel
+            updateCarousel();
+            startAutoplay();
+
+            // Pausar autoplay cuando la pestaña no está visible
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    stopAutoplay();
+                } else {
+                    startAutoplay();
+                }
+            });
+        });
+    </script>

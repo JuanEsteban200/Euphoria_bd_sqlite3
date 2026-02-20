@@ -4,7 +4,7 @@
 {% block title %}Lista de Facturas - Euphoria{% endblock %}
 
 {% block extra_head %}
-<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -414,12 +414,11 @@ nav .pagination {
                 Tipo: {% if filter_tipo_venta == 'presencial' %}Presencial{% else %}Pedido Web{% endif %}
               </span>
             {% endif %}
-            {% if filter_fecha_inicio %}
-                        <span class="badge bg-info">Desde: {{ filter_fecha_inicio }}</span>
-                    {% endif %}
-                    {% if filter_fecha_fin %}
-                        <span class="badge bg-info">Hasta: {{ filter_fecha_fin }}</span>
-                    {% endif %}
+            {% if filter_fecha_inicio or filter_fecha_fin %}
+              <span class="badge bg-secondary">
+                Fechas: {{ filter_fecha_inicio|default:"Inicio" }} a {{ filter_fecha_fin|default:"Fin" }}
+              </span>
+            {% endif %}
           </div>
           <i class="fas fa-times fa-lg close-filter-icon"
              data-bs-dismiss="alert"
@@ -468,61 +467,89 @@ nav .pagination {
             </tr>
           </thead>
           <tbody>
-            {% for factura in facturas %}
-            <tr>
-              <td class="control"></td>
-              <td class="text-center fw-bold">{{ factura.numero_factura }}</td>
-              <td>{{ factura.nombre_cliente }}</td>
-              <td>{{ factura.email|default:"—" }}</td>
-              <td class="text-center">
-                <div class="fw-bold">{{ factura.fecha_emision|date:"d/m/Y" }}</div>
-                <small class="text-muted">{{ factura.fecha_emision|date:"H:i" }}</small>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-success">Completada</span>
-              </td>
-              <td class="text-center">
-                {% if factura.venta.id_pedido_web %}
-                  <span class="badge bg-info tipo-venta-badge">Pedido Web</span>
-                {% else %}
-                  <span class="badge bg-primary tipo-venta-badge">Presencial</span>
-                {% endif %}
-              </td>
-              <td class="text-end text-success fw-bold fs-5">
-                ${{ factura.total|floatformat:2 }}
-              </td>
-              <td class="text-center">
-                <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ factura.venta.id_venta }}"
-                   class="badge bg-info">
-                  Venta #{{ factura.venta.id_venta }}
-                </a>
-              </td>
-              <td class="text-center">
-                <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}"
-                   class="btn btn-success btn-xs me-1"
-                   title="Descargar Factura PDF"
-                   target="_blank">
-                  <i class="fas fa-file-pdf"></i>
-                </a>
+            {% if facturas_enriquecidas %}
+              {% for item in facturas_enriquecidas %}
+                {% with factura=item.factura nombre=item.nombre_cliente_display %}
+                <tr>
+                  <td class="control"></td>
+                  <td class="text-center fw-bold">{{ factura.numero_factura }}</td>
+                  <td>{{ nombre }}</td>
+                  <td>{{ factura.email|default:"—" }}</td>
+                  <td class="text-center">
+                    <div class="fw-bold">{{ factura.fecha_emision|date:"d/m/Y" }}</div>
+                    <small class="text-muted">{{ factura.fecha_emision|date:"H:i" }}</small>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-success">Completada</span>
+                  </td>
+                  <td class="text-center">
+                    {% if factura.venta.id_pedido_web %}
+                      <span class="badge bg-info tipo-venta-badge">Pedido Web</span>
+                    {% else %}
+                      <span class="badge bg-primary tipo-venta-badge">Presencial</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end text-success fw-bold fs-5">
+                    ${{ factura.total|floatformat:2 }}
+                  </td>
+                  <td class="text-center">
+                    <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ factura.venta.id_venta }}" class="badge bg-info">Venta #{{ factura.venta.id_venta }}</a>
+                  </td>
+                  <td class="text-center">
+                    <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}" class="btn btn-success btn-xs me-1" title="Descargar Factura PDF" target="_blank">
+                      <i class="fas fa-file-pdf"></i>
+                    </a>
 
-                {% if factura.venta.id_pedido_web and factura.email %}
-                  <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}"
-                     class="btn btn-warning btn-xs me-1"
-                     title="Reenviar por email">
-                    <i class="fas fa-paper-plane"></i>
-                  </a>
-                {% endif %}
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="10" class="text-center py-5 text-muted">
-                <i class="fas fa-file-invoice fa-3x mb-3"></i>
-                <h5>No hay facturas registradas</h5>
-                <p class="mb-0">Las facturas se generan automáticamente cuando las ventas están pagadas</p>
-              </td>
-            </tr>
-            {% endfor %}
+                    {% if factura.venta.id_pedido_web and factura.email %}
+                      <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}" class="btn btn-warning btn-xs me-1" title="Reenviar por email">
+                        <i class="fas fa-paper-plane"></i>
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endwith %}
+              {% endfor %}
+            {% else %}
+              {% for factura in facturas %}
+                <tr>
+                  <td class="control"></td>
+                  <td class="text-center fw-bold">{{ factura.numero_factura }}</td>
+                  <td>{{ factura.nombre_cliente }}</td>
+                  <td>{{ factura.email|default:"—" }}</td>
+                  <td class="text-center">
+                    <div class="fw-bold">{{ factura.fecha_emision|date:"d/m/Y" }}</div>
+                    <small class="text-muted">{{ factura.fecha_emision|date:"H:i" }}</small>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-success">Completada</span>
+                  </td>
+                  <td class="text-center">
+                    {% if factura.venta.id_pedido_web %}
+                      <span class="badge bg-info tipo-venta-badge">Pedido Web</span>
+                    {% else %}
+                      <span class="badge bg-primary tipo-venta-badge">Presencial</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end text-success fw-bold fs-5">
+                    ${{ factura.total|floatformat:2 }}
+                  </td>
+                  <td class="text-center">
+                    <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ factura.venta.id_venta }}" class="badge bg-info">Venta #{{ factura.venta.id_venta }}</a>
+                  </td>
+                  <td class="text-center">
+                    <a href="{% url 'apl_euphoria:descargar_factura_pdf' factura.id %}" class="btn btn-success btn-xs me-1" title="Descargar Factura PDF" target="_blank">
+                      <i class="fas fa-file-pdf"></i>
+                    </a>
+
+                    {% if factura.venta.id_pedido_web and factura.email %}
+                      <a href="{% url 'apl_euphoria:reenviar_factura_email' factura.id %}" class="btn btn-warning btn-xs me-1" title="Reenviar por email">
+                        <i class="fas fa-paper-plane"></i>
+                      </a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
           </tbody>
         </table>
       </div>
@@ -562,7 +589,6 @@ nav .pagination {
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 
 <script>
@@ -573,7 +599,8 @@ $(document).ready(function () {
 
     if ($('#tabla-factura tbody tr').length > 0 && !$('#tabla-factura tbody tr td[colspan]').length) {
         var table = $('#tabla-factura').DataTable({
-            responsive: { details: { type: 'column', target: 0 } },
+            responsive: { details: { type: 'column' } },
+            dom: 'rtip',
             columnDefs: [
                 { className: 'control', orderable: false, searchable: false, targets: 0 },
                 { targets: [7], type: 'num' },
@@ -752,4 +779,3 @@ function construirMensajeFiltrosFacturas() {
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
-

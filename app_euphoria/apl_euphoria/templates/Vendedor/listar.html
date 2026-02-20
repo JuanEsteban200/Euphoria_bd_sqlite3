@@ -1,6 +1,5 @@
 {% extends 'body.html' %}
 {% load static %}
-
 {% block title %}Lista de Vendedor - Euphoria{% endblock %}
 
 {% block content %}
@@ -15,7 +14,7 @@
                         <span class="btn-text">Exportar a Excel</span>
                     </a>
 
-                    <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}" class="btn btn-pdf btn-responsive">
+                    <a href="{% url 'apl_euphoria:exportar_vendedores_pdf' %}" class="btn btn-pdf btn-responsive">
                         <i class="fas fa-file-pdf btn-icon"></i>
                         <span class="btn-text">Exportar a PDF</span>
                     </a>
@@ -29,12 +28,12 @@
             <table id="tabla-vendedor" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
                 <thead>
                     <tr>
-                        <th></th> <!-- COLUMNA PARA EL BOTÓN + -->
-                        <th>ID</th> <!-- CAMBIADO: "Id vendedor" por "ID" -->
+                        <th></th>
+                        <th>ID</th>
                         <th>Nombre</th>
                         <th>Usuario</th>
-                        <th>Tipo Doc.</th> <!-- ACORTADO -->
-                        <th>N° Doc.</th> <!-- ACORTADO -->
+                        <th>Tipo Doc.</th>
+                        <th>N° Doc.</th>
                         <th>Teléfono</th>
                         <th>Estado</th>
                         <th>Correo</th>
@@ -45,7 +44,7 @@
                 <tbody>
                 {% for vendedor in vendedores %}
                     <tr>
-                        <td></td> <!-- CELDA VACÍA PARA EL BOTÓN + -->
+                        <td></td>
                         <td>{{ vendedor.id_vendedor }}</td>
                         <td>{{ vendedor.nombre_completo }}</td>
                         <td>{{ vendedor.user.username }}</td>
@@ -75,361 +74,64 @@
 {% endblock %}
 
 {% block extra_scripts %}
-    <!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<!-- DataTables -->
 
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <style>
-    /* Estilos para el botón + de DataTables Responsive */
-    table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child,
-    table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child {
-        position: relative;
-        padding-left: 30px;
-        cursor: pointer;
-    }
-
-    table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child:before,
-    table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child:before {
-        top: 50%;
-        left: 5px;
-        height: 20px;
-        width: 20px;
-        margin-top: -10px;
-        display: block;
-        position: absolute;
-        color: white;
-        border: 2px solid white;
-        border-radius: 50%;
-        box-shadow: 0 0 3px #444;
-        box-sizing: content-box;
-        text-align: center;
-        text-indent: 0 !important;
-        font-family: 'Courier New', Courier, monospace;
-        line-height: 20px;
-        content: '+';
-        background-color: #007bff;
-        font-weight: bold;
-        font-size: 14px;
-    }
-
-    table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td:first-child:before,
-    table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th:first-child:before {
-        content: '-';
-        background-color: #dc3545;
-    }
-
-    table.dataTable.dtr-inline.collapsed > tbody > tr.child td:before {
-        display: none;
-    }
-
-    /* Estilos para las filas desplegadas */
-    table.dataTable > tbody > tr.child {
-        padding: 0.5em 1em;
-        background-color: #f8f9fa;
-    }
-
-    table.dataTable > tbody > tr.child:hover {
-        background-color: #e9ecef !important;
-    }
-
-    table.dataTable > tbody > tr.child ul {
-        display: inline-block;
-        list-style-type: none;
-        margin: 0;
-        padding: 0;
-    }
-
-    table.dataTable > tbody > tr.child ul li {
-        border-bottom: 1px solid #dee2e6;
-        padding: 0.5em 0;
-    }
-
-    table.dataTable > tbody > tr.child ul li:last-child {
-        border-bottom: none;
-    }
-
-    table.dataTable > tbody > tr.child span.dtr-title {
-        display: inline-block;
-        min-width: 120px;
-        font-weight: bold;
-        color: #495057;
-    }
-
-    table.dataTable > tbody > tr.child span.dtr-data {
-        color: #6c757d;
-        font-weight: normal;
-    }
-
-    /* Para tablas con clase dt-responsive */
-    .dt-responsive table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child,
-    .dt-responsive table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child {
-        padding-left: 40px;
-    }
-
-    .dt-responsive table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child:before,
-    .dt-responsive table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child:before {
-        left: 10px;
-    }
-
-    /* ANCHOS MUY PEQUEÑOS PARA LAS COLUMNAS */
-    /* Columna ID - MUY PEQUEÑA */
-    #tabla-vendedor th:nth-child(2),
-    #tabla-vendedor td:nth-child(2) {
-        width: 50px !important;
-        min-width: 50px !important;
-        max-width: 50px !important;
-        text-align: center;
-        padding-left: 8px !important;
-        padding-right: 8px !important;
-    }
-
-    /* Columna Nombre - tamaño moderado */
-    #tabla-vendedor th:nth-child(3),
-    #tabla-vendedor td:nth-child(3) {
-        width: 130px !important;
-        min-width: 130px !important;
-        max-width: 130px !important;
-    }
-
-    /* Columnas acortadas */
-    #tabla-vendedor th:nth-child(5), /* Tipo Doc. */
-    #tabla-vendedor td:nth-child(5) {
-        width: 80px !important;
-        min-width: 80px !important;
-        max-width: 80px !important;
-    }
-
-    #tabla-vendedor th:nth-child(6), /* N° Doc. */
-    #tabla-vendedor td:nth-child(6) {
-        width: 90px !important;
-        min-width: 90px !important;
-        max-width: 90px !important;
-    }
-
-    /* Ajustes para pantallas pequeñas */
-    @media screen and (max-width: 767px) {
-        table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child:before,
-        table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child:before {
-            left: 8px;
-            height: 24px;
-            width: 24px;
-            margin-top: -12px;
-            line-height: 24px;
-            font-size: 16px;
-        }
-
-        /* Forzar que ID y Nombre sean visibles en móviles */
-        table.dataTable.dtr-inline.collapsed > tbody > tr > td:nth-child(2), /* ID */
-        table.dataTable.dtr-inline.collapsed > tbody > tr > td:nth-child(3) { /* Nombre */
-            display: table-cell !important;
-            visibility: visible !important;
-            width: 50px !important;
-        }
-
-        .dataTables_wrapper .dataTables_filter input {
-            margin-left: 0 !important;
-            margin-top: 5px;
-            width: 100% !important;
-        }
-
-        .dataTables_length select {
-            width: 100% !important;
-        }
-
-        /* Ocultar algunas columnas en móviles muy pequeños */
-        @media screen and (max-width: 480px) {
-            #tabla-vendedor th:nth-child(5), /* Tipo Doc. */
-            #tabla-vendedor td:nth-child(5),
-            #tabla-vendedor th:nth-child(6), /* N° Doc. */
-            #tabla-vendedor td:nth-child(6) {
-                display: none !important;
-            }
-        }
-    }
-
-    /* Mejoras para las celdas de acciones */
-    .text-center .btn-xs {
-        margin: 2px;
-        padding: 3px 8px;
-        font-size: 12px;
-    }
-
-    /* Asegurar que el contenido no desborde */
-    #tabla-vendedor td {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        vertical-align: middle;
-    }
-
-    /* Estilo especial para la columna ID */
-    .id-columna {
-        font-weight: bold;
-        font-size: 12px;
-        text-align: center;
-    }
-    </style>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
     $(document).ready(function () {
+        // Inicialización general de DataTable
         $('#tabla-vendedor').DataTable({
             responsive: {
                 details: {
-                    type: 'column',
-                    target: 0
+                    type: 'column'
                 }
             },
             columnDefs: [
-                // Columna para el botón +
                 {
                     className: 'control',
                     orderable: false,
                     searchable: false,
                     targets: 0
                 },
-                // Columna ID - muy pequeña
                 {
-                    width: "50px",
-                    targets: [1],
-                    className: 'id-columna',
-                    responsivePriority: 1
+                    responsivePriority: 1,
+                    targets: 1
                 },
-                // Columna Nombre - prioridad máxima
-                {
-                    width: "130px",
-                    targets: [2],
-                    responsivePriority: 1
-                },
-                // Otras prioridades
                 {
                     responsivePriority: 2,
-                    targets: [3] // Usuario
+                    targets: [2]
                 },
                 {
                     responsivePriority: 3,
-                    targets: [7] // Estado
+                    targets: [6]
                 },
                 {
                     responsivePriority: 4,
-                    targets: [8] // Correo
+                    targets: [8]
                 },
                 {
                     responsivePriority: 5,
-                    targets: [9] // Dirección
+                    targets: [9]
                 },
                 {
-                    responsivePriority: 6,
-                    targets: [6] // Teléfono
+                    responsivePriority: 10001,
+                    targets: [10]
                 },
-                {
-                    responsivePriority: 7,
-                    targets: [4] // Tipo Doc.
-                },
-                {
-                    responsivePriority: 8,
-                    targets: [5] // N° Doc.
-                },
-                {
-                    responsivePriority: 10001, // Mínima prioridad
-                    targets: [10] // Acciones
-                },
-                // Columnas no ordenables
                 {
                     orderable: false,
-                    targets: [0, 4, 5, 6, 7, 8, 9, 10]
+                    searchable: false,
+                    targets: [0, 10]
                 }
             ],
-            autoWidth: false,
-            searching: true,
-            paging: true,
-            info: true,
-            lengthChange: true,
-            dom: '<"top"lf>rt<"bottom"ip><"clear">',
-            pageLength: 8,
-            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
-            order: [[1, 'desc']], // Ordenar por ID
-            language: {
-                sProcessing: "Procesando...",
-                sLengthMenu: "Mostrar _MENU_ registros",
-                sZeroRecords: "No se encontraron vendedores",
-                sEmptyTable: "No hay vendedores registrados",
-                sInfo: "Mostrando _START_ a _END_ de _TOTAL_ vendedores",
-                sInfoEmpty: "Mostrando 0 de 0 vendedores",
-                sInfoFiltered: "(filtrado de _MAX_ vendedores totales)",
-                sSearch: "Buscar:",
-                oPaginate: {
-                    sFirst: "Primero",
-                    sLast: "Último",
-                    sNext: "Siguiente",
-                    sPrevious: "Anterior"
-                }
-            },
-            createdRow: function(row, data, dataIndex) {
-                // Agregar clases específicas
-                $(row).find('td:eq(1)').addClass('id-columna fw-bold'); // ID en negrita y centrado
-                $(row).find('td:eq(7)').addClass('estado-columna'); // Estado
-            },
-            drawCallback: function(settings) {
-                // Inicializar tooltips
-                $('[data-bs-toggle="tooltip"]').tooltip();
 
-                // DEBUG: Verificar estado de columnas
-                console.log('DataTable dibujado - Ancho total:', $('#tabla-vendedor').width());
-                var api = this.api();
-                api.columns().every(function() {
-                    console.log('Columna', this.index(), 'visible:', this.visible(), 'ancho:', $(this.header()).width());
-                });
-            },
-            initComplete: function() {
-                console.log('DataTable inicializado - Forzando visibilidad de ID y Nombre');
-
-                // Forzar que ID y Nombre estén visibles inicialmente
-                var api = this.api();
-                api.column(1).visible(true); // ID
-                api.column(2).visible(true); // Nombre
-
-                // Recalcular responsive
-                if (api.responsive) {
-                    api.responsive.recalc();
-                }
-            }
-        });
-
-        // Función para forzar visibilidad en redimensionamiento
-        function ajustarVisibilidadColumnas() {
-            var table = $('#tabla-vendedor').DataTable();
-            var windowWidth = $(window).width();
-
-            console.log('Redimensionando - Ancho ventana:', windowWidth);
-
-            if (windowWidth <= 767) {
-                // En móviles: mostrar solo ID, Nombre y botón +
-                table.column(1).visible(true); // ID
-                table.column(2).visible(true); // Nombre
-                table.column(3).visible(false); // Usuario
-                table.column(4).visible(false); // Tipo Doc.
-                table.column(5).visible(false); // N° Doc.
-                table.column(6).visible(false); // Teléfono
-                table.column(7).visible(true);  // Estado
-                table.column(8).visible(false); // Correo
-                table.column(9).visible(false); // Dirección
-                table.column(10).visible(false); // Acciones
-            } else {
-                // En escritorio: mostrar todas
-                table.columns().visible(true);
-            }
-
-            // Recalcular responsive
-            if (table.responsive) {
-                table.responsive.recalc();
-            }
-        }
-
-        // Ajustar al cargar y al redimensionar
-        $(window).on('resize', ajustarVisibilidadColumnas);
-        setTimeout(ajustarVisibilidadColumnas, 100); // Pequeño delay para asegurar
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+        language: { url: '../../static/json/es-ES.json' }
+    });
 
         // Confirmaciones con SweetAlert2 para editar
         $(document).on('click', '.btn-editar', function (e) {
@@ -497,4 +199,4 @@
         {% endif %}
     });
     </script>
-{% endblock extra_scripts %}
+{% endblock %}

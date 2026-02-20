@@ -144,7 +144,8 @@
 <style>
 .product-section {
     padding: 60px 20px;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background: linear-gradient(135deg, #e6ecf4 0%, #cfc7f5 100%);
+
 }
 
 .section-title {
@@ -874,10 +875,10 @@ function mostrarLista(tipo) {
     const listaDestacados = document.getElementById('lista-destacados');
     const listaMasVendidos = document.getElementById('lista-mas-vendidos');
     const botones = document.querySelectorAll('.toggle-btn');
-    
+
     // Remover clase active de todos los botones
     botones.forEach(btn => btn.classList.remove('active'));
-    
+
     if (tipo === 'destacados') {
         listaDestacados.classList.add('active-list');
         listaMasVendidos.classList.remove('active-list');

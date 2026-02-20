@@ -9,941 +9,321 @@
     <!-- Estilos del sistema (incluye fuentes) -->
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/nosotros.css' %}">
 
     <!-- CSS de Sienna Accessibility -->
     <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
 
     <!-- Swiper CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
 
     <!-- JS de Sienna Accessibility -->
     <script src="{% static 'Js/sienna.js' %}"></script>
     <script src="{% static 'Js/accesibilidad.js' %}"></script>
 
-    <style>
-        /* Variables del sistema */
-        :root {
-            --primary: #A66DD4;
-            --secondary: #364F6B;
-            --white: #ffffff;
-            --black: #333333;
-            --gray: #f5f5f5;
-            --light-purple: #d4b3e8;
-            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
-        }
-
-        /* Reset y estilos base */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Container principal */
-        .nosotros-container {
-            padding-top: 80px;
-            min-height: 100vh;
-        }
-
-        /* Sección Hero */
-        .hero-section {
-            position: relative;
-            height: 70vh;
-            min-height: 400px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            background: linear-gradient(145deg, var(--primary), var(--secondary));
-            margin-top: 30px;
-        }
-
-
-/* Nueva clase para la imagen de fondo */
-.hero-background {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-}
-
-.hero-background img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    transform: scale(1.0); /* Zoom 120% */
-    filter: brightness(0.9); /* Opcional: ajustar brillo */
-}
-
-
-.hero-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5); /* Ajusta la opacidad aquí (0.4 a 0.6) */
-    z-index: 1;
-}
-        .hero-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            color: var(--white);
-            padding: 40px 20px;
-            max-width: 900px;
-            animation: fadeInUp 1s ease-out;
-        }
-
-        .hero-title {
-            font-size: 4rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
-            animation: slideInLeft 0.8s ease-out;
-        }
-
-        .hero-subtitle {
-            font-size: 1.5rem;
-            font-weight: 300;
-            opacity: 0.95;
-            animation: slideInRight 0.8s ease-out;
-        }
-
-        /* Floating particles effect */
-        .particles {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            z-index: 0;
-        }
-
-        .particle {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            animation: float 15s infinite ease-in-out;
-        }
-
-        .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
-        .particle:nth-child(2) { left: 30%; animation-delay: 2s; }
-        .particle:nth-child(3) { left: 50%; animation-delay: 4s; }
-        .particle:nth-child(4) { left: 70%; animation-delay: 6s; }
-        .particle:nth-child(5) { left: 90%; animation-delay: 8s; }
-
-        /* Sección de contenido */
-        .content-section {
-            padding: 80px 5%;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
-            margin-bottom: 60px;
-        }
-
-        /* Card de imagen */
-        .image-card {
-            position: relative;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(166, 109, 212, 0.3);
-            transition: var(--transition);
-            animation: fadeInLeft 1s ease-out;
-        }
-
-        .image-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 30px 80px rgba(166, 109, 212, 0.4);
-        }
-
-        .image-card img {
-            width: 100%;
-            height: 500px;
-            object-fit: cover;
-            display: block;
-            transition: var(--transition);
-        }
-
-        .image-card:hover img {
-            transform: scale(1.05);
-        }
-
-        .image-overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(to top, rgba(166, 109, 212, 0.9), transparent);
-            padding: 30px;
-            transform: translateY(100%);
-            transition: var(--transition);
-        }
-
-        .image-card:hover .image-overlay {
-            transform: translateY(0);
-        }
-
-        .image-overlay h3 {
-            color: var(--white);
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-        }
-
-        .image-overlay p {
-            color: var(--white);
-            font-size: 0.9rem;
-        }
-
-        /* Card de texto */
-        .text-card {
-            padding: 40px;
-            animation: fadeInRight 1s ease-out;
-        }
-
-        .text-card h2 {
-            font-size: 3rem;
-            color: var(--secondary);
-            margin-bottom: 30px;
-            position: relative;
-            display: inline-block;
-        }
-
-        .text-card h2::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 0;
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            border-radius: 2px;
-        }
-
-        .text-card p {
-            font-size: 1.2rem;
-            line-height: 1.8;
-            color: #555;
-            margin-bottom: 30px;
-            text-align: justify;
-        }
-
-        /* Features cards */
-        .features-section {
-            padding: 60px 5%;
-            background: var(--white);
-        }
-
-        .features-title {
-            text-align: center;
-            font-size: 2.5rem;
-            color: var(--secondary);
-            margin-bottom: 60px;
-            position: relative;
-            animation: fadeInUp 1s ease-out;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .feature-card {
-            background: var(--white);
-            padding: 40px 30px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: var(--transition);
-            animation: fadeInUp 1s ease-out;
-            border: 2px solid transparent;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            border-color: var(--primary);
-            box-shadow: 0 20px 50px rgba(166, 109, 212, 0.3);
-        }
-
-        .feature-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 20px;
-            background: linear-gradient(145deg, var(--primary), var(--secondary));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            color: var(--white);
-            transition: var(--transition);
-        }
-
-        .feature-card:hover .feature-icon {
-            transform: rotate(360deg);
-        }
-
-        .feature-card h3 {
-            font-size: 1.4rem;
-            color: var(--secondary);
-            margin-bottom: 15px;
-        }
-
-        .feature-card p {
-            font-size: 1rem;
-            color: #666;
-            line-height: 1.6;
-        }
-
-        /* Decorative elements */
-        .decorative-shape {
-            position: absolute;
-            opacity: 0.1;
-            z-index: -1;
-        }
-
-        .shape-1 {
-            top: 10%;
-            left: 5%;
-            width: 200px;
-            height: 200px;
-            background: var(--primary);
-            border-radius: 50%;
-            filter: blur(60px);
-        }
-
-        .shape-2 {
-            bottom: 10%;
-            right: 5%;
-            width: 300px;
-            height: 300px;
-            background: var(--secondary);
-            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-            filter: blur(60px);
-        }
-
-        /* Animaciones */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes fadeInRight {
-            from {
-                opacity: 0;
-                transform: translateX(50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes slideInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-100px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(100px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0) translateX(0);
-            }
-            25% {
-                transform: translateY(-20px) translateX(10px);
-            }
-            50% {
-                transform: translateY(-40px) translateX(-10px);
-            }
-            75% {
-                transform: translateY(-20px) translateX(10px);
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 1200px) {
-            .content-section {
-                padding: 60px 4%;
-            }
-
-            .content-grid {
-                gap: 50px;
-            }
-
-            .text-card h2 {
-                font-size: 2.5rem;
-            }
-
-            .features-grid {
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-                gap: 25px;
-            }
-        }
-
-        @media (max-width: 992px) {
-            .hero-section {
-                height: 60vh;
-                min-height: 350px;
-            }
-
-            .hero-title {
-                font-size: 3rem;
-            }
-
-            .hero-subtitle {
-                font-size: 1.3rem;
-            }
-
-            .content-section {
-                padding: 50px 3%;
-            }
-
-            .content-grid {
-                gap: 40px;
-            }
-
-            .text-card h2 {
-                font-size: 2.2rem;
-            }
-
-            .text-card p {
-                font-size: 1.1rem;
-            }
-
-            .image-card img {
-                height: 450px;
-            }
-
-            .features-section {
-                padding: 50px 3%;
-            }
-
-            .features-title {
-                font-size: 2.2rem;
-                margin-bottom: 50px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nosotros-container {
-                padding-top: 60px;
-            }
-
-            .hero-section {
-                height: 50vh;
-                min-height: 300px;
-                margin-top: 20px;
-            }
-
-            .hero-title {
-                font-size: 2.5rem;
-                margin-bottom: 15px;
-            }
-
-            .hero-subtitle {
-                font-size: 1.2rem;
-            }
-
-            .hero-content {
-                padding: 30px 15px;
-            }
-
-            .content-section {
-                padding: 40px 5%;
-            }
-
-            .content-grid {
-                grid-template-columns: 1fr;
-                gap: 40px;
-            }
-
-            .text-card {
-                padding: 30px 20px;
-            }
-
-            .text-card h2 {
-                font-size: 2rem;
-                margin-bottom: 20px;
-            }
-
-            .text-card h2::after {
-                width: 60px;
-                height: 3px;
-            }
-
-            .text-card p {
-                font-size: 1rem;
-                margin-bottom: 20px;
-            }
-
-            .image-card img {
-                height: 350px;
-            }
-
-            .image-overlay {
-                padding: 20px;
-            }
-
-            .image-overlay h3 {
-                font-size: 1.3rem;
-            }
-
-            .features-section {
-                padding: 40px 5%;
-            }
-
-            .features-title {
-                font-size: 2rem;
-                margin-bottom: 40px;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-
-            .feature-card {
-                padding: 30px 20px;
-            }
-
-            .feature-icon {
-                width: 70px;
-                height: 70px;
-                font-size: 1.8rem;
-            }
-
-            .feature-card h3 {
-                font-size: 1.3rem;
-            }
-
-            .particle {
-                width: 8px;
-                height: 8px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .hero-section {
-                height: 45vh;
-                min-height: 280px;
-            }
-
-            .hero-title {
-                font-size: 2rem;
-            }
-
-            .hero-subtitle {
-                font-size: 1rem;
-            }
-
-            .hero-content {
-                padding: 20px 15px;
-            }
-
-            .content-section {
-                padding: 30px 4%;
-            }
-
-            .text-card {
-                padding: 20px 15px;
-            }
-
-            .text-card h2 {
-                font-size: 1.8rem;
-            }
-
-            .text-card p {
-                font-size: 0.95rem;
-                line-height: 1.6;
-            }
-
-            .image-card {
-                border-radius: 15px;
-            }
-
-            .image-card img {
-                height: 280px;
-            }
-
-            .features-section {
-                padding: 30px 4%;
-            }
-
-            .features-title {
-                font-size: 1.8rem;
-                margin-bottom: 30px;
-            }
-
-            .feature-card {
-                padding: 25px 15px;
-            }
-
-            .feature-icon {
-                width: 60px;
-                height: 60px;
-                font-size: 1.5rem;
-                margin-bottom: 15px;
-            }
-
-            .feature-card h3 {
-                font-size: 1.2rem;
-                margin-bottom: 12px;
-            }
-
-            .feature-card p {
-                font-size: 0.9rem;
-            }
-
-            .decorative-shape {
-                display: none;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .nosotros-container {
-                padding-top: 50px;
-            }
-
-            .hero-section {
-                height: 40vh;
-                min-height: 250px;
-                margin-top: 15px;
-            }
-
-            .hero-title {
-                font-size: 1.8rem;
-                margin-bottom: 10px;
-            }
-
-            .hero-subtitle {
-                font-size: 0.9rem;
-            }
-
-            .content-section {
-                padding: 25px 3%;
-            }
-
-            .content-grid {
-                gap: 30px;
-            }
-
-            .text-card {
-                padding: 15px 10px;
-            }
-
-            .text-card h2 {
-                font-size: 1.6rem;
-                margin-bottom: 15px;
-            }
-
-            .text-card h2::after {
-                width: 50px;
-                height: 2px;
-            }
-
-            .text-card p {
-                font-size: 0.9rem;
-                margin-bottom: 15px;
-            }
-
-            .image-card {
-                border-radius: 12px;
-            }
-
-            .image-card img {
-                height: 250px;
-            }
-
-            .image-overlay {
-                padding: 15px;
-            }
-
-            .image-overlay h3 {
-                font-size: 1.1rem;
-                margin-bottom: 8px;
-            }
-
-            .image-overlay p {
-                font-size: 0.85rem;
-            }
-
-            .features-section {
-                padding: 25px 3%;
-            }
-
-            .features-title {
-                font-size: 1.6rem;
-                margin-bottom: 25px;
-            }
-
-            .feature-card {
-                padding: 20px 12px;
-                border-radius: 12px;
-            }
-
-            .feature-icon {
-                width: 55px;
-                height: 55px;
-                font-size: 1.3rem;
-            }
-
-            .feature-card h3 {
-                font-size: 1.1rem;
-            }
-
-            .feature-card p {
-                font-size: 0.85rem;
-                line-height: 1.5;
-            }
-        }
-
-        @media (max-width: 360px) {
-            .hero-title {
-                font-size: 1.5rem;
-            }
-
-            .hero-subtitle {
-                font-size: 0.85rem;
-            }
-
-            .text-card h2 {
-                font-size: 1.4rem;
-            }
-
-            .text-card p {
-                font-size: 0.85rem;
-            }
-
-            .image-card img {
-                height: 220px;
-            }
-
-            .features-title {
-                font-size: 1.4rem;
-            }
-
-            .feature-icon {
-                width: 50px;
-                height: 50px;
-                font-size: 1.2rem;
-            }
-        }
-    </style>
 </head>
 <body>
-    <!-- Incluir header del sistema -->
-    {% include 'Secciones/headerpag.html' %}
+<!-- Incluir header del sistema -->
+{% include 'Secciones/headerpag.html' %}
 
-    <div class="nosotros-container">
+<div class="nosotros-container">
 
-        <!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-background">
-        <img src="{% static 'img/tienda.jpeg' %}" alt="Fondo Euphoria">
-    </div>
-    <div class="particles">
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-    </div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <h1 class="hero-title">¿Quiénes Somos?</h1>
-        <p class="hero-subtitle">Belleza, confianza y cuidado personal a tu alcance</p>
-    </div>
-</section>
-
-
-        <!-- Content Section -->
-        <section class="content-section">
-            <div class="decorative-shape shape-1"></div>
-            <div class="decorative-shape shape-2"></div>
-
-            <div class="content-grid">
-                <!-- Imagen del negocio -->
-                <div class="image-card">
-                    <img src="{% static 'img-pagina/carrucel copy.jpg' %}" alt="Tienda Euphoria"
-                         onerror="this.src='https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&h=500&fit=crop'">
-                    <div class="image-overlay">
-                        <h3>Nuestra Tienda</h3>
-                        <p>Un espacio dedicado a tu belleza y bienestar</p>
-                    </div>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-background">
+            <img src="{% static 'img-pagina/fondo.jpg' %}" alt="Fondo Euphoria">
+        </div>
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-eyebrow">Bienvenida a Euphoria</span>
+            <h1 class="hero-title">Tu belleza, <br>nuestra pasión</h1>
+            <p class="hero-subtitle">
+                Productos de belleza y cuidado personal seleccionados para realzar
+                lo que ya eres — auténtica, única y radiante.
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>+500</strong>
+                    <span>Productos</span>
                 </div>
-
-                <!-- Texto de misión -->
-                <div class="text-card">
-                    <h2>Nuestra Misión</h2>
-                    <p>
-                        En nuestra tienda trabajamos para ofrecer productos de belleza y cuidado personal de alta calidad
-                        que realcen la belleza natural de cada persona, promoviendo el bienestar, la confianza y el amor propio.
-                    </p>
-                    <p>
-                        Nos comprometemos a brindar una experiencia de compra cercana, segura y satisfactoria, con asesoría
-                        personalizada y productos seleccionados cuidadosamente para cada necesidad.
-                    </p>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>100%</strong>
+                    <span>Calidad garantizada</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>+1K</strong>
+                    <span>Clientes felices</span>
                 </div>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- Features Section -->
-        <section class="features-section">
-            <h2 class="features-title">¿Por Qué Elegirnos?</h2>
 
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-gem"></i>
-                    </div>
-                    <h3>Calidad Premium</h3>
-                    <p>Productos de las mejores marcas seleccionados cuidadosamente para garantizar resultados excepcionales.</p>
+    <!-- Content Section — QUÉ OFRECEMOS -->
+    <section class="content-section">
+        <div class="decorative-shape shape-1"></div>
+        <div class="decorative-shape shape-2"></div>
+
+        <!-- Bloque 1: Qué ofrecemos -->
+        <div class="content-grid">
+            <div class="image-card">
+                <img src="{% static 'img/tienda.jpeg' %}" alt="Productos Euphoria"
+                     onerror="this.src='https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&h=500&fit=crop'">
+                <span class="image-badge">Descúbrenos</span>
+                <div class="image-overlay">
+                    <h3>Nuestra Tienda</h3>
+                    <p>Un espacio diseñado para que encuentres todo lo que necesitas</p>
                 </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-user-friends"></i>
-                    </div>
-                    <h3>Atención Personalizada</h3>
-                    <p>Asesoría experta para ayudarte a encontrar los productos perfectos para tu tipo de piel y necesidades.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-heart"></i>
-                    </div>
-                    <h3>Amor Propio</h3>
-                    <p>Promovemos la confianza y el bienestar, ayudándote a realzar tu belleza natural.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <h3>Compra Segura</h3>
-                    <p>Tu seguridad es nuestra prioridad. Garantizamos transacciones 100% seguras y protegidas.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-truck-fast"></i>
-                    </div>
-                    <h3>Entrega Rápida</h3>
-                    <p>Envíos rápidos y seguros para que recibas tus productos en el menor tiempo posible.</p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h3>Experiencia Única</h3>
-                    <p>Una experiencia de compra cercana y satisfactoria que superará tus expectativas.</p>
-                </div>
+                <div class="image-border-line"></div>
             </div>
-        </section>
-    </div>
 
-    <!--incluir sección de ubicación -->
-    {% include 'Secciones/ubicacion.html' %}
-    <!-- commentarios -->
-    {% include 'Secciones/comentarios.html' %}
+            <div class="text-card">
+                <span class="section-number">01 — Qué ofrecemos</span>
+                <h2><span>Todo lo que tu piel y cabello necesitan</span></h2>
+                <div class="divider"></div>
+                <p>
+                    En Euphoria encontrarás una selección cuidada de productos de belleza
+                    y cuidado personal: desde skincare y maquillaje hasta tratamientos capilares
+                    y fragancias. Cada producto ha sido elegido bajo un criterio claro —
+                    <strong>que funcione de verdad.</strong>
+                </p>
+                <p>
+                    No vendemos de todo. Vendemos lo que realmente vale la pena. Eso significa
+                    marcas probadas, fórmulas con resultados visibles y opciones para cada
+                    tipo de piel, tono y necesidad.
+                </p>
+                <a href="{% url 'productos' %}" class="text-cta">Ver todos los productos</a>
+            </div>
+        </div>
 
-    <!-- Incluir footer del sistema -->
-    {% include 'Secciones/footerpag.html' %}
+        <!-- Bloque 2: Por qué somos diferentes -->
+        <div class="content-grid reverse">
+            <div class="image-card">
+                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}"
+                     alt="Atención personalizada"
+                     onerror="this.src='https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?q=80&w=1200&h=500&fit=crop'">
+                <span class="image-badge">Experiencia</span>
+                <div class="image-overlay">
+                    <h3>Asesoría real</h3>
+                    <p>No estás sola eligiendo — te acompañamos en cada paso</p>
+                </div>
+                <div class="image-border-line"></div>
+            </div>
 
-    <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        // Smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            });
+            <div class="text-card">
+                <span class="section-number">02 — Por qué somos diferentes</span>
+                <h2><span>Asesoría que sí resuelve, no que solo vende</span></h2>
+                <div class="divider"></div>
+                <p>
+                    Sabemos que hay miles de productos y que elegir puede ser abrumador.
+                    Por eso en Euphoria no te dejamos sola. Nuestro equipo te orienta
+                    con honestidad — sin empujarte a comprar lo más caro, sino
+                    <strong>lo que de verdad te va a funcionar.</strong>
+                </p>
+                <p>
+                    Ya sea que busques una rutina básica o quieras explorar nuevos productos,
+                    te ayudamos a encontrarlo rápido, sin perder tiempo ni dinero en
+                    experimentos innecesarios.
+                </p>
+                <a href="https://wa.me/573204690878" class="text-cta">Pedir asesoría ahora</a>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Sección de Valores — REDISEÑADA -->
+    <section class="values-section">
+        <div class="values-header">
+            <span class="values-eyebrow">Lo que nos mueve</span>
+            <h2 class="values-title">Tres cosas que nunca negociamos</h2>
+            <p class="values-subtitle">
+                Detrás de cada producto que ofrecemos hay una promesa real para ti.
+            </p>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3>Honestidad ante todo</h3>
+                <p>Si un producto no es para ti, te lo decimos. Preferimos que confíes en nosotros
+                    a largo plazo que venderte algo que no necesitas hoy.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h3>Solo lo que funciona</h3>
+                <p>Cada producto que llega a nuestro catálogo pasa por un filtro de calidad.
+                    Nada de relleno — solo fórmulas probadas con ingredientes que realmente actúan.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Tu bienestar, el centro</h3>
+                <p>No vendemos la idea de ser perfecta. Vendemos herramientas para que
+                    te sientas bien contigo misma, en tu propio ritmo y a tu manera.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Features Section — REDISEÑADA: POR QUÉ ELEGIRNOS -->
+    <section class="features-section">
+        <div class="features-header">
+            <span class="features-eyebrow">Razones concretas</span>
+            <h2 class="features-title">¿Por qué elegir Euphoria?</h2>
+            <p class="features-subtitle">
+                No te pedimos que confíes ciegamente — aquí tienes motivos reales.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <h3>Marcas que valen la pena</h3>
+                <p>Trabajamos con marcas reconocidas y emergentes que han demostrado resultados.
+                    Nada de productos genéricos o de relleno en nuestro catálogo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Alguien que sabe responder</h3>
+                <p>¿Tienes piel sensible? ¿No sabes qué tono elegir? Nuestro equipo
+                    te responde con conocimiento, no con frases de catálogo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Sin presión, sin filtros falsos</h3>
+                <p>Creemos en la belleza real. Aquí no te vendemos inseguridades —
+                    te ayudamos a potenciar lo que ya tienes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Compra sin sustos</h3>
+                <p>Pago seguro, productos originales y un proceso de compra claro
+                    de principio a fin. Sin letra pequeña ni sorpresas.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-truck-fast"></i>
+                </div>
+                <h3>Lo recibes rápido</h3>
+                <p>Enviamos rápido para que no esperes más de lo necesario.
+                    Porque cuando quieres un producto, lo quieres ya.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-rotate-left"></i>
+                </div>
+                <h3>Respaldo postventa</h3>
+                <p>Si algo no está bien, lo solucionamos. Estamos contigo
+                    también después de la compra, no solo antes.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Wrapper para Ubicación y Comentarios -->
+    <section class="location-comments-wrapper">
+
+        <div class="section-header">
+            <h2>Visítanos y vive la experiencia Euphoria</h2>
+            <p>Estamos en Sogamoso, Boyacá — cerca de ti, listos para atenderte.</p>
+        </div>
+
+        <!-- Información rápida -->
+        <div class="info-cards">
+            <div class="info-item">
+                <h4>Horario</h4>
+                <p>Lunes a Sábado<br>9:00 AM – 7:00 PM</p>
+            </div>
+
+            <div class="info-item">
+                <h4>Ubicación</h4>
+                <p>Sogamoso, Boyacá</p>
+            </div>
+
+            <div class="info-item atencion">
+                <h4>Atención</h4>
+                <p>Asesoría personalizada</p>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="location-comments-grid">
+            <div class="location-box">
+                {% include 'Secciones/ubicacion.html' %}
+            </div>
+            <div class="comments-box">
+                {% include 'Secciones/comentarios.html' %}
+            </div>
+        </div>
+
+        <a href="https://wa.me/573204690878" class="btn-contact">
+            Contáctanos por WhatsApp
+        </a>
+
+    </section>
+
+</div>
+
+<!-- Incluir footer del sistema -->
+{% include 'Secciones/footerpag.html' %}
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({behavior: 'smooth', block: 'start'});
+            }
         });
+    });
 
-        // Intersection Observer para animaciones
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, { threshold: 0.1 });
-
-        document.querySelectorAll('.feature-card, .text-card, .image-card').forEach(el => {
-            observer.observe(el);
+    // Intersection Observer para animaciones
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
         });
-    </script>
+    }, {threshold: 0.1});
+
+    document.querySelectorAll('.feature-card, .text-card, .image-card').forEach(el => {
+        observer.observe(el);
+    });
+</script>
 </body>
 </html>
-

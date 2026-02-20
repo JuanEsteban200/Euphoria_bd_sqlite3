@@ -2852,7 +2852,7 @@ def exportar_vendedores_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID vendedor', 'Nombre completo', 'Tipo documento', 'Numero documento', 'Direccion', 'Telefono', 'Estado']]
+    data = [['ID', 'Nombre completo', 'Tipo doc', 'Numero doc', 'Direccion', 'Telefono', 'Estado']]
 
     for v in Vendedor.objects.all():
         data.append([
@@ -2870,9 +2870,9 @@ def exportar_vendedores_pdf(request):
         1.5 * inch,
         1.0 * inch,
         1.2 * inch,
-        1.4 * inch,
+        2.0 * inch,
         1.0 * inch,
-        1.0 * inch,
+        0.6 * inch,
     ]
 
     table = Table(data, colWidths=col_widths, repeatRows=1)
@@ -3591,7 +3591,7 @@ def exportar_ventas_pdf(request):
         print(f"❌ ERROR en PDF de ventas: {e}")
         traceback.print_exc()
         
-        response = HttpResponse(pdf, content_type='application/pdf')
+        response = HttpResponse(content_type='application/pdf')
         response['Content-Disposition'] = 'attachment; filename="error_ventas.pdf"'
         
         return response
