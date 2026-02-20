@@ -208,7 +208,7 @@ table {
   font-family: inherit;
   font-size: 14px;
   font-weight: bold;
-  padding: 0.6em 1.5em;
+  padding: 0.7em 1.5em;
   transition: scale 0.2s ease;
 }
 
@@ -217,6 +217,18 @@ table {
   background-size: 100% auto;
   -webkit-animation: pulse 2s infinite;
   animation: pulse512 1.5s infinite;
+}
+
+/* Para móviles muy pequeños */
+@media (max-width: 480px) {
+  .export-buttons {
+    flex-direction: column;
+  }
+  
+  .btn.btn-primary.btn-sm {
+    width: 99%;
+    text-align: center;
+  }
 }
 
 @keyframes pulse512 {
@@ -840,11 +852,6 @@ table.dataTable tbody tr:has(td.dataTables_empty):hover {
   transform: none;
   box-shadow: none;
   background: transparent;
-}
-
-/* Evita expansión horizontal inesperada en tablas sin filas */
-table.dataTable,
-.table {
 }
 
 /* Responsive */

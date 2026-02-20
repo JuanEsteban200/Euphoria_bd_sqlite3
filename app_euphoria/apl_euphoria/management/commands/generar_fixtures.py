@@ -18,10 +18,10 @@ class Command(BaseCommand):
         parser.add_argument('--clientes', type=int, default=20, help='Número de clientes a crear')
         parser.add_argument('--admins', type=int, default=2, help='Número de administradores a crear')
         parser.add_argument('--vendedores', type=int, default=3, help='Número de vendedores a crear')
-        parser.add_argument('--categorias', type=int, default=5, help='Número de categorías a crear')
-        parser.add_argument('--marcas', type=int, default=5, help='Número de marcas a crear')
+        parser.add_argument('--categorias', type=int, default=8, help='Número de categorías a crear')
+        parser.add_argument('--marcas', type=int, default=8, help='Número de marcas a crear')
         parser.add_argument('--productos', type=int, default=30, help='Número de productos a crear')
-        parser.add_argument('--proveedores', type=int, default=5, help='Número de proveedores a crear')
+        parser.add_argument('--proveedores', type=int, default=8, help='Número de proveedores a crear')
         parser.add_argument('--compras', type=int, default=20, help='Número de compras a crear')
         parser.add_argument('--promociones', type=int, default=10, help='Número de promociones a crear')
 

@@ -7,7 +7,8 @@ from apl_euphoria.forms import VentaForm, DetalleVentaForm
 from django.contrib import messages
 from django.forms import inlineformset_factory
 from django.core.serializers.json import DjangoJSONEncoder
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from apl_euphoria.models import DetalleVenta
 import json
 from django.utils import timezone
 from apl_euphoria.models import PagoNuevo, Cliente
@@ -70,10 +71,31 @@ def _obtener_cliente_por_venta(venta):
             return pedido_web.cliente
 
         # 3) fallback: crear o usar un cliente invitado (único)
+        # CORRECCIÓN: Buscar por user__email en lugar de email directamente
+        from django.contrib.auth.models import User
         invitado_email = 'invitado@euphoria.local'
+
+        # Primero buscar si existe un usuario con ese email
+        user_invitado = User.objects.filter(email=invitado_email).first()
+
+        if not user_invitado:
+            # Crear usuario invitado si no existe
+            user_invitado = User.objects.create_user(
+                username='cliente_invitado_generico',
+                email=invitado_email,
+                first_name='Cliente',
+                last_name='Invitado'
+            )
+
+        # Buscar o crear el cliente asociado al usuario
         cliente_invitado, created = Cliente.objects.get_or_create(
-            email=invitado_email,
-            defaults={'nombre_completo': 'Cliente Invitado', 'numero_telefono': ''}
+            user=user_invitado,
+            defaults={
+                'nombre_completo': 'Cliente Invitado',
+                'Tipo_documento': '',
+                'numero_documento': None,
+                'numero_telefono': '0000000000'
+            }
         )
         return cliente_invitado
     except Exception as e:
@@ -83,84 +105,96 @@ def _obtener_cliente_por_venta(venta):
 
 def generar_factura_automatica(venta, request=None):
     """
-    Función reutilizable para generar factura automática cuando una venta se marca como pagada
-    (modificada para tolerar atributos 'total' o 'total_venta')
+    Función para generar factura automática - VERSIÓN CORREGIDA
+
     """
+    from apl_euphoria.models import DetalleVenta
     try:
-        # Evitar crear facturas duplicadas: si ya existe una factura para esta venta, devolverla
+        print(f"🔍 INICIANDO FACTURA PARA VENTA ID: {venta.id_venta}")
+
+        # Refrescar desde BD
+        venta.refresh_from_db()
+        total_venta = venta.total
+        print(f"💰 Total en BD: {total_venta}")
+
+        # 🔥 CORRECCIÓN: Si el total es 0, calcular desde detalles
+        if total_venta <= 0:
+            print(f"⚠️ Total es 0, calculando desde detalles...")
+            from apl_euphoria.models import DetalleVenta
+            detalles = DetalleVenta.objects.filter(venta=venta)
+            total_calculado = Decimal('0.00')
+            for d in detalles:
+                total_calculado += d.subtotal
+                print(f"  - Producto: {d.producto.nombre}, Subtotal: {d.subtotal}")
+
+            if total_calculado > 0:
+                total_venta = total_calculado
+                print(f"✅ Total calculado desde detalles: {total_venta}")
+                # Actualizar la venta
+                venta.total = total_venta
+                venta.save()
+                print(f"✅ Venta actualizada con total: {venta.total}")
+
+        # Evitar duplicados
         factura_existente = Factura.objects.filter(venta=venta).first()
         if factura_existente:
-            # No notificar al usuario aquí; registrar en logs para auditoría
-            logger.info("Ya existe la factura %s para la venta #%s",
-                        getattr(factura_existente, 'numero_factura', 'N/A'), getattr(venta, 'id_venta', 'N/A'))
+            print(f"⚠️ Factura ya existe: {factura_existente.numero_factura} con total {factura_existente.total}")
+            # 🔥 CORRECCIÓN: Si la factura existente tiene total 0 pero la venta tiene total > 0, corregirla
+            if factura_existente.total == 0 and total_venta > 0:
+                print(f"⚠️ Corrigiendo factura existente de 0 a {total_venta}")
+                factura_existente.total = total_venta
+                factura_existente.subtotal = total_venta
+                factura_existente.save()
+                print(f"✅ Factura corregida: {factura_existente.numero_factura} - Total: {factura_existente.total}")
             return factura_existente
-
-        # total seguro: soporta 'total' o 'total_venta'
-        total_val = getattr(venta, 'total', None)
-        if total_val is None:
-            total_val = getattr(venta, 'total_venta', Decimal('0.00'))
-
-        # Evitar división por cero / asegurar Decimal
-        try:
-            subtotal = Decimal(total_val) / Decimal('1.19') if total_val else Decimal('0.00')
-        except Exception:
-            subtotal = Decimal('0.00')
 
         # Obtener datos del cliente
         cliente = venta.id_cliente
-        nombre_cliente = cliente.nombre_completo if cliente else "Cliente no registrado"
+        nombre_cliente = cliente.nombre_completo if cliente else "Consumidor Final"
+        email = cliente.email if cliente and hasattr(cliente, 'email') else ""
+        identificacion = cliente.numero_documento if cliente and hasattr(cliente, 'numero_documento') else ""
 
-        # Intentar obtener email de diferentes formas
-        email = None
-        if cliente:
-            if hasattr(cliente, 'email') and cliente.email:
-                email = cliente.email
-            elif hasattr(cliente, 'user') and cliente.user and hasattr(cliente.user, 'email'):
-                email = cliente.user.email
-
-        # Intentar obtener identificación
-        identificacion = ""
-        if cliente:
-            if hasattr(cliente, 'identificacion') and cliente.identificacion:
-                identificacion = cliente.identificacion
-            elif hasattr(cliente, 'numero_documento'):
-                identificacion = cliente.numero_documento
-
-        # Generar número de factura secuencial
-        ultima_factura = Factura.objects.order_by('-id').first()
-        if ultima_factura and ultima_factura.numero_factura:
+        # Generar número
+        ultima = Factura.objects.order_by('-id').first()
+        if ultima and ultima.numero_factura:
             try:
-                # Extraer número de formato FACT-0001
-                ultimo_numero = int(ultima_factura.numero_factura.split('-')[1])
-                nuevo_numero = f"FACT-{ultimo_numero + 1:04d}"
+                if '-' in ultima.numero_factura:
+                    num = int(ultima.numero_factura.split('-')[1]) + 1
+                    numero = f"FACT-{num:04d}"
+                else:
+                    numero = f"FACT-{Factura.objects.count() + 1:04d}"
             except (IndexError, ValueError):
-                nuevo_numero = f"FACT-{Factura.objects.count() + 1:04d}"
+                numero = f"FACT-{Factura.objects.count() + 1:04d}"
         else:
-            nuevo_numero = "FACT-0001"
+            numero = "FACT-0001"
 
-        # Crear la factura
+        print(f"📄 Creando factura {numero} con total: {total_venta}")
+
+        # Crear factura
         factura = Factura.objects.create(
             venta=venta,
-            numero_factura=nuevo_numero,
+            numero_factura=numero,
             nombre_cliente=nombre_cliente,
             identificacion=identificacion,
             email=email,
-            subtotal=subtotal,
-            impuesto=(Decimal(total_val) - subtotal) if total_val else Decimal('0.00'),
-            total=Decimal(total_val) if total_val else Decimal('0.00'),
+            subtotal=total_venta,
+            impuesto=Decimal('0.00'),
+            total=total_venta,
             fecha_emision=timezone.now(),
-            estado='enviada' if not venta.id_pedido_web else 'no_enviada'
+            estado='completada'
         )
 
+        print(f"✅ FACTURA {numero} CREADA - Total: {factura.total}")
+
         if request:
-            messages.info(request, f'Factura {nuevo_numero} generada automáticamente para venta #{venta.id_venta}')
+            messages.info(request, f'Factura {numero} generada con total ${total_venta}')
 
         return factura
 
     except Exception as e:
-        if request:
-            messages.error(request, f'Error al generar factura automática: {str(e)}')
-        print(f"Error generando factura automática: {e}")
+        print(f"❌ ERROR EN generar_factura_automatica: {e}")
+        import traceback
+        traceback.print_exc()
         return None
 
 
@@ -171,11 +205,11 @@ class VentaListView(ListView):
     paginate_by = 10
 
     def get_paginate_by(self, queryset):
-        per_page = self.request.GET.get('per_page', '10')
+        per_page = self.request.GET.get('per_page', '8')
         try:
             return int(per_page)
-        except ValueError:
-            return 10
+        except (ValueError, TypeError):
+            return 8
 
     def get_queryset(self):
         queryset = self.model.objects.select_related(
@@ -315,7 +349,8 @@ class VentaListView(ListView):
         context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
         context['filter_estado_pago'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
-        context['per_page'] = self.request.GET.get('per_page', '10')
+        # Pasar per_page como string para que las comparaciones en plantilla funcionen correctamente
+        context['per_page'] = str(self.request.GET.get('per_page', '8'))
         context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
         context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
 
@@ -418,6 +453,7 @@ class VentaCreateView(CreateView):
         return self.render_to_response(context)
 
     def _procesar_venta_presencial(self, form):
+        from apl_euphoria.models import DetalleVenta
         detalles_data_json = self.request.POST.get('detalles_data')
         if not detalles_data_json:
             messages.error(self.request, 'Debe agregar productos a la venta.')
@@ -435,6 +471,7 @@ class VentaCreateView(CreateView):
                 venta.id_pedido_web = None
                 venta.total = Decimal('0.00')
                 venta.save()
+                print(f"📌 Venta creada (sin total aún): ID {venta.id_venta}")
 
                 total_calculado = Decimal('0.00')
                 for detalle_data in detalles_data:
@@ -453,13 +490,55 @@ class VentaCreateView(CreateView):
                     total_calculado += detalle.subtotal
                     producto.cantidades -= detalle_data['cantidad']
                     producto.save()
+                    print(f"  + Producto: {producto.nombre}, Subtotal: {detalle.subtotal}")
 
                 venta.total = total_calculado
                 venta.save()
+                print(f"💰 Total calculado y guardado: {venta.total}")
 
-                # ======= NUEVO: GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
+                # ======= GENERAR FACTURA Y REGISTRAR PAGO SI LA VENTA ES PAGADA =======
                 if venta.estado_pago == 'PA':  # PA = Pagado
+                    print(f"🚨 PASO 1: Venta {venta.id_venta} está PAGADA, total actual: {venta.total}")
+
+                    # 🔥 CORRECCIÓN: Guardar explícitamente y refrescar
+                    venta.save()
+                    venta.refresh_from_db()
+                    print(f"🚨 PASO 2: Después de refresh - Venta {venta.id_venta} tiene total: {venta.total}")
+
+                    # 🔥 CORRECCIÓN: Verificar que el total no sea 0
+                    if venta.total <= 0:
+                        print(f"⚠️ ¡CUIDADO! El total es {venta.total}. Calculando desde detalles...")
+                        # Calcular total desde detalles como respaldo
+                        from apl_euphoria.models import DetalleVenta
+                        detalles_verificacion = DetalleVenta.objects.filter(venta=venta)
+                        total_desde_detalles = Decimal('0.00')
+                        for d in detalles_verificacion:
+                            total_desde_detalles += d.subtotal
+                            print(f"    - {d.producto.nombre}: {d.subtotal}")
+
+                        if total_desde_detalles > 0:
+                            venta.total = total_desde_detalles
+                            venta.save()
+                            print(f"✅ Total corregido desde detalles: {venta.total}")
+
+                    print(f"🚨 PASO 3: Llamando a generar_factura_automatica...")
                     factura_generada = generar_factura_automatica(venta, self.request)
+
+                    if factura_generada:
+                        print(
+                            f"🚨 PASO 4: ¡FACTURA CREADA! ID: {factura_generada.id}, Número: {factura_generada.numero_factura}, Total: {factura_generada.total}")
+
+                        # 🔥 CORRECCIÓN: Verificar que la factura tenga el total correcto
+                        if factura_generada.total != venta.total:
+                            print(
+                                f"⚠️ ¡ERROR! La factura tiene total {factura_generada.total} pero la venta tiene {venta.total}")
+                            # Corregir la factura
+                            factura_generada.total = venta.total
+                            factura_generada.subtotal = venta.total
+                            factura_generada.save()
+                            print(f"✅ Factura corregida a {factura_generada.total}")
+                    else:
+                        print(f"🚨 PASO 4: ¡ERROR! factura_generada es None")
 
                     # Ejecutar creación de pago y envío de correo SOLO después del commit
                     def _post_commit_pago_y_mail():
@@ -500,14 +579,21 @@ class VentaCreateView(CreateView):
                             logger.exception("Error en post-commit pago y correo venta: %s", e)
 
                     transaction.on_commit(_post_commit_pago_y_mail)
+                else:
+                    print(
+                        f"⚠️ Venta {venta.id_venta} NO está pagada (estado: {venta.estado_pago}) - No se genera factura")
                 # ============================================================
 
             messages.success(self.request, 'Venta creada exitosamente.')
             return HttpResponseRedirect(self.success_url)
 
         except Exception as e:
+            print(f"❌ ERROR EN _procesar_venta_presencial: {str(e)}")
+            import traceback
+            traceback.print_exc()
             messages.error(self.request, f'Error al crear la venta: {str(e)}')
             return self.form_invalid(form)
+
 
     def _procesar_venta_pedido(self, form):
         try:
@@ -610,6 +696,18 @@ class VentaUpdateView(UpdateView):
         context['titulo'] = f'Editar Venta #{self.object.id_venta}'
         context['es_venta_pedido'] = bool(self.object.id_pedido or self.object.id_pedido_web)
 
+        # Añadir información sobre el cliente para mostrar en el template
+        context['cliente_display'] = None
+        context['tiene_cliente_real'] = False  # Flag para saber si tiene cliente real
+
+        if self.object.id_cliente:
+            context['cliente_display'] = self.object.id_cliente.nombre_completo
+            context['tiene_cliente_real'] = True
+        elif not context['es_venta_pedido']:
+            # Si es venta presencial sin cliente, generar nombre random para mostrar
+            context['cliente_display'] = generar_nombre_random()
+            context['tiene_cliente_real'] = False
+
         # === MODIFICACIÓN: Personalizar labels del formulario ===
         if 'form' in context and context['form']:
             form = context['form']
@@ -618,6 +716,10 @@ class VentaUpdateView(UpdateView):
                 form.fields['id_vendedor'].label = 'Vendedor'
             if 'id_cliente' in form.fields:
                 form.fields['id_cliente'].label = 'Cliente'
+                # Si no tiene cliente real, cambiar el empty_label para mostrar el nombre generado
+                if not context['tiene_cliente_real'] and not context['es_venta_pedido']:
+                    form.fields[
+                        'id_cliente'].empty_label = f"Cliente Ocasional (mostrado como: {context['cliente_display']})"
             if 'id_pedido' in form.fields:
                 form.fields['id_pedido'].label = 'Pedido'
             if 'metodo_pago' in form.fields:

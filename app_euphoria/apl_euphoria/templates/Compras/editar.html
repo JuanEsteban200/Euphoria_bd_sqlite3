@@ -1,46 +1,169 @@
 {% extends "body.html" %}
-
 {% load widget_tweaks %}
-
 {% load static %}
-{% block content %}
+
+{% block title %}Editar Compra - Euphoria{% endblock %}
+
+{% block extra_head %}
 <link rel="stylesheet" href="{% static 'formularioscss/editar.css' %}">
+<style>
+.form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.form-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.bg-readonly {
+    background-color: #e9ecef !important;
+    cursor: not-allowed !important;
+}
+
+.botones-container button,
+.botones-container .btn,
+button[type="submit"],
+.btn-primary,
+.btn-secondary,
+.btn-agregar {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 9999 !important;
+}
+
+.botones-container {
+    margin-top: 20px;
+    position: relative;
+    z-index: 10000 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> EDITAR COMPRA</h2>
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
-  <form method="post" id="compraForm">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    {% for field in form %}
-      <div class="mb-3">
-        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
-        {% if field.errors %}
-          <div class="text-danger small">{{ field.errors }}</div>
-        {% endif %}
-      </div>
-    {% endfor %}
-    <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
-      <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
-    </div>
-  </form>
+    <h2><i class="fas fa-edit"></i> {{ titulo|default:"EDITAR COMPRA" }}</h2>
+
+    <form method="post" id="compraForm" novalidate>
+        {% csrf_token %}
+
+        <div class="form-section">
+            {{ form.non_field_errors }}
+
+            <div class="row">
+              {% for field in form %}
+                <div class="col-md-6 mb-3 campo-formulario">
+                  <label for="{{ field.id_for_label }}" class="form-label">
+                    <strong>{{ field.label }}</strong>
+                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                  </label>
+                  {{ field|add_class:'form-control' }}
+                  {% if field.help_text %}
+                    <small class="text-muted">{{ field.help_text }}</small>
+                  {% endif %}
+                  {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+        </div>
+
+        <div class="botones-container">
+            <button type="submit" class="btn btn-primary btn-agregar" id="btn-guardar">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-    {{ block.super }} {# ¡IMPORTANTE! Esto hereda los scripts de body.html, incluyendo {{ form.media.js }} #}
-
+    {{ block.super }}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-       
+    document.addEventListener('DOMContentLoaded', function() {
+        // ===== BLOQUEAR FECHA COMPLETAMENTE =====
+        const fechaInput = document.querySelector('input[name="fecha_compra"]');
+        if (fechaInput && fechaInput.value) {
+            fechaInput.setAttribute('readonly', 'readonly');
+            fechaInput.classList.add('bg-readonly');
+            fechaInput.style.backgroundColor = '#e9ecef';
+            fechaInput.style.cursor = 'not-allowed';
+
+            fechaInput.addEventListener('keydown', (e) => e.preventDefault());
+            fechaInput.addEventListener('click', (e) => e.preventDefault());
+        }
+
+        // ===== VALIDACIÓN PARA CANTIDAD =====
+        const cantidadInput = document.querySelector('input[name="cantidad"]');
+        if (cantidadInput) {
+            cantidadInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (parseInt(this.value) < 1 && this.value !== '') {
+                    this.value = '1';
+                }
+            });
+
+            cantidadInput.addEventListener('keydown', function(e) {
+                if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+' || e.key === '.') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // ===== VALIDACIÓN PARA PRECIO UNITARIO =====
+        const precioInput = document.querySelector('input[name="precio_unitario"]');
+        if (precioInput) {
+            precioInput.addEventListener('input', function(e) {
+                let value = this.value.replace(/[eE\-\+]/g, '');
+                if (parseFloat(value) < 0) {
+                    value = '0';
+                }
+                this.value = value;
+            });
+
+            precioInput.addEventListener('keydown', function(e) {
+                if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+') {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // ===== ASEGURAR QUE BOTONES FUNCIONEN =====
+        document.querySelectorAll('button, .btn').forEach(btn => {
+            btn.style.pointerEvents = 'auto';
+            btn.style.cursor = 'pointer';
+        });
+
+        // ===== VALIDACIÓN ANTES DE ENVIAR =====
+        const formCompra = document.getElementById('compraForm');
+        if (formCompra) {
+            formCompra.addEventListener('submit', function(e) {
+                const cantidad = cantidadInput ? parseInt(cantidadInput.value) : 0;
+                if (!cantidad || cantidad < 1) {
+                    e.preventDefault();
+                    Swal.fire('Error', 'La cantidad debe ser un número entero mayor a 0', 'error');
+                    return false;
+                }
+
+                const precio = precioInput ? parseFloat(precioInput.value) : 0;
+                if (precio < 0) {
+                    e.preventDefault();
+                    Swal.fire('Error', 'El precio unitario no puede ser negativo', 'error');
+                    return false;
+                }
+            });
+        }
+    });
     </script>
 {% endblock %}
-
-

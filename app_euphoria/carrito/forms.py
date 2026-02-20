@@ -3,6 +3,7 @@ from django.core.validators import RegexValidator
 from .models import PedidoCarrito
 
 
+
 class CheckoutForm(forms.ModelForm):
     METODOS_PAGO = [
         ('CO', 'Contraentrega (pago al recibir)'),
@@ -39,16 +40,16 @@ class CheckoutForm(forms.ModelForm):
         required=True
     )
 
-    # 🔹 NUEVO: Validación personalizada para el teléfono
+    # 🔹 CORREGIDO: Validación personalizada para el teléfono SIN CEROS POR DEFECTO
     telefono = forms.CharField(
         max_length=15,
         widget=forms.TextInput(attrs={
             'class': 'form-control',
             'placeholder': 'Ej: 3001234567 o 6041234567',
             'required': True,
-            'pattern': '[0-9]*',  # HTML5 validation
+            'pattern': '[0-9]*',
             'title': 'Solo se permiten números',
-            'inputmode': 'numeric'  # Mejor teclado en móviles
+            'inputmode': 'numeric'
         }),
         label="Teléfono *",
         validators=[
@@ -56,10 +57,11 @@ class CheckoutForm(forms.ModelForm):
                 regex=r'^[0-9]{7,15}$',
                 message='El teléfono debe contener solo números (7-15 dígitos)'
             )
-        ]
+        ],
+        required=True
     )
 
-    # 🔹 NUEVO: Validación personalizada para el email
+    # 🔹 Validación personalizada para el email
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
@@ -119,8 +121,6 @@ class CheckoutForm(forms.ModelForm):
 
         labels = {
             'nombre_completo': 'Nombre Completo',
-            'telefono': 'Teléfono',
-            'email': 'Correo Electrónico',
             'direccion': 'Dirección Principal',
             'direccion_secundaria': 'Dirección Secundaria (opcional)',
             'codigo_postal': 'Código Postal',
@@ -490,13 +490,10 @@ class CheckoutForm(forms.ModelForm):
                                                                                       departamentos_ordenados]
 
         # 🔹 CORRECCIÓN: Cargar municipios SIEMPRE que haya un departamento seleccionado
-        # Primero verificar si hay datos en el formulario (POST)
         if self.data and 'departamento' in self.data:
             departamento_seleccionado = self.data.get('departamento')
-        # Si no, verificar si hay datos iniciales
         elif self.initial and 'departamento' in self.initial:
             departamento_seleccionado = self.initial.get('departamento')
-        # Si no, verificar si hay una instancia (edición)
         elif self.instance and self.instance.departamento:
             departamento_seleccionado = self.instance.departamento
         else:
@@ -514,13 +511,37 @@ class CheckoutForm(forms.ModelForm):
             self.fields['municipio'].choices = [('', 'Primero seleccione un departamento')]
             self.fields['municipio'].widget.attrs['disabled'] = True
 
-    # 🔹 VALIDACIÓN PERSONALIZADA PARA MUNICIPIO
+    def clean_telefono(self):
+        """⭐ CORREGIDO: Evita retornar None o ceros por defecto"""
+        telefono = self.cleaned_data.get('telefono')
+
+        # Si está vacío o es None, retornar cadena vacía
+        if not telefono:
+            raise forms.ValidationError('El teléfono es obligatorio.')
+
+        # Remover espacios, guiones, paréntesis
+        telefono_limpio = ''.join(c for c in str(telefono) if c.isdigit())
+
+        # ⭐ VERIFICAR SI SON SOLO CEROS (problema común)
+        if telefono_limpio == '0' * len(telefono_limpio):
+            raise forms.ValidationError('Por favor ingresa un número de teléfono válido.')
+
+        # Validar longitud
+        if len(telefono_limpio) < 7 or len(telefono_limpio) > 15:
+            raise forms.ValidationError('El teléfono debe tener entre 7 y 15 dígitos.')
+
+        # Validar que comience con un código válido para Colombia
+        if not (telefono_limpio.startswith('3') or
+                (telefono_limpio[0] in '12345678' and len(telefono_limpio) <= 10)):
+            raise forms.ValidationError('Número de teléfono no válido para Colombia.')
+
+        return telefono_limpio
+
     def clean_municipio(self):
         municipio = self.cleaned_data.get('municipio')
         departamento = self.cleaned_data.get('departamento')
 
         if departamento and municipio:
-            # Verificar que el municipio pertenece al departamento
             municipios_validos = self.departamentos_municipios.get(departamento, [])
             if municipio not in municipios_validos:
                 raise forms.ValidationError(
@@ -529,37 +550,13 @@ class CheckoutForm(forms.ModelForm):
 
         return municipio
 
-    # 🔹 NUEVO: Validación personalizada para el teléfono
-    def clean_telefono(self):
-        telefono = self.cleaned_data.get('telefono')
-
-        if telefono:
-            # Remover espacios, guiones, paréntesis
-            telefono_limpio = ''.join(c for c in telefono if c.isdigit())
-
-            # Validar longitud
-            if len(telefono_limpio) < 7 or len(telefono_limpio) > 15:
-                raise forms.ValidationError('El teléfono debe tener entre 7 y 15 dígitos.')
-
-            # Validar que comience con un código válido para Colombia
-            # Códigos de celular: 3[0-9]{9}
-            # Códigos fijos: [1-8][0-9]{6,7}
-            if not (telefono_limpio.startswith('3') or
-                    (telefono_limpio[0] in '12345678' and len(telefono_limpio) <= 10)):
-                raise forms.ValidationError('Número de teléfono no válido para Colombia.')
-
-        return telefono_limpio if telefono else telefono
-
-    # 🔹 NUEVO: Validación personalizada para el email
     def clean_email(self):
         email = self.cleaned_data.get('email')
 
         if email:
-            # Validar formato básico
             if '@' not in email or '.' not in email.split('@')[1]:
                 raise forms.ValidationError('Por favor ingresa un correo electrónico válido.')
 
-            # Validar que no sea un dominio temporal o inválido
             dominios_invalidos = ['example.com', 'test.com', 'mailinator.com', 'tempmail.com']
             dominio = email.split('@')[1].lower()
 
@@ -568,7 +565,6 @@ class CheckoutForm(forms.ModelForm):
 
         return email
 
-    # 🔹 Para compatibilidad con datos antiguos
     @property
     def ciudad(self):
         return self.cleaned_data.get('municipio', '')

@@ -604,16 +604,36 @@ def checkout(request):
     for item in items:
         print(f"  - {item.producto.nombre} x {item.cantidad} = ${item.get_subtotal()}")
 
-    # Validar que existe un cliente asociado
+        # Validar que existe un cliente asociado o crear uno temporal para ADMIN/VENDEDOR
     try:
         cliente = Cliente.objects.get(user=request.user)
         print(f"Cliente: {cliente.nombre_completo}")
     except Cliente.DoesNotExist:
-        print("ERROR: Cliente no encontrado")
-        messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
-        return redirect('index')
+        # Verificar si el usuario es ADMIN o VENDEDOR
+        from customlogin.models import UserRole
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                # Crear un cliente temporal para ADMIN/VENDEDOR si quieren hacer una compra de prueba
+                cliente, created = Cliente.objects.get_or_create(
+                    user=request.user,
+                    defaults={
+                        'nombre_completo': request.user.get_full_name() or request.user.username,
+                        'Tipo_documento': 'CC',
+                        'numero_documento': f"ADMIN-{request.user.id}",
+                        'numero_telefono': '0000000000',
+                    }
+                )
+                if created:
+                    messages.info(request, 'Se ha creado un perfil temporal para realizar la compra')
+            else:
+                messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
+                return redirect('index')
+        except UserRole.DoesNotExist:
+            messages.error(request, 'Debes completar tu perfil antes de realizar una compra')
+            return redirect('index')
 
-    # ⭐ BUSCAR PEDIDO PENDIENTE CON COMPROBANTE
+    # ⭐ BUSCAR PEDIDO PENDIENTE CON O SIN COMPROBANTE
     pedido_pendiente = PedidoCarrito.objects.filter(
         cliente__user=request.user,
         estado_pago='pendiente_aprobacion'
@@ -623,23 +643,18 @@ def checkout(request):
     if pedido_pendiente:
         print(f"Tiene comprobante: {pedido_pendiente.comprobante}")
 
-    # ⭐ SI HAY PEDIDO PENDIENTE PERO YA FUE CONFIRMADO (estado != pendiente_aprobacion), ELIMINAR DE LA SESIÓN
-    if pedido_pendiente and pedido_pendiente.estado_pago != 'pendiente_aprobacion':
-        pedido_pendiente = None
-
-    # Verificar si el carrito está vacío
+    # Verificar si el carrito está vacío Y no hay pedido pendiente
     if items.count() == 0 and not pedido_pendiente:
         messages.warning(request, 'Tu carrito está vacío')
         return redirect('carrito:ver_carrito')
 
     # ====== PREPARAR ITEMS PARA LA PLANTILLA ======
-    # ⭐¡IMPORTANTE! SIEMPRE USAR ITEMS DEL CARRITO CUANDO NO HAY PEDIDO PENDIENTE CON COMPROBANTE
     items_para_template = []
     total_para_template = 0
 
-    if pedido_pendiente and pedido_pendiente.comprobante:
-        # ⭐ CASO 1: Hay pedido pendiente con comprobante (ya subió comprobante)
-        print(f"CASO 1: Usando detalles del pedido pendiente: {pedido_pendiente.detalles.count()} productos")
+    if pedido_pendiente:
+        # ⭐ SIEMPRE usar items del pedido pendiente si existe
+        print(f"USANDO ITEMS DEL PEDIDO PENDIENTE: {pedido_pendiente.detalles.count()} productos")
         detalles = pedido_pendiente.detalles.all().select_related('producto')
 
         for detalle in detalles:
@@ -659,17 +674,11 @@ def checkout(request):
         print(f"Total del pedido pendiente: {total_para_template}")
 
     else:
-        # ⭐ CASO 2: Usuario viene del carrito (NUEVO PEDIDO o pedido sin comprobante)
-        print(f"CASO 2: Usando items del carrito: {items.count()} productos")
-        items_para_template = list(items)  # Convertir QuerySet a lista de ItemCarrito
+        # ⭐ Usar items del carrito solo si NO hay pedido pendiente
+        print(f"USANDO ITEMS DEL CARRITO: {items.count()} productos")
+        items_para_template = list(items)
         total_para_template = carrito.get_total()
         print(f"Total del carrito: {total_para_template}")
-
-        # Si hay un pedido pendiente pero SIN comprobante, limpiarlo
-        if pedido_pendiente and not pedido_pendiente.comprobante:
-            print("Limpiando pedido pendiente sin comprobante")
-            pedido_pendiente.delete()
-            pedido_pendiente = None
 
     # ====== MANEJO DEL POST ======
     if request.method == 'POST':
@@ -718,7 +727,7 @@ def checkout(request):
                         pedido_pendiente.metodo_pago = metodo_pago
 
                         # ⭐ IMPORTANTE: Cambiar el estado para que no aparezca más como pendiente
-                        pedido_pendiente.estado_pago = 'aprobado'  # o 'completado', dependiendo de tu lógica
+                        pedido_pendiente.estado_pago = 'aprobado'
                         pedido_pendiente.save()
 
                         # Enviar correo con el comprobante
@@ -752,10 +761,7 @@ def checkout(request):
                         pedido = form.save(commit=False)
                         pedido.cliente = cliente
                         pedido.total = carrito.get_total()
-
-                        # 🔹 Asignar el municipio desde el formulario
                         pedido.municipio = form.cleaned_data['municipio']
-
                         pedido.estado_pago = 'pendiente' if metodo_pago == 'CO' else 'pendiente_aprobacion'
                         pedido.save()
 
@@ -821,8 +827,8 @@ def checkout(request):
 
     # ====== GET REQUEST ======
     else:
-        # ⭐ SI HAY PEDIDO PENDIENTE CON COMPROBANTE, USAR SUS DATOS
-        if pedido_pendiente and pedido_pendiente.comprobante:
+        # ⭐ SI HAY PEDIDO PENDIENTE, USAR SUS DATOS (con o sin comprobante)
+        if pedido_pendiente:
             initial_data = {
                 'nombre_completo': pedido_pendiente.nombre_completo,
                 'telefono': pedido_pendiente.telefono,
@@ -831,7 +837,7 @@ def checkout(request):
                 'departamento': pedido_pendiente.departamento,
                 'municipio': pedido_pendiente.municipio,
                 'notas': pedido_pendiente.notas,
-                'metodo_pago': pedido_pendiente.metodo_pago,
+                'metodo_pago': 'TR',  # ⭐ SIEMPRE TRANSFERENCIA si hay pedido pendiente
                 'requiere_factura_fisica': pedido_pendiente.requiere_factura_fisica
             }
         else:
@@ -847,8 +853,8 @@ def checkout(request):
     context = {
         'form': form,
         'carrito': carrito,
-        'items': items_para_template,  # ⭐ SIEMPRE tendrá items (del carrito o del pedido)
-        'total': total_para_template,  # ⭐ SIEMPRE tendrá total
+        'items': items_para_template,
+        'total': total_para_template,
         'cliente': cliente,
         'pedido_pendiente': pedido_pendiente,
     }
@@ -873,6 +879,17 @@ def mis_pedidos(request):
         cliente = Cliente.objects.get(user=request.user)
         pedidos = PedidoCarrito.objects.filter(cliente=cliente).prefetch_related('detalles__producto')
     except Cliente.DoesNotExist:
+        # Si no tiene cliente, mostrar mensaje informativo
+        from customlogin.models import UserRole
+        try:
+            user_role = UserRole.objects.get(user=request.user)
+            if user_role.role in ['ADMIN', 'VENDEDOR']:
+                messages.info(request,
+                              'No tienes pedidos como cliente. Accede al panel de gestión para ver todos los pedidos.')
+            else:
+                messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
+        except UserRole.DoesNotExist:
+            messages.warning(request, 'Debes completar tu perfil antes de realizar compras.')
         pedidos = []
 
     context = {
@@ -937,10 +954,10 @@ def verificar_comprobante(request):
         return JsonResponse({'tiene_comprobante': False})
 
 
-# ELIMINAR COMPROBANTE DE PEDIDO PENDIENTE
+# ⭐ CORREGIDO: NO ELIMINAR EL PEDIDO, SOLO EL COMPROBANTE
 @login_required
 def eliminar_comprobante(request, pedido_id):
-    """Elimina el comprobante de un pedido pendiente"""
+    """Elimina SOLO el comprobante de un pedido pendiente, NO el pedido"""
     if request.method == 'POST':
         pedido = get_object_or_404(PedidoCarrito, id=pedido_id, cliente__user=request.user)
 
@@ -949,6 +966,7 @@ def eliminar_comprobante(request, pedido_id):
             # Eliminar el archivo del comprobante
             pedido.comprobante.delete(save=False)
             pedido.comprobante = None
+            # ⭐ NO ELIMINAR EL PEDIDO, solo guardar sin comprobante
             pedido.save()
 
             return JsonResponse({

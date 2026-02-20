@@ -31,7 +31,7 @@
   <div class="card-body bg-light py-3">
     <form method="get" class="row g-3 align-items-center" id="filtro-form">
       <!-- Filtro por Estado -->
-      <div class="col-md-3">
+      <div class="col-md-2">
         <label class="form-label small text-muted mb-1">Estado</label>
         <select name="estado" class="form-select auto-submit">
           <option value="">Todos los estados</option>
@@ -70,18 +70,18 @@
       <div class="col-md-2">
         <label class="form-label small text-muted mb-1">Cantidad</label>
         <select name="stock_bajo" class="form-select auto-submit">
-          <option value="">Todo la cantidad</option>
+          <option value="">Todas las cantidades</option>
           <option value="bajo" {% if filtros_actuales.stock_bajo == 'bajo' %}selected{% endif %}>Cantidad Baja (≤10)</option>
           <option value="medio" {% if filtros_actuales.stock_bajo == 'medio' %}selected{% endif %}>Cantidad Media (11-30)</option>
           <option value="alto" {% if filtros_actuales.stock_bajo == 'alto' %}selected{% endif %}>Cantidad Alta (>30)</option>
         </select>
       </div>
 
-      <!-- Botón limpiar - CAMBIO 1 APLICADO -->
-      <div class="col-md-1">
+       <!-- Botón limpiar -->
+      <div class="col-md-2">
         <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
         <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
-        <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+          <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
         </a>
       </div>
     </form>
@@ -161,7 +161,7 @@
             {% if producto.estado == 'A' %}
               <span class="badge bg-success">Activo</span>
             {% else %}
-              <span class="badge bg-secondary">Inactivo</span>
+              <span class="badge bg-warning">Inactivo</span>
             {% endif %}
           </td>
           <td class="text-center">
@@ -202,7 +202,7 @@
 
             {% if producto.estado == 'A' %}
               <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
-                 class="btn btn-secondary btn-xs btn-cambiar-estado"
+                 class="btn btn-success btn-xs btn-cambiar-estado"
                  data-nombre="{{ producto.nombre }}"
                  data-estado="A"
                  title="Desactivar producto">
@@ -210,7 +210,7 @@
               </a>
             {% else %}
               <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
-                 class="btn btn-success btn-xs btn-cambiar-estado"
+                 class="btn btn-warning btn-xs btn-cambiar-estado"
                  data-nombre="{{ producto.nombre }}"
                  data-estado="I"
                  title="Activar producto">
@@ -221,7 +221,7 @@
 
             {% if perms.apl_euphoria.delete_producto %}
               {% if producto.tiene_detalles_venta or producto.tiene_detalles_pedido or producto.tiene_facturas or producto.tiene_compras or producto.tiene_promociones %}
-                <button class="btn btn-secondary btn-xs btn-eliminar-bloqueado"
+                <button class="btn btn-secondary btn-eliminar-bloqueado"
                         data-nombre="{{ producto.nombre }}"
                         data-relaciones="Este producto tiene registros en: {% if producto.tiene_detalles_venta %}Ventas{% endif %}{% if producto.tiene_detalles_pedido %}, Pedidos{% endif %}{% if producto.tiene_facturas %}, Facturas{% endif %}{% if producto.tiene_compras %}, Compras{% endif %}{% if producto.tiene_promociones %}, Promociones{% endif %}"
                         title="No se puede eliminar: producto con relaciones activas"
@@ -756,4 +756,3 @@ function detenerRotacionImagenes() {
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
-

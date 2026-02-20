@@ -21,6 +21,7 @@ from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutoc
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
+from apl_euphoria.views import (respaldo_index,respaldo_ventas,respaldo_pedidos,respaldo_pagos,respaldo_productos,respaldo_compras,respaldo_facturas,)
 
 from apl_euphoria import views, views_export
 from apl_euphoria.views import (
@@ -364,7 +365,14 @@ urlpatterns = [
     path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
-    # Tienda
+    # RESPALDO Y REPORTES
+    path('respaldo/', respaldo_index, name='respaldo_index'),
+    path('respaldo/ventas/', respaldo_ventas, name='respaldo_ventas'),
+    path('respaldo/pedidos/', respaldo_pedidos, name='respaldo_pedidos'),
+    path('respaldo/pagos/', respaldo_pagos, name='respaldo_pagos'),
+    path('respaldo/productos/', respaldo_productos, name='respaldo_productos'),
+    path('respaldo/compras/', respaldo_compras, name='respaldo_compras'),
+    path('respaldo/facturas/', respaldo_facturas, name='respaldo_facturas'),
 
 ]
 

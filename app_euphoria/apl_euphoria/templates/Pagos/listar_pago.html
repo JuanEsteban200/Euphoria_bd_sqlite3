@@ -231,7 +231,7 @@ nav .pagination {
   tr.parent td.control:before,
   tr.shown td.control:before {
     content: '−' !important;
-    background: #343a40 !important;
+    background: #dc3545 !important;
     color: #fff !important;
   }
 
@@ -322,9 +322,6 @@ nav .pagination {
     </div>
     <div class="stats-card stats-pedidos-web">
       <span class="number">{{ estadisticas.pagos_pedidos_web }}</span>Pedidos Web
-    </div>
-    <div class="stats-card stats-completados">
-      <span class="number">{{ estadisticas.pagos_completados }}</span>Completados
     </div>
     <div class="stats-card stats-recaudado">
       <span class="number">${{ estadisticas.total_recaudado|floatformat:2 }}</span>Total Recaudado
@@ -469,75 +466,67 @@ nav .pagination {
             </tr>
           </thead>
           <tbody>
-            {% for pago in pagos %}
-            <tr>
-              <td class="control"></td>
-              <td class="text-center fw-bold">{{ pago.id_pago }}</td>
-              <td><small class="text-muted">{{ pago.referencia_pago|default:"—" }}</small></td>
-              <td>
-                {% if pago.cliente.nombre_completo %}
-                  {{ pago.cliente.nombre_completo }}
-                {% elif pago.cliente.user.get_full_name %}
-                  {{ pago.cliente.user.get_full_name }}
-                {% else %}
-                  {{ pago.cliente.user.username }}
-                {% endif %}
-              </td> <!-- MODIFICADO: Mostrar nombre correcto del cliente -->
-              <td class="text-center">
-                <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ pago.venta.id_venta }}" 
-                   class="badge bg-info">
-                  Venta #{{ pago.venta.id_venta }}
-                </a>
-              </td>
-              <!-- Tipo de Venta -->
-              <td class="text-center">
-                {% if pago.venta.id_pedido_web %}
-                  <span class="badge badge-tipo-venta bg-success">Pedido Web</span>
-                {% else %}
-                  <span class="badge badge-tipo-venta bg-primary">Presencial</span>
-                {% endif %}
-              </td>
-              <td class="text-center">
-                <span class="badge badge-metodo bg-secondary">
-                  {% if pago.metodo_pago == 'tr' or pago.metodo_pago|lower == 'transferencia' %}
+    {% for item in pagos_enriquecidos %}
+    <tr>
+        <td class="control"></td>
+        <td class="text-center fw-bold">{{ item.pago.id_pago }}</td>
+        <td><small class="text-muted">{{ item.pago.referencia_pago|default:"—" }}</small></td>
+        <td>{{ item.nombre_cliente_display }}</td>  <!-- Aquí se muestra el nombre correcto -->
+        <td class="text-center">
+            <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ item.pago.venta.id_venta }}"
+               class="badge bg-info">
+                Venta #{{ item.pago.venta.id_venta }}
+            </a>
+        </td>
+        <!-- Tipo de Venta -->
+        <td class="text-center">
+            {% if item.pago.venta.id_pedido_web %}
+                <span class="badge badge-tipo-venta bg-success">Pedido Web</span>
+            {% else %}
+                <span class="badge badge-tipo-venta bg-primary">Presencial</span>
+            {% endif %}
+        </td>
+        <td class="text-center">
+            <span class="badge badge-metodo bg-secondary">
+                {% if item.pago.metodo_pago == 'tr' or item.pago.metodo_pago|lower == 'transferencia' %}
                     Transferencia
-                  {% elif pago.metodo_pago == 'co' or pago.metodo_pago|lower == 'efectivo' or pago.metodo_pago|lower == 'contraentrega' %}
+                {% elif item.pago.metodo_pago == 'co' or item.pago.metodo_pago|lower == 'efectivo' or item.pago.metodo_pago|lower == 'contraentrega' %}
                     Contraentrega
-                  {% elif pago.metodo_pago|lower == 'tarjeta' or pago.metodo_pago|lower == 'card' %}
+                {% elif item.pago.metodo_pago|lower == 'tarjeta' or item.pago.metodo_pago|lower == 'card' %}
                     Tarjeta
-                  {% elif pago.metodo_pago|lower == 'nequi' %}
+                {% elif item.pago.metodo_pago|lower == 'nequi' %}
                     Nequi
-                  {% elif pago.metodo_pago|lower == 'daviplata' %}
+                {% elif item.pago.metodo_pago|lower == 'daviplata' %}
                     Daviplata
-                  {% else %}
-                    {{ pago.metodo_pago|capfirst }}
-                  {% endif %}
-                </span>
-              </td>
-              <td class="text-end fw-bold">${{ pago.monto_total|floatformat:2 }}</td>
-              <td class="text-center">
-                <div class="fw-bold">{{ pago.fecha_pago|date:"d/m/Y" }}</div>
-                <small class="text-muted">{{ pago.fecha_creacion|date:"H:i" }}</small>
-              </td>
-              <td class="text-center">
-                <!-- Botón Ver Detalles -->
-                <button class="btn btn-ver-detalles btn-xs" 
-                        title="Ver detalles del pago"
-                        onclick="verDetallesPago('{{ pago.id_pago }}')">
-                  <i class='fas fa-eye me-1'></i>Ver detalles
-                </button>
-              </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="10" class="text-center py-5 text-muted">
-                <i class="fas fa-credit-card fa-3x mb-3"></i>
-                <h5>No hay pagos registrados</h5>
-                <p class="mb-0">Los pagos se registran automáticamente cuando las ventas o pedidos se marcan como pagados</p>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
+                {% else %}
+                    {{ item.pago.metodo_pago|capfirst }}
+                {% endif %}
+            </span>
+        </td>
+        <td class="text-end fw-bold">${{ item.pago.monto_total|floatformat:2 }}</td>
+        <td class="text-center">
+            <div class="fw-bold">{{ item.pago.fecha_pago|date:"d/m/Y" }}</div>
+            <small class="text-muted">{{ item.pago.fecha_creacion|date:"H:i" }}</small>
+        </td>
+        <td class="text-center">
+            <!-- Botón Ver Detalles -->
+            <button class="btn btn-ver-detalles btn-xs"
+                    title="Ver detalles del pago"
+                    onclick="verDetallesPago('{{ item.pago.id_pago }}')">
+                <i class='fas fa-eye me-1'></i>Ver detalles
+            </button>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="10" class="text-center py-5 text-muted">
+            <i class="fas fa-credit-card fa-3x mb-3"></i>
+            <h5>No hay pagos registrados</h5>
+            <p class="mb-0">Los pagos se registran automáticamente cuando las ventas o pedidos se marcan como pagados</p>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
         </table>
       </div>
 

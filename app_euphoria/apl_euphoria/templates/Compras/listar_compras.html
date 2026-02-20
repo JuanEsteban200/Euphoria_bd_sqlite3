@@ -29,10 +29,10 @@
     <div class="card-body bg-light py-3">
         <form method="get" class="row g-3 align-items-center" id="filtro-form">
             <!-- Filtro por Proveedor -->
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Proveedor</label>
                 <select name="proveedor" class="form-select auto-submit">
-                    <option value="">Todos los proveedores</option>
+                    <option value="">Todos</option>
                     {% for proveedor in proveedores %}
                         <option value="{{ proveedor.id_proveedor }}" {% if filtros_actuales.proveedor == proveedor.id_proveedor|stringformat:"s" %}selected{% endif %}>
                             {{ proveedor.nombre_Empresa }}
@@ -42,10 +42,10 @@
             </div>
 
             <!-- Filtro por Producto -->
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Producto</label>
                 <select name="producto" class="form-select auto-submit">
-                    <option value="">Todos los productos</option>
+                    <option value="">Todos</option>
                     {% for producto in productos %}
                         <option value="{{ producto.id_producto }}" {% if filtros_actuales.producto == producto.id_producto|stringformat:"s" %}selected{% endif %}>
                             {{ producto.nombre }}
@@ -54,29 +54,44 @@
                 </select>
             </div>
 
-            <!-- Filtro por Administrador -->
-            <div class="col-md-3">
-                <label class="form-label small text-muted mb-1">Administrador</label>
-                <select name="administrador" class="form-select auto-submit">
-                    <option value="">Todos los administradores</option>
-                    {% for admin in administradores %}
-                        <option value="{{ admin.id_administrador }}" {% if filtros_actuales.administrador == admin.id_administrador|stringformat:"s" %}selected{% endif %}>
-                            {{ admin.nombre }}
+            <!-- Filtro por Estado -->
+            <div class="col-md-1">
+                <label class="form-label small text-muted mb-1">Estado</label>
+                <select name="estado" class="form-select auto-submit">
+                    <option value="">Todos</option>
+                    {% for codigo, nombre in estados %}
+                        <option value="{{ codigo }}" {% if filtros_actuales.estado == codigo %}selected{% endif %}>
+                            {{ nombre }}
                         </option>
                     {% endfor %}
                 </select>
             </div>
 
-            <!-- Filtro por Periodo -->
+            <!-- Filtro por Método de Pago -->
             <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Periodo</label>
-                <select name="periodo" class="form-select auto-submit">
-                    <option value="">Todas las fechas</option>
-                    <option value="hoy" {% if filtros_actuales.periodo == 'hoy' %}selected{% endif %}>Hoy</option>
-                    <option value="semana" {% if filtros_actuales.periodo == 'semana' %}selected{% endif %}>Última semana</option>
-                    <option value="mes" {% if filtros_actuales.periodo == 'mes' %}selected{% endif %}>Último mes</option>
-                    <option value="trimestre" {% if filtros_actuales.periodo == 'trimestre' %}selected{% endif %}>Último trimestre</option>
+                <label class="form-label small text-muted mb-1">Método Pago</label>
+                <select name="metodo_pago" class="form-select auto-submit">
+                    <option value="">Todos</option>
+                    {% for codigo, nombre in metodos_pago %}
+                        <option value="{{ codigo }}" {% if filtros_actuales.metodo_pago == codigo %}selected{% endif %}>
+                            {{ nombre }}
+                        </option>
+                    {% endfor %}
                 </select>
+            </div>
+
+            <!-- Fecha inicio -->
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Fecha inicio</label>
+          <input type="date" name="fecha_inicio" class="form-control auto-submit"
+                       value="{{ filtros_actuales.fecha_inicio }}">
+            </div>
+
+            <!-- Fecha fin -->
+            <div class="col-md-2">
+                 <label class="form-label small text-muted mb-1">Fecha fin</label>
+          <input type="date" name="fecha_fin" class="form-control auto-submit"
+                       value="{{ filtros_actuales.fecha_fin }}">
             </div>
 
             <!-- Botón limpiar -->
@@ -111,31 +126,33 @@
                             {% endif %}
                         {% endfor %}
                     {% endif %}
-                    {% if filtros_actuales.administrador %}
-                        {% for admin in administradores %}
-                            {% if admin.id_administrador|stringformat:"s" == filtros_actuales.administrador %}
-                                <span class="badge bg-warning text-dark">Administrador: {{ admin.nombre }}</span>
+                    {% if filtros_actuales.estado %}
+                        {% for codigo, nombre in estados %}
+                            {% if codigo == filtros_actuales.estado %}
+                                <span class="badge bg-info">Estado: {{ nombre }}</span>
                             {% endif %}
                         {% endfor %}
                     {% endif %}
-                    {% if filtros_actuales.periodo %}
-                        <span class="badge bg-info">
-                            Periodo:
-                            {% if filtros_actuales.periodo == 'hoy' %}Hoy
-                            {% elif filtros_actuales.periodo == 'semana' %}Última semana
-                            {% elif filtros_actuales.periodo == 'mes' %}Último mes
-                            {% elif filtros_actuales.periodo == 'trimestre' %}Último trimestre
+                    {% if filtros_actuales.metodo_pago %}
+                        {% for codigo, nombre in metodos_pago %}
+                            {% if codigo == filtros_actuales.metodo_pago %}
+                                <span class="badge bg-secondary">Pago: {{ nombre }}</span>
                             {% endif %}
-                        </span>
+                        {% endfor %}
+                    {% endif %}
+                    {% if filtros_actuales.fecha_inicio %}
+                        <span class="badge bg-info">Desde: {{ filtros_actuales.fecha_inicio }}</span>
+                    {% endif %}
+                    {% if filtros_actuales.fecha_fin %}
+                        <span class="badge bg-info">Hasta: {{ filtros_actuales.fecha_fin }}</span>
                     {% endif %}
                 </div>
-        <!-- Ícono FUERA del flex container -->
-        <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-           style="right: 1rem; top: 50%; transform: translateY(-50%);"
-           data-bs-dismiss="alert"
-           aria-label="Close"
-           role="button"
-           tabindex="0"></i>
+                <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+                   style="right: 1rem; top: 50%; transform: translateY(-50%);"
+                   data-bs-dismiss="alert"
+                   aria-label="Close"
+                   role="button"
+                   tabindex="0"></i>
             </div>
         </div>
         {% endif %}
@@ -146,11 +163,14 @@
                     <th></th>
                     <th>ID</th>
                     <th>Proveedor</th>
-                    <th>Cantidad</th>
                     <th>Producto</th>
-                    <th>Precio unitario</th>
-                    <th>Fecha compra</th>
-                    <th>Administrador</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unit.</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Método Pago</th>
+                    <th>Fecha Compra</th>
+                    <th>Admin</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -160,20 +180,29 @@
                     <td></td>
                     <td>{{ compra.id_compra }}</td>
                     <td>{{ compra.proveedor }}</td>
-                    <td class="text-center">{{ compra.cantidad }}</td>
                     <td>{{ compra.producto }}</td>
+                    <td class="text-center">{{ compra.cantidad }}</td>
                     <td>${{ compra.precio_unitario|floatformat:2 }}</td>
+                    <td class="fw-bold">${{ compra.total|floatformat:2 }}</td>
+                    <td>
+                        {% if compra.estado == 'recibida' %}
+                            <span class="badge bg-success">Recibida</span>
+                        {% elif compra.estado == 'pendiente' %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelada</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ compra.get_metodo_pago_display }}</td>
                     <td>{{ compra.fecha_compra|date:"d/m/Y" }}</td>
                     <td>{{ compra.administrador }}</td>
-                       <td class="text-center">
+                    <td class="text-center">
                         <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}"
-                            class="btn btn-info btn-sm btn-editar" title="Editar"
-                            data-url="{% url 'apl_euphoria:compra_editar' compra.id_compra %}">
+                            class="btn btn-info btn-sm btn-editar" title="Editar">
                             <i class='fas fa-edit'></i>
                         </a>
                         <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}"
-                            class="btn btn-danger btn-sm btn-eliminar" title="Eliminar"
-                            data-url="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}">
+                            class="btn btn-danger btn-sm btn-eliminar" title="Eliminar">
                             <i class='far fa-trash-alt'></i>
                         </a>
                     </td>
@@ -196,6 +225,36 @@
 
 <script>
     $(document).ready(function () {
+        // ===== DETECTAR ACCIÓN Y MOSTRAR SWAL =====
+        const urlParams = new URLSearchParams(window.location.search);
+        const action = urlParams.get('action');
+
+        if (action === 'created') {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Compra creada con éxito!',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            window.history.replaceState({}, document.title, window.location.pathname);
+        } else if (action === 'updated') {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Compra editada con éxito!',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            window.history.replaceState({}, document.title, window.location.pathname);
+        } else if (action === 'deleted') {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Compra eliminada con éxito!',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         // Inicialización de la DataTable
         $('#tabla-generica').DataTable({
             responsive: {
@@ -209,7 +268,7 @@
                     orderable: false,
                     targets: 0
                 },
-                { orderable: false, searchable: false, targets: [8] }
+                { orderable: false, searchable: false, targets: [11] }
             ],
             autoWidth: false,
             dom: '<"top"lf>rt<"bottom"ip><"clear">',
@@ -219,39 +278,20 @@
             }
         });
 
-        // AUTO-SUBMIT - Aplicar filtros automáticamente
+        // AUTO-SUBMIT
         $('.auto-submit').on('change', function () {
             $('#filtro-form').submit();
         });
 
-        // Mostrar mensajes de éxito
-        {% if messages %}
-        {% for message in messages %}
-        Swal.fire({
-            icon: 'success',
-            title: '{{ message|escapejs }}',
-            showConfirmButton: false,
-            timer: 2000,
-            toast: true,
-            position: 'top-end'
-        });
-        {% endfor %}
-        {% endif %}
-
-
-       
-
-        // EXPORTACIÓN CON FILTROS
+        // EXPORTACIÓN
         $(document).on('click', '.export-btn', function(e) {
             e.preventDefault();
             var url = $(this).attr('href');
             var format = $(this).data('format');
-            
-            var mensajeFiltros = construirMensajeFiltros();
-            
+
             Swal.fire({
                 title: '📊 Confirmar Exportación',
-                html: `¿Estás seguro de exportar estas compras a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+                html: `¿Estás seguro de exportar estas compras a <strong>${format}</strong>?`,
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonText: '✅ Sí, exportar',
@@ -263,70 +303,13 @@
                 }
             });
         });
-
-        function construirMensajeFiltros() {
-            var mensaje = '';
-            if (filtrosActuales.proveedor) {
-                var prov = proveedores.find(p => p.id == filtrosActuales.proveedor);
-                mensaje += `Proveedor: ${prov ? prov.nombre : filtrosActuales.proveedor}<br>`;
-            }
-            if (filtrosActuales.producto) {
-                var prod = productos.find(p => p.id == filtrosActuales.producto);
-                mensaje += `Producto: ${prod ? prod.nombre : filtrosActuales.producto}<br>`;
-            }
-            if (filtrosActuales.administrador) {
-                var admin = administradores.find(a => a.id == filtrosActuales.administrador);
-                mensaje += `Administrador: ${admin ? admin.nombre : filtrosActuales.administrador}<br>`;
-            }
-            if (filtrosActuales.periodo) {
-                var periodoTexto = {
-                    'hoy': 'Hoy',
-                    'semana': 'Última semana',
-                    'mes': 'Último mes',
-                    'trimestre': 'Último trimestre'
-                }[filtrosActuales.periodo] || filtrosActuales.periodo;
-                mensaje += `Periodo: ${periodoTexto}<br>`;
-            }
-            if (!mensaje) {
-                mensaje = '🌐 <em>Ninguno (todas las compras)</em>';
-            }
-            return mensaje;
-        }
-
-        
     });
 </script>
 
-<!-- Datos para JavaScript -->
-<script>
-    var filtrosActuales = {
-        proveedor: '{{ filtros_actuales.proveedor }}',
-        producto: '{{ filtros_actuales.producto }}',
-        administrador: '{{ filtros_actuales.administrador }}',
-        periodo: '{{ filtros_actuales.periodo }}'
-    };
-    var proveedores = [
-        {% for prov in proveedores %}
-            {id: '{{ prov.id_proveedor }}', nombre: '{{ prov.nombre_Empresa }}'},
-        {% endfor %}
-    ];
-    var productos = [
-        {% for prod in productos %}
-            {id: '{{ prod.id_producto }}', nombre: '{{ prod.nombre }}'},
-        {% endfor %}
-    ];
-    var administradores = [
-        {% for admin in administradores %}
-            {id: '{{ admin.id_administrador }}', nombre: '{{ admin.nombre }}'},
-        {% endfor %}
-    ];
-</script>
-
-<!-- ESTILOS CSS PARA FILTROS -->
 <style>
 .auto-submit {
-    font-size: 0.9rem;
-    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
 }
 
 .form-label {
@@ -334,34 +317,12 @@
     font-weight: 500;
 }
 
-.bg-light {
-    background-color: #f8f9fa !important;
-}
-
-.card-body.bg-light {
-    padding: 1rem 1.25rem;
-}
-
-.form-select {
-    border-radius: 0.375rem;
-    border: 1px solid #ced4da;
-}
-
 .btn-secondary {
-    height: 42px;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem 0.75rem;
-}
-
-td.text-center {
-    vertical-align: middle;
-}
-
-.alert-light {
-    display: flex;
-    align-items: center;
+    padding: 0.4rem 0.6rem;
 }
 
 .btn-editar,
@@ -376,4 +337,5 @@ td.text-center {
 </style>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
 {% endblock %}

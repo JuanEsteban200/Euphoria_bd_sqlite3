@@ -676,18 +676,105 @@ class Proveedor(models.Model):
     def __str__(self):
         return self.nombre_Empresa
 
-
 class Compra(models.Model):
+    ESTADO_CHOICES = [
+        ('pendiente', 'Pendiente'),
+        ('recibida', 'Recibida'),
+        ('cancelada', 'Cancelada'),
+    ]
+
+    METODO_PAGO_CHOICES = [
+        ('efectivo', 'Efectivo'),
+        ('transferencia', 'Transferencia'),
+        ('tarjeta', 'Tarjeta'),
+    ]
+
     id_compra = models.AutoField(primary_key=True)
-    proveedor = models.ForeignKey(Proveedor, on_delete=models.CASCADE)
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    proveedor = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
+    producto = models.ForeignKey('Producto', on_delete=models.PROTECT)
     cantidad = models.IntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
     fecha_compra = models.DateField()
-    administrador = models.ForeignKey(Administrador, on_delete=models.CASCADE)
+    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+
+    # ===== CAMPOS ADICIONALES =====
+    estado = models.CharField(
+        max_length=20,
+        choices=ESTADO_CHOICES,
+        default='recibida',
+        verbose_name="Estado de la Compra"
+    )
+
+    metodo_pago = models.CharField(
+        max_length=20,
+        choices=METODO_PAGO_CHOICES,
+        default='efectivo',
+        verbose_name="Método de Pago"
+    )
+
+    numero_factura = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        verbose_name="Número de Factura"
+    )
+
+    observaciones = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name="Observaciones"
+    )
+
+    @property
+    def total(self):
+        """Calcula el total de la compra (cantidad × precio unitario)"""
+        return self.cantidad * self.precio_unitario
 
     def __str__(self):
-        return self.nombre
+        return f"Compra #{self.id_compra} - {self.producto.nombre} ({self.fecha_compra})"
+
+    class Meta:
+        verbose_name = "Compra"
+        verbose_name_plural = "Compras"
+        ordering = ['-fecha_compra']
+
+    def save(self, *args, **kwargs):
+        """
+        Al guardar una compra con estado 'recibida',
+        actualizar automáticamente el stock del producto
+        """
+        # Verificar si es una compra nueva o actualización
+        is_new = self.pk is None
+
+        if is_new:
+            # Nueva compra - guardar primero
+            super().save(*args, **kwargs)
+
+            # Si el estado es 'recibida', actualizar stock
+            if self.estado == 'recibida':
+                self.producto.cantidades += self.cantidad
+                self.producto.save()
+        else:
+            # Compra existente - verificar cambio de estado
+            old_compra = Compra.objects.get(pk=self.pk)
+
+            # Si cambió de NO recibida a recibida, sumar al stock
+            if old_compra.estado != 'recibida' and self.estado == 'recibida':
+                self.producto.cantidades += self.cantidad
+                self.producto.save()
+
+            # Si cambió de recibida a NO recibida, restar del stock
+            elif old_compra.estado == 'recibida' and self.estado != 'recibida':
+                self.producto.cantidades -= old_compra.cantidad
+                self.producto.save()
+
+            # Si sigue recibida pero cambió la cantidad
+            elif old_compra.estado == 'recibida' and self.estado == 'recibida':
+                diferencia = self.cantidad - old_compra.cantidad
+                self.producto.cantidades += diferencia
+                self.producto.save()
+
+            super().save(*args, **kwargs)
 
 
 class Factura(models.Model):
@@ -1097,6 +1184,7 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
 
             Factura.objects.create(
                 venta=instance,
+                estado='completada',  # ← CORRECCIÓN AQUÍ
                 subtotal=subtotal,
                 impuesto=impuesto,
                 total=Decimal(total),
@@ -1110,3 +1198,65 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
     except Exception as e:
         # No detener arranque por errores aquí; loguear para depuración
         print(f"Error al crear factura automática: {e}")
+        
+class ReportePersonalizado(models.Model):
+    """
+    Modelo para guardar configuraciones de reportes personalizados
+    que pueden ser reutilizados por los usuarios
+    """
+
+    TIPO_MODULO_CHOICES = [
+        ('ventas', 'Ventas'),
+        ('pedidos', 'Pedidos'),
+        ('pagos', 'Pagos'),
+        ('productos', 'Productos'),
+        ('compras', 'Compras'),
+        ('facturas', 'Facturas'),
+    ]
+
+    # Información básica
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reportes')
+    nombre = models.CharField(max_length=150, verbose_name="Nombre del Reporte")
+    modulo = models.CharField(
+        max_length=20,
+        choices=TIPO_MODULO_CHOICES,
+        verbose_name="Módulo"
+    )
+
+    # Filtros guardados como JSON
+    filtros = models.JSONField(
+        default=dict,
+        verbose_name="Filtros Aplicados",
+        help_text="Filtros personalizados en formato JSON"
+    )
+    # Ejemplo: {"tipo_venta": "presencial", "estado": "PA", "fecha_inicio": "2024-12-01"}
+
+    # Columnas seleccionadas como JSON
+    columnas = models.JSONField(
+        default=dict,
+        verbose_name="Columnas Incluidas",
+        help_text="Columnas y datos relacionados a incluir"
+    )
+    # Ejemplo: {"principales": ["id", "fecha", "total"], "productos": true, "cliente": ["nombre", "email"]}
+
+    # Metadatos
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+    fecha_actualizacion = models.DateTimeField(auto_now=True)
+    ultima_ejecucion = models.DateTimeField(null=True, blank=True)
+
+    # Estado
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Reporte Personalizado"
+        verbose_name_plural = "Reportes Personalizados"
+        ordering = ['-fecha_creacion']
+        unique_together = ['usuario', 'nombre', 'modulo']
+
+    def __str__(self):
+        return f"{self.nombre} ({self.get_modulo_display()})"
+
+    def marcar_ejecutado(self):
+        """Actualiza la fecha de última ejecución"""
+        self.ultima_ejecucion = timezone.now()
+        self.save(update_fields=['ultima_ejecucion'])

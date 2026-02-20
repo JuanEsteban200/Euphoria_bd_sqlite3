@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", function() {
             --asw-border-dark: #161719;
         }
         
-        .asw-menu, .asw-menu-btn { position: fixed; left: 20px; transition: .3s; z-index: 500000; }
+        .asw-menu, .asw-menu-btn { position: fixed; left: 2px; transition: .3s; z-index: 100000; }
         .asw-widget { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; font-weight: 400; -webkit-font-smoothing: antialiased; }
         .asw-widget * { box-sizing: border-box; }
         .asw-menu-btn { bottom: 20px; background: ${options.buttonColor}; box-shadow: 0 5px 15px 0 rgb(37 44 97 / 15%), 0 2px 4px 0 rgb(93 100 148 / 20%); border-radius: 50%; align-items: center; justify-content: center; transform: translateY(0); width: 50px; height: 50px; display: flex; fill: ${options.buttonIconColor} !important; cursor: pointer; }
@@ -182,25 +182,6 @@ document.addEventListener("DOMContentLoaded", function() {
             cursor: help !important;
         }
         
-        body.text-to-speech-active p:hover,
-        body.text-to-speech-active h1:hover,
-        body.text-to-speech-active h2:hover,
-        body.text-to-speech-active h3:hover,
-        body.text-to-speech-active h4:hover,
-        body.text-to-speech-active h5:hover,
-        body.text-to-speech-active h6:hover,
-        body.text-to-speech-active span:hover,
-        body.text-to-speech-active a:hover,
-        body.text-to-speech-active li:hover,
-        body.text-to-speech-active td:hover,
-        body.text-to-speech-active th:hover,
-        body.text-to-speech-active label:hover,
-        body.text-to-speech-active button:hover {
-            background: rgba(0, 72, 255, 0.1) !important;
-            outline: 2px solid #0048ff !important;
-            outline-offset: 2px !important;
-        }
-        
         @media only screen and (max-width: 560px) {
             .asw-menu { width: calc(100vw - 20px); left: 10px; }
             .asw-btn { width: calc(50% - 8px); }
@@ -272,7 +253,7 @@ document.addEventListener("DOMContentLoaded", function() {
         </div>
     </div>`;
     
-    // Sistema de Text-to-Speech mejorado
+    // Sistema de Text-to-Speech
     let speechSynth = window.speechSynthesis;
     let currentUtterance = null;
     let ttsNotification = null;
@@ -292,14 +273,12 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
         
-        // Inicializar voces
         if (speechSynth.onvoiceschanged !== undefined) {
             speechSynth.onvoiceschanged = () => {
                 isReady = true;
             };
         }
         
-        // Esperar un momento para que las voces se carguen
         setTimeout(() => {
             isReady = true;
         }, 100);
@@ -308,7 +287,7 @@ document.addEventListener("DOMContentLoaded", function() {
     };
     
     const attachHoverListeners = function() {
-        const textElements = 'p, h1, h2, h3, h4, h5, h6, span, a, li, td, th, label, button';
+        const textElements = 'p, h1, h2, h3, h4, h5, h6, span, a, li, td, th, label, button, div, section, article, header, footer, nav, main, strong, em, small, code';
         
         document.addEventListener('mouseover', function(event) {
             if (!t.states['text-to-speech']) return;
@@ -320,8 +299,30 @@ document.addEventListener("DOMContentLoaded", function() {
             if (target.matches(textElements)) {
                 clearTimeout(hoverTimeout);
                 hoverTimeout = setTimeout(() => {
-                    const text = target.textContent.trim();
-                    if (text && text.length > 0 && text.length < 500) {
+                    let text = '';
+                    
+                    let childText = Array.from(target.childNodes)
+                        .filter(node => node.nodeType === Node.TEXT_NODE)
+                        .map(node => node.textContent.trim())
+                        .filter(txt => txt.length > 0)
+                        .join(' ');
+                    
+                    if (childText) {
+                        text = childText;
+                    } else {
+                        text = target.textContent.trim();
+                    }
+                    
+                    const isValidElement = text && 
+                        text.length > 0 && 
+                        text.length < 500 && 
+                        !target.classList.contains('material-icons') &&
+                        !target.classList.contains('asw-widget') &&
+                        !target.closest('script') && 
+                        !target.closest('style') &&
+                        !target.closest('.asw-widget');
+                    
+                    if (isValidElement) {
                         speakText(text);
                     }
                 }, 300);
@@ -344,14 +345,12 @@ document.addEventListener("DOMContentLoaded", function() {
         
         lastSpokenText = text;
         
-        // Limitar el texto a 200 caracteres para mejor experiencia
-        if (text.length > 200) {
-            text = text.substring(0, 200);
+        if (text.length > 300) {
+            text = text.substring(0, 300);
         }
         
         currentUtterance = new SpeechSynthesisUtterance(text);
         
-        // Configurar voz en español
         const voices = speechSynth.getVoices();
         const spanishVoice = voices.find(voice => voice.lang.startsWith('es'));
         if (spanishVoice) {
@@ -380,7 +379,6 @@ document.addEventListener("DOMContentLoaded", function() {
         currentUtterance.onerror = function(event) {
             console.log('TTS Error:', event);
             lastSpokenText = '';
-            // No mostrar notificación de error al usuario
         };
         
         try {
@@ -438,7 +436,6 @@ document.addEventListener("DOMContentLoaded", function() {
             if (document.documentElement.classList.toggle(i.id, !!t.states[i.id]), t.states[i.id]) for (var n = i.childrenSelector.length; n--;) s += "." + i.id + " " + i.childrenSelector[n] + "{" + i.css + "}"
         }
         
-        // Control del Lector de Voz
         if (t.states['text-to-speech']) {
             document.body.classList.add('text-to-speech-active');
             if (ttsNotification) {
@@ -457,7 +454,6 @@ document.addEventListener("DOMContentLoaded", function() {
         
         var i = document.querySelector(".asw-rg-container");
         if (false) {
-            // readable-guide functionality removed
         } else if (i) {
             i.remove();
         }
@@ -521,7 +517,6 @@ document.addEventListener("DOMContentLoaded", function() {
     });
     document.body.appendChild(r);
     
-    // Inicializar Text-to-Speech
     initTTS();
     
     if (s) {

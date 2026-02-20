@@ -109,8 +109,8 @@ body.dark-mode,
 .dark-mode .header-actions,
 .dark-mode .container-fluid .row,
 .dark-mode .sticky-top {
-    background-color: #0f0f0f !important;
-    color: #0f0f0f !important;
+    background-color: #141414 !important;
+    color: #ffffff !important;
 }
 
 /* TABLAS - FORZAR CADA FILA */
@@ -141,7 +141,7 @@ body.dark-mode,
 .dark-mode .footer,
 .dark-mode .page-footer,
 .dark-mode .text-center small {
-    background-color: #0f0f0f !important;
+    background-color: #161616 !important;
     color: #ffffff !important;
     border-top: 1px solid #ffffff !important;
 }
@@ -153,7 +153,7 @@ body.dark-mode,
 .dark-mode .main-content,
 .dark-mode .card,
 .dark-mode .card-body {
-     background-color: #121212 !important;
+     background-color: #0c0c0c !important;
 }
 
 /* INPUTS Y BOTONES */
@@ -317,7 +317,7 @@ body.dark-mode,
                     </button>
                     <div class="page-info">
                         <span class="page-breadcrumb">GESTIÓN</span>
-                        <h1 class="page-name" id="pageName">Dashboard</h1>
+                        <h1 class="page-name" id="pageName">Panel de Control</h1>
                     </div>
                 </div>
 
@@ -330,8 +330,7 @@ body.dark-mode,
 
                     <!-- Notificaciones -->
                     {% include 'partials/notifications_js.html' %}
-
-                    <!-- Usuario -->
+                    
                     <!-- Usuario -->
                     {% if user.is_authenticated %}
                         <div class="user-profile dropdown">
@@ -413,7 +412,7 @@ body.dark-mode,
             const path = rawPath.endsWith('/') ? rawPath : rawPath + '/';
 
             const routeTitles = {
-                '/': 'Dashboard',
+                '/': 'Panel de Control',
                 '/dashboard/': 'Dashboard',
 
                 // Gestión de clientes y personas
@@ -497,7 +496,7 @@ body.dark-mode,
             // Ordenar por longitud de la ruta (las más específicas primero)
             const entries = Object.entries(routeTitles).sort((a, b) => b[0].length - a[0].length);
 
-    let pageTitle = 'Dashboard';
+    let pageTitle = 'Panel de Control';
     for (const [route, title] of entries) {
         const normalizedRoute = route.endsWith('/') ? route : route + '/';
         if (normalizedRoute === '/' && path === '/') {

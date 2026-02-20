@@ -4,8 +4,8 @@ from django.shortcuts import render, redirect
 from apl_euphoria.models import Proveedor, CategoriaProducto
 from apl_euphoria.forms import ProveedorForm
 from django.contrib import messages
-from django.http import JsonResponse
-from django.urls import reverse_lazy
+from django.http import JsonResponse, HttpResponseRedirect
+from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
 from django.forms import ModelForm
@@ -46,7 +46,7 @@ class ProveedorListView(PermissionRedirectMixin, ListView):
                     Q(Nit__icontains=buscar) |
                     Q(representante__icontains=buscar) |
                     Q(telefono__icontains=buscar)
-                    
+
             )
             qs = qs.filter(busq)
 
@@ -78,14 +78,14 @@ class ProveedorCreateView(PermissionRedirectMixin, CreateView):
     model = Proveedor
     template_name = 'Proveedores/crear.html'
     form_class = ProveedorForm
-    success_url = reverse_lazy('apl_euphoria:proveedor_lista')
     permission_required = 'apl_euphoria.add_proveedor'
     raise_exception = True
 
     def form_valid(self, form):
-        """Mensaje de éxito que se mostrará con SweetAlert2"""
-        messages.success(self.request, '¡Proveedor creado con éxito!')
-        return super().form_valid(form)
+        """Guardar y redirigir con parámetro action"""
+        form.save()
+        url = reverse('apl_euphoria:proveedor_lista') + '?action=created'
+        return HttpResponseRedirect(url)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -116,14 +116,14 @@ class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
     model = Proveedor
     template_name = 'Proveedores/editar.html'
     form_class = ProveedorForm
-    success_url = reverse_lazy('apl_euphoria:proveedor_lista')
     permission_required = 'apl_euphoria.change_proveedor'
     raise_exception = True
 
     def form_valid(self, form):
-        """Mensaje de éxito que se mostrará con SweetAlert2"""
-        messages.success(self.request, '¡Proveedor editado exitosamente!')
-        return super().form_valid(form)
+        """Guardar y redirigir con parámetro action"""
+        form.save()
+        url = reverse('apl_euphoria:proveedor_lista') + '?action=updated'
+        return HttpResponseRedirect(url)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -153,14 +153,14 @@ class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
 class ProveedorDeleteView(PermissionRedirectMixin, DeleteView):
     model = Proveedor
     template_name = 'Proveedores/eliminar.html'
-    success_url = reverse_lazy('apl_euphoria:proveedor_lista')
     permission_required = 'apl_euphoria.delete_proveedor'
     raise_exception = True
-    
+
     def form_valid(self, form):
-        """Mensaje de éxito que se mostrará con SweetAlert2"""
-        messages.success(self.request, '¡Proveedor eliminado exitosamente!')
-        return super().form_valid(form)
+        """Eliminar y redirigir con parámetro action"""
+        self.object.delete()
+        url = reverse('apl_euphoria:proveedor_lista') + '?action=deleted'
+        return HttpResponseRedirect(url)
 
     def dispatch(self, request, *args, **kwargs):
         """Método decorado para interceptar peticiones"""

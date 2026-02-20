@@ -20,7 +20,7 @@
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar este administrador?</div>
     <div style="margin-bottom: 10px;"><strong>ID del administrador:</strong> {{ object.id_administrador }}</div>
     <div style="margin-bottom: 10px;"><strong>Nombre del administrador:</strong> {{ object.nombre }}</div>
-    <div style="margin-bottom: 10px;"><strong>Correo:</strong> {{ object.correo }}</div>
+    <div style="margin-bottom: 10px;"><strong>Correo:</strong> {{ object.user.email }}</div>
     <div style="margin-bottom: 10px;"><strong>Teléfono:</strong> {{ object.telefono }}</div>
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
