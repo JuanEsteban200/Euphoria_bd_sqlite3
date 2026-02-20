@@ -1,5 +1,6 @@
 from django.db.models import Count, Sum
 from apl_euphoria.models import *
+from apl_euphoria.models import Venta
 from carrito.models import PedidoCarrito
 from django.contrib.auth.models import User
 from django.contrib.auth import logout
@@ -312,6 +313,7 @@ def generar_factura_pdf(request, venta_id):
     elements.append(Spacer(1, 15))
 
     # LÍNEA DIVISORIA superior
+
     elements.append(Table([['']], colWidths=[85, 130, 65, 95, 95])
 
     )
@@ -1003,7 +1005,7 @@ Teléfono: {pedido_web.telefono}
     elements.append(Spacer(1, 15))
 
     # PRODUCTOS
-    productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
+    productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD']]
     for d in pedido_web.detalles.all():
         productos_data.append([
             d.producto.nombre,
@@ -1729,8 +1731,7 @@ def create_notification(title, message='', user=None, url='', level='info', icon
         level=level,
         icon=icon
     )
-
-
+    
 # ========================================
 # VISTAS DE REPORTES
 # ========================================
@@ -2978,7 +2979,7 @@ def exportar_compras_excel(compras, incluir_producto, incluir_proveedor, filtros
 
 
 def exportar_facturas_excel(facturas, incluir_venta, filtros):
-    """Exporta facturas a Excel - SIN IMPUESTO"""
+    """Exporta facturas a Excel"""
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Facturas"
@@ -2988,8 +2989,7 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
     border = Border(left=Side(style='thin'), right=Side(style='thin'), top=Side(style='thin'),
                     bottom=Side(style='thin'))
 
-    # Título
-    ws.merge_cells('A1:F1')  # 🔥 Cambiado de G a F (menos columnas)
+    ws.merge_cells('A1:G1')
     ws['A1'] = 'REPORTE DE FACTURAS - EUPHORIA'
     ws['A1'].font = Font(bold=True, size=14, color="6B4FA3")
     ws['A1'].alignment = Alignment(horizontal='center', vertical='center')
@@ -2997,19 +2997,18 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
     row = 3
 
     if filtros:
-        ws.merge_cells(f'A{row}:F{row}')  # 🔥 Cambiado de G a F
+        ws.merge_cells(f'A{row}:G{row}')
         filtros_text = ' | '.join([f"{k}: {v}" for k, v in filtros.items()])
         ws[f'A{row}'] = f'Filtros: {filtros_text}'
         ws[f'A{row}'].font = Font(italic=True, size=9)
         row += 1
 
-    ws.merge_cells(f'A{row}:F{row}')  # 🔥 Cambiado de G a F
+    ws.merge_cells(f'A{row}:G{row}')
     ws[f'A{row}'] = f'Generado: {datetime.now().strftime("%d/%m/%Y %H:%M")}'
     ws[f'A{row}'].font = Font(italic=True, size=9)
     row += 2
 
-    # 🔥 CABECERAS SIN IMPUESTO
-    headers = ['Número', 'Fecha', 'Cliente', 'Total']
+    headers = ['Número', 'Fecha', 'Cliente', 'Subtotal', 'Impuesto', 'Total']
 
     if incluir_venta:
         headers.append('ID Venta')
@@ -3028,19 +3027,25 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
     for factura in facturas:
         col = 1
 
-        # Número de factura
         ws.cell(row=row, column=col, value=factura.numero_factura).border = border
         col += 1
 
-        # Fecha
         ws.cell(row=row, column=col, value=factura.fecha_emision.strftime('%d/%m/%Y %H:%M')).border = border
         col += 1
 
-        # Cliente
         ws.cell(row=row, column=col, value=factura.nombre_cliente).border = border
         col += 1
 
-        # TOTAL (único valor monetario)
+        cell = ws.cell(row=row, column=col, value=float(factura.subtotal))
+        cell.number_format = '$#,##0.00'
+        cell.border = border
+        col += 1
+
+        cell = ws.cell(row=row, column=col, value=float(factura.impuesto))
+        cell.number_format = '$#,##0.00'
+        cell.border = border
+        col += 1
+
         total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
         cell = ws.cell(row=row, column=col, value=float(total))
         cell.number_format = '$#,##0.00'
@@ -3048,14 +3053,12 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
         col += 1
         total_general += total
 
-        # ID Venta (opcional)
         if incluir_venta:
             ws.cell(row=row, column=col, value=factura.venta.id_venta if factura.venta else "—").border = border
             col += 1
 
         row += 1
 
-    # Ajustar ancho de columnas
     for column in ws.columns:
         max_length = 0
         column_letter = get_column_letter(column[0].column)
@@ -3068,7 +3071,6 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
         adjusted_width = min(max_length + 2, 50)
         ws.column_dimensions[column_letter].width = adjusted_width
 
-    # Resumen
     summary_row = row + 1
     ws.cell(row=summary_row, column=1, value="TOTAL FACTURAS:").font = Font(bold=True)
     ws.cell(row=summary_row, column=2, value=facturas.count())
@@ -3676,7 +3678,7 @@ def exportar_compras_pdf(compras, incluir_producto, incluir_proveedor, filtros):
 
 
 def exportar_facturas_pdf(facturas, incluir_venta, filtros):
-    """Exporta facturas a PDF - SIN IMPUESTO"""
+    """Exporta facturas a PDF"""
     response = HttpResponse(content_type='application/pdf')
     response[
         'Content-Disposition'] = f'attachment; filename=facturas_euphoria_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
@@ -3691,11 +3693,11 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
     elements.append(Spacer(1, 0.2 * inch))
 
     if facturas.count() > 0:
-        # 🔥 CABECERAS SIN IMPUESTO
-        data = [['NÚMERO', 'FECHA', 'CLIENTE', 'ESTADO', 'TOTAL']]
+        data = [['NÚMERO', 'FECHA', 'CLIENTE', 'ESTADO', 'SUBTOTAL', 'TOTAL']]
         total_facturado = Decimal('0.00')
 
         for factura in facturas:
+            subtotal = Decimal(str(factura.subtotal)) if factura.subtotal else Decimal('0.00')
             total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
             total_facturado += total
 
@@ -3704,6 +3706,7 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
                 factura.fecha_emision.strftime("%d/%m/%Y") if factura.fecha_emision else "—",
                 factura.nombre_cliente[:25] if factura.nombre_cliente else "—",
                 "Completada",
+                f"${subtotal:,.2f}",
                 f"${total:,.2f}"
             ])
 
@@ -3712,7 +3715,6 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4FA3")),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
             ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),  # Alinear TOTAL a la derecha
         ]))
         elements.append(table)
 

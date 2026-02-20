@@ -1033,7 +1033,7 @@ html.dark-mode body.dark-mode .asw-reset-btn,
 
 html.dark-mode body.dark-mode .asw-footer,
 .dark-mode .asw-footer {
-    background-color: #161719 !important; /* Pie del panel */
+    background-color: #0c0c0c !important; /* Pie del panel */
     color: #ffffff !important;
 }
 

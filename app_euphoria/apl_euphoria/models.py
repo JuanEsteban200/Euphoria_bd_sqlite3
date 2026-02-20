@@ -676,7 +676,6 @@ class Proveedor(models.Model):
     def __str__(self):
         return self.nombre_Empresa
 
-
 class Compra(models.Model):
     ESTADO_CHOICES = [
         ('pendiente', 'Pendiente'),
@@ -837,7 +836,7 @@ class Factura(models.Model):
             self.numero_factura = nuevo_numero
 
         super().save(*args, **kwargs)
-
+3
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
@@ -1199,10 +1198,7 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
     except Exception as e:
         # No detener arranque por errores aquí; loguear para depuración
         print(f"Error al crear factura automática: {e}")
-
-
-
-
+        
 class ReportePersonalizado(models.Model):
     """
     Modelo para guardar configuraciones de reportes personalizados

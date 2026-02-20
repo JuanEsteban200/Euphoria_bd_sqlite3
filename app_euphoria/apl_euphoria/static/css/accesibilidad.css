@@ -22,7 +22,7 @@
 @media (max-width: 768px) {
     .asw-menu,
     .asw-menu-btn {
-        top: 515px;          /* quitamos el top fijo */
+        top: 690px;          /* quitamos el top fijo */
         bottom: 2px;       /* lo ponemos abajo */
         width: 34px;
         height: 34px;
@@ -37,3 +37,5 @@
         font-size: 18px;
     }
 }
+
+

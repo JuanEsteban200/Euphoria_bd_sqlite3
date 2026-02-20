@@ -28,8 +28,8 @@
             <table id="tabla-vendedor" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
                 <thead>
                     <tr>
-                        <th></th>
-                        <th>ID</th>
+                        <th></th> 
+                        <th>ID</th> 
                         <th>Nombre</th>
                         <th>Usuario</th>
                         <th>Tipo Doc.</th>
@@ -155,40 +155,6 @@
             });
         });
 
-        // Confirmación para eliminar
-        $(document).on('click', '.btn-eliminar', function (e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            var nombreVendedor = $(this).closest('tr').find('td:eq(2)').text().trim();
-
-            Swal.fire({
-                title: '¿Estás seguro?',
-                html: `¿Deseas eliminar al vendedor <strong>${nombreVendedor}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer</small>`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Sí, eliminar',
-                cancelButtonText: 'Cancelar',
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    var form = document.createElement('form');
-                    form.method = 'POST';
-                    form.action = url;
-                    form.style.display = 'none';
-
-                    var csrfInput = document.createElement('input');
-                    csrfInput.type = 'hidden';
-                    csrfInput.name = 'csrfmiddlewaretoken';
-                    csrfInput.value = '{{ csrf_token }}';
-                    form.appendChild(csrfInput);
-
-                    document.body.appendChild(form);
-                    form.submit();
-                }
-            });
-        });
 
         // Mostrar mensajes
         {% if messages %}

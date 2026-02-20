@@ -59,7 +59,7 @@
     transition: var(--transition);
     box-shadow: var(--shadow-lg);
     border-right: 1px solid var(--border-color);
-    background-image:
+    background-image: 
         radial-gradient(circle at 90% 10%, rgba(139, 92, 246, 0.03) 0%, transparent 50%),
         radial-gradient(circle at 10% 90%, rgba(99, 102, 241, 0.03) 0%, transparent 50%);
     display: flex;
@@ -318,35 +318,35 @@
 }
 
 /* ============ COLORES ICONOS MODO CLARO ============ */
-.nav-item:nth-child(1) .nav-link i {
+.nav-item:nth-child(1) .nav-link i { 
     color: #ef4444 !important;
 }
 
-.nav-item:nth-child(2) .nav-link i {
+.nav-item:nth-child(2) .nav-link i { 
     color: #f59e0b !important;
 }
 
-.nav-item:nth-child(3) .nav-link i {
+.nav-item:nth-child(3) .nav-link i { 
     color: #10b981 !important;
 }
 
-.nav-item:nth-child(4) .nav-link i {
+.nav-item:nth-child(4) .nav-link i { 
     color: #3b82f6 !important;
 }
 
-.nav-item:nth-child(5) .nav-link i {
+.nav-item:nth-child(5) .nav-link i { 
     color: #8b5cf6 !important;
 }
 
-.nav-item:nth-child(6) .nav-link i {
+.nav-item:nth-child(6) .nav-link i { 
     color: #ec4899 !important;
 }
 
-.nav-item:nth-child(7) .nav-link i {
-    color: #03d9b6 !important;
+.nav-item:nth-child(7) .nav-link i { 
+    color:  #03d9b6 !important;
 }
 
-.nav-item:nth-child(8) .nav-link i {
+.nav-item:nth-child(8) .nav-link i { 
     color: #6366f1 !important;
 }
 
@@ -413,11 +413,11 @@
 }
 
 @keyframes badgePulse {
-    0%, 100% {
+    0%, 100% { 
         transform: scale(1);
         box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
     }
-    50% {
+    50% { 
         transform: scale(1.05);
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
     }

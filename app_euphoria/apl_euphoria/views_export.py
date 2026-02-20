@@ -54,7 +54,7 @@ def obtener_fecha_spanish_colombia():
     }
     
     mes = meses_esp[ahora.month]
-    return f"{ahora.day} de {mes} de {ahora.year} a las {ahora.strftime('a las %H:%M')}"
+    return f"{ahora.day} de {mes} de {ahora.year} {ahora.strftime('a las %H:%M')}"
 
 
 # ====================== EXCEL PRODUCTOS ======================
@@ -739,7 +739,7 @@ def exportar_usuarios_excel(request):
     from openpyxl.styles import Font, Alignment
     from openpyxl import Workbook
     from datetime import datetime
-
+    
     wb = Workbook()
     ws = wb.active
     ws.title = "Usuarios"
@@ -779,7 +779,7 @@ def exportar_usuarios_excel(request):
     # ========== ENCABEZADOS ==========
     headers = ["ID Usuario", "Username", "Email", "Nombre Completo", "Rol", "Estado", "Fecha Registro", "Último Login"]
     ws.append(headers)
-
+    
     # Estilo para encabezados
     for cell in ws[1]:
         cell.font = Font(bold=True)
@@ -789,7 +789,7 @@ def exportar_usuarios_excel(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-
+        
         # Primero verificar UserRole (nuevo sistema)
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
@@ -814,26 +814,26 @@ def exportar_usuarios_excel(request):
 
     # ========== RESUMEN USUARIOS ==========
     summary_start_row = ws.max_row + 2
-
+    
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-
+    
     total_usuarios = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total_usuarios - activos
-
+    
     ws.cell(row=summary_start_row + 1, column=1, value="Total de usuarios")
     ws.cell(row=summary_start_row + 1, column=2, value=total_usuarios)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-
+    
     ws.cell(row=summary_start_row + 2, column=1, value="Usuarios activos")
     ws.cell(row=summary_start_row + 2, column=2, value=activos)
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
-
+    
     ws.cell(row=summary_start_row + 3, column=1, value="Usuarios inactivos")
     ws.cell(row=summary_start_row + 3, column=2, value=inactivos)
     ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
-
+    
     ws.cell(row=summary_start_row + 4, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 4, column=1).font = Font(bold=True)
@@ -869,16 +869,16 @@ def exportar_ventas_excel(request):
                 ventas = ventas.filter(id_pedido_web__isnull=True)
             elif tipo_venta == 'pedido_web':
                 ventas = ventas.filter(id_pedido_web__isnull=False)
-
+        
         if estado_pago:
             ventas = ventas.filter(estado_pago=estado_pago)
-
+        
         if fecha_inicio:
             ventas = ventas.filter(fecha__gte=fecha_inicio)
-
+        
         if fecha_fin:
             ventas = ventas.filter(fecha__lte=fecha_fin)
-
+        
         if q:
             ventas = ventas.filter(
                 Q(id_venta__icontains=q) |
@@ -898,9 +898,9 @@ def exportar_ventas_excel(request):
             'Tipo de Venta', 'Método de Pago', 'Estado', 'Total',
             'Fecha Venta', 'Hora'
         ]
-
+        
         ws.append(headers)
-
+        
         # Encabezados en NEGRITA solamente
         for cell in ws[1]:
             cell.font = Font(bold=True)
@@ -909,11 +909,11 @@ def exportar_ventas_excel(request):
         # Datos
         row_num = 2
         total_general = Decimal('0.00')
-
+        
         for venta in ventas:
             # Referencia
             referencia = getattr(venta, 'referencia', f"VEN-{venta.id_venta:06d}")
-
+            
             # Cliente - NOMBRE REAL DEL CLIENTE
             cliente_nombre = "Sin cliente"
             if venta.id_cliente:
@@ -929,15 +929,15 @@ def exportar_ventas_excel(request):
                         cliente_nombre = venta.id_cliente.user.username
                 else:
                     cliente_nombre = f"Cliente #{venta.id_cliente.id}"
-
+            
             # Venta Asociada
             venta_asociada = f"Venta #{venta.id_venta}"
-
+            
             # Tipo de Venta
             tipo_venta_display = "Presencial"
             if hasattr(venta, 'id_pedido_web') and venta.id_pedido_web:
                 tipo_venta_display = "Pedido Web"
-
+            
             # Método de Pago
             metodo_pago = "No especificado"
             if hasattr(venta, 'metodo_pago') and venta.metodo_pago:
@@ -952,18 +952,18 @@ def exportar_ventas_excel(request):
                     metodo_pago = "Nequi"
                 elif metodo_pago == 'DP':
                     metodo_pago = "Daviplata"
-
+            
             # Estado
             estado_map = {
-                'PE': 'Pendiente',
-                'PA': 'Pagado',
-                'PC': 'Parcial',
+                'PE': 'Pendiente', 
+                'PA': 'Pagado', 
+                'PC': 'Parcial', 
                 'CA': 'Cancelado',
                 'CO': 'Completado',
                 'PR': 'Procesando'
             }
             estado_display = estado_map.get(venta.estado_pago, str(venta.estado_pago) if venta.estado_pago else 'Desconocido')
-
+            
             # Total
             total = Decimal('0.00')
             if hasattr(venta, 'total') and venta.total:
@@ -972,11 +972,11 @@ def exportar_ventas_excel(request):
                 except:
                     pass
             total_general += total
-
+            
             # ========== FECHA Y HORA ==========
             fecha_venta = ""
             hora_venta = ""
-
+            
             if hasattr(venta, 'fecha') and venta.fecha:
                 # PRIMER INTENTO: Usar strftime si es un objeto datetime
                 try:
@@ -997,7 +997,7 @@ def exportar_ventas_excel(request):
                 except Exception as e:
                     print(f"Error al procesar fecha: {e}")
                     fecha_venta = str(venta.fecha)[:10]
-
+            
             # Si aún no tenemos hora, buscar en otros campos
             if not hora_venta or hora_venta == "00:00":
                 # Intentar buscar en campo 'hora' si existe
@@ -1010,7 +1010,7 @@ def exportar_ventas_excel(request):
                             hora_venta = venta.fecha_creacion.strftime("%H:%M")
                     except:
                         pass
-
+            
             # Si sigue sin hora, usar una hora por defecto o aleatoria para demostración
             if not hora_venta or hora_venta == "00:00":
                 # Para testing: generar hora aleatoria entre 08:00 y 20:00
@@ -1018,7 +1018,7 @@ def exportar_ventas_excel(request):
                 hora = random.randint(8, 20)
                 minuto = random.randint(0, 59)
                 hora_venta = f"{hora:02d}:{minuto:02d}"
-
+            
             # Agregar fila
             row_data = [
                 str(venta.id_venta),
@@ -1032,12 +1032,12 @@ def exportar_ventas_excel(request):
                 fecha_venta,
                 hora_venta
             ]
-
+            
             ws.append(row_data)
-
+            
             # Formato de moneda para la columna Total
             ws.cell(row=row_num, column=8).number_format = '#,##0.00'
-
+             
             # Centrar algunas columnas
             ws.cell(row=row_num, column=1).alignment = Alignment(horizontal='center')  # ID Venta
             ws.cell(row=row_num, column=4).alignment = Alignment(horizontal='center')  # Venta Asociada
@@ -1046,7 +1046,7 @@ def exportar_ventas_excel(request):
             ws.cell(row=row_num, column=8).alignment = Alignment(horizontal='right')   # Total
             ws.cell(row=row_num, column=9).alignment = Alignment(horizontal='center')  # Fecha Venta
             ws.cell(row=row_num, column=10).alignment = Alignment(horizontal='center') # Hora
-
+            
             row_num += 1
 
         # Ajustar anchos de columna
@@ -1056,22 +1056,22 @@ def exportar_ventas_excel(request):
 
         # ========== RESUMEN DE VENTAS ==========
         summary_start_row = row_num + 1
-
+        
         # **TÍTULO "RESUMEN"**
         ws.cell(row=summary_start_row, column=1, value="RESUMEN")
         ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-
+        
         # **"Total de ventas" con valor a la derecha**
         ws.cell(row=summary_start_row + 1, column=1, value="Total de ventas")
         ws.cell(row=summary_start_row + 1, column=2, value=ventas.count())
         ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-
+        
         # **"Total recaudado" con valor a la derecha**
         ws.cell(row=summary_start_row + 2, column=1, value="Total recaudado")
         ws.cell(row=summary_start_row + 2, column=2, value=float(total_general))
         ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
         ws.cell(row=summary_start_row + 2, column=2).number_format = '#,##0.00'
-
+        
         # **"Fecha exportación" con valor a la derecha**
         ws.cell(row=summary_start_row + 3, column=1, value="Fecha exportación")
         ws.cell(row=summary_start_row + 3, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
@@ -1083,22 +1083,22 @@ def exportar_ventas_excel(request):
         )
         response["Content-Disposition"] = 'attachment; filename="ventas_euphoria.xlsx"'
         wb.save(response)
-
+        
         print(f"✅ Excel de ventas generado: {ventas.count()} registros")
         print(f"✅ Total recaudado: ${total_general:,.2f}")
         return response
-
+        
     except Exception as e:
         print(f"❌ ERROR en Excel de ventas: {e}")
         import traceback
         traceback.print_exc()
-
+        
         wb = Workbook()
         ws = wb.active
         ws.title = "Error"
         ws['A1'] = "Error al exportar ventas"
         ws['A2'] = str(e)
-
+        
         response = HttpResponse(
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
@@ -2970,7 +2970,7 @@ def exportar_clientes_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
+    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número. Doc', 'Teléfono', 'Email', 'Fecha Registro']]
 
     # Aplicar filtros desde request.GET
     clientes = Cliente.objects.select_related('user').all()
@@ -3015,13 +3015,13 @@ def exportar_clientes_pdf(request):
         ])
 
     col_widths = [
-        0.6 * inch,
-        1.3 * inch,
-        1.8 * inch,
-        0.9 * inch,
-        1.2 * inch,
+        0.5 * inch,
+        1.4 * inch,
+        1.9 * inch,
+        0.8 * inch,
         1.0 * inch,
-        1.8 * inch,
+        1.0 * inch,
+        2.5 * inch,
         1.2 * inch,
     ]
 
@@ -3094,7 +3094,7 @@ def exportar_usuarios_pdf(request):
     from datetime import datetime
 
     response = HttpResponse(content_type='application/pdf')
-
+    
     # ========== OBTENER FILTROS DE LA URL ==========
     rol = request.GET.get('rol', '')
     estado = request.GET.get('estado', '')
@@ -3130,7 +3130,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== SUBTÍTULO CON FILTROS ==========
     fecha = obtener_fecha_spanish_colombia()
-
+    
     # Construir texto de filtros aplicados
     filtros_texto = []
     if rol:
@@ -3144,9 +3144,9 @@ def exportar_usuarios_pdf(request):
         filtros_texto.append(f"Perfil: {rol_texto}")
     if estado:
         filtros_texto.append(f"Estado: {'Activo' if estado == '1' else 'Inactivo'}")
-
+    
     filtros_str = " | ".join(filtros_texto) if filtros_texto else "Sin filtros aplicados"
-
+    
     subtitle_style = ParagraphStyle(
         'Subtitle',
         fontSize=11,
@@ -3191,7 +3191,7 @@ def exportar_usuarios_pdf(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-
+        
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
         elif hasattr(user, 'vendedor') and user.vendedor:
@@ -3244,7 +3244,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== RESUMEN CON FILTROS ==========
     elements.append(Spacer(1, 0.4 * inch))
-
+    
     total = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total - activos
@@ -3301,11 +3301,11 @@ logger = logging.getLogger(__name__)
 @login_required
 def exportar_ventas_pdf(request):
     """Exportar ventas a PDF - MISMOS ESTILOS QUE PAGOS"""
-
+    
     print("=" * 60)
     print("📄 EXPORTANDO VENTAS A PDF (MISMOS ESTILOS QUE PAGOS)")
     print("=" * 60)
-
+    
     try:
         # ========== OBTENER FILTROS ==========
         tipo_venta = request.GET.get('tipo_venta', '').strip()
@@ -3313,32 +3313,32 @@ def exportar_ventas_pdf(request):
         fecha_inicio = request.GET.get('fecha_inicio', '').strip()
         fecha_fin = request.GET.get('fecha_fin', '').strip()
         q = request.GET.get('q', '').strip()
-
+        
         print(f"Filtros recibidos: tipo_venta={tipo_venta}, estado={estado_pago}, fecha_inicio={fecha_inicio}, fecha_fin={fecha_fin}, q={q}")
-
+        
         # ========== CONFIGURAR PDF ==========
         response = HttpResponse(content_type='application/pdf')
         response['Content-Disposition'] = 'attachment; filename="ventas_euphoria.pdf"'
-
+        
         # ========== OBTENER VENTAS ==========
         ventas = Venta.objects.all().order_by('-fecha', '-id_venta')
-
+        
         # Aplicar filtros
         if tipo_venta and tipo_venta != 'todos':
             if tipo_venta == 'presencial':
                 ventas = ventas.filter(id_pedido_web__isnull=True)
             elif tipo_venta == 'pedido_web':
                 ventas = ventas.filter(id_pedido_web__isnull=False)
-
+        
         if estado_pago and estado_pago != 'todos':
             ventas = ventas.filter(estado_pago=estado_pago)
-
+        
         if fecha_inicio:
             ventas = ventas.filter(fecha__gte=fecha_inicio)
-
+        
         if fecha_fin:
             ventas = ventas.filter(fecha__lte=fecha_fin)
-
+        
         if q:
             ventas = ventas.filter(
                 Q(id_venta__icontains=q) |
@@ -3346,10 +3346,10 @@ def exportar_ventas_pdf(request):
                 Q(id_vendedor__nombre_completo__icontains=q) |
                 Q(metodo_pago__icontains=q)
             )
-
+        
         total_ventas = ventas.count()
         print(f"Total ventas a exportar: {total_ventas}")
-
+        
         # ========== CREAR PDF CON PLATYPUS ==========
         doc = SimpleDocTemplate(
             response,
@@ -3357,10 +3357,10 @@ def exportar_ventas_pdf(request):
             rightMargin=30, leftMargin=30,
             topMargin=40, bottomMargin=30
         )
-
+        
         elements = []
         styles = getSampleStyleSheet()
-
+        
         # ========== TÍTULO (MISMO ESTILO) ==========
         title_style = ParagraphStyle(
             'Title',
@@ -3372,7 +3372,7 @@ def exportar_ventas_pdf(request):
             fontName='Helvetica-Bold'
         )
         elements.append(Paragraph("REPORTE DE VENTAS - EUPHORIA", title_style))
-
+        
         # ========== FECHA (MISMO ESTILO) ==========
         fecha = obtener_fecha_spanish_colombia()
         subtitle_style = ParagraphStyle(
@@ -3383,9 +3383,9 @@ def exportar_ventas_pdf(request):
             spaceAfter=20
         )
         elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
-
+        
         elements.append(Spacer(1, 0.2 * inch))
-
+        
         # ========== FILTROS APLICADOS (MISMO ESTILO) ==========
         filtros_texto = []
         if tipo_venta and tipo_venta != 'todos':
@@ -3401,7 +3401,7 @@ def exportar_ventas_pdf(request):
             filtros_texto.append(f"Hasta: {fecha_fin}")
         if q:
             filtros_texto.append(f"Búsqueda: '{q}'")
-
+        
         if filtros_texto:
             filtros_style = ParagraphStyle(
                 'Filtros',
@@ -3422,21 +3422,21 @@ def exportar_ventas_pdf(request):
                 spaceAfter=15
             )
             elements.append(Paragraph("Todas las ventas", no_filtros_style))
-
+        
         elements.append(Spacer(1, 0.2 * inch))
-
+        
         # ========== TABLA DE VENTAS (MISMO ESTILO QUE PAGOS) ==========
         if total_ventas > 0:
             # Preparar datos - MISMOS ENCABEZADOS PERO PARA VENTAS
             data = [['ID', 'FECHA', 'CLIENTE', 'TIPO', 'ESTADO', 'TOTAL']]
-
+            
             total_recaudado = Decimal('0.00')
-
+            
             for venta in ventas:
                 try:
                     # ID
                     id_venta = str(getattr(venta, 'id_venta', ''))[:10]
-
+                    
                     # Fecha
                     fecha_venta = "—"
                     fecha_val = getattr(venta, 'fecha', None)
@@ -3445,7 +3445,7 @@ def exportar_ventas_pdf(request):
                             fecha_venta = fecha_val.strftime("%d/%m/%Y")
                         except:
                             fecha_venta = str(fecha_val)[:10]
-
+                    
                     # Cliente
                     cliente_nombre = "—"
                     if hasattr(venta, 'id_cliente') and venta.id_cliente:
@@ -3456,7 +3456,7 @@ def exportar_ventas_pdf(request):
                                 if valor:
                                     cliente_nombre = str(valor)[:20]
                                     break
-
+                    
                     # Tipo
                     tipo_display = "—"
                     if hasattr(venta, 'id_pedido_web'):
@@ -3464,7 +3464,7 @@ def exportar_ventas_pdf(request):
                             tipo_display = "Pedido Web"
                         else:
                             tipo_display = "Presencial"
-
+                    
                     # Estado
                     estado_val = getattr(venta, 'estado_pago', '')
                     estado_display = "—"
@@ -3478,7 +3478,7 @@ def exportar_ventas_pdf(request):
                         estado_display = "Cancelado"
                     else:
                         estado_display = str(estado_val)[:12]
-
+                    
                     # Total
                     total = Decimal('0.00')
                     total_val = getattr(venta, 'total', None)
@@ -3488,7 +3488,7 @@ def exportar_ventas_pdf(request):
                         except:
                             pass
                     total_recaudado += total
-
+                    
                     # Agregar fila
                     data.append([
                         id_venta,
@@ -3498,16 +3498,16 @@ def exportar_ventas_pdf(request):
                         estado_display,
                         f"${total:,.2f}"
                     ])
-
+                    
                 except Exception as e:
                     print(f"Error con venta {getattr(venta, 'id_venta', '?')}: {e}")
                     continue
-
+            
             # ========== CREAR TABLA (ESTILOS IDÉNTICOS) ==========
             col_widths = [0.8*inch, 1.2*inch, 1.5*inch, 1.0*inch, 1.0*inch, 1.0*inch]
-
+            
             table = Table(data, colWidths=col_widths, repeatRows=1)
-
+            
             # MISMO TABLE STYLE EXACTO QUE PAGOS
             table_style = TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
@@ -3527,19 +3527,19 @@ def exportar_ventas_pdf(request):
                 ('TOPPADDING', (0, 1), (-1, -1), 6),
                 ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
             ])
-
+            
             table.setStyle(table_style)
             elements.append(table)
-
+            
             # ========== RESUMEN (MISMO ESTILO CON RECUADRO) ==========
             elements.append(Spacer(1, 0.4*inch))
-
+            
             summary_data = [
                 ['RESUMEN DE VENTAS'],
                 [f'Total de ventas: {total_ventas}'],
                 [f'Total recaudado: ${total_recaudado:,.2f}']
             ]
-
+            
             summary_table = Table(summary_data, colWidths=[4.5*inch])
             summary_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
@@ -3553,9 +3553,9 @@ def exportar_ventas_pdf(request):
                 ('LEFTPADDING', (0, 0), (-1, -1), 10),
                 ('TOPPADDING', (0, 0), (-1, -1), 10),
             ]))
-
+            
             elements.append(summary_table)
-
+            
         else:
             # Sin datos
             no_data_style = ParagraphStyle(
@@ -3566,11 +3566,11 @@ def exportar_ventas_pdf(request):
                 alignment=TA_CENTER
             )
             elements.append(Paragraph("No se encontraron ventas", no_data_style))
-
+        
         # ========== PIE DE PÁGINA ==========
         elements.append(Spacer(1, 0.3*inch))
         footer_text = "© Euphoria - Sistema de Gestión de Belleza  | Reporte generado automáticamente"
-
+        
         footer_style = ParagraphStyle(
             'Footer',
             fontSize=9,
@@ -3578,22 +3578,22 @@ def exportar_ventas_pdf(request):
             alignment=TA_CENTER
         )
         elements.append(Paragraph(footer_text, footer_style))
-
+        
         # ========== CONSTRUIR PDF ==========
         doc.build(elements)
-
+        
         print(f"✅ PDF de ventas generado con éxito: {total_ventas} registros")
         print("=" * 60)
-
+        
         return response
-
+        
     except Exception as e:
         print(f"❌ ERROR en PDF de ventas: {e}")
         traceback.print_exc()
-
-        response = HttpResponse(pdf, content_type='application/pdf')
+        
+        response = HttpResponse(content_type='application/pdf')
         response['Content-Disposition'] = 'attachment; filename="error_ventas.pdf"'
-
+        
         return response
 
 # ====================== PDF PROVEEDORES ======================
@@ -3671,12 +3671,12 @@ def exportar_proveedores_pdf(request):
         ])
 
     col_widths = [
-        0.6 * inch,
-        1.5 * inch,
+        0.5 * inch,
+        1.7 * inch,
         1.0 * inch,
         1.2 * inch,
         1.0 * inch,
-        1.2 * inch,
+        2.0 * inch,
         1.0 * inch,
         1.5 * inch,
     ]

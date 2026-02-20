@@ -135,16 +135,6 @@
         </ul>
     </div>
 
-    <!-- Estilos para el mensaje de 'no results' -->
-    <style>
-        .sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
-        .sidebar-search-input{ width: calc(100% - 40px); }
-        .sidebar .search-match {
-            background: rgba(155,108,199,0.07);
-            border-left: 4px solid #9b6cc7;
-            color: #2d3748;
-        }
-    </style>
 </div>
 
 <!-- Script para controlar el comportamiento de los menús y el sidebar en móvil -->
@@ -156,7 +146,7 @@
     function handleMobileSidebar() {
         const sidebar = document.querySelector('.sidebar');
         const isMobile = window.innerWidth <= 768;
-
+        
         if (!sidebar) return;
 
         // Prevenir que el sidebar se cierre cuando se hace click dentro de él
@@ -178,7 +168,7 @@
     // Función para manejar los menús desplegables
     function initDropdownMenus() {
         const dropdownToggles = document.querySelectorAll('.sidebar .nav-link[data-bs-toggle="collapse"]');
-
+        
         dropdownToggles.forEach(toggle => {
             // Remover listeners anteriores
             toggle.removeEventListener('click', handleDropdownClick);
@@ -191,12 +181,12 @@
     function handleDropdownClick(e) {
         e.preventDefault();
         e.stopPropagation();
-
+        
         const toggle = this;
         const targetId = toggle.getAttribute('href');
         const targetMenu = document.querySelector(targetId);
         const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-
+        
         // Primero, cerrar cualquier otro dropdown abierto (opcional)
         if (!isExpanded) {
             const openDropdowns = document.querySelectorAll('.sidebar .collapse.show');
@@ -211,7 +201,7 @@
                 }
             });
         }
-
+        
         // Toggle del menú actual
         if (targetMenu) {
             if (isExpanded) {
@@ -250,6 +240,23 @@
 
 })();
 </script>
+
+<style>
+/*Estilos para el mensaje de 'no results'*/
+.sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
+.sidebar-search-input{ width: calc(100% - 40px); }
+.sidebar .search-match {
+    background: rgba(155,108,199,0.07);
+    border-left: 4px solid #9b6cc7;
+    color: #2d3748;
+}
+
+/*Contenedor de busqueda*/   
+.search-container {
+    position: relative;
+    padding: 10px 22px;
+}
+</style>
 
 <!-- Script de búsqueda -->
 <script src="{% static 'Js/sidebar-search.js' %}"></script>
