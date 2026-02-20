@@ -974,7 +974,7 @@
                             title: 'Advertencia',
                             html: `
                                 <div class="text-start">
-                                    <p>El archivo seleccionado no parece ser un backup encriptado.</p>
+                                    <p>El archivo seleccionado no parece ser un respaldo encriptado.</p>
                                     <div class="alert alert-info mb-0">
                                         <i class="fas fa-info-circle"></i>
                                         <strong>Archivos aceptados:</strong>
@@ -1090,7 +1090,7 @@
                     success: function (response) {
                         Swal.fire({
                             title: '¡Éxito!',
-                            text: response.message,
+                            text: response ? response.message : 'La copia de seguridad se ha creado correctamente',
                             icon: 'success',
                             confirmButtonText: 'Aceptar'
                         }).then(() => {
@@ -1242,16 +1242,16 @@
                                 <strong><i class="fas fa-exclamation-triangle"></i> ADVERTENCIA IMPORTANTE</strong>
                             </div>
 
-                            <p class="mb-3"><strong>Backup seleccionado:</strong><br>
+                            <p class="mb-3"><strong>Respaldo seleccionado:</strong><br>
                             <code>${backupNombre}</code></p>
 
                             <div class="border-start border-3 border-danger ps-3 mb-3">
                                 <p class="mb-2"><strong>Esta acción realizará lo siguiente:</strong></p>
                                 <ol class="small mb-0">
-                                    <li>Creará un backup de seguridad automático de la BD actual</li>
+                                    <li>Creará un respaldo de seguridad automático de la BD actual</li>
                                     <li>Pondrá el sistema en modo mantenimiento temporal</li>
                                     <li><span class="text-danger fw-bold">Eliminará TODOS los datos actuales de la base de datos</span></li>
-                                    <li>Restaurará el backup seleccionado (fecha: ${backupNombre.match(/\d{8}/)?.[0] || 'N/A'})</li>
+                                    <li>Restaurará el respaldo seleccionado (fecha: ${backupNombre.match(/\d{8}/)?.[0] || 'N/A'})</li>
                                     <li>Se perderán todos los cambios realizados después de esa fecha</li>
                                 </ol>
                             </div>
@@ -1302,7 +1302,7 @@
                         // Mostrar mensaje de progreso antes de redirigir
                         Swal.fire({
                             title: 'Redirigiendo...',
-                            html: 'Abriendo página de validación del backup...',
+                            html: 'Abriendo página de validación del respaldo...',
                             icon: 'info',
                             timer: 1000,
                             timerProgressBar: true,

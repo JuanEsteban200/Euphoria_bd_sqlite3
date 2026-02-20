@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}Validar Restauración - Backup v{{ backup.version }}{% endblock %}
+{% block title %}Validar Restauración - Respaldo v{{ backup.version }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
@@ -12,13 +12,13 @@
                 <div class="card-header bg-warning text-dark">
                     <h4 class="mb-0">
                         <i class="fas fa-exclamation-triangle"></i>
-                        Validación de Restauración - Backup v{{ backup.version }}
+                        Validación de Restauración - Respaldo v{{ backup.version }}
                     </h4>
                 </div>
                 <div class="card-body">
                     <!-- Información del Backup -->
                     <div class="alert alert-info">
-                        <h5><i class="fas fa-info-circle"></i> Información del Backup</h5>
+                        <h5><i class="fas fa-info-circle"></i> Información del respaldo</h5>
                         <dl class="row mb-0">
                             <dt class="col-sm-3">Nombre:</dt>
                             <dd class="col-sm-9">{{ backup.nombre_archivo }}</dd>
@@ -63,7 +63,7 @@
                     {% if not validacion.valido %}
                     <div class="alert alert-danger">
                         <h5><i class="fas fa-times-circle"></i> Errores de Validación</h5>
-                        <p><strong>El backup NO puede ser restaurado debido a los siguientes errores:</strong></p>
+                        <p><strong>El respaldo NO puede ser restaurado debido a los siguientes errores:</strong></p>
                         <ul>
                             {% for error in validacion.errores %}
                             <li>{{ error }}</li>
@@ -88,7 +88,7 @@
                     {% if validacion.valido and not validacion.advertencias %}
                     <div class="alert alert-success">
                         <h5><i class="fas fa-check-circle"></i> Validación Exitosa</h5>
-                        <p class="mb-0">El backup ha pasado todas las validaciones y es compatible con el sistema actual.</p>
+                        <p class="mb-0">El respaldo ha pasado todas las validaciones y es compatible con el sistema actual.</p>
                     </div>
                     {% endif %}
 
@@ -97,14 +97,13 @@
                         <h5><i class="fas fa-exclamation-circle"></i> Advertencia Importante</h5>
                         <p><strong>Esta acción realizará lo siguiente:</strong></p>
                         <ol>
-                            <li>Creará un backup de seguridad automático de la base de datos actual</li>
+                            <li>Creará un Respaldo de seguridad automático de la base de datos actual</li>
                             <li>Pondrá el sistema en modo de mantenimiento temporalmente</li>
                             <li>Eliminará la base de datos actual</li>
-                            <li>Restaurará el backup seleccionado</li>
-                            <li>Sincronizará las migraciones de Django</li>
+                            <li>Restaurará el respaldo seleccionado</li>
                             <li>Restaurará el sistema a modo normal</li>
                         </ol>
-                        <p class="mb-0"><strong class="text-danger">Esta operación no se puede deshacer fácilmente. Asegúrese de tener un backup de seguridad antes de continuar.</strong></p>
+                        <p class="mb-0"><strong class="text-danger">Esta operación no se puede deshacer fácilmente. Asegúrese de tener un respaldo de seguridad antes de continuar.</strong></p>
                     </div>
 
                     <!-- Formulario de Restauración -->
@@ -119,14 +118,14 @@
                                 <i class="fas fa-key"></i> Password de Desencriptación *
                             </label>
                             <input type="password" class="form-control" id="password" name="password" required>
-                            <small class="form-text text-muted">El backup está encriptado. Debe proporcionar el password correcto.</small>
+                            <small class="form-text text-muted">El respaldo está encriptado. Debe proporcionar el password correcto.</small>
                         </div>
                         {% endif %}
 
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" id="confirmar" name="confirmar" required>
                             <label class="form-check-label" for="confirmar">
-                                <strong>Confirmo que quiero restaurar este backup y entiendo que esto reemplazará la base de datos actual</strong>
+                                <strong>Confirmo que quiero restaurar este respaldo y entiendo que esto reemplazará la base de datos actual</strong>
                             </label>
                         </div>
 
@@ -156,7 +155,7 @@
 
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-danger" id="btnRestaurar">
-                                <i class="fas fa-undo"></i> Restaurar Backup
+                                <i class="fas fa-undo"></i> Restaurar Respaldo
                             </button>
                             <a href="{% url 'apl_euphoria:backup_lista' %}" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Cancelar
@@ -182,14 +181,14 @@
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title">
-                    <i class="fas fa-spinner fa-spin"></i> Restaurando Backup
+                    <i class="fas fa-spinner fa-spin"></i> Restaurando respaldo
                 </h5>
             </div>
             <div class="modal-body text-center">
                 <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
-                <p class="mb-0" id="mensajeProgreso">Por favor espere mientras se restaura el backup...</p>
+                <p class="mb-0" id="mensajeProgreso">Por favor espere mientras se restaura el respaldo...</p>
                 <small class="text-muted">Esta operación puede tardar varios minutos.</small>
             </div>
         </div>
@@ -278,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                         </div>
                     `,
-                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Backups',
+                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
                     allowOutsideClick: false
                 }).then(() => {
                     window.location.href = '{% url "apl_euphoria:backup_lista" %}';
@@ -324,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                             </div>
                                         </div>
                                     `,
-                                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Backups',
+                                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
                                     allowOutsideClick: false
                                 }).then(() => {
                                     window.location.href = "{% url 'apl_euphoria:backup_lista' %}";

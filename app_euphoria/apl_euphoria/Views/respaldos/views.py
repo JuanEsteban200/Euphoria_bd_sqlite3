@@ -156,7 +156,7 @@ def crear_backup(request):
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
-        logger.warning(f"Usuario {request.user.username} intentó crear backup sin permisos")
+        logger.warning(f"Usuario {request.user.username} intentó crear respaldo sin permisos")
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden crear respaldos.'
@@ -173,13 +173,13 @@ def crear_backup(request):
         # Obtener parámetros opcionales
         encriptar = request.POST.get('encriptar', 'false').lower() == 'true'
         password = request.POST.get('password', '')
-        descripcion = request.POST.get('descripcion', f'Backup manual creado por {nombre_usuario}')
+        descripcion = request.POST.get('descripcion', f'respaldo manual creado por {nombre_usuario}')
 
         # Validar password si se solicita encriptación
         if encriptar and not password:
             return JsonResponse({
                 'success': False,
-                'message': 'Debe proporcionar un password para encriptar el backup'
+                'message': 'Debe proporcionar un password para encriptar el respaldo'
             }, status=400)
 
         logger.info(f"Iniciando creación de backup por usuario {nombre_usuario} (encriptar: {encriptar})")
@@ -266,7 +266,7 @@ def descargar_backup(request, backup_id):
         )
 
         if not resultado['exito']:
-            logger.error(f"Error al encriptar backup {backup_id}: {resultado['mensaje']}")
+            logger.error(f"Error al encriptar respaldo {backup_id}: {resultado['mensaje']}")
             messages.error(request, f'Error al preparar descarga: {resultado["mensaje"]}')
             return redirect('apl_euphoria:backup_lista')
 
@@ -311,7 +311,7 @@ def descargar_backup(request, backup_id):
         return response
 
     except Exception as e:
-        logger.exception(f"Error al descargar backup {backup_id}: {e}")
+        logger.exception(f"Error al descargar respaldo {backup_id}: {e}")
         messages.error(request, f'Error al descargar el respaldo: {str(e)}')
         return redirect('apl_euphoria:backup_lista')
 
@@ -323,7 +323,7 @@ def eliminar_backup(request, backup_id):
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
-        logger.warning(f"Usuario {request.user.username} intentó eliminar backup sin permisos")
+        logger.warning(f"Usuario {request.user.username} intentó eliminar respaldo sin permisos")
         return JsonResponse({
             'success': False,
             'message': 'Solo los administradores pueden eliminar respaldos.'
@@ -371,7 +371,7 @@ def eliminar_backup(request, backup_id):
         logger.info(f"✅ Registro de backup {backup_id} ({nombre}) eliminado de la base de datos")
 
         # 4. Log final
-        logger.info(f"🗑️ Backup {backup_id} ELIMINADO COMPLETAMENTE por {request.user.username}")
+        logger.info(f"🗑️ Respaldo {backup_id} ELIMINADO COMPLETAMENTE por {request.user.username}")
         logger.info(f"   - Archivos eliminados: {len(archivos_eliminados)}")
         logger.info(f"   - Archivos no encontrados: {len(archivos_no_encontrados)}")
 
@@ -387,7 +387,7 @@ def eliminar_backup(request, backup_id):
         })
 
     except Exception as e:
-        logger.exception(f"❌ Error al eliminar backup {backup_id}: {e}")
+        logger.exception(f"❌ Error al eliminar respaldo {backup_id}: {e}")
         return JsonResponse({
             'success': False,
             'message': f'Error al eliminar el respaldo: {str(e)}'
@@ -403,7 +403,7 @@ def restaurar_backup(request, backup_id):
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
-        logger.warning(f"Usuario {request.user.username} intentó restaurar backup sin permisos")
+        logger.warning(f"Usuario {request.user.username} intentó restaurar respaldo sin permisos")
         if request.method == 'POST':
             return JsonResponse({
                 'success': False,
@@ -472,7 +472,7 @@ def restaurar_backup(request, backup_id):
         if hasattr(request.user, 'administrador'):
             usuario_nombre = request.user.administrador.nombre
 
-        logger.info(f"🚀 RESTAURACIÓN DIRECTA iniciada por {usuario_nombre} para backup {backup_id}")
+        logger.info(f"🚀 RESTAURACIÓN DIRECTA iniciada por {usuario_nombre} para respaldo {backup_id}")
 
         # ============================================================
         # PASO 2: PREPARAR ARCHIVO (SIN TOCAR LA BD)
@@ -485,10 +485,10 @@ def restaurar_backup(request, backup_id):
             if not password:
                 return JsonResponse({
                     'success': False,
-                    'message': 'El backup está encriptado. Debe proporcionar la contraseña.'
+                    'message': 'El respaldo está encriptado. Debe proporcionar la contraseña.'
                 }, status=400)
 
-            logger.info("🔓 Desencriptando backup...")
+            logger.info("🔓 Desencriptando respaldo...")
             archivo_temp = os.path.join(
                 os.path.dirname(backup.ruta_archivo),
                 f'temp_restore_{backup.id_backup}_{int(timezone.now().timestamp())}.sql'
@@ -510,7 +510,7 @@ def restaurar_backup(request, backup_id):
 
             archivo_restaurar = archivo_temp
             archivo_temp_creado = archivo_temp
-            logger.info(f"✅ Backup desencriptado: {archivo_restaurar}")
+            logger.info(f"✅ Respaldo desencriptado: {archivo_restaurar}")
         else:
             archivo_restaurar = backup.ruta_archivo
             logger.info(f"📄 Usando archivo original: {archivo_restaurar}")
@@ -557,7 +557,7 @@ def restaurar_backup(request, backup_id):
             # Cambiar el estado del backup a Restaurado
             backup.estado = 'R'
             backup.save()
-            logger.info(f"✅ Estado del backup {backup_id} cambiado a 'Restaurado'")
+            logger.info(f"✅ Estado del respaldo {backup_id} cambiado a 'Restaurado'")
 
             mensaje_final = f"✅ {resultado.get('mensaje', 'Backup restaurado exitosamente')}"
             success = True
@@ -586,7 +586,7 @@ def restaurar_backup(request, backup_id):
         })
 
     except Exception as e:
-        logger.exception(f"❌ Error inesperado durante restauración de backup {backup_id}")
+        logger.exception(f"❌ Error inesperado durante restauración del respaldo {backup_id}")
 
         # Limpiar archivo temporal si existe
         if 'archivo_temp_creado' in locals() and archivo_temp_creado and os.path.exists(archivo_temp_creado):
@@ -601,7 +601,7 @@ def restaurar_backup(request, backup_id):
         }, status=500)
 
     except Exception as e:
-        logger.exception(f"❌ Error al crear restauración pendiente para backup {backup_id}")
+        logger.exception(f"❌ Error al crear restauración pendiente para el respaldo {backup_id}")
 
         return JsonResponse({
             'success': False,
@@ -657,7 +657,7 @@ def limpiar_backups_antiguos():
         return contador
 
     except Exception as e:
-        logger.exception(f"❌ Error en limpieza automática de backups: {e}")
+        logger.exception(f"❌ Error en limpieza automática de respaldos: {e}")
         return 0
 
 
@@ -672,7 +672,7 @@ def limpiar_backups_manual(request):
         messages.error(request, 'Solo los administradores pueden realizar esta acción.')
         return redirect('apl_euphoria:backup_lista')
 
-    logger.info(f"Usuario {request.user.username} ejecutando limpieza manual de backups")
+    logger.info(f"Usuario {request.user.username} ejecutando limpieza manual de respaldos antiguos")
 
     contador = limpiar_backups_antiguos()
 
@@ -713,7 +713,7 @@ def subir_backup(request):
 
                 if not validate_upload_password(password):
                     messages.error(request, '❌ Contraseña de desencriptación incorrecta.')
-                    logger.warning(f"Usuario {request.user.username} intentó subir backup con contraseña incorrecta")
+                    logger.warning(f"Usuario {request.user.username} intentó subir respaldo con contraseña incorrecta")
                     return redirect('apl_euphoria:backup_lista')
 
                 # Obtener administrador si existe
@@ -756,7 +756,7 @@ def subir_backup(request):
                 logger.info(f"Archivo temporal: {file_size} bytes")
 
                 # Desencriptar archivo
-                logger.info(f"Desencriptando backup con contraseña proporcionada...")
+                logger.info(f"Desencriptando respaldo con contraseña proporcionada...")
                 resultado = BackupEncryptionSystem.decrypt_file(
                     filepath_encrypted,
                     filepath_decrypted,
@@ -845,7 +845,7 @@ def subir_backup(request):
                     checksum=checksum[:32]  # Guardar también en checksum por compatibilidad
                 )
 
-                logger.info(f"Backup subido y desencriptado exitosamente por {nombre_usuario}: {backup.id_backup}")
+                logger.info(f"Respaldo subido y desencriptado exitosamente por {nombre_usuario}: {backup.id_backup}")
 
                 messages.success(
                     request,
@@ -854,7 +854,7 @@ def subir_backup(request):
                 return redirect('apl_euphoria:backup_lista')
 
             except Exception as e:
-                logger.exception(f"Error al subir backup: {e}")
+                logger.exception(f"Error al subir respaldo: {e}")
                 messages.error(request, f'Error al subir la copia de seguridad: {str(e)}')
         else:
             # Mostrar errores del formulario
