@@ -253,10 +253,10 @@ def usuarios_datatable_json(request):
     draw = int(request.GET.get('draw', 1))
     start = int(request.GET.get('start', 0))
     length = int(request.GET.get('length', 10))
-    
+
     # Obtener búsqueda de DataTable
     search_value = request.GET.get('search[value]', '').strip()
-    
+
     # Obtener filtros personalizados
     rol = request.GET.get('rol', '')
     estado = request.GET.get('estado', '')
@@ -286,7 +286,7 @@ def usuarios_datatable_json(request):
     # Ordenamiento
     order_column_index = int(request.GET.get('order[0][column]', 0))
     order_direction = request.GET.get('order[0][dir]', 'desc')
-    
+
     order_columns = ['id', 'username', 'email', '', '', '']
     order_column = order_columns[order_column_index] if order_column_index < len(order_columns) else 'id'
 
@@ -332,7 +332,7 @@ def usuarios_datatable_json(request):
             else '<span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Inactivo</span>'
         )
 
-        # ✅ CORREGIDO: SOLO CON TITLE - IGUAL QUE EN PRODUCTOS
+        # TITULOS DE LOS BOTONES
         acciones_html = f'''
             <div class="btn-group" role="group">
                 <a class="btn btn-sm btn-primary" 

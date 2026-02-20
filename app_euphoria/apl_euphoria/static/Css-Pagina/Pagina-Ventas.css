@@ -186,7 +186,7 @@ body {
             border-radius: 20px;
             font-size: 0.8rem;
             z-index: 1;
-            font-weight: bold;  
+            font-weight: bold;
         }
 
         .badge-recommended {
@@ -865,4 +865,3 @@ input[type="submit"]:hover {
     color: rgb(49, 6, 65);
     text-decoration: underline;
 }
-

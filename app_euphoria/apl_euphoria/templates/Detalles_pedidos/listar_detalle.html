@@ -52,26 +52,10 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables CSS -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
-<!-- DataTables JS -->
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
-
-<!-- Libreria de SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Estilos ajustados para evitar conflictos -->
-<style>
-.swal2-center-popup {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-</style>
-
-<!-- JavaScript para DataTable, edición y mensajes de éxito -->
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     // Inicialización de la tabla DataTable

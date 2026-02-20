@@ -4,8 +4,7 @@
 {% block title %}Lista de Ventas - Euphoria{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -256,7 +255,7 @@ nav .pagination {
   tr.parent td.control:before,
   tr.shown td.control:before {
     content: '−' !important;
-    background: #dc3545 !important;
+    background: #343a40 !important;
     color: #fff !important;
   }
 
@@ -437,7 +436,7 @@ nav .pagination {
         <i class="fas fa-file-pdf btn-icon"></i>
         <span class="btn-text">Exportar a PDF</span>
     </a>
-    <a href="{% url 'apl_euphoria:venta_crear' %}"  class="btn btn-primary btn-sm">
+    <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
         <i class="fas fa-plus me-1"></i> Agregar Venta
     </a>
 </div>
@@ -853,9 +852,7 @@ nav .pagination {
 
 
 {% block extra_scripts %}
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
@@ -1328,4 +1325,3 @@ function probarExportacionDirectaVentas() {
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
-

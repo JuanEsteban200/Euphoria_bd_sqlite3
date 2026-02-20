@@ -4,10 +4,8 @@
 {% block title %}Gestión de Pedidos - Euphoria{% endblock %}
 
 {% block extra_head %}
-<!-- DataTables CSS LOCAL -->
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargas duplicadas aquí -->
 <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-<link rel="stylesheet" href="{% static 'css/dataTables.bootstrap5.min.css' %}"/>
-<link rel="stylesheet" href="{% static 'css/responsive.bootstrap5.min.css' %}"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -197,10 +195,10 @@ nav .pagination {
         }
     }
 
-   /* BOTÓN + RESPONSIVE */
+  /* BOTÓN + RESPONSIVE */
   td.control {
     text-align: center;
-    
+
     cursor: pointer;
     width: 46px;
     vertical-align: middle;
@@ -208,33 +206,30 @@ nav .pagination {
   }
   td.control > * { display: none !important; }
   td.control:before {
-   content: '+' !important;
-            display: inline-block !important;
-            position: static !important;
-            width: 20px !important;
-            height: 20px !important;
-            line-height: 20px !important;
-            background-color: #007bff !important;
-            color: white !important;
-            font-size: 12px !important;
-            font-weight: bold !important;
-            border-radius: 50% !important;
-            border: 2px solid rgba(255, 255, 255, 0.8) !important;
-            box-shadow: 0 0 3px #444 !important;
-            text-align: center !important;
-            text-indent: 0 !important;
-            margin: 0 auto !important;
-            transition: all 0.15s ease !important;
-            box-sizing: content-box !important;
-        }
+    content: '+' !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    line-height: 23;
+    background: #0275d8 !important;
+    color: #ffffff !important;
+    border-radius: 50% !important;
+    font-weight: 700;
+    font-size: 14px;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    transition: all 0.2s ease !important;
 
-        /* Botón - cuando está abierto en desktop */
-        table.dataTable tbody tr.dtr-expanded td.dtr-control:before,
-        table.dataTable tbody tr.parent td.dtr-control:before,
-        table.dataTable tbody tr.shown td.dtr-control:before {
-            content: '−' !important;
-            background-color: #dc3545 !important;
-        }
+  }
+  td.control:hover:before { transform: translateY(-2px); }
+  tr.parent td.control:before,
+  tr.shown td.control:before {
+    content: '−' !important;
+    background: #dc3545 !important;
+    color: #fff !important;
+  }
 
   body.dark-mode #tabla-venta td small.text-muted,
   body.dark-mode small.text-muted {
@@ -280,7 +275,7 @@ nav .pagination {
     .info-label { font-weight: 600; color: #6c757d; }
     .info-value { color: #212529; text-align: right; }
 
-    .table-responsive { overflow-x: hidden !important; }
+    .table-responsive { overflow-x: auto !important; }
 
     .dataTables_wrapper .dataTables_paginate,
     .dataTables_wrapper .dataTables_length,
@@ -967,10 +962,7 @@ nav .pagination {
 
 {% endblock %}
 {% block extra_scripts %}
-<script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
-<script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'Js/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
@@ -998,43 +990,12 @@ $(document).ready(function() {
                 }
             },
             columnDefs: [
-                {
-                    className: 'dtr-control',
-                    orderable: false,
-                    searchable: false,
-                    targets: 0
-                },
-                {
-                    responsivePriority: 1,
-                    targets: [1, 2]
-                },
-                {
-                    responsivePriority: 2,
-                    targets: [3]
-                },
-                {
-                    responsivePriority: 3,
-                    targets: [6]
-                },
-                {
-                    responsivePriority: 4,
-                    targets: [8]
-                },
-                {
-                    responsivePriority: 5,
-                    targets: [11]
-                },
-                {
-                    responsivePriority: 10001,
-                    targets: [12]
-                },
-                {
-                    orderable: false,
-                    searchable: false,
-                    targets: [0, 12]
-                }
-            ],
-
+            { className: 'control', orderable: false, targets: 0 },
+            { responsivePriority: 1, targets: 1 },
+            { responsivePriority: 2, targets: 2 },
+            { responsivePriority: 3, targets: 1 },
+            { orderable: false, searchable: false, targets: [10, 11, 12] }
+        ],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
@@ -1102,13 +1063,13 @@ $(document).ready(function() {
         });
     });
 
-    // === VER DETALLE PEDIDO (DEL PRIMER CÓDIGO) ===
-    $(document).on('click', '.btn-ver-detalle', function () {
+// === VER DETALLE PEDIDO (DEL PRIMER CÓDIGO) ===
+$(document).on('click', '.btn-ver-detalle', function () {
     const url = $(this).data('url');
 
     fetch(url)
         .then(r => r.json())
-        .then(data => {
+        .then((data) => {
             const p = data.pedido || {};
             const d = data.detalles || [];
 
@@ -1211,18 +1172,17 @@ function construirMensajeFiltrosPedidos() {
 
     // Visibilidad
     {% if request.GET.visibilidad and request.GET.visibilidad != 'activos' %}
-        var visibilidadTexto = {
+        var visTexto = {
             'inactivos': '👁️ Inactivos',
             'todos': '🌐 Todos'
         }['{{ request.GET.visibilidad }}'] || '{{ request.GET.visibilidad }}';
-        mensaje += `Visibilidad: ${visibilidadTexto}<br>`;
+        mensaje += `Visibilidad: ${visTexto}<br>`;
     {% endif %}
 
     // Fechas
     {% if request.GET.fecha_inicio %}
         mensaje += `📅 Fecha inicio: {{ request.GET.fecha_inicio }}<br>`;
     {% endif %}
-
     {% if request.GET.fecha_fin %}
         mensaje += `📅 Fecha fin: {{ request.GET.fecha_fin }}<br>`;
     {% endif %}
@@ -1233,7 +1193,12 @@ function construirMensajeFiltrosPedidos() {
 
     return mensaje;
 }
-});
 
+});
 </script>
 {% endblock %}
+
+
+
+
+

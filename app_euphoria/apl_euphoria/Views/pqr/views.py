@@ -110,7 +110,7 @@ class EnviarPqrView(View):
             print("🎉 PQR GUARDADO Y EMAIL ENVIADO EXITOSAMENTE")
             print("="*70 + "\n")
 
-            return redirect('apl_euphoria:pagina_ventas')
+            return redirect('pagina_ventas')
 
         except Exception as e:
             print(f"\n❌ ERROR CRÍTICO en EnviarPqrView: {e}")

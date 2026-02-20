@@ -1016,7 +1016,7 @@ html.dark-mode body.dark-mode .asw-btn.asw-selected,
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
-    background-color: #0c0c0c !important; /* Fondo del ajuste de fuente */
+    background-color: #0f0f0f !important; /* Fondo del ajuste de fuente */
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
@@ -1033,7 +1033,7 @@ html.dark-mode body.dark-mode .asw-reset-btn,
 
 html.dark-mode body.dark-mode .asw-footer,
 .dark-mode .asw-footer {
-    background-color: #0c0c0c !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     color: #ffffff !important;
 }
 
@@ -1422,16 +1422,16 @@ html.dark-mode body.dark-mode .alert-danger,
     border-color: rgba(255,255,255,0.12) !important;
 }
 
-html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show, 
 .dark-mode .swal2-icon.swal2-question.swal2-icon-show{
     border-color: #ffffff !important;
     border-radius: 28px !important;
 }
 
-html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
+html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded, 
 .dark-mode .detalle-item.mb-2.p-3.border.rounded{
     border: 1px solid #ffffff !important;
-
+   
 }
     
 /* ================================================================

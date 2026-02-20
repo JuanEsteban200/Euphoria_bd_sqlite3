@@ -1,0 +1,158 @@
+/*
+  Global DataTables cell overflow controls (Bootstrap 5)
+  Objetivo: evitar que el contenido se salga de su columna sin romper DataTables Responsive (details/control).
+
+  Convención:
+  - Por defecto: ellipsis en celdas.
+  - Excepciones por clase:
+      .dt-wrap            -> permite salto de línea
+      .dt-wrap-mobile     -> permite salto de línea solo en móvil
+      .dt-actions         -> acciones/botones, no-wrap
+      .dt-no-ellipsis     -> sin recorte (muestra completo)
+*/
+
+/* No forzamos table-layout: fixed porque DataTables calcula anchos y puede desalinear header/body con zoom */
+table.dataTable {
+  width: 100% !important;
+}
+
+/*
+  IMPORTANTE:
+  En tablas con scrollX (DataTables envuelve en .dataTables_scroll),
+  no forzamos overflow/ellipsis en celdas porque puede desalinear thead/tbody
+  y ocultar contenido (botones/+) durante zoom.
+*/
+.table.dataTable thead th,
+.table.dataTable tbody td {
+  /* compat: si algo más específico no aplica, dejamos comportamiento base */
+}
+
+/* Por defecto: aplicar ellipsis SOLO cuando NO hay contenedor de scroll de DataTables */
+table.dataTable thead th,
+table.dataTable tbody td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+div.dataTables_scroll table.dataTable thead th,
+div.dataTables_scroll table.dataTable tbody td {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* No afectar la columna control (+) ni el contenido del child row */
+table.dataTable td.control,
+table.dataTable th.control,
+table.dataTable td.dtr-control,
+table.dataTable th.dtr-control {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+table.dataTable tbody tr.child td {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Celdas de acciones/botones */
+table.dataTable td.dt-actions,
+table.dataTable th.dt-actions {
+  white-space: nowrap;
+}
+
+/* En columnas de acciones no truncar links/botones */
+table.dataTable td.dt-actions a,
+table.dataTable th.dt-actions a {
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+
+/* Permitir wrap en columnas de texto largo */
+table.dataTable td.dt-wrap,
+table.dataTable th.dt-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-overflow: clip;
+}
+
+/* Permitir wrap solo en móvil */
+@media (max-width: 768px) {
+  table.dataTable td.dt-wrap-mobile,
+  table.dataTable th.dt-wrap-mobile {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-overflow: clip;
+  }
+}
+
+/* Sin ellipsis (mostrar completo) */
+table.dataTable td.dt-no-ellipsis,
+table.dataTable th.dt-no-ellipsis {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* Evitar que algunas columnas se estiren por elementos largos (links, etc.) */
+table.dataTable td a {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+/* Imágenes/iconos no deberían encoger raro */
+table.dataTable td img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Botón + / − de DataTables Responsive cuando usamos details.type='column' y className='control' */
+table.dataTable td.control {
+  text-align: center;
+  cursor: pointer;
+  width: 46px;
+  vertical-align: middle;
+  padding: 6px 0;
+  position: relative;
+}
+
+table.dataTable td.control > * { display: none !important; }
+
+table.dataTable td.control:before {
+  content: '+' !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  background: #4fb0ff !important;
+  color: #ffffff !important;
+  border-radius: 50% !important;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
+  border: 1px solid rgba(255,255,255,0.85);
+  transition: transform .12s ease, box-shadow .12s ease;
+  margin-left: 4px;
+}
+
+table.dataTable td.control:hover:before { transform: translateY(-2px); }
+
+table.dataTable tr.parent td.control:before,
+table.dataTable tr.shown td.control:before,
+table.dataTable tr.dt-hasChild td.control:before {
+  content: '\2212' !important;
+  background: #343a40 !important;
+  color: #fff !important;
+}
