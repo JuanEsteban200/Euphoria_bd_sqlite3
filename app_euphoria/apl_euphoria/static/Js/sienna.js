@@ -82,11 +82,11 @@ document.addEventListener("DOMContentLoaded", function() {
             --asw-bg-dark: #0f0f23;
             --asw-text-dark: #e0e0e0;
             --asw-card-dark: #1a1a2e;
-            --asw-header-dark: #0f3460;
+            --asw-header-dark: #141414;
             --asw-border-dark: #161719;
         }
         
-        .asw-menu, .asw-menu-btn { position: fixed; left: 2px; transition: .3s; z-index: 100000; }
+          .asw-menu, .asw-menu-btn { position: fixed; left: 2px; transition: .3s; z-index: 100000; }
         .asw-widget { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; font-weight: 400; -webkit-font-smoothing: antialiased; }
         .asw-widget * { box-sizing: border-box; }
         .asw-menu-btn { bottom: 20px; background: ${options.buttonColor}; box-shadow: 0 5px 15px 0 rgb(37 44 97 / 15%), 0 2px 4px 0 rgb(93 100 148 / 20%); border-radius: 50%; align-items: center; justify-content: center; transform: translateY(0); width: 50px; height: 50px; display: flex; fill: ${options.buttonIconColor} !important; cursor: pointer; }

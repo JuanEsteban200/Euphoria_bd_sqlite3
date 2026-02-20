@@ -1249,7 +1249,7 @@ class ReportePersonalizado(models.Model):
 
     class Meta:
         verbose_name = "Reporte Personalizado"
-        verbose_name_plural = "Reportes Personalizados"
+        verbose_name_plural = "reportes Personalizados"
         ordering = ['-fecha_creacion']
         unique_together = ['usuario', 'nombre', 'modulo']
 
