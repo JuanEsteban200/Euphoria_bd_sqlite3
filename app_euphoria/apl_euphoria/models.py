@@ -1185,6 +1185,7 @@ def crear_factura_automatica(sender, instance, created, **kwargs):
 
             Factura.objects.create(
                 venta=instance,
+                estado='completada',  # ← CORRECCIÓN AQUÍ
                 subtotal=subtotal,
                 impuesto=impuesto,
                 total=Decimal(total),

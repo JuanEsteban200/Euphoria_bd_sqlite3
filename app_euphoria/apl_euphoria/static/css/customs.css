@@ -343,11 +343,11 @@
 }
 
 .nav-item:nth-child(7) .nav-link i {
-    color: #6366f1 !important;
+    color: #03d9b6 !important;
 }
 
 .nav-item:nth-child(8) .nav-link i {
-    color: #7c3aed !important;
+    color: #6366f1 !important;
 }
 
 /* ============ COLORES ICONOS MODO OSCURO ============ */
@@ -1998,8 +1998,8 @@
 }
 
 .dark-mode .footer-custom {
-    background: #161719 !important;
-    border-top: 1px solid #161719 !important;
+    background: #141414 !important;
+    border-top: 1px solid #141414 !important;
 }
 
 .dark-mode .footer-custom a {
@@ -2018,9 +2018,9 @@
 .dark-mode tr,
 .dark-mode th,
 .dark-mode td {
-    background-color: #161719 !important;
+    background-color: #141414 !important;
     color: #e0e0e0 !important;
-    border-color: #161719 !important;
+    border-color: #141414 !important;
 }
 
 .dark-mode .table thead th {
@@ -2118,7 +2118,7 @@ html.dark-mode body.dark-mode .navbar-custom .container-fluid,
 html.dark-mode body.dark-mode .navbar-custom .header,
 html.dark-mode body.dark-mode .navbar-custom .page-title,
 html.dark-mode body.dark-mode .navbar-custom .header-actions {
-    background-color: #0f0f0f !important;
+    background-color: #161616 !important;
     background-image: none !important;
 }
 
@@ -2243,7 +2243,7 @@ html.dark-mode body.dark-mode .navbar,
 html.dark-mode body.dark-mode header,
 html.dark-mode body.dark-mode .header,
 html.dark-mode body.dark-mode .sticky-top {
-    background-color: #0f0f0f !important;
+    background-color: #161616 !important;
     background-image: none !important;
     box-shadow: none !important;
     border: none !important;
@@ -2355,7 +2355,7 @@ html.dark-mode body.dark-mode * {
 .dark-mode .footer-custom,
 .dark-mode .content-wrapper,
 .dark-mode .container-fluid {
-    background-color: #0f0f0f !important;
+    background-color: #161616 !important;
     border: none !important;
     box-shadow: none !important;
 }
@@ -2409,7 +2409,7 @@ html.dark-mode body.dark-mode * {
 
 /* === FOOTER: TEXTO Y ENLACES === */
 .dark-mode .footer-custom {
-    background-color: #0f0f0f !important;
+    background-color: #141414 !important;
     color: #b0b0e0 !important;
     padding: 16px 24px !important;
 }

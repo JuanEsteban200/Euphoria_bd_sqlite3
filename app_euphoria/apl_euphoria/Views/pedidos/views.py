@@ -128,7 +128,7 @@ def generar_factura_automatica_pedido(pedido, request=None):
             impuesto=impuesto,
             total=total_pedido,
             fecha_emision=timezone.now(),
-            estado='no_enviada'
+            estado='completada'  # ← CORRECCIÓN AQUÍ (antes era 'no_enviada')
         )
 
         # Enviar correo y tareas pesadas SOLO después del commit para evitar errores dentro del atomic
@@ -294,7 +294,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
         context['filter_estado_seleccionado'] = self.request.GET.get('estado', '')
         context['filter_estado_pago_seleccionado'] = self.request.GET.get('estado_pago', '')
         context['filter_q'] = self.request.GET.get('q', '')
-        context['per_page'] = self.request.GET.get('per_page', '10')
+        context['per_page'] = str(self.request.GET.get('per_page', '8'))
 
         fecha_inicio = self.request.GET.get('fecha_inicio', '')
         fecha_fin = self.request.GET.get('fecha_fin', '')

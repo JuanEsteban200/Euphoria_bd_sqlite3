@@ -279,15 +279,22 @@ html.dark-mode body.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen,
 }
 
 /* Boton eliminar productos bloqueados*/
-html.dark-mode body.dark-mode .btn-secondary.btn-xs.btn-eliminar-bloqueado,
-.dark-mode .btn-secondary.btn-xs.btn-eliminar-bloqueado {
-    background-color: #6C757D !important; /* Pie del panel */
+html.dark-mode body.dark-mode .btn-secondary.btn-eliminar-bloqueado,
+.dark-mode .btn-secondary.btn-eliminar-bloqueado {
+    background-color: #6c757d !important; /* Pie del panel */
+    border: none !important;
+}
+
+/* Boton activar y desactivar productos*/
+html.dark-mode body.dark-mode .btn.btn-danger.btn-xs.btn-cambiar-estado,
+.dark-mode .btn.btn-danger.btn-xs.btn-cambiar-estado{
+    background-color: #D3222A !important; /* Pie del panel */
 }
 
 /* Boton activar y desactivar productos*/
 html.dark-mode body.dark-mode .btn-xs.btn-cambiar-estado,
 .dark-mode .btn-xs.btn-cambiar-estado {
-    background-color: #ffc107 !important; /* Pie del panel */
+    background-color: #1F8A3A !important; /* Pie del panel */
 }
 
 /* Boton exportar a exel*/
@@ -300,6 +307,18 @@ html.dark-mode body.dark-mode .btn-excel.btn-responsive,
 html.dark-mode body.dark-mode .btn-pdf.btn-responsive,
 .dark-mode .btn-pdf.btn-responsive {
     background-color: #D3222A !important; /* Pie del panel */
+}
+
+/* Boton crearbackup*/
+html.dark-mode body.dark-mode .btn.btn-crear-backup.btn-sm,
+.dark-mode .btn.btn-crear-backup.btn-sm{
+     background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
+}
+
+/* Boton limpiar antiguos*/
+html.dark-mode body.dark-mode .btn.btn-limpiar-antiguos.btn-sm,
+.dark-mode .btn.btn-limpiar-antiguos.btn-sm{
+    background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%) !important;
 }
 
 /*Badges de cantidades de productos*/
@@ -324,8 +343,6 @@ html.dark-mode body.dark-mode .badge.bg-secondary,
     background-color: #6C757D !important; /* Pie del panel */
 }
 
-
-
 /*Badge rojo y verde de expirada y activa de estado de promociones*/
 html.dark-mode body.dark-mode .estado.expirada,
 .dark-mode .estado.expirada{
@@ -346,6 +363,34 @@ background-color: rgb(218, 168, 32) !important;
 /* Bordes etiquetas pedidos de conteo*/
 html.dark-mode body.dark-mode .stats-card.stats-pendiente,
 body.dark-mode .stats-card.stats-pendiente {
+    border: 2px solid #ffffff !important;
+
+}
+
+/* Bordes opciones de exportar*/
+html.dark-mode body.dark-mode .export-options,
+body.dark-mode .export-options {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes recuadros de conteo reportes*/
+html.dark-mode body.dark-mode .checkbox-item,
+body.dark-mode .checkbox-item {
+    border: 1px solid #ffffff !important;
+
+}
+
+/* Bordes contenedor de recuadros de reportes*/
+html.dark-mode body.dark-mode .stats-overview,
+body.dark-mode .stats-overview{
+    border: 2px solid #ffffff !important;
+
+}
+
+/* Bordes reportes*/
+html.dark-mode body.dark-mode .stat-item,
+body.dark-mode .stat-item{
     border: 2px solid #ffffff !important;
 
 }
@@ -397,6 +442,36 @@ background-color: #ffc107 !important; /* Pie del panel */
 }
 
 /* Boton restablecer contraseña usuarios*/
+html.dark-mode body.dark-mode .badge.badge-entregado,
+.dark-mode .badge.badge-entregado{
+background-color: #4caf50 !important; /* Pie del panel */
+}
+
+/* Badge estado pendiente pedidos*/
+html.dark-mode body.dark-mode .badge.badge-pendiente,
+.dark-mode .badge.badge-pendiente{
+background-color: #ffa726 !important; /* Pie del panel */
+}
+
+/* Badge estado en transito pedidos*/
+html.dark-mode body.dark-mode .badge.badge-en-transito,
+.dark-mode .badge.badge-en-transito{
+background-color: #26a69a !important; /* Pie del panel */
+}
+
+/* Badge estado devuelto pedidos*/
+html.dark-mode body.dark-mode .badge.badge-devuelto,
+.dark-mode .badge.badge-devuelto{
+background-color: #6c757d !important; /* Pie del panel */
+}
+
+/* Badge estado cancelado pedidos*/
+html.dark-mode body.dark-mode .badge.badge-cancelado,
+.dark-mode .badge.badge-cancelado{
+background-color: #ef5350 !important; /* Pie del panel */
+}
+
+/* Boton restablecer contraseña usuarios*/
 html.dark-mode body.dark-mode .btn.btn-warning,
 .dark-mode .btn.btn-warning{
 background-color: #ffc107 !important; /* Pie del panel */
@@ -413,6 +488,24 @@ html.dark-mode body.dark-mode .btn.btn-sm.btn-primary,
 .dark-mode .btn.btn-sm.btn-primary {
     background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
 }
+
+  /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-ver-detalles.btn-xs,
+.dark-mode .btn.btn-ver-detalles.btn-xs {
+ border: 1px solid #ffffff !important;
+ }
+
+  /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-primary.btn-xs,
+.dark-mode .btn.btn-primary.btn-xs {
+ background-color: #4b8eb5 !important; /* Pie del panel */
+ }
+
+ /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-info.btn-xs,
+.dark-mode .btn.btn-info.btn-xs {
+ background-color: #4a57b5 !important; /* Pie del panel */
+ }
 
 /* Boton bloquear usuario*/
 html.dark-mode body.dark-mode .btn.btn-sm.btn-warning,
@@ -824,18 +917,18 @@ html.dark-mode body.dark-mode .asw-menu,
 
 html.dark-mode body.dark-mode .asw-menu-header,
 .dark-mode .asw-menu-header {
-    background-color: #161719!important; /* Encabezado oscuro */
+    background-color: #0f0f0f!important; /* Encabezado oscuro */
     color: #ffffff !important;
 }
 
 html.dark-mode body.dark-mode .asw-menu-close,
 .dark-mode .asw-menu-close{
-    background-color: #161719!important; /* Encabezado oscuro */
+    background-color: #0f0f0f !important; /* Encabezado oscuro */
 }
 
 html.dark-mode body.dark-mode .material-icons,
 .dark-mode .span-material-icons{
-      background-color: #161719 !important; /* Encabezado oscuro */
+      background-color: #0f0f0f !important; /* Encabezado oscuro */
 
 }
 /* Bordes blancos en las tarjetas de estadísticas de ventas */
@@ -904,7 +997,7 @@ html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detal
 
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
-    background-color: #161719 !important; /* Fondo de los botones */
+    background-color: #0f0f0f !important; /* Fondo de los botones */
     color: #e6e9f2 !important; /* Texto de los botones */
     border: 3px solid #161719 !important;
 }
@@ -923,12 +1016,12 @@ html.dark-mode body.dark-mode .asw-btn.asw-selected,
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
-    background-color: #2b2c2f !important; /* Fondo del ajuste de fuente */
+    background-color: #0c0c0c !important; /* Fondo del ajuste de fuente */
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
 .dark-mode .asw-adjust-font div[role=button] {
-    background-color: #313336 !important; /* Botones + y - */
+    background-color: #0f0f0f !important; /* Botones + y - */
     color: #ffffff !important;
 }
 
@@ -1132,7 +1225,7 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
 
     html.dark-mode .swal2-icon.swal2-success {
         display: inline-block !important;
-       background-color: #161616!important;
+        background-color: #161616!important;
         box-shadow: none !important;
     }
 
@@ -1329,42 +1422,15 @@ html.dark-mode body.dark-mode .alert-danger,
     border-color: rgba(255,255,255,0.12) !important;
 }
 
-html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show, 
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
 .dark-mode .swal2-icon.swal2-question.swal2-icon-show{
     border-color: #ffffff !important;
     border-radius: 28px !important;
 }
 
-html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded, 
+html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
 .dark-mode .detalle-item.mb-2.p-3.border.rounded{
     border: 1px solid #ffffff !important;
-   
-}
-/* Bordes opciones de exportar*/
-html.dark-mode body.dark-mode .export-options,
-body.dark-mode .export-options {
-    border: 1px solid #ffffff !important;
-
-}
-
-/* Bordes recuadros de conteo reportes*/
-html.dark-mode body.dark-mode .checkbox-item,
-body.dark-mode .checkbox-item {
-    border: 1px solid #ffffff !important;
-
-}
-
-/* Bordes contenedor de recuadros de reportes*/
-html.dark-mode body.dark-mode .stats-overview,
-body.dark-mode .stats-overview{
-    border: 2px solid #ffffff !important;
-
-}
-
-/* Bordes reportes*/
-html.dark-mode body.dark-mode .stat-item,
-body.dark-mode .stat-item{
-    border: 2px solid #ffffff !important;
 
 }
     

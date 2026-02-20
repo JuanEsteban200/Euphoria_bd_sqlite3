@@ -8,6 +8,7 @@ from django.db.models import Q, Sum
 from datetime import datetime
 from django.utils import timezone
 from apl_euphoria.models import Factura, Venta
+from apl_euphoria.Views.ventas.views import generar_nombre_random
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
@@ -93,10 +94,40 @@ class FacturaListView(ListView):
             'total_facturado': todas_facturas.aggregate(Sum('total'))['total__sum'] or 0,
         }
 
+        # Enriquecer facturas con nombre de cliente para mostrar en la tabla
+        facturas_pagina = context.get('facturas', [])
+        facturas_enriquecidas = []
+        for factura in facturas_pagina:
+            try:
+                nombre = (factura.nombre_cliente or '').strip()
+                # Si nombre vacío o coincide con el placeholder "Consumidor Final", buscar otra fuente
+                if not nombre or nombre.lower().startswith('consumidor'):
+                    # Intentar obtener cliente desde la venta asociada
+                    venta = getattr(factura, 'venta', None)
+                    cliente = getattr(venta, 'id_cliente', None) if venta else None
+                    if cliente and getattr(cliente, 'nombre_completo', None):
+                        nombre = cliente.nombre_completo
+                    else:
+                        # Generar nombre consistente y legible
+                        nombre = generar_nombre_random()
+                facturas_enriquecidas.append({
+                    'factura': factura,
+                    'nombre_cliente_display': nombre
+                })
+            except Exception:
+                facturas_enriquecidas.append({
+                    'factura': factura,
+                    'nombre_cliente_display': factura.nombre_cliente or 'Cliente'
+                })
+
+        # Dejar la lista original por compatibilidad y añadir la enriquecida
+        context['facturas_enriquecidas'] = facturas_enriquecidas
+
         # Filtros actuales
         context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
         context['filter_q'] = self.request.GET.get('q', '')
-        context['per_page'] = self.request.GET.get('per_page', '10')
+        # Pasar per_page como string para que la plantilla lo compare correctamente
+        context['per_page'] = str(self.request.GET.get('per_page', '8'))
         context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
         context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
 
@@ -251,7 +282,7 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
 
 def reenviar_factura_email(request, id_factura):
     """
-    Reenviar factura por email al cliente como CORREO NUEVO INDEPENDIENTE
+    Reenviar factura por email al cliente como CORREO NUEVO INDEPENDENTE
     """
     factura = get_object_or_404(Factura, id=id_factura)
 

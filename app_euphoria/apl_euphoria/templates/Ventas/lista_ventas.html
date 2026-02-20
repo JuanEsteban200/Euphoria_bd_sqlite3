@@ -9,6 +9,84 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+/* MODAL - MÁS COMPACTO SIN SCROLL */
+#detalleVentaModal .modal-dialog {
+    max-width: 95%;
+    width: 700px; /* reducido desde 1400px */
+    margin: 1rem auto;
+}
+
+#detalleVentaModal .modal-body {
+    overflow-y: visible;
+    max-height: none;
+    padding: 1rem;
+}
+
+#detalleVentaModal .modal-content {
+    max-height: none;
+    overflow-y: visible;
+}
+
+/* Hacer las secciones más compactas */
+.detalle-pedido-section {
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.detalle-pedido-section h6 {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #dee2e6;
+    font-size: 0.95rem;
+}
+
+/* Hacer las filas de info más compactas */
+.info-row,
+.row.g-2 {
+    padding: 4px 0;
+    font-size: 0.9rem;
+}
+
+/* Reducir espaciado en cards */
+.card.border-0.bg-light.mb-3 {
+    margin-bottom: 10px !important;
+}
+
+/* Para pantallas grandes */
+@media (min-width: 1400px) {
+    #detalleVentaModal .modal-dialog {
+        width: 800px; /* antes 1600px */
+    }
+}
+
+/* Para pantallas medianas */
+@media (max-width: 1400px) {
+    #detalleVentaModal .modal-dialog {
+        max-width: 90%;
+        width: auto;
+    }
+}
+
+/* Para tablets y móviles - AQUÍ SÍ necesitamos scroll */
+@media (max-width: 768px) {
+    #detalleVentaModal .modal-dialog {
+        max-width: 98%;
+        margin: 0.5rem auto;
+    }
+
+    #detalleVentaModal .modal-content {
+        max-height: 95vh;
+        overflow-y: auto;
+    }
+
+    #detalleVentaModal .modal-body {
+        padding: 0.75rem;
+    }
+}
 
     /* CENTRAR PAGINACIÓN */
 nav .pagination {
@@ -494,12 +572,16 @@ nav .pagination {
           </thead>
           <tbody>
     {% for item in ventas %}
-    <tr data-productos='{{ item.detalles_json|safe }}'
-        data-tipo-venta='{{ item.tipo_venta }}'
-        data-venta-id='{{ item.venta.id_venta }}'
-        data-vendedor='{{ item.vendedor_display|default:"Sin vendedor" }}'
-        data-cliente='{{ item.cliente_display|default:"Sin cliente" }}'
-        data-cliente-email='{{ item.cliente_email|default:"" }}'>
+ <tr data-productos='{{ item.detalles_json|safe }}'
+     data-tipo-venta='{{ item.tipo_venta }}'
+     data-venta-id='{{ item.venta.id_venta }}'
+     data-vendedor='{{ item.vendedor_display|default:"Sin vendedor" }}'
+     data-cliente='{{ item.cliente_display|default:"Sin cliente" }}'
+     data-cliente-email='{{ item.cliente_email|default:"cliente.ocasional@euphoria.local" }}'
+     data-metodo-pago='{% if item.venta.id_pedido_web %}{{ item.venta.id_pedido_web.get_metodo_pago_display }}{% else %}{{ item.venta.get_metodo_pago_display|default:"Sin método" }}{% endif %}'
+     data-estado-pago='{% if item.venta.estado_pago == "PA" %}Pagado{% elif item.venta.estado_pago == "CA" %}Cancelado{% else %}Pendiente{% endif %}'
+     data-fecha='{{ item.venta.fecha|date:"d/m/Y" }}'
+     data-total='${{ item.venta.total|floatformat:2 }}'>
 
         <td class="control"></td>
 
@@ -658,10 +740,10 @@ nav .pagination {
 
 <!-- Modal para ventas PRESENCIALES -->
 <div class="modal fade" id="detalleVentaModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">Detalle de Venta</h5>
+        <h5 class="modal-title">Detalle de Venta Presencial</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body" id="modalContent">
@@ -670,6 +752,9 @@ nav .pagination {
             <span class="visually-hidden">Cargando...</span>
           </div>
         </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
     </div>
   </div>
@@ -849,123 +934,108 @@ $(document).ready(function () {
 
 $(document).on('click', '.btn-ver-detalle', function(e) {
     e.preventDefault();
-    const $row = $(this).closest('tr');
 
-    // Obtener datos de los data-attributes
-    const ventaId = $row.data('venta-id');
-    const vendedor = $row.data('vendedor') || 'Sin vendedor';
-    const cliente = $row.data('cliente') || 'Sin cliente';
-    const clienteEmail = $row.data('cliente-email') || 'cliente.ocasional@euphoria.local';
+    const $button = $(this);
+    const $visibleRow = $button.closest('tr');
+
+    let $originalRow = $visibleRow;
+    if ($visibleRow.hasClass('child')) {
+        $originalRow = $visibleRow.prev('tr.parent');
+    }
+
+    const ventaId    = $originalRow.data('ventaId')    || 'N/A';
+    const vendedor   = $originalRow.data('vendedor')   || 'Sin vendedor';
+    const cliente    = $originalRow.data('cliente')    || 'Sin cliente';
+    const clienteEmail = $originalRow.data('clienteEmail') || '—';
+    const metodoPago = $originalRow.data('metodoPago') || '—';
+    const estadoPago = $originalRow.data('estadoPago') || 'Pendiente';
+    const fecha      = $originalRow.data('fecha')      || '—';
+    const total      = $originalRow.data('total')      || '$0.00';
 
     let productos = [];
     try {
-        const productosData = $row.data('productos');
+        const productosData = $originalRow.data('productos');
         productos = typeof productosData === 'string' ? JSON.parse(productosData) : productosData || [];
     } catch (e) {
         productos = [];
     }
 
-    const ventaData = {
-        id: $row.find('td:eq(1)').text().trim(),
-        vendedor: vendedor,  // Usar el dato del data-attribute
-        cliente: cliente,    // Usar el dato del data-attribute
-        metodoPago: $row.find('td:eq(4)').text().trim() || 'Sin método',
-        estadoPago: $row.find('td:eq(6) .badge').text().trim() || 'Pendiente',
-        fecha: $row.find('td:eq(7) .fw-bold').text().trim(),
-        total: $row.find('td:eq(8)').text().trim(),
-        clienteEmail: clienteEmail  // Agregar email del cliente
-    };
+    const estadoBadge = estadoPago === 'Pagado'    ? 'bg-success' :
+                        estadoPago === 'Cancelado' ? 'bg-danger'  : 'bg-secondary';
 
-    let productosTable = '';
+    let productosRows = '';
     if (productos.length > 0) {
-        productosTable = `
-        <div class="detalle-pedido-section">
-            <h6 class="text-primary">Productos de la Venta:</h6>
-            <div class="table-responsive">
-                <table class="table table-sm table-borderless">
-                    <thead>
-                        <tr class="text-muted small">
-                            <th>Producto</th>
-                            <th class="text-center">Cant.</th>
-                            <th class="text-end">Precio</th>
-                            <th class="text-end">Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${productos.map(d => `
-                            <tr>
-                                <td><div class="fw-bold text-dark">${d.producto.nombre}</div></td>
-                                <td class="text-center"><span class="badge bg-secondary">${d.cantidad}</span></td>
-                                <td class="text-end">$${parseFloat(d.precio_unitario).toFixed(2)}</td>
-                                <td class="text-end fw-bold text-success">$${parseFloat(d.subtotal).toFixed(2)}</td>
-                            </tr>
-                        `).join('')}
-                        <tr class="border-top">
-                            <td colspan="3" class="text-end fw-bold">TOTAL VENTA:</td>
-                            <td class="text-end fw-bold text-primary fs-6">${ventaData.total}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>`;
+        productosRows = productos.map(d => `
+            <tr>
+                <td><strong>${d.producto.nombre}</strong></td>
+                <td class="text-center"><span class="badge bg-secondary">${d.cantidad}</span></td>
+                <td class="text-end">$${parseFloat(d.precio_unitario).toFixed(2)}</td>
+                <td class="text-end fw-bold text-success">$${parseFloat(d.subtotal).toFixed(2)}</td>
+            </tr>
+        `).join('');
+        productosRows += `
+            <tr class="border-top">
+                <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                <td class="text-end fw-bold text-primary">${total}</td>
+            </tr>`;
     } else {
-        productosTable = `<div class="alert alert-warning mt-3">Sin productos en esta venta.</div>`;
+        productosRows = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
     }
 
     const modalContent = `
         <div class="row">
-            <div class="detalle-pedido-section mb-3 text-center">
-                <span class="badge bg-info fs-6">Venta Presencial #${ventaData.id}</span>
-            </div>
+
+            <!-- Info General -->
             <div class="col-md-6">
-                <div class="card border-0 bg-light mb-3">
-                    <div class="detalle-pedido-section">
-                        <h6 class="card-title text-primary">Información General</h6>
-                        <div class="row g-2">
-                            <div class="col-sm-4"><strong>ID Venta:</strong></div>
-                            <div class="col-sm-8">#${ventaData.id}</div>
-                            <div class="col-sm-4"><strong>Fecha:</strong></div>
-                            <div class="col-sm-8">${ventaData.fecha}</div>
-                            <div class="col-sm-4"><strong>Estado Pago:</strong></div>
-                            <div class="col-sm-8">
-                                <span class="badge ${
-                                    ventaData.estadoPago === 'Pagado' ? 'bg-success' :
-                                    ventaData.estadoPago === 'Cancelado' ? 'bg-danger' : 'bg-secondary'
-                                }">
-                                    ${ventaData.estadoPago}
-                                </span>
-                            </div>
-                            <div class="col-sm-4"><strong>Total:</strong></div>
-                            <div class="col-sm-8"><span class="fw-bold text-success fs-5">${ventaData.total}</span></div>
-                            <div class="col-sm-4"><strong>Método Pago:</strong></div>
-                            <div class="col-sm-8">${ventaData.metodoPago}</div>
-                        </div>
+                <div class="detalle-pedido-section">
+                    <h6>Información del Pedido</h6>
+                    <div class="info-row"><span class="info-label">ID Venta:</span><span class="info-value">#${ventaId}</span></div>
+                    <div class="info-row"><span class="info-label">Fecha:</span><span class="info-value">${fecha}</span></div>
+                    <div class="info-row"><span class="info-label">Método pago:</span><span class="info-value">${metodoPago}</span></div>
+                    <div class="info-row"><span class="info-label">Estado pago:</span>
+                        <span class="info-value"><span class="badge ${estadoBadge}">${estadoPago}</span></span>
+                    </div>
+                    <div class="info-row"><span class="info-label">Total:</span>
+                        <span class="info-value fw-bold text-success">${total}</span>
                     </div>
                 </div>
             </div>
+
+            <!-- Participantes -->
             <div class="col-md-6">
-                <div class="card border-0 bg-light mb-3">
-                    <div class="detalle-pedido-section">
-                        <h6 class="card-title text-success">Participantes</h6>
-                        <div class="row g-2">
-                            <div class="col-sm-4"><strong>Vendedor:</strong></div>
-                            <div class="col-sm-8">${ventaData.vendedor}</div>
-                            <div class="col-sm-4"><strong>Cliente:</strong></div>
-                            <div class="col-sm-8">${ventaData.cliente}</div>
-                            <div class="col-sm-4"><strong>Email:</strong></div>
-                            <div class="col-sm-8">
-                                <small class="text-muted">${ventaData.clienteEmail}</small>
-                            </div>
-                        </div>
+                <div class="detalle-pedido-section">
+                    <h6>Información del Cliente</h6>
+                    <div class="info-row"><span class="info-label">Vendedor:</span><span class="info-value">${vendedor}</span></div>
+                    <div class="info-row"><span class="info-label">Cliente:</span><span class="info-value">${cliente}</span></div>
+                    <div class="info-row"><span class="info-label">Correo:</span><span class="info-value">${clienteEmail}</span></div>
+                </div>
+            </div>
+
+            <!-- Productos -->
+            <div class="col-12">
+                <div class="detalle-pedido-section">
+                    <h6>Productos</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cant.</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>${productosRows}</tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-            <div class="col-12">${productosTable}</div>
+
         </div>
     `;
 
     $('#modalContent').html(modalContent);
-    $('#detalleVentaModal').modal('show');
+    new bootstrap.Modal('#detalleVentaModal').show();
 });
 
     // Ver detalles PEDIDO WEB
@@ -1258,3 +1328,4 @@ function probarExportacionDirectaVentas() {
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
+
