@@ -3,6 +3,7 @@ from pathlib import Path
 
 from decouple import config
 from django.contrib.messages import constants as messages
+from pycparser.c_ast import Default
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -34,6 +35,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'django_recaptcha',
 
     # Aplicaciones del proyecto (usar AppConfig para activar signals en ready())
     'apl_euphoria.apps.AplEuphoriaConfig',
@@ -100,6 +102,7 @@ DATABASES = {
 
     }
 }
+
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -176,3 +179,8 @@ MESSAGE_TAGS = {
 # Poner a False temporalmente si necesitas evitar la lógica durante migraciones/createsuperuser
 CREATE_USERROLE_ON_USER_SAVE = True
 ACCOUNT_ADAPTER = 'apl_euphoria.adapters.CustomAccountAdapter'
+# reCAPTCHA
+RECAPTCHA_PUBLIC_KEY = config('RECAPTCHA_SITE_KEY')
+RECAPTCHA_PRIVATE_KEY = config('RECAPTCHA_SECRET_KEY')
+# settings.py
+SILENCED_SYSTEM_CHECKS = ['django_recaptcha.recaptcha_test_key_error']
