@@ -103,7 +103,7 @@
                 {% endif %}
             </li>
 
-                        <!-- Reportes -->
+                        <!-- reportes -->
 {% if perms.apl_euphoria.view_administrador or user.is_superuser %}
 <li class="nav-item">
     <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_index' %}active{% endif %}"
@@ -135,16 +135,6 @@
         </ul>
     </div>
 
-    <!-- Estilos para el mensaje de 'no results' -->
-    <style>
-        .sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
-        .sidebar-search-input{ width: calc(100% - 40px); }
-        .sidebar .search-match {
-            background: rgba(155,108,199,0.07);
-            border-left: 4px solid #9b6cc7;
-            color: #2d3748;
-        }
-    </style>
 </div>
 
 <!-- Script para controlar el comportamiento de los menús y el sidebar en móvil -->
@@ -250,6 +240,23 @@
 
 })();
 </script>
+
+<style>
+/*Estilos para el mensaje de 'no results'*/
+.sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
+.sidebar-search-input{ width: calc(100% - 40px); }
+.sidebar .search-match {
+    background: rgba(155,108,199,0.07);
+    border-left: 4px solid #9b6cc7;
+    color: #2d3748;
+}
+
+/*Contenedor de busqueda*/
+.search-container {
+    position: relative;
+    padding: 10px 22px !important;
+}
+</style>
 
 <!-- Script de búsqueda -->
 <script src="{% static 'Js/sidebar-search.js' %}"></script>
