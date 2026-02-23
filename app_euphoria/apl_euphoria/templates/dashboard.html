@@ -4,6 +4,27 @@
 {% block title %}Dashboard - Euphoria{% endblock %}
 
 {% block content %}
+
+{% if messages %}
+<div id="dashboard-toast-container" aria-live="polite" aria-atomic="true">
+  {% for message in messages %}
+  <div class="dash-toast dash-toast-{{ message.tags }} show" role="alert">
+    <div class="dash-toast-icon">
+      {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+      {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="fas fa-exclamation-circle"></i>
+      {% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+      {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+    </div>
+    <div class="dash-toast-body">{{ message }}</div>
+    <button class="dash-toast-close" onclick="this.closest('.dash-toast').remove()">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="dash-toast-progress"></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 <div class="container-fluid mt-4">
   <div class="row g-4">
     <!-- Clientes -->
@@ -288,6 +309,9 @@
 {{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+
+
+
   let ventasChart, pagosChart, productosCatChart;
 
   function isMobile() {
@@ -514,6 +538,18 @@
 
   // Iniciar observador
   observer.observe(document.body, { attributes: true });
+
+  // ── Auto-ocultar toasts del dashboard ──
+  document.addEventListener('DOMContentLoaded', function () {
+    var toasts = document.querySelectorAll('.dash-toast');
+    toasts.forEach(function (toast) {
+      setTimeout(function () {
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+        setTimeout(function () { toast.remove(); }, 400);
+      }, 5000);
+    });
+  });
 </script>
 
 <style>
@@ -605,6 +641,106 @@
   .alert-danger { border-color: rgba(255,255,255,0.12) !important; }
   .modal-header { background: #6f42c1; color: #fff; }
   .modal-content { border-radius: 12px; }
+
+  /* ══════════════════════════════════════
+     TOASTS FLOTANTES DEL DASHBOARD
+     ══════════════════════════════════════ */
+  #dashboard-toast-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+    width: calc(100% - 40px);
+  }
+
+  .dash-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    background: #fff;
+    border-left: 5px solid #6f42c1;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .dash-toast.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .dash-toast.hide {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+
+  /* Colores por tipo */
+  .dash-toast-success  { border-left-color: #198754; }
+  .dash-toast-error,
+  .dash-toast-danger   { border-left-color: #dc3545; }
+  .dash-toast-warning  { border-left-color: #ffc107; }
+  .dash-toast-info     { border-left-color: #0dcaf0; }
+
+  .dash-toast-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .dash-toast-success  .dash-toast-icon { color: #198754; }
+  .dash-toast-error    .dash-toast-icon,
+  .dash-toast-danger   .dash-toast-icon { color: #dc3545; }
+  .dash-toast-warning  .dash-toast-icon { color: #e6a700; }
+  .dash-toast-info     .dash-toast-icon { color: #0dcaf0; }
+
+  .dash-toast-body {
+    flex: 1;
+    font-size: 0.88rem;
+    color: #2d2d2d;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .dash-toast-close {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0 2px;
+    flex-shrink: 0;
+    transition: color 0.2s;
+  }
+  .dash-toast-close:hover { color: #333; }
+
+  /* Barra de progreso */
+  .dash-toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: currentColor;
+    opacity: 0.25;
+    transform-origin: left;
+    animation: toast-progress 5s linear forwards;
+  }
+  .dash-toast-success  .dash-toast-progress { background: #198754; }
+  .dash-toast-error    .dash-toast-progress,
+  .dash-toast-danger   .dash-toast-progress { background: #dc3545; }
+  .dash-toast-warning  .dash-toast-progress { background: #ffc107; }
+  .dash-toast-info     .dash-toast-progress { background: #0dcaf0; }
+
+  @keyframes toast-progress {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+  }
+
+  @media (max-width: 575.98px) {
+    #dashboard-toast-container { top: 70px; right: 10px; max-width: calc(100% - 20px); }
+  }
 
   /* Ajustes para computadoras */
   @media (min-width: 992px) {
