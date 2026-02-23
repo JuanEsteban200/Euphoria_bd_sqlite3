@@ -16,7 +16,6 @@ body {
     position: relative;
     padding: 1rem;
 }
-
 /* Fondos orgánicos (opcional, puedes mantenerlos) */
 body::before, body::after {
     content: '';
@@ -84,15 +83,21 @@ body::after {
 }
 
 /* =================== LOGO Y TÍTULOS =================== */
-.logo {
-    text-align: center;
-    margin-bottom: 1.5rem;
+.logo-contenedor {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 0 20px 0;
 }
-.logo img {
-    width: 70px;
-    height: 70px;
-    object-fit: contain;
-    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+
+.logo-col img {
+    width: 80px;   /* ajusta el tamaño */
+    height: auto;
+}
+
+.texto-col {
+    display: flex;
+    flex-direction: column;
 }
 .titulo-login, .logo h1 {
     font-size: 1.8rem;
@@ -127,15 +132,11 @@ body::after {
 
 /* =================== CAPTCHA =================== */
 .captcha-box {
-    background: rgba(255,255,255,0.15);
-    border-radius: 60px;
-    padding: 0.6rem 1.2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255,255,255,0.2);
 }
 .captcha-error-msg {
     display: flex;
@@ -171,7 +172,7 @@ body::after {
     padding: 0.9rem 1rem 0.9rem 3rem; /* Más compacto */
     border: 2px solid rgba(255,255,255,0.3);
     border-radius: 60px;
-    font-size: 0.95rem;
+    font-size: 0.65rem;
     background: rgba(255,255,255,0.15);
     backdrop-filter: blur(5px);
     color: white;
@@ -258,7 +259,7 @@ body::after {
 .divider {
     display: flex;
     align-items: center;
-    margin: 1rem 0;
+    margin: 0.3rem 0;
     color: rgba(255,255,255,0.6);
 }
 .divider::before, .divider::after {
@@ -272,14 +273,13 @@ body::after {
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    padding: 0.8rem;
+    padding: 0.3rem;
     border-radius: 60px;
     background: rgba(255,255,255,0.15);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.2);
     color: white;
     text-decoration: none;
-    margin-bottom: 1rem;
 }
 .google-btn img { width: 20px; height: 20px; }
 
