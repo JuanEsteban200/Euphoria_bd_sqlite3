@@ -14,12 +14,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 from django.views.generic import ListView
-from apl_euphoria.models import Backup
-from apl_euphoria.forms import SubirBackupForm, RestaurarBackupForm
+from apl_euphoria.models import Respaldo
+from apl_euphoria.forms import SubirRespaldoForm, RestaurarRespaldoForm
 from apl_euphoria.backup_utils import (
-    BackupManager,
-    BackupValidator,
-    BackupEncryption
+    RespaldoManager,
+    RespaldoValidator,
+    RespaldoEncryption
 )
 
 # Configurar logger
@@ -75,16 +75,16 @@ class EsAdministradorMixin(UserPassesTestMixin):
         return redirect('apl_euphoria:dashboard')
 
 
-class BackupListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
-    """Vista para listar todos los backups con filtros avanzados"""
-    model = Backup
+class RespaldoListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
+    """Vista para listar todos los respaldos con filtros avanzados"""
+    model = Respaldo
     template_name = "Respaldosbk/Listar.html"
-    context_object_name = 'backups'
+    context_object_name = 'respaldos'
     paginate_by = 20
 
     def get_queryset(self):
-        """Obtiene y filtra los backups"""
-        qs = Backup.objects.all()
+        """Obtiene y filtra los respaldos"""
+        qs = Respaldo.objects.all()
 
         # Filtros
         estado = self.request.GET.get('estado', '').strip()
@@ -119,25 +119,25 @@ class BackupListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
 
         context = super().get_context_data(**kwargs)
         # Estadísticas
-        context['total_backups'] = Backup.objects.count()
-        context['backups_completados'] = Backup.objects.filter(estado='C').count()
-        context['backups_fallidos'] = Backup.objects.filter(estado='F').count()
-        context['backups_antiguos'] = Backup.objects.filter(
+        context['total_respaldos'] = Respaldo.objects.count()
+        context['respaldos_completados'] = Respaldo.objects.filter(estado='C').count()
+        context['respaldos_fallidos'] = Respaldo.objects.filter(estado='F').count()
+        context['respaldos_antiguos'] = Respaldo.objects.filter(
             fecha_creacion__lt=timezone.now() - timedelta(days=30)
         ).count()
 
         # Calcular espacio total usado
-        total_size = sum(b.tamanio for b in Backup.objects.filter(estado='C'))
+        total_size = sum(b.tamanio for b in Respaldo.objects.filter(estado='C'))
         context['espacio_total_mb'] = round(total_size / (1024 * 1024), 2)
         
         # Estadísticas de versionado
-        context['ultima_version'] = Backup.objects.aggregate(models.Max('version'))['version__max'] or 0
+        context['ultima_version'] = Respaldo.objects.aggregate(models.Max('version'))['version__max'] or 0
 
-        # CAMBIO: Backups restaurados en lugar de encriptados
-        context['backups_restaurados'] = Backup.objects.filter(estado='R').count()
+        # CAMBIO: Respaldos restaurados en lugar de encriptados
+        context['respaldos_restaurados'] = Respaldo.objects.filter(estado='R').count()
 
-        # Backups validados = aquellos que tienen checksum_sha256
-        context['backups_validados'] = Backup.objects.exclude(checksum_sha256__isnull=True).exclude(checksum_sha256='').count()
+        # Respaldos validados = aquellos que tienen checksum_sha256
+        context['respaldos_validados'] = Respaldo.objects.exclude(checksum_sha256__isnull=True).exclude(checksum_sha256='').count()
 
         # Version Django actual
         import django
@@ -151,8 +151,8 @@ class BackupListView(LoginRequiredMixin, EsAdministradorMixin, ListView):
 
 @login_required
 @require_POST
-def crear_backup(request):
-    """Vista para crear un backup manual de la base de datos con versionado y validaciones"""
+def crear_respaldo(request):
+    """Vista para crear un respaldo manual de la base de datos con versionado y validaciones"""
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
@@ -182,10 +182,10 @@ def crear_backup(request):
                 'message': 'Debe proporcionar un password para encriptar el respaldo'
             }, status=400)
 
-        logger.info(f"Iniciando creación de backup por usuario {nombre_usuario} (encriptar: {encriptar})")
+        logger.info(f"Iniciando creación de respaldo por usuario {nombre_usuario} (encriptar: {encriptar})")
 
-        # Usar el nuevo BackupManager
-        resultado = BackupManager.crear_backup_completo(
+        # Usar el nuevo RespaldoManager
+        resultado = RespaldoManager.crear_respaldo_completo(
             descripcion=descripcion,
             usuario=administrador,
             encriptar=encriptar,
@@ -193,29 +193,29 @@ def crear_backup(request):
         )
 
         if resultado['exito']:
-            backup = resultado['backup']
-            logger.info(f"Backup {backup.id_backup} v{backup.version} creado exitosamente. Tamaño: {resultado['tamanio_mb']} MB")
+            respaldo = resultado['respaldo']
+            logger.info(f"Respaldo {respaldo.id_respaldo} v{respaldo.version} creado exitosamente. Tamaño: {resultado['tamanio_mb']} MB")
 
-            # Limpiar backups antiguos en segundo plano
+            # Limpiar respaldos antiguos en segundo plano
             try:
-                limpiar_backups_antiguos()
+                limpiar_respaldos_antiguos()
             except Exception as e:
-                logger.warning(f"Error al limpiar backups antiguos: {e}")
+                logger.warning(f"Error al limpiar respaldos antiguos: {e}")
 
             return JsonResponse({
                 'success': True,
                 'message': resultado['mensaje'],
-                'backup_id': backup.id_backup,
-                'version': backup.version,
-                'filename': backup.nombre_archivo,
+                'respaldo_id': respaldo.id_respaldo,
+                'version': respaldo.version,
+                'filename': respaldo.nombre_archivo,
                 'size_mb': resultado['tamanio_mb'],
                 'checksum': resultado['checksum'],
-                'django_version': backup.django_version,
-                'git_commit': backup.git_commit[:8] if backup.git_commit else None,
-                'encriptado': backup.encriptado
+                'django_version': respaldo.django_version,
+                'git_commit': respaldo.git_commit[:8] if respaldo.git_commit else None,
+                'encriptado': respaldo.encriptado
             })
         else:
-            logger.error(f"Fallo al crear backup: {resultado['mensaje']}")
+            logger.error(f"Fallo al crear respaldo: {resultado['mensaje']}")
             return JsonResponse({
                 'success': False,
                 'message': resultado['mensaje']
@@ -224,7 +224,7 @@ def crear_backup(request):
     except Exception as e:
         error_message = str(e)
 
-        logger.exception(f"Error inesperado al crear backup: {error_message}")
+        logger.exception(f"Error inesperado al crear respaldo: {error_message}")
 
         return JsonResponse({
             'success': False,
@@ -233,55 +233,55 @@ def crear_backup(request):
 
 
 @login_required
-def descargar_backup(request, backup_id):
+def descargar_respaldo(request, respaldo_id):
     """Vista para descargar un backup - ENCRIPTADO AUTOMÁTICAMENTE"""
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden descargar respaldos.')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
-    backup = get_object_or_404(Backup, id_backup=backup_id)
+    respaldo = get_object_or_404(Respaldo, id_respaldo=respaldo_id)
 
-    if not os.path.exists(backup.ruta_archivo):
-        logger.error(f"Archivo de backup {backup_id} no existe en {backup.ruta_archivo}")
+    if not os.path.exists(respaldo.ruta_archivo):
+        logger.error(f"Archivo de respaldo {respaldo_id} no existe en {respaldo.ruta_archivo}")
         messages.error(request, 'El archivo de respaldo no existe en el sistema.')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
     try:
-        from apl_euphoria.encryption_system import BackupEncryptionSystem, INTERNAL_DOWNLOAD_PASSWORD
+        from apl_euphoria.encryption_system import RespaldoEncryptionSystem, INTERNAL_DOWNLOAD_PASSWORD
 
-        logger.info(f"Usuario {request.user.username} descargando backup {backup_id}")
+        logger.info(f"Usuario {request.user.username} descargando respaldo {respaldo_id}")
 
         # Crear archivo temporal encriptado
-        archivo_original = backup.ruta_archivo
+        archivo_original = respaldo.ruta_archivo
         archivo_encriptado = archivo_original + '.encrypted.tmp'
 
         # Encriptar con contraseña interna
-        logger.info(f"Encriptando backup {backup_id} con contraseña interna...")
-        resultado = BackupEncryptionSystem.encrypt_file(
+        logger.info(f"Encriptando respaldo {respaldo_id} con contraseña interna...")
+        resultado = RespaldoEncryptionSystem.encrypt_file(
             archivo_original,
             archivo_encriptado,
             password=INTERNAL_DOWNLOAD_PASSWORD
         )
 
         if not resultado['exito']:
-            logger.error(f"Error al encriptar respaldo {backup_id}: {resultado['mensaje']}")
+            logger.error(f"Error al encriptar respaldo {respaldo_id}: {resultado['mensaje']}")
             messages.error(request, f'Error al preparar descarga: {resultado["mensaje"]}')
-            return redirect('apl_euphoria:backup_lista')
+            return redirect('apl_euphoria:respaldo_lista')
 
         # Guardar hash de encriptación
-        backup.hash_descarga = resultado['hash']
-        backup.descargado_encriptado = True
-        backup.save()
+        respaldo.hash_descarga = resultado['hash']
+        respaldo.descargado_encriptado = True
+        respaldo.save()
 
-        logger.info(f"Backup {backup_id} encriptado exitosamente. Hash: {resultado['hash'][:16]}...")
+        logger.info(f"Respaldo {respaldo_id} encriptado exitosamente. Hash: {resultado['hash'][:16]}...")
 
         # Enviar archivo encriptado
         response = FileResponse(
             open(archivo_encriptado, 'rb'),
             as_attachment=True,
-            filename=f"{backup.nombre_archivo}.encrypted"
+            filename=f"{respaldo.nombre_archivo}.encrypted"
         )
         response['Content-Length'] = os.path.getsize(archivo_encriptado)
         response['Content-Type'] = 'application/octet-stream'
@@ -311,14 +311,14 @@ def descargar_backup(request, backup_id):
         return response
 
     except Exception as e:
-        logger.exception(f"Error al descargar respaldo {backup_id}: {e}")
+        logger.exception(f"Error al descargar respaldo {respaldo_id}: {e}")
         messages.error(request, f'Error al descargar el respaldo: {str(e)}')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
 
 @login_required
 @require_POST
-def eliminar_backup(request, backup_id):
+def eliminar_respaldo(request, respaldo_id):
     """Vista para eliminar un backup - ELIMINA ARCHIVO FÍSICO Y REGISTRO"""
 
     # Verificar permisos
@@ -329,9 +329,9 @@ def eliminar_backup(request, backup_id):
             'message': 'Solo los administradores pueden eliminar respaldos.'
         }, status=403)
 
-    backup = get_object_or_404(Backup, id_backup=backup_id)
-    nombre = backup.nombre_archivo
-    ruta = backup.ruta_archivo
+    respaldo = get_object_or_404(Respaldo, id_respaldo=respaldo_id)
+    nombre = respaldo.nombre_archivo
+    ruta = respaldo.ruta_archivo
 
     try:
         archivos_eliminados = []
@@ -367,11 +367,11 @@ def eliminar_backup(request, backup_id):
                     logger.warning(f"⚠️ No se pudo eliminar archivo temporal {archivo_temp}: {e}")
 
         # 3. Eliminar registro de la base de datos PERMANENTEMENTE
-        backup.delete()
-        logger.info(f"✅ Registro de backup {backup_id} ({nombre}) eliminado de la base de datos")
+        respaldo.delete()
+        logger.info(f"✅ Registro de respaldo {respaldo_id} ({nombre}) eliminado de la base de datos")
 
         # 4. Log final
-        logger.info(f"🗑️ Respaldo {backup_id} ELIMINADO COMPLETAMENTE por {request.user.username}")
+        logger.info(f"🗑️ Respaldo {respaldo_id} ELIMINADO COMPLETAMENTE por {request.user.username}")
         logger.info(f"   - Archivos eliminados: {len(archivos_eliminados)}")
         logger.info(f"   - Archivos no encontrados: {len(archivos_no_encontrados)}")
 
@@ -387,7 +387,7 @@ def eliminar_backup(request, backup_id):
         })
 
     except Exception as e:
-        logger.exception(f"❌ Error al eliminar respaldo {backup_id}: {e}")
+        logger.exception(f"❌ Error al eliminar respaldo {respaldo_id}: {e}")
         return JsonResponse({
             'success': False,
             'message': f'Error al eliminar el respaldo: {str(e)}'
@@ -396,7 +396,7 @@ def eliminar_backup(request, backup_id):
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def restaurar_backup(request, backup_id):
+def restaurar_respaldo(request, respaldo_id):
     """Vista para restaurar un backup - SIN USAR LA BASE DE DATOS"""
     from apl_euphoria.restauracion_historial import RestauracionHistorial
     import json
@@ -411,24 +411,24 @@ def restaurar_backup(request, backup_id):
             }, status=403)
         else:
             messages.error(request, 'Solo los administradores pueden restaurar respaldos.')
-            return redirect('apl_euphoria:backup_lista')
+            return redirect('apl_euphoria:respaldo_lista')
 
-    backup = get_object_or_404(Backup, id_backup=backup_id)
+    respaldo = get_object_or_404(Respaldo, id_respaldo=respaldo_id)
 
     if request.method == 'GET':
         # Mostrar página de validación antes de restaurar
-        validacion = BackupManager.validar_backup_completo(backup_id)
+        validacion = RespaldoManager.validar_respaldo_completo(respaldo_id)
 
         context = {
-            'backup': backup,
+            'respaldo': respaldo,
             'validacion': validacion,
-            'form': RestaurarBackupForm(initial={'backup_id': backup_id})
+            'form': RestaurarRespaldoForm(initial={'respaldo_id': respaldo_id})
         }
 
         return render(request, 'Respaldosbk/validar_restauracion.html', context)
 
     # POST - EJECUTAR RESTAURACIÓN DIRECTAMENTE (SIN GUARDAR EN BD)
-    form = RestaurarBackupForm(request.POST)
+    form = RestaurarRespaldoForm(request.POST)
 
     if not form.is_valid():
         errores_detallados = []
@@ -472,7 +472,7 @@ def restaurar_backup(request, backup_id):
         if hasattr(request.user, 'administrador'):
             usuario_nombre = request.user.administrador.nombre
 
-        logger.info(f"🚀 RESTAURACIÓN DIRECTA iniciada por {usuario_nombre} para respaldo {backup_id}")
+        logger.info(f"🚀 RESTAURACIÓN DIRECTA iniciada por {usuario_nombre} para respaldo {respaldo_id}")
 
         # ============================================================
         # PASO 2: PREPARAR ARCHIVO (SIN TOCAR LA BD)
@@ -481,7 +481,7 @@ def restaurar_backup(request, backup_id):
         archivo_restaurar = None
         archivo_temp_creado = None
 
-        if backup.encriptado:
+        if respaldo.encriptado:
             if not password:
                 return JsonResponse({
                     'success': False,
@@ -490,13 +490,13 @@ def restaurar_backup(request, backup_id):
 
             logger.info("🔓 Desencriptando respaldo...")
             archivo_temp = os.path.join(
-                os.path.dirname(backup.ruta_archivo),
-                f'temp_restore_{backup.id_backup}_{int(timezone.now().timestamp())}.sql'
+                os.path.dirname(respaldo.ruta_archivo),
+                f'temp_restore_{respaldo.id_respaldo}_{int(timezone.now().timestamp())}.sql'
             )
 
-            from apl_euphoria.encryption_system import BackupEncryptionSystem
-            resultado_desc = BackupEncryptionSystem.decrypt_file(
-                backup.ruta_archivo,
+            from apl_euphoria.encryption_system import RespaldoEncryptionSystem
+            resultado_desc = RespaldoEncryptionSystem.decrypt_file(
+                respaldo.ruta_archivo,
                 archivo_temp,
                 password
             )
@@ -512,7 +512,7 @@ def restaurar_backup(request, backup_id):
             archivo_temp_creado = archivo_temp
             logger.info(f"✅ Respaldo desencriptado: {archivo_restaurar}")
         else:
-            archivo_restaurar = backup.ruta_archivo
+            archivo_restaurar = respaldo.ruta_archivo
             logger.info(f"📄 Usando archivo original: {archivo_restaurar}")
 
         # ============================================================
@@ -521,10 +521,10 @@ def restaurar_backup(request, backup_id):
 
         logger.info("📝 Registrando en historial JSON...")
         registro_id = RestauracionHistorial.registrar_inicio_restauracion(
-            backup_id=backup.id_backup,
-            backup_nombre=backup.nombre_archivo,
+            respaldo_id=respaldo.id_respaldo,
+            respaldo_nombre=respaldo.nombre_archivo,
             usuario=usuario_nombre,
-            archivo_backup=archivo_restaurar
+            archivo_respaldo=archivo_restaurar
         )
         logger.info(f"✅ Registro JSON creado: ID {registro_id}")
 
@@ -535,8 +535,8 @@ def restaurar_backup(request, backup_id):
         logger.info("⚠️ IMPORTANTE: Ejecutando RESTORE - La BD será sobrescrita")
         logger.info("🔄 RESTORE en proceso...")
 
-        resultado = BackupManager.restaurar_backup(
-            backup_id=backup.id_backup,
+        resultado = RespaldoManager.restaurar_respaldo(
+            respaldo_id=respaldo.id_respaldo,
             password=None,  # Ya desencriptado
             forzar=True,  # Siempre forzar tras confirmación
             archivo_temporal=archivo_restaurar
@@ -554,12 +554,12 @@ def restaurar_backup(request, backup_id):
                 mensaje=resultado.get('mensaje', 'Restauración completada')
             )
 
-            # Cambiar el estado del backup a Restaurado
-            backup.estado = 'R'
-            backup.save()
-            logger.info(f"✅ Estado del respaldo {backup_id} cambiado a 'Restaurado'")
+            # Cambiar el estado del respaldo a Restaurado
+            respaldo.estado = 'R'
+            respaldo.save()
+            logger.info(f"✅ Estado del respaldo {respaldo_id} cambiado a 'Restaurado'")
 
-            mensaje_final = f"✅ {resultado.get('mensaje', 'Backup restaurado exitosamente')}"
+            mensaje_final = f"✅ {resultado.get('mensaje', 'Respaldo restaurado exitosamente')}"
             success = True
         else:
             logger.error(f"❌ RESTORE FALLÓ: {resultado.get('mensaje')}")
@@ -586,7 +586,7 @@ def restaurar_backup(request, backup_id):
         })
 
     except Exception as e:
-        logger.exception(f"❌ Error inesperado durante restauración del respaldo {backup_id}")
+        logger.exception(f"❌ Error inesperado durante restauración del respaldo {respaldo_id}")
 
         # Limpiar archivo temporal si existe
         if 'archivo_temp_creado' in locals() and archivo_temp_creado and os.path.exists(archivo_temp_creado):
@@ -601,7 +601,7 @@ def restaurar_backup(request, backup_id):
         }, status=500)
 
     except Exception as e:
-        logger.exception(f"❌ Error al crear restauración pendiente para el respaldo {backup_id}")
+        logger.exception(f"❌ Error al crear restauración pendiente para el respaldo {respaldo_id}")
 
         return JsonResponse({
             'success': False,
@@ -609,18 +609,18 @@ def restaurar_backup(request, backup_id):
         }, status=500)
 
 
-def limpiar_backups_antiguos():
-    """Función para eliminar backups con más de 30 días - ELIMINA ARCHIVOS Y REGISTROS"""
+def limpiar_respaldos_antiguos():
+    """Función para eliminar respaldos con más de 30 días - ELIMINA ARCHIVOS Y REGISTROS"""
     try:
         fecha_limite = timezone.now() - timedelta(days=30)
-        backups_antiguos = Backup.objects.filter(fecha_creacion__lt=fecha_limite)
+        respaldos_antiguos = Respaldo.objects.filter(fecha_creacion__lt=fecha_limite)
 
         contador = 0
         archivos_eliminados_total = 0
 
-        for backup in backups_antiguos:
+        for respaldo in respaldos_antiguos:
             try:
-                ruta = backup.ruta_archivo
+                ruta = respaldo.ruta_archivo
 
                 # 1. Eliminar archivo principal
                 if os.path.exists(ruta):
@@ -645,11 +645,11 @@ def limpiar_backups_antiguos():
                             logger.warning(f"⚠️ No se pudo eliminar archivo temporal {archivo_temp}: {e}")
 
                 # 3. Eliminar registro PERMANENTEMENTE
-                backup.delete()
+                respaldo.delete()
                 contador += 1
 
             except Exception as e:
-                logger.error(f"❌ Error al eliminar respaldo antiguo {backup.id_backup}: {e}")
+                logger.error(f"❌ Error al eliminar respaldo antiguo {respaldo.id_respaldo}: {e}")
 
         if contador > 0:
             logger.info(f"🗑️ Se eliminaron {contador} respaldos antiguos (más de 30 días) - {archivos_eliminados_total} archivo(s) físico(s)")
@@ -664,42 +664,42 @@ def limpiar_backups_antiguos():
 
 
 @login_required
-def limpiar_backups_manual(request):
+def limpiar_respaldos_manual(request):
     """Vista para limpiar manualmente los backups antiguos"""
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden realizar esta acción.')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
     logger.info(f"Usuario {request.user.username} ejecutando limpieza manual de respaldos antiguos")
 
-    contador = limpiar_backups_antiguos()
+    contador = limpiar_respaldos_antiguos()
 
     if contador > 0:
         messages.success(request, f'Se eliminaron {contador} respaldos antiguos (más de 30 días).')
     else:
         messages.info(request, 'No se encontraron respaldos antiguos para eliminar.')
 
-    return redirect('apl_euphoria:backup_lista')
+    return redirect('apl_euphoria:respaldo_lista')
 
 
 @login_required
-def subir_backup(request):
-    """Vista para subir un archivo de backup existente - REQUIERE CONTRASEÑA PARA DESENCRIPTAR"""
-    from apl_euphoria.forms import SubirBackupForm
-    from apl_euphoria.encryption_system import BackupEncryptionSystem, validate_upload_password
+def subir_respaldo(request):
+    """Vista para subir un archivo de respaldo existente - REQUIERE CONTRASEÑA PARA DESENCRIPTAR"""
+    from apl_euphoria.forms import SubirRespaldoForm
+    from apl_euphoria.encryption_system import RespaldoEncryptionSystem, validate_upload_password
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden subir respaldos.')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
     if request.method == 'POST':
-        form = SubirBackupForm(request.POST, request.FILES)
+        form = SubirRespaldoForm(request.POST, request.FILES)
         if form.is_valid():
             try:
-                archivo = request.FILES['archivo_backup']
+                archivo = request.FILES['archivo_respaldo']
                 descripcion = form.cleaned_data.get('descripcion', '')
                 password = form.cleaned_data.get('password_desencriptacion', '')
 
@@ -709,12 +709,12 @@ def subir_backup(request):
                 # Validar contraseña
                 if not password:
                     messages.error(request, '⚠️ Debe proporcionar la contraseña de desencriptación.')
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 if not validate_upload_password(password):
                     messages.error(request, '❌ Contraseña de desencriptación incorrecta.')
                     logger.warning(f"Usuario {request.user.username} intentó subir respaldo con contraseña incorrecta")
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 # Obtener administrador si existe
                 administrador = None
@@ -744,20 +744,20 @@ def subir_backup(request):
                 except Exception as save_error:
                     logger.error(f"Error al guardar archivo temporal: {save_error}")
                     messages.error(request, f'❌ Error al guardar archivo: {str(save_error)}')
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 # Verificar que el archivo se guardó correctamente
                 if not os.path.exists(filepath_encrypted):
                     logger.error(f"El archivo temporal no existe después de guardarlo: {filepath_encrypted}")
                     messages.error(request, '❌ Error: No se pudo guardar el archivo temporal.')
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 file_size = os.path.getsize(filepath_encrypted)
                 logger.info(f"Archivo temporal: {file_size} bytes")
 
                 # Desencriptar archivo
                 logger.info(f"Desencriptando respaldo con contraseña proporcionada...")
-                resultado = BackupEncryptionSystem.decrypt_file(
+                resultado = RespaldoEncryptionSystem.decrypt_file(
                     filepath_encrypted,
                     filepath_decrypted,
                     password=password
@@ -773,9 +773,9 @@ def subir_backup(request):
                     if os.path.exists(filepath_decrypted):
                         os.remove(filepath_decrypted)
                     messages.error(request, f'❌ Error al desencriptar: {resultado["mensaje"]}')
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
-                logger.info(f"Backup desencriptado exitosamente. Hash: {resultado['hash'][:16]}...")
+                logger.info(f"Respaldo desencriptado exitosamente. Hash: {resultado['hash'][:16]}...")
 
                 # Validar que sea un archivo SQL válido
                 try:
@@ -808,7 +808,7 @@ def subir_backup(request):
                             os.remove(filepath_decrypted)
                             logger.warning(f"Archivo subido por {nombre_usuario} no es un dump SQL válido")
                             messages.error(request, 'El archivo no parece ser un dump de MySQL válido.')
-                            return redirect('apl_euphoria:backup_lista')
+                            return redirect('apl_euphoria:respaldo_lista')
 
                         logger.info(f"Archivo SQL subido por {nombre_usuario} validado correctamente")
 
@@ -817,7 +817,7 @@ def subir_backup(request):
                         os.remove(filepath_decrypted)
                     logger.error(f"Error al validar archivo subido: {e}")
                     messages.error(request, f'Error al validar el archivo: {str(e)}')
-                    return redirect('apl_euphoria:backup_lista')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 # Obtener tamaño del archivo
                 file_size = os.path.getsize(filepath_decrypted)
@@ -831,27 +831,27 @@ def subir_backup(request):
                 checksum = sha256_hash.hexdigest()
                 logger.info(f"Checksum calculado para archivo SQL: {checksum[:16]}...")
 
-                # Crear registro de backup
-                backup = Backup.objects.create(
+                # Crear registro de respaldo
+                respaldo_obj = Respaldo.objects.create(
                     nombre_archivo=filename_decrypted,
                     ruta_archivo=filepath_decrypted,
                     estado='C',
                     tipo='M',
                     origen='S',  # Subido
                     usuario=administrador,
-                    descripcion=descripcion or f'Backup subido por {nombre_usuario}',
+                    descripcion=descripcion or f'Respaldo subido por {nombre_usuario}',
                     tamanio=file_size,
                     checksum_sha256=checksum,
                     checksum=checksum[:32]  # Guardar también en checksum por compatibilidad
                 )
 
-                logger.info(f"Respaldo subido y desencriptado exitosamente por {nombre_usuario}: {backup.id_backup}")
+                logger.info(f"Respaldo subido y desencriptado exitosamente por {nombre_usuario}: {respaldo_obj.id_respaldo}")
 
                 messages.success(
                     request,
-                    f'✅ Copia de seguridad subida y desencriptada exitosamente. Tamaño: {backup.tamanio_mb} MB'
+                    f'✅ Copia de seguridad subida y desencriptada exitosamente. Tamaño: {respaldo_obj.tamanio_mb} MB'
                 )
-                return redirect('apl_euphoria:backup_lista')
+                return redirect('apl_euphoria:respaldo_lista')
 
             except Exception as e:
                 logger.exception(f"Error al subir respaldo: {e}")
@@ -862,9 +862,9 @@ def subir_backup(request):
                 for error in errors:
                     messages.error(request, f'{error}')
     else:
-        form = SubirBackupForm()
+        form = SubirRespaldoForm()
 
-    return redirect('apl_euphoria:backup_lista')
+    return redirect('apl_euphoria:respaldo_lista')
 
 
 # ============================================================================
@@ -879,7 +879,7 @@ def historial_restauraciones(request):
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
         messages.error(request, 'Solo los administradores pueden acceder a esta funcionalidad.')
-        return redirect('apl_euphoria:backup_lista')
+        return redirect('apl_euphoria:respaldo_lista')
 
     # Obtener historial desde JSON
     historial = RestauracionHistorial.cargar_historial()
@@ -893,3 +893,7 @@ def historial_restauraciones(request):
     }
 
     return render(request, 'Respaldosbk/historial_restauraciones.html', context)
+
+
+
+

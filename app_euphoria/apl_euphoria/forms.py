@@ -1808,8 +1808,8 @@ class UserAdminForm(forms.Form):
 
 
 # Formulario para subir copias de seguridad
-class SubirBackupForm(forms.Form):
-    archivo_backup = forms.FileField(
+class SubirRespaldoForm(forms.Form):
+    archivo_respaldo = forms.FileField(
         label='Archivo de copia de seguridad (ENCRIPTADO)',
         required=True,
         help_text='Seleccione un archivo .encrypted descargado del sistema',
@@ -1835,12 +1835,12 @@ class SubirBackupForm(forms.Form):
         widget=forms.Textarea(attrs={
             'class': 'form-control',
             'rows': 3,
-            'placeholder': 'Descripción opcional del respaldo (ej: Backup antes de actualización)'
+            'placeholder': 'Descripción opcional del respaldo (ej: Respaldo antes de actualización)'
         })
     )
 
-    def clean_archivo_backup(self):
-        archivo = self.cleaned_data.get('archivo_backup')
+    def clean_archivo_respaldo(self):
+        archivo = self.cleaned_data.get('archivo_respaldo')
         if archivo:
             # Validar extensión - ser más flexible
             nombre = archivo.name.lower()
@@ -1867,11 +1867,11 @@ class SubirBackupForm(forms.Form):
         return password
 
 
-class RestaurarBackupForm(forms.Form):
+class RestaurarRespaldoForm(forms.Form):
     """
     Formulario para restaurar una copia de seguridad
     """
-    backup_id = forms.IntegerField(
+    respaldo_id = forms.IntegerField(
         widget=forms.HiddenInput(),
         required=True
     )
@@ -1881,16 +1881,17 @@ class RestaurarBackupForm(forms.Form):
         required=False,
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Ingrese la contraseña si el backup está encriptado'
+            'placeholder': 'Ingrese la contraseña si el respaldo está encriptado'
         }),
         help_text='Solo requerido si la copia de seguridad está encriptada'
     )
 
     confirmar = forms.BooleanField(
-        label='Confirmo que quiero restaurar este backup',
+        label='Confirmo que quiero restaurar este respaldo',
         required=False,  # Validación manual en la vista
         widget=forms.CheckboxInput(attrs={
             'class': 'form-check-input'
+
         }),
         help_text='Debe confirmar que entiende que esto reemplazará la base de datos actual'
     )

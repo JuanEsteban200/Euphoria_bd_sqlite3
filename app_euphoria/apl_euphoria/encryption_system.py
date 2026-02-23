@@ -1,5 +1,5 @@
 """
-Sistema de encriptación seguro para backups usando AES-256
+Sistema de encriptación seguro para respaldos usando AES-256
 Contraseña interna: EuphoriaBackup2026!Secure#
 """
 
@@ -13,7 +13,7 @@ from Crypto.Protocol.KDF import PBKDF2
 logger = logging.getLogger(__name__)
 
 # CONTRASEÑA INTERNA PARA ENCRIPTACIÓN DE DESCARGAS
-# Esta contraseña se usa automáticamente al descargar backups
+# Esta contraseña se usa automáticamente al descargar respaldos
 INTERNAL_DOWNLOAD_PASSWORD = "EuphoriaBackup2026!Secure#"
 
 # Salt fijo para la derivación de claves (debe ser fijo para poder desencriptar)
@@ -24,8 +24,8 @@ AES_KEY_SIZE = 32  # 256 bits
 AES_BLOCK_SIZE = 16  # 128 bits
 
 
-class BackupEncryptionSystem:
-    """Sistema de encriptación/desencriptación de backups usando AES-256-CBC"""
+class RespaldoEncryptionSystem:
+    """Sistema de encriptación/desencriptación de respaldos usando AES-256-CBC"""
 
     @staticmethod
     def derive_key_from_password(password: str, salt: bytes = FIXED_SALT) -> bytes:
@@ -96,7 +96,7 @@ class BackupEncryptionSystem:
                 logger.info("Usando contraseña interna para encriptación AES-256")
 
             # Derivar clave desde la contraseña
-            key = BackupEncryptionSystem.derive_key_from_password(password)
+            key = RespaldoEncryptionSystem.derive_key_from_password(password)
 
             # Leer archivo original
             with open(input_path, 'rb') as file:
@@ -109,7 +109,7 @@ class BackupEncryptionSystem:
             iv = get_random_bytes(AES_BLOCK_SIZE)
 
             # Aplicar padding a los datos
-            padded_data = BackupEncryptionSystem.pad_data(file_data)
+            padded_data = RespaldoEncryptionSystem.pad_data(file_data)
 
             # Crear cifrador AES en modo CBC
             cipher = AES.new(key, AES.MODE_CBC, iv)
@@ -155,7 +155,7 @@ class BackupEncryptionSystem:
         """
         try:
             # Derivar clave desde la contraseña
-            key = BackupEncryptionSystem.derive_key_from_password(password)
+            key = RespaldoEncryptionSystem.derive_key_from_password(password)
 
             # Leer archivo encriptado
             with open(input_path, 'rb') as file:
@@ -181,7 +181,7 @@ class BackupEncryptionSystem:
                 decrypted_padded_data = cipher.decrypt(encrypted_data)
 
                 # Remover padding
-                decrypted_data = BackupEncryptionSystem.unpad_data(decrypted_padded_data)
+                decrypted_data = RespaldoEncryptionSystem.unpad_data(decrypted_padded_data)
 
             except ValueError as padding_error:
                 logger.error(f"Error al desencriptar (contraseña incorrecta?): {padding_error}")
@@ -273,7 +273,7 @@ def get_internal_password():
 
 def validate_upload_password(password: str) -> bool:
     """
-    Valida la contraseña al subir un backup
+    Valida la contraseña al subir un respaldo
 
     Args:
         password: Contraseña proporcionada por el usuario
@@ -281,6 +281,6 @@ def validate_upload_password(password: str) -> bool:
     Returns:
         bool: True si es correcta
     """
-    return BackupEncryptionSystem.verify_password(password)
+    return RespaldoEncryptionSystem.verify_password(password)
 
 

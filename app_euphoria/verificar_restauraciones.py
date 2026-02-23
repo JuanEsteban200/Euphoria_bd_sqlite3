@@ -85,7 +85,7 @@ except ImportError as e:
 # 5. Verificar BackupManager
 print("\n5️⃣ Verificando BackupManager...")
 try:
-    from apl_euphoria.backup_utils import BackupManager
+    from apl_euphoria.backup_utils import RespaldoManager
 
     metodos = [
         'crear_backup_completo',

@@ -126,7 +126,7 @@
             <!-- Respaldo (Solo para Superusuarios y Administradores) -->
             {% if perms.apl_euphoria.view_administrador or is_superuser %}
             <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
+                <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_lista' %}active{% endif %}" href="{% url 'apl_euphoria:respaldo_lista' %}">
                     <span class="nav-icon"><i class="fas fa-database"></i></span>
                     <span class="sidebar-text">Respaldo</span>
                 </a>
