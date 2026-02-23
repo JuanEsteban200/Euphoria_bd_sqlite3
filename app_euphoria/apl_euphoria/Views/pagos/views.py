@@ -1,4 +1,3 @@
-# views.py - Vistas de Pago Corregidas CON FILTROS COMPLETOS
 import json
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
@@ -15,7 +14,7 @@ from django.utils import timezone
 from dal import autocomplete
 from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, metodoPago, ConfirmacionPago
 from apl_euphoria.forms import PagoForm, ActualizarEstadoPagoForm
-
+from apl_euphoria.Views.ventas.views import generar_nombre_random
 # Vista para listar pagos CON FILTROS COMPLETOS Y TIPO VENTA
 class PagoListView(ListView):
     model = PagoNuevo
@@ -24,9 +23,9 @@ class PagoListView(ListView):
 
     def get_paginate_by(self, queryset):
         try:
-            per_page = int(self.request.GET.get('per_page', 10))
-        except ValueError:
-            per_page = 10
+            per_page = int(self.request.GET.get('per_page', 8))
+        except (ValueError, TypeError):
+            per_page = 8
         return per_page
 
     def get_queryset(self):
@@ -96,7 +95,7 @@ class PagoListView(ListView):
             total=Sum('monto_total')
         )['total'] or Decimal('0.00')
 
-        # NUEVO: Estadísticas por tipo de venta
+        # Estadísticas por tipo de venta
         pagos_presenciales = queryset_completo.filter(venta__id_pedido_web__isnull=True)
         pagos_pedidos_web = queryset_completo.filter(venta__id_pedido_web__isnull=False)
 
@@ -116,18 +115,63 @@ class PagoListView(ListView):
             )['total'] or Decimal('0.00'),
         }
 
-        # Pasar filtros al contexto (quitado filter_estado)
+        # ========= NUEVO: Enriquecer pagos con nombre de cliente =========
+        pagos_enriquecidos = []
+        cliente_generico = Cliente.objects.filter(nombre_completo="Cliente Genérico").first()
+
+        for pago in context['pagos']:
+            # Determinar el nombre del cliente a mostrar
+            nombre_cliente = self._obtener_nombre_cliente_pago(pago, cliente_generico)
+
+            # Crear un diccionario con el pago y el nombre procesado
+            pago_dict = {
+                'pago': pago,
+                'nombre_cliente_display': nombre_cliente
+            }
+            pagos_enriquecidos.append(pago_dict)
+
+        # Reemplazar la lista de pagos por la versión enriquecida
+        context['pagos_enriquecidos'] = pagos_enriquecidos
+        # Mantener pagos original por si acaso
+        context['pagos'] = context['pagos']
+        # =================================================================
+
+        # Pasar filtros al contexto
         context['filter_metodo'] = self.request.GET.get('metodo', '')
         context['filter_tipo_venta'] = self.request.GET.get('tipo_venta', '')
         context['filter_fecha_inicio'] = self.request.GET.get('fecha_inicio', '')
         context['filter_fecha_fin'] = self.request.GET.get('fecha_fin', '')
-        context['per_page'] = self.request.GET.get('per_page', 10)
+        context['per_page'] = str(self.request.GET.get('per_page', 8))
 
-        # Métodos de pago para filtro (se mantiene)
+        # Métodos de pago para filtro
         context['metodos_pago'] = metodoPago.choices
-        # eliminado: context['estados_pago']  (no se necesita el filtro por estado)
 
         return context
+
+    def _obtener_nombre_cliente_pago(self, pago, cliente_generico):
+        """Determina qué nombre mostrar para el cliente del pago"""
+        import random
+
+        # Caso 1: El pago tiene un cliente real (no es el genérico)
+        if pago.cliente and pago.cliente != cliente_generico:
+            return pago.cliente.nombre_completo
+
+        # Caso 2: Es cliente genérico, buscar en la venta
+        venta = pago.venta
+        if venta:
+            # Si la venta tiene un cliente real, usarlo
+            if venta.id_cliente:
+                return venta.id_cliente.nombre_completo
+
+            # Si la venta NO tiene cliente, generar nombre random
+            # Usamos el ID de la venta como semilla para que sea consistente
+            random.seed(venta.id_venta)
+            nombre_random = generar_nombre_random()
+            random.seed()  # Resetear semilla
+            return nombre_random
+
+        # Fallback
+        return "Cliente no identificado"
 
 
 
@@ -276,7 +320,7 @@ def lista_pagos(request, venta_id=None):
     if venta_id:
         venta = get_object_or_404(Venta, id_venta=venta_id)
         pagos = PagoNuevo.objects.filter(venta=venta).order_by('-fecha_creacion')
-        template = 'Pagos/historial_pagos.html'
+        template = 'Pagos/listar_pago.html'
         context = {
             'venta': venta,
             'pagos': pagos,

@@ -6,45 +6,146 @@
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
 <div class="form-container">
-
-  <h2> CREAR COMPRA</h2>
+  <h2><i class="fas fa-shopping-cart"></i> CREAR COMPRA</h2>
   <div class="card mb-9">
-  <div class="card-body">
-   <div class="d-flex gap-3 flex-wrap">
+    <div class="card-body">
+      <div class="d-flex gap-3 flex-wrap">
+        <form method="post" id="compraForm">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
 
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+          <div class="row">
+            {% for field in form %}
+              <div class="col-md-6 mb-3 campo-formulario">
+                <label for="{{ field.id_for_label }}" class="form-label">
+                  <strong>{{ field.label }}</strong>
+                  {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                </label>
+                {{ field|add_class:'form-control' }}
+                {% if field.name == 'fecha_compra' %}
+                {% endif %}
+                {% if field.help_text %}
+                  <small class="text-muted">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                  <div class="text-danger small">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="botones-container">
+            <button type="submit" class="btn btn-primary btn-agregar">
+              <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary">
+              <i class="fas fa-times"></i> Cancelar
+            </a>
+          </div>
+        </form>
       </div>
-    {% endfor %}
-  {% endif %}
-
-  <form method="post" id="compraForm">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-
-    <div class="row">
-      {% for field in form %}
-        <div class="col-md-6 mb-3">
-          <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-          {{ field|add_class:'form-control' }}
-          {% if field.errors %}
-            <div class="text-danger small">{{ field.errors }}</div>
-          {% endif %}
-        </div>
-      {% endfor %}
     </div>
-
-    <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
-      <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
-    </div>
-  </form>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
   {{ block.super }}
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // ===== CONFIGURAR FECHA: HOY POR DEFECTO, PERMITIR PASADAS =====
+      const fechaInput = document.querySelector('input[name="fecha_compra"]');
+      if (fechaInput) {
+        // Obtener fecha de hoy en zona horaria local
+        const hoy = new Date();
+        const año = hoy.getFullYear();
+        const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoy.getDate()).padStart(2, '0');
+        const fechaHoy = `${año}-${mes}-${dia}`;
+
+        // Establecer fecha de hoy como valor por defecto
+        if (!fechaInput.value) {
+          fechaInput.value = fechaHoy;
+        }
+
+        // Permitir fechas pasadas, pero NO futuras
+        fechaInput.setAttribute('max', fechaHoy);
+
+        console.log('Fecha de hoy:', fechaHoy);
+        console.log('Valor del input:', fechaInput.value);
+      }
+
+      // ===== VALIDACIÓN PARA CANTIDAD =====
+      const cantidadInput = document.querySelector('input[name="cantidad"]');
+      if (cantidadInput) {
+        cantidadInput.addEventListener('input', function(e) {
+          this.value = this.value.replace(/[^0-9]/g, '');
+          if (parseInt(this.value) < 1 && this.value !== '') {
+            this.value = '1';
+          }
+        });
+
+        cantidadInput.addEventListener('paste', function(e) {
+          e.preventDefault();
+          const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+          const numericValue = pastedText.replace(/[^0-9]/g, '');
+          this.value = numericValue;
+        });
+
+        cantidadInput.addEventListener('keydown', function(e) {
+          if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+' || e.key === '.') {
+            e.preventDefault();
+          }
+        });
+      }
+
+      // ===== VALIDACIÓN PARA PRECIO UNITARIO =====
+      const precioInput = document.querySelector('input[name="precio_unitario"]');
+      if (precioInput) {
+        precioInput.addEventListener('input', function(e) {
+          let value = this.value.replace(/[eE\-\+]/g, '');
+          if (parseFloat(value) < 0) {
+            value = '0';
+          }
+          this.value = value;
+        });
+
+        precioInput.addEventListener('paste', function(e) {
+          e.preventDefault();
+          const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+          let numericValue = pastedText.replace(/[eE\-\+]/g, '');
+          if (parseFloat(numericValue) < 0) {
+            numericValue = '0';
+          }
+          this.value = numericValue;
+        });
+
+        precioInput.addEventListener('keydown', function(e) {
+          if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+') {
+            e.preventDefault();
+          }
+        });
+      }
+
+      // ===== VALIDACIÓN AL ENVIAR FORMULARIO =====
+      const formCompra = document.getElementById('compraForm');
+      if (formCompra) {
+        formCompra.addEventListener('submit', function(e) {
+          // Validar que la fecha no sea futura
+          if (fechaInput) {
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+            const fechaSeleccionada = new Date(fechaInput.value + 'T00:00:00');
+
+            if (fechaSeleccionada > hoy) {
+              e.preventDefault();
+              Swal.fire('Error', 'No puedes registrar compras con fechas futuras', 'error');
+              return false;
+            }
+          }
+        });
+      }
+    });
+  </script>
 {% endblock %}

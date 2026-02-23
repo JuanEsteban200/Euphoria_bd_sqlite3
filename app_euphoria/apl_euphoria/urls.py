@@ -1,5 +1,27 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
+from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, pagina_nosotros, producto_detalle_json, producto_cambiar_estado, ubicacion,ajustar_inventario,historial_ajustes_inventario,ajustar_inventario_rapido, producto_detalle_page, secure_image_view
+from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
+from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
+from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, detalle_pago, lista_pagos, ClienteAutocomplete
+from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
+from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
+from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura_pdf, reenviar_factura_email
+from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
+from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView, toggle_categoria_estado
+from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
+from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView, toggle_marca_estado
+from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView, EnviarPqrView
+from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
+from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
+from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, pedido_json
+from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
+from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
+from apl_euphoria.Views.usuarios.views import (
+    UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
+)
+from apl_euphoria.Views.reportes.views import (respaldo_index,respaldo_ventas,respaldo_pedidos,respaldo_pagos,respaldo_productos,respaldo_compras,respaldo_facturas,)
 
 from apl_euphoria import views, views_export
 from apl_euphoria.views import (
@@ -171,6 +193,7 @@ urlpatterns = [
     path('exportar/ventas/excel/', login_required(views_export.exportar_ventas_excel), name='exportar_ventas_excel'),
     path('exportar/pedidos/excel/', views_export.exportar_pedidos_excel, name='exportar_pedidos_excel'),
     path('exportar/pagos/excel/', views_export.exportar_pagos_excel, name='exportar_pagos_excel'),
+    path('exportar/facturas/excel/', views_export.exportar_facturas_excel, name='exportar_facturas_excel'),
 
     path('exportar/CategoriaProducto/pdf/', views_export.exportar_categorias_pdf, name='exportar_categorias_pdf'),
     path('exportar/MarcaCosmetico/pdf/', views_export.exportar_marcas_pdf, name='exportar_marcas_pdf'),
@@ -184,6 +207,7 @@ urlpatterns = [
     path('exportar/ventas/pdf/', login_required(views_export.exportar_ventas_pdf), name='exportar_ventas_pdf'),
     path('exportar/pedidos/pdf/', views_export.exportar_pedidos_pdf, name='exportar_pedidos_pdf'),
     path('exportar/pagos/pdf/', views_export.exportar_pagos_pdf, name='exportar_pagos_pdf'),
+    path('exportar/facturas/pdf/', views_export.exportar_facturas_pdf, name='exportar_facturas_pdf'),
 
     # Administradores
     path('administradores/', AdministradorListView.as_view(), name='lista_administrador'),
@@ -287,12 +311,14 @@ urlpatterns = [
     path('categorias/crear/', CategoriaProductoCreateView.as_view(), name='categoria_crear'),
     path('categorias/<int:pk>/editar/', CategoriaProductoUpdateView.as_view(), name='categoria_editar'),
     path('categorias/<int:pk>/eliminar/', CategoriaProductoDeleteView.as_view(), name='categoria_eliminar'),
+    path('categorias/<int:pk>/toggle-estado/', toggle_categoria_estado, name='categoria_toggle_estado'),
 
     # Marcas
     path('marcas/', MarcaCosmeticoListView.as_view(), name='marca_lista'),
     path('marcas/crear/', MarcaCosmeticoCreateView.as_view(), name='marca_crear'),
     path('marcas/<int:pk>/editar/', MarcaCosmeticoUpdateView.as_view(), name='marca_editar'),
     path('marcas/<int:pk>/eliminar/', MarcaCosmeticoDeleteView.as_view(), name='marca_eliminar'),
+    path('marcas/<int:pk>/toggle-estado/', toggle_marca_estado, name='marca_toggle_estado'),
 
     # PQR
     path('pqrs/', PqrListView.as_view(), name='pqr_lista'),
@@ -337,7 +363,14 @@ urlpatterns = [
     path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
-    # Tienda
+    #REPORTES
+    path('respaldo/', respaldo_index, name='respaldo_index'),
+    path('respaldo/ventas/', respaldo_ventas, name='respaldo_ventas'),
+    path('respaldo/pedidos/', respaldo_pedidos, name='respaldo_pedidos'),
+    path('respaldo/pagos/', respaldo_pagos, name='respaldo_pagos'),
+    path('respaldo/productos/', respaldo_productos, name='respaldo_productos'),
+    path('respaldo/compras/', respaldo_compras, name='respaldo_compras'),
+    path('respaldo/facturas/', respaldo_facturas, name='respaldo_facturas'),
 
 ]
 

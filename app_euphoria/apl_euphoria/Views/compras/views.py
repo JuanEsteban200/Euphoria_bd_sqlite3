@@ -6,13 +6,14 @@ from django.views.generic import ListView
 from apl_euphoria.models import Compra, Producto, Proveedor, Administrador
 from dal import autocomplete
 from apl_euphoria.forms import CompraForm
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponseRedirect
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.utils.decorators import method_decorator
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from datetime import datetime, timedelta
 from django.utils import timezone
 from apl_euphoria.mixins import PermissionRedirectMixin
+
 
 class CompraListView(PermissionRedirectMixin, ListView):
     model = Compra
@@ -23,102 +24,83 @@ class CompraListView(PermissionRedirectMixin, ListView):
 
     def get_queryset(self):
         queryset = self.model.objects.all()
-
-        # Obtener parámetros de filtros
         proveedor = self.request.GET.get('proveedor', '').strip()
         producto = self.request.GET.get('producto', '').strip()
         administrador = self.request.GET.get('administrador', '').strip()
-        periodo = self.request.GET.get('periodo', '').strip()
+        fecha_inicio = self.request.GET.get('fecha_inicio', '').strip()
+        fecha_fin = self.request.GET.get('fecha_fin', '').strip()
+        estado = self.request.GET.get('estado', '').strip()
+        metodo_pago = self.request.GET.get('metodo_pago', '').strip()
 
-        # Debug: imprimir los valores de los filtros
-        print(
-            f"Filtros recibidos - Proveedor: {proveedor}, Producto: {producto}, Administrador: {administrador}, Periodo: {periodo}")
-
-        # Filtro por proveedor
         if proveedor:
             try:
                 proveedor_id = int(proveedor)
                 queryset = queryset.filter(proveedor_id=proveedor_id)
-                print(f"Filtrando por proveedor ID: {proveedor_id}")
             except (ValueError, TypeError):
-                print("ID de proveedor inválido")
                 pass
 
-        # Filtro por producto
         if producto:
             try:
                 producto_id = int(producto)
                 queryset = queryset.filter(producto_id=producto_id)
-                print(f"Filtrando por producto ID: {producto_id}")
             except (ValueError, TypeError):
-                print("ID de producto inválido")
                 pass
 
-        # Filtro por administrador
         if administrador:
             try:
                 administrador_id = int(administrador)
                 queryset = queryset.filter(administrador_id=administrador_id)
-                print(f"Filtrando por administrador ID: {administrador_id}")
             except (ValueError, TypeError):
-                print("ID de administrador inválido")
                 pass
 
-        # Filtro por periodo (fecha)
-        if periodo:
-            hoy = timezone.now().date()
-            if periodo == 'hoy':
-                queryset = queryset.filter(fecha_compra=hoy)
-                print("Filtrando por periodo: Hoy")
-            elif periodo == 'semana':
-                fecha_inicio = hoy - timedelta(days=7)
-                queryset = queryset.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-                print("Filtrando por periodo: Última semana")
-            elif periodo == 'mes':
-                fecha_inicio = hoy - timedelta(days=30)
-                queryset = queryset.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-                print("Filtrando por periodo: Último mes")
-            elif periodo == 'trimestre':
-                fecha_inicio = hoy - timedelta(days=90)
-                queryset = queryset.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-                print("Filtrando por periodo: Último trimestre")
+        if estado:
+            queryset = queryset.filter(estado=estado)
 
-        print(f"Total de compras después de aplicar filtros: {queryset.count()}")
+        if metodo_pago:
+            queryset = queryset.filter(metodo_pago=metodo_pago)
+
+        # Filtro por rango de fechas
+        if fecha_inicio:
+            try:
+                fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d').date()
+                queryset = queryset.filter(fecha_compra__gte=fecha_inicio_obj)
+            except ValueError:
+                pass
+
+        if fecha_fin:
+            try:
+                fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d').date()
+                queryset = queryset.filter(fecha_compra__lte=fecha_fin_obj)
+            except ValueError:
+                pass
+
         return queryset.order_by('-fecha_compra')
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'COMPRAS'
-
-        # Agregar listas para los filtros
         context['proveedores'] = Proveedor.objects.all().order_by('nombre_Empresa')
-        context['productos'] = Producto.objects.all().order_by('nombre')
+
+        # ✅ FILTRAR SOLO PRODUCTOS QUE TIENEN COMPRAS
+        productos_con_compras = Compra.objects.values_list('producto_id', flat=True).distinct()
+        context['productos'] = Producto.objects.filter(id_producto__in=productos_con_compras).order_by('nombre')
+
         context['administradores'] = Administrador.objects.all().order_by('nombre')
-
-        # Debug: imprimir datos disponibles
-        proveedores_disponibles = list(context['proveedores'].values('id_proveedor', 'nombre_Empresa'))
-        productos_disponibles = list(context['productos'].values('id_producto', 'nombre'))
-        administradores_disponibles = list(context['administradores'].values('id_administrador', 'nombre'))
-        print(f"Proveedores disponibles: {proveedores_disponibles}")
-        print(f"Productos disponibles: {productos_disponibles}")
-        print(f"Administradores disponibles: {administradores_disponibles}")
-
-        # Pasar valores actuales de filtros al contexto
+        context['estados'] = Compra.ESTADO_CHOICES
+        context['metodos_pago'] = Compra.METODO_PAGO_CHOICES
         context['filtros_actuales'] = {
             'proveedor': self.request.GET.get('proveedor', ''),
             'producto': self.request.GET.get('producto', ''),
             'administrador': self.request.GET.get('administrador', ''),
-            'periodo': self.request.GET.get('periodo', ''),
+            'fecha_inicio': self.request.GET.get('fecha_inicio', ''),
+            'fecha_fin': self.request.GET.get('fecha_fin', ''),
+            'estado': self.request.GET.get('estado', ''),
+            'metodo_pago': self.request.GET.get('metodo_pago', ''),
         }
-
-        # Debug: imprimir filtros actuales
-        print(f"Filtros actuales en contexto: {context['filtros_actuales']}")
-
         return context
 
 
@@ -126,26 +108,26 @@ class CompraCreateView(PermissionRedirectMixin, CreateView):
     model = Compra
     template_name = "Compras/crear.html"
     form_class = CompraForm
-    success_url = reverse_lazy('apl_euphoria:compra_lista')
     permission_required = 'apl_euphoria.add_compra'
     raise_exception = True
 
     def form_valid(self, form):
-        messages.success(self.request, '¡Compra creada con éxito!')
-        return super().form_valid(form)
+        """Guardar y redirigir con parámetro action"""
+        form.save()
+        url = reverse('apl_euphoria:compra_lista') + '?action=created'
+        return HttpResponseRedirect(url)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear compra'
+        context['fecha_hoy'] = timezone.localdate().isoformat()
         return context
 
 
-# Vista para autocompletar producto
 class ProductoAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Producto.objects.all()
@@ -154,7 +136,6 @@ class ProductoAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-# Vista para autocompletar proveedor
 class ProveedorAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Proveedor.objects.all()
@@ -175,17 +156,22 @@ class CompraUpdateView(PermissionRedirectMixin, UpdateView):
     model = Compra
     template_name = "Compras/editar.html"
     form_class = CompraForm
-    success_url = reverse_lazy('apl_euphoria:compra_lista')
     permission_required = 'apl_euphoria.change_compra'
     raise_exception = True
 
     def form_valid(self, form):
-        messages.success(self.request, '¡Compra editada con éxito!')
-        return super().form_valid(form)
+        """Guardar y redirigir con parámetro action"""
+        form.save()
+        url = reverse('apl_euphoria:compra_lista') + '?action=updated'
+        return HttpResponseRedirect(url)
+
+    def get_form_kwargs(self):
+        """Asegurar que la instancia se pase correctamente al form"""
+        kwargs = super().get_form_kwargs()
+        return kwargs
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -197,17 +183,29 @@ class CompraUpdateView(PermissionRedirectMixin, UpdateView):
 class CompraDeleteView(PermissionRedirectMixin, DeleteView):
     model = Compra
     template_name = "Compras/eliminar.html"
-    success_url = reverse_lazy('apl_euphoria:compra_lista')
     permission_required = 'apl_euphoria.delete_compra'
     raise_exception = True
 
     def form_valid(self, form):
-        messages.success(self.request, '¡Compra eliminada con éxito!')
-        return super().form_valid(form)
+        """
+        Antes de eliminar, verificar si la compra estaba recibida
+        y restar del stock
+        """
+        compra = self.get_object()
+
+        # Si la compra estaba recibida, restar del stock
+        if compra.estado == 'recibida':
+            compra.producto.cantidades -= compra.cantidad
+            compra.producto.save()
+
+        # Eliminar la compra
+        compra.delete()
+
+        url = reverse('apl_euphoria:compra_lista') + '?action=deleted'
+        return HttpResponseRedirect(url)
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):

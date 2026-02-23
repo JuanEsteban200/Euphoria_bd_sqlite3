@@ -12,6 +12,18 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
+    /* CENTRAR PAGINACIÓN */
+nav .pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.pagination-info {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
     /* BOTÓN VER DETALLE (IGUAL A PEDIDOS) */
 .btn-gradient-primary {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -86,14 +98,20 @@
 
     @media (max-width: 576px) {
         .acciones-movil {
-            display: flex;
-            flex-direction: column;
+            display: flex !important;
+            flex-direction: row !important;
             gap: 6px;
             padding: 8px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
         }
         .btn-xs {
-            width: 42px !important;
-            margin: 0 auto !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 0.35rem 0.6rem !important;
+            min-width: 36px;
+            height: 36px;
         }
     }
 
@@ -179,46 +197,61 @@
         }
     }
 
-    /* BOTÓN + RESPONSIVE EXACTAMENTE COMO TENÍAS */
-    td.control {
-        text-align: center;
-        cursor: pointer;
-        width: 46px;
-        vertical-align: middle;
-        padding: 6px 0;
-    }
+   /* BOTÓN + RESPONSIVE */
+  td.control {
+    text-align: center;
+    
+    cursor: pointer;
+    width: 46px;
+    vertical-align: middle;
+    padding: 6px 0;
+  }
+  td.control > * { display: none !important; }
+  td.control:before {
+   content: '+' !important;
+            display: inline-block !important;
+            position: static !important;
+            width: 20px !important;
+            height: 20px !important;
+            line-height: 20px !important;
+            background-color: #007bff !important;
+            color: white !important;
+            font-size: 12px !important;
+            font-weight: bold !important;
+            border-radius: 50% !important;
+            border: 2px solid rgba(255, 255, 255, 0.8) !important;
+            box-shadow: 0 0 3px #444 !important;
+            text-align: center !important;
+            text-indent: 0 !important;
+            margin: 0 auto !important;
+            transition: all 0.15s ease !important;
+            box-sizing: content-box !important;
+        }
 
-    td.control > * { display: none !important; }
+        /* Botón - cuando está abierto en desktop */
+        table.dataTable tbody tr.dtr-expanded td.dtr-control:before,
+        table.dataTable tbody tr.parent td.dtr-control:before,
+        table.dataTable tbody tr.shown td.dtr-control:before {
+            content: '−' !important;
+            background-color: #dc3545 !important;
+        }
 
-    td.control:before {
-        content: '+' !important;
-        display: inline-flex !important;
-        align-items: center;
-        justify-content: center;
-        width: 22px;
-        height: 22px;
-        line-height: 1;
-        background: #4fb0ff !important;
-        color: #ffffff !important;
-        border-radius: 50% !important;
-        font-weight: 700;
-        font-size: 14px;
-        box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
-        border: 1px solid rgba(255,255,255,0.85);
-        transition: transform .12s ease, box-shadow .12s ease;
-        margin-left: 4px;
-    }
+  body.dark-mode #tabla-venta td small.text-muted,
+  body.dark-mode small.text-muted {
+    color: #ffffff !important;
+    opacity: 0.9 !important;
+  }
 
-    td.control:hover:before { transform: translateY(-2px); }
-
-    tr.parent td.control:before,
-    tr.shown td.control:before {
-        content: '−' !important;
-        background: #343a40 !important;
-        color: #fff !important;
-        box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.12);
-        border-color: rgba(255,255,255,0.08) !important;
-    }
+  /* CONTROLES SUPERIORES - ESTILO PEDIDOS */
+  .top-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
 
     .detalle-pedido-section {
         margin-bottom: 20px;
@@ -535,6 +568,8 @@
         vertical-align: middle;
     }
 
+
+
 </style>
 {% endblock %}
 
@@ -765,30 +800,30 @@
                             <td class="text-end"><strong>${{ item.total|floatformat:0 }} COP</strong></td>
 
                             <!-- ACCIONES (DEL PRIMER CÓDIGO) -->
-                            <td class="text-center">
-                                <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
-                                    <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                    <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
+<td class="text-center">
+    <div class="acciones-movil {% if not item.pedido.activo %}text-muted{% endif %}">
+        <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle" title="Ver detalles" data-url="{% url 'apl_euphoria:pedido_json' item.pedido.id %}">
+            <i class="fas fa-eye"></i>
+        </button>
+        <a href="{% url 'apl_euphoria:pedido_editar' item.pedido.id %}" class="btn btn-warning btn-xs" title="Editar"><i class="fas fa-edit"></i></a>
 
-                                    {% if item.pedido.activo %}
-                                     <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
-                                     <i class="fas fa-power-off"></i>
-                                     </button>
-                                    {% else %}
-                                    <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
-                                    <i class="fas fa-check-circle"></i>
-                                    </button>
-                                    {% endif %}
+        {% if item.pedido.activo %}
+         <button type="button" class="btn btn-danger btn-xs btn-desactivar" title="Desactivar pedido" data-id="{{ item.pedido.id }}" data-accion="desactivar">
+         <i class="fas fa-power-off"></i>
+         </button>
+        {% else %}
+        <button type="button" class="btn btn-success btn-xs btn-desactivar" title="Reactivar pedido" data-id="{{ item.pedido.id }}" data-accion="activar">
+        <i class="fas fa-check-circle"></i>
+        </button>
+        {% endif %}
 
-                                    <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}" 
-                                     class="btn btn-danger btn-xs" 
-                                 title="Eliminar">
-                                    <i class="far fa-trash-alt"></i>
-                                    </a>
-                                </div>
-                            </td>
+        <a href="{% url 'apl_euphoria:pedido_eliminar' item.pedido.id %}"
+         class="btn btn-danger btn-xs"
+     title="Eliminar">
+        <i class="far fa-trash-alt"></i>
+        </a>
+    </div>
+</td>
                         </tr>
                         {% empty %}
                         <tr class="table-secondary" style="opacity: 0.8;">
@@ -837,7 +872,7 @@
             {% endif %}
 
         </div>
-        
+
     </div>
 
 <!-- MODAL DETALLE COMPLETO (DEL PRIMER CÓDIGO) -->
@@ -867,15 +902,16 @@
                     </div>
 
                     <!-- DIRECCIÓN -->
-                    <div class="col-md-6">
-                        <div class="detalle-pedido-section">
-                            <h6>Dirección de Envío</h6>
-                            <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Ciudad:</span><span id="ciudad" class="info-value"></span></div>
-                            <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
-                        </div>
-                    </div>
+<div class="col-md-6">
+    <div class="detalle-pedido-section">
+        <h6>Dirección de Envío</h6>
+        <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
+        <!-- ⭐⭐ CAMBIA "Ciudad" por "Municipio" -->
+        <div class="info-row"><span class="info-label">Municipio:</span><span id="municipio" class="info-value"></span></div>
+        <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
+    </div>
+</div>
 
                     <!-- PEDIDO -->
                     <div class="col-md-6">
@@ -934,9 +970,7 @@
 <script src="{% static 'Js/jquery-3.6.0.min.js' %}"></script>
 <script src="{% static 'Js/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'Js/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'Js/dataTables.bootstrap5.min.js' %}"></script>
 <script src="{% static 'Js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'Js/responsive.bootstrap5.min.js' %}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
@@ -949,68 +983,64 @@ $(document).ready(function() {
     var $dataTableLength = $('#dataTableLength');
     var $dataTableSearch = $('#dataTableSearch');
 
-    // === INICIALIZACIÓN DE DATATABLES COMPLETA (DEL SEGUNDO CÓDIGO) ===
+   // === INICIALIZACIÓN DE DATATABLES CON RESPONSIVE CORRECTO ===
     if ($table.find('tbody tr').length > 0 && !$table.find('tbody tr td[colspan]').length) {
         if ($.fn.DataTable.isDataTable(tableSelector)) {
             $table.DataTable().destroy();
         }
 
-        // Configuración de DataTables CON búsqueda personalizada
+        // Configuración de DataTables con responsive
         dataTable = $table.DataTable({
-            columns: [
-                { defaultContent: '', orderable: false, className: 'control dtr-control' },
-                null, null, null, null, null, null, null, null, null,
-                null, // Estado (columna 11)
-                null, // Total (columna 12)
-                null  // Acciones (columna 13)
-            ],
             responsive: {
                 details: {
                     type: 'column',
-                    target: 0,
-                    display: $.fn.dataTable.Responsive.display.childRowImmediate
+                    target: 0
                 }
             },
-             responsive: { details: { type: 'column', target: 0 } },
             columnDefs: [
-                { className: 'control dtr-control', orderable: false, searchable: false, targets: 0 },
-                { responsivePriority: 1, targets: 1 },
-                { responsivePriority: 2, targets: 2 },
-                { responsivePriority: 10000, targets: 11 },
-                { orderable: false, searchable: false, targets: [11, 12] }
+                {
+                    className: 'dtr-control',
+                    orderable: false,
+                    searchable: false,
+                    targets: 0
+                },
+                {
+                    responsivePriority: 1,
+                    targets: [1, 2]
+                },
+                {
+                    responsivePriority: 2,
+                    targets: [3]
+                },
+                {
+                    responsivePriority: 3,
+                    targets: [6]
+                },
+                {
+                    responsivePriority: 4,
+                    targets: [8]
+                },
+                {
+                    responsivePriority: 5,
+                    targets: [11]
+                },
+                {
+                    responsivePriority: 10001,
+                    targets: [12]
+                },
+                {
+                    orderable: false,
+                    searchable: false,
+                    targets: [0, 12]
+                }
             ],
 
-            paging: true,
-            pageLength: 8, // Por defecto 8 registros
-            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
-            info: true,
-            searching: true,
-            ordering: true,
-            autoWidth: false,
-            dom: 'rt<"bottom"ip><"clear">', // Sin controles superiores nativos
-            language: {
-                url: '{% static "json/es-ES.json" %}',
-                sProcessing: "Procesando...",
-                sLengthMenu: "Mostrar _MENU_ registros",
-                sZeroRecords: "No se encontraron resultados",
-                sEmptyTable: "Ningún dato disponible en esta tabla",
-                sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                sInfoEmpty: "Mostrando 0 de 0 registros",
-                sInfoFiltered: "(filtrado de _MAX_ registros totales)",
-                sSearch: "Buscar:",
-                oPaginate: {
-                    sFirst: "Primero",
-                    sLast: "Último",
-                    sNext: "Siguiente",
-                    sPrevious: "Anterior"
-                }
-            },
-            drawCallback: function() {
-                this.api().columns.adjust().responsive.recalc();
-            }
-        });
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+        language: { url: '../../static/json/es-ES.json' }
+    });
 
-        
 
         // Sincronizar nuestro select "Mostrar registros" con DataTables
         var currentLength = dataTable.page.len();
@@ -1052,8 +1082,8 @@ $(document).ready(function() {
 
         Swal.fire({
             title: `¿${titulo} #${id}?`,
-            text: accion === 'desactivar' 
-                ? "El pedido quedará oculto del listado principal" 
+            text: accion === 'desactivar'
+                ? "El pedido quedará oculto del listado principal"
                 : "El pedido volverá a aparecer en el listado activo",
             icon: 'question',
             showCancelButton: true,
@@ -1094,7 +1124,7 @@ $(document).ready(function() {
 
             $('#direccion').text(p.direccion || '—');
             $('#direccionSecundaria').text(p.direccion_secundaria || '—');
-            $('#ciudad').text(p.ciudad || '—');
+            $('#municipio').text(p.municipio || '—');
             $('#departamento').text(p.departamento || '—');
             $('#fechaPedido').text(p.fecha_creacion || '—');
             $('#metodoPago').text(p.metodo_pago_display || '—');
@@ -1125,7 +1155,7 @@ $(document).ready(function() {
         {% for message in messages %}
             Swal.fire({ icon: '{{ message.tags }}', title: '{{ message|escapejs }}', timer: 3000, showConfirmButton: false });
         {% endfor %}
-    {% endif %}  
+    {% endif %}
     // Agregar este código al final del bloque $(document).ready(function() { ... }
 // Después del código existente
 
@@ -1134,9 +1164,9 @@ $(document).on('click', '.export-btn-pedidos', function(e) {
     e.preventDefault();
     var url = $(this).attr('href');
     var format = $(this).data('format');
-    
+
     var mensajeFiltros = construirMensajeFiltrosPedidos();
-    
+
     Swal.fire({
         title: '📊 Confirmar Exportación de Pedidos',
         html: `¿Estás seguro de exportar estos pedidos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
@@ -1155,19 +1185,19 @@ $(document).on('click', '.export-btn-pedidos', function(e) {
 
 function construirMensajeFiltrosPedidos() {
     var mensaje = '';
-    
+
     // Estado envío
     {% if request.GET.estado %}
         var estadoTexto = {
             'pendiente': '📭 Pendiente',
-            'en_transito': '🚚 En tránsito', 
+            'en_transito': '🚚 En tránsito',
             'entregado': '✅ Entregado',
             'devuelto': '↩️ Devuelto',
             'cancelado': '❌ Cancelado'
         }['{{ request.GET.estado }}'] || '{{ request.GET.estado }}';
         mensaje += `Estado envío: ${estadoTexto}<br>`;
     {% endif %}
-    
+
     // Estado pago
     {% if request.GET.estado_pago %}
         var estadoPagoTexto = {
@@ -1178,7 +1208,7 @@ function construirMensajeFiltrosPedidos() {
         }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
         mensaje += `Estado pago: ${estadoPagoTexto}<br>`;
     {% endif %}
-    
+
     // Visibilidad
     {% if request.GET.visibilidad and request.GET.visibilidad != 'activos' %}
         var visibilidadTexto = {
@@ -1187,26 +1217,23 @@ function construirMensajeFiltrosPedidos() {
         }['{{ request.GET.visibilidad }}'] || '{{ request.GET.visibilidad }}';
         mensaje += `Visibilidad: ${visibilidadTexto}<br>`;
     {% endif %}
-    
+
     // Fechas
     {% if request.GET.fecha_inicio %}
         mensaje += `📅 Fecha inicio: {{ request.GET.fecha_inicio }}<br>`;
     {% endif %}
-    
+
     {% if request.GET.fecha_fin %}
         mensaje += `📅 Fecha fin: {{ request.GET.fecha_fin }}<br>`;
     {% endif %}
-    
+
     if (!mensaje) {
         mensaje = '🌐 <em>Ninguno (todos los pedidos)</em>';
     }
-    
+
     return mensaje;
 }
 });
-
-
-
 
 </script>
 {% endblock %}

@@ -2,6 +2,21 @@
 {% load static %}
 
 {% block content %}
+<!-- Cargar el CSS con JavaScript - TRUCO DE EMERGENCIA -->
+<script>
+    // Crear link CSS dinámicamente
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = "{% static 'formularioscss/editar.css' %}";
+    document.head.appendChild(link);
+</script>
+
+<!-- O usar estilo inline como fallback -->
+<style>
+    /* Estilos temporales mientras se carga el CSS externo */
+    .container { background: #f0f0f0; padding: 20px; }
+</style>
+
 <div class="container mt-4">
   <h2>Editar usuario: {{ user_obj.username }}</h2>
 
@@ -35,4 +50,11 @@
     <a class="btn btn-danger" href="{% url 'apl_euphoria:usuario_eliminar' user_obj.pk %}">Eliminar</a>
   </form>
 </div>
+
+<!-- Verificar que el CSS se cargó -->
+<script>
+    setTimeout(function() {
+        console.log("CSS cargado desde:", "{% static 'formularioscss/Editar.css' %}");
+    }, 1000);
+</script>
 {% endblock %}
