@@ -178,7 +178,7 @@ MESSAGE_TAGS = {
 # Controla si la señal debe intentar crear/actualizar UserRole al guardar User
 # Poner a False temporalmente si necesitas evitar la lógica durante migraciones/createsuperuser
 CREATE_USERROLE_ON_USER_SAVE = True
-ACCOUNT_ADAPTER = 'apl_euphoria.adapters.CustomAccountAdapter'
+#ACCOUNT_ADAPTER = 'apl_euphoria.adapters.CustomAccountAdapter'
 # reCAPTCHA
 RECAPTCHA_PUBLIC_KEY = config('RECAPTCHA_SITE_KEY')
 RECAPTCHA_PRIVATE_KEY = config('RECAPTCHA_SECRET_KEY')
