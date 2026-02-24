@@ -61,7 +61,7 @@ body::after {
 .card-face {
     position: absolute;
     width: 100%;
-    padding: 2.5rem 2rem;
+    padding: 2rem 1.6rem;
     backface-visibility: hidden;
     border-radius: 40px;
     background: rgba(255, 255, 255, 0.2);
@@ -86,21 +86,21 @@ body::after {
 .logo-contenedor {
     display: flex;
     align-items: center;
-    gap: 15px;
-    padding: 20px 0 20px 0;
+    gap: 12px;
+    padding: 0 0 35px 0;
 }
 
 .logo-col img {
-    width: 80px;   /* ajusta el tamaño */
-    height: auto;
+    width: 60px;   /* ajusta el tamaño */
 }
 
 .texto-col {
     display: flex;
     flex-direction: column;
+    padding: 0 20px 0 20px;
 }
 .titulo-login, .logo h1 {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: 700;
     background: linear-gradient(135deg, #fff, #f0e7ff);
     -webkit-background-clip: text;
@@ -169,7 +169,7 @@ body::after {
 }
 .input {
     width: 100%;
-    padding: 0.9rem 1rem 0.9rem 3rem; /* Más compacto */
+    padding: 1.2rem 1rem 0.7rem 3rem; /* Más compacto */
     border: 2px solid rgba(255,255,255,0.3);
     border-radius: 60px;
     font-size: 0.65rem;
@@ -233,7 +233,7 @@ body::after {
 }
 .btn {
     width: 100%;
-    padding: 0.9rem;
+    padding: 1.0rem;
     border: none;
     border-radius: 60px;
     font-weight: 600;
@@ -247,6 +247,7 @@ body::after {
     border: 1px solid rgba(255,255,255,0.2);
     transition: 0.2s;
     cursor: pointer;
+    margin: 15px 0 10px 0;
 }
 .btn-primary {
     background: linear-gradient(135deg, #667eea, #764ba2);
@@ -261,6 +262,7 @@ body::after {
     align-items: center;
     margin: 0.3rem 0;
     color: rgba(255,255,255,0.6);
+    padding: 10px 0;
 }
 .divider::before, .divider::after {
     content: '';
@@ -273,10 +275,8 @@ body::after {
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    padding: 0.3rem;
+    padding: 0.5rem;
     border-radius: 60px;
-    background: rgba(255,255,255,0.15);
-    backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.2);
     color: white;
     text-decoration: none;
