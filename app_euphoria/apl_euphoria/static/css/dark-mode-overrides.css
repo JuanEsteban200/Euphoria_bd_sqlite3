@@ -1016,7 +1016,11 @@ html.dark-mode body.dark-mode .asw-btn.asw-selected,
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
+<<<<<<< HEAD
     background-color: #0c0c0c !important; /* Fondo del ajuste de fuente */
+=======
+    background-color: #0f0f0f !important; /* Fondo del ajuste de fuente */
+>>>>>>> origin/Carlos
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],

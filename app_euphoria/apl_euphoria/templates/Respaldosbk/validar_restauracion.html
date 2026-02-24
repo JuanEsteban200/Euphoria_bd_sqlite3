@@ -1,0 +1,372 @@
+{% extends 'body.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Validar Restauración - Respaldo v{{ respaldo.version }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Validación de Restauración - Respaldo v{{ respaldo.version }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Información del Backup -->
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Información del respaldo</h5>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Nombre:</dt>
+                            <dd class="col-sm-9">{{ respaldo.nombre_archivo }}</dd>
+
+                            <dt class="col-sm-3">Versión:</dt>
+                            <dd class="col-sm-9">v{{ respaldo.version }}</dd>
+
+                            <dt class="col-sm-3">Fecha creación:</dt>
+                            <dd class="col-sm-9">{{ respaldo.fecha_creacion|date:"d/m/Y H:i:s" }}</dd>
+
+                            <dt class="col-sm-3">Tamaño:</dt>
+                            <dd class="col-sm-9">{{ respaldo.tamanio_mb }} MB</dd>
+
+                            <dt class="col-sm-3">Tipo:</dt>
+                            <dd class="col-sm-9">
+                                {% if respaldo.encriptado %}
+                                    <span class="badge bg-warning"><i class="fas fa-lock"></i> Encriptado</span>
+                                {% endif %}
+                                {% if respaldo.comprimido %}
+                                    <span class="badge bg-info"><i class="fas fa-file-archive"></i> Comprimido</span>
+                                {% endif %}
+                            </dd>
+
+                            {% if respaldo.django_version %}
+                            <dt class="col-sm-3">Versión Django:</dt>
+                            <dd class="col-sm-9">{{ respaldo.django_version }}</dd>
+                            {% endif %}
+
+                            {% if respaldo.git_commit %}
+                            <dt class="col-sm-3">Commit Git:</dt>
+                            <dd class="col-sm-9"><code>{{ respaldo.git_commit|slice:":8" }}</code></dd>
+                            {% endif %}
+
+                            {% if respaldo.checksum_sha256 %}
+                            <dt class="col-sm-3">Checksum SHA256:</dt>
+                            <dd class="col-sm-9"><code class="small">{{ respaldo.checksum_sha256|slice:":16" }}...</code></dd>
+                            {% endif %}
+                        </dl>
+                    </div>
+
+                    <!-- Resultados de Validación -->
+                    {% if not validacion.valido %}
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-times-circle"></i> Errores de Validación</h5>
+                        <p><strong>El respaldo NO puede ser restaurado debido a los siguientes errores:</strong></p>
+                        <ul>
+                            {% for error in validacion.errores %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    {% if validacion.advertencias %}
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-exclamation-triangle"></i> Advertencias</h5>
+                        <p><strong>Se detectaron las siguientes advertencias:</strong></p>
+                        <ul>
+                            {% for advertencia in validacion.advertencias %}
+                            <li>{{ advertencia }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p class="mb-0"><small>Puede continuar con la restauración marcando "Forzar restauración", pero esto puede causar problemas de compatibilidad.</small></p>
+                    </div>
+                    {% endif %}
+
+                    {% if validacion.valido and not validacion.advertencias %}
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-check-circle"></i> Validación Exitosa</h5>
+                        <p class="mb-0">El respaldo ha pasado todas las validaciones y es compatible con el sistema actual.</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Advertencia General -->
+                    <div class="alert alert-danger border-danger">
+                        <h5><i class="fas fa-exclamation-circle"></i> Advertencia Importante</h5>
+                        <p><strong>Esta acción realizará lo siguiente:</strong></p>
+                        <ol>
+                            <li>Creará un Respaldo de seguridad automático de la base de datos actual</li>
+                            <li>Pondrá el sistema en modo de mantenimiento temporalmente</li>
+                            <li>Eliminará la base de datos actual</li>
+                            <li>Restaurará el respaldo seleccionado</li>
+                            <li>Restaurará el sistema a modo normal</li>
+                        </ol>
+                        <p class="mb-0"><strong class="text-danger">Esta operación no se puede deshacer fácilmente. Asegúrese de tener un respaldo de seguridad antes de continuar.</strong></p>
+                    </div>
+
+                    <!-- Formulario de Restauración -->
+                    {% if validacion.valido or validacion.advertencias %}
+                    <form id="formRestaurar" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="respaldo_id" value="{{ respaldo.id_respaldo }}">
+
+                        {% if respaldo.encriptado %}
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-key"></i> Password de Desencriptación *
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <small class="form-text text-muted">El respaldo está encriptado. Debe proporcionar el password correcto.</small>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="confirmar" name="confirmar" required>
+                            <label class="form-check-label" for="confirmar">
+                                <strong>Confirmo que quiero restaurar este respaldo y entiendo que esto reemplazará la base de datos actual</strong>
+                            </label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="confirmacion_texto" class="form-label text-danger">
+                                <i class="fas fa-keyboard"></i> Para confirmar, escriba la palabra <strong>CONFIRMAR</strong> *
+                            </label>
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   id="confirmacion_texto"
+                                   name="confirmacion_texto"
+                                   placeholder="Escriba: CONFIRMAR"
+                                   style="text-transform: uppercase; font-weight: bold; letter-spacing: 2px;"
+                                   autocomplete="off"
+                                   required>
+                            <small class="form-text text-muted">Debe escribir exactamente "CONFIRMAR" (sin comillas) para poder continuar.</small>
+                        </div>
+
+                        {% if validacion.advertencias %}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="forzar_restauracion" name="forzar_restauracion">
+                            <label class="form-check-label text-warning" for="forzar_restauracion">
+                                <strong>Forzar restauración (ignorar advertencias de compatibilidad)</strong>
+                            </label>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger" id="btnRestaurar">
+                                <i class="fas fa-undo"></i> Restaurar Respaldo
+                            </button>
+                            <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Progreso -->
+<div class="modal fade" id="modalProgreso" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-spinner fa-spin"></i> Restaurando respaldo
+                </h5>
+            </div>
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mb-0" id="mensajeProgreso">Por favor espere mientras se restaura el respaldo...</p>
+                <small class="text-muted">Esta operación puede tardar varios minutos.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('formRestaurar');
+    if (!form) return;
+
+    const modal = new bootstrap.Modal(document.getElementById('modalProgreso'));
+    const mensajeProgreso = document.getElementById('mensajeProgreso');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Validar confirmación
+        const confirmar = document.getElementById('confirmar');
+        if (!confirmar.checked) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Confirmación requerida',
+                text: 'Debe marcar la casilla de confirmación para continuar'
+            });
+            return;
+        }
+
+        // Validar texto de confirmación
+        const confirmacionTexto = document.getElementById('confirmacion_texto');
+        if (confirmacionTexto.value.trim().toUpperCase() !== 'CONFIRMAR') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Confirmación incorrecta',
+                text: 'Debe escribir exactamente "CONFIRMAR" para continuar con la restauración',
+                confirmButtonText: 'Entendido'
+            });
+            confirmacionTexto.focus();
+            confirmacionTexto.select();
+            return;
+        }
+
+        // Validar password si es necesario
+        {% if respaldo.encriptado %}
+        const password = document.getElementById('password');
+        if (!password.value.trim()) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseña requerida',
+                text: 'Debe proporcionar el password de desencriptación'
+            });
+            password.focus();
+            return;
+        }
+        {% endif %}
+
+        // Mostrar modal de progreso
+        modal.show();
+
+        // Enviar formulario vía AJAX
+        const formData = new FormData(form);
+
+        fetch(form.action || window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            modal.hide();
+
+            if (data.success) {
+                // Éxito - Redirigir a restauraciones pendientes
+                Swal.fire({
+                    icon: 'success',
+                    title: '✅ Restauración Completada',
+                    html: `
+                        <div class="text-start">
+                            <p>${data.message}</p>
+                            <div class="alert alert-success mt-3">
+                                <i class="fas fa-check-circle"></i>
+                                <strong>La base de datos ha sido restaurada exitosamente.</strong>
+                            </div>
+                        </div>
+                    `,
+                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
+                    allowOutsideClick: false
+                }).then(() => {
+                    window.location.href = '{% url "apl_euphoria:respaldo_lista" %}';
+                });
+            } else if (data.requiere_confirmacion) {
+                // Requiere confirmación adicional
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Advertencias de Compatibilidad',
+                    html: '<p>' + data.message + '</p><ul>' +
+                          data.advertencias.map(adv => '<li>' + adv + '</li>').join('') +
+                          '</ul><p>¿Desea forzar la restauración de todos modos?</p>',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, forzar restauración',
+                    cancelButtonText: 'No, cancelar',
+                    confirmButtonColor: '#d33'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Marcar forzar y reenviar
+                        formData.set('forzar_restauracion', 'on');
+                        modal.show();
+
+                        fetch(form.action || window.location.href, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            modal.hide();
+                            if (data.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '✅ Restauración Completada',
+                                    html: `
+                                        <div class="text-start">
+                                            <p>${data.message}</p>
+                                            <div class="alert alert-success mt-3">
+                                                <i class="fas fa-check-circle"></i>
+                                                <strong>La base de datos ha sido restaurada exitosamente.</strong>
+                                            </div>
+                                        </div>
+                                    `,
+                                    confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
+                                    allowOutsideClick: false
+                                }).then(() => {
+                                    window.location.href = "{% url 'apl_euphoria:respaldo_lista' %}";
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: '❌ Error en la Restauración',
+                                    html: `<p>${data.message}</p>`
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            modal.hide();
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error al procesar la solicitud: ' + error.message
+                            });
+                        });
+                    }
+                });
+            } else {
+                // Error
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error al Restaurar',
+                    text: data.message
+                });
+            }
+        })
+        .catch(error => {
+            modal.hide();
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Error al procesar la solicitud: ' + error.message
+            });
+        });
+    });
+});
+</script>
+
+{% endblock %}
+
+

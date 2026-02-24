@@ -16,7 +16,7 @@ import json
 @login_required
 @permission_required('apl_euphoria.view_administrador', raise_exception=True)
 def respaldo_index(request):
-    """Vista principal del módulo de Respaldo y reportes"""
+    """Vista principal del módulo de Respaldo y Reportes"""
 
     # Obtener reportes guardados del usuario
     reportes = ReportePersonalizado.objects.filter(
@@ -1387,7 +1387,7 @@ from apl_euphoria.models import (
 @login_required
 @permission_required('apl_euphoria.view_administrador', raise_exception=True)
 def respaldo_index(request):
-    """Vista principal del módulo de Respaldo y reportes"""
+    """Vista principal del módulo de Respaldo y Reportes"""
 
     # ✅ CORREGIDO: Contar solo pedidos activos
     total_pedidos_locales = Pedido.objects.filter(activo=True).count()

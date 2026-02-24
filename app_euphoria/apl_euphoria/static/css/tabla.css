@@ -224,7 +224,11 @@ table {
   .export-buttons {
     flex-direction: column;
   }
+<<<<<<< HEAD
   
+=======
+
+>>>>>>> origin/Carlos
   .btn.btn-primary.btn-sm {
     width: 99%;
     text-align: center;

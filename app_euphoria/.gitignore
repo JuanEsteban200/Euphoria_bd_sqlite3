@@ -12,6 +12,7 @@ venv/
 media/
 staticfiles/
 .env
+.env.prod
 
 # Archivos de bases de datos
 *.sql
@@ -33,4 +34,6 @@ staticfiles/
 *.bat
 *.txt
 .env
+.env.prod
+tests/
 

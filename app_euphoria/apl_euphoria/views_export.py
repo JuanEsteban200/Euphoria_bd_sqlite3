@@ -54,7 +54,7 @@ def obtener_fecha_spanish_colombia():
     }
     
     mes = meses_esp[ahora.month]
-    return f"{ahora.day} de {mes} de {ahora.year} {ahora.strftime('a las %H:%M')}"
+    return f"{ahora.day} de {mes} de {ahora.year} a las {ahora.strftime('a las %H:%M')}"
 
 
 # ====================== EXCEL PRODUCTOS ======================
@@ -739,7 +739,7 @@ def exportar_usuarios_excel(request):
     from openpyxl.styles import Font, Alignment
     from openpyxl import Workbook
     from datetime import datetime
-    
+
     wb = Workbook()
     ws = wb.active
     ws.title = "Usuarios"
@@ -779,7 +779,7 @@ def exportar_usuarios_excel(request):
     # ========== ENCABEZADOS ==========
     headers = ["ID Usuario", "Username", "Email", "Nombre Completo", "Rol", "Estado", "Fecha Registro", "Último Login"]
     ws.append(headers)
-    
+
     # Estilo para encabezados
     for cell in ws[1]:
         cell.font = Font(bold=True)
@@ -789,7 +789,7 @@ def exportar_usuarios_excel(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-        
+
         # Primero verificar UserRole (nuevo sistema)
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
@@ -814,26 +814,26 @@ def exportar_usuarios_excel(request):
 
     # ========== RESUMEN USUARIOS ==========
     summary_start_row = ws.max_row + 2
-    
+
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
+
     total_usuarios = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total_usuarios - activos
-    
+
     ws.cell(row=summary_start_row + 1, column=1, value="Total de usuarios")
     ws.cell(row=summary_start_row + 1, column=2, value=total_usuarios)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 2, column=1, value="Usuarios activos")
     ws.cell(row=summary_start_row + 2, column=2, value=activos)
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 3, column=1, value="Usuarios inactivos")
     ws.cell(row=summary_start_row + 3, column=2, value=inactivos)
     ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 4, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 4, column=1).font = Font(bold=True)
@@ -2970,7 +2970,7 @@ def exportar_clientes_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número. Doc', 'Teléfono', 'Email', 'Fecha Registro']]
+    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
 
     # Aplicar filtros desde request.GET
     clientes = Cliente.objects.select_related('user').all()
@@ -3015,13 +3015,13 @@ def exportar_clientes_pdf(request):
         ])
 
     col_widths = [
-        0.5 * inch,
-        1.4 * inch,
-        1.9 * inch,
-        0.8 * inch,
+        0.6 * inch,
+        1.3 * inch,
+        1.8 * inch,
+        0.9 * inch,
+        1.2 * inch,
         1.0 * inch,
-        1.0 * inch,
-        2.5 * inch,
+        1.8 * inch,
         1.2 * inch,
     ]
 
@@ -3094,7 +3094,7 @@ def exportar_usuarios_pdf(request):
     from datetime import datetime
 
     response = HttpResponse(content_type='application/pdf')
-    
+
     # ========== OBTENER FILTROS DE LA URL ==========
     rol = request.GET.get('rol', '')
     estado = request.GET.get('estado', '')
@@ -3130,7 +3130,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== SUBTÍTULO CON FILTROS ==========
     fecha = obtener_fecha_spanish_colombia()
-    
+
     # Construir texto de filtros aplicados
     filtros_texto = []
     if rol:
@@ -3144,9 +3144,9 @@ def exportar_usuarios_pdf(request):
         filtros_texto.append(f"Perfil: {rol_texto}")
     if estado:
         filtros_texto.append(f"Estado: {'Activo' if estado == '1' else 'Inactivo'}")
-    
+
     filtros_str = " | ".join(filtros_texto) if filtros_texto else "Sin filtros aplicados"
-    
+
     subtitle_style = ParagraphStyle(
         'Subtitle',
         fontSize=11,
@@ -3191,7 +3191,7 @@ def exportar_usuarios_pdf(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-        
+
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
         elif hasattr(user, 'vendedor') and user.vendedor:
@@ -3244,7 +3244,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== RESUMEN CON FILTROS ==========
     elements.append(Spacer(1, 0.4 * inch))
-    
+
     total = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total - activos
@@ -3671,12 +3671,12 @@ def exportar_proveedores_pdf(request):
         ])
 
     col_widths = [
-        0.5 * inch,
-        1.7 * inch,
+        0.6 * inch,
+        1.5 * inch,
         1.0 * inch,
         1.2 * inch,
         1.0 * inch,
-        2.0 * inch,
+        1.2 * inch,
         1.0 * inch,
         1.5 * inch,
     ]

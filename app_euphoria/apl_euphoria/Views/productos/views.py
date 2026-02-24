@@ -28,12 +28,11 @@ class ProductoListView(ListView):
 
     def get_queryset(self):
         # Anotar cada producto con un indicador de si tiene relaciones
-        from apl_euphoria.models import DetalleVenta, DetallePedido, Factura, Compra, Promocion
+        from apl_euphoria.models import DetalleVenta, DetallePedido, Compra, Promocion
 
         queryset = self.model.objects.annotate(
             tiene_detalles_venta=Exists(DetalleVenta.objects.filter(producto=OuterRef('pk'))),
             tiene_detalles_pedido=Exists(DetallePedido.objects.filter(producto=OuterRef('pk'))),
-            tiene_facturas=Exists(Factura.objects.filter(venta__detalles__producto=OuterRef('pk'))),
             tiene_compras=Exists(Compra.objects.filter(producto=OuterRef('pk'))),
             tiene_promociones=Exists(Promocion.objects.filter(producto=OuterRef('pk')))
         )
@@ -239,7 +238,19 @@ class ProductoUpdateView(UpdateView):
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.change_producto"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['is_edit_mode'] = True
+        return kwargs
+
     def form_valid(self, form):
+        # No permitir cambios en cantidades desde el formulario de edición
+        if 'cantidades' in form.changed_data:
+            form.instance.cantidades = self.get_object().cantidades
+            messages.warning(
+                self.request,
+                '⚠️ El campo cantidad no puede modificarse desde aquí. Usa "Ajustar Inventario" para cambiar el stock.'
+            )
         messages.success(self.request, '¡Producto editado con éxito!')
         return super().form_valid(form)
 
@@ -288,14 +299,11 @@ class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView
         context['tiene_relaciones'] = producto.tiene_relaciones()
 
         relaciones = []
-        if hasattr(producto, 'detalleventa_set') and producto.detalleventa_set.exists():
-            relaciones.append(f"Detalles de Venta ({producto.detalleventa_set.count()})")
-        if hasattr(producto, 'detallepedido_set') and producto.detallepedido_set.exists():
-            relaciones.append(f"Detalles de Pedido ({producto.detallepedido_set.exists()})")
-        if hasattr(producto, 'factura_set') and producto.factura_set.exists():
-            facturas_count = Factura.objects.filter(venta__detalles__producto=producto).count()
-            if facturas_count > 0:
-                relaciones.append(f"Facturas ({facturas_count})")
+        # Usar los nombres correctos según los related_name definidos en los modelos
+        if hasattr(producto, 'detalles') and producto.detalles.exists():
+            relaciones.append(f"Detalles de Venta ({producto.detalles.count()})")
+        if hasattr(producto, 'detalles_pedido') and producto.detalles_pedido.exists():
+            relaciones.append(f"Detalles de Pedido ({producto.detalles_pedido.count()})")
         if hasattr(producto, 'compra_set') and producto.compra_set.exists():
             relaciones.append(f"Compras ({producto.compra_set.count()})")
         if hasattr(producto, 'promocion_set') and producto.promocion_set.exists():
@@ -615,3 +623,4 @@ def secure_image_view(request, token):
         return FileResponse(open(full_path, 'rb'))
     except Exception as e:
         raise Http404("Error al cargar la imagen")
+

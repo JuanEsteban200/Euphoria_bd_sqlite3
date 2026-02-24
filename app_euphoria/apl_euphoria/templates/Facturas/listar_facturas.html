@@ -4,8 +4,7 @@
 {% block title %}Lista de Facturas - Euphoria{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -353,15 +352,15 @@ nav .pagination {
       <h3 class="card-title mb-0">Tabla de Facturas</h3>
 
       <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_facturas_excel' %}?{{ request.GET.urlencode }}" 
-           class="btn btn-excel btn-responsive export-btn-facturas" 
+        <a href="{% url 'apl_euphoria:exportar_facturas_excel' %}?{{ request.GET.urlencode }}"
+           class="btn btn-excel btn-responsive export-btn-facturas"
            data-format="Excel">
           <i class="fas fa-file-excel btn-icon"></i>
           <span class="btn-text">Exportar a Excel</span>
         </a>
 
-        <a href="{% url 'apl_euphoria:exportar_facturas_pdf' %}?{{ request.GET.urlencode }}" 
-           class="btn btn-pdf btn-responsive export-btn-facturas" 
+        <a href="{% url 'apl_euphoria:exportar_facturas_pdf' %}?{{ request.GET.urlencode }}"
+           class="btn btn-pdf btn-responsive export-btn-facturas"
            data-format="PDF">
           <i class="fas fa-file-pdf btn-icon"></i>
           <span class="btn-text">Exportar a PDF</span>
@@ -590,9 +589,7 @@ nav .pagination {
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+
 <script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 
 <script>
@@ -651,16 +648,16 @@ console.log("URL PDF: {% url 'apl_euphoria:exportar_facturas_pdf' %}?{{ request.
 $(document).on('click', '.export-btn-facturas', function(e) {
     e.preventDefault();
     e.stopPropagation();
-    
+
     var url = $(this).attr('href');
     var format = $(this).data('format');
-    
+
     console.log("=== INICIANDO EXPORTACIÓN ===");
     console.log("Formato:", format);
     console.log("URL completa:", url);
-    
+
     var filtrosHTML = construirMensajeFiltrosFacturas();
-    
+
     Swal.fire({
         title: '📊 Exportar Facturas a ' + format,
         html: `¿Estás seguro de exportar estas facturas a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
@@ -672,12 +669,12 @@ $(document).on('click', '.export-btn-facturas', function(e) {
         width: '600px',
         preConfirm: () => {
             Swal.showLoading();
-            
-            return fetch(url, { 
+
+            return fetch(url, {
                 method: 'GET',
                 headers: {
-                    'Accept': format === 'Excel' ? 
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 
+                    'Accept': format === 'Excel' ?
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
                         'application/pdf'
                 }
             })
@@ -691,7 +688,7 @@ $(document).on('click', '.export-btn-facturas', function(e) {
                 if (blob.size === 0) {
                     throw new Error('El archivo está vacío');
                 }
-                
+
                 const blobUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = blobUrl;
@@ -699,9 +696,9 @@ $(document).on('click', '.export-btn-facturas', function(e) {
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                
+
                 window.URL.revokeObjectURL(blobUrl);
-                
+
                 return { success: true, message: 'Archivo descargado exitosamente' };
             })
             .catch(error => {
@@ -723,7 +720,7 @@ $(document).on('click', '.export-btn-facturas', function(e) {
         }
     }).catch((error) => {
         console.error('Error en SweetAlert:', error);
-        
+
         Swal.fire({
             title: '⚠️ Método alternativo',
             text: 'Usando método alternativo de descarga...',
@@ -734,14 +731,14 @@ $(document).on('click', '.export-btn-facturas', function(e) {
             window.open(url, '_blank');
         });
     });
-    
+
     return false;
 });
 
 function construirMensajeFiltrosFacturas() {
     var mensaje = '';
     var hayFiltros = false;
-    
+
     {% if request.GET.tipo_venta %}
         hayFiltros = true;
         var tipoVentaTexto = {
@@ -750,21 +747,21 @@ function construirMensajeFiltrosFacturas() {
         }['{{ request.GET.tipo_venta }}'] || '{{ request.GET.tipo_venta }}';
         mensaje += `${tipoVentaTexto}<br>`;
     {% endif %}
-    
+
     {% if request.GET.fecha_inicio %}
         hayFiltros = true;
         mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
     {% endif %}
-    
+
     {% if request.GET.fecha_fin %}
         hayFiltros = true;
         mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
     {% endif %}
-    
+
     if (!hayFiltros) {
         mensaje = '🌐 Todos los registros';
     }
-    
+
     return mensaje;
 }
 

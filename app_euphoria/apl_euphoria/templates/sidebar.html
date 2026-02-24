@@ -12,12 +12,41 @@
             </div>
         </div>
     </div>
-    
+
     <div class="search-container">
         <i class="fas fa-search"></i>
         <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
     </div>
-    
+
+    <!-- Contenedor con scroll para los módulos -->
+    <div class="sidebar-content">
+        <ul class="sidebar-menu">
+            <!-- Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span>
+                    <span class="sidebar-text">Panel de Control</span>
+                </a>
+            </li>
+<!-- Sidebar/Navegacion -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <img src="{% static 'img/icons/euphoria_icon_512x512.png'%}" alt="Euphoria">
+            </div>
+            <div class="logo-text">
+                <h4>Euphoria</h4>
+                <p>Tienda de Belleza</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
+    </div>
+
     <!-- Contenedor con scroll para los módulos -->
     <div class="sidebar-content">
         <ul class="sidebar-menu">
@@ -126,6 +155,20 @@
             <!-- Respaldo (Solo para Superusuarios y Administradores) -->
             {% if perms.apl_euphoria.view_administrador or is_superuser %}
             <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_lista' %}active{% endif %}" href="{% url 'apl_euphoria:respaldo_lista' %}">
+                    <span class="nav-icon"><i class="fas fa-database"></i></span>
+                    <span class="sidebar-text">Respaldo</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+
+</div>
+
+            <!-- Respaldo (Solo para Superusuarios y Administradores) -->
+            {% if perms.apl_euphoria.view_administrador or is_superuser %}
+            <li class="nav-item">
                 <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:backup_lista' %}">
                     <span class="nav-icon"><i class="fas fa-database"></i></span>
                     <span class="sidebar-text">Respaldo</span>
@@ -146,7 +189,7 @@
     function handleMobileSidebar() {
         const sidebar = document.querySelector('.sidebar');
         const isMobile = window.innerWidth <= 768;
-        
+
         if (!sidebar) return;
 
         // Prevenir que el sidebar se cierre cuando se hace click dentro de él
@@ -168,7 +211,7 @@
     // Función para manejar los menús desplegables
     function initDropdownMenus() {
         const dropdownToggles = document.querySelectorAll('.sidebar .nav-link[data-bs-toggle="collapse"]');
-        
+
         dropdownToggles.forEach(toggle => {
             // Remover listeners anteriores
             toggle.removeEventListener('click', handleDropdownClick);
@@ -181,12 +224,12 @@
     function handleDropdownClick(e) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         const toggle = this;
         const targetId = toggle.getAttribute('href');
         const targetMenu = document.querySelector(targetId);
         const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-        
+
         // Primero, cerrar cualquier otro dropdown abierto (opcional)
         if (!isExpanded) {
             const openDropdowns = document.querySelectorAll('.sidebar .collapse.show');
@@ -201,7 +244,7 @@
                 }
             });
         }
-        
+
         // Toggle del menú actual
         if (targetMenu) {
             if (isExpanded) {
@@ -251,10 +294,10 @@
     color: #2d3748;
 }
 
-/*Contenedor de busqueda*/   
+/*Contenedor de busqueda*/
 .search-container {
     position: relative;
-    padding: 10px 22px;
+    padding: 10px 22px !important;
 }
 </style>
 

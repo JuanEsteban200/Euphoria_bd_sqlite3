@@ -22,7 +22,11 @@
 @media (max-width: 768px) {
     .asw-menu,
     .asw-menu-btn {
+<<<<<<< HEAD
         top: 690px;          /* quitamos el top fijo */
+=======
+        top: 515px;          /* quitamos el top fijo */
+>>>>>>> origin/Carlos
         bottom: 2px;       /* lo ponemos abajo */
         width: 34px;
         height: 34px;
@@ -36,6 +40,10 @@
     .asw-menu-btn .material-icons {
         font-size: 18px;
     }
+<<<<<<< HEAD
 }
 
 
+=======
+}
+>>>>>>> origin/Carlos

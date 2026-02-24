@@ -1,7 +1,11 @@
 {% extends 'body.html' %}
 {% load static %}
 
+<<<<<<< HEAD
 {% block title %}Reportes de Pagos - Euphoria{% endblock %}
+=======
+{% block title %}Respaldo de Pagos - Euphoria{% endblock %}
+>>>>>>> origin/Carlos
 
 {% block extra_head %}
 <style>
@@ -110,7 +114,11 @@
     .export-buttons-col {
         margin-top: 25px;
     }
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> origin/Carlos
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
@@ -120,16 +128,25 @@
     .export-options {
         padding: 20px !important;
     }
+<<<<<<< HEAD
     
     .export-options h5 {
         font-size: 1rem !important;
     }
     
+=======
+
+    .export-options h5 {
+        font-size: 1rem !important;
+    }
+
+>>>>>>> origin/Carlos
     .export-options h6 {
         font-size: 1rem !important;
         text-align: center;
         margin-top: 20px !important;
     }
+<<<<<<< HEAD
     
     .export-buttons-col {
         margin-top: 20px;
@@ -139,15 +156,31 @@
         max-width: 100%;
     }
     
+=======
+
+    .export-buttons-col {
+        margin-top: 20px;
+    }
+
+    .export-buttons-col .d-grid {
+        max-width: 100%;
+    }
+
+>>>>>>> origin/Carlos
     .btn-exportar {
         padding: 12px 20px !important;
         font-size: 0.95rem !important;
     }
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> origin/Carlos
     .export-options .row {
         flex-direction: column;
         gap: 0;
     }
+<<<<<<< HEAD
     
     .checkbox-group {
         gap: 8px;
@@ -165,6 +198,25 @@
         font-size: 0.95rem !important;
     }
     
+=======
+
+    .checkbox-group {
+        gap: 8px;
+    }
+
+    .checkbox-item {
+        padding: 10px !important;
+    }
+
+    .checkbox-item label {
+        font-size: 0.95rem !important;
+    }
+
+    .checkbox-item label strong {
+        font-size: 0.95rem !important;
+    }
+
+>>>>>>> origin/Carlos
     .checkbox-item label small {
         font-size: 0.85rem !important;
     }
@@ -214,13 +266,21 @@
         border-radius: 8px;
         margin-bottom: 20px;
     }
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> origin/Carlos
     .form-label {
         font-weight: 600;
         color: #495057;
         margin-bottom: 0.5rem;
     }
+<<<<<<< HEAD
     
+=======
+
+>>>>>>> origin/Carlos
     .preview-table {
         margin-top: 20px;
     }
@@ -240,7 +300,11 @@
 
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
+<<<<<<< HEAD
         <h3><i class="fas fa-credit-card me-2"></i>Respaldo de Pagos</h3>
+=======
+        <h3><i class="fas fa-credit-card me-2"></i>Reportes de Pagos</h3>
+>>>>>>> origin/Carlos
         <a href="{% url 'apl_euphoria:respaldo_index' %}" class="btn btn-volver-respaldo">
             <i class="fas fa-arrow-left me-2"></i>Volver
         </a>
@@ -295,7 +359,11 @@
                                value="{{ request.GET.fecha_fin }}">
                     </div>
 
+<<<<<<< HEAD
                    
+=======
+
+>>>>>>> origin/Carlos
                      <!-- Botón Limpiar -->
                     <div class="col-md-2 d-flex align-items-end">
                      <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="btn btn-secondary w-100 py-2">
@@ -418,11 +486,19 @@
                     <h6 class="mb-3">Formato de Exportación:</h6>
                     <div class="export-buttons-col">
                         <div class="d-grid gap-2">
+<<<<<<< HEAD
                             <button type="submit" name="formato" value="excel" 
                                     class="btn btn-success btn-exportar">
                                 <i class="fas fa-file-excel me-2"></i>Exportar a Excel
                             </button>
                             <button type="submit" name="formato" value="pdf" 
+=======
+                            <button type="submit" name="formato" value="excel"
+                                    class="btn btn-success btn-exportar">
+                                <i class="fas fa-file-excel me-2"></i>Exportar a Excel
+                            </button>
+                            <button type="submit" name="formato" value="pdf"
+>>>>>>> origin/Carlos
                                     class="btn btn-danger btn-exportar">
                                 <i class="fas fa-file-pdf me-2"></i>Exportar a PDF
                             </button>
