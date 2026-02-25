@@ -85,6 +85,8 @@ from apl_euphoria.Views.pedidos.views import (
     VendedorAutocomplete,
     EstadoAutocomplete,
     MetodoPagoAutocomplete,
+    verificar_stock_pedido,
+eliminar_productos_sin_stock
 )
 from apl_euphoria.Views.detalles_pedidos.views import (
     Detalle_PedidoListView,
@@ -278,6 +280,8 @@ urlpatterns = [
     path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
     path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
     path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
+    path('pedidos/<int:pk>/verificar-stock/', verificar_stock_pedido, name='verificar_stock_pedido'),
+    path('pedidos/<int:pk>/eliminar-sin-stock/', eliminar_productos_sin_stock, name='eliminar_productos_sin_stock'),
 
     # Detalle Pedido
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),

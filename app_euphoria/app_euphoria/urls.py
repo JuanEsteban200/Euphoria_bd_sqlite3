@@ -33,10 +33,12 @@ urlpatterns = [
 
     # Rutas de la aplicación principal
     path('gestion/', include('apl_euphoria.urls')),
-    #path('registro/', views.registro, name='registro'),
+    # path('registro/', views.registro, name='registro'),
 
     # Rutas del carrito
     path('carrito/', include('carrito.urls')),
+
+    path("ia/", include("ia_assistant.urls")),
 ]
 
 if settings.DEBUG:
@@ -46,4 +48,3 @@ if settings.DEBUG:
 # Servir archivos MEDIA siempre (incluso con DEBUG=False)
 # Esto es necesario para las imágenes de productos en la página pública
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-

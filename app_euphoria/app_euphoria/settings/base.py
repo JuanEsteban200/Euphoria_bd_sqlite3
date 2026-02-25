@@ -48,7 +48,7 @@ INSTALLED_APPS = [
     'apl_euphoria.apps.AplEuphoriaConfig',
     'customlogin.apps.CustomloginConfig',
     'carrito',
-]
+    "ia_assistant", ]
 
 SITE_ID = 1
 
@@ -261,4 +261,3 @@ LOGGING = {
 
 # Crear directorio de logs si no existe
 os.makedirs(BASE_DIR / 'logs', exist_ok=True)
-

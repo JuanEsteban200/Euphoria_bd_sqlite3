@@ -36,4 +36,5 @@ staticfiles/
 .env
 .env.prod
 tests/
+rag/vector_store/
 
