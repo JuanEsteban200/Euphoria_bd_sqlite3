@@ -1,0 +1,869 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Lista de Pagos - Euphoria{% endblock %}
+
+{% block extra_head %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    /* CENTRAR PAGINACIÓN */
+nav .pagination {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.pagination-info {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+  /* ESTILOS PARA ESTADÍSTICAS */
+  .stats-container { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .stats-card { flex: 1; min-width: 120px; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .stats-card .number { font-size: 1.8rem; display: block; }
+  .stats-total { background: #667eea; }        /* igual a listar_facturas */
+  .stats-presencial { background: #FFA726; }   /* similar a pendientes */
+  .stats-pedidos-web { background: #28a745; }   /* similar a completadas */
+  .stats-completados { background: #26A69A; }   /* tonos verdes */
+  .stats-recaudado { background: #6f42c1; }     /* acento morado */
+
+  /* ESTILOS PARA FILTROS (IGUAL QUE VENTAS) */
+  .filtros-container {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+
+  .form-row-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .form-label.small.text-muted {
+    font-size: 0.85rem;
+    color: #6c757d !important;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+  }
+
+  .filtro-item {
+    flex: 1;
+    min-width: 160px !important;
+  }
+
+  .form-select, .form-control {
+    border-radius: 0.475rem !important;
+    border: 1px solid #ced4da !important;
+    font-size: 0.9rem !important;
+    padding: 0.5rem 0.75rem !important;
+    height: 45px !important;
+    min-width: 160px !important;
+    width: 100% !important;
+  }
+
+  .auto-submit {
+    font-size: 0.9rem !important;
+  }
+
+  .btn-limpiar-pagos {
+    height: 42px !important;
+    min-width: 90px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.5rem 0.75rem !important;
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    color: white !important;
+    font-size: 0.9rem !important;
+    border-radius: 0.375rem !important;
+  }
+
+  .btn-limpiar-pagos:hover {
+    background-color: #5a6268 !important;
+    border-color: #545b62 !important;
+  }
+
+  .btn-limpiar-pagos i {
+    transform: rotate(180deg);
+    margin-right: 5px;
+  }
+
+  .alert-light.alert-dismissible {
+    padding: 8px 12px !important;
+    border: 1px solid #dee2e6 !important;
+    border-radius: 0.375rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .alert-light .d-flex {
+    align-items: center !important;
+  }
+
+  .badge.bg-primary,
+  .badge.bg-warning,
+  .badge.bg-info {
+    font-size: 0.70rem;
+    padding: 0.55rem 0.98rem;
+  }
+
+  /* CONTROLES SUPERIORES - ESTILO VENTAS */
+  .top-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .mostrar-registros-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .mostrar-registros-container label {
+    font-size: 0.95rem !important;
+    color: #495057 !important;
+    margin: 0 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+  }
+
+  .mostrar-registros-container select {
+    height: 43px !important;
+    padding: 0.375rem 1.75rem 0.375rem 0.75rem !important;
+    font-size: 0.9rem !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid #ced4da !important;
+    background-color: white !important;
+    color: #495057 !important;
+    min-width: 80px !important;
+    cursor: pointer;
+  }
+
+  .buscar-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .buscar-container label {
+    font-size: 0.95rem !important;
+    color: #495057 !important;
+    margin: 0 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+  }
+
+  .buscar-container input {
+    height: 43px !important;
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.9rem !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid #ced4da !important;
+    width: 280px !important;
+    background-color: white !important;
+    transition: all 0.2s ease;
+  }
+
+  .buscar-container input:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+  }
+
+  @media (max-width: 768px) {
+    .top-controls {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .mostrar-registros-container,
+    .buscar-container {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .buscar-container input {
+      width: 100% !important;
+    }
+  }
+
+  /* TABLA RESPONSIVE */
+  td.control {
+    text-align: center;
+    cursor: pointer;
+    width: 46px;
+    vertical-align: middle;
+    padding: 6px 0;
+  }
+
+  td.control > * { display: none !important; }
+  td.control:before {
+    content: '+' !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    background: #4fb0ff !important;
+    color: #ffffff !important;
+    border-radius: 50% !important;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.85);
+    transition: transform .12s ease, box-shadow .12s ease;
+    margin-left: 4px;
+  }
+
+  td.control:hover:before { transform: translateY(-2px); }
+  tr.parent td.control:before,
+  tr.shown td.control:before {
+    content: '−' !important;
+    background: #dc3545 !important;
+    color: #fff !important;
+  }
+
+  .close-filter-icon {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .close-filter-icon:hover {
+    opacity: 1;
+  }
+
+  /* ESTADOS DE PAGO */
+  .estado {
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    display: inline-block;
+    text-align: center;
+    min-width: 100px;
+    letter-spacing: 0.3px;
+    border: 1.5px solid transparent;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .estado-completado {
+    background-color: #47d54cff !important;
+    color: white !important;
+  }
+
+  .estado-pendiente {
+    background-color: #FF9800 !important;
+    color: white !important;
+  }
+
+  .estado-procesando {
+    background-color: #17a2b8 !important;
+    color: white !important;
+  }
+
+  .badge-estado {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .badge-metodo {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  /* BADGE PARA TIPO DE VENTA */
+  .badge-tipo-venta {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+  }
+
+  /* Botón Ver Detalles */
+  .btn-ver-detalles {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.375rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-ver-detalles:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- ESTADÍSTICAS MEJORADAS -->
+  <div class="stats-container">
+    <div class="stats-card stats-total">
+      <span class="number">{{ estadisticas.total_pagos }}</span>Total Pagos
+    </div>
+    <div class="stats-card stats-presencial">
+      <span class="number">{{ estadisticas.pagos_presenciales }}</span>Presencial
+    </div>
+    <div class="stats-card stats-pedidos-web">
+      <span class="number">{{ estadisticas.pagos_pedidos_web }}</span>Pedidos Web
+    </div>
+    <div class="stats-card stats-recaudado">
+      <span class="number">${{ estadisticas.total_recaudado|floatformat:2 }}</span>Total Recaudado
+    </div>
+  </div>
+
+   <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3 class="card-title mb-0">Tabla de Pagos</h3>
+
+      <!-- Botones de exportación -->
+      {% if perms.apl_euphoria.add_pedidos %}
+         <div class="action-buttons d-flex flex-wrap align-items-center ms-2">
+          <a href="{% url 'apl_euphoria:exportar_pagos_excel' %}?{{ request.GET.urlencode }}"
+             class="btn btn-excel btn-responsive export-btn-pagos" data-format="Excel">
+            <i class="btn-icon fas fa-file-excel"></i>
+            <span class="btn-text">Exportar a Excel</span>
+          </a>
+
+          <a href="{% url 'apl_euphoria:exportar_pagos_pdf' %}?{{ request.GET.urlencode }}"
+             class="btn btn-pdf btn-responsive export-btn-pagos" data-format="PDF">
+            <i class="btn-icon fas fa-file-pdf"></i>
+            <span class="btn-text">Exportar a PDF</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+     <!-- SECCIÓN DE FILTROS - SIMPLIFICADA -->
+    <div class="card-body bg-light py-3">
+      <form method="get" class="form-row-filtros" id="formFiltros">
+        <!-- Método de Pago -->
+        <div class="filtro-item">
+          <label class="form-label small text-muted mb-1">Método</label>
+          <select name="metodo" class="form-select auto-submit" autocomplete="off">
+            <option value="">Todos</option>
+            <option value="efectivo" {% if filter_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+            <option value="tarjeta" {% if filter_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+            <option value="transferencia" {% if filter_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+            <option value="nequi" {% if filter_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+            <option value="daviplata" {% if filter_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+          </select>
+        </div>
+
+
+        <!-- Tipo de Venta -->
+        <div class="filtro-item">
+          <label class="form-label small text-muted mb-1">Tipo de Venta</label>
+          <select name="tipo_venta" class="form-select auto-submit" autocomplete="off">
+            <option value="">Todos</option>
+            <option value="presencial" {% if filter_tipo_venta == 'presencial' %}selected{% endif %}>Presencial</option>
+            <option value="pedido" {% if filter_tipo_venta == 'pedido' %}selected{% endif %}>Pedido Web</option>
+          </select>
+        </div>
+
+        <!-- Fecha inicio -->
+        <div class="filtro-item">
+          <label class="form-label small text-muted mb-1">Fecha inicio</label>
+          <input type="date" name="fecha_inicio" class="form-control auto-submit"
+                 value="{{ filter_fecha_inicio }}"
+                 autocomplete="off">
+        </div>
+
+        <!-- Fecha fin -->
+        <div class="filtro-item">
+          <label class="form-label small text-muted mb-1">Fecha fin</label>
+          <input type="date" name="fecha_fin" class="form-control auto-submit"
+                 value="{{ filter_fecha_fin }}"
+                 autocomplete="off">
+        </div>
+
+        <!-- Botón limpiar -->
+        <div class="filtro-item">
+          <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+          <a href="{% url 'apl_euphoria:pago_lista' %}" class="btn btn-secondary w-100 btn-limpiar-pagos">
+            <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-body">
+      <!-- Información de filtros aplicados -->
+      {% if filter_metodo or filter_tipo_venta or filter_fecha_inicio or filter_fecha_fin %}
+      <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <i class="fas fa-filter text-primary me-1"></i>
+            <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+            {% if filter_metodo %}
+              <span class="badge bg-info">
+                Método:
+                {% if filter_metodo == 'efectivo' %}Efectivo
+                {% elif filter_metodo == 'tarjeta' %}Tarjeta
+                {% elif filter_metodo == 'transferencia' %}Transferencia
+                {% elif filter_metodo == 'nequi' %}Nequi
+                {% elif filter_metodo == 'daviplata' %}Daviplata
+                {% else %}{{ filter_metodo }}
+                {% endif %}
+              </span>
+            {% endif %}
+            {% if filter_tipo_venta %}
+              <span class="badge bg-primary">
+                Tipo: {% if filter_tipo_venta == 'presencial' %}Presencial{% else %}Pedido Web{% endif %}
+              </span>
+            {% endif %}
+            {% if filter_fecha_inicio or filter_fecha_fin %}
+              <span class="badge bg-secondary">
+                Fechas: {{ filter_fecha_inicio|default:"Inicio" }} a {{ filter_fecha_fin|default:"Fin" }}
+              </span>
+            {% endif %}
+          </div>
+          <i class="fas fa-times fa-lg close-filter-icon"
+             data-bs-dismiss="alert"
+             aria-label="Close"
+             role="button"
+             tabindex="0"></i>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- CONTROLES SUPERIORES -->
+      <div class="top-controls">
+        <!-- Mostrar registros - LADO IZQUIERDO -->
+        <div class="mostrar-registros-container">
+          <label>Mostrar</label>
+          <select name="per_page" class="form-select" onchange="location.href='?per_page='+this.value+'{% if filter_metodo %}&metodo={{ filter_metodo }}{% endif %}{% if filter_tipo_venta %}&tipo_venta={{ filter_tipo_venta }}{% endif %}{% if filter_estado %}&estado={{ filter_estado }}{% endif %}{% if filter_fecha_inicio %}&fecha_inicio={{ filter_fecha_inicio }}{% endif %}{% if filter_fecha_fin %}&fecha_fin={{ filter_fecha_fin }}{% endif %}'">
+            <option value="8" {% if per_page == '8' %}selected{% endif %}>8</option>
+            <option value="16" {% if per_page == '16' %}selected{% endif %}>16</option>
+            <option value="24" {% if per_page == '24' %}selected{% endif %}>24</option>
+            <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+          </select>
+          <label>registros</label>
+        </div>
+
+        <!-- Buscar - LADO DERECHO -->
+        <div class="buscar-container">
+          <label>Buscar:</label>
+          <input type="text" id="inputBusqueda" class="form-control"
+                 placeholder="ID pago, cliente, referencia..."
+                 autocomplete="off">
+        </div>
+      </div>
+
+      <!-- TABLA CON RESPONSIVE - SIMPLIFICADA -->
+      <div class="table-responsive">
+        <table id="tabla-pago" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+          <thead class="table-dark">
+            <tr>
+              <th></th>
+              <th>ID Pago</th>
+              <th>Referencia</th>
+              <th>Cliente</th>
+              <th>Venta Asociada</th>
+              <th>Tipo de Venta</th>
+              <th>Método de Pago</th>
+              <th>Total</th> <!-- CAMBIADO: Solo Total -->
+              <th>Fecha Pago</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+    {% for item in pagos_enriquecidos %}
+    <tr>
+        <td class="control"></td>
+        <td class="text-center fw-bold">{{ item.pago.id_pago }}</td>
+        <td><small class="text-muted">{{ item.pago.referencia_pago|default:"—" }}</small></td>
+        <td>{{ item.nombre_cliente_display }}</td>  <!-- Aquí se muestra el nombre correcto -->
+        <td class="text-center">
+            <a href="{% url 'apl_euphoria:venta_lista' %}?q={{ item.pago.venta.id_venta }}"
+               class="badge bg-info">
+                Venta #{{ item.pago.venta.id_venta }}
+            </a>
+        </td>
+        <!-- Tipo de Venta -->
+        <td class="text-center">
+            {% if item.pago.venta.id_pedido_web %}
+                <span class="badge badge-tipo-venta bg-success">Pedido Web</span>
+            {% else %}
+                <span class="badge badge-tipo-venta bg-primary">Presencial</span>
+            {% endif %}
+        </td>
+        <td class="text-center">
+            <span class="badge badge-metodo bg-secondary">
+                {% if item.pago.metodo_pago == 'tr' or item.pago.metodo_pago|lower == 'transferencia' %}
+                    Transferencia
+                {% elif item.pago.metodo_pago == 'co' or item.pago.metodo_pago|lower == 'efectivo' or item.pago.metodo_pago|lower == 'contraentrega' %}
+                    Contraentrega
+                {% elif item.pago.metodo_pago|lower == 'tarjeta' or item.pago.metodo_pago|lower == 'card' %}
+                    Tarjeta
+                {% elif item.pago.metodo_pago|lower == 'nequi' %}
+                    Nequi
+                {% elif item.pago.metodo_pago|lower == 'daviplata' %}
+                    Daviplata
+                {% else %}
+                    {{ item.pago.metodo_pago|capfirst }}
+                {% endif %}
+            </span>
+        </td>
+        <td class="text-end fw-bold">${{ item.pago.monto_total|floatformat:2 }}</td>
+        <td class="text-center">
+            <div class="fw-bold">{{ item.pago.fecha_pago|date:"d/m/Y" }}</div>
+            <small class="text-muted">{{ item.pago.fecha_creacion|date:"H:i" }}</small>
+        </td>
+        <td class="text-center">
+            <!-- Botón Ver Detalles -->
+            <button class="btn btn-ver-detalles btn-xs"
+                    title="Ver detalles del pago"
+                    onclick="verDetallesPago('{{ item.pago.id_pago }}')">
+                <i class='fas fa-eye me-1'></i>Ver detalles
+            </button>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="10" class="text-center py-5 text-muted">
+            <i class="fas fa-credit-card fa-3x mb-3"></i>
+            <h5>No hay pagos registrados</h5>
+            <p class="mb-0">Los pagos se registran automáticamente cuando las ventas o pedidos se marcan como pagados</p>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+        </table>
+      </div>
+
+      <!-- PAGINACIÓN -->
+      {% if is_paginated %}
+      <nav class="mt-3">
+        <ul class="pagination pagination-sm justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+      <div class="pagination-info mt-2 text-center text-muted">
+        Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} registros
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PARA DETALLES DEL PAGO -->
+<div class="modal fade" id="modalDetallesPago" tabindex="-1" aria-labelledby="modalDetallesPagoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalDetallesPagoLabel">Detalles del Pago</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="modalDetallesPagoBody">
+        <!-- Los detalles se cargarán aquí via AJAX -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+
+<script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+$(document).ready(function () {
+    var $form = $('#formFiltros');
+    var $searchInput = $('#inputBusqueda');
+    var typingTimerSearch;
+
+    // DataTable configurado para búsqueda (DOM modificado para quitar searchbox incorporado)
+    if ($('#tabla-pago tbody tr').length > 0 && !$('#tabla-pago tbody tr td[colspan]').length) {
+        var table = $('#tabla-pago').DataTable({
+            responsive: { details: { type: 'column' } },
+            dom: 'rtip', // quita el filtro (search) por defecto de DataTables (dejamos nuestro input custom)
+            columnDefs: [
+                { className: 'control', orderable: false, searchable: false, targets: 0 },
+                { targets: [7], type: 'num' }, // Monto Total
+                { targets: [9], orderable: false, searchable: false } // Acciones
+            ],
+            order: [[1, 'desc']],  // Ordenar por ID Pago descendente
+            paging: false,
+            info: false,
+            searching: true, // interno sigue activo pero sin el input por defecto (usamos el custom)
+            ordering: false,
+            autoWidth: false,
+            language: { url: '{% static "json/es-ES.json" %}' }
+        });
+
+        // Usar búsqueda de DataTables con nuestro input custom
+        $searchInput.on('keyup', function() {
+            table.search(this.value).draw();
+        });
+    }
+
+    // Cerrar alerta de filtros aplicados
+    $(document).on('click', '.close-filter-icon', function() {
+        $(this).closest('.alert').alert('close');
+    });
+
+    // Auto-submit para filtros
+    $('.auto-submit').on('change', function() {
+        $form[0].submit();
+    });
+
+    // Enfocar y seleccionar texto en el campo de búsqueda
+    $(document).on('focus', '#inputBusqueda', function() {
+        const len = this.value.length;
+        this.setSelectionRange(len, len);
+    });
+
+    // Auto-focus en búsqueda después de cargar
+    setTimeout(() => {
+        if ($searchInput.length) {
+            $searchInput.focus();
+        }
+    }, 100);
+});
+// ====================== CONFIGURACIÓN INICIAL ======================
+console.log("=== EXPORTACIÓN PAGOS - CONFIGURACIÓN ===");
+console.log("URL Excel: {% url 'apl_euphoria:exportar_pagos_excel' %}?{{ request.GET.urlencode }}");
+console.log("URL PDF: {% url 'apl_euphoria:exportar_pagos_pdf' %}?{{ request.GET.urlencode }}");
+
+// ====================== FUNCIÓN PRINCIPAL DE EXPORTACIÓN ======================
+$(document).on('click', '.export-btn-pagos', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var url = $(this).attr('href');
+    var format = $(this).data('format');
+
+    console.log("=== INICIANDO EXPORTACIÓN ===");
+    console.log("Formato:", format);
+    console.log("URL completa:", url);
+
+    // Construir mensaje de filtros
+    var filtrosHTML = construirMensajeFiltrosPagos();
+
+    // Mostrar SweetAlert de confirmación
+    Swal.fire({
+        title: '📊 Exportar Pagos a ' + format,
+        html: `¿Estás seguro de exportar estos pedidos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '✅ Sí, exportar',
+        cancelButtonText: '❌ Cancelar',
+        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '600px',
+        preConfirm: () => {
+            // Mostrar loader mientras se genera
+            Swal.showLoading();
+
+            // Usar fetch para verificar que la vista funciona
+            return fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': format === 'Excel' ?
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
+                        'application/pdf'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                if (blob.size === 0) {
+                    throw new Error('El archivo está vacío');
+                }
+
+                // Crear enlace de descarga
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `pagos_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // Liberar memoria
+                window.URL.revokeObjectURL(blobUrl);
+
+                return { success: true, message: 'Archivo descargado exitosamente' };
+            })
+            .catch(error => {
+                console.error('Error en exportación:', error);
+                throw new Error(`Error al exportar: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (result.value && result.value.success) {
+                // Éxito
+                Swal.fire({
+                    title: '✅ Exportación Completada',
+                    text: result.value.message,
+                    icon: 'success',
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            }
+        }
+    }).catch((error) => {
+        // Error en el proceso
+        console.error('Error en SweetAlert:', error);
+
+        // Intentar descarga directa como fallback
+        Swal.fire({
+            title: '⚠️ Método alternativo',
+            text: 'Usando método alternativo de descarga...',
+            icon: 'info',
+            timer: 2000,
+            showConfirmButton: false
+        }).then(() => {
+            // Redirección directa
+            window.open(url, '_blank');
+        });
+    });
+
+    return false;
+});
+
+// ====================== FUNCIÓN PARA CONSTRUIR MENSAJE DE FILTROS ======================
+function construirMensajeFiltrosPagos() {
+    var mensaje = '';
+    var hayFiltros = false;
+
+    // Método de pago
+    {% if request.GET.metodo %}
+        hayFiltros = true;
+        var metodoTexto = {
+            'transferencia': '🏦 Transferencia',
+            'efectivo': '💰 Efectivo',
+            'tarjeta': '💳 Tarjeta',
+            'nequi': '📱 Nequi',
+            'daviplata': '📱 Daviplata'
+        }['{{ request.GET.metodo }}'] || '{{ request.GET.metodo }}';
+        mensaje += `${metodoTexto}`;
+    {% endif %}
+
+    // Tipo de venta
+    {% if request.GET.tipo_venta %}
+        hayFiltros = true;
+        var tipoVentaTexto = {
+            'presencial': '🏪 Presencial',
+            'pedido': '🛒 Pedido Web'
+        }['{{ request.GET.tipo_venta }}'] || '{{ request.GET.tipo_venta }}';
+        mensaje += `${tipoVentaTexto}`;
+    {% endif %}
+
+    // Fechas
+    {% if request.GET.fecha_inicio %}
+        hayFiltros = true;
+        mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
+    {% endif %}
+
+    {% if request.GET.fecha_fin %}
+        hayFiltros = true;
+        mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
+    {% endif %}
+
+    // Búsqueda
+    {% if request.GET.q %}
+        hayFiltros = true;
+        mensaje += `🔍 "{{ request.GET.q }}"`;
+    {% endif %}
+
+    if (!hayFiltros) {
+        mensaje = '🌐 Todos los pagos';
+    }
+
+    return mensaje;
+}
+
+
+
+// Función para ver detalles del pago
+function verDetallesPago(pagoId) {
+    // Mostrar loading en el modal
+    $('#modalDetallesPagoBody').html(`
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-3">Cargando detalles del pago...</p>
+        </div>
+    `);
+
+    // Mostrar el modal
+    var modal = new bootstrap.Modal(document.getElementById('modalDetallesPago'));
+    modal.show();
+
+    // Cargar detalles via AJAX
+    $.ajax({
+        url: '{% url "apl_euphoria:pago_detalle" 0 %}'.replace('0', pagoId),
+        method: 'GET',
+        success: function(data) {
+            $('#modalDetallesPagoBody').html(data);
+        },
+        error: function() {
+            $('#modalDetallesPagoBody').html(`
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error al cargar los detalles del pago.
+                </div>
+            `);
+        }
+    });
+}
+
+// SCRIPT PARA ALERTAS DE MENSAJES
+{% if messages %}
+    {% for message in messages %}
+        Swal.fire({
+            icon: '{% if message.tags == "error" %}error{% else %}success{% endif %}',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+        });
+    {% endfor %}
+{% endif %}
+</script>
+{% endblock extra_scripts %}

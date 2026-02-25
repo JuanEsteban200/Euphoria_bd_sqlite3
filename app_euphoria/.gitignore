@@ -1,0 +1,40 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Django
+*.log
+media/
+staticfiles/
+.env
+.env.prod
+
+# Archivos de bases de datos
+*.sql
+*.mysql
+*.db
+*.sqlite3
+*.json
+
+# Migrations (ignorar todas excepto __init__.py)
+**/migrations/
+!**/migrations/__init__.py
+
+# IDEs y configuraciones
+.vscode/
+.idea/
+
+# Ignorar archivos que no quieres subir al repo
+*.md
+*.bat
+*.txt
+.env
+.env.prod
+tests/
+rag/vector_store/
+

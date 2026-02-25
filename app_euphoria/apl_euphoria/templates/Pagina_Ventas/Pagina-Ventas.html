@@ -1,0 +1,51 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euphoria tienda de belleza</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Estilos del sistema (incluye fuentes) -->
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
+
+    <!-- CSS de Sienna Accessibility -->
+    <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- JS de Sienna Accessibility -->
+    <script src="{% static 'Js/sienna.js' %}"></script>
+    <script src="{% static 'Js/accesibilidad.js' %}"></script>
+</head>
+
+<body>
+    {% csrf_token %}
+    <!-- Header de la página -->
+    {% include "Secciones/headerpag.html" %}
+
+    <!-- Carrusel principal -->
+    {% include "Secciones/carrusel.html" %}
+
+    <!-- Productos destacados -->
+    {% include "Secciones/prodestacados.html" %}
+
+    <!-- Sección de misión -->
+    {% include "Secciones/carrucelmarca.html" %}
+
+    <!-- Footer de la página -->
+    {% include "Secciones/footerpag.html" %}
+
+    <!-- Scripts necesarios -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Mensajes de Django con SweetAlert2 -->
+
+</body>
+
+</html>

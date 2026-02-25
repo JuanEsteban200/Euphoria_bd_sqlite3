@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Estilos encapsulados para el modal-preview */
+.invoice-wrap {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  max-width: 720px;
+  margin: 0 auto;
+  color: #2b2b2b;
+}
+.invoice-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #f1e9fb;
+  box-shadow: 0 8px 30px rgba(103,58,183,0.06);
+}
+.invoice-header {
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.invoice-logo { max-height: 70px; display:block; margin:0 auto 8px; }
+.invoice-title { font-weight:800; color:#6f3fa8; letter-spacing:1px; }
+.invoice-meta { font-size:13px; color:#555; margin-top:6px; }
+
+.section { margin-top:18px; }
+.section .title { font-weight:700; color:#6f3fa8; margin-bottom:8px; font-size:14px; }
+
+.grid {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.grid .box { flex:1; min-width:180px; }
+
+.table-inv {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:12px;
+}
+.table-inv th, .table-inv td {
+  padding:10px 8px;
+  border:1px solid #f0eef6;
+  text-align:left;
+  font-size:14px;
+}
+.table-inv thead th {
+  background: linear-gradient(90deg,#b08ff6,#e0c9ff);
+  color:#241033;
+  font-weight:700;
+  font-size:13px;
+}
+
+.totals {
+  margin-top:16px;
+  width: 320px;
+  float:right;
+  border-top:1px solid #eee;
+  padding-top:12px;
+}
+.totals .row { display:flex; justify-content:space-between; padding:4px 0; color:#333; }
+.totals .row strong { color:#6f3fa8; }
+
+.footer-inv {
+  margin-top:30px;
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.notes { font-size:13px; color:#666; max-width:420px; }
+.company { text-align:right; color:#6f3fa8; font-weight:700; }
+.small-muted { color:#7a6b86; font-size:13px; }
+@media (max-width:720px){
+  .totals { float:none; width:100%; }
+  .grid { flex-direction:column; }
+  .company { text-align:left; }
+}
+</style>
+</head>
+<body>
+<div class="invoice-wrap">
+  <div class="invoice-card">
+    <div class="invoice-header">
+      <img src="{% static 'img/logo index.png' %}" alt="Euphoria" class="invoice-logo">
+      <div class="invoice-title">FACTURA</div>
+      <div class="invoice-meta">Número: {{ factura.numero_factura }} &nbsp; | &nbsp; Fecha: {{ factura.fecha_emision|date:"d/m/Y H:i" }}</div>
+    </div>
+
+    <div class="section">
+      <div class="grid">
+        <div class="box">
+          <div class="title">DATOS DEL CLIENTE</div>
+          <div class="small-muted">Nombre</div>
+          <div>{{ factura.nombre_cliente }}</div>
+          <div class="small-muted" style="margin-top:6px">Correo</div>
+          <div>{{ factura.email|default:"—" }}</div>
+          <div class="small-muted" style="margin-top:6px">Teléfono</div>
+          <div>{{ factura.telefono|default:"—" }}</div>
+        </div>
+
+        <div class="box">
+          <div class="title">DATOS FACTURA</div>
+          <div class="small-muted">Empresa</div>
+          <div>{{ factura.nombre_empresa }}</div>
+          <div class="small-muted" style="margin-top:6px">NIT</div>
+          <div>{{ factura.nit_empresa }}</div>
+          <div class="small-muted" style="margin-top:6px">Dirección</div>
+          <div>{{ factura.direccion_empresa }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="title">DETALLE</div>
+      <table class="table-inv">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Descripción</th>
+            <th class="text-center">Cantidad</th>
+            <th class="text-end">Precio Unitario</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% comment %} Si tienes relación factura -> items reemplaza esto por el loop real {% endcomment %}
+          {% if factura.venta and factura.venta.detalles.exists %}
+            {% for det in factura.venta.detalles.all %}
+            <tr>
+              <td>{{ det.producto.nombre }}</td>
+              <td>{{ det.producto.descripcion_breve|default:"-" }}</td>
+              <td class="text-center">{{ det.cantidad }}</td>
+              <td class="text-end">${{ det.precio_unitario|floatformat:2 }}</td>
+              <td class="text-end">${{ det.subtotal|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-center small-muted">No hay items en esta factura</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="totals">
+      <div class="row"><span>Subtotal</span><strong>${{ factura.subtotal|floatformat:2 }}</strong></div>
+      <div class="row"><span>IVA</span><strong>${{ factura.impuesto|floatformat:2 }}</strong></div>
+      <div class="row" style="font-size:18px"><span>Total</span><strong>${{ factura.total|floatformat:2 }}</strong></div>
+    </div>
+
+    <div style="clear:both"></div>
+
+    <div class="footer-inv">
+      <div class="notes">
+        <strong>Notas:</strong>
+        <ul>
+          <li>Todos nuestros productos son 100% naturales y cruelty-free.</li>
+          <li>Plazo de devolución: 30 días desde la fecha de compra.</li>
+          <li>Gracias por confiar en Euphoria.</li>
+        </ul>
+      </div>
+
+      <div class="company">
+        <div>{{ factura.nombre_empresa }}</div>
+        <div class="small-muted">{{ factura.direccion_empresa }}</div>
+        <div class="small-muted">Tel: {{ factura.telefono_empresa }}</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Lista de detalles de pedidos - Euphoria{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Tabla de Detalles de pedidos</h3>
+    <a href="{% url 'apl_euphoria:detalle_pedido_crear' %}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus me-1"></i> Agregar detalle de pedidos
+    </a>
+  </div>
+  <div class="card-body">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th>Id Detalle</th>
+          <th>Id Pedido</th>
+          <th>Id Producto</th>
+          <th>Cantidad</th>
+          <th>Precio Unitario</th>
+          <th>Subtotal</th>
+          <th>Fecha Entrega</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for detalle_pedido in detalles_pedido %}
+        <tr>
+          <td>{{ detalle_pedido.id_detalle }}</td>
+          <td>{{ detalle_pedido.id_pedido }}</td>
+          <td>{{ detalle_pedido.id_producto }}</td>
+          <td>{{ detalle_pedido.cantidad }}</td>
+          <td>{{ detalle_pedido.precio_unitario }}</td>
+          <td>{{ detalle_pedido.subtotal }}</td>
+          <td>{{ detalle_pedido.fecha_entrega|date:"Y-m-d"|default:"-" }}</td>
+          <td class="text-center">
+            <a href="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" class="btn btn-info btn-sm btn-editar" data-url="{% url 'apl_euphoria:detalle_pedido_editar' detalle_pedido.id_detalle %}" title="Editar">
+              <i class='fas fa-edit'></i>
+            </a>
+            <a href="{% url 'apl_euphoria:detalle_pedido_eliminar' detalle_pedido.id_detalle %}" class="btn btn-danger btn-sm" title="Eliminar">
+              <i class='far fa-trash-alt'></i>
+            </a> 
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Inicialización de la tabla DataTable
+    $('#tabla-generica').DataTable({
+      responsive: true,
+      autoWidth: false,
+      dom: '<"top"lf>rt<"bottom"ip><"clear">',
+      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
+      language: {
+        sProcessing: "Procesando...",
+        sLengthMenu: "Mostrar _MENU_ registros",
+        sZeroRecords: "No se encontraron resultados",
+        sEmptyTable: "Ningún dato disponible en esta tabla",
+        sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+        sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+        sSearch: "Buscar:",
+        oPaginate: {
+          sFirst: "Primero",
+          sLast: "Último",
+          sNext: "Siguiente",
+          sPrevious: "Anterior"
+        },
+      }
+    });
+
+    // Confirmación al editar
+    document.querySelectorAll('.btn-editar').forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        var url = this.getAttribute('data-url');
+        window.location.href = url;
+      });
+    });
+
+    // Mostrar mensajes de éxito si los hay
+    {% if messages %}
+      {% for message in messages %}
+        Swal.fire({
+          title: '{{ message|escapejs }}',
+          icon: 'success',
+          showConfirmButton: false,
+          timer: 2000,
+          customClass: {
+            popup: 'swal2-center-popup'
+          },
+        });
+      {% endfor %}
+    {% endif %}
+  });
+</script>
+
+<!-- JavaScript para cálculo automático de subtotal en el formulario -->
+<script>
+  $(document).ready(function () {
+    function calcularSubtotal() {
+      var cantidad = parseInt($('#id_cantidad').val()) || 0;
+      var precioUnitario = parseFloat($('#id_precio_unitario').val()) || 0.00;
+      var subtotal = cantidad * precioUnitario;
+      $('#id_subtotal').val(subtotal.toFixed(2));
+    }
+
+    // Escuchar cambios en cantidad y precio unitario
+    $('#id_cantidad, #id_precio_unitario').on('input', function() {
+      calcularSubtotal();
+    });
+
+    // Calcular subtotal al cargar la página si hay valores
+    calcularSubtotal();
+  });
+</script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+{% endblock %}

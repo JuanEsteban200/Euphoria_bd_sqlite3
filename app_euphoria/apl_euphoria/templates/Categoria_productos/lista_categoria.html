@@ -1,129 +1,181 @@
 {% extends 'body.html' %}
-{% block content %}
 {% load static %}
 
-<style>
-.btn-success.btn-sm {     
-  background-color: #d170f1 !important; /* verde Bootstrap */
-  border: NONE;
-  color: #fff !important;
-}       
-.btn-success.btn-sm:hover, .btn-success.btn-sm:focus {
-  background-color: #C79CFF !important;
-  border-color: #1e7e34 !important;
-  color: #fff !important;
-}
-.btn-editar {
-  background-color: #6fa7ca !important; /* azul Bootstrap */
-  border: NONE;
-  color: #fff !important;
-}
-</style>
+{% block title %}Lista de Categorias - Euphoria{% endblock %}
 
-<!-- Contenido -->
-<div class="content-wrapper">
-  <section class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-md-12">
-          <h1>Lista de Categorias</h1>
-        </div>
-      </div>
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Tabla de Categorias</h3>
+
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_CategoriaProducto_excel' %}" class="btn btn-excel btn-responsive">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+        <a href="{% url 'apl_euphoria:exportar_categorias_pdf' %}" class="btn btn-pdf btn-responsive">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        <a href="{% url 'apl_euphoria:categoria_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Categoria</a>
     </div>
-  </section>
+  </div>
 
-  <section class="content">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">Tabla de Categorias</h3>
-              <div class="card-tools">
-                <a href="{% url 'apl_euphoria:categoria_crear' %}" class="btn btn-success btn-sm">
-                  <i class="fas fa-plus"></i> Agregar categoria
-                </a>
+  <div class="card-body">
+    <div class="table-responsive">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Id</th>
+          <th>Nombre</th>
+          <th class="descripcion-header">Descripción</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Productos</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for categoria in categoria_productos %}
+        <tr>
+          <td class="control"></td>
+          <td>{{ categoria.id_categoria }}</td>
+          <td>{{ categoria.nombre }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-cat-{{ categoria.id_categoria }}">
+                {{ categoria.descripcion|default_if_none:"Sin descripción" }}
               </div>
+              {% if categoria.descripcion and categoria.descripcion|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-cat-{{ categoria.id_categoria }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
             </div>
+          </td>
+          <td>
+            {% if categoria.estado == 'A' %}
+              <span class="badge badge-success">Activo</span>
+            {% else %}
+              <span class="badge badge-danger">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if categoria.tiene_productos %}
+              <span class="badge badge-info">{{ categoria.producto_set.count }} producto(s)</span>
+            {% else %}
+              <span class="badge badge-light">Sin productos</span>
+            {% endif %}
+          </td>
+          <td class="text-center dt-actions">
+            <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}" class="btn btn-info btn-xs btn-editar" title="Editar"
+              data-url="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
+              <i class='fas fa-edit'></i>
+            </a>
 
-            <div class="card-body">
-              <table id="tabla-categoria" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for categoria in object_list %}
-                  <tr>
-                    <td>{{ categoria.id_categoria }}</td>
-                    <td>{{ categoria.nombre }}</td>
-                    <td>{{ categoria.descripcion }}</td>
-                    <td>
-                      <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
-                        <i class='fas fa-edit'></i>
-                      </a>
-                      <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-xs btn-eliminar" data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
-                        <i class='far fa-trash-alt'></i>
-                      </a> 
-                    </td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+            {% if categoria.tiene_productos %}
+              <!-- Si tiene productos, solo se puede activar/desactivar -->
+              <button type="button" class="btn btn-xs btn-toggle-estado {% if categoria.estado == 'A' %}btn-warning{% else %}btn-success{% endif %}"
+                      title="{% if categoria.estado == 'A' %}Desactivar{% else %}Activar{% endif %}"
+                      data-url="{% url 'apl_euphoria:categoria_toggle_estado' categoria.id_categoria %}"
+                      data-estado="{{ categoria.estado }}"
+                      data-nombre="{{ categoria.nombre }}">
+                <i class="fas {% if categoria.estado == 'A' %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+              </button>
+            {% else %}
+              <!-- Si no tiene productos, se puede eliminar completamente -->
+              <a href="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"
+                data-url="{% url 'apl_euphoria:categoria_eliminar' categoria.id_categoria %}">
+                <i class='far fa-trash-alt'></i>
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div><!-- Cierre de table-responsive -->
+  </div>
 </div>
+{% endblock %}
 
-<!-- Estilos DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+{% block extra_scripts %}
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
-<!-- Scripts DataTables -->
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Script SweetAlert + DataTables Init -->
 <script>
-  $(document).ready(function () {
-    $('#tabla-categoria').DataTable({
-      responsive: true,
-      autoWidth: false,
-      dom: '<"top"lf>rt<"bottom"ip><"clear">',
-      lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]],
-      language: {
-        sProcessing:     "Procesando...",
-        sLengthMenu:     "Mostrar MENU registros",
-        sZeroRecords:    "No se encontraron resultados",
-        sEmptyTable:     "Ningún dato disponible en esta tabla",
-        sInfo:           "Mostrando START a END de TOTAL registros",
-        sInfoEmpty:      "Mostrando 0 a 0 de 0 registros",
-        sInfoFiltered:   "(filtrado de MAX registros totales)",
-        sSearch:         "Buscar:",
-        oPaginate: {
-          sFirst:    "Primero",
-          sLast:     "Último",
-          sNext:     "Siguiente",
-          sPrevious: "Anterior"
+$(document).ready(function () {
+    // Inicialización de DataTable con configuración responsive mejorada
+    $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
         },
-      }
+        columnDefs: [
+            {
+                className: 'control',
+                orderable: false,
+                targets: 0
+            },
+            {
+                responsivePriority: 1,
+                targets: 2 // Nombre (siempre visible)
+            },
+            {
+                responsivePriority: 2,
+                targets: -1 // Acciones (última columna, alta prioridad)
+            },
+            {
+                responsivePriority: 3,
+                targets: 4 // Estado
+            },
+            {
+                responsivePriority: 4,
+                targets: 3 // Descripción
+            },
+            {
+                responsivePriority: 5,
+                targets: 5 // Productos
+            },
+            {
+                responsivePriority: 10,
+                targets: 1 // ID (se oculta primero en móvil)
+            }
+        ],
+        autoWidth: false,
+        scrollX: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+            sProcessing: "Procesando...",
+            sLengthMenu: "Mostrar _MENU_ registros",
+            sZeroRecords: "No se encontraron resultados",
+            sEmptyTable: "Ningún dato disponible en esta tabla",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            sInfoEmpty: "Mostrando 0 de 0 registros",
+            sInfoFiltered: "(filtrado de _MAX_ registros totales)",
+            sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        }
     });
 
-    // Botón editar
+    // Confirmaciones con SweetAlert2 para editar
     $(document).on('click', '.btn-editar', function(e) {
       e.preventDefault();
       var url = $(this).data('url');
       Swal.fire({
-        title: 'Editar Categoria',
+        title: 'Editar categoria',
         text: '¿Deseas editar esta categoria?',
         icon: 'question',
         showCancelButton: true,
@@ -136,32 +188,62 @@
       });
     });
 
-    // Botón eliminar
-    $(document).on('click', '.btn-eliminar', function(e) {
+    // Confirmación para cambiar estado (activar/desactivar)
+    $(document).on('click', '.btn-toggle-estado', function(e) {
       e.preventDefault();
       var url = $(this).data('url');
+      var estado = $(this).data('estado');
+      var nombre = $(this).data('nombre');
+      var accion = estado === 'A' ? 'desactivar' : 'activar';
+      var tituloAccion = estado === 'A' ? 'Desactivar' : 'Activar';
+
       Swal.fire({
-        title: 'Eliminar Categoria',
-        text: '¿Deseas eliminar esta categoria?',
+        title: tituloAccion + ' categoría',
+        text: '¿Estás seguro de que deseas ' + accion + ' la categoría "' + nombre + '"?',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar'
+        confirmButtonText: 'Sí, ' + accion,
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: estado === 'A' ? '#ffc107' : '#28a745'
       }).then((result) => {
         if (result.isConfirmed) {
-          window.location.href = url;
+          // Crear un formulario y enviarlo
+          var form = $('<form>', {
+            'method': 'POST',
+            'action': url
+          });
+
+          form.append($('<input>', {
+            'type': 'hidden',
+            'name': 'csrfmiddlewaretoken',
+            'value': '{{ csrf_token }}'
+          }));
+
+          $('body').append(form);
+          form.submit();
         }
       });
     });
-  });
+
+
+    // Mostrar mensajes
+    {% if messages %}
+      {% for message in messages %}
+        Swal.fire({
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
+        });
+      {% endfor %}
+    {% endif %}
+});
 </script>
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+{% endblock %}
 
-<!-- SweetAlert2 -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Estilo personalizado (opcional) -->
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
+{% block extra_head %}
+<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
+{{ block.super }}
 {% endblock %}

@@ -1,0 +1,342 @@
+/* ===== FORMULARIO ELEGANTE - BELLEZA LUXE (VERSIÓN MORADA) ===== */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
+
+/* ===== PALETA DE COLORES MORADOS ELEGANTES ===== */
+:root {
+  --morado-suave: #f3e8ff;
+  --morado-primario: #8b5cf6;
+  --morado-oscuro: #6d28d9;
+  --lila: #c4b5fd;
+  --rosa-morado: #d8b4fe;
+  --blanco: #ffffff;
+  --gris-claro: #f8fafc;
+  --gris-texto: #64748b;
+  --negro-suave: #334155;
+  --verde-suave: #bbf7d0;
+  --verde-check: #10b981;
+  --dorado: #f59e0b;
+}
+
+/* ===== CONTENEDOR PRINCIPAL ELEGANTE ===== */
+.form-container {
+  max-width: 1300px;
+  margin: 50px auto;
+  background: var(--blanco);
+  padding: 60px 70px;
+  border-radius: 24px;
+  box-shadow: 
+    0 15px 50px rgba(139, 92, 246, 0.1),
+    0 5px 20px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--morado-suave);
+}
+
+/* Patrón decorativo sutil morado */
+.form-container::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle at center, var(--lila) 0%, transparent 70%);
+  opacity: 0.1;
+  z-index: 0;
+}
+
+/* Patrón decorativo izquierdo */
+.form-container::after {
+  content: '';
+  position: absolute;
+  bottom: -100px;
+  left: -100px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle at center, var(--rosa-morado) 0%, transparent 70%);
+  opacity: 0.1;
+  z-index: 0;
+}
+
+/* ===== TÍTULO ELEGANTE EN MORADO ===== */
+.form-container h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 50px;
+  color: var(--morado-oscuro);
+  position: relative;
+  padding-bottom: 25px;
+  z-index: 1;
+  text-shadow: 0 2px 4px rgba(109, 40, 217, 0.1);
+}
+
+/* Línea decorativa morada bajo el título */
+.form-container h2::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 4px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    var(--morado-primario), 
+    var(--lila), 
+    var(--morado-primario),
+    transparent);
+  border-radius: 2px;
+}
+
+/* Subtítulo elegante */
+.form-container h2 span.subtitle {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--gris-texto);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-top: 15px;
+}
+
+/* ===== SISTEMA DE GRID ARMÓNICO ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+  margin-bottom: 40px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== GRUPO DE CAMPOS REFINADO ===== */
+.form-group {
+  position: relative;
+  margin-bottom: 5px;
+}
+
+/* Etiqueta elegante morada */
+.form-group label {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  color: var(--morado-oscuro);
+  font-size: 1rem;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  padding-left: 30px;
+}
+
+/* Icono decorativo en etiquetas */
+.form-group label::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--morado-primario);
+  font-size: 0.9rem;
+}
+
+/* ===== CAMPOS DE ENTRADA ELEGANTES ===== */
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 18px 22px;
+  background: var(--gris-claro);
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.05rem;
+  color: var(--negro-suave);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+/* Placeholder estilizado */
+.form-group input::placeholder {
+  color: #94a3b8;
+  font-weight: 300;
+}
+
+/* Selector elegante morado */
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 20px;
+  cursor: pointer;
+  padding-right: 50px;
+}
+
+
+
+
+
+/* ===== EFECTOS DE VALIDACIÓN ELEGANTES ===== */
+.form-group input:valid:not(:placeholder-shown),
+.form-group select:valid {
+  border-color: var(--verde-check);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 20px;
+  padding-right: 50px;
+}
+
+.form-group input:invalid:not(:placeholder-shown):not(:focus) {
+  border-color: #ef4444;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='15' y1='9' x2='9' y2='15'%3E%3C/line%3E%3Cline x1='9' y1='9' x2='15' y2='15'%3E%3C/line%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 20px;
+  padding-right: 50px;
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+
+
+
+/* ===== EFECTO DE CARGA ELEGANTE ===== */
+.btn.loading {
+  color: transparent;
+  position: relative;
+}
+
+.btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 3px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== EFECTO DE FLOR MORADA PARA BOTONES ===== */
+.btn-primary:hover::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: purpleBloom 0.6s ease-out forwards;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes purpleBloom {
+  0% {
+    width: 0;
+    height: 0;
+    opacity: 1;
+  }
+  100% {
+    width: 200px;
+    height: 200px;
+    opacity: 0;
+  }
+}
+
+/* ===== ESTILO PARA CAMPOS OBLIGATORIOS ===== */
+.form-group label.required::after {
+  content: ' *';
+  color: var(--morado-primario);
+  font-weight: bold;
+}
+
+/* ===== EFECTO DE SOMBRA ELEVADA AL INTERACTUAR ===== */
+.form-group:focus-within {
+  transform: translateY(-2px);
+  transition: transform 0.3s ease;
+}
+
+
+
+/* Para Firefox */
+@-moz-document url-prefix() {
+  .form-group select {
+    text-indent: 0.01px;
+    text-overflow: '';
+    padding-right: 50px;
+  }
+}
+
+/* Para IE */
+@media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
+  .form-group select {
+    padding-right: 50px;
+    background-position: right 10px center;
+  }
+}
+
+/* Efecto hover para selectores */
+.form-group select:hover {
+  border-color: var(--lila);
+  background-color: var(--morado-suave);
+}
+
+/* Efecto focus para selectores */
+.form-group select:focus {
+  border-color: var(--morado-primario);
+  box-shadow: 
+    0 0 0 3px rgba(139, 92, 246, 0.15),
+    0 5px 20px rgba(139, 92, 246, 0.1);
+  background-color: var(--blanco);
+  outline: none;
+}
+
+/* Selector abierto (si es necesario para JavaScript) */
+.form-group select.open {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-color: var(--morado-primario);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .form-container {
+        width: 90%;
+        margin: 30px auto;
+        padding: 30px;
+    }
+
+    .row {
+        flex-direction: column;
+    }
+
+    .col-md-6 {
+        flex: 1 1 100%;
+    }
+
+    .botones-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .botones-container button {
+        width: 100%;
+        justify-content: center;
+    }
+}

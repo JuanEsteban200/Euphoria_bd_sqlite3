@@ -1,0 +1,329 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosotros - Euphoria</title>
+
+    <!-- Estilos del sistema (incluye fuentes) -->
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/nosotros.css' %}">
+
+    <!-- CSS de Sienna Accessibility -->
+    <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+
+    <!-- JS de Sienna Accessibility -->
+    <script src="{% static 'Js/sienna.js' %}"></script>
+    <script src="{% static 'Js/accesibilidad.js' %}"></script>
+
+</head>
+<body>
+<!-- Incluir header del sistema -->
+{% include 'Secciones/headerpag.html' %}
+
+<div class="nosotros-container">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-background">
+            <img src="{% static 'img-pagina/fondo.jpg' %}" alt="Fondo Euphoria">
+        </div>
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="hero-eyebrow">Bienvenida a Euphoria</span>
+            <h1 class="hero-title">Tu belleza, <br>nuestra pasión</h1>
+            <p class="hero-subtitle">
+                Productos de belleza y cuidado personal seleccionados para realzar
+                lo que ya eres — auténtica, única y radiante.
+            </p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>+500</strong>
+                    <span>Productos</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>100%</strong>
+                    <span>Calidad garantizada</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>+1K</strong>
+                    <span>Clientes felices</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Content Section — QUÉ OFRECEMOS -->
+    <section class="content-section">
+        <div class="decorative-shape shape-1"></div>
+        <div class="decorative-shape shape-2"></div>
+
+        <!-- Bloque 1: Qué ofrecemos -->
+        <div class="content-grid">
+            <div class="image-card">
+                <img src="{% static 'img/tienda.jpeg' %}" alt="Productos Euphoria"
+                     onerror="this.src='https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&h=500&fit=crop'">
+                <span class="image-badge">Descúbrenos</span>
+                <div class="image-overlay">
+                    <h3>Nuestra Tienda</h3>
+                    <p>Un espacio diseñado para que encuentres todo lo que necesitas</p>
+                </div>
+                <div class="image-border-line"></div>
+            </div>
+
+            <div class="text-card">
+                <span class="section-number">01 — Qué ofrecemos</span>
+                <h2><span>Todo lo que tu piel y cabello necesitan</span></h2>
+                <div class="divider"></div>
+                <p>
+                    En Euphoria encontrarás una selección cuidada de productos de belleza
+                    y cuidado personal: desde skincare y maquillaje hasta tratamientos capilares
+                    y fragancias. Cada producto ha sido elegido bajo un criterio claro —
+                    <strong>que funcione de verdad.</strong>
+                </p>
+                <p>
+                    No vendemos de todo. Vendemos lo que realmente vale la pena. Eso significa
+                    marcas probadas, fórmulas con resultados visibles y opciones para cada
+                    tipo de piel, tono y necesidad.
+                </p>
+                <a href="{% url 'productos' %}" class="text-cta">Ver todos los productos</a>
+            </div>
+        </div>
+
+        <!-- Bloque 2: Por qué somos diferentes -->
+        <div class="content-grid reverse">
+            <div class="image-card">
+                <img src="{% static 'img-pagina/online-workshop-demontration-beauty-products.jpg' %}"
+                     alt="Atención personalizada"
+                     onerror="this.src='https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?q=80&w=1200&h=500&fit=crop'">
+                <span class="image-badge">Experiencia</span>
+                <div class="image-overlay">
+                    <h3>Asesoría real</h3>
+                    <p>No estás sola eligiendo — te acompañamos en cada paso</p>
+                </div>
+                <div class="image-border-line"></div>
+            </div>
+
+            <div class="text-card">
+                <span class="section-number">02 — Por qué somos diferentes</span>
+                <h2><span>Asesoría que sí resuelve, no que solo vende</span></h2>
+                <div class="divider"></div>
+                <p>
+                    Sabemos que hay miles de productos y que elegir puede ser abrumador.
+                    Por eso en Euphoria no te dejamos sola. Nuestro equipo te orienta
+                    con honestidad — sin empujarte a comprar lo más caro, sino
+                    <strong>lo que de verdad te va a funcionar.</strong>
+                </p>
+                <p>
+                    Ya sea que busques una rutina básica o quieras explorar nuevos productos,
+                    te ayudamos a encontrarlo rápido, sin perder tiempo ni dinero en
+                    experimentos innecesarios.
+                </p>
+                <a href="https://wa.me/573204690878" class="text-cta">Pedir asesoría ahora</a>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Sección de Valores — REDISEÑADA -->
+    <section class="values-section">
+        <div class="values-header">
+            <span class="values-eyebrow">Lo que nos mueve</span>
+            <h2 class="values-title">Tres cosas que nunca negociamos</h2>
+            <p class="values-subtitle">
+                Detrás de cada producto que ofrecemos hay una promesa real para ti.
+            </p>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3>Honestidad ante todo</h3>
+                <p>Si un producto no es para ti, te lo decimos. Preferimos que confíes en nosotros
+                    a largo plazo que venderte algo que no necesitas hoy.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h3>Solo lo que funciona</h3>
+                <p>Cada producto que llega a nuestro catálogo pasa por un filtro de calidad.
+                    Nada de relleno — solo fórmulas probadas con ingredientes que realmente actúan.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Tu bienestar, el centro</h3>
+                <p>No vendemos la idea de ser perfecta. Vendemos herramientas para que
+                    te sientas bien contigo misma, en tu propio ritmo y a tu manera.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Features Section — REDISEÑADA: POR QUÉ ELEGIRNOS -->
+    <section class="features-section">
+        <div class="features-header">
+            <span class="features-eyebrow">Razones concretas</span>
+            <h2 class="features-title">¿Por qué elegir Euphoria?</h2>
+            <p class="features-subtitle">
+                No te pedimos que confíes ciegamente — aquí tienes motivos reales.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <h3>Marcas que valen la pena</h3>
+                <p>Trabajamos con marcas reconocidas y emergentes que han demostrado resultados.
+                    Nada de productos genéricos o de relleno en nuestro catálogo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>Alguien que sabe responder</h3>
+                <p>¿Tienes piel sensible? ¿No sabes qué tono elegir? Nuestro equipo
+                    te responde con conocimiento, no con frases de catálogo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Sin presión, sin filtros falsos</h3>
+                <p>Creemos en la belleza real. Aquí no te vendemos inseguridades —
+                    te ayudamos a potenciar lo que ya tienes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Compra sin sustos</h3>
+                <p>Pago seguro, productos originales y un proceso de compra claro
+                    de principio a fin. Sin letra pequeña ni sorpresas.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-truck-fast"></i>
+                </div>
+                <h3>Lo recibes rápido</h3>
+                <p>Enviamos rápido para que no esperes más de lo necesario.
+                    Porque cuando quieres un producto, lo quieres ya.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-rotate-left"></i>
+                </div>
+                <h3>Respaldo postventa</h3>
+                <p>Si algo no está bien, lo solucionamos. Estamos contigo
+                    también después de la compra, no solo antes.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Wrapper para Ubicación y Comentarios -->
+    <section class="location-comments-wrapper">
+
+        <div class="section-header">
+            <h2>Visítanos y vive la experiencia Euphoria</h2>
+            <p>Estamos en Sogamoso, Boyacá — cerca de ti, listos para atenderte.</p>
+        </div>
+
+        <!-- Información rápida -->
+        <div class="info-cards">
+            <div class="info-item">
+                <h4>Horario</h4>
+                <p>Lunes a Sábado<br>9:00 AM – 7:00 PM</p>
+            </div>
+
+            <div class="info-item">
+                <h4>Ubicación</h4>
+                <p>Sogamoso, Boyacá</p>
+            </div>
+
+            <div class="info-item atencion">
+                <h4>Atención</h4>
+                <p>Asesoría personalizada</p>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="location-comments-grid">
+            <div class="location-box">
+                {% include 'Secciones/ubicacion.html' %}
+            </div>
+            <div class="comments-box">
+                {% include 'Secciones/comentarios.html' %}
+            </div>
+        </div>
+
+        <a href="https://wa.me/573204690878" class="btn-contact">
+            Contáctanos por WhatsApp
+        </a>
+
+    </section>
+
+</div>
+
+<!-- Incluir footer del sistema -->
+{% include 'Secciones/footerpag.html' %}
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({behavior: 'smooth', block: 'start'});
+            }
+        });
+    });
+
+    // Intersection Observer para animaciones
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, {threshold: 0.1});
+
+    document.querySelectorAll('.feature-card, .text-card, .image-card').forEach(el => {
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Editar usuario: {{ user_obj.username }}</h2>
+
+  <p>Perfil: <strong>{{ profile }}</strong></p>
+
+  {% if last_reset_password %}
+    <div class="alert alert-info">Contraseña temporal generada: <strong>{{ last_reset_password }}</strong></div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="mb-3">
+      <label class="form-label">Correo</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+    </div>
+    <div class="mb-3 form-check">
+      {{ form.is_active }} <label class="form-check-label">Cuenta activa</label>
+      {{ form.is_active.errors }}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Contraseña nueva (opcional)</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-secondary" href="{% url 'apl_euphoria:usuarios_lista' %}">Volver</a>
+    <a class="btn btn-warning" href="{% url 'apl_euphoria:usuario_reset_password' user_obj.pk %}">Restablecer contraseña (auto)</a>
+    <a class="btn btn-danger" href="{% url 'apl_euphoria:usuario_eliminar' user_obj.pk %}">Eliminar</a>
+  </form>
+</div>
+{% endblock %}

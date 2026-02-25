@@ -1,0 +1,525 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Lista de Usuarios - Euphoria{% endblock %}
+
+{% block content %}
+<!-- CSRF Token oculto para peticiones AJAX -->
+{% csrf_token %}
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="card-title mb-0">Lista de Usuarios</h3>
+
+    {% if perms.apl_euphoria.add_UserRole %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+      <a href="{% url 'apl_euphoria:exportar_usuarios_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
+        <i class="fas fa-file-excel btn-icon"></i>
+        <span class="btn-text">Exportar a Excel</span>
+      </a>
+
+      <a href="{% url 'apl_euphoria:exportar_usuarios_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
+        <i class="fas fa-file-pdf btn-icon"></i>
+        <span class="btn-text">Exportar a PDF</span>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- SOLO FILTROS DE PERFIL Y ESTADO (SIN BÚSQUEDA) -->
+  <div class="card-body bg-light py-3">
+    <form method="get" class="row g-3 align-items-center" id="filtro-form">
+      <!-- Filtro por Perfil/Rol -->
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">Perfil</label>
+        <select name="rol" class="form-select auto-submit">
+          <option value="">Todos los perfiles</option>
+          <option value="ADMIN" {% if request.GET.rol == 'ADMIN' %}selected{% endif %}>Administrador</option>
+          <option value="VENDEDOR" {% if request.GET.rol == 'VENDEDOR' %}selected{% endif %}>Vendedor</option>
+          <option value="CLIENTE" {% if request.GET.rol == 'CLIENTE' %}selected{% endif %}>Cliente</option>
+          <option value="SIN_ROL" {% if request.GET.rol == 'SIN_ROL' %}selected{% endif %}>Sin rol</option>
+        </select>
+      </div>
+
+      <!-- Filtro por Estado -->
+      <div class="col-md-5">
+        <label class="form-label small text-muted mb-1">Estado</label>
+        <select name="estado" class="form-select auto-submit">
+          <option value="">Todos los estados</option>
+          <option value="1" {% if request.GET.estado == '1' %}selected{% endif %}>Activo</option>
+          <option value="0" {% if request.GET.estado == '0' %}selected{% endif %}>Inactivo</option>
+        </select>
+      </div>
+
+      <!-- Botón limpiar -->
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+        <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn btn-secondary w-100">
+          <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-body">
+    <!-- Información de filtros aplicados -->
+    {% if request.GET.rol or request.GET.estado %}
+    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert" style="position: relative;">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <i class="fas fa-filter text-primary me-1"></i>
+          <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+
+          {% if request.GET.rol %}
+          <span class="badge bg-primary">
+            Perfil:
+            {% if request.GET.rol == 'ADMIN' %}Administrador
+            {% elif request.GET.rol == 'VENDEDOR' %}Vendedor
+            {% elif request.GET.rol == 'CLIENTE' %}Cliente
+            {% elif request.GET.rol == 'SIN_ROL' %}Sin rol
+            {% endif %}
+          </span>
+          {% endif %}
+
+          {% if request.GET.estado %}
+          <span class="badge {% if request.GET.estado == '1' %}bg-success{% else %}bg-danger{% endif %}">
+            Estado: {% if request.GET.estado == '1' %}Activo{% else %}Inactivo{% endif %}
+          </span>
+          {% endif %}
+        </div>
+
+        <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+           style="right: 1rem; top: 50%; transform: translateY(-50%);"
+           data-bs-dismiss="alert"
+           aria-label="Close"
+           role="button"
+           tabindex="0"></i>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- TABLA DE USUARIOS - CON BÚSQUEDA DATATABLE -->
+    <div class="table-responsive">
+    <table id="tabla-usuarios" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th></th>
+          <th>ID</th>
+          <th>Usuario</th>
+          <th>Correo</th>
+          <th>Perfil</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<style>
+.auto-submit {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.form-label {
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.card-body.bg-light {
+    padding: 1rem 1.25rem;
+}
+
+.btn-secondary {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-filter-icon {
+    padding: 0.5rem;
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 1.25rem;
+    color: #000;
+    z-index: 10;
+}
+
+.close-filter-icon:hover {
+    opacity: 0.75;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    border-radius: 50px;
+}
+
+/* Estilo para el buscador de DataTables */
+.dataTables_filter {
+    margin-bottom: 1rem;
+    float: right;
+}
+
+.dataTables_filter label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.dataTables_filter input {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    margin-left: 0.5rem;
+    width: 250px;
+}
+
+.dataTables_filter input:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25);
+}
+
+/* Botón + de DataTables */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child:before {
+    top: 50%;
+    left: 5px;
+    height: 20px;
+    width: 20px;
+    margin-top: -10px;
+    display: block;
+    position: absolute;
+    color: white;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 3px #444;
+    content: '+';
+    background-color: #007bff;
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td:first-child:before {
+    content: '-';
+    background-color: #dc3545;
+}
+
+/* Estilos para botones de acciones - IGUAL AL CÓDIGO DE PRODUCTOS */
+.btn-group {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-xs {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+}
+
+/* Tooltips personalizados */
+[data-bs-toggle="tooltip"] {
+    cursor: pointer;
+}
+</style>
+
+<script>
+// Obtener CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!(/^http:.*/.test(settings.url) || /^https:.*/.test(settings.url))) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }
+});
+
+$(document).ready(function () {
+    console.log('=== Inicializando DataTable de Usuarios ===');
+
+    // Obtener parámetros de filtros de la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const filtrosRol = urlParams.get('rol') || '';
+    const filtrosEstado = urlParams.get('estado') || '';
+
+    // INICIALIZAR DATATABLE CON BÚSQUEDA HABILITADA
+    var table = $('#tabla-usuarios').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '{% url "apl_euphoria:usuarios_datatable_json" %}',
+            type: 'GET',
+            data: function(d) {
+                d.rol = filtrosRol;
+                d.estado = filtrosEstado;
+                return d;
+            },
+            dataSrc: function(json) {
+                return json.data;
+            },
+            error: function(xhr, error, thrown) {
+                console.error('Error AJAX:', error);
+            }
+        },
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
+        },
+        columns: [
+            { data: null, defaultContent: '', className: 'control', orderable: false, searchable: false },
+            { data: 0, name: 'id', responsivePriority: 1 },
+            { data: 1, name: 'username', responsivePriority: 2 },
+            { data: 2, name: 'email', responsivePriority: 3 },
+            { data: 3, name: 'perfil', orderable: false, responsivePriority: 4 },
+            { data: 4, name: 'estado', orderable: false, responsivePriority: 5, className: 'text-center' },
+            {
+                data: 5,
+                name: 'acciones',
+                orderable: false,
+                searchable: false,
+                className: 'text-center dt-actions',
+                responsivePriority: 6,
+
+            }
+        ],
+        columnDefs: [
+            { className: 'control', orderable: false, searchable: false, targets: 0 }
+        ],
+        autoWidth: false,
+        searching: true,
+        paging: true,
+        info: true,
+        lengthChange: true,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        pageLength: 8,
+        lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+        order: [[1, 'desc']],
+        language: {
+    sLengthMenu: "Mostrar _MENU_ registros",
+    sZeroRecords: "No se encontraron usuarios",
+    sEmptyTable: "No hay usuarios registrados",
+    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
+    sInfoEmpty: "Mostrando 0 de 0 usuarios",
+    sInfoFiltered: "",
+    sSearch: "Buscar:",
+            oPaginate: {
+                sFirst: "Primero",
+                sLast: "Último",
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
+            }
+        },
+        drawCallback: function(settings) {
+            // ✅ CORREGIDO: INICIALIZAR TOOLTIPS - IGUAL AL CÓDIGO DE PRODUCTOS
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+    });
+
+    // AUTO-SUBMIT para selects (filtros de rol y estado)
+    $('.auto-submit').on('change', function () {
+        $('#filtro-form').submit();
+    });
+
+    // ============ MANEJADORES DE ACCIONES ============
+    $(document).on('click', '.btn-group a[href*="toggle-active"]', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var isActive = $(this).hasClass('btn-success');
+
+        Swal.fire({
+            title: isActive ? '¿Desactivar usuario?' : '¿Activar usuario?',
+            text: isActive ? 'El usuario no podrá iniciar sesión' : 'El usuario podrá iniciar sesión nuevamente',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: isActive ? '#dc3545' : '#28a745',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: isActive ? 'Sí, desactivar' : 'Sí, activar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Estado actualizado',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                            table.ajax.reload(null, false);
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo cambiar el estado del usuario',
+                        });
+                    }
+                });
+            }
+        });
+    });
+
+    // Manejar eliminación
+    $(document).on('click', '.btn-eliminar', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        var username = $(this).data('username');
+
+        Swal.fire({
+            title: '¿Estás seguro?',
+            html: `¿Deseas eliminar al usuario <strong>${username}</strong>?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': csrftoken
+                    },
+                    success: function(response) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Usuario eliminado',
+                            text: response.message,
+                            timer: 2000,
+                            showConfirmButton: false
+                        });
+                        table.ajax.reload(null, false);
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo eliminar el usuario',
+                        });
+                    }
+                });
+            }
+        });
+    });
+
+    // Manejar botón eliminar bloqueado
+    $(document).on('click', '.btn-eliminar-bloqueado', function(e) {
+        e.preventDefault();
+        var username = $(this).data('username');
+        var relaciones = $(this).data('relaciones');
+
+        Swal.fire({
+            icon: 'error',
+            title: '⚠️ No se puede eliminar',
+            html: '<p>El usuario <strong>"' + username + '"</strong> está relacionado con otros registros en el sistema.</p>' +
+                  '<p class="text-muted small">' + relaciones + '</p>' +
+                  '<hr>' +
+                  '<p class="mb-0"><i class="fas fa-info-circle"></i> Puedes desactivar el usuario usando el botón <strong>Cambiar Estado</strong>.</p>',
+            showConfirmButton: true,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#6c757d'
+        });
+    });
+
+    // ============ EXPORTACIÓN CON FILTROS ============
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+
+        var mensajeFiltros = '';
+        if (filtrosRol) {
+            var rolTexto = {
+                'ADMIN': 'Administrador',
+                'VENDEDOR': 'Vendedor',
+                'CLIENTE': 'Cliente',
+                'SIN_ROL': 'Sin rol'
+            }[filtrosRol] || filtrosRol;
+            mensajeFiltros += `Perfil: ${rolTexto}<br>`;
+        }
+        if (filtrosEstado) {
+            mensajeFiltros += `Estado: ${filtrosEstado === '1' ? 'Activo' : 'Inactivo'}<br>`;
+        }
+        if (!mensajeFiltros) {
+            mensajeFiltros = '🌐 <em>Ninguno (todos los usuarios)</em>';
+        }
+
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Exportar a <strong>${format}</strong>?<br><br><strong>🔍 Filtros:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    // Mensajes del sistema
+    {% if messages %}
+        {% for message in messages %}
+            Swal.fire({
+                icon: 'success',
+                title: '{{ message|escapejs }}',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        {% endfor %}
+    {% endif %}
+});
+</script>
+{% endblock %}

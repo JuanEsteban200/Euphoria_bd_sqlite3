@@ -1,10 +1,11 @@
 {% extends "body.html" %}
-
+{% load static %}
 {% load widget_tweaks %}
 
 {% block content %}
+
 <div class="form-container">
-  <h2><i class="fas fa-plus"></i> Editar Cliente </h2>
+  <h2> Editar Cliente </h2>
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -31,7 +32,72 @@
     </div>
   </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Formulario cliente cargado');
+
+        // 1. ASEGURAR QUE TODOS LOS BOTONES FUNCIONEN
+        document.querySelectorAll('button, .btn, input[type="submit"]').forEach(btn => {
+            // Remover cualquier atributo que bloquee
+            btn.removeAttribute('disabled');
+            btn.removeAttribute('readonly');
+
+            // Remover clases problemáticas
+            btn.classList.remove('bg-readonly');
+
+            // Forzar estilos
+            btn.style.pointerEvents = 'auto';
+            btn.style.cursor = 'pointer';
+            btn.style.opacity = '1';
+            btn.style.position = 'relative';
+            btn.style.zIndex = '9999';
+
+            // Debug
+            console.log('Botón preparado:', btn.className);
+        });
+
+        // 2. ESPECÍFICO PARA EL BOTÓN DE GUARDAR
+        const btnGuardar = document.getElementById('btn-guardar-cliente');
+        if (btnGuardar) {
+            console.log('Botón guardar cliente encontrado');
+
+            // Añadir evento de clic para debug
+            btnGuardar.addEventListener('click', function(e) {
+                console.log('✅ Botón GUARDAR clickeado');
+                console.log('Formulario se enviará...');
+            });
+
+            // Estilos adicionales de seguridad
+            btnGuardar.style.cssText += ';pointer-events:auto !important; cursor:pointer !important; z-index:10000 !important;';
+        }
+
+        // 3. MANEJAR EL ENVÍO DEL FORMULARIO
+        const form = document.getElementById('clienteForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                console.log('📤 Formulario cliente enviándose...');
+                // Dejar que se envíe normalmente
+                return true;
+            });
+        }
+
+          // 4. PREVENIR DOBLE CLIC (opcional)
+          let enviando = false;
+          form.addEventListener('submit', function(e) {
+              if (enviando) {
+                  e.preventDefault();
+                  return false;
+              }
+              enviando = true;
+
+
+
+            return true;
+        });
+    });
+    </script>
+
+    {# ⚠️ CARGAR EL CSS DE EDITAR AL FINAL, DESPUÉS DE TODO #}
+    <link rel="stylesheet" href="{% static 'formularioscss/Editar.css' %}">
 {% endblock %}
-
-
-

@@ -1,0 +1,86 @@
+/* ===================== SIDEBAR (responsive, mobile-first safe) ===================== */
+
+/* Variables por defec                            to (pueden ser sobrescritas en otros CSS) */
+:root {
+	--navbar-height: 60px;
+	--sidebar-width: 280px;
+	--sidebar-collapsed-width: 120px;
+	--sidebar-bg: #ffffff;
+}
+
+/* Nota: evitamos aplicar reglas base globales aquí para no sobreescribir
+   estilos de `customs.css` que controlan la apariencia en escritorio.
+   Solo definimos reglas móviles dentro del @media más abajo. */
+
+/* Mobile: asegurar que el sidebar se coloque desde el TOP y cubra la pantalla
+   cuando se abre. No usamos overlay/backdrop — el sidebar aparece por encima. */
+@media (max-width: 767px) {
+	.sidebar {
+		transform: translateX(-100%);
+		box-shadow: 2px 0 12px rgba(0,0,0,0.16);
+		position: fixed;
+		top: 0 !important; /* forzar desde el tope del viewport */
+		left: 0;
+		height: 100vh !important; /* cubrir toda la altura visible */
+		width: var(--sidebar-width);
+		z-index: 3000; /* encima de header y dropdowns (dropdown z-index ~2050) */
+		background-color: var(--sidebar-bg, #1a1a2e);
+		overflow-y: auto;
+		padding-top: 0 !important; /* evitar espacio superior inesperado */
+	}
+
+	/* Estado visible */
+	.sidebar.sidebar-open {
+		transform: translateX(0);
+		top: 0 !important;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	/* Asegurar que elementos internos no introduzcan altura inicial
+	   (por ejemplo, margen superior en .sidebar-header o .logo-container) */
+	.sidebar .sidebar-header,
+	.sidebar .logo-container,
+	.sidebar .search-container {
+		margin-top: 0 !important;
+		padding-top: 0 !important;
+	}
+
+	/* Contenido principal debe ocupar todo el ancho en móvil */
+	.main-content {
+		height: 100% !important;
+		margin-left: 0 !important;
+		width: 100% !important;
+	}
+}
+
+/* Escritorio: comportamiento clásico, margen para el main content */
+@media (min-width: 768px) {
+	.sidebar {
+		transform: none;
+		top: var(--navbar-height);
+		height: calc(100vh - var(--navbar-height));
+		z-index: 1040;
+	}
+
+	.sidebar-collapsed .sidebar {
+		width: var(--sidebar-collapsed-width);
+	}
+
+	.main-content {
+		margin-left: var(--sidebar-width);
+		transition: margin-left 0.28s ease;
+	}
+
+	.sidebar-collapsed .main-content {
+		margin-left: var(--sidebar-collapsed-width);
+	}
+}
+
+/* Modo oscuro: respetar fondo si el sitio aplica .dark-mode */
+.dark-mode .sidebar {
+	background-color: #1a1a2e;
+	border-right-color: #2a2a4e;
+}
+
+/* Fin de sidebar.css */
+

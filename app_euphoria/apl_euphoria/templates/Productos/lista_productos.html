@@ -1,66 +1,783 @@
 {% extends 'body.html' %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}Lista de Productos - Euphoria{% endblock %}
 
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h3 class="card-title mb-0">Tabla de Productos</h3>
-    <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i> Agregar producto
-    </a>
+    <h3 class="card-title mb-0">Lista de Productos</h3>
+
+    {% if perms.apl_euphoria.add_producto %}
+    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+        <a href="{% url 'apl_euphoria:exportar_productos_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
+          <i class="fas fa-file-excel btn-icon"></i>
+          <span class="btn-text">Exportar a Excel</span>
+        </a>
+
+        <a href="{% url 'apl_euphoria:exportar_productos_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
+          <i class="fas fa-file-pdf btn-icon"></i>
+          <span class="btn-text">Exportar a PDF</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'apl_euphoria:producto_crear' %}" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus me-1"></i> Agregar Producto
+        </a>
+    </div>
   </div>
+
+  <!-- SECCIÓN DE FILTROS MEJORADA - CAMBIO 1 Y 2 APLICADOS -->
+  <div class="card-body bg-light py-3">
+    <form method="get" class="row g-3 align-items-center" id="filtro-form">
+      <!-- Filtro por Estado -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Estado</label>
+        <select name="estado" class="form-select auto-submit">
+          <option value="">Todos los estados</option>
+          <option value="A" {% if filtros_actuales.estado == 'A' %}selected{% endif %}>Activos</option>
+          <option value="I" {% if filtros_actuales.estado == 'I' %}selected{% endif %}>Inactivos</option>
+        </select>
+      </div>
+
+      <!-- Filtro por Categoría -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Categoría</label>
+        <select name="categoria" class="form-select auto-submit">
+          <option value="">Todas las categorías</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.id_categoria }}" {% if filtros_actuales.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>
+              {{ categoria.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Filtro por Marca -->
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Marca</label>
+        <select name="marca" class="form-select auto-submit">
+          <option value="">Todas las marcas</option>
+          {% for marca in marcas %}
+            <option value="{{ marca.id_marca }}" {% if filtros_actuales.marca == marca.id_marca|stringformat:"s" %}selected{% endif %}>
+              {{ marca.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Filtro por Stock -->
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">Cantidad</label>
+        <select name="stock_bajo" class="form-select auto-submit">
+          <option value="">Todas las cantidades</option>
+          <option value="bajo" {% if filtros_actuales.stock_bajo == 'bajo' %}selected{% endif %}>Cantidad Baja (≤10)</option>
+          <option value="medio" {% if filtros_actuales.stock_bajo == 'medio' %}selected{% endif %}>Cantidad Media (11-30)</option>
+          <option value="alto" {% if filtros_actuales.stock_bajo == 'alto' %}selected{% endif %}>Cantidad Alta (>30)</option>
+        </select>
+      </div>
+
+      <!-- Botón limpiar - CAMBIO 1 APLICADO -->
+      <div class="col-md-1">
+        <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+        <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
+        <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+        </a>
+      </div>
+    </form>
+  </div>
+
   <div class="card-body">
+    <!-- Información de filtros aplicados - CAMBIO 3 APLICADO -->
+    {% if request.GET %}
+    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <i class="fas fa-filter text-primary me-1"></i>
+          <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+          {% if filtros_actuales.estado %}
+            <span class="badge bg-primary">Estado: {% if filtros_actuales.estado == 'A' %}Activo{% else %}Inactivo{% endif %}</span>
+          {% endif %}
+          {% if filtros_actuales.categoria %}
+            {% for cat in categorias %}
+              {% if cat.id_categoria|stringformat:"s" == filtros_actuales.categoria %}
+                <span class="badge bg-success">Categoría: {{ cat.nombre }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if filtros_actuales.marca %}
+            {% for mar in marcas %}
+              {% if mar.id_marca|stringformat:"s" == filtros_actuales.marca %}
+                <span class="badge bg-warning text-dark">Marca: {{ mar.nombre }}</span>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {% if filtros_actuales.stock_bajo %}
+            <span class="badge bg-info">Stock: {% if filtros_actuales.stock_bajo == 'bajo' %}Bajo{% elif filtros_actuales.stock_bajo == 'medio' %}Medio{% else %}Alto{% endif %}</span>
+          {% endif %}
+        </div>
+        <!-- Ícono FUERA del flex container -->
+    <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+       style="right: 1rem; top: 50%; transform: translateY(-50%);"
+       data-bs-dismiss="alert"
+       aria-label="Close"
+       role="button"
+       tabindex="0"></i>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
-          <th>Id</th>
+          <th></th> <th>Id</th>
           <th>Nombre</th>
           <th>Precio</th>
-          <th>Stock</th>
+          <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
-          <th>Acciones</th>
+          <th class="descripcion-header">Descripción</th>
+          <th>Estado</th>
+          <th>Imagen</th>
+          <th class="dt-actions text-center">Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for producto in productos %}
         <tr>
-          <td>{{ producto.id_producto }}</td>
+          <td class="control"></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
-          <td>{{ producto.stock }}</td>
+          <!-- CAMBIO 4 APLICADO: class="text-center" -->
+          <td class="text-center">
+            <span class="badge {% if producto.cantidades <= 10 %}bg-danger{% elif producto.cantidades <= 30 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ producto.cantidades }}
+            </span>
+          </td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                {{ producto.descripcion_breve|default_if_none:"Sin descripción" }}
+              </div>
+              {% if producto.descripcion_breve and producto.descripcion_breve|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
+          <td class="text-center estado-badge">
+            {% if producto.estado == 'A' %}
+              <span class="badge bg-success">Activo</span>
+            {% else %}
+              <span class="badge bg-warning">Inactivo</span>
+            {% endif %}
+          </td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}" class="btn btn-info btn-sm" title="Editar">
-              <i class='fas fa-edit'></i>
+            {% if producto.imagen|has_image %}
+              <button class="btn btn-outline-info btn-xs btn-ver-imagen"
+                      data-imagen-url="{% secure_image_url producto.imagen %}"
+                      data-nombre-producto="{{ producto.nombre }}"
+                      title="Ver Imagen del Producto">
+                <i class="fas fa-eye"></i>
+              </button>
+            {% else %}
+              <span class="text-muted small">Sin imagen</span>
+            {% endif %}
+          </td>
+          <td class="text-center dt-actions">
+            <!-- Botón de ajustar inventario -->
+            <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.id_producto %}"
+               class="btn btn-primary btn-xs"
+               title="Ajustar Inventario">
+              <i class="fas fa-boxes"></i>
             </a>
-            <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}" class="btn btn-danger btn-sm" title="Eliminar">
-              <i class='far fa-trash-alt'></i>
-            </a> 
+
+            <!-- Botón de historial -->
+            <a href="{% url 'apl_euphoria:producto_historial_inventario' producto.id_producto %}"
+               class="btn btn-info btn-xs"
+               title="Ver Historial de Inventario">
+              <i class="fas fa-history"></i>
+            </a>
+
+            <!-- Acciones existentes -->
+            {% if perms.apl_euphoria.change_producto %}
+            <a href="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
+               class="btn btn-warning btn-xs btn-editar"
+               data-url="{% url 'apl_euphoria:producto_editar' producto.id_producto %}"
+               title="Editar producto">
+              <i class="fas fa-edit"></i>
+            </a>
+
+            {% if producto.estado == 'A' %}
+              <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
+                 class="btn btn-success btn-xs btn-cambiar-estado"
+                 data-nombre="{{ producto.nombre }}"
+                 data-estado="A"
+                 title="Desactivar producto">
+                <i class="fas fa-toggle-on"></i>
+              </a>
+            {% else %}
+              <a href="{% url 'apl_euphoria:producto_cambiar_estado' producto.id_producto %}"
+                 class="btn btn-warning btn-xs btn-cambiar-estado"
+                 data-nombre="{{ producto.nombre }}"
+                 data-estado="I"
+                 title="Activar producto">
+                <i class="fas fa-toggle-off"></i>
+              </a>
+            {% endif %}
+            {% endif %}
+
+            {% if perms.apl_euphoria.delete_producto %}
+              {% if producto.tiene_detalles_venta or producto.tiene_detalles_pedido or producto.tiene_facturas or producto.tiene_compras or producto.tiene_promociones %}
+                <button class="btn btn-secondary btn-eliminar-bloqueado"
+                        data-nombre="{{ producto.nombre }}"
+                        data-relaciones="Este producto tiene registros en: {% if producto.tiene_detalles_venta %}Ventas{% endif %}{% if producto.tiene_detalles_pedido %}, Pedidos{% endif %}{% if producto.tiene_facturas %}, Facturas{% endif %}{% if producto.tiene_compras %}, Compras{% endif %}{% if producto.tiene_promociones %}, Promociones{% endif %}"
+                        title="No se puede eliminar: producto con relaciones activas"
+                        data-bs-toggle="tooltip">
+                  <i class="far fa-trash-alt"></i>
+                </button>
+              {% else %}
+                <a href="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}"
+                   class="btn btn-danger btn-xs btn-eliminar"
+                   data-url="{% url 'apl_euphoria:producto_eliminar' producto.id_producto %}"
+                   title="Eliminar producto">
+                  <i class="far fa-trash-alt"></i>
+                </a>
+              {% endif %}
+            {% endif %}
           </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </div>
 </div>
+
+<!-- Modal imagen -->
+<div class="modal fade" id="imagenModal" tabindex="-1" aria-labelledby="imagenModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-custom-size">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="imagenModalLabel">Visualizar Imagen de Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="" id="imagenProductoModal" class="img-fluid rounded" alt="Imagen del Producto" style="max-height: 80vh; width: auto;">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para ver imágenes del producto con carrusel -->
+<div class="modal fade modal-imagenes" id="modalImagenesProducto" tabindex="-1" aria-labelledby="modalImagenesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalImagenesLabel">Imágenes del Producto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="carousel-imagenes-container" id="carouselImagenes">
+                    <!-- Las imágenes se cargarán dinámicamente aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para el modal de imágenes */
+.modal-imagenes .modal-dialog {
+    max-width: 800px;
+}
+
+.carousel-imagenes-container {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.carousel-imagenes-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+}
+
+.carousel-imagenes-slide.active {
+    display: block;
+}
+
+.carousel-imagenes-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.carousel-imagenes-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #333;
+    transition: all 0.3s;
+    z-index: 10;
+}
+
+.carousel-imagenes-nav:hover {
+    background: white;
+    transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-imagenes-nav.prev {
+    left: 15px;
+}
+
+.carousel-imagenes-nav.next {
+    right: 15px;
+}
+
+.carousel-imagenes-indicators {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.carousel-imagenes-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+}
+
+.carousel-imagenes-indicator.active {
+    background: white;
+    transform: scale(1.2);
+}
+</style>
+
 {% endblock %}
 
 {% block extra_scripts %}
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-$(document).ready(function() {
-    $('#tabla-generica').DataTable({
-        responsive: true,
-        autoWidth: false,
-        language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json',
+$(document).ready(function () {
+    var table = $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
         },
+        columnDefs: [
+            { className: 'control', orderable: false, targets: 0 },
+            { responsivePriority: 1, targets: 2 }, // Nombre (siempre visible)
+
+            { responsivePriority: 2, targets: 3 }, // Precio
+            { responsivePriority: 3, targets: 4 }, // Cantidad
+            { responsivePriority: 4, targets: 8 }, // Estado
+            { responsivePriority: 5, targets: 7 }, // Descripción
+            { responsivePriority: 6, targets: 5 }, // Categoría
+            { responsivePriority: 7, targets: 6 }, // Marca
+            { responsivePriority: 8, targets: 9 }, // Imagen
+            { responsivePriority: 9, targets: 1 }, // ID (se oculta primero)
+            { responsivePriority: 10, targets: -1 }, // Acciones (última columna)
+            { orderable: false, searchable: false, targets: [0, 9, 10] }
+        ],
+        autoWidth: false,
+        scrollX: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+        language: { url: '../../static/json/es-ES.json' }
     });
+
+    // AUTO-SUBMIT MEJORADO - Todos los filtros se aplican automáticamente
+    $('.auto-submit').on('change', function () {
+        $('#filtro-form').submit();
+    });
+
+    // Tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Modal de imagen individual - RESTAURADO
+    $(document).on('click', '.btn-ver-imagen', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const imagenUrl = $(this).data('imagen-url');
+        const nombreProducto = $(this).data('nombre-producto');
+
+        console.log('Ver imagen:', imagenUrl, nombreProducto);
+
+        if (imagenUrl) {
+            $('#imagenProductoModal').attr('src', imagenUrl);
+            $('#imagenModalLabel').text('Imagen de ' + nombreProducto);
+            var modal = new bootstrap.Modal(document.getElementById('imagenModal'));
+            modal.show();
+        } else {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Sin imagen',
+                text: 'Este producto no tiene imagen disponible'
+            });
+        }
+    });
+
+    // Confirmación editar
+    $(document).on('click', '.btn-editar', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Editar Producto',
+            text: '¿Deseas editar este producto?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, editar',
+            cancelButtonText: 'Cancelar'
+        }).then(result => {
+            if (result.isConfirmed) window.location.href = url;
+        });
+    });
+
+    // Confirmación cambiar estado
+    $(document).on('click', '.btn-cambiar-estado', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var nombreProducto = $(this).data('nombre');
+        var estadoActual = $(this).data('estado');
+        var accion = estadoActual === 'A' ? 'desactivar' : 'activar';
+        var icono = estadoActual === 'A' ? 'warning' : 'success';
+        var textoAccion = estadoActual === 'A' ? 'Desactivar' : 'Activar';
+
+        Swal.fire({
+            title: textoAccion + ' Producto',
+            html: '¿Estás seguro de ' + accion + ' el producto <strong>"' + nombreProducto + '"</strong>?',
+            icon: icono,
+            showCancelButton: true,
+            confirmButtonText: 'Sí, ' + accion,
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: estadoActual === 'A' ? '#ffc107' : '#28a745'
+        }).then(result => {
+            if (result.isConfirmed) window.location.href = url;
+        });
+    });
+
+    // Alerta cuando intentan eliminar producto con relaciones
+    $(document).on('click', '.btn-eliminar-bloqueado', function(e) {
+        e.preventDefault();
+        var nombreProducto = $(this).data('nombre');
+        var relaciones = $(this).data('relaciones');
+
+        Swal.fire({
+            icon: 'error',
+            title: '⚠️ No se puede eliminar',
+            html: '<p>El producto <strong>"' + nombreProducto + '"</strong> está relacionado con otros registros en el sistema.</p>' +
+                  '<p class="text-muted small">' + relaciones + '</p>' +
+                  '<hr>' +
+                  '<p class="mb-0"><i class="fas fa-info-circle"></i> Puedes desactivar el producto usando el botón <strong>Cambiar Estado</strong> <i class="fas fa-toggle-on text-warning"></i>.</p>',
+            showConfirmButton: true,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#6c757d'
+        });
+    });
+
+    // Mensajes flash
+    {% if messages %}
+      {% for message in messages %}
+        var messageType = '{% if "error" in message.tags or "⚠️" in message.message %}error{% elif "success" in message.tags or "✓" in message.message %}success{% else %}info{% endif %}';
+
+        Swal.fire({
+            icon: messageType,
+            title: '{{ message|escapejs }}',
+            showConfirmButton: messageType === 'error',
+            confirmButtonText: 'Entendido',
+            timer: messageType === 'success' ? 2000 : undefined,
+            timerProgressBar: messageType === 'success'
+        });
+      {% endfor %}
+    {% endif %}
+
+    // Confirmación de exportación con filtros
+    $(document).on('click', '.export-btn', function(e) {
+        e.preventDefault();
+        var url = $(this).attr('href');
+        var format = $(this).data('format');
+
+        var mensajeFiltros = construirMensajeFiltros();
+
+        Swal.fire({
+            title: '📊 Confirmar Exportación',
+            html: `¿Estás seguro de exportar estos productos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '✅ Sí, exportar',
+            cancelButtonText: '❌ Cancelar',
+            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+
+    function construirMensajeFiltros() {
+        var mensaje = '';
+        if (filtrosActuales.estado) {
+            mensaje += `Estado: ${filtrosActuales.estado === 'A' ? 'Activo' : 'Inactivo'}<br>`;
+        }
+        if (filtrosActuales.categoria) {
+            var cat = categorias.find(c => c.id == filtrosActuales.categoria);
+            mensaje += `Categoría: ${cat ? cat.nombre : filtrosActuales.categoria}<br>`;
+        }
+        if (filtrosActuales.marca) {
+            var mar = marcas.find(m => m.id == filtrosActuales.marca);
+            mensaje += `Marca: ${mar ? mar.nombre : filtrosActuales.marca}<br>`;
+        }
+        if (filtrosActuales.stock_bajo) {
+            var stockTexto = {
+                'bajo': '📉 Stock Bajo (≤10)',
+                'medio': '📊 Stock Medio (11-30)',
+                'alto': '📈 Stock Alto (>30)'
+            }[filtrosActuales.stock_bajo] || filtrosActuales.stock_bajo;
+            mensaje += `📦 ${stockTexto}<br>`;
+        }
+        if (!mensaje) {
+            mensaje = '🌐 <em>Ninguno (todos los productos)</em>';
+        }
+        return mensaje;
+    }
 });
 </script>
+
+<!-- Datos para JavaScript -->
+<script>
+    var filtrosActuales = {
+        estado: '{{ filtros_actuales.estado }}',
+        categoria: '{{ filtros_actuales.categoria }}',
+        marca: '{{ filtros_actuales.marca }}',
+        stock_bajo: '{{ filtros_actuales.stock_bajo }}'
+    };
+    var categorias = [
+        {% for cat in categorias %}
+            {id: '{{ cat.id_categoria }}', nombre: '{{ cat.nombre }}'},
+        {% endfor %}
+    ];
+    var marcas = [
+        {% for mar in marcas %}
+            {id: '{{ mar.id_marca }}', nombre: '{{ mar.nombre }}'},
+        {% endfor %}
+    ];
+</script>
+
+<script>
+// SCRIPT DEL CARRUSEL - Solo para el modal de carrusel (btn-ver-imagenes)
+// Este es independiente del botón de ver imagen individual
+
+let imagenesActuales = [];
+let slideActualImagenes = 0;
+let intervaloImagenes = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const botonesVerCarrusel = document.querySelectorAll('.btn-ver-imagenes');
+    const modalElement = document.getElementById('modalImagenesProducto');
+
+    if (!modalElement || botonesVerCarrusel.length === 0) {
+        console.log('ℹ️ Modal de carrusel o botones no encontrados');
+        return;
+    }
+
+    botonesVerCarrusel.forEach((boton) => {
+        boton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productoNombre = this.dataset.productoNombre || 'Producto sin nombre';
+            const imagen1 = this.dataset.imagen;
+            const imagen2 = this.dataset.imagen2;
+            const imagen3 = this.dataset.imagen3;
+
+            imagenesActuales = [];
+            if (imagen1 && imagen1.trim() !== '' && imagen1 !== 'undefined') {
+                imagenesActuales.push(imagen1);
+            }
+            if (imagen2 && imagen2.trim() !== '' && imagen2 !== 'undefined') {
+                imagenesActuales.push(imagen2);
+            }
+            if (imagen3 && imagen3.trim() !== '' && imagen3 !== 'undefined') {
+                imagenesActuales.push(imagen3);
+            }
+
+            if (imagenesActuales.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Sin imágenes',
+                    text: 'Este producto no tiene imágenes disponibles',
+                    confirmButtonText: 'Entendido'
+                });
+                return;
+            }
+
+            const modalLabel = document.getElementById('modalImagenesLabel');
+            if (modalLabel) {
+                modalLabel.textContent = `Imágenes de: ${productoNombre}`;
+            }
+
+            crearCarruselImagenes();
+
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+
+            setTimeout(() => {
+                iniciarRotacionImagenes();
+            }, 500);
+        });
+    });
+
+    if (modalElement) {
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            detenerRotacionImagenes();
+        });
+
+        modalElement.addEventListener('mouseenter', detenerRotacionImagenes);
+        modalElement.addEventListener('mouseleave', iniciarRotacionImagenes);
+    }
+});
+
+function crearCarruselImagenes() {
+    const container = document.getElementById('carouselImagenes');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    imagenesActuales.forEach((imagen, index) => {
+        const slide = document.createElement('div');
+        slide.className = 'carousel-imagenes-slide' + (index === 0 ? ' active' : '');
+
+        const img = document.createElement('img');
+        img.src = imagen;
+        img.alt = `Imagen ${index + 1}`;
+        img.onerror = function() {
+            this.src = '{% static "img/no-image.png" %}';
+        };
+
+        slide.appendChild(img);
+        container.appendChild(slide);
+    });
+
+    if (imagenesActuales.length > 1) {
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'carousel-imagenes-nav prev';
+        btnPrev.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        btnPrev.onclick = () => cambiarSlideImagenes(-1);
+        container.appendChild(btnPrev);
+
+        const btnNext = document.createElement('button');
+        btnNext.className = 'carousel-imagenes-nav next';
+        btnNext.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        btnNext.onclick = () => cambiarSlideImagenes(1);
+        container.appendChild(btnNext);
+
+        const indicatorsDiv = document.createElement('div');
+        indicatorsDiv.className = 'carousel-imagenes-indicators';
+        imagenesActuales.forEach((_, index) => {
+            const indicator = document.createElement('span');
+            indicator.className = 'carousel-imagenes-indicator' + (index === 0 ? ' active' : '');
+            indicator.onclick = () => irASlideImagenes(index);
+            indicatorsDiv.appendChild(indicator);
+        });
+        container.appendChild(indicatorsDiv);
+    }
+
+    slideActualImagenes = 0;
+}
+
+function mostrarSlideImagenes(n) {
+    const slides = document.querySelectorAll('.carousel-imagenes-slide');
+    const indicators = document.querySelectorAll('.carousel-imagenes-indicator');
+
+    if (n >= imagenesActuales.length) {
+        slideActualImagenes = 0;
+    } else if (n < 0) {
+        slideActualImagenes = imagenesActuales.length - 1;
+    } else {
+        slideActualImagenes = n;
+    }
+
+    slides.forEach(slide => slide.classList.remove('active'));
+    indicators.forEach(indicator => indicator.classList.remove('active'));
+
+    if (slides[slideActualImagenes]) {
+        slides[slideActualImagenes].classList.add('active');
+    }
+    if (indicators[slideActualImagenes]) {
+        indicators[slideActualImagenes].classList.add('active');
+    }
+}
+
+function cambiarSlideImagenes(direccion) {
+    detenerRotacionImagenes();
+    mostrarSlideImagenes(slideActualImagenes + direccion);
+    iniciarRotacionImagenes();
+}
+
+function irASlideImagenes(n) {
+    detenerRotacionImagenes();
+    mostrarSlideImagenes(n);
+    iniciarRotacionImagenes();
+}
+
+function siguienteSlideAutomaticoImagenes() {
+    mostrarSlideImagenes(slideActualImagenes + 1);
+}
+
+function iniciarRotacionImagenes() {
+    if (imagenesActuales.length > 1) {
+        intervaloImagenes = setInterval(siguienteSlideAutomaticoImagenes, 3000);
+    }
+}
+
+function detenerRotacionImagenes() {
+    if (intervaloImagenes) {
+        clearInterval(intervaloImagenes);
+        intervaloImagenes = null;
+    }
+}
+</script>
+
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}
+
+

@@ -1,0 +1,1327 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Gestión de respaldos - Euphoria{% endblock %}
+
+
+{% block content %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">🔐 Gestión de Copias de Seguridad (ENCRIPTADAS)</h3>
+            <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+                <button id="btn-crear-respaldo" class="btn btn-crear-respaldo btn-responsive">
+                    <i class="fas fa-database btn-icon"></i> Crear respaldo
+                </button>
+                <button id="btn-subir-respaldo" class="btn btn-primary btn-responsive" data-bs-toggle="modal"
+                        data-bs-target="#modalSubirBackup">
+                    <i class="fas fa-upload btn-icon"></i> Subir respaldo
+                </button>
+                <a href="{% url 'apl_euphoria:respaldo_limpiar' %}"
+                   class="btn btn-limpiar-antiguos btn-responsive"
+                   onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
+                    <i class="fas fa-broom btn-icon"></i> Limpiar antiguos
+                </a>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE FILTROS MEJORADA -->
+        <div class="card-body bg-light py-3">
+            <form method="get" class="row g-3 align-items-center" id="filtro-form">
+                <!-- Filtro por Estado -->
+                <div class="col-md-3">
+                    <label class="form-label small text-muted mb-1">Estado</label>
+                    <select name="estado" class="form-select auto-submit">
+                        <option value="">Todos los estados</option>
+                        <option value="P" {% if request.GET.estado == 'P' %}selected{% endif %}>Pendiente</option>
+                        <option value="C" {% if request.GET.estado == 'C' %}selected{% endif %}>Completado</option>
+                        <option value="F" {% if request.GET.estado == 'F' %}selected{% endif %}>Fallido</option>
+                        <option value="R" {% if request.GET.estado == 'R' %}selected{% endif %}>Restaurado</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Tipo -->
+                <div class="col-md-2">
+                    <label class="form-label small text-muted mb-1">Tipo</label>
+                    <select name="tipo" class="form-select auto-submit">
+                        <option value="">Todos los tipos</option>
+                        <option value="M" {% if request.GET.tipo == 'M' %}selected{% endif %}>Manual</option>
+                        <option value="A" {% if request.GET.tipo == 'A' %}selected{% endif %}>Automático</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Origen -->
+                <div class="col-md-2">
+                    <label class="form-label small text-muted mb-1">Origen</label>
+                    <select name="origen" class="form-select auto-submit">
+                        <option value="">Todos los orígenes</option>
+                        <option value="C" {% if request.GET.origen == 'C' %}selected{% endif %}>Creado</option>
+                        <option value="S" {% if request.GET.origen == 'S' %}selected{% endif %}>Subido</option>
+                    </select>
+                </div>
+
+                <!-- Fecha Desde -->
+                <div class="col-md-2">
+                    <label class="form-label small text-muted mb-1">Fecha Desde</label>
+                    <input type="date" name="desde" class="form-control auto-submit" value="{{ request.GET.desde }}">
+                </div>
+
+                <!-- Fecha Hasta -->
+                <div class="col-md-2">
+                    <label class="form-label small text-muted mb-1">Fecha Hasta</label>
+                    <input type="date" name="hasta" class="form-control auto-submit" value="{{ request.GET.hasta }}">
+                </div>
+
+                <!-- Botón Limpiar -->
+                <div class="col-md-1">
+                    <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+                    <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary w-100"
+                       style="background-color: #6c757d; border-color: #6c757d;">
+                        <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-body">
+            <!-- Información de filtros aplicados -->
+            {% if request.GET %}
+                <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <i class="fas fa-filter text-primary me-1"></i>
+                            <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+                            {% if request.GET.estado %}
+                                <span class="badge bg-primary">Estado: {% if request.GET.estado == 'P' %}
+                                    Pendiente{% elif request.GET.estado == 'C' %}Completado{% elif request.GET.estado == 'R' %}Restaurado{% else %}
+                                    Fallido{% endif %}</span>
+                            {% endif %}
+                            {% if request.GET.tipo %}
+                                <span class="badge bg-info">Tipo: {% if request.GET.tipo == 'M' %}Manual{% else %}
+                                    Automático{% endif %}</span>
+                            {% endif %}
+                            {% if request.GET.origen %}
+                                <span class="badge bg-success">Origen: {% if request.GET.origen == 'C' %}
+                                    Creado{% else %}Subido{% endif %}</span>
+                            {% endif %}
+                            {% if request.GET.desde %}
+                                <span class="badge bg-warning text-dark">Desde: {{ request.GET.desde }}</span>
+                            {% endif %}
+                            {% if request.GET.hasta %}
+                                <span class="badge bg-warning text-dark">Hasta: {{ request.GET.hasta }}</span>
+                            {% endif %}
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Estadísticas -->
+            <div class="row mb-4">
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-database fa-2x text-primary mb-2"></i>
+                            <h5 class="card-title mb-0">{{ total_respaldos }}</h5>
+                            <p class="card-text text-muted small">Total de Respaldos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-dark">
+                        <div class="card-body text-center">
+                            <i class="fas fa-code-branch fa-2x text-dark mb-2"></i>
+                            <h5 class="card-title mb-0">v{{ ultima_version }}</h5>
+                            <p class="card-text text-muted small">Última Versión</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h5 class="card-title mb-0">{{ respaldos_completados }}</h5>
+                            <p class="card-text text-muted small">Completados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <i class="fas fa-history fa-2x text-warning mb-2"></i>
+                            <h5 class="card-title mb-0">{{ respaldos_restaurados }}</h5>
+                            <p class="card-text text-muted small">Restaurados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt fa-2x text-info mb-2"></i>
+                            <h5 class="card-title mb-0">{{ respaldos_validados }}</h5>
+                            <p class="card-text text-muted small">Validados</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-6 mb-3">
+                    <div class="card border-secondary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-hdd fa-2x text-secondary mb-2"></i>
+                            <h5 class="card-title mb-0">{{ espacio_total_mb }} MB</h5>
+                            <p class="card-text text-muted small">Espacio Utilizado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de respaldos -->
+            <div class="table-responsive">
+                <table id="tabla-respaldos" class="table table-bordered table-striped dt-responsive nowrap"
+                       style="width:100%">
+                    <thead>
+                    <tr>
+                        <th></th>
+                        <th>ID</th>
+                        <th>Versión</th>
+                        <th>Nombre Archivo</th>
+                        <th>Fecha Creación</th>
+                        <th>Tamaño (MB)</th>
+                        <th>Estado</th>
+                        <th>Tipo</th>
+                        <th>Origen</th>
+                        <th>Usuario</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for respaldo in respaldos %}
+                        <tr data-respaldo-id="{{ respaldo.id_respaldo }}">
+                            <td></td>
+                            <td>{{ respaldo.id_respaldo }}</td>
+                            <td>
+                                <span class="badge bg-dark">v{{ respaldo.version }}</span>
+                                {% if respaldo.encriptado %}
+                                    <span class="badge bg-warning text-dark" title="Encriptado con AES-256">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                {% endif %}
+                                {# Campo 'validado' removido en migración 0004 #}
+                            </td>
+                            <td class="nombre-archivo-column">
+                                <i class="fas fa-file-archive text-info me-1"></i>
+                                <span class="nombre-archivo-text" title="{{ respaldo.nombre_archivo }}">
+                                {{ respaldo.nombre_archivo }}
+                            </span>
+                                {% if respaldo.django_version %}
+                                    <br><small class="text-muted">Django {{ respaldo.django_version }}</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ respaldo.fecha_creacion|date:"d/m/Y H:i:s" }}</td>
+                            <td>
+                                {% if respaldo.tamanio_mb %}
+                                    {{ respaldo.tamanio_mb }} MB
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if respaldo.estado == 'C' %}
+                                    <span class="badge bg-success">Completado</span>
+                                {% elif respaldo.estado == 'P' %}
+                                    <span class="badge bg-warning">Pendiente</span>
+                                {% elif respaldo.estado == 'F' %}
+                                    <span class="badge bg-danger">Fallido</span>
+                                {% elif respaldo.estado == 'R' %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-check-circle"></i> Restaurado
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if respaldo.tipo == 'M' %}
+                                    <span class="badge bg-primary">Manual</span>
+                                {% else %}
+                                    <span class="badge bg-info">Automático</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if respaldo.origen == 'C' %}
+                                    <span class="badge bg-secondary">
+                                    <i class="fas fa-database"></i> Creado
+                                </span>
+                                {% elif respaldo.origen == 'S' %}
+                                    <span class="badge bg-success">
+                                    <i class="fas fa-upload"></i> Subido
+                                </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if respaldo.usuario %}
+                                    {{ respaldo.usuario.nombre }}
+                                {% else %}
+                                    Sistema
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if respaldo.descripcion %}
+                                    {{ respaldo.descripcion|truncatewords:10 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if respaldo.estado == 'C' %}
+                                    <button class="btn btn-info btn-xs btn-descargar"
+                                            data-respaldo-id="{{ respaldo.id_respaldo }}"
+                                            data-respaldo-nombre="{{ respaldo.nombre_archivo }}"
+                                            data-respaldo-url="{% url 'apl_euphoria:respaldo_descargar' respaldo.id_respaldo %}"
+                                            title="Descargar">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="btn btn-success btn-xs btn-restaurar"
+                                            data-respaldo-id="{{ respaldo.id_respaldo }}"
+                                            data-respaldo-nombre="{{ respaldo.nombre_archivo }}"
+                                            data-respaldo-url="{% url 'apl_euphoria:respaldo_restaurar' respaldo.id_respaldo %}"
+                                            title="Validar y Restaurar">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                {% endif %}
+                                <button class="btn btn-danger btn-xs btn-eliminar"
+                                        data-respaldo-id="{{ respaldo.id_respaldo }}"
+                                        data-respaldo-nombre="{{ respaldo.nombre_archivo }}"
+                                        title="Eliminar">
+                                    <i class="far fa-trash-alt"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div><!-- Cierre de table-responsive -->
+        </div><!-- Cierre de card-body -->
+    </div><!-- Cierre de card -->
+
+    <!-- Modal para Subir Respaldo ENCRIPTADO -->
+    <div class="modal fade" id="modalSubirBackup" tabindex="-1" aria-labelledby="modalSubirBackupLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalSubirBackupLabel">
+                        <i class="fas fa-lock me-2"></i>Subir Copia de Seguridad ENCRIPTADA
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'apl_euphoria:respaldo_subir' %}" enctype="multipart/form-data"
+                      id="formSubirBackup">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>⚠️ IMPORTANTE:</strong> Solo puede subir archivos <strong>ENCRIPTADOS con
+                            AES-256</strong>
+                            descargados del sistema (extensión <code>.encrypted</code>)
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="archivo_respaldo" class="form-label">
+                                <i class="fas fa-file-archive"></i> Archivo de respaldo ENCRIPTADO
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" class="form-control" id="archivo_respaldo" name="archivo_respaldo" required>
+                            <div class="form-text">
+                                <strong>Seleccione el archivo .encrypted que descargó del sistema.</strong><br>
+                                Si no puede ver el archivo, seleccione "Todos los archivos (*.*)" en el selector.<br>
+                                Tamaño máximo: 500MB
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password_desencriptacion" class="form-label">
+                                <i class="fas fa-key"></i> Contraseña de Desencriptación
+                                <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" class="form-control" id="password_desencriptacion"
+                                       name="password_desencriptacion"
+                                       placeholder="Ingrese la contraseña proporcionada al descargar"
+                                       required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="form-text text-danger">
+                                <i class="fas fa-info-circle me-1"></i>
+                                <strong>Contraseña: EuphoriaBackup2026!Secure#</strong>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">
+                                <i class="fas fa-comment"></i> Descripción (Opcional)
+                            </label>
+                            <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
+                                      placeholder="Ej: Respaldo antes de actualización del sistema"></textarea>
+                            <div class="form-text">Agregue una descripción para identificar este respaldo</div>
+                        </div>
+
+
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Proceso:</strong>
+                            <ol class="mb-0 mt-2">
+                                <li>El archivo será desencriptado automáticamente</li>
+                                <li>Se validará que sea un dump SQL válido</li>
+                                <li>Se calculará el hash de integridad</li>
+                                <li>Se almacenará en el sistema</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-1"></i>Subir y Desencriptar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword')?.addEventListener('click', function () {
+            const passwordInput = document.getElementById('password_desencriptacion');
+            const icon = this.querySelector('i');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    </script>
+{% endblock %}
+{% block extra_scripts %}
+    <!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
+
+    <style>
+        /* === ESTILOS BASE DE BOTONES === */
+        /* Botón Crear Backup */
+        .btn-crear-respaldo {
+            border: none;
+            color: #fff;
+            background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%);
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0.6em 1.5em;
+            transition: scale 0.2s ease;
+        }
+
+        .btn-crear-respaldo:hover {
+            scale: 1.05;
+            color: #fff;
+        }
+
+        .btn-crear-respaldo:active {
+            scale: 0.95;
+        }
+
+        /* Botón Limpiar Antiguos */
+        .btn-limpiar-antiguos {
+            border: none;
+            color: #fff;
+            background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%);
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 0.6em 1.5em;
+            transition: scale 0.2s ease;
+        }
+
+        .btn-limpiar-antiguos:hover {
+            scale: 1.05;
+            color: #fff;
+        }
+
+        .btn-limpiar-antiguos:active {
+            scale: 0.95;
+        }
+
+        /* === ESTILOS RESPONSIVE PARA BOTONES DE ACCIÓN === */
+        .action-buttons {
+            gap: 10px;
+        }
+
+        .btn-responsive {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .btn-responsive .btn-icon {
+            margin-right: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-responsive .btn-text {
+            display: inline;
+        }
+
+        /* === ESTADÍSTICAS === */
+        .card.border-primary,
+        .card.border-success,
+        .card.border-warning,
+        .card.border-info {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card.border-primary:hover,
+        .card.border-success:hover,
+        .card.border-warning:hover,
+        .card.border-info:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nombre-archivo-column {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* === CONTROL DE EXPANSIÓN DATATABLES === */
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty {
+            cursor: default !important;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > td:first-child:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr[role="row"] > th:first-child:before {
+            background-color: #28a745;
+            border-radius: 3px;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+            top: 50%;
+            transform: translateY(-50%);
+            line-height: 1;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td:first-child:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th:first-child:before {
+            background-color: #dc3545;
+        }
+
+        /* Mejorar visualización de acciones */
+        .text-center .btn {
+            margin: 2px;
+        }
+
+        /* === TABLA RESPONSIVE === */
+        .table-responsive {
+            overflow-x: visible !important;
+            -webkit-overflow-scrolling: auto;
+        }
+
+        /* Asegurar que la tabla se ajuste correctamente */
+        #tabla-respaldos {
+            width: 100% !important;
+            table-layout: auto;
+        }
+
+        /* Control de columnas responsive */
+        table.dataTable tbody td,
+        table.dataTable thead th {
+            white-space: normal;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* Forzar que el contenedor no limite el ancho */
+        .card-body {
+            overflow: visible !important;
+        }
+
+        /* Evitar que las columnas se corten al redimensionar */
+        table.dataTable {
+            border-collapse: collapse !important;
+        }
+
+        /* Estilos para el botón de expansión (+) en responsive */
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
+            background-color: #28a745;
+            border: 2px solid #28a745;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgb(250, 246, 246);
+            transition: all 0.3s ease;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:hover:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:hover:before {
+            background-color: #218838;
+            border-color: #218838;
+            transform: scale(1.1);
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before {
+            background-color: #dc3545;
+            border: 2px solid #dc3545;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:hover:before,
+        table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:hover:before {
+            background-color: #c82333;
+            border-color: #c82333;
+            transform: scale(1.1);
+        }
+
+        /* Asegurar que la primera columna (control) sea visible en móvil */
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child {
+            position: relative;
+            padding-left: 30px;
+            cursor: pointer;
+        }
+
+        /* Contenido expandido en móvil */
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.child,
+        table.dataTable.dtr-inline.collapsed > tbody > tr > th.child {
+            padding: 15px;
+            background-color: #f8f9fa;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.child ul.dtr-details > li {
+            border-bottom: 1px solid #dee2e6;
+            padding: 8px 0;
+        }
+
+        table.dataTable.dtr-inline.collapsed > tbody > tr > td.child ul.dtr-details > li:last-child {
+            border-bottom: none;
+        }
+
+        /* === RESPONSIVIDAD PARA TABLETS (hasta 992px) === */
+        @media screen and (max-width: 992px) {
+            .card-header h3 {
+                font-size: 1.3rem;
+            }
+
+            .action-buttons {
+                gap: 8px;
+            }
+
+            .btn-responsive {
+                font-size: 13px;
+                padding: 0.5em 1.2em;
+            }
+
+            .btn-responsive .btn-icon {
+                font-size: 0.95rem;
+            }
+
+            /* Estadísticas más compactas */
+            .card-body h5 {
+                font-size: 1.2rem;
+            }
+
+            .card-text.small {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* === RESPONSIVIDAD PARA MÓVILES (hasta 768px) === */
+        @media screen and (max-width: 768px) {
+            /* Header responsivo */
+            .card-header {
+                padding: 1rem;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+
+            .card-header h3 {
+                font-size: 1.2rem;
+                text-align: center;
+                width: 100%;
+                margin-bottom: 1rem !important;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: center !important;
+                margin-left: 0 !important;
+                gap: 6px;
+            }
+
+            /* Botones responsive - Solo iconos en móviles */
+            .btn-responsive .btn-text {
+                display: none;
+            }
+
+            .btn-responsive {
+                padding: 0.5em;
+                min-width: 42px;
+                justify-content: center;
+            }
+
+            .btn-responsive .btn-icon {
+                margin-right: 0;
+                font-size: 1.1rem;
+            }
+
+            /* Filtros responsivos */
+            .col-md-3,
+            .col-md-2,
+            .col-md-1 {
+                margin-bottom: 0.5rem;
+            }
+
+            /* Estadísticas en móvil */
+            .col-sm-6 {
+                margin-bottom: 1rem;
+            }
+
+            .card.border-primary .card-body,
+            .card.border-success .card-body,
+            .card.border-warning .card-body,
+            .card.border-info .card-body {
+                padding: 0.8rem;
+            }
+
+            .card-body .fa-2x {
+                font-size: 1.5rem !important;
+            }
+
+            .card-body h5 {
+                font-size: 1.1rem;
+            }
+
+            /* Tabla en móvil */
+            .nombre-archivo-column {
+                max-width: 200px;
+            }
+
+            /* Ajustar botones de acción en tabla */
+            .btn-xs {
+                padding: 0.25rem 0.4rem;
+                font-size: 0.75rem;
+            }
+
+            /* Badges en móvil */
+            .badge {
+                font-size: 0.7rem;
+                padding: 0.3em 0.5em;
+            }
+
+            /* Alert de filtros */
+            .alert-light {
+                font-size: 0.85rem;
+                padding: 0.5rem;
+            }
+
+            .alert-light .badge {
+                font-size: 0.65rem;
+                margin: 2px;
+            }
+        }
+
+        /* === RESPONSIVIDAD EXTREMA PARA MÓVILES PEQUEÑOS (hasta 480px) === */
+        @media screen and (max-width: 480px) {
+            .card-header h3 {
+                font-size: 1rem;
+            }
+
+            .btn-responsive {
+                font-size: 11px;
+                padding: 0.4em;
+                min-width: 38px;
+            }
+
+            .btn-responsive .btn-icon {
+                font-size: 1rem;
+            }
+
+            /* Estadísticas apiladas */
+            .row.mb-4 {
+                margin-bottom: 1rem !important;
+            }
+
+            .col-sm-6 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
+            /* Tabla muy compacta */
+            .nombre-archivo-column {
+                max-width: 150px;
+                font-size: 0.8rem;
+            }
+
+            .btn-xs {
+                padding: 0.2rem 0.3rem;
+                font-size: 0.7rem;
+            }
+
+            /* Modal más compacto */
+            .modal-dialog {
+                margin: 0.5rem;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .modal-header h5 {
+                font-size: 1rem;
+            }
+        }
+
+        /* === MEJORAS GENERALES === */
+        /* Transiciones suaves */
+        .card, .btn, .badge, .alert {
+            transition: all 0.3s ease;
+        }
+
+        /* Tooltips mejorados */
+        [title] {
+            cursor: help;
+        }
+
+        /* Mejorar legibilidad en pantallas pequeñas */
+        @media screen and (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+
+            .form-label {
+                font-size: 0.85rem;
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* === ANIMACIONES === */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Hover mejorado para filas de tabla */
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.01);
+        }
+
+
+    </style>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Inicializar DataTable con configuración mejorada
+            var table = $('#tabla-respaldos').DataTable({
+                responsive: {
+                    details: {
+                        type: 'column',
+                        target: 0
+                    },
+                    breakpoints: [
+                        {name: 'desktop', width: Infinity},
+                        {name: 'tablet-l', width: 1024},
+                        {name: 'tablet-p', width: 768},
+                        {name: 'mobile-l', width: 480},
+                        {name: 'mobile-p', width: 320}
+                    ]
+                },
+                columnDefs: [
+                    {
+                        className: 'control',
+                        orderable: false,
+                        targets: 0,
+                        responsivePriority: 1
+                    },
+                    {
+                        responsivePriority: 1,
+                        targets: [1, 2, 10] // ID, Nombre archivo, Acciones (siempre visibles)
+                    },
+                    {
+                        responsivePriority: 2,
+                        targets: 3 // Fecha de creación
+                    },
+                    {
+                        responsivePriority: 3,
+                        targets: [5, 6] // Estado y Tipo
+                    },
+                    {
+                        responsivePriority: 4,
+                        targets: [4, 7, 8, 9] // Tamaño, Origen, Usuario, Descripción (se ocultan primero)
+                    },
+                    {
+                        orderable: false,
+                        searchable: false,
+                        targets: -1 // Columna de acciones no ordenable
+                    }
+                ],
+                autoWidth: false,
+                dom: '<"top"lf>rt<"bottom"ip><"clear">',
+                order: [[3, 'desc']], // Ordenar por fecha descendente
+                lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+                language: {
+                    url: '{% static "json/es-ES.json" %}',
+                    sProcessing: "Procesando...",
+                    sZeroRecords: "No se encontraron respaldos",
+                    sEmptyTable: "No hay respaldos disponibles",
+                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ respaldos",
+                    sInfoEmpty: "Mostrando 0 de 0 respaldos",
+                    sInfoFiltered: "(filtrado de _MAX_ respaldos totales)",
+                    sSearch: "Buscar:",
+                    oPaginate: {
+                        sFirst: "Primero",
+                        sLast: "Último",
+                        sNext: "Siguiente",
+                        sPrevious: "Anterior"
+                    }
+                }
+            });
+
+            // Redimensionar DataTable cuando cambia el tamaño de la ventana
+            let resizeTimer;
+            let lastWidth = $(window).width();
+
+            $(window).on('resize', function () {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () {
+                    const currentWidth = $(window).width();
+
+                    // Detectar cambio significativo (por ejemplo, de móvil a escritorio o viceversa)
+                    if (Math.abs(currentWidth - lastWidth) > 50) {
+                        table.columns.adjust().responsive.recalc();
+                        lastWidth = currentWidth;
+                    }
+                }, 250);
+            });
+
+            // Forzar ajuste inicial después de cargar completamente
+            $(window).on('load', function () {
+                setTimeout(function () {
+                    table.columns.adjust().responsive.recalc();
+                }, 300);
+            });
+
+            // Forzar ajuste inmediato
+            setTimeout(function () {
+                table.columns.adjust().responsive.recalc();
+            }, 100);
+
+            // Ajustar cuando se complete el dibujo de la tabla
+            table.on('draw.dt', function () {
+                setTimeout(function () {
+                    table.columns.adjust();
+                }, 50);
+            });
+
+            // Auto-submit en filtros
+            $('.auto-submit').on('change', function () {
+                $('#filtro-form').submit();
+            });
+
+            // Validar archivo antes de subir
+            $('#archivo_respaldo').on('change', function () {
+                const archivo = this.files[0];
+                if (archivo) {
+                    // Validar extensión - aceptar archivos encriptados
+                    const nombreLower = archivo.name.toLowerCase();
+                    const esEncriptado = nombreLower.endsWith('.encrypted') ||
+                        nombreLower.endsWith('.enc') ||
+                        nombreLower.includes('backup_encrypted');
+
+                    if (!esEncriptado) {
+                        Swal.fire({
+                            title: 'Advertencia',
+                            html: `
+                                <div class="text-start">
+                                    <p>El archivo seleccionado no parece ser un respaldo encriptado.</p>
+                                    <div class="alert alert-info mb-0">
+                                        <i class="fas fa-info-circle"></i>
+                                        <strong>Archivos aceptados:</strong>
+                                        <ul class="mb-0 mt-2">
+                                            <li>.encrypted (archivos encriptados del sistema)</li>
+                                            <li>.enc (archivos encriptados)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            `,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Continuar de todos modos',
+                            cancelButtonText: 'Cancelar'
+                        }).then((result) => {
+                            if (!result.isConfirmed) {
+                                this.value = '';
+                            }
+                        });
+                    }
+
+                    // Validar tamaño (500MB)
+                    const maxSize = 500 * 1024 * 1024;
+                    if (archivo.size > maxSize) {
+                        Swal.fire({
+                            title: 'Archivo muy grande',
+                            text: 'El archivo no puede superar los 500MB',
+                            icon: 'error',
+                            confirmButtonText: 'Aceptar'
+                        });
+                        this.value = '';
+                        return;
+                    }
+
+                    // Mostrar tamaño del archivo
+                    const sizeMB = (archivo.size / (1024 * 1024)).toFixed(2);
+                    console.log(`Archivo seleccionado: ${archivo.name} (${sizeMB} MB)`);
+                }
+            });
+
+            // Manejar envío del formulario de subir
+            $('#formSubirBackup').on('submit', function (e) {
+                e.preventDefault();
+
+                const formData = new FormData(this);
+                const archivo = $('#archivo_respaldo')[0].files[0];
+
+                if (!archivo) {
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Debe seleccionar un archivo',
+                        icon: 'error',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+
+                // Mostrar progreso
+                Swal.fire({
+                    title: 'Subiendo respaldo...',
+                    html: 'Por favor espere, esto puede tomar algunos minutos.<br><b></b>',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Enviar formulario
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        $('#modalSubirBackup').modal('hide');
+                        Swal.fire({
+                            title: '¡Éxito!',
+                            text: 'La copia de seguridad se ha subido correctamente',
+                            icon: 'success',
+                            confirmButtonText: 'Aceptar'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function (xhr) {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'Error al subir la copia de seguridad',
+                            icon: 'error',
+                            confirmButtonText: 'Aceptar'
+                        });
+                    }
+                });
+            });
+
+            // Limpiar formulario al cerrar modal
+            $('#modalSubirBackup').on('hidden.bs.modal', function () {
+                $('#formSubirBackup')[0].reset();
+            });
+
+            // Crear backup
+            $('#btn-crear-respaldo').on('click', function () {
+                const btn = $(this);
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Creando...');
+
+                $.ajax({
+                    url: '{% url "apl_euphoria:respaldo_crear" %}',
+                    type: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        Swal.fire({
+                            title: '¡Éxito!',
+                            text: response ? response.message : 'La copia de seguridad se ha creado correctamente',
+                            icon: 'success',
+                            confirmButtonText: 'Aceptar'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire({
+                            title: 'Error',
+                            text: response ? response.message : 'Error al crear el respaldo',
+                            icon: 'error',
+                            confirmButtonText: 'Aceptar'
+                        });
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false).html('<i class="fas fa-database me-1"></i> Crear Backup');
+                    }
+                });
+            });
+
+            // Descargar backup
+            $(document).on('click', '.btn-descargar', function () {
+                const respaldoId = $(this).data('respaldo-id');
+                const respaldoNombre = $(this).data('respaldo-nombre');
+                const respaldoUrl = $(this).data('respaldo-url');
+
+                // Mostrar alerta de inicio de descarga
+                Swal.fire({
+                    title: 'Descargando...',
+                    html: `Preparando descarga de <strong>${respaldoNombre}</strong>`,
+                    icon: 'info',
+                    timer: 1500,
+                    showConfirmButton: false,
+                    timerProgressBar: true
+                });
+
+                // Crear un elemento invisible para descargar
+                const link = document.createElement('a');
+                link.href = respaldoUrl;
+                link.download = respaldoNombre;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                // Mostrar alerta de éxito después de un breve delay
+                setTimeout(() => {
+                    Swal.fire({
+                        title: '¡Descarga Exitosa!',
+                        html: `El respaldo <strong>${respaldoNombre}</strong> se ha descargado correctamente`,
+                        icon: 'success',
+                        confirmButtonText: 'Aceptar',
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                }, 1600);
+            });
+
+
+            // Eliminar backup
+            $(document).on('click', '.btn-eliminar', function () {
+                const respaldoId = $(this).data('respaldo-id');
+                const respaldoNombre = $(this).data('respaldo-nombre');
+
+                Swal.fire({
+                    title: '🗑️ ¿Eliminar respaldo?',
+                    html: `
+                        <div style="text-align: left; padding: 10px;">
+                            <p><strong>¿Está seguro de eliminar el respaldo?</strong></p>
+                            <p style="margin: 10px 0;"><strong>Archivo:</strong> <code>${respaldoNombre}</code></p>
+                            <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                                <strong>⚠️ Esta acción:</strong>
+                                <ul style="margin: 5px 0; padding-left: 20px;">
+                                    <li>Eliminará el archivo físico del servidor</li>
+                                    <li>Eliminará el registro de la base de datos</li>
+                                    <li><strong>NO SE PUEDE DESHACER</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    `,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fas fa-trash"></i> Sí, eliminar permanentemente',
+                    cancelButtonText: '<i class="fas fa-times"></i> Cancelar',
+                    width: 600
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Mostrar loading
+                        Swal.fire({
+                            title: 'Eliminando...',
+                            text: 'Por favor espere',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            willOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
+                        $.ajax({
+                            url: '{% url "apl_euphoria:respaldo_eliminar" 0 %}'.replace('0', respaldoId),
+                            type: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            success: function (response) {
+                                Swal.fire({
+                                    title: '✅ ¡Eliminado!',
+                                    html: `
+                                        <div style="text-align: left; padding: 10px;">
+                                            <p>${response.message}</p>
+                                            ${response.archivos_eliminados ? `<p><strong>Archivos eliminados:</strong> ${response.archivos_eliminados}</p>` : ''}
+                                            ${response.archivos_no_encontrados ? `<p><em>Archivos que ya no existían:</em> ${response.archivos_no_encontrados}</p>` : ''}
+                                        </div>
+                                    `,
+                                    icon: 'success',
+                                    confirmButtonText: 'Aceptar'
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            },
+                            error: function (xhr) {
+                                const response = xhr.responseJSON;
+                                Swal.fire({
+                                    title: '❌ Error',
+                                    text: response ? response.message : 'Error al eliminar el respaldo',
+                                    icon: 'error',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Restaurar backup - Redirigir a página de validación
+            $(document).on('click', '.btn-restaurar', function () {
+                const respaldoId = $(this).data('respaldo-id');
+                const respaldoNombre = $(this).data('respaldo-nombre');
+                const respaldoUrl = $(this).data('respaldo-url');
+
+                Swal.fire({
+                    title: '⚠️ Restaurar Copia de Seguridad',
+                    html: `
+                        <div class="text-start" style="font-size: 0.95rem;">
+                            <div class="alert alert-warning mb-3">
+                                <strong><i class="fas fa-exclamation-triangle"></i> ADVERTENCIA IMPORTANTE</strong>
+                            </div>
+
+                            <p class="mb-3"><strong>Respaldo seleccionado:</strong><br>
+                            <code>${respaldoNombre}</code></p>
+
+                            <div class="border-start border-3 border-danger ps-3 mb-3">
+                                <p class="mb-2"><strong>Esta acción realizará lo siguiente:</strong></p>
+                                <ol class="small mb-0">
+                                    <li>Creará un respaldo de seguridad automático de la BD actual</li>
+                                    <li>Pondrá el sistema en modo mantenimiento temporal</li>
+                                    <li><span class="text-danger fw-bold">Eliminará TODOS los datos actuales de la base de datos</span></li>
+                                    <li>Restaurará el respaldo seleccionado (fecha: ${respaldoNombre.match(/\d{8}/)?.[0] || 'N/A'})</li>
+                                    <li>Se perderán todos los cambios realizados después de esa fecha</li>
+                                </ol>
+                            </div>
+
+                            <div class="alert alert-danger mb-3 py-2">
+                                <small><i class="fas fa-info-circle"></i>
+                                Se verificará la integridad y compatibilidad antes de ejecutar la restauración.</small>
+                            </div>
+
+                            <p class="mb-2 fw-bold text-danger">Para confirmar, escriba la palabra <code>RESTAURAR</code></p>
+                            <input type="text" id="confirmacionRestaurar" class="form-control"
+                                   placeholder="Escriba: RESTAURAR"
+                                   style="text-transform: uppercase;">
+                        </div>
+                    `,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fas fa-check"></i> Continuar con validación',
+                    cancelButtonText: '<i class="fas fa-times"></i> Cancelar',
+                    width: '600px',
+                    customClass: {
+                        confirmButton: 'btn-lg',
+                        cancelButton: 'btn-lg'
+                    },
+                    preConfirm: () => {
+                        const confirmacion = document.getElementById('confirmacionRestaurar').value;
+                        if (confirmacion !== 'RESTAURAR') {
+                            Swal.showValidationMessage('Debe escribir exactamente "RESTAURAR" para continuar');
+                            return false;
+                        }
+                        return true;
+                    },
+                    didOpen: () => {
+                        // Enfocar el input
+                        document.getElementById('confirmacionRestaurar').focus();
+
+                        // Permitir Enter para confirmar
+                        document.getElementById('confirmacionRestaurar').addEventListener('keypress', (e) => {
+                            if (e.key === 'Enter') {
+                                Swal.clickConfirm();
+                            }
+                        });
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Mostrar mensaje de progreso antes de redirigir
+                        Swal.fire({
+                            title: 'Redirigiendo...',
+                            html: 'Abriendo página de validación del respaldo...',
+                            icon: 'info',
+                            timer: 1000,
+                            timerProgressBar: true,
+                            showConfirmButton: false,
+                            willClose: () => {
+                                // Redirigir a la página de validación
+                                window.location.href = respaldoUrl;
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+{% endblock %}
+
+
+
+
+

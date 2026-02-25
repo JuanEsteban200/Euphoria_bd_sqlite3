@@ -1,81 +1,1069 @@
-/* Contenedor superior de la tabla (mostrar registros + buscador) */
-.dataTables_wrapper .dataTables_length,
-.dataTables_wrapper .dataTables_filter {
-  display: inline-block;
-  margin-bottom: 15px;
+/* === TABLA MODERNA - EUPHORIA BEAUTY STORE === */
+
+/* Contenedor principal de la tabla */
+.table-container {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
+  margin: 24px 0;
+  min-height: 240px; /* asegura altura mínima cuando no hay filas */
+  position: relative;
+  display: block;
 }
 
-/* Mover el buscador a la derecha */
-.dataTables_wrapper .dataTables_filter {
-  float: right !important;
-}
-
-/* Ajustar el input de búsqueda */
-.dataTables_wrapper .dataTables_filter input {
-  margin-left: 0.5em;
-  border-radius: 4px;
-  border: 1px solid #ccc;
-  padding: 5px 8px;
-}
-
-.dataTables_wrapper .dataTables_filter input:focus {
-    border-color: var(--color-principal);
-    box-shadow: 0 0 0 2px rgba(54, 79, 107, 0.2);
-    outline: none;
-}
+/* Ajustes para contenedor estable aun sin datos */
 
 /* Estilos de la tabla */
-#tabla-clientes {
-  width: 100% !important;
+.table,
+table {
+  width: 100%;
+  margin: 0;
+  background: #ffffff;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
 }
 
-#tabla-clientes td:last-child,
-#tabla-clientes th:last-child {
-  text-align: center !important;
-  vertical-align: middle !important;
+.dataTables_wrapper > .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  flex-wrap: wrap;
 }
 
-/* ===== Paginación de la Tabla con Colores Unificados ===== */
+.dataTables_length,
+.dataTables_filter {
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.dataTables_filter input {
+  min-width: 160px;
+  max-width: 320px;
+}
+
+.dataTables_length {
+  flex: 0 0 auto;
+}
+
+.dataTables_filter {
+  flex: 0 0 auto;
+}
+
+/* Header de la tabla */
+.table thead {
+  background: linear-gradient(135deg, #7c5ba8 0%, #3b2849 100%);
+  position: relative;
+}
+
+.table thead th {
+  background: transparent;
+  color: #fdfdfe;
+  font-weight: bold;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 18px 16px;
+  border: none;
+  text-align: left;
+  white-space: nowrap;
+  position: relative;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4),
+             0 0 8px rgba(204, 149, 246, 0.5);
+
+}
+
+.table thead th:first-child {
+  padding-left: 24px;
+  border-radius: 16px 0 0 0;
+  min-width: 60px;
+  width: 80px;
+  text-align: center;
+}
+
+.table thead th:last-child {
+  padding-right: 24px;
+  border-radius: 0 16px 0 0;
+  text-align: center;
+}
+
+/* Iconos de ordenamiento */
+.table thead th[role="button"] {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.table thead th[role="button"]:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Cuerpo de la tabla */
+.table tbody tr {
+  background: #ffffff;
+  border-bottom: 1px solid #f3f0f8;
+  transition: all 0.3s ease;
+}
+/* css */
+.table-container {
+  /* permitir desplazamiento horizontal en pantallas grandes y pequeñas */
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-height: 240px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(118, 75, 162, 0.08);
+}
+
+/* asegurar ancho de tabla y evitar que una sola celda fuerce overflow */
+.table, table {
+  width: 100%;
+  min-width: 680px; /* ajustar según columnas; o quitar si quieres que sea 100% siempre */
+}
+
+/* ajustar columna inicial si se requiere menos ancho */
+.table thead th:first-child,
+.table tbody td:first-child {
+  min-width: 38px; /* reducir si es necesario para pantallas pequeñas */
+}
+.table tbody tr:hover {
+  background: linear-gradient(90deg, #faf8fc 0%, #f8f5fd 100%);
+  transform: translateX(4px);
+  box-shadow: -4px 0 0 0 #9b6cc7;
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table tbody td {
+  padding: 16px;
+  color: #24282f;
+  font-size: 0.938rem;
+  vertical-align: middle;
+  border: none;
+}
+
+.table tbody td:first-child {
+  padding-left: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  min-width: 60px;
+  text-align: center;
+  order: 1;
+}
+
+.table tbody td:first-child .btn-circle {
+  flex-shrink: 0;
+}
+
+.table tbody td:first-child span {
+  order: 1;
+}
+
+.table tbody td:first-child .btn-circle {
+  order: 2;
+}
+
+
+.table tbody td:last-child {
+  padding-right: 24px;
+  text-align: center;
+}
+
+
+/* Botones de acción */
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.table .btn {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+}
+
+/* boton agregar */
+.btn.btn-primary.btn-sm {
+  border: none;
+  color: #fff;
+  background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%);
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 0.7em 1.5em;
+  transition: scale 0.2s ease;
+}
+
+.btn.btn-primary.btn-sm:hover {
+  background-position: right center;
+  background-size: 100% auto;
+  -webkit-animation: pulse 2s infinite;
+  animation: pulse512 1.5s infinite;
+}
+
+/* Para móviles muy pequeños */
+@media (max-width: 480px) {
+  .export-buttons {
+    flex-direction: column;
+  }
+
+  .btn.btn-primary.btn-sm {
+    width: 99%;
+    text-align: center;
+  }
+}
+
+@keyframes pulse512 {
+  0% {
+    box-shadow: 0 0 0 0 #05bada66;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(218 103 68 / 0%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(218 103 68 / 0%);
+  }
+}
+
+/* Botón editar */
+.btn-editar,
+.table .btn-primary {
+  background: linear-gradient(135deg, #6fa7ca 0%, #5b8db3 100%);
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(111, 167, 202, 0.3);
+}
+
+.btn-editar:hover,
+.table .btn-primary:hover {
+  background: linear-gradient(135deg, #5b8db3 0%, #4a7a9e 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(111, 167, 202, 0.4);
+}
+
+/* Botón eliminar */
+.table .btn-danger {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+}
+
+.table .btn-danger:hover {
+  background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4);
+}
+
+/* Botón con ícono circular */
+.table .btn-circle {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Badges modernos */
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.badge-success {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+}
+
+.badge-warning {
+  background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(237, 137, 54, 0.3);
+}
+
+.badge-danger {
+  background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(245, 101, 101, 0.3);
+}
+
+.badge-info {
+  background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
+}
+
+.badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== CONTENEDOR PRINCIPAL ===== */
+.pagination-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 32px 0 16px 0;
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* Wrapper para controlar el ancho máximo */
+.pagination-wrapper {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+    overflow: visible !important;
+}
+
+/* ===== PAGINACIÓN ===== */
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    padding: 0;
+    width: auto;
+    max-width: 100%;
+    position: relative;
+}
+
+.pagination-list {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0 auto;
+    list-style: none;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow: visible;
+}
+
+/* ===== ELEMENTOS DE PÁGINA ===== */
+.page-item {
+    list-style: none;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.page-link {
+    color: #7c5ba8;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1.5px solid #e9e4f0;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    min-width: 42px;
+    height: 42px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+/* Texto en botones Anterior/Siguiente */
+.page-link .pagination-text {
+    display: inline-block;
+}
+
+/* Hover y estados */
+.page-link:hover {
+    background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
+}
+
+.page-item.active .page-link {
+    background: #3b2849;
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.3);
+}
+
+.page-item.disabled .page-link {
+    color: #cbd5e0;
+    background: #f7fafc;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ===== INFORMACIÓN DE REGISTROS ===== */
+.pagination-info {
+    text-align: center;
+    color: #6b7280;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 8px;
+    width: 100%;
+    padding: 0 10px;
+    box-sizing: border-box;
+    word-break: break-word;
+}
+
+/* ===== RESPONSIVIDAD ===== */
+
+/* Para pantallas medianas (hasta 992px) */
+@media (max-width: 992px) {
+    .pagination-wrapper {
+        width: 90%;
+    }
+
+    .pagination-list {
+        gap: 4px;
+    }
+
+    .page-link {
+        padding: 8px 14px;
+        min-width: 38px;
+        height: 38px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Para tablets (hasta 768px) */
+@media (max-width: 768px) {
+    .pagination-container {
+        margin: 24px 0 12px 0;
+    }
+
+    .pagination-wrapper {
+        width: 95%;
+        overflow-x: auto;
+        padding: 10px 0;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pagination {
+        min-width: min-content; /* Permite que crezca según contenido */
+    }
+
+    .pagination-list {
+        padding: 0 15px; /* Espacio para scroll */
+        justify-content: center;
+    }
+
+    .page-link {
+        padding: 8px 12px;
+        min-width: 36px;
+        height: 36px;
+        font-size: 0.82rem;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.82rem;
+    }
+}
+
+/* Para móviles (hasta 480px) */
+@media (max-width: 480px) {
+    .pagination-container {
+        margin: 20px 0 10px 0;
+    }
+
+    .pagination-wrapper {
+        width: 100%;
+        padding: 8px 0;
+    }
+
+    .pagination-list {
+        gap: 3px;
+        padding: 0 20px;
+    }
+
+    .page-link {
+        padding: 6px 10px;
+        min-width: 34px;
+        height: 34px;
+        font-size: 0.78rem;
+        border-radius: 8px;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.78rem;
+    }
+
+    .pagination-info {
+        font-size: 0.8rem;
+        margin-top: 6px;
+        padding: 0 15px;
+    }
+}
+
+/* Para móviles muy pequeños (hasta 360px) */
+@media (max-width: 360px) {
+    .pagination-list {
+        gap: 2px;
+        padding: 0 15px;
+    }
+
+    .page-link {
+        padding: 5px 8px;
+        min-width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+    }
+
+    .page-link .pagination-text {
+        font-size: 0.75rem;
+        max-width: 50px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Asegurar que siempre se vean los números */
+    .page-item:not(.previous):not(.next) .page-link {
+        min-width: 30px;
+        padding: 5px 6px;
+    }
+}
+
+/* Para pantallas extremadamente pequeñas (hasta 320px) */
+@media (max-width: 320px) {
+    .pagination-list {
+        gap: 1px;
+        padding: 0 10px;
+    }
+
+    .page-link {
+        padding: 4px 6px;
+        min-width: 28px;
+        height: 28px;
+        font-size: 0.72rem;
+    }
+
+    /* Reducir solo los botones de texto */
+    .page-item.previous .page-link,
+    .page-item.next .page-link {
+        min-width: 70px;
+        padding: 4px 8px;
+    }
+
+    .pagination-info {
+        font-size: 0.75rem;
+        padding: 0 10px;
+    }
+}
+
+/* ===== ESTILOS ESPECÍFICOS PARA DATATABLES PAGINACIÓN ===== */
+.dataTables_wrapper .bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .dataTables_wrapper .dataTables_paginate {
-  text-align: center !important;
-  margin-top: 18px;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 1px 0 0 0 !important;
+    width: 100% !important;
+    order: 1;
+    overflow: visible !important;
+    position: relative;
+}
+
+.dataTables_wrapper .dataTables_paginate .pagination {
+    margin: 0 auto !important;
+    display: inline-flex !important;
+}
+
+.dataTables_wrapper .dataTables_info {
+    text-align: center !important;
+    display: block !important;
+    width: 100% !important;
+    margin: 8px 0 3px 0 !important;
+    padding: 5px 15px !important;
+    color: #6b7280;
+    font-size: 0.875rem;
+    order: 2;
+    box-sizing: border-box;
+    word-break: break-word;
 }
 
 .dataTables_wrapper .dataTables_paginate .paginate_button {
-  border: 1.5px solid var(--color-principal);
-  background: var(--color-blanco);
-  color: var(--color-principal) !important;
-  border-radius: 6px;
-  padding: 6px 14px;
-  margin: 0 2px;
+    margin: 0 1px !important;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Asegurar que la paginación de DataTables esté centrada */
+.dataTables_wrapper .dataTables_paginate > .paginate_button {
+    display: inline-flex !important;
+}
+
+/* Forzar alineación centrada */
+.dataTables_wrapper .dataTables_paginate{
+    display: flex !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+
+/* ===== Contenedor y comportamiento general de los botones de exportar ===== */
+.card-header { padding: 10px; }
+
+/* Agrupador de botones */
+.action-buttons { gap: 8px; }
+
+/* Botón responsivo base */
+.btn-responsive {
+  display: inline-flex;/* icono arriba, texto abajo en desktop */
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 100px;                 /* ancho razonable en desktop */
+  height: 44px;
+  padding: 4px 4px;
+  border-radius: 23px;
+  font-weight: 500;
+  text-align: center;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+  white-space: normal;
+}
+
+/* Icono dentro del botón */
+.btn-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Texto */
+.btn-text { font-size: 14px; line-height: 1; }
+.btn-text small { font-size: 11px; font-weight: 600; display:block; }
+
+/* Colores personalizados (puedes ajustar) */
+.btn-excel { background: #1f8a3a; color: #fff; border: none; }
+.btn-excel:hover { background: #15702e; transform: translateY(-4px); box-shadow: 0 8px 18px rgba(21,112,46,0.12); }
+
+.btn-pdf { background: #d3222a; color: #fff; border: none; }
+.btn-pdf:hover { background: #a81a20; transform: translateY(-4px); box-shadow: 0 8px 18px rgba(168,26,32,0.12); }
+
+.btn-add { background: linear-gradient(90deg, #0cb2c9, #3b2d99); color: #fff; border: none; border-radius: 22px; }
+.btn-add:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(59,45,153,0.12); }
+
+/* ===== Responsividad ===== */
+/* Tablet: reducir tamaño y ancho */
+@media (max-width: 992px) {
+  .btn-responsive {
+    min-width: 100px;
+    height: 56px;
+    padding: 6px 8px;
+  }
+  .btn-icon { font-size: 16px; }
+  .btn-text { font-size: 12px; }
+}
+
+/* Móvil pequeño: pasar a fila compacta o apilar horizontalmente con texto a la derecha */
+@media (max-width: 576px) {
+  /* Hacer que el header organice en columna (título arriba, botones abajo) */
+  .card-header { align-items: flex-start; gap: 6px; }
+
+  /* botones ocupan el 100% de ancho en filas y se alinean a la izquierda
+     o podemos hacer que cada botón sea flex:1 para que ocupen todo el ancho proporcionalmente */
+  .action-buttons {
+    width: 100%;
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  /* Botones en fila pero más compactos: icono a la izquierda y texto a la derecha */
+  .btn-responsive {
+    flex-direction: row;/* icono a la izquierda */
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 40px;
+    padding: 6px 8px;
+  }
+  .btn-icon { font-size: 16px; margin-right: 8px; }
+  .btn-text { font-size: 14px; }
+  .btn-text small { display: inline; font-size: 12px; margin-left: 4px; }
+
+ /* Si prefieres que los botones ocupen todo el ancho y se apilen, descomenta lo siguiente */
+  .btn-responsive { display:block; width:100%; }
+}
+
+
+
+/* Card title */
+.card-title {
+  color: #7c5ba8;
   font-weight: 600;
-  transition: all 0.2s ease;
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+}
+
+/* Búsqueda y controles */
+.form-control {
+  border: 1.5px solid #e9e4f0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.938rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
+}
+
+/* SE MANTIENE EL FOCO ORIGINAL DE LA TABLA PARA LOS SELECTS NATIVOS */
+.form-select {
+  border: 1.5px solid #e9e4f0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.938rem;
+  transition: all 0.3s ease;
   cursor: pointer;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-  background: var(--color-principal) !important;
-  color: var(--color-blanco) !important;
-  border-color: var(--color-principal) !important;
+.form-select:focus {
+  border-color: #9b6cc7;
+  box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.1);
+  outline: none;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-  background: var(--color-principal) !important;
-  color: var(--color-blanco) !important;
-  border-color: var(--color-principal);
+
+/* Animaciones de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
-  color: #ccc !important;
-  border-color: #eee !important;
-  background: #f9f9f9 !important;
-  cursor: default;
+.table tbody tr {
+  animation: fadeInUp 0.4s ease forwards;
 }
 
-/* Botones de acciones en la tabla */
-.btn-xs {
-  padding: 0.25rem 0.5rem;
+.table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+.table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+.table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+
+/* Estados vacíos */
+.table-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #a0aec0;
+}
+
+.table-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.table-empty-text {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* Centrado y estabilidad cuando la tabla está vacía (DataTables) */
+.table-container .table-empty,
+.table-container .dataTables_empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin: 0;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Evita que la celda vacía tenga ancho erróneo y se desborde */
+.dataTables_wrapper table.dataTable td.dataTables_empty {
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #7c5ba8;
+  background: #faf8fc;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none; /* quita animación que a veces compensa ancho */
+  padding: 48px 32px !important;
+  border: none;
+}
+
+/* Asegura que el mensaje vacío no herede transform de hover */
+table.dataTable tbody tr:has(td.dataTables_empty),
+table.dataTable tbody tr:has(td.dataTables_empty):hover {
+  transform: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table-container {
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  .table {
+    min-width: 100%;
+  }
+
+  .table thead th,
+  .table tbody td {
+    padding: 12px 10px;
+    font-size: 0.813rem;
+  }
+
+  .table thead th:first-child,
+  .table tbody td:first-child {
+    padding-left: 12px;
+    padding-right: 12px;
+    min-width: 50px;
+    width: 50px;
+  }
+
+  .table thead th:last-child,
+  .table tbody td:last-child {
+    padding-right: 16px;
+    min-width: 120px;
+  }
+
+  .btn-group {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .table .btn {
+    padding: 6px 10px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 0.813rem;
+  }
+
+  .table .btn-circle {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+}
+
+/* Scroll horizontal suave */
+.table-container::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #f7fafc;
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #9b6cc7 0%, #7c5ba8 100%);
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #7c5ba8 0%, #6b4a96 100%);
+}
+
+/* Mejoras adicionales de UX */
+.table tbody tr:active {
+  transform: translateX(2px);
+}
+
+.table .btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+/* Tooltips (si los usas) */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: #2d3748;
+  color: #ffffff;
   font-size: 0.75rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 1000;
+  margin-bottom: 8px;
+}
+
+
+/* === ESTILO UNIFICADO DE FORMULARIO CON BORDE GRIS PERMANENTE === */
+
+/* Inputs, textareas y selects normales */
+.form-control,
+.form-select {
+  height: 44px;
   line-height: 1.5;
-  border-radius: 0.2rem;
+  color: #24282f;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  background-color: #fff;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: none !important;
+}
+
+/* Sin cambios al hacer hover o focus */
+.form-control:hover,
+.form-select:hover,
+.form-control:focus,
+.form-select:focus {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: #fff !important;
+}
+
+/* === Select2 === */
+.select2-container--default .select2-selection--single {
+  background-color: #fff !important;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  height: 44px !important;
+  padding: 6px 12px !important;
+  font-size: 0.938rem !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Texto dentro del select2 */
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: #000000 !important;
+  line-height: 28px !important;
+  padding-left: 0 !important;
+}
+
+/* --- Select2: Ajuste del menú de opciones (dropdown) --- */
+
+/* Contenedor principal del menú desplegable */
+.select2-container--default .select2-dropdown {
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  margin-top: -1px;
+}
+
+/* Menú desplegable del select2 (ya lo tienes, pero confirmamos el fondo) */
+.select2-container--default .select2-results > .select2-results__options {
+    background: #fff !important;
+    padding: 0;
+}
+
+
+/* Sin cambios en hover ni focus */
+.select2-container--default .select2-selection--single:hover,
+.select2-container--default .select2-selection--single:focus,
+.select2-container--default.select2-container--open .select2-selection--single {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* === ESTILO PARA EL CAMPO DE BÚSQUEDA DENTRO DEL MENÚ DESPLEGABLE === */
+
+/* Contenedor del campo de búsqueda */
+.select2-container--default .select2-search--dropdown {
+  padding: 10px 10px 0 10px !important;
+}
+
+/* El campo de input (donde el usuario escribe) */
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  height: 44px !important;
+  line-height: 1.5 !important;
+  color: #24282f !important;
+  border: 1.5px solid #e9e4f0 !important;
+  border-radius: 10px !important;
+  background-color: #fff !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 6px 12px !important;
+  width: 100% !important;
+}
+
+/* Evita que cambie de color o borde al hacer focus */
+.select2-container--default .select2-search--dropdown .select2-search__field:focus {
+  border-color: #e9e4f0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background: #d9b5f6 !important;
+  color: #222121 !important;
+  font-size: 15px;
+}
+
+/* Ancho total del select2 */
+.select2-container {
+  width: 100% !important;
 }

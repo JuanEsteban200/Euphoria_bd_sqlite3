@@ -1,0 +1,276 @@
+{% load static %}
+<div id="carousel-marcas" class="carousel-section">
+    <h2 class="carousel-title">Nuestras Marcas de Excelencia</h2>
+
+    <div class="carousel-marcas-container">
+        <div class="scroll">
+
+            <!-- Grupo 1 -->
+            <div class="img-logo">
+                <img src="{% static 'img-pagina/Logos/natura-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/avon.png' %}">
+                <img src="{% static 'img-pagina/Logos/yanbal.svg' %}">
+                <img src="{% static 'img-pagina/Logos/logo-cyzone.svg' %}">
+                <img src="{% static 'img-pagina/Logos/esika.png' %}">
+                <img src="{% static 'img-pagina/Logos/loreal-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/vogue.png' %}">
+                <img src="{% static 'img-pagina/Logos/nivea-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/recamier.png' %}">
+                <img src="{% static 'img-pagina/Logos/trendy-seeklogo.png' %}">
+            </div>
+
+            <!-- Grupo 2 (duplicado para efecto infinito) -->
+            <div class="img-logo">
+                <img src="{% static 'img-pagina/Logos/natura-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/avon.png' %}">
+                <img src="{% static 'img-pagina/Logos/yanbal.svg' %}">
+                <img src="{% static 'img-pagina/Logos/logo-cyzone.svg' %}">
+                <img src="{% static 'img-pagina/Logos/esika.png' %}">
+                <img src="{% static 'img-pagina/Logos/loreal-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/vogue.png' %}">
+                <img src="{% static 'img-pagina/Logos/nivea-seeklogo.png' %}">
+                <img src="{% static 'img-pagina/Logos/recamier.png' %}">
+                <img src="{% static 'img-pagina/Logos/trendy-seeklogo.png' %}">
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Contenedor de cada grupo */
+        .img-logo {
+            display: inline-flex;
+            align-items: center; /* centra verticalmente */
+            height: 120px; /* altura fija para todos */
+            white-space: nowrap;
+            animation: scroll 30s linear infinite;
+        }
+
+        /* Elimina la animación del div genérico */
+        .scroll div {
+            animation: none;
+        }
+
+        /* Imágenes con altura uniforme */
+        .img-logo img {
+            height: 70px; /* altura fija igual para todas */
+            width: auto; /* ancho proporcional */
+            margin: 0 40px;
+            object-fit: contain;
+            transition: filter 0.4s ease, transform 0.3s ease;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        .img-logo img:not(:hover) {
+            filter: grayscale(100%) opacity(0.6);
+        }
+
+        .img-logo img:hover {
+            filter: grayscale(0%) opacity(1);
+            transform: scale(1.08);
+        }
+
+
+        .img-logo img[src*="loreal"] {
+            height: 60px;
+        }
+
+        .img-logo img[src*="avon"] {
+            height: 90px;
+        }
+
+        .img-logo img[src*="esika"] {
+            height: 90px;
+        }
+
+        .img-logo img[src*="vogue"] {
+            height: 130px;
+        }
+
+        .carousel-section {
+            padding: 50px 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .carousel-title {
+            text-align: center;
+            color: #8B4789;
+            font-size: 2rem;
+            margin-bottom: 40px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px;
+        }
+
+        .carousel-marcas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            padding: 20px 0;
+        }
+
+        .img-logo img {
+            width: 150px;
+            margin: 0 20px;
+            transition: .5s;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+
+        }
+
+        .img-logo img:not(:hover) {
+            filter: grayscale(100%);
+        }
+
+        .scroll {
+            position: relative;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            mask-image: linear-gradient(90deg, transparent, #fff 20%, #fff 80%, transparent);
+
+        }
+
+        .scroll div {
+            white-space: nowrap;
+            animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .scroll:hover .img-logo {
+            animation-play-state: paused;
+        }
+
+
+        /* Tablets */
+        @media (max-width: 1024px) {
+            .carousel-title {
+                font-size: 1.75rem;
+            }
+
+            .carousel-marcas-container {
+                gap: 35px;
+            }
+        }
+
+        /* Tablets pequeñas */
+        @media (max-width: 768px) {
+            .carousel-section {
+                padding: 40px 0;
+            }
+
+            .carousel-title {
+                font-size: 1.5rem;
+                margin-bottom: 30px;
+            }
+
+            .carousel-marcas-container {
+                gap: 30px;
+                animation-duration: 28s;
+            }
+
+            .img-logo img:not(:hover) {
+                filter: none;
+            }
+
+
+        }
+
+        /* Móviles */
+        @media (max-width: 480px) {
+            .carousel-section {
+                padding: 30px 0;
+            }
+
+            .carousel-title {
+                font-size: 1.3rem;
+                margin-bottom: 25px;
+            }
+
+            .carousel-container {
+                padding: 15px 0;
+            }
+
+            .carousel-track {
+                gap: 25px;
+                animation-duration: 25s;
+            }
+
+            .brand-circle {
+                width: 90px;
+                height: 90px;
+            }
+
+            .brand-circle img {
+                padding: 12px;
+            }
+        }
+
+        /* Móviles muy pequeños */
+        @media (max-width: 360px) {
+            .carousel-title {
+                font-size: 1.1rem;
+            }
+
+            .carousel-track {
+                gap: 20px;
+            }
+
+            .brand-circle {
+                width: 80px;
+                height: 80px;
+            }
+
+            .brand-circle img {
+                padding: 10px;
+            }
+        }
+
+        /* Pantallas grandes */
+        @media (min-width: 1440px) {
+            .carousel-section {
+                padding: 60px 0;
+            }
+
+            .carousel-title {
+                font-size: 2.3rem;
+                margin-bottom: 50px;
+            }
+
+            .carousel-track {
+                gap: 50px;
+                animation-duration: 40s;
+            }
+
+            .brand-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .brand-circle img {
+                padding: 25px;
+            }
+        }
+    </style>
+</div>
