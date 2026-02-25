@@ -14,7 +14,7 @@
 </head>
 <body>
 
-<!-- HEADER DEL PANEL DE CLIENTE -->
+<!-- HEADER -->
 <div class="client-panel-header">
     <div class="header-content">
         <div class="header-left">
@@ -42,6 +42,21 @@
             Finalizar Compra
         </h1>
 
+        <!-- ⭐ AVISO: el usuario tiene un pedido pendiente Y también ítems nuevos en el carrito -->
+        {% if tiene_pedido_bloqueante %}
+        <div class="alert alert-warning d-flex align-items-center gap-3 mb-4" role="alert">
+            <i class="fas fa-exclamation-triangle fa-lg"></i>
+            <div>
+                <strong>Tienes un pedido pendiente de transferencia.</strong>
+                Para finalizar ese pedido sube tu comprobante y haz clic en "Finalizar Pedido".
+                Si quieres cancelarlo y comprar algo diferente,
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="cancelarPedidoPendiente()">
+                    <i class="fas fa-times"></i> Cancelar pedido pendiente
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="checkout-grid">
             <!-- Formulario de envío -->
             <div class="shipping-section">
@@ -66,15 +81,11 @@
                                 <div class="form-group {% if field.name == 'notas' or field.name == 'direccion' or field.name == 'direccion_secundaria' %}full-width{% endif %}">
                                     <label for="{{ field.id_for_label }}" class="form-label">
                                         {{ field.label }}
-                                        {% if field.field.required %}
-                                            <span class="required">*</span>
-                                        {% endif %}
+                                        {% if field.field.required %}<span class="required">*</span>{% endif %}
                                     </label>
                                     {{ field }}
                                     {% if field.errors %}
-                                        <div class="field-error">
-                                            {{ field.errors|striptags }}
-                                        </div>
+                                        <div class="field-error">{{ field.errors|striptags }}</div>
                                     {% endif %}
                                     {% if field.help_text %}
                                         <small class="form-text">{{ field.help_text }}</small>
@@ -83,7 +94,7 @@
                                 {% endif %}
                             {% endfor %}
 
-                            <!-- SOLO 2 OPCIONES DE PAGO -->
+                            <!-- MÉTODO DE PAGO -->
                             <div class="form-group full-width">
                                 <label class="form-label">Método de Pago <span class="required">*</span></label>
                                 <div class="row g-3">
@@ -105,51 +116,38 @@
                                     </div>
                                 </div>
                                 {% if form.metodo_pago.errors %}
-                                    <div class="field-error">
-                                        {{ form.metodo_pago.errors|striptags }}
-                                    </div>
+                                    <div class="field-error">{{ form.metodo_pago.errors|striptags }}</div>
                                 {% endif %}
                             </div>
 
-                            <!-- ⭐ INDICADOR DE PROGRESO PARA TRANSFERENCIAS -->
+                            <!-- INDICADOR DE PROGRESO PARA TRANSFERENCIAS -->
                             <div class="form-group full-width" id="progress-indicator" style="display: none;">
                                 <div class="progress-steps-container">
                                     <h4 class="progress-title">📋 Pasos para completar tu pedido con transferencia:</h4>
                                     <div class="progress-steps">
                                         <div class="progress-step" id="step-1" data-step="1">
-                                            <div class="step-circle">
-                                                <i class="fas fa-check"></i>
-                                            </div>
+                                            <div class="step-circle"><i class="fas fa-check"></i></div>
                                             <div class="step-content">
                                                 <h5 class="step-title">1. Rellenar datos</h5>
                                                 <p class="step-description">Completa tu información de envío</p>
                                             </div>
                                         </div>
-
                                         <div class="progress-step" id="step-2" data-step="2">
-                                            <div class="step-circle">
-                                                <i class="fas fa-check"></i>
-                                            </div>
+                                            <div class="step-circle"><i class="fas fa-check"></i></div>
                                             <div class="step-content">
                                                 <h5 class="step-title">2. Confirmar pedido</h5>
                                                 <p class="step-description">Haz clic en "Confirmar Pedido"</p>
                                             </div>
                                         </div>
-
                                         <div class="progress-step" id="step-3" data-step="3">
-                                            <div class="step-circle">
-                                                <i class="fas fa-check"></i>
-                                            </div>
+                                            <div class="step-circle"><i class="fas fa-check"></i></div>
                                             <div class="step-content">
                                                 <h5 class="step-title">3. Subir comprobante</h5>
                                                 <p class="step-description">Adjunta tu comprobante de pago</p>
                                             </div>
                                         </div>
-
                                         <div class="progress-step" id="step-4" data-step="4">
-                                            <div class="step-circle">
-                                                <i class="fas fa-check"></i>
-                                            </div>
+                                            <div class="step-circle"><i class="fas fa-check"></i></div>
                                             <div class="step-content">
                                                 <h5 class="step-title">4. Finalizar pedido</h5>
                                                 <p class="step-description">Envía tu pedido al administrador</p>
@@ -159,7 +157,7 @@
                                 </div>
                             </div>
 
-                            <!-- Factura Física -->
+                            <!-- FACTURA FÍSICA -->
                             <div class="form-group full-width">
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="requiere_factura_fisica" id="requiere_factura_fisica">
@@ -170,99 +168,102 @@
                             </div>
                         </div>
 
-                        <!-- ⭐ PREVIEW DEL COMPROBANTE SI YA LO SUBIÓ -->
-{% if pedido_pendiente and pedido_pendiente.comprobante %}
-<div class="comprobante-preview text-center my-4 p-4 border rounded bg-light position-relative">
-    <!-- ⭐ BOTÓN DE ELIMINAR (icono de menos en la esquina superior derecha) -->
-    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2" onclick="eliminarComprobante({{ pedido_pendiente.id }})" style="z-index: 10; width: 32px; height: 32px; border-radius: 50%; padding: 0;">
-        <i class="fas fa-minus"></i>
-    </button>
-
-    <h4 class="text-success mb-3">
-        <i class="fas fa-check-circle"></i> Tu comprobante de pago:
-    </h4>
-    <div class="position-relative" style="display: inline-block;">
-        <img src="{{ pedido_pendiente.comprobante.url }}" alt="Comprobante" class="img-fluid rounded shadow" style="max-height: 400px;">
-    </div>
-    <p class="mt-3 text-muted">Verifica que este sea el comprobante correcto antes de finalizar el pedido</p>
-</div>
-{% endif %}
+                        <!-- PREVIEW DEL COMPROBANTE -->
+                        {% if pedido_pendiente and pedido_pendiente.comprobante %}
+                        <div class="comprobante-preview text-center my-4 p-4 border rounded bg-light position-relative">
+                            <!-- URL en data-url para evitar conflicto con el parser de Django -->
+                            <button type="button"
+                                    class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2"
+                                    data-url="{% url 'carrito:eliminar_comprobante' pedido_pendiente.id %}"
+                                    onclick="eliminarComprobante(this.dataset.url)"
+                                    style="z-index: 10; width: 32px; height: 32px; border-radius: 50%; padding: 0;">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <h4 class="text-success mb-3">
+                                <i class="fas fa-check-circle"></i> Tu comprobante de pago:
+                            </h4>
+                            <div class="position-relative" style="display: inline-block;">
+                                <img src="{{ pedido_pendiente.comprobante.url }}" alt="Comprobante" class="img-fluid rounded shadow" style="max-height: 400px;">
+                            </div>
+                            <p class="mt-3 text-muted">Verifica que este sea el comprobante correcto antes de finalizar el pedido</p>
+                        </div>
+                        {% endif %}
 
                         <!-- BOTÓN DE CONFIRMACIÓN -->
-<button type="submit" class="btn btn-submit">
-    <i class="fas fa-check-circle"></i>
-    {% if pedido_pendiente and pedido_pendiente.comprobante %}
-        Finalizar Pedido
-    {% else %}
-        Confirmar Pedido
-    {% endif %}
-</button>
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fas fa-check-circle"></i>
+                            {% if pedido_pendiente and pedido_pendiente.comprobante %}
+                                Finalizar Pedido
+                            {% else %}
+                                Confirmar Pedido
+                            {% endif %}
+                        </button>
                     </form>
                 </div>
             </div>
 
             <!-- Resumen del pedido -->
-<div class="summary-section">
-    <div class="section-card sticky">
-        <h2 class="section-heading">
-            <i class="fas fa-receipt"></i>
-            Resumen del Pedido
-        </h2>
+            <div class="summary-section">
+                <div class="section-card sticky">
+                    <h2 class="section-heading">
+                        <i class="fas fa-receipt"></i>
+                        Resumen del Pedido
+                    </h2>
 
-        <div class="order-items">
-            {% for item in items %}
-            <div class="order-item">
-                <div class="item-image-small">
-                    {% if item.producto.imagen %}
-                        <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}">
-                    {% else %}
-                        <i class="fas fa-image"></i>
-                    {% endif %}
-                </div>
-                <div class="item-info-small">
-                    <h4>{{ item.producto.nombre }}</h4>
-                    <p class="item-quantity-text">Cantidad: {{ item.cantidad }}</p>
-                    <p class="item-price-small">${{ item.producto.precio|floatformat:0 }} COP</p>
-                </div>
-                <div class="item-subtotal-small">
-                    ${{ item.get_subtotal|floatformat:0 }} COP
-                </div>
-            </div>
-            {% empty %}
-            <div class="text-center py-4">
-                <i class="fas fa-shopping-cart fa-2x text-muted mb-3"></i>
-                <p class="text-muted mb-0">No hay productos en el resumen</p>
-            </div>
-            {% endfor %}
-        </div>
+                    <div class="order-items">
+                        {% for item in items %}
+                        <div class="order-item">
+                            <div class="item-image-small">
+                                {% if item.producto.imagen %}
+                                    <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}">
+                                {% else %}
+                                    <i class="fas fa-image"></i>
+                                {% endif %}
+                            </div>
+                            <div class="item-info-small">
+                                <h4>{{ item.producto.nombre }}</h4>
+                                <p class="item-quantity-text">Cantidad: {{ item.cantidad }}</p>
+                                <p class="item-price-small">${{ item.producto.precio|floatformat:0 }} COP</p>
+                            </div>
+                            <div class="item-subtotal-small">
+                                ${{ item.get_subtotal|floatformat:0 }} COP
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-cart fa-2x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No hay productos en el resumen</p>
+                        </div>
+                        {% endfor %}
+                    </div>
 
-        <div class="order-total">
-            <div class="total-row subtotal-row">
-                <span>Subtotal:</span>
-                <span>${{ total|floatformat:0 }} COP</span>
-            </div>
-            <div class="total-row">
-                <span>Envío:</span>
-                <span>Gratis</span>
-            </div>
-            <div class="total-row grand-total">
-                <span>Total:</span>
-                <span>${{ total|floatformat:0 }} COP</span>
-            </div>
-        </div>
+                    <div class="order-total">
+                        <div class="total-row subtotal-row">
+                            <span>Subtotal:</span>
+                            <span>${{ total|floatformat:0 }} COP</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Envío:</span>
+                            <span>Gratis</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>Total:</span>
+                            <span>${{ total|floatformat:0 }} COP</span>
+                        </div>
+                    </div>
 
-        <div class="security-badges">
-            <div class="badge">
-                <i class="fas fa-lock"></i>
-                <span>Pago Seguro</span>
+                    <div class="security-badges">
+                        <div class="badge">
+                            <i class="fas fa-lock"></i>
+                            <span>Pago Seguro</span>
+                        </div>
+                        <div class="badge">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Protección al Comprador</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="badge">
-                <i class="fas fa-shield-alt"></i>
-                <span>Protección al Comprador</span>
-            </div>
-        </div>
-    </div>
-</div>
         </div>
     </div>
 </div>
@@ -282,13 +283,13 @@
                     <h5 class="mb-4">Elige tu banco preferido</h5>
                     <div class="row g-4">
                         <div class="col-4">
-                            <button class="btn btn-outline-info w-100 p-3" onclick="mostrarQR('bancolombia')"style="height: 100%;">
+                            <button class="btn btn-outline-info w-100 p-3" onclick="mostrarQR('bancolombia')" style="height: 100%;">
                                 <img src="{% static 'img/bancolombia.png' %}" width="60" alt="Bancolombia" class="mb-2"><br>
                                 <strong>Bancolombia</strong>
                             </button>
                         </div>
                         <div class="col-4">
-                            <button class="btn btn-outline-success w-100 p-3" onclick="mostrarQR('nequi')"style="height: 100%;">
+                            <button class="btn btn-outline-success w-100 p-3" onclick="mostrarQR('nequi')" style="height: 100%;">
                                 <img src="{% static 'img/nequi.png' %}" width="60" alt="Nequi" class="mb-2"><br>
                                 <strong>Nequi</strong>
                             </button>
@@ -334,23 +335,23 @@
                     </form>
                 </div>
 
-                <!-- COMPROBANTE ENVIADO (ahora redirige al formulario) -->
-<div id="comprobante-enviado" class="mt-4" style="display:none;">
-    <div class="text-center py-5">
-        <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
-        <h4 class="text-success">¡Comprobante guardado!</h4>
-        <p class="mb-4">Ahora verifica tu comprobante y finaliza el pedido.</p>
-        <button type="button" class="btn btn-primary btn-lg mt-3" onclick="volverAlFormulario()">
-            <i class="fas fa-arrow-left"></i> Volver al formulario
-        </button>
-    </div>
-</div>
+                <!-- COMPROBANTE GUARDADO -->
+                <div id="comprobante-enviado" class="mt-4" style="display:none;">
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
+                        <h4 class="text-success">¡Comprobante guardado!</h4>
+                        <p class="mb-4">Ahora verifica tu comprobante y finaliza el pedido.</p>
+                        <button type="button" class="btn btn-primary btn-lg mt-3" onclick="volverAlFormulario()">
+                            <i class="fas fa-arrow-left"></i> Volver al formulario
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- ESTILOS COMPLETOS -->
+<!-- ESTILOS -->
 <style>
 .client-panel-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: relative; z-index: 1000; }
 .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -376,7 +377,6 @@
 .required { color: #dc3545; }
 .form-control { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 0.95em; transition: all 0.3s; }
 .form-control:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
-select.form-control:disabled { background-color: #f5f5f5; cursor: not-allowed; }
 .field-error { color: #dc3545; font-size: 0.85em; margin-top: 5px; }
 .form-text { color: #666; font-size: 0.85em; margin-top: 5px; }
 
@@ -407,143 +407,27 @@ select.form-control:disabled { background-color: #f5f5f5; cursor: not-allowed; }
 .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; }
 .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-/* ⭐ ESTILOS DEL INDICADOR DE PROGRESO */
-.progress-steps-container {
-    background: linear-gradient(135deg, #f8f5ff 0%, #f0ebff 100%);
-    border: 2px solid #8148c0;
-    border-radius: 12px;
-    padding: 25px;
-    margin: 20px 0;
-}
+.progress-steps-container { background: linear-gradient(135deg, #f8f5ff 0%, #f0ebff 100%); border: 2px solid #8148c0; border-radius: 12px; padding: 25px; margin: 20px 0; }
+.progress-title { color: #8148c0; font-size: 1.1em; font-weight: 700; margin-bottom: 20px; text-align: center; }
+.progress-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.progress-step { background: white; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 12px; transition: all 0.3s ease; border: 2px solid #e0e0e0; }
+.progress-step.completed { border-color: #10b981; background: #f0fdf4; }
+.progress-step.active { border-color: #667eea; background: #eef2ff; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2); }
+.step-circle { width: 40px; height: 40px; border-radius: 50%; background: #d1d5db; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s ease; }
+.progress-step.completed .step-circle { background: #10b981; }
+.progress-step.active .step-circle { background: #667eea; animation: pulse 2s infinite; }
+.step-circle i { color: white; font-size: 18px; }
+.step-content { flex: 1; }
+.step-title { font-size: 0.95em; font-weight: 700; color: #333; margin: 0 0 5px 0; }
+.step-description { font-size: 0.8em; color: #666; margin: 0; line-height: 1.3; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); } 50% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); } }
 
-.progress-title {
-    color: #8148c0;
-    font-size: 1.1em;
-    font-weight: 700;
-    margin-bottom: 20px;
-    text-align: center;
-}
+@media (max-width: 968px) { .checkout-grid { grid-template-columns: 1fr; } .section-card.sticky { position: static; } .summary-section { order: -1; } .progress-steps { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .checkout-title { font-size: 2em; } .form-grid { grid-template-columns: 1fr; } .section-card { padding: 20px; } .security-badges { grid-template-columns: 1fr; } }
 
-.progress-steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-}
-
-.progress-step {
-    background: white;
-    border-radius: 10px;
-    padding: 15px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: all 0.3s ease;
-    border: 2px solid #e0e0e0;
-}
-
-.progress-step.completed {
-    border-color: #10b981;
-    background: #f0fdf4;
-}
-
-.progress-step.active {
-    border-color: #667eea;
-    background: #eef2ff;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
-}
-
-.step-circle {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #d1d5db;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-}
-
-.progress-step.completed .step-circle {
-    background: #10b981;
-}
-
-.progress-step.active .step-circle {
-    background: #667eea;
-    animation: pulse 2s infinite;
-}
-
-.step-circle i {
-    color: white;
-    font-size: 18px;
-}
-
-.step-content {
-    flex: 1;
-}
-
-.step-title {
-    font-size: 0.95em;
-    font-weight: 700;
-    color: #333;
-    margin: 0 0 5px 0;
-}
-
-.step-description {
-    font-size: 0.8em;
-    color: #666;
-    margin: 0;
-    line-height: 1.3;
-}
-
-@keyframes pulse {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
-    }
-    50% {
-        box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
-    }
-}
-
-@media (max-width: 968px) {
-    .checkout-grid { grid-template-columns: 1fr; }
-    .section-card.sticky { position: static; }
-    .summary-section { order: -1; }
-    .progress-steps { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 640px) {
-    .checkout-title { font-size: 2em; }
-    .form-grid { grid-template-columns: 1fr; }
-    .section-card { padding: 20px; }
-    .security-badges { grid-template-columns: 1fr; }
-}
-
-/* Estilo para el botón de eliminar comprobante */
-.comprobante-preview {
-    position: relative;
-}
-
-.btn-danger.btn-sm {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s;
-}
-
-.btn-danger.btn-sm:hover {
-    transform: scale(1.1);
-    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.4);
-}
-
-.btn-danger.btn-sm i {
-    font-size: 14px;
-    line-height: 1;
-}
+.btn-danger.btn-sm { width: 32px; height: 32px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+.btn-danger.btn-sm:hover { transform: scale(1.1); box-shadow: 0 2px 10px rgba(220, 53, 69, 0.4); }
+.btn-danger.btn-sm i { font-size: 14px; line-height: 1; }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -571,39 +455,37 @@ const datosCuentas = {
     }
 };
 
-// ⭐ VARIABLE GLOBAL para almacenar el pedido creado
+// Variable global para almacenar el pedido recién creado
 let pedidoCreado = null;
 
-// ⭐ DATOS COMPLETOS de departamentos y municipios
+// ⭐ URL para cancelar pedido pendiente (generada por Django, no hardcodeada)
+const urlCancelarPendiente = "{% url 'carrito:cancelar_pedido_pendiente' %}";
+
+// ============================================================
+// DATOS DE DEPARTAMENTOS Y MUNICIPIOS
+// ============================================================
 const departamentosMunicipios = {"Amazonas":["Leticia","Puerto Nariño","El Encanto","La Chorrera","La Pedrera","La Victoria","Mirití-Paraná","Puerto Alegría","Puerto Arica","Puerto Santander","Tarapacá"],"Antioquia":["Medellín","Abejorral","Abriaquí","Alejandría","Amagá","Amalfi","Andes","Angelópolis","Angostura","Anorí","Anzá","Apartadó","Arboletes","Argelia","Armenia","Barbosa","Bello","Belmira","Betania","Betulia","Briceño","Buriticá","Cáceres","Caicedo","Caldas","Campamento","Cañasgordas","Caracolí","Caramanta","Carepa","Carolina","Caucasia","Chigorodó","Cisneros","Ciudad Bolívar","Cocorná","Concepción","Concordia","Copacabana","Dabeiba","Don Matías","Ebéjico","El Bagre","El Carmen de Viboral","El Peñol","El Retiro","El Santuario","Entrerríos","Envigado","Fredonia","Frontino","Giraldo","Girardota","Gómez Plata","Granada","Guadalupe","Guarne","Guatapé","Heliconia","Hispania","Itagüí","Ituango","Jardín","Jericó","La Ceja","La Estrella","La Pintada","La Unión","Liborina","Maceo","Marinilla","Montebello","Murindó","Mutatá","Nariño","Nechí","Necoclí","Olaya","Peque","Pueblorrico","Puerto Berrío","Puerto Nare","Puerto Triunfo","Remedios","Retiro","Rionegro","Sabanalarga","Sabaneta","Salgar","San Andrés de Cuerquia","San Carlos","San Francisco","San Jerónimo","San José de la Montaña","San Juan de Urabá","San Luis","San Pedro de Urabá","San Pedro de los Milagros","San Rafael","San Roque","San Vicente","Santa Bárbara","Santa Fe de Antioquia","Santa Rosa de Osos","Santo Domingo","Segovia","Sonsón","Sopetrán","Támesis","Tarazá","Tarso","Titiribí","Toledo","Turbo","Uramita","Urrao","Valdivia","Valparaíso","Vegachí","Venecia","Vigía del Fuerte","Yalí","Yarumal","Yolombó","Yondó","Zaragoza"],"Arauca":["Arauca","Arauquita","Cravo Norte","Fortul","Puerto Rondón","Saravena","Tame"],"Atlántico":["Barranquilla","Baranoa","Campo de la Cruz","Candelaria","Galapa","Juan de Acosta","Luruaco","Malambo","Manatí","Palmar de Varela","Piojó","Polonuevo","Ponedera","Puerto Colombia","Repelón","Sabanagrande","Sabanalarga","Santa Lucía","Santo Tomás","Soledad","Suán","Tubará","Usiacurí"],"Bogotá D.C.":["Bogotá"],"Bolívar":["Cartagena","Achí","Altos del Rosario","Arenal","Arjona","Arroyohondo","Barranco de Loba","Brazuelo de Papayal","Calamar","Cantagallo","Carmen de Bolívar","Cicuco","Clemencia","Córdoba","El Carmen de Bolívar","El Guamo","El Peñón","Hatillo de Loba","Magangué","Mahates","Margarita","María la Baja","Mompós","Montecristo","Morales","Norosí","Pinillos","Regidor","Río Viejo","San Cristóbal","San Estanislao","San Fernando","San Jacinto","San Jacinto del Cauca","San Juan Nepomuceno","San Martín de Loba","San Pablo","Santa Catalina","Santa Rosa","Santa Rosa del Sur","Simití","Soplaviento","Talaigua Nuevo","Tiquisio","Turbaco","Turbaná","Villanueva","Zambrano"],"Boyacá":["Tunja","Almeida","Aquitania","Arcabuco","Belén","Berbeo","Betéitiva","Boavita","Boyacá","Briceño","Buenavista","Busbanzá","Caldas","Campohermoso","Cerinza","Chinavita","Chiquinquirá","Chíquiza","Chiscas","Chita","Chitaraque","Chivatá","Ciénega","Cómbita","Coper","Corrales","Covarachía","Cubará","Cucaita","Cuítiva","Chivor","Duitama","El Cocuy","El Espino","Firavitoba","Floresta","Gachantivá","Gámeza","Garagoa","Guacamayas","Guateque","Guayatá","Güicán","Iza","Jenesano","Jericó","La Capilla","La Uvita","La Victoria","Labranzagrande","Macanal","Maripí","Miraflores","Mongua","Monguí","Moniquirá","Motavita","Muzo","Nobsa","Nuevo Colón","Oicatá","Otanche","Pachavita","Páez","Paipa","Pajarito","Panqueba","Pauna","Paya","Paz de Río","Pesca","Pisba","Puerto Boyacá","Quípama","Ramiriquí","Ráquira","Rondón","Saboyá","Sáchica","Samacá","San Eduardo","San José de Pare","San Luis de Gaceno","San Mateo","San Miguel de Sema","San Pablo de Borbur","Santa María","Santa Rosa de Viterbo","Santa Sofía","Santana","Sativanorte","Sativasur","Siachoque","Soatá","Socha","Socotá","Sogamoso","Somondoco","Sora","Soracá","Sotaquirá","Susacón","Sutamarchán","Sutatenza","Tasco","Tenza","Tibaná","Tibasosa","Tinjacá","Tipacoque","Toca","Togüí","Tópaga","Tota","Tununguá","Turmequé","Tuta","Tutazá","Umbita","Ventaquemada","Villa de Leyva","Viracachá","Zetaquira"],"Caldas":["Manizales","Aguadas","Anserma","Aranzazu","Belalcázar","Chinchiná","Filadelfia","La Dorada","La Merced","Manzanares","Marmato","Marquetalia","Marulanda","Neira","Norcasia","Pácora","Palestina","Pensilvania","Riosucio","Risaralda","Salamina","Samaná","San José","Supía","Victoria","Villamaría","Viterbo"],"Caquetá":["Florencia","Albania","Belén de los Andaquíes","Cartagena del Chairá","Curillo","El Doncello","El Paujil","La Montañita","Milán","Morelia","Puerto Rico","San José del Fragua","San Vicente del Caguán","Solano","Solita","Valparaíso"],"Casanare":["Yopal","Aguazul","Chámeza","Hato Corozal","La Salina","Maní","Monterrey","Nunchía","Orocué","Paz de Ariporo","Pore","Recetor","Sabanalarga","Sácama","San Luis de Palenque","Támara","Tauramena","Trinidad","Villanueva"],"Cauca":["Popayán","Almaguer","Argelia","Balboa","Bolívar","Buenos Aires","Cajibío","Caldono","Caloto","Corinto","El Tambo","Florencia","Guachené","Guapí","Inzá","Jambaló","La Sierra","La Vega","López de Micay","Mercaderes","Miranda","Morales","Padilla","Páez","Patía","Piamonte","Piendamó","Puerto Tejada","Puracé","Rosas","San Sebastián","Santa Rosa","Santander de Quilichao","Silvia","Sotará","Suárez","Sucre","Timbío","Timbiquí","Toribío","Totoró","Villa Rica"],"Cesar":["Valledupar","Aguachica","Agustín Codazzi","Astrea","Becerril","Bosconia","Chimichagua","Chiriguaná","Curumaní","El Copey","El Paso","Gamarra","González","La Gloria","La Jagua de Ibirico","La Paz","Manaure","Pailitas","Pelaya","Pueblo Bello","Río de Oro","San Alberto","San Diego","San Martín","Tamalameque"],"Chocó":["Quibdó","Acandí","Alto Baudó","Atrato","Bagadó","Bahía Solano","Bajo Baudó","Bojayá","Cértegui","Condoto","El Cantón de San Pablo","El Carmen de Atrato","El Carmen del Darién","Istmina","Juradó","Litoral de San Juan","Lloró","Medio Atrato","Medio Baudó","Medio San Juan","Nóvita","Nuquí","Río Iró","Río Quito","Riosucio","San José del Palmar","Sipí","Tadó","Unguía","Unión Panamericana"],"Córdoba":["Montería","Ayapel","Buenavista","Canalete","Cereté","Chimá","Chinú","Ciénaga de Oro","Cotorra","La Apartada","Lorica","Los Córdobas","Momil","Montelíbano","Moñitos","Planeta Rica","Pueblo Nuevo","Puerto Escondido","Puerto Libertador","Purísima","Sahagún","San Andrés de Sotavento","San Antero","San Bernardo del Viento","San Carlos","San José de Uré","San Pelayo","Santa Cruz de Lorica","Tierralta","Tuchín","Valencia"],"Cundinamarca":["Soacha","Agua de Dios","Albán","Anapoima","Anolaima","Apulo","Arbeláez","Beltrán","Bituima","Bojacá","Cabrera","Cachipay","Cajicá","Caparrapí","Cáqueza","Carmen de Carupa","Chaguaní","Chía","Chipaque","Choachí","Chocontá","Cogua","Cota","Cucunubá","El Colegio","El Peñón","El Rosal","Facatativá","Fómeque","Fosca","Funza","Fúquene","Fusagasugá","Gachalá","Gachancipá","Gachetá","Gama","Girardot","Granada","Guachetá","Guaduas","Guasca","Guataquí","Guatavita","Guayabal de Síquima","Guayabetal","Gutiérrez","Jerusalén","Junín","La Calera","La Mesa","La Palma","La Peña","La Vega","Lenguazaque","Machetá","Madrid","Manta","Medina","Mosquera","Nariño","Nemocón","Nilo","Nimaima","Nocaima","Pacho","Paime","Pandi","Paratebueno","Pasca","Puerto Salgar","Pulí","Quebradanegra","Quetame","Quipile","Ricaurte","San Antonio del Tequendama","San Bernardo","San Cayetano","San Francisco","San Juan de Rioseco","Sasaima","Sesquilé","Sibaté","Silvania","Simijaca","Sopó","Subachoque","Suesca","Supatá","Susa","Sutatausa","Tabio","Tausa","Tena","Tenjo","Tibacuy","Tibirita","Tocaima","Tocancipá","Topaipí","Ubalá","Ubaque","Ubaté","Une","Útica","Venecia","Vergara","Vianí","Villagómez","Villapinzón","Villeta","Viotá","Yacopí","Zipacón","Zipaquirá"],"Guainía":["Inírida","Barranco Minas","Cacahual","La Guadalupe","Morichal","Pana Pana","Puerto Colombia","San Felipe"],"Guaviare":["San José del Guaviare","Calamar","El Retorno","Miraflores"],"Huila":["Neiva","Acevedo","Agrado","Aipe","Algeciras","Altamira","Baraya","Campoalegre","Colombia","Elías","Garzón","Gigante","Guadalupe","Hobo","Íquira","Isnos","La Argentina","La Plata","Nátaga","Oporapa","Paicol","Palermo","Palestina","Pital","Pitalito","Rivera","Saladoblanco","San Agustín","Santa María","Suaza","Tarqui","Tello","Teruel","Tesalia","Timaná","Villavieja","Yaguará"],"La Guajira":["Riohacha","Albania","Barrancas","Dibulla","Distracción","El Molino","Fonseca","Hatonuevo","La Jagua del Pilar","Maicao","Manaure","San Juan del Cesar","Uribia","Urumita","Villanueva"],"Magdalena":["Santa Marta","Algarrobo","Aracataca","Ariguaní","Cerro de San Antonio","Chibolo","Ciénaga","Concordia","El Banco","El Piñón","El Retén","Fundación","Guamal","Nueva Granada","Pedraza","Pijiño del Carmen","Pivijay","Plato","Pueblo Viejo","Remolino","Sabanas de San Ángel","Salamina","San Sebastián de Buenavista","San Zenón","Santa Ana","Santa Bárbara de Pinto","Sitionuevo","Tenerife","Zapayán","Zona Bananera"],"Meta":["Villavicencio","Acacías","Barranca de Upía","Cabuyaro","Castilla la Nueva","Cumaral","El Calvario","El Castillo","El Dorado","Fuente de Oro","Granada","Guamal","Mapiripán","Mesetas","La Macarena","La Uribe","Lejanías","Puerto Concordia","Puerto Gaitán","Puerto López","Puerto Lleras","Puerto Rico","Restrepo","San Carlos de Guaroa","San Juan de Arama","San Juanito","San Martín","Vista Hermosa"],"Nariño":["Pasto","Albán","Aldana","Ancuyá","Arboleda","Barbacoas","Belén","Buesaco","Colón","Consacá","Contadero","Córdoba","Cuaspud","Cumbal","Cumbitara","Chachagüí","El Charco","El Peñol","El Rosario","El Tablón de Gómez","El Tambo","Francisco Pizarro","Funes","Guachucal","Guaitarilla","Gualmatán","Iles","Imués","Ipiales","La Cruz","La Florida","La Llanada","La Tola","La Unión","Leiva","Linares","Los Andes","Magüí","Mallama","Mosquera","Nariño","Olaya Herrera","Ospina","Policarpa","Potosí","Providencia","Puerres","Pupiales","Ricaurte","Roberto Payán","Samaniego","San Bernardo","San Lorenzo","San Pablo","San Pedro de Cartago","Sandoná","Santa Bárbara","Santacruz","Sapuyes","Taminango","Tangua","Tumaco","Túquerres","Yacuanquer"],"Norte de Santander":["Cúcuta","Ábrego","Arboledas","Bochalema","Bucarasica","Cáchira","Cácota","Chinácota","Chitagá","Convención","Cucutilla","Durania","El Carmen","El Tarra","El Zulia","Gramalote","Hacarí","Herrán","La Esperanza","La Playa","Labateca","Los Patios","Lourdes","Mutiscua","Ocaña","Pamplona","Pamplonita","Puerto Santander","Ragonvalia","Salazar","San Calixto","San Cayetano","Santiago","Sardinata","Silos","Teorama","Tibú","Toledo","Villa Caro","Villa del Rosario"],"Putumayo":["Mocoa","Colón","Orito","Puerto Asís","Puerto Caicedo","Puerto Guzmán","Puerto Leguízamo","San Francisco","San Miguel","Santiago","Sibundoy","Valle del Guamuez","Villagarzón"],"Quindío":["Armenia","Buenavista","Calarcá","Circasia","Córdoba","Filandia","Génova","La Tebaida","Montenegro","Pijao","Quimbaya","Salento"],"Risaralda":["Pereira","Apía","Balboa","Belén de Umbría","Dosquebradas","Guática","La Celia","La Virginia","Marsella","Mistrató","Pueblo Rico","Quinchía","Santuario","Santa Rosa de Cabal"],"San Andrés y Providencia":["San Andrés","Providencia","Santa Catalina"],"Santander":["Bucaramanga","Aguada","Albania","Aratoca","Barbosa","Barichara","Barrancabermeja","Betulia","Bolívar","Cabrera","California","Capitanejo","Carcasí","Cepitá","Cerrito","Charalá","Charta","Chima","Chipatá","Cimitarra","Concepción","Confines","Contratación","Coromoro","Curití","El Carmen de Chucurí","El Guacamayo","El Peñón","El Playón","Encino","Enciso","Florián","Floridablanca","Galán","Gámbita","Girón","Guaca","Guadalupe","Guapotá","Guavatá","Güepsa","Hato","Jesús María","Jordán","La Belleza","La Paz","Landázuri","Lebrija","Los Santos","Macaravita","Málaga","Matanza","Mogotes","Molagavita","Ocamonte","Oiba","Onzaga","Palmar","Palmas del Socorro","Páramo","Piedecuesta","Pinchote","Puente Nacional","Puerto Parra","Puerto Wilches","Rionegro","Sabana de Torres","San Andrés","San Benito","San Gil","San Joaquín","San José de Miranda","San Miguel","San Vicente de Chucurí","Santa Bárbara","Santa Helena del Opón","Simacota","Suaita","Sucre","Suratá","Tona","Valle de San José","Vélez","Vetas","Villanueva","Zapatoca"],"Sucre":["Sincelejo","Buenavista","Caimito","Colosó","Coveñas","Chalán","El Roble","Galeras","Guaranda","La Unión","Los Palmitos","Majagual","Morroa","Ovejas","Palmito","Sampués","San Benito Abad","San Juan de Betulia","San Marcos","San Onofre","San Pedro","Santiago de Tolú","Sincé","Sucre","Tolú","Tolú Viejo"],"Tolima":["Ibagué","Alpujarra","Alvarado","Ambalema","Anzoátegui","Armero","Ataco","Cajamarca","Carmen de Apicalá","Casabianca","Chaparral","Coello","Coyaima","Cunday","Dolores","El Espino","Falan","Flandes","Fresno","Guamo","Herveo","Honda","Icononzo","Lérida","Líbano","Mariquita","Melgar","Murillo","Natagaima","Ortega","Palocabildo","Piedras","Planadas","Prado","Purificación","Rioblanco","Roncesvalles","Rovira","Saldaña","San Antonio","San Luis","Santa Isabel","Suárez","Valle de San Juan","Venadillo","Villahermosa","Villarrica"],"Valle del Cauca":["Cali","Alcalá","Andalucía","Ansermanuevo","Argelia","Bolívar","Buenaventura","Buga","Bugalagrande","Caicedonia","Candelaria","Cartago","Dagua","El Águila","El Cairo","El Cerrito","El Dovio","Florida","Ginebra","Guacarí","Guadalajara de Buga","Jamundí","La Cumbre","La Unión","La Victoria","Obando","Palmira","Pradera","Restrepo","Riofrío","Roldanillo","San Pedro","Sevilla","Toro","Trujillo","Tuluá","Ulloa","Versalles","Vijes","Yotoco","Yumbo","Zarzal"],"Vaupés":["Mitú","Carurú","Pacoa","Papunahua","Taraira","Yavaraté"],"Vichada":["Puerto Carreño","Cumaribo","La Primavera","Santa Rosalía"]};
 
 // ============================================================
-// ⭐ FUNCIONES PARA ACTUALIZAR EL INDICADOR DE PROGRESO
+// INDICADOR DE PROGRESO
 // ============================================================
 function actualizarProgreso() {
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
     const progressIndicator = document.getElementById('progress-indicator');
 
-    // Solo mostrar si es transferencia
     if (metodoPago === 'TR') {
         progressIndicator.style.display = 'block';
 
-        // ⭐ PASO 1: Verificar si formulario está completo
         const formCompleto = validarFormulario();
         actualizarPaso(1, formCompleto);
 
-        // ⭐ PASO 2: Verificar si pedido fue creado
-        const pedidoCreado = {% if pedido_pendiente %}true{% else %}false{% endif %};
-        actualizarPaso(2, pedidoCreado);
+        const pedidoExiste = {% if pedido_pendiente %}true{% else %}false{% endif %};
+        actualizarPaso(2, pedidoExiste);
 
-        // ⭐ PASO 3: Verificar si hay comprobante (DETECTAR EN EL DOM - NO EN DJANGO)
-        const comprobantePreview = document.querySelector('.comprobante-preview');
-        const tieneComprobante = comprobantePreview !== null;
+        const tieneComprobante = document.querySelector('.comprobante-preview') !== null;
         actualizarPaso(3, tieneComprobante);
 
-        // ⭐ PASO 4: Desactivado hasta que se complete paso 3
         actualizarPaso(4, false);
-
     } else {
         progressIndicator.style.display = 'none';
     }
@@ -626,13 +508,11 @@ function actualizarPaso(paso, completado) {
         stepElement.classList.remove('active');
     } else {
         stepElement.classList.remove('completed');
-        // Marcar como activo el primer paso incompleto
         const pasosAnteriores = [];
         for (let i = 1; i < paso; i++) {
             const anterior = document.getElementById(`step-${i}`);
             if (anterior) pasosAnteriores.push(anterior.classList.contains('completed'));
         }
-
         if (pasosAnteriores.every(p => p === true)) {
             stepElement.classList.add('active');
         } else {
@@ -642,7 +522,7 @@ function actualizarPaso(paso, completado) {
 }
 
 // ============================================================
-// CARGAR MUNICIPIOS DINÁMICAMENTE
+// MUNICIPIOS DINÁMICOS
 // ============================================================
 function cargarMunicipios(departamento) {
     const selectMunicipio = document.getElementById('municipio');
@@ -656,9 +536,7 @@ function cargarMunicipios(departamento) {
         defaultOption.textContent = "Seleccione un municipio";
         selectMunicipio.appendChild(defaultOption);
 
-        const municipios = [...departamentosMunicipios[departamento]].sort();
-
-        municipios.forEach(municipio => {
+        [...departamentosMunicipios[departamento]].sort().forEach(municipio => {
             const option = document.createElement('option');
             option.value = municipio;
             option.textContent = municipio;
@@ -677,11 +555,9 @@ function cargarMunicipios(departamento) {
         selectMunicipio.appendChild(defaultOption);
     }
 
-    // ⭐ Actualizar progreso cuando cambia municipio
     actualizarProgreso();
 }
 
-// ⭐ CORREGIDO: Eliminar ceros del campo de teléfono al cargar la página
 function limpiarCampoTelefono() {
     const telefonoInput = document.querySelector('input[name="telefono"]');
     if (telefonoInput && telefonoInput.value === '0000000000') {
@@ -696,10 +572,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectDepartamento = document.getElementById('departamento');
     const selectMunicipio = document.getElementById('municipio');
 
-    // ⭐ LIMPIAR CEROS DEL TELÉFONO
     limpiarCampoTelefono();
 
-    if (selectMunicipio.value) {
+    if (selectMunicipio && selectMunicipio.value) {
         selectMunicipio.setAttribute('data-selected', selectMunicipio.value);
     }
 
@@ -707,48 +582,34 @@ document.addEventListener('DOMContentLoaded', function() {
         selectDepartamento.addEventListener('change', function() {
             cargarMunicipios(this.value);
         });
-
         if (selectDepartamento.value) {
             cargarMunicipios(selectDepartamento.value);
         }
     }
 
-    // ⭐ Escuchar cambios en método de pago
     document.querySelectorAll('input[name="metodo_pago"]').forEach(radio => {
         radio.addEventListener('change', actualizarProgreso);
     });
 
-    // ⭐ Escuchar cambios en campos del formulario
     document.querySelectorAll('.form-control').forEach(input => {
         input.addEventListener('input', actualizarProgreso);
         input.addEventListener('change', actualizarProgreso);
     });
 
-    // ⭐ Inicializar progreso
     actualizarProgreso();
-
-    // ⭐ Restaurar datos después de eliminar comprobante
     setTimeout(restaurarDatosFormulario, 100);
 
-    // ⭐ HACER SCROLL AL COMPROBANTE SI VIENE DE SUBIRLO
+    // Scroll al comprobante si venimos de subirlo
     const debeScrollear = sessionStorage.getItem('scrollToComprobante');
     if (debeScrollear === 'true') {
         sessionStorage.removeItem('scrollToComprobante');
-
-        // Esperar un poco para que el DOM esté completamente cargado
         setTimeout(() => {
             const comprobantePreview = document.querySelector('.comprobante-preview');
             if (comprobantePreview) {
-                comprobantePreview.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center'
-                });
-
-                // Pequeña animación de destaque
+                comprobantePreview.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 comprobantePreview.style.transition = 'all 0.3s';
                 comprobantePreview.style.transform = 'scale(1.02)';
                 comprobantePreview.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.4)';
-
                 setTimeout(() => {
                     comprobantePreview.style.transform = 'scale(1)';
                     comprobantePreview.style.boxShadow = '';
@@ -759,7 +620,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ============================================================
-// RESTAURAR DATOS DEL FORMULARIO DESPUÉS DE ELIMINAR COMPROBANTE
+// RESTAURAR DATOS DEL FORMULARIO TRAS ELIMINAR COMPROBANTE
 // ============================================================
 function restaurarDatosFormulario() {
     const fromDelete = sessionStorage.getItem('fromDeleteComprobante');
@@ -769,39 +630,29 @@ function restaurarDatosFormulario() {
         try {
             const formData = JSON.parse(savedData);
 
-            // Restaurar campos del formulario
             for (const [key, value] of Object.entries(formData)) {
                 const element = document.querySelector(`[name="${key}"]`);
                 if (element) {
                     if (element.type === 'radio' || element.type === 'checkbox') {
-                        if (element.value === value.toString()) {
-                            element.checked = true;
-                        }
+                        if (element.value === value.toString()) element.checked = true;
                     } else {
                         element.value = value;
                     }
                 }
             }
 
-            // Si hay departamento seleccionado, cargar municipios
             const departamento = document.getElementById('departamento');
             if (departamento && departamento.value) {
                 cargarMunicipios(departamento.value);
-
-                // Después de cargar municipios, restaurar el valor seleccionado
                 setTimeout(() => {
-                    const municipioValue = formData['municipio'];
                     const municipioSelect = document.getElementById('municipio');
-                    if (municipioSelect && municipioValue) {
-                        municipioSelect.value = municipioValue;
+                    if (municipioSelect && formData['municipio']) {
+                        municipioSelect.value = formData['municipio'];
                     }
-
-                    // ⭐ Actualizar progreso después de restaurar
                     actualizarProgreso();
                 }, 100);
             }
 
-            // Limpiar session storage
             sessionStorage.removeItem('fromDeleteComprobante');
             sessionStorage.removeItem('checkoutFormData');
 
@@ -813,250 +664,143 @@ function restaurarDatosFormulario() {
 }
 
 // ============================================================
-// MANEJO DEL FORMULARIO DE CHECKOUT - CORREGIDO
+// ENVÍO DEL FORMULARIO DE CHECKOUT
 // ============================================================
+// Bandera para prevenir doble envío
+let _enviandoCheckout = false;
+
 document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
-    console.log("🔍 Formulario interceptado");
+    // Evitar doble submit (clic rápido o doble clic)
+    if (_enviandoCheckout) return;
 
-    // Validaciones
     const departamento = document.getElementById('departamento')?.value;
     const municipio = document.getElementById('municipio')?.value;
     const metodoPago = document.querySelector('input[name="metodo_pago"]:checked')?.value;
 
-    if (!departamento) {
-        Swal.fire('Error', 'Por favor selecciona un departamento', 'error');
-        return;
-    }
+    if (!departamento) { Swal.fire('Error', 'Por favor selecciona un departamento', 'error'); return; }
+    if (!municipio || municipio === '') { Swal.fire('Error', 'Por favor selecciona un municipio', 'error'); return; }
+    if (!metodoPago) { Swal.fire('Error', 'Por favor selecciona un método de pago', 'error'); return; }
 
-    if (!municipio || municipio === '') {
-        Swal.fire('Error', 'Por favor selecciona un municipio', 'error');
-        return;
-    }
-
-    if (!metodoPago) {
-        Swal.fire('Error', 'Por favor selecciona un método de pago', 'error');
-        return;
-    }
-
-    // ⭐ DETECTAR SI HAY COMPROBANTE PREVISUALIZADO
     const hayComprobantePreview = document.querySelector('.comprobante-preview') !== null;
-    console.log("🔍 ¿Hay comprobante preview?:", hayComprobantePreview);
 
-    // ⭐ SI HAY COMPROBANTE PREVIEW, ENVIAR FORMULARIO DIRECTAMENTE (no abrir modal)
+    // CASO: Hay comprobante preview → finalizar pedido directamente
     if (hayComprobantePreview) {
-        console.log("🔍 Hay comprobante preview - enviando formulario directamente");
-
-        // Deshabilitar botón
         const submitBtn = this.querySelector('button[type="submit"]');
         const originalText = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Confirmando...';
+        _enviandoCheckout = true;
 
-        // Enviar formulario normalmente
         const formData = new FormData(this);
-        const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-
         fetch(window.location.href, {
             method: 'POST',
             body: formData,
             headers: {
-                'X-CSRFToken': csrfToken,
+                'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '',
                 'X-Requested-With': 'XMLHttpRequest'
             }
         })
-        .then(response => {
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            return response.json();
-        })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(data => {
-            console.log("🔍 Respuesta del servidor:", data);
-
             if (data.success) {
-                // ⭐ Actualizar paso 4 a completado
                 actualizarPaso(4, true);
-
-                // Redirigir a confirmación
                 if (data.redirect_url) {
                     window.location.href = data.redirect_url;
                 } else {
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Pedido Confirmado!',
-                        text: data.message || 'Pedido confirmado exitosamente',
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        window.location.href = window.location.href;
-                    });
+                    Swal.fire({ icon: 'success', title: '¡Pedido Confirmado!', text: data.message || 'Enviado al administrador para verificación.' })
+                        .then(() => window.location.href = window.location.href);
                 }
             } else {
-                let mensajeError = data.message || 'Error al confirmar el pedido';
+                let msg = data.message || 'Error al confirmar el pedido';
                 if (data.errors) {
-                    const errores = [];
-                    for (const [campo, mensajes] of Object.entries(data.errors)) {
-                        errores.push(`${mensajes.join(', ')}`);
-                    }
-                    mensajeError = errores.join('<br>');
+                    msg = Object.values(data.errors).map(v => v.join(', ')).join('<br>');
                 }
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    html: mensajeError,
-                    confirmButtonText: 'Entendido'
-                });
+                Swal.fire({ icon: 'error', title: 'Error', html: msg });
+                _enviandoCheckout = false;
             }
         })
-        .catch(error => {
-            console.error('❌ Error confirmando pedido:', error);
-            Swal.fire('Error', 'Error de conexión con el servidor', 'error');
-        })
-        .finally(() => {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-        });
-
+        .catch(err => { console.error(err); Swal.fire('Error', 'Error de conexión con el servidor', 'error'); _enviandoCheckout = false; })
+        .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML = originalText; });
         return;
     }
 
-    // ⭐ SI YA HAY UN PEDIDO CREADO Y ES TRANSFERENCIA (pero SIN comprobante), ABRIR MODAL
+    // CASO: Ya hay pedido creado y es transferencia (sin comprobante) → reabrir modal
     if (pedidoCreado && metodoPago === 'TR') {
-        console.log("🔍 Reabriendo modal para pedido existente:", pedidoCreado);
-
         document.getElementById('pedido_id_input').value = pedidoCreado;
         document.getElementById('monto').textContent = "{{ total|floatformat:0 }}";
-
-        // Resetear modal
         document.getElementById('seleccion-cuenta').style.display = 'block';
         document.getElementById('qr-container').style.display = 'none';
         document.getElementById('subir-comprobante').style.display = 'none';
         document.getElementById('comprobante-enviado').style.display = 'none';
-
-        const modal = new bootstrap.Modal(document.getElementById('modalPagoQR'));
-        modal.show();
-
-        return; // ⭐ NO ENVIAR FORMULARIO DE NUEVO
+        new bootstrap.Modal(document.getElementById('modalPagoQR')).show();
+        return;
     }
 
-    // ⭐ PROCESO NORMAL PARA NUEVO PEDIDO SIN COMPROBANTE
-    // Deshabilitar botón
+    // CASO NORMAL: Crear nuevo pedido
     const submitBtn = this.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+    _enviandoCheckout = true;
 
-    // Enviar formulario
     const formData = new FormData(this);
-    const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-
     fetch(window.location.href, {
         method: 'POST',
         body: formData,
         headers: {
-            'X-CSRFToken': csrfToken,
+            'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '',
             'X-Requested-With': 'XMLHttpRequest'
         }
     })
-    .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-    })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(data => {
-        console.log("🔍 Respuesta del servidor:", data);
-
         if (data.success) {
-            pedidoCreado = data.pedido_id; // ⭐ GUARDAR PEDIDO CREADO
-
-            // ⭐ Actualizar paso 2 a completado
+            pedidoCreado = data.pedido_id;
             actualizarPaso(2, true);
 
             if (metodoPago === 'CO') {
-                // Contraentrega - redirigir
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Pedido Creado!',
-                    text: data.message || 'Pedido creado exitosamente',
-                    confirmButtonText: 'Ver Pedido'
-                }).then(() => {
-                    if (data.redirect_url) {
-                        window.location.href = data.redirect_url;
-                    }
-                });
+                Swal.fire({ icon: 'success', title: '¡Pedido Creado!', text: data.message || 'Pedido creado exitosamente', confirmButtonText: 'Ver Pedido' })
+                    .then(() => { if (data.redirect_url) window.location.href = data.redirect_url; });
             } else {
-                // Transferencia - abrir modal directamente
-                console.log("🔍 Abriendo modal de pago");
                 document.getElementById('pedido_id_input').value = data.pedido_id;
                 document.getElementById('monto').textContent = data.total;
-
-                // Resetear modal
                 document.getElementById('seleccion-cuenta').style.display = 'block';
                 document.getElementById('qr-container').style.display = 'none';
                 document.getElementById('subir-comprobante').style.display = 'none';
                 document.getElementById('comprobante-enviado').style.display = 'none';
-
-                // Mostrar modal directamente sin alerta
-                const modal = new bootstrap.Modal(document.getElementById('modalPagoQR'));
-                modal.show();
+                new bootstrap.Modal(document.getElementById('modalPagoQR')).show();
+                _enviandoCheckout = false; // permitir volver a abrir modal si cierra sin subir
             }
         } else {
-            let mensajeError = data.message || 'Error al procesar el pedido';
+            let msg = data.message || 'Error al procesar el pedido';
             if (data.errors) {
-                const errores = [];
-                for (const [campo, mensajes] of Object.entries(data.errors)) {
-                    errores.push(`${mensajes.join(', ')}`);
-                }
-                mensajeError = errores.join('<br>');
+                msg = Object.values(data.errors).map(v => v.join(', ')).join('<br>');
             }
-            Swal.fire({
-                icon: 'error',
-                title: 'Error en el formulario',
-                html: mensajeError,
-                confirmButtonText: 'Entendido'
-            });
+            Swal.fire({ icon: 'error', title: 'Error en el formulario', html: msg });
+            _enviandoCheckout = false;
         }
     })
-    .catch(error => {
-        console.error('❌ Error procesando checkout:', error);
-        Swal.fire('Error', 'Error de conexión con el servidor', 'error');
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-    });
+    .catch(err => { console.error(err); Swal.fire('Error', 'Error de conexión con el servidor', 'error'); _enviandoCheckout = false; })
+    .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML = originalText; });
 });
 
 // ============================================================
 // FUNCIONES DEL MODAL DE PAGO
 // ============================================================
 function mostrarQR(banco) {
-    console.log("🔍 Mostrando QR para:", banco);
-
     const d = datosCuentas[banco];
-    if (!d) {
-        console.error("❌ Banco no encontrado:", banco);
-        return;
-    }
+    if (!d) return;
 
-    document.getElementById('banco-titulo').textContent = {
-        bancolombia: 'Bancolombia',
-        nequi: 'Nequi',
-        daviplata: 'Daviplata'
-    }[banco];
-
+    document.getElementById('banco-titulo').textContent = { bancolombia: 'Bancolombia', nequi: 'Nequi', daviplata: 'Daviplata' }[banco];
     document.getElementById('titular').textContent = d.titular;
     document.getElementById('numero').textContent = d.numero;
-
-    const qrImg = document.getElementById('qr-img');
-    qrImg.src = d.qr + '?v=' + new Date().getTime();
-
-    console.log("🔍 URL del QR:", qrImg.src);
+    document.getElementById('qr-img').src = d.qr + '?v=' + Date.now();
 
     document.getElementById('seleccion-cuenta').style.display = 'none';
     document.getElementById('qr-container').style.display = 'block';
-
-    setTimeout(() => {
-        document.getElementById('subir-comprobante').style.display = 'block';
-    }, 500);
+    setTimeout(() => { document.getElementById('subir-comprobante').style.display = 'block'; }, 500);
 }
 
 function volverSeleccionCuenta() {
@@ -1066,7 +810,7 @@ function volverSeleccionCuenta() {
 }
 
 // ============================================================
-// SUBIR COMPROBANTE - AHORA GUARDA Y VUELVE AL FORMULARIO
+// SUBIR COMPROBANTE
 // ============================================================
 document.getElementById('form-comprobante')?.addEventListener('submit', function(e) {
     e.preventDefault();
@@ -1077,71 +821,48 @@ document.getElementById('form-comprobante')?.addEventListener('submit', function
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
 
-    const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-
     fetch("{% url 'carrito:subir_comprobante' %}", {
         method: 'POST',
         body: formData,
-        headers: {
-            'X-CSRFToken': csrfToken
-        }
+        headers: { 'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '' }
     })
-    .then(response => response.json())
+    .then(r => r.json())
     .then(data => {
         if (data.status === 'ok') {
-            // ⭐ Actualizar paso 3 a completado
             actualizarPaso(3, true);
-
-            // ⭐ MOSTRAR PANTALLA DE "COMPROBANTE GUARDADO"
             document.getElementById('subir-comprobante').style.display = 'none';
             document.getElementById('comprobante-enviado').style.display = 'block';
         } else {
-            Swal.fire('Error', data.error || 'No se pudo enviar el comprobante', 'error');
+            Swal.fire('Error', data.error || 'No se pudo guardar el comprobante', 'error');
         }
     })
-    .catch(error => {
-        console.error('Error subiendo comprobante:', error);
-        Swal.fire('Error', 'Error de conexión', 'error');
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-    });
+    .catch(err => { console.error(err); Swal.fire('Error', 'Error de conexión', 'error'); })
+    .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML = originalText; });
 });
 
-// ⭐ FUNCIÓN CORREGIDA: Redirigir al checkout y hacer scroll al comprobante
 function volverAlFormulario() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
     if (modal) modal.hide();
-
-    // ⭐ Marcar que debe hacer scroll al comprobante
     sessionStorage.setItem('scrollToComprobante', 'true');
-
-    // ⭐ Redirigir directamente al checkout
     window.location.href = "{% url 'carrito:checkout' %}";
 }
 
-
 // ============================================================
-// ELIMINAR COMPROBANTE (MANTIENE DATOS DEL FORMULARIO)
+// ELIMINAR COMPROBANTE
+// ⭐ Ahora recibe la URL generada por Django (no hardcodeada)
 // ============================================================
-function eliminarComprobante(pedidoId) {
-    // ⭐ GUARDAR LOS DATOS ACTUALES DEL FORMULARIO
+function eliminarComprobante(urlEliminar) {
+    // Guardar datos del formulario antes de recargar
     const formData = new FormData(document.getElementById('checkoutForm'));
     const formDataObj = {};
-
     for (let [key, value] of formData.entries()) {
-        if (key !== 'csrfmiddlewaretoken') {
-            formDataObj[key] = value;
-        }
+        if (key !== 'csrfmiddlewaretoken') formDataObj[key] = value;
     }
-
-    // ⭐ GUARDAR EN SESSION STORAGE
     sessionStorage.setItem('checkoutFormData', JSON.stringify(formDataObj));
 
     Swal.fire({
         title: '¿Eliminar comprobante?',
-        text: "Esta acción no se puede deshacer. Tendrás que subir un nuevo comprobante.",
+        text: "Esta acción no se puede deshacer. Podrás subir uno nuevo.",
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
@@ -1151,73 +872,81 @@ function eliminarComprobante(pedidoId) {
         reverseButtons: true
     }).then((result) => {
         if (result.isConfirmed) {
-            // Mostrar indicador de carga
-            Swal.fire({
-                title: 'Eliminando...',
-                text: 'Por favor espera',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
+            Swal.fire({ title: 'Eliminando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
-            const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
-
-            fetch(`/carrito/eliminar-comprobante/${pedidoId}/`, {
+            fetch(urlEliminar, {
                 method: 'POST',
                 headers: {
-                    'X-CSRFToken': csrfToken,
+                    'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '',
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             })
-            .then(response => response.json())
+            .then(r => r.json())
             .then(data => {
                 Swal.close();
                 if (data.status === 'ok') {
-                    // ⭐ Actualizar paso 3 a gris (incompleto)
                     actualizarPaso(3, false);
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Eliminado!',
-                        text: data.message,
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        // ⭐ MARCAR QUE VENIMOS DE ELIMINAR COMPROBANTE
-                        sessionStorage.setItem('fromDeleteComprobante', 'true');
-                        // Recargar la página para actualizar la vista
-                        window.location.reload();
-                    });
+                    Swal.fire({ icon: 'success', title: '¡Eliminado!', text: data.message })
+                        .then(() => {
+                            sessionStorage.setItem('fromDeleteComprobante', 'true');
+                            window.location.reload();
+                        });
                 } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: data.message,
-                        confirmButtonText: 'Entendido'
-                    });
+                    Swal.fire({ icon: 'error', title: 'Error', text: data.message });
                 }
             })
-            .catch(error => {
+            .catch(err => {
                 Swal.close();
-                console.error('Error eliminando comprobante:', error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Error de conexión',
-                    confirmButtonText: 'Entendido'
-                });
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Error de conexión' });
             });
         }
     });
 }
 
-// Esta función ya no se usa porque ahora volvemos al formulario
-function cerrarModalYVolver() {
-    const modal = bootstrap.Modal.getInstance(document.getElementById('modalPagoQR'));
-    if (modal) modal.hide();
-    setTimeout(() => {
-        window.location.href = "{% url 'index' %}";
-    }, 300);
+// ============================================================
+// CANCELAR PEDIDO PENDIENTE ABANDONADO
+// ⭐ Nueva función para desbloquear el carrito
+// ============================================================
+function cancelarPedidoPendiente() {
+    Swal.fire({
+        title: '¿Cancelar pedido pendiente?',
+        text: 'Se cancelará tu pedido pendiente y se restaurará el stock. Podrás comprar productos diferentes.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, cancelar',
+        cancelButtonText: 'No, mantenerlo',
+        reverseButtons: true
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({ title: 'Cancelando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch(urlCancelarPendiente, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                Swal.close();
+                if (data.success) {
+                    Swal.fire({ icon: 'success', title: '¡Pedido cancelado!', text: data.message })
+                        .then(() => window.location.href = "{% url 'carrito:ver_carrito' %}");
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                }
+            })
+            .catch(err => {
+                Swal.close();
+                console.error(err);
+                Swal.fire({ icon: 'error', title: 'Error', text: 'Error de conexión' });
+            });
+        }
+    });
 }
 </script>
 

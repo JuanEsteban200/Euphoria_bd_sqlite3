@@ -18,7 +18,6 @@ app_name = 'apl_euphoria'
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("__reload__/", include("django_browser_reload.urls")),
 
     # Rutas generales (index y home)
     path('', index, name='index'),
@@ -45,6 +44,8 @@ urlpatterns = [
 
     # Rutas del carrito
     path('carrito/', include('carrito.urls')),
+
+    path("ia/", include("ia_assistant.urls")),
 
 
 ]

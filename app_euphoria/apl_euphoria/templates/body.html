@@ -35,7 +35,6 @@
 
 </head>
 {% include 'header.html' %}
-
 <body class="preload">
     
     {% include 'sidebar.html' %}
@@ -48,7 +47,6 @@
 </main>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{% static 'lib/js/jquery-3.6.0.min.js'%}"></script>
     <script src="{% static 'lib/js/bootstrap.bundle.min.js' %}"></script>
 
@@ -651,10 +649,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-
+{% include 'ia_assistant/chatbot.html' %}
 {% include 'footer.html' %}
-{% load django_browser_reload %}
-{% django_browser_reload_script %}
 
 </body>
 </html>
