@@ -1,6 +1,5 @@
 from django.shortcuts import render
 from django.http import JsonResponse
-from .services.agente_ia import obtener_respuesta_ia
 
 
 def chatbot_view(request):
@@ -13,5 +12,4 @@ def ayuda_inteligente(request):
     if not pregunta:
         return JsonResponse({"respuesta": "Escribe una pregunta."})
 
-    respuesta = obtener_respuesta_ia(pregunta)
     return JsonResponse({"respuesta": respuesta})

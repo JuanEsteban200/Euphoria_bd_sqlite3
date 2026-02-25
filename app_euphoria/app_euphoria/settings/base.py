@@ -2,7 +2,7 @@ from pathlib import Path
 import os
 from django.contrib.messages import constants as messages
 from dotenv import load_dotenv
-
+from decouple import config
 # ============================================================
 # BASE
 # ============================================================
@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'django_recaptcha',
 
     # Apps del proyecto
     'apl_euphoria.apps.AplEuphoriaConfig',
@@ -261,3 +262,9 @@ LOGGING = {
 
 # Crear directorio de logs si no existe
 os.makedirs(BASE_DIR / 'logs', exist_ok=True)
+
+# reCAPTCHA
+RECAPTCHA_PUBLIC_KEY = config('RECAPTCHA_SITE_KEY')
+RECAPTCHA_PRIVATE_KEY = config('RECAPTCHA_SECRET_KEY')
+# settings.py
+SILENCED_SYSTEM_CHECKS = ['django_recaptcha.recaptcha_test_key_error']
