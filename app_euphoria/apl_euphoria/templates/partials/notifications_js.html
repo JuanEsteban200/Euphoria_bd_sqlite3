@@ -30,12 +30,14 @@ Partial que inserta el dropdown de notificaciones y el JS que:
     </div>
 
     <div class="notification-footer">
-      <a href="#" id="viewAllNotifications">Ver todas las notificaciones</a>
+        <div id="contenedor-modal">
+      <a href="#" id="miModalnotifi">Ver todas las notificaciones</a>
+        </div>
     </div>
+
 
   </div>
 </div>
-
 
 
 
@@ -209,4 +211,24 @@ Partial que inserta el dropdown de notificaciones y el JS que:
   /* ------------------ INIT ------------------ */
   fetchNotifications();
 })();
+
+</script>
+
+<div id="contenedor-modal"></div>
+
+<script>
+fetch("modalNotificaciones.html")
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById("contenedor-modal").innerHTML = html;
+    });
+document.addEventListener("click", function (e) {
+    if (e.target.id === "abrirModal") {
+        document.getElementById("miModalnotifi").style.display = "block";
+    }
+
+    if (e.target.classList.contains("close")) {
+        document.getElementById("miModalnotifi").style.display = "none";
+    }
+});
 </script>

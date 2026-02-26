@@ -38,7 +38,10 @@
 
     <!-- Antes de </body> -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Interceptor global que aplica automáticamente estilos personalizados a TODOS los Swal.fire() -->
+    <script src="{% static 'Js/js/sweetalert-interceptor.js' %}"></script>
     <script src="{% static 'Js/js/alerts.js' %}"></script>
+
 
 </head>
 {% include 'header.html' %}

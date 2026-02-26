@@ -46,9 +46,10 @@
 {% endblock %}
 
 {% block extra_scripts %}
+
 <!-- DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}">
 <script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
 <script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
@@ -56,222 +57,118 @@
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Estilos personalizados -->
+<!-- CSS tabla -->
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
-<!-- Script para DataTable + SweetAlert -->
 <script>
-    // Función para obtener el CSRF token de las cookies
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
+/* ============================
+   SISTEMA DE ALERTAS EUPHORIA
+   ============================ */
+const Alert = {
+
+    confirmDelete(username) {
+        return Swal.fire({
+            title: '¿Eliminar usuario?',
+            html: `¿Deseas eliminar a <strong>${username}</strong>?<br>
+                   <small class="text-muted">Esta acción no se puede deshacer</small>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+        });
     }
 
-    const csrftoken = getCookie('csrftoken');
 
-    // Configurar AJAX para enviar CSRF token en todas las peticiones
-    $.ajaxSetup({
-        beforeSend: function(xhr, settings) {
-            if (!(/^http:.*/.test(settings.url) || /^https:.*/.test(settings.url))) {
-                // Solo enviar el token para mismas URLs de origen
-                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+
+};
+</script>
+
+<script>
+/* ============================
+   CSRF
+   ============================ */
+function getCookie(name) {
+    let cookieValue = null;
+    document.cookie.split(';').forEach(cookie => {
+        cookie = cookie.trim();
+        if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        }
+    });
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+$.ajaxSetup({
+    beforeSend: function(xhr, settings) {
+        if (!(/^http/.test(settings.url))) {
+            xhr.setRequestHeader("X-CSRFToken", csrftoken);
+        }
+    }
+});
+
+/* ============================
+   DATATABLE
+   ============================ */
+$(document).ready(function () {
+
+    const table = $('#tabla-generica').DataTable({
+        processing: true,
+        serverSide: true,
+        responsive: true,
+        autoWidth: false,
+        searching: false,
+        pageLength: 10,
+        order: [[0, 'desc']],
+
+        ajax: {
+            url: '{% url "apl_euphoria:usuarios_datatable_json" %}',
+            type: 'GET'
+        },
+
+        columns: [
+            { data: 0 },
+            { data: 1 },
+            { data: 2 },
+            { data: 3, orderable: false },
+            { data: 4, orderable: false },
+            { data: 5, orderable: false, searchable: false }
+        ],
+
+        language: {
+            sEmptyTable: "No hay usuarios registrados",
+            sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
+            oPaginate: {
+                sNext: "Siguiente",
+                sPrevious: "Anterior"
             }
         }
     });
 
-    $(document).ready(function () {
-            console.log('=== Inicializando DataTable ===');
+    /* ============================
+       ELIMINAR USUARIO
+       ============================ */
+    $(document).on('click', '.btn-eliminar', function (e) {
+        e.preventDefault();
 
-            // Inicialización de DataTable con server-side processing
-            var table = $('#tabla-generica').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: {
-                    url: '{% url "apl_euphoria:usuarios_datatable_json" %}',
-                    type: 'GET',
-                    data: function(d) {
-                        console.log('Enviando petición AJAX con parámetros:', d);
-                        // Agregar filtros personalizados a la petición AJAX
-                        d.q = $('input[name="q"]').val();
-                        d.rol = $('select[name="rol"]').val();
-                        d.activo = $('select[name="activo"]').val();
-                        d.staff = $('select[name="staff"]').val();
-                        console.log('Filtros agregados:', {q: d.q, rol: d.rol, activo: d.activo, staff: d.staff});
-                    },
-                    dataSrc: function(json) {
-                        console.log('Respuesta recibida del servidor:', json);
-                        return json.data;
-                    },
-                    error: function(xhr, error, thrown) {
-                        console.error('Error al cargar datos:', error);
-                        console.error('XHR:', xhr);
-                        console.error('Response Text:', xhr.responseText);
-                    }
-                },
-                responsive: true,
-                autoWidth: false,
-                searching: false, // Desactivar búsqueda interna de DataTables
-                paging: true,
-                info: true,
-                lengthChange: false,
-                dom: 'rt<"bottom"ip><"clear">',
-                pageLength: 10,
-                order: [[0, 'desc']], // Ordenar por ID descendente
-                columns: [
-                    { data: 0, name: 'id' },
-                    { data: 1, name: 'username' },
-                    { data: 2, name: 'email' },
-                    { data: 3, name: 'perfil', orderable: false },
-                    { data: 4, name: 'estado', orderable: false },
-                    { data: 5, name: 'acciones', orderable: false, searchable: false }
-                ],
-                columnDefs: [
-                    {
-                        targets: [3, 4, 5], // Columnas Perfil, Estado y Acciones
-                        orderable: false
-                    }
-                ],
-                language: {
-                    processing: '<i class="fas fa-spinner fa-spin fa-2x"></i><br>Cargando...',
-                    sZeroRecords: "No se encontraron usuarios con los filtros aplicados",
-                    sEmptyTable: "No hay usuarios registrados en el sistema",
-                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ usuarios",
-                    sInfoEmpty: "Mostrando 0 de 0 usuarios",
-                    sInfoFiltered: "(filtrado de _MAX_ usuarios totales)",
-                    oPaginate: {
-                        sFirst: "Primero",
-                        sLast: "Último",
-                        sNext: "Siguiente",
-                        sPrevious: "Anterior"
-                    }
-                }
-            });
+        const url = $(this).data('url');
+        const username = $(this).data('username');
 
-            console.log('DataTable inicializado correctamente');
-            console.log('Variable table:', table);
-
-            // Auto-reload de tabla con filtros usando AJAX (sin recargar la página)
-            let searchTimeout;
-
-            // Para campos select (cambio inmediato)
-            $('select.auto-submit').on('change', function () {
-                table.ajax.reload(null, false); // false = mantener la página actual
-            });
-
-            // Para campos de texto (con debounce)
-            $('input.auto-submit').on('keyup', function () {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(function () {
+        Alert.confirmDelete(username).then(result => {
+            if (result.isConfirmed) {
+                $.post(url, {}, function (response) {
+                    showAlert(response.message || 'Usuario eliminado');
                     table.ajax.reload(null, false);
-                }, 500); // Espera 500ms después de que el usuario deje de escribir
-            });
-
-            // Manejar activar/desactivar con AJAX
-            $(document).on('click', '.btn-group a[href*="toggle-active"]', function(e) {
-                e.preventDefault();
-                var url = $(this).attr('href');
-                var $btn = $(this);
-
-                $.ajax({
-                    url: url,
-                    type: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Estado actualizado',
-                                text: response.message,
-                                timer: 1500,
-                                showConfirmButton: false
-                            });
-                            table.ajax.reload(null, false); // Recargar tabla sin cambiar de página
-                        }
-                    },
-                    error: function(xhr) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: 'No se pudo cambiar el estado del usuario',
-                        });
-                    }
+                }).fail(() => {
+                    showError('No se pudo eliminar el usuario');
                 });
-            });
-
-            // Manejar eliminación con AJAX
-            $(document).on('click', '.btn-eliminar', function(e) {
-                e.preventDefault();
-                var url = $(this).data('url');
-                var username = $(this).data('username');
-
-                console.log('Intentando eliminar usuario:', username, 'URL:', url);
-
-                Swal.fire({
-                    title: '¿Estás seguro?',
-                    html: `¿Deseas eliminar al usuario <strong>${username}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer</small>`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Sí, eliminar',
-                    cancelButtonText: 'Cancelar',
-                    reverseButtons: true
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        console.log('Confirmado, enviando petición POST a:', url);
-
-                        // Realizar petición AJAX para eliminar
-                        $.ajax({
-                            url: url,
-                            type: 'POST',
-                            headers: {
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRFToken': csrftoken
-                            },
-                            success: function(response) {
-                                console.log('Respuesta exitosa:', response);
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Usuario eliminado',
-                                    text: response.message || 'El usuario ha sido eliminado correctamente',
-                                    timer: 2000,
-                                    showConfirmButton: false
-                                });
-                                table.ajax.reload(null, false); // Recargar tabla sin cambiar de página
-                            },
-                            error: function(xhr) {
-                                console.error('Error al eliminar:', xhr);
-                                let errorMessage = 'No se pudo eliminar el usuario';
-
-                                try {
-                                    let response = JSON.parse(xhr.responseText);
-                                    errorMessage = response.message || errorMessage;
-                                } catch(e) {
-                                    console.error('Error al parsear respuesta:', e);
-                                }
-
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: errorMessage,
-                                });
-                            }
-                        });
-                    }
-                });
-            });
+            }
         });
+    });
+
+});
 </script>
+
 {% endblock %}

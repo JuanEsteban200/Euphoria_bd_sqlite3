@@ -76,6 +76,7 @@ class ClienteUpdateView(UpdateView):
         messages.success(self.request, "Cliente editado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
 
+
     def get_form_kwargs(self):
         """
         Pasamos la instancia del cliente al formulario, para que éste

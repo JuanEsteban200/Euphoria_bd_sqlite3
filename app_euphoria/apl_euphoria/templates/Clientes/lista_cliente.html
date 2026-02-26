@@ -286,17 +286,6 @@
                 let valorActual = telefonoInput.val();
                 telefonoInput.val('').val(valorActual);
             }
-            // Mostrar mensajes flash con SweetAlert2
-            {% if messages %}
-                {% for message in messages %}
-                    Swal.fire({
-                        icon: 'success',
-                        title: '{{ message|escapejs }}',
-                        showConfirmButton: false,
-                        timer: 2000
-                    });
-                {% endfor %}
-            {% endif %}
 
             // EXPORTACIÓN CON FILTROS
             $(document).on('click', '.export-btn', function (e) {

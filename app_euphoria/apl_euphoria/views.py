@@ -1819,6 +1819,9 @@ def notifications_mark_one_read(request, pk):
         return JsonResponse({'ok': True})
     return JsonResponse({'ok': False}, status=403)
 
+def gestion_notificaciones(request):
+    return render(request, 'partials/modalNotificaciones.html')
+
 # Helper para crear notificaciones desde código
 def create_notification(title, message='', user=None, url='', level='info', icon='fas fa-info-circle'):
     Notification.objects.create(
