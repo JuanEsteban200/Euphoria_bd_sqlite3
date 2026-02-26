@@ -216,11 +216,19 @@ tr.parent td.control:before, tr.shown td.control:before { content: '-' !importan
             data-compra-id="{{ pc.id_compra }}">
         <i class="fas fa-eye"></i>
     </button>
-    <a href="{% url 'apl_euphoria:compra_editar' pc.id_compra %}" class="btn btn-warning btn-xs me-1" title="Editar"><i class="fas fa-edit"></i></a>
+
+    {# ✅ Solo mostrar editar si NO está recibida #}
+    {% if pc.estado != 'recibida' %}
+    <a href="{% url 'apl_euphoria:compra_editar' pc.id_compra %}" class="btn btn-warning btn-xs me-1" title="Editar">
+        <i class="fas fa-edit"></i>
+    </a>
+    {% endif %}
 
     {# ✅ Solo mostrar eliminar si NO está recibida #}
     {% if pc.estado != 'recibida' %}
-    <a href="{% url 'apl_euphoria:compra_eliminar' pc.id_compra %}" class="btn btn-danger btn-xs" title="Eliminar"><i class="far fa-trash-alt"></i></a>
+    <a href="{% url 'apl_euphoria:compra_eliminar' pc.id_compra %}" class="btn btn-danger btn-xs" title="Eliminar">
+        <i class="far fa-trash-alt"></i>
+    </a>
     {% endif %}
 </td>
                     </tr>
@@ -277,7 +285,7 @@ tr.parent td.control:before, tr.shown td.control:before { content: '-' !importan
 
 
 {% block extra_scripts %}
-<script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>

@@ -1,72 +1,141 @@
-import os
-
-from .agent_prompt import CUSTOM_PROMPT
 from .router import decide_route
-from .tools_db import contar_clientes, contar_productos, contar_ventas, consultar_stock_producto
-
-
-POLITICA_FUERA_DE_ALCANCE = (
-    "Solo puedo ayudarte con el uso del sistema y consultas internas (clientes, productos, ventas, inventario)."
+from .tools_db import (
+    # Originales
+    contar_clientes, contar_pagos, contar_pedidos, contar_productos,
+    contar_ventas, contar_ventas_desglose, consultar_stock_producto,
+    ingresos_mes, ingresos_semana, inventario_total, pedidos_resumen_estados,
+    productos_stock_bajo, productos_vendidos_semana, ultimos_usuarios_registrados,
+    # PQR
+    contar_pqr, pqr_por_tipo, pqr_por_estado, pqr_pendientes,
+    # Proveedores
+    contar_proveedores, listar_proveedores,
+    # Compras
+    contar_compras, compras_recientes, gasto_compras_mes,
+    # Facturas
+    contar_facturas, facturas_pendientes, ingresos_facturas_mes,
+    # Vendedores
+    contar_vendedores, listar_vendedores, ranking_vendedores,
+    # Administradores
+    contar_administradores,
+    # Categorías y Marcas
+    contar_categorias, listar_categorias, contar_marcas, listar_marcas,
+    # Ajustes de Inventario
+    ultimos_ajustes_inventario, resumen_ajustes_inventario,
+    # Análisis y Estadísticas
+    resumen_general_sistema, tendencia_ventas_ultimas_semanas,
+    top_clientes_por_compras, productos_mas_vendidos, pedidos_presencial_vs_web,
 )
 
+# ─────────────────────────────────────────────────────────────────────────────
+# MENSAJES LOCALES — sin ninguna API externa
+# ─────────────────────────────────────────────────────────────────────────────
 
-def _build_llm():
-    """Crea el cliente LLM si LangChain está disponible."""
+_FUERA_ALCANCE = (
+    "🚫 Esa pregunta no corresponde al sistema Euphoria.\n\n"
+    "Solo puedo responder sobre datos internos del negocio:\n"
+    "• Ventas, Clientes, Pedidos, Pagos\n"
+    "• Productos, Inventario, Ajustes de stock\n"
+    "• PQR (Peticiones, Quejas, Reclamos, Sugerencias)\n"
+    "• Proveedores, Compras\n"
+    "• Facturas, Vendedores, Administradores\n"
+    "• Categorías, Marcas\n"
+    "• Estadísticas y tendencias del negocio"
+)
 
-    try:
-        from langchain_openai import ChatOpenAI
-    except Exception:  # pragma: no cover
-        return None
+_NO_RECONOCIDA = (
+    "🤔 No reconocí esa consulta. Solo respondo sobre datos internos del sistema Euphoria.\n\n"
+    "Prueba con preguntas como:\n"
+    "• '¿Cuántos clientes hay?'\n"
+    "• '¿Cuáles son los ingresos del mes?'\n"
+    "• '¿Qué productos tienen stock bajo?'\n"
+    "• '¿Cuántos PQR pendientes hay?'\n"
+    "• 'Dame un resumen general del sistema'\n"
+    "• 'Tendencia de ventas últimas semanas'\n"
+    "• '¿Cuántas facturas pendientes?'\n"
+    "• 'Lista de proveedores'\n"
+    "• 'Ranking de vendedores'\n"
 
-    api_key = os.getenv("DEEPSEEK_API_KEY")
-    base_url = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
-    model_name = os.getenv("LLM_MODEL", "deepseek-chat")
+)
 
-    return ChatOpenAI(
-        model=model_name,
-        openai_api_key=api_key,
-        openai_api_base=base_url,
-        temperature=0.2,
-    )
+# ─────────────────────────────────────────────────────────────────────────────
+# MAPA intent → tool local (cero llamadas externas)
+# ─────────────────────────────────────────────────────────────────────────────
+_INTENT_MAP = {
+    "contar_clientes":                  lambda _: contar_clientes.run({}),
+    "contar_productos":                 lambda _: contar_productos.run({"solo_activos": True}),
+    "contar_ventas":                    lambda _: contar_ventas.run({}),
+    "contar_ventas_desglose":           lambda _: contar_ventas_desglose.run({}),
+    "ingresos_semana":                  lambda _: ingresos_semana.run({"solo_pagadas": True}),
+    "ingresos_mes":                     lambda _: ingresos_mes.run({"solo_pagadas": True}),
+    "productos_vendidos_semana":        lambda _: productos_vendidos_semana.run({"top_n": 10}),
+    "ultimos_usuarios_registrados":     lambda _: ultimos_usuarios_registrados.run({"limite": 5}),
+    "productos_stock_bajo":             lambda _: productos_stock_bajo.run({"umbral": 5, "solo_activos": True, "limite": 20}),
+    "contar_pagos":                     lambda _: contar_pagos.run({}),
+    "contar_pedidos":                   lambda _: contar_pedidos.run({"solo_activos": True}),
+    "pedidos_resumen_estados":          lambda _: pedidos_resumen_estados.run({"solo_activos": True}),
+    "inventario_total":                 lambda _: inventario_total.run({"solo_activos": True}),
+    "consultar_stock_producto":         lambda arg: consultar_stock_producto.run({"nombre_producto": arg or ""}),
+    # PQR
+    "contar_pqr":                       lambda _: contar_pqr.run({}),
+    "pqr_por_tipo":                     lambda _: pqr_por_tipo.run({}),
+    "pqr_por_estado":                   lambda _: pqr_por_estado.run({}),
+    "pqr_pendientes":                   lambda _: pqr_pendientes.run({}),
+    # Proveedores
+    "contar_proveedores":               lambda _: contar_proveedores.run({}),
+    "listar_proveedores":               lambda _: listar_proveedores.run({"limite": 20}),
+    # Compras
+    "contar_compras":                   lambda _: contar_compras.run({}),
+    "compras_recientes":                lambda _: compras_recientes.run({"limite": 10}),
+    "gasto_compras_mes":                lambda _: gasto_compras_mes.run({}),
+    # Facturas
+    "contar_facturas":                  lambda _: contar_facturas.run({}),
+    "facturas_pendientes":              lambda _: facturas_pendientes.run({"limite": 10}),
+    "ingresos_facturas_mes":            lambda _: ingresos_facturas_mes.run({}),
+    # Vendedores
+    "contar_vendedores":                lambda _: contar_vendedores.run({}),
+    "listar_vendedores":                lambda _: listar_vendedores.run({}),
+    "ranking_vendedores":               lambda _: ranking_vendedores.run({"limite": 5}),
+    # Administradores
+    "contar_administradores":           lambda _: contar_administradores.run({}),
+
+    # Categorías y Marcas
+    "contar_categorias":                lambda _: contar_categorias.run({}),
+    "listar_categorias":                lambda _: listar_categorias.run({}),
+    "contar_marcas":                    lambda _: contar_marcas.run({}),
+    "listar_marcas":                    lambda _: listar_marcas.run({}),
+    # Ajustes de Inventario
+    "ultimos_ajustes_inventario":       lambda _: ultimos_ajustes_inventario.run({"limite": 10}),
+    "resumen_ajustes_inventario":       lambda _: resumen_ajustes_inventario.run({}),
+    # Análisis y Estadísticas
+    "resumen_general_sistema":          lambda _: resumen_general_sistema.run({}),
+    "tendencia_ventas_ultimas_semanas": lambda _: tendencia_ventas_ultimas_semanas.run({"semanas": 4}),
+    "top_clientes_por_compras":         lambda _: top_clientes_por_compras.run({"limite": 5}),
+    "productos_mas_vendidos":           lambda _: productos_mas_vendidos.run({"limite": 10}),
+    "pedidos_presencial_vs_web":        lambda _: pedidos_presencial_vs_web.run({}),
+}
 
 
 def obtener_respuesta_ia(pregunta: str) -> str:
+    """
+    Motor 100% LOCAL — cero APIs externas, cero LangChain, cero Grok, cero DeepSeek.
+    Consulta directamente la BD interna de Euphoria.
+    """
     decision = decide_route(pregunta)
 
+    # Tema externo bloqueado
     if decision.route == "blocked":
-        return POLITICA_FUERA_DE_ALCANCE
+        return _FUERA_ALCANCE
 
+    # Consulta interna reconocida → ejecutar tool local
     if decision.route == "db":
-        try:
-            if decision.intent == "contar_clientes":
-                return contar_clientes.run({})
-            if decision.intent == "contar_productos":
-                return contar_productos.run({"solo_activos": True})
-            if decision.intent == "contar_ventas":
-                return contar_ventas.run({})
-            if decision.intent == "consultar_stock_producto":
-                return consultar_stock_producto.run({"nombre_producto": decision.arg or ""})
+        fn = _INTENT_MAP.get(decision.intent)
+        if fn:
+            try:
+                return fn(decision.arg)
+            except Exception as e:
+                print(f"[IA-LOCAL] Error en intent='{decision.intent}': {e}")
+                return "❌ Ocurrió un error al consultar la base de datos. Intenta de nuevo."
+        return _NO_RECONOCIDA
 
-            return "No puedo realizar esa consulta interna."
-        except Exception as e:
-            print(f"Error en consulta interna IA: {e}")
-            return "No pude completar la consulta interna por un error del sistema."
-
-    # Ruta manual (LLM opcional)
-    llm = _build_llm()
-    if llm is None:
-        return (
-            "La ayuda por manual (IA) no está disponible en este servidor. "
-            "Puedo responder consultas internas como clientes/productos/ventas/stock."
-        )
-
-    try:
-        from langchain_core.messages import HumanMessage, SystemMessage
-
-        mensajes = [SystemMessage(content=CUSTOM_PROMPT), HumanMessage(content=pregunta)]
-        resultado = llm.invoke(mensajes)
-        return getattr(resultado, "content", str(resultado))
-    except Exception as e:
-        print(f"Error crítico en IA: {e}")
-        return "Lo siento, hubo un error de autenticación con el servidor de IA."
-
+    # Ruta "manual" → pregunta del sistema no mapeada aún → respuesta local
+    return _NO_RECONOCIDA
