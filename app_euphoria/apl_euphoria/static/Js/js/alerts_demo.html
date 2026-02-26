@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Sistema de Alertas - Euphoria</title>
+
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <!-- CSS personalizado de alertas -->
+    <link rel="stylesheet" href="../../css/alerts.css">
+
+    <!-- Estilos de la demo -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #ff69b4;
+            padding-bottom: 10px;
+        }
+
+        .btn-demo {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #ff69b4;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Sistema de Alertas Euphoria - Demo</h1>
+
+        <div class="demo-grid">
+            <!-- Alertas Simples -->
+            <div class="demo-section">
+                <h2>📢 Alertas Simples</h2>
+                <button class="btn-demo btn-success" onclick="testSimpleSuccess()">
+                    ✅ Alerta de Éxito
+                </button>
+                <button class="btn-demo btn-error" onclick="testSimpleError()">
+                    ❌ Alerta de Error
+                </button>
+                <button class="btn-demo btn-warning" onclick="testSimpleWarning()">
+                    ⚠️ Alerta de Advertencia
+                </button>
+                <button class="btn-demo btn-info" onclick="testSimpleInfo()">
+                    ℹ️ Alerta de Información
+                </button>
+            </div>
+
+            <!-- Toast Notifications -->
+            <div class="demo-section">
+                <h2>🍞 Toast Notifications</h2>
+                <button class="btn-demo btn-success" onclick="testToastSuccess()">
+                    Toast Éxito
+                </button>
+                <button class="btn-demo btn-error" onclick="testToastError()">
+                    Toast Error
+                </button>
+                <button class="btn-demo btn-warning" onclick="testToastWarning()">
+                    Toast Advertencia
+                </button>
+                <button class="btn-demo btn-info" onclick="testToastInfo()">
+                    Toast Info
+                </button>
+            </div>
+
+            <!-- Confirmaciones -->
+            <div class="demo-section">
+                <h2>❓ Confirmaciones</h2>
+                <button class="btn-demo btn-primary" onclick="testConfirm()">
+                    Confirmación Simple
+                </button>
+                <button class="btn-demo btn-error" onclick="testDeleteConfirm()">
+                    Confirmación Eliminar
+                </button>
+                <button class="btn-demo btn-secondary" onclick="testCustomConfirm()">
+                    Confirmación Personalizada
+                </button>
+            </div>
+
+            <!-- Inputs -->
+            <div class="demo-section">
+                <h2>✏️ Inputs</h2>
+                <button class="btn-demo btn-info" onclick="testInputAlert()">
+                    Input de Texto
+                </button>
+                <button class="btn-demo btn-info" onclick="testTextareaAlert()">
+                    Textarea
+                </button>
+                <button class="btn-demo btn-info" onclick="testSelectAlert()">
+                    Select/Dropdown
+                </button>
+            </div>
+
+            <!-- Loading -->
+            <div class="demo-section">
+                <h2>⏳ Loading</h2>
+                <button class="btn-demo btn-primary" onclick="testLoading()">
+                    Mostrar Loading
+                </button>
+                <button class="btn-demo btn-primary" onclick="testLoadingWithProcess()">
+                    Loading + Proceso
+                </button>
+            </div>
+
+            <!-- Alertas Avanzadas -->
+            <div class="demo-section">
+                <h2>🚀 Alertas Avanzadas</h2>
+                <button class="btn-demo btn-success" onclick="testSuccessAdvanced()">
+                    Éxito Avanzado
+                </button>
+                <button class="btn-demo btn-error" onclick="testErrorAdvanced()">
+                    Error Avanzado
+                </button>
+                <button class="btn-demo btn-primary" onclick="testCustomHTML()">
+                    Alerta con HTML
+                </button>
+            </div>
+
+            <!-- Casos de Uso Real -->
+            <div class="demo-section">
+                <h2>💼 Casos de Uso Real</h2>
+                <button class="btn-demo btn-success" onclick="testAddToCart()">
+                    🛒 Agregar al Carrito
+                </button>
+                <button class="btn-demo btn-error" onclick="testDeleteProduct()">
+                    🗑️ Eliminar Producto
+                </button>
+                <button class="btn-demo btn-info" onclick="testFormSubmit()">
+                    📝 Enviar Formulario
+                </button>
+            </div>
+
+            <!-- Mensajes Django -->
+            <div class="demo-section">
+                <h2>🐍 Integración Django</h2>
+                <button class="btn-demo btn-primary" onclick="testDjangoMessages()">
+                    Simular Mensajes Django
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Sistema de Alertas Euphoria v1.0 | Powered by SweetAlert2</p>
+        </div>
+    </div>
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- JS personalizado de alertas -->
+    <script src="alerts.js"></script>
+
+    <!-- Scripts de prueba -->
+    <script>
+        // ===== ALERTAS SIMPLES =====
+        function testSimpleSuccess() {
+            showAlert('Producto agregado al carrito exitosamente', 'success');
+        }
+
+        function testSimpleError() {
+            showAlert('Error al procesar tu solicitud', 'error');
+        }
+
+        function testSimpleWarning() {
+            showAlert('Stock bajo: Solo quedan 3 unidades disponibles', 'warning', 4000);
+        }
+
+        function testSimpleInfo() {
+            showAlert('Tu pedido será procesado en 24-48 horas', 'info');
+        }
+
+        // ===== TOAST NOTIFICATIONS =====
+        function testToastSuccess() {
+            showToast('Guardado exitosamente', 'success');
+        }
+
+        function testToastError() {
+            showToast('Error de conexión', 'error');
+        }
+
+        function testToastWarning() {
+            showToast('Revisa los campos del formulario', 'warning');
+        }
+
+        function testToastInfo() {
+            showToast('Procesando tu solicitud', 'info');
+        }
+
+        // ===== CONFIRMACIONES =====
+        async function testConfirm() {
+            const confirmed = await showConfirm(
+                '¿Confirmar pedido?',
+                'Se procesará tu compra de $150.000'
+            );
+
+            if (confirmed) {
+                showToast('Pedido confirmado', 'success');
+            } else {
+                showToast('Pedido cancelado', 'info');
+            }
+        }
+
+        async function testDeleteConfirm() {
+            const confirmed = await showDeleteConfirm(
+                '¿Eliminar producto?',
+                'Esta acción no se puede deshacer'
+            );
+
+            if (confirmed) {
+                showToast('Producto eliminado', 'success');
+            }
+        }
+
+        async function testCustomConfirm() {
+            const confirmed = await showConfirm(
+                '¿Cambiar estado del pedido?',
+                'El pedido pasará de "Pendiente" a "En proceso"',
+                'Sí, cambiar estado',
+                'No, mantener'
+            );
+
+            if (confirmed) {
+                showSuccess('Estado actualizado', 'El pedido ahora está en proceso');
+            }
+        }
+
+        // ===== INPUTS =====
+        async function testInputAlert() {
+            const nombre = await showInputAlert(
+                'Ingresa tu nombre',
+                'Nombre completo'
+            );
+
+            if (nombre) {
+                showSuccess('¡Hola!', `Bienvenido ${nombre}`);
+            }
+        }
+
+        async function testTextareaAlert() {
+            const comentario = await showTextareaAlert(
+                'Déjanos tu comentario',
+                'Escribe aquí tu opinión sobre nuestros productos...'
+            );
+
+            if (comentario) {
+                showSuccess('¡Gracias!', 'Tu comentario ha sido registrado');
+            }
+        }
+
+        async function testSelectAlert() {
+            const opciones = {
+                'express': 'Envío Express (1-2 días)',
+                'normal': 'Envío Normal (3-5 días)',
+                'economico': 'Envío Económico (5-7 días)'
+            };
+
+            const tipoEnvio = await showSelectAlert(
+                'Selecciona el tipo de envío',
+                opciones
+            );
+
+            if (tipoEnvio) {
+                showToast(`Seleccionaste: ${opciones[tipoEnvio]}`, 'info');
+            }
+        }
+
+        // ===== LOADING =====
+        function testLoading() {
+            showLoading('Cargando', 'Por favor espera...');
+
+            setTimeout(() => {
+                closeLoading();
+                showToast('Carga completada', 'success');
+            }, 3000);
+        }
+
+        async function testLoadingWithProcess() {
+            showLoading('Procesando pago', 'Conectando con la pasarela de pago...');
+
+            // Simular proceso
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            closeLoading();
+            showSuccess('¡Pago exitoso!', 'Tu pedido ha sido confirmado. Recibirás un correo de confirmación.');
+        }
+
+        // ===== ALERTAS AVANZADAS =====
+        function testSuccessAdvanced() {
+            showSuccess(
+                '¡Pedido completado!',
+                'Tu pedido #1234 ha sido procesado exitosamente. Recibirás un correo con los detalles.'
+            );
+        }
+
+        function testErrorAdvanced() {
+            showError(
+                'Error al procesar el pago',
+                'La tarjeta no tiene fondos suficientes. Por favor, intenta con otro método de pago.'
+            );
+        }
+
+        function testCustomHTML() {
+            const html = `
+                <div style="text-align: left; padding: 10px;">
+                    <h3 style="color: #ff69b4; margin-bottom: 15px;">📦 Detalle del Pedido</h3>
+                    <p><strong>Pedido:</strong> #1234</p>
+                    <p><strong>Fecha:</strong> 25/02/2026</p>
+                    <hr style="margin: 15px 0;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li>✨ Crema facial - $45.000</li>
+                        <li>💄 Labial matte - $35.000</li>
+                        <li>👁️ Máscara de pestañas - $40.000</li>
+                    </ul>
+                    <hr style="margin: 15px 0;">
+                    <p style="font-size: 18px; color: #28a745;"><strong>Total: $120.000</strong></p>
+                </div>
+            `;
+
+            showCustomAlert('Resumen de Compra', html, 'success');
+        }
+
+        // ===== CASOS DE USO REAL =====
+        async function testAddToCart() {
+            showLoading('Agregando', 'Agregando producto al carrito...');
+
+            // Simular petición al servidor
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            closeLoading();
+            showToast('Crema facial agregada al carrito', 'success');
+        }
+
+        async function testDeleteProduct() {
+            const confirmed = await showDeleteConfirm(
+                '¿Eliminar "Crema facial hidratante"?',
+                'El producto será eliminado permanentemente del catálogo'
+            );
+
+            if (!confirmed) return;
+
+            showLoading('Eliminando', 'Por favor espera...');
+
+            // Simular eliminación
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            closeLoading();
+            showSuccess('¡Eliminado!', 'El producto ha sido eliminado del catálogo');
+        }
+
+        async function testFormSubmit() {
+            showLoading('Enviando', 'Procesando tu solicitud de PQR...');
+
+            // Simular envío de formulario
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            closeLoading();
+            showSuccess(
+                '¡PQR enviado exitosamente!',
+                'Tu solicitud ha sido registrada con el número #5678. Te contactaremos pronto.'
+            );
+        }
+
+        // ===== MENSAJES DJANGO =====
+        function testDjangoMessages() {
+            // Crear contenedor temporal de mensajes Django
+            const container = document.createElement('div');
+            container.className = 'django-messages';
+            container.style.display = 'none';
+            container.innerHTML = `
+                <div class="message" data-tag="success">Usuario registrado exitosamente</div>
+                <div class="message" data-tag="info">Tu perfil ha sido actualizado</div>
+                <div class="message" data-tag="warning">Algunos campos requieren verificación</div>
+            `;
+
+            document.body.appendChild(container);
+
+            // Procesar mensajes
+            processDjangoMessages();
+
+            // Limpiar
+            setTimeout(() => container.remove(), 100);
+        }
+
+        // Mensaje de bienvenida
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showAlert('¡Bienvenido a la demo del sistema de alertas!', 'info', 4000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+
