@@ -1819,8 +1819,36 @@ def notifications_mark_one_read(request, pk):
         return JsonResponse({'ok': True})
     return JsonResponse({'ok': False}, status=403)
 
-def gestion_notificaciones(request):
-    return render(request, 'partials/modalNotificaciones.html')
+
+@require_POST
+@login_required
+def notifications_delete(request, pk):
+    """Elimina una notificación si pertenece al usuario o es global."""
+    try:
+        n = Notification.objects.get(pk=pk)
+    except Notification.DoesNotExist:
+        return JsonResponse({'ok': False, 'error': 'not_found'}, status=404)
+    if n.user is None or n.user == request.user:
+        n.delete()
+        return JsonResponse({'ok': True})
+    return JsonResponse({'ok': False}, status=403)
+
+
+@require_POST
+@login_required
+def notifications_delete_read(request):
+    """Elimina todas las notificaciones leídas del usuario."""
+    Notification.objects.filter(
+        Q(user=request.user) | Q(user__isnull=True), read=True
+    ).delete()
+    return JsonResponse({'ok': True})
+
+
+@login_required
+def notifications_modal(request):
+    """Sirve el partial del modal de gestión de notificaciones."""
+    return render(request, 'partials/modalGestionNotificaciones.html')
+
 
 # Helper para crear notificaciones desde código
 def create_notification(title, message='', user=None, url='', level='info', icon='fas fa-info-circle'):

@@ -9,7 +9,9 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 <div class="dropdown notification-container" id="headerNotifications"
      data-url="{% url 'apl_euphoria:notifications_list' %}"
      data-url-mark-read="{% url 'apl_euphoria:notifications_mark_read' %}"
-     data-url-mark-one="{% url 'apl_euphoria:notifications_mark_one_read' 0 %}">
+     data-url-mark-one="{% url 'apl_euphoria:notifications_mark_one_read' 0 %}"
+     data-url-delete="{% url 'apl_euphoria:notifications_delete' 0 %}"
+     data-url-delete-read="{% url 'apl_euphoria:notifications_delete_read' %}">
 
   <!-- Botón -->
   <button class="btn btn-notification" id="notificationBtn" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
@@ -30,16 +32,14 @@ Partial que inserta el dropdown de notificaciones y el JS que:
     </div>
 
     <div class="notification-footer">
-        <div id="contenedor-modal">
-      <a href="#" id="miModalnotifi">Ver todas las notificaciones</a>
-        </div>
+      <a href="#" id="abrirModalNotif">Ver todas las notificaciones</a>
     </div>
-
 
   </div>
 </div>
 
-
+<!-- Contenedor del modal de gestión (se carga una sola vez) -->
+<div id="contenedor-modal-notif"></div>
 
 <script>
 (function () {
@@ -214,21 +214,56 @@ Partial que inserta el dropdown de notificaciones y el JS que:
 
 </script>
 
-<div id="contenedor-modal"></div>
 
 <script>
-fetch("modalNotificaciones.html")
-    .then(response => response.text())
-    .then(html => {
-        document.getElementById("contenedor-modal").innerHTML = html;
-    });
-document.addEventListener("click", function (e) {
-    if (e.target.id === "abrirModal") {
-        document.getElementById("miModalnotifi").style.display = "block";
+/* ── Carga modal de gestión de notificaciones ── */
+(function () {
+  var modalUrl = "{% url 'apl_euphoria:notifications_modal' %}";
+
+  function loadAndOpenModal() {
+    var contenedor = document.getElementById('contenedor-modal-notif');
+    if (!contenedor) return;
+
+    /* Si ya está cargado, sólo abrir */
+    if (document.getElementById('miModalnotifi')) {
+      if (typeof window.openNotifModal === 'function') window.openNotifModal();
+      return;
     }
 
-    if (e.target.classList.contains("close")) {
-        document.getElementById("miModalnotifi").style.display = "none";
+    /* Primera vez: fetch e insertar HTML + ejecutar scripts */
+    fetch(modalUrl, { credentials: 'same-origin' })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        contenedor.innerHTML = html;
+
+        /* Re-ejecutar los <script> insertados por innerHTML */
+        Array.from(contenedor.querySelectorAll('script')).forEach(function (oldScript) {
+          var newScript = document.createElement('script');
+          if (oldScript.src) {
+            newScript.src = oldScript.src;
+          } else {
+            newScript.textContent = oldScript.textContent;
+          }
+          document.body.appendChild(newScript);
+          oldScript.remove();
+        });
+
+        /* Esperar un tick para que se ejecuten los scripts y luego abrir */
+        setTimeout(function () {
+          if (typeof window.openNotifModal === 'function') window.openNotifModal();
+        }, 50);
+      })
+      .catch(function (e) { console.warn('Error cargando modal notificaciones:', e); });
+  }
+
+  /* Trigger: click en el enlace del footer del dropdown */
+  document.addEventListener('click', function (e) {
+    var trigger = e.target.closest('#abrirModalNotif');
+    if (trigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      loadAndOpenModal();
     }
-});
+  });
+})();
 </script>

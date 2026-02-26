@@ -376,7 +376,9 @@ urlpatterns = [
     path('notifications/list/', views.notifications_list, name='notifications_list'),
     path('notifications/mark-read/', views.notifications_mark_read, name='notifications_mark_read'),
     path('notifications/mark-one/<int:pk>/', views.notifications_mark_one_read, name='notifications_mark_one_read'),
-    path('gestionNotificaciones' , views.gestion_notificaciones, name='gestion_notificaciones'),
+    path('notifications/delete/<int:pk>/', views.notifications_delete, name='notifications_delete'),
+    path('notifications/delete-read/', views.notifications_delete_read, name='notifications_delete_read'),
+    path('notifications/modal/', views.notifications_modal, name='notifications_modal'),
     # Respaldos
     path('respaldos/', RespaldoListView.as_view(), name='respaldo_lista'),
     path('respaldos/crear/', crear_respaldo, name='respaldo_crear'),
