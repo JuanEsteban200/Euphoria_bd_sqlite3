@@ -235,6 +235,10 @@ class VentaListView(ListView):
         estado_pago = self.request.GET.get('estado_pago')
         if estado_pago:
             queryset = queryset.filter(estado_pago=estado_pago)
+            # Si se filtra por pendientes y no se especificó tipo_venta, mostrar solo ventas presenciales
+            # Esto evita que pedidos web (id_pedido_web not null) aparezcan en el filtro "Pendiente"
+            if estado_pago == 'PE' and not tipo_venta:
+                queryset = queryset.filter(id_pedido_web__isnull=True)
 
         # === FILTRO POR FECHAS (CORREGIDO PARA INPUT TYPE="DATE") ===
         fecha_inicio = self.request.GET.get('fecha_inicio')

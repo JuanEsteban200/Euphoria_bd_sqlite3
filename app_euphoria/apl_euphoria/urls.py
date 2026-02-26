@@ -6,7 +6,7 @@ from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateV
     ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido, producto_detalle_page, \
     secure_image_view
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView,
-                                              PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
+                                              PedidoDetailView, PedidoJSONView, PedidoToggleActivoView,verificar_stock_pedido,eliminar_productos_sin_stock)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, \
     Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, \
@@ -278,6 +278,8 @@ urlpatterns = [
     path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
     path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
     path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
+    path('pedidos/<int:pk>/verificar-stock/', verificar_stock_pedido, name='verificar_stock_pedido'),
+    path('pedidos/<int:pk>/eliminar-sin-stock/', eliminar_productos_sin_stock, name='eliminar_productos_sin_stock'),
 
     # Detalle Pedido
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),

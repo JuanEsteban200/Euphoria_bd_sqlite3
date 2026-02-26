@@ -3,331 +3,534 @@
 
 {% block title %}Lista de Compras - Euphoria{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+#detalleCompraModal .modal-dialog { max-width: 95%; width: 700px; margin: 1rem auto; }
+#detalleCompraModal .modal-body   { overflow-y: visible; max-height: none; padding: 1rem; }
+#detalleCompraModal .modal-content{ max-height: none; overflow-y: visible; }
+@media (min-width: 1400px) { #detalleCompraModal .modal-dialog { width: 800px; } }
+@media (max-width: 1400px) { #detalleCompraModal .modal-dialog { max-width: 90%; width: auto; } }
+@media (max-width: 768px)  {
+    #detalleCompraModal .modal-dialog  { max-width: 98%; margin: .5rem auto; }
+    #detalleCompraModal .modal-content { max-height: 95vh; overflow-y: auto; }
+    #detalleCompraModal .modal-body    { padding: .75rem; }
+}
+.detalle-compra-section { margin-bottom: 10px; padding: 10px; background: #f8f9fa; border-radius: 6px; }
+.detalle-compra-section h6 { color: #495057; font-weight: 600; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #dee2e6; font-size: .95rem; }
+.info-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e9ecef; font-size: .9rem; }
+.info-row:last-child { border-bottom: none; }
+.info-label { font-weight: 600; color: #6c757d; }
+.info-value { color: #212529; text-align: right; }
+nav .pagination { display: flex; justify-content: center; margin: 0 auto; }
+.pagination-info { text-align: center; font-size: .9rem; color: #6c757d; }
+.btn-gradient-primary { background: linear-gradient(135deg,#667eea,#764ba2); border: none; color: #fff; font-weight: 600; transition: all .3s; box-shadow: 0 4px 15px rgba(102,126,234,.4); }
+.btn-gradient-primary:hover { background: linear-gradient(135deg,#764ba2,#667eea); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,.6); color: #fff; }
+.form-row-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.filtro-item { flex: 1; min-width: 150px; }
+.form-select, .form-control { border-radius: .475rem !important; border: 1px solid #ced4da !important; font-size: .9rem !important; padding: .5rem .75rem !important; height: 45px !important; min-width: 150px !important; width: 100% !important; }
+.btn-limpiar { height: 42px !important; min-width: 90px !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: .5rem .75rem !important; background-color: #6c757d !important; border-color: #6c757d !important; color: #fff !important; font-size: .9rem !important; border-radius: .375rem !important; white-space: nowrap; }
+.btn-limpiar:hover { background-color: #5a6268 !important; }
+.badge.bg-primary, .badge.bg-warning, .badge.bg-info { font-size: .70rem; padding: .55rem .98rem; }
+td.control { text-align: center; cursor: pointer; width: 46px; vertical-align: middle; padding: 6px 0; }
+td.control > * { display: none !important; }
+td.control:before { content: '+' !important; display: inline-flex !important; align-items: center; justify-content: center; width: 22px; height: 22px; background: #4fb0ff !important; color: #fff !important; border-radius: 50% !important; font-weight: 700; font-size: 14px; box-shadow: 0 0 0 3px rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.12); border: 1px solid rgba(255,255,255,.85); transition: transform .12s ease; margin-left: 4px; }
+td.control:hover:before { transform: translateY(-2px); }
+tr.parent td.control:before, tr.shown td.control:before { content: '-' !important; background: #343a40 !important; }
+.top-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 8px 0; flex-wrap: wrap; gap: 15px; }
+.mostrar-registros-container { display: flex !important; align-items: center !important; gap: 8px !important; }
+.mostrar-registros-container label { font-size: .95rem !important; color: #495057 !important; margin: 0 !important; font-weight: 500 !important; white-space: nowrap !important; }
+.mostrar-registros-container select { height: 43px !important; padding: .375rem 1.75rem .375rem .75rem !important; font-size: .9rem !important; border-radius: .375rem !important; border: 1px solid #ced4da !important; background-color: #fff !important; color: #495057 !important; min-width: 80px !important; cursor: pointer; }
+.buscar-container { display: flex !important; align-items: center !important; gap: 8px !important; }
+.buscar-container label { font-size: .95rem !important; color: #495057 !important; margin: 0 !important; font-weight: 500 !important; white-space: nowrap !important; }
+.buscar-container input { height: 43px !important; padding: .375rem .75rem !important; font-size: .9rem !important; border-radius: .375rem !important; border: 1px solid #ced4da !important; width: 280px !important; background-color: #fff !important; transition: all .2s; }
+.buscar-container input:focus { outline: none; border-color: #80bdff; box-shadow: 0 0 0 .2rem rgba(0,123,255,.25); }
+@media (max-width: 768px) {
+    .top-controls { flex-direction: column; align-items: stretch; gap: 12px; }
+    .mostrar-registros-container, .buscar-container { width: 100%; justify-content: space-between; }
+    .buscar-container input { width: 100% !important; }
+}
+.table-responsive { overflow-x: auto !important; border-radius: .25rem; }
+.table { width: 100% !important; table-layout: auto !important; }
+.table th, .table td { white-space: normal !important; word-wrap: break-word; vertical-align: middle; }
+.table th:nth-child(1), .table td:nth-child(1) { width: 40px; white-space: nowrap !important; }
+.table th:nth-child(2), .table td:nth-child(2) { width: 55px; white-space: nowrap !important; }
+.table th:last-child,   .table td:last-child   { white-space: nowrap !important; }
+.btn-xs { padding: .25rem .4rem; font-size: .75rem; line-height: 1.2; border-radius: .2rem; }
+.close-filter-icon { cursor: pointer; opacity: .7; transition: opacity .2s; }
+.close-filter-icon:hover { opacity: 1; }
+.alert-light.alert-dismissible { padding: 8px 12px !important; border: 1px solid #dee2e6 !important; border-radius: .375rem !important; margin-bottom: 1rem !important; }
+</style>
+{% endblock %}
+
+
 {% block content %}
+<div class="container-fluid">
 <div class="card">
+
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title mb-0">Tabla de compras</h3>
+        <h3 class="card-title mb-0">Tabla de Compras</h3>
         {% if perms.apl_euphoria.add_compra %}
-    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-        <a href="{% url 'apl_euphoria:exportar_compra_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
-          <i class="fas fa-file-excel btn-icon"></i>
-          <span class="btn-text">Exportar a Excel</span>
-        </a>
-
-        <a href="{% url 'apl_euphoria:exportar_compras_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
-          <i class="fas fa-file-pdf btn-icon"></i>
-          <span class="btn-text">Exportar a PDF</span>
-        </a>
-        <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-primary btn-sm">
-          <i class="fas fa-plus me-1"></i> Agregar Compra
-        </a>
+        <div class="d-flex flex-wrap align-items-center ms-3" style="gap:8px;">
+            <a href="{% url 'apl_euphoria:exportar_compra_excel' %}?{{ request.GET.urlencode }}"
+               class="btn btn-excel btn-responsive export-btn-compras" data-format="Excel">
+                <i class="fas fa-file-excel btn-icon"></i><span class="btn-text">Exportar a Excel</span>
+            </a>
+            <a href="{% url 'apl_euphoria:exportar_compras_pdf' %}?{{ request.GET.urlencode }}"
+               class="btn btn-pdf btn-responsive export-btn-compras" data-format="PDF">
+                <i class="fas fa-file-pdf btn-icon"></i><span class="btn-text">Exportar a PDF</span>
+            </a>
+            <a href="{% url 'apl_euphoria:compra_crear' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Agregar Compra
+            </a>
+        </div>
+        {% endif %}
     </div>
-    {% endif %}
-  </div>
 
-    <!-- SECCIÓN DE FILTROS -->
     <div class="card-body bg-light py-3">
-        <form method="get" class="row g-3 align-items-center" id="filtro-form">
-            <!-- Filtro por Proveedor -->
-            <div class="col-md-2">
+        <form method="get" class="form-row-filtros" id="formFiltros">
+            <div class="filtro-item">
                 <label class="form-label small text-muted mb-1">Proveedor</label>
                 <select name="proveedor" class="form-select auto-submit">
                     <option value="">Todos</option>
-                    {% for proveedor in proveedores %}
-                        <option value="{{ proveedor.id_proveedor }}" {% if filtros_actuales.proveedor == proveedor.id_proveedor|stringformat:"s" %}selected{% endif %}>
-                            {{ proveedor.nombre_Empresa }}
-                        </option>
+                    {% for prov in proveedores %}
+                    <option value="{{ prov.id_proveedor }}" {% if filtros_actuales.proveedor == prov.id_proveedor|stringformat:"s" %}selected{% endif %}>{{ prov.nombre_Empresa }}</option>
                     {% endfor %}
                 </select>
             </div>
-
-            <!-- Filtro por Producto -->
-            <div class="col-md-2">
-                <label class="form-label small text-muted mb-1">Producto</label>
-                <select name="producto" class="form-select auto-submit">
-                    <option value="">Todos</option>
-                    {% for producto in productos %}
-                        <option value="{{ producto.id_producto }}" {% if filtros_actuales.producto == producto.id_producto|stringformat:"s" %}selected{% endif %}>
-                            {{ producto.nombre }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <!-- Filtro por Estado -->
-            <div class="col-md-1">
+            <div class="filtro-item">
                 <label class="form-label small text-muted mb-1">Estado</label>
                 <select name="estado" class="form-select auto-submit">
                     <option value="">Todos</option>
                     {% for codigo, nombre in estados %}
-                        <option value="{{ codigo }}" {% if filtros_actuales.estado == codigo %}selected{% endif %}>
-                            {{ nombre }}
-                        </option>
+                    <option value="{{ codigo }}" {% if filtros_actuales.estado == codigo %}selected{% endif %}>{{ nombre }}</option>
                     {% endfor %}
                 </select>
             </div>
-
-            <!-- Filtro por Método de Pago -->
-            <div class="col-md-2">
+            <div class="filtro-item">
                 <label class="form-label small text-muted mb-1">Método Pago</label>
                 <select name="metodo_pago" class="form-select auto-submit">
                     <option value="">Todos</option>
                     {% for codigo, nombre in metodos_pago %}
-                        <option value="{{ codigo }}" {% if filtros_actuales.metodo_pago == codigo %}selected{% endif %}>
-                            {{ nombre }}
-                        </option>
+                    <option value="{{ codigo }}" {% if filtros_actuales.metodo_pago == codigo %}selected{% endif %}>{{ nombre }}</option>
                     {% endfor %}
                 </select>
             </div>
-
-            <!-- Fecha inicio -->
-            <div class="col-md-2">
+            <div class="filtro-item">
                 <label class="form-label small text-muted mb-1">Fecha inicio</label>
-          <input type="date" name="fecha_inicio" class="form-control auto-submit"
-                       value="{{ filtros_actuales.fecha_inicio }}">
+                <input type="date" name="fecha_inicio" class="form-control auto-submit" value="{{ filtros_actuales.fecha_inicio }}">
             </div>
-
-            <!-- Fecha fin -->
-            <div class="col-md-2">
-                 <label class="form-label small text-muted mb-1">Fecha fin</label>
-          <input type="date" name="fecha_fin" class="form-control auto-submit"
-                       value="{{ filtros_actuales.fecha_fin }}">
+            <div class="filtro-item">
+                <label class="form-label small text-muted mb-1">Fecha fin</label>
+                <input type="date" name="fecha_fin" class="form-control auto-submit" value="{{ filtros_actuales.fecha_fin }}">
             </div>
-
-            <!-- Botón limpiar -->
-            <div class="col-md-1">
-                <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
-                <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
-                    <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+            <div style="flex:0 0 auto;display:flex;flex-direction:column;">
+                <label class="form-label small text-muted mb-1" style="visibility:hidden;">x</label>
+                <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-limpiar">
+                    <i class="fas fa-brush me-2"></i>Limpiar
                 </a>
             </div>
         </form>
     </div>
 
     <div class="card-body">
-        <!-- Información de filtros aplicados -->
-        {% if request.GET %}
+
+        {% if filtros_actuales.proveedor or filtros_actuales.estado or filtros_actuales.metodo_pago or filtros_actuales.fecha_inicio or filtros_actuales.fecha_fin %}
         <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center flex-wrap gap-2">
                     <i class="fas fa-filter text-primary me-1"></i>
                     <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
-                    {% if filtros_actuales.proveedor %}
-                        {% for prov in proveedores %}
-                            {% if prov.id_proveedor|stringformat:"s" == filtros_actuales.proveedor %}
-                                <span class="badge bg-primary">Proveedor: {{ prov.nombre_Empresa }}</span>
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                    {% if filtros_actuales.producto %}
-                        {% for prod in productos %}
-                            {% if prod.id_producto|stringformat:"s" == filtros_actuales.producto %}
-                                <span class="badge bg-success">Producto: {{ prod.nombre }}</span>
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                    {% if filtros_actuales.estado %}
-                        {% for codigo, nombre in estados %}
-                            {% if codigo == filtros_actuales.estado %}
-                                <span class="badge bg-info">Estado: {{ nombre }}</span>
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                    {% if filtros_actuales.metodo_pago %}
-                        {% for codigo, nombre in metodos_pago %}
-                            {% if codigo == filtros_actuales.metodo_pago %}
-                                <span class="badge bg-secondary">Pago: {{ nombre }}</span>
-                            {% endif %}
-                        {% endfor %}
-                    {% endif %}
-                    {% if filtros_actuales.fecha_inicio %}
-                        <span class="badge bg-info">Desde: {{ filtros_actuales.fecha_inicio }}</span>
-                    {% endif %}
-                    {% if filtros_actuales.fecha_fin %}
-                        <span class="badge bg-info">Hasta: {{ filtros_actuales.fecha_fin }}</span>
-                    {% endif %}
+                    {% if filtros_actuales.proveedor %}{% for prov in proveedores %}{% if prov.id_proveedor|stringformat:"s" == filtros_actuales.proveedor %}<span class="badge bg-primary">Proveedor: {{ prov.nombre_Empresa }}</span>{% endif %}{% endfor %}{% endif %}
+                    {% if filtros_actuales.estado %}{% for cod, nom in estados %}{% if cod == filtros_actuales.estado %}<span class="badge bg-info">Estado: {{ nom }}</span>{% endif %}{% endfor %}{% endif %}
+                    {% if filtros_actuales.metodo_pago %}{% for cod, nom in metodos_pago %}{% if cod == filtros_actuales.metodo_pago %}<span class="badge bg-secondary">Pago: {{ nom }}</span>{% endif %}{% endfor %}{% endif %}
+                    {% if filtros_actuales.fecha_inicio %}<span class="badge bg-info">Desde: {{ filtros_actuales.fecha_inicio }}</span>{% endif %}
+                    {% if filtros_actuales.fecha_fin %}<span class="badge bg-info">Hasta: {{ filtros_actuales.fecha_fin }}</span>{% endif %}
                 </div>
-                <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-                   style="right: 1rem; top: 50%; transform: translateY(-50%);"
-                   data-bs-dismiss="alert"
-                   aria-label="Close"
-                   role="button"
-                   tabindex="0"></i>
+                <i class="fas fa-times fa-lg close-filter-icon position-absolute" style="right:1rem;top:50%;transform:translateY(-50%);" data-bs-dismiss="alert" role="button" tabindex="0"></i>
             </div>
         </div>
         {% endif %}
 
-        <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-            <thead>
-                <tr>
-                    <th></th>
-                    <th>ID</th>
-                    <th>Proveedor</th>
-                    <th>Producto</th>
-                    <th>Cantidad</th>
-                    <th>Precio Unit.</th>
-                    <th>Total</th>
-                    <th>Estado</th>
-                    <th>Método Pago</th>
-                    <th>Fecha Compra</th>
-                    <th>Admin</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for compra in object_list %}
-                <tr>
-                    <td></td>
-                    <td>{{ compra.id_compra }}</td>
-                    <td>{{ compra.proveedor }}</td>
-                    <td>{{ compra.producto }}</td>
-                    <td class="text-center">{{ compra.cantidad }}</td>
-                    <td>${{ compra.precio_unitario|floatformat:2 }}</td>
-                    <td class="fw-bold">${{ compra.total|floatformat:2 }}</td>
-                    <td>
-                        {% if compra.estado == 'recibida' %}
-                            <span class="badge bg-success">Recibida</span>
-                        {% elif compra.estado == 'pendiente' %}
-                            <span class="badge bg-warning text-dark">Pendiente</span>
-                        {% else %}
-                            <span class="badge bg-danger">Cancelada</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ compra.get_metodo_pago_display }}</td>
-                    <td>{{ compra.fecha_compra|date:"d/m/Y" }}</td>
-                    <td>{{ compra.administrador }}</td>
-                    <td class="text-center">
-                        <a href="{% url 'apl_euphoria:compra_editar' compra.id_compra %}"
-                            class="btn btn-info btn-sm btn-editar" title="Editar">
-                            <i class='fas fa-edit'></i>
-                        </a>
-                        <a href="{% url 'apl_euphoria:compra_eliminar' compra.id_compra %}"
-                            class="btn btn-danger btn-sm btn-eliminar" title="Eliminar">
-                            <i class='far fa-trash-alt'></i>
-                        </a>
-                    </td>
-                </tr>
+        <div class="top-controls">
+            <div class="mostrar-registros-container">
+                <label>Mostrar</label>
+                <select id="selectPerPage" class="form-select">
+                    <option value="8"  {% if per_page == '8'  %}selected{% endif %}>8</option>
+                    <option value="16" {% if per_page == '16' %}selected{% endif %}>16</option>
+                    <option value="24" {% if per_page == '24' %}selected{% endif %}>24</option>
+                    <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+                </select>
+                <label>registros</label>
+            </div>
+            <div class="buscar-container">
+                <label>Buscar:</label>
+                <input type="text" id="inputBusqueda" class="form-control" value="{{ filter_q }}" placeholder="ID, proveedor, admin...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="tabla-compras" class="table table-bordered table-striped dt-responsive" style="width:100%">
+                <thead class="table-dark">
+                    <tr>
+                        <th></th>
+                        <th>ID</th>
+                        <th>Proveedor</th>
+                        <th>Administrador</th>
+                        <th>Método Pago</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Total Compra</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% regroup compra_list by id_compra as compras_agrupadas %}
+                    {% for compra_group in compras_agrupadas %}
+                    {% with pc=compra_group.list.0 %}
+                    <tr data-compra-id="{{ pc.id_compra }}"
+                        data-proveedor="{{ pc.proveedor }}"
+                        data-administrador="{{ pc.administrador }}"
+                        data-metodo-pago="{{ pc.get_metodo_pago_display }}"
+                        data-estado="{{ pc.get_estado_display }}"
+                        data-fecha="{{ pc.fecha_compra|date:'d/m/Y' }}"
+                        data-total="${{ pc.total|floatformat:2 }}"
+                        data-numero-factura="{{ pc.numero_factura|default:'—' }}"
+                        data-observaciones="{{ pc.observaciones|default:'Sin observaciones' }}">
+                        <td class="control"></td>
+                        <td class="text-center fw-bold">{{ pc.id_compra }}</td>
+                        <td>{{ pc.proveedor }}</td>
+                        <td>{{ pc.administrador }}</td>
+                        <td class="text-center">{{ pc.get_metodo_pago_display }}</td>
+                        <td class="text-center">
+                            {% if pc.estado == 'recibida' %}<span class="badge bg-success">Recibida</span>
+                            {% elif pc.estado == 'pendiente' %}<span class="badge bg-warning text-dark">Pendiente</span>
+                            {% else %}<span class="badge bg-danger">Cancelada</span>{% endif %}
+                        </td>
+                        <td class="text-center">{{ pc.fecha_compra|date:"d/m/Y" }}</td>
+                        <td class="text-end text-success fw-bold">${{ pc.total|floatformat:2 }}</td>
+                        <td class="text-center">
+    <button type="button"
+            class="btn btn-gradient-primary btn-xs btn-ver-detalle-compra me-1"
+            title="Ver productos"
+            data-compra-id="{{ pc.id_compra }}">
+        <i class="fas fa-eye"></i>
+    </button>
+
+    {# ✅ Solo mostrar editar si NO está recibida #}
+    {% if pc.estado != 'recibida' %}
+    <a href="{% url 'apl_euphoria:compra_editar' pc.id_compra %}" class="btn btn-warning btn-xs me-1" title="Editar">
+        <i class="fas fa-edit"></i>
+    </a>
+    {% endif %}
+
+    {# ✅ Solo mostrar eliminar si NO está recibida #}
+    {% if pc.estado != 'recibida' %}
+    <a href="{% url 'apl_euphoria:compra_eliminar' pc.id_compra %}" class="btn btn-danger btn-xs" title="Eliminar">
+        <i class="far fa-trash-alt"></i>
+    </a>
+    {% endif %}
+</td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center py-5 text-muted"><i class="fas fa-inbox fa-3x mb-3 d-block"></i><h5>No hay compras registradas</h5></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <nav class="mt-3">
+            <ul class="pagination pagination-sm justify-content-center">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+                {% else %}<li class="page-item disabled"><span class="page-link">Anterior</span></li>{% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}<li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}<li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
                 {% endfor %}
-            </tbody>
-        </table>
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
+                {% else %}<li class="page-item disabled"><span class="page-link">Siguiente</span></li>{% endif %}
+            </ul>
+        </nav>
+        <div class="pagination-info mt-2 text-center text-muted">
+            Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} registros
+        </div>
+        {% endif %}
+
     </div>
 </div>
+</div>
+
+<!-- MODAL DETALLE COMPRA -->
+<div class="modal fade" id="detalleCompraModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Detalle de Compra #<span id="compraIdModal"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalCompraContent">
+                <div class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
-{% block extra_scripts %}
-<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
+{% block extra_scripts %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
-    $(document).ready(function () {
-        // ===== DETECTAR ACCIÓN Y MOSTRAR SWAL =====
-        const urlParams = new URLSearchParams(window.location.search);
-        const action = urlParams.get('action');
+$(document).ready(function () {
 
-        if (action === 'created') {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Compra creada con éxito!',
-                showConfirmButton: false,
-                timer: 2000
-            });
-            window.history.replaceState({}, document.title, window.location.pathname);
-        } else if (action === 'updated') {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Compra editada con éxito!',
-                showConfirmButton: false,
-                timer: 2000
-            });
-            window.history.replaceState({}, document.title, window.location.pathname);
-        } else if (action === 'deleted') {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Compra eliminada con éxito!',
-                showConfirmButton: false,
-                timer: 2000
-            });
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
+    var $form        = $('#formFiltros');
+    var $searchInput = $('#inputBusqueda');
+    var filterTimer, searchTimer;
 
-        // Inicialización de la DataTable
-        $('#tabla-generica').DataTable({
-            responsive: {
-                details: {
-                    type: 'column',
-                    target: 0
-                }
-            },
+    /*
+     * CLAVE: el view genera productos_json_por_compra como:
+     *   { id_compra (int): json_string }
+     * Donde json_string = '[{"producto":"Nombre","cantidad":N,"precio_unitario":F,"subtotal":F}]'
+     *
+     * Aqui iteramos ese dict con Django template y parseamos cada string en JS.
+     */
+    var productosData = {};
+    {% for compra_id, json_str in productos_json_por_compra.items %}
+    try { productosData[{{ compra_id }}] = JSON.parse('{{ json_str|escapejs }}'); } catch(e) { productosData[{{ compra_id }}] = []; }
+    {% endfor %}
+
+    console.log('[Compras] productosData IDs:', Object.keys(productosData));
+
+    /* 1. DataTable */
+    var $tbody   = $('#tabla-compras tbody tr');
+    var hayFilas = $tbody.length > 0 && !$tbody.first().find('td[colspan]').length;
+    if (hayFilas) {
+        $('#tabla-compras').DataTable({
+            responsive: { details: { type: 'column', target: 0 } },
             columnDefs: [
                 { className: 'control', orderable: false, searchable: false, targets: 0 },
-                { orderable: false, searchable: false, targets: [11] }
+                { responsivePriority: 99, targets: [7, 8] }
             ],
-            autoWidth: false,
-            dom: '<"top"lf>rt<"bottom"ip><"clear">',
-            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
-            language: {
-                url: '../../static/json/es-ES.json',
-            }
+            order: [[1, 'desc']],
+            paging: false, info: false, searching: false, ordering: false, autoWidth: false,
+            language: { url: '{% static "json/es-ES.json" %}' }
         });
+    }
 
-        // AUTO-SUBMIT
-        $('.auto-submit').on('change', function () {
-            $('#filtro-form').submit();
-        });
-
-        // EXPORTACIÓN
-        $(document).on('click', '.export-btn', function(e) {
-            e.preventDefault();
-            var url = $(this).attr('href');
-            var format = $(this).data('format');
-
-            Swal.fire({
-                title: '📊 Confirmar Exportación',
-                html: `¿Estás seguro de exportar estas compras a <strong>${format}</strong>?`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: '✅ Sí, exportar',
-                cancelButtonText: '❌ Cancelar',
-                confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
-            }).then(result => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
-        });
+    /* 2. Cerrar alerta filtros */
+    $(document).on('click', '.close-filter-icon', function () {
+        $(this).closest('.alert').alert('close');
     });
+
+    /* 3. Auto-submit */
+    $form.on('change', '.auto-submit', function () {
+        clearTimeout(filterTimer);
+        filterTimer = setTimeout(function () { $form[0].submit(); }, 300);
+    });
+
+    /* 4. Búsqueda en tiempo real */
+    $searchInput.on('input', function () {
+        clearTimeout(searchTimer);
+        var val = $(this).val().trim();
+        searchTimer = setTimeout(function () {
+            var params = new URLSearchParams($form.serialize());
+            params.delete('q'); params.delete('page');
+            if (val !== '') { params.set('q', val); }
+            window.location.href = window.location.pathname + '?' + params.toString();
+        }, 700);
+    });
+
+    /* 5. Per-page */
+    $('#selectPerPage').on('change', function () {
+        var params = new URLSearchParams($form.serialize());
+        params.delete('page'); params.set('per_page', $(this).val());
+        window.location.href = window.location.pathname + '?' + params.toString();
+    });
+
+    /* 6. Foco buscador */
+    setTimeout(function () {
+        if ($searchInput.length) {
+            var len = $searchInput.val().length;
+            $searchInput[0].setSelectionRange(len, len);
+            $searchInput.focus();
+        }
+    }, 150);
+
+    /* 7. MODAL detalle compra */
+    $(document).on('click', '.btn-ver-detalle-compra', function (e) {
+        e.preventDefault();
+
+        var $btn = $(this);
+        var $row = $btn.closest('tr');
+        if ($row.hasClass('child')) { $row = $row.prev('tr.parent'); }
+
+        var compraId      = parseInt($btn.attr('data-compra-id') || $row.attr('data-compra-id') || 0);
+        var proveedor     = $row.attr('data-proveedor')      || '—';
+        var administrador = $row.attr('data-administrador')  || '—';
+        var metodoPago    = $row.attr('data-metodo-pago')    || '—';
+        var estado        = $row.attr('data-estado')         || '—';
+        var fecha         = $row.attr('data-fecha')          || '—';
+        var total         = $row.attr('data-total')          || '$0.00';
+        var numFactura    = $row.attr('data-numero-factura') || '—';
+        var observaciones = $row.attr('data-observaciones')  || 'Sin observaciones';
+
+        var productos = productosData[compraId] || [];
+        console.log('[Modal] compraId=' + compraId + ' | productos:', productos);
+
+        var badgeClass = estado === 'Recibida'  ? 'bg-success' :
+                         estado === 'Pendiente' ? 'bg-warning text-dark' : 'bg-danger';
+
+        var rowsHtml = '';
+        if (productos && productos.length > 0) {
+            productos.forEach(function (d) {
+                /* view genera: producto(string), cantidad, precio_unitario, subtotal */
+                rowsHtml +=
+                    '<tr>' +
+                        '<td><strong>' + (d.producto || '—') + '</strong></td>' +
+                        '<td class="text-center"><span class="badge bg-secondary">' + (d.cantidad || 0) + '</span></td>' +
+                        '<td class="text-end">$' + parseFloat(d.precio_unitario || 0).toFixed(2) + '</td>' +
+                        '<td class="text-end fw-bold text-success">$' + parseFloat(d.subtotal || 0).toFixed(2) + '</td>' +
+                    '</tr>';
+            });
+            rowsHtml += '<tr class="table-light"><td colspan="3" class="text-end fw-bold">TOTAL:</td><td class="text-end fw-bold text-primary">' + total + '</td></tr>';
+        } else {
+            rowsHtml = '<tr><td colspan="4" class="text-center text-muted py-3"><i class="fas fa-box-open me-2"></i>Sin productos registrados</td></tr>';
+        }
+
+        var html =
+            '<div class="row g-3">' +
+                '<div class="col-md-6"><div class="detalle-compra-section">' +
+                    '<h6><i class="fas fa-receipt me-2 text-primary"></i>Información de la Compra</h6>' +
+                    '<div class="info-row"><span class="info-label">ID Compra:</span><span class="info-value fw-bold">#' + compraId + '</span></div>' +
+                    '<div class="info-row"><span class="info-label">Fecha:</span><span class="info-value">' + fecha + '</span></div>' +
+                    '<div class="info-row"><span class="info-label">Método pago:</span><span class="info-value">' + metodoPago + '</span></div>' +
+                    '<div class="info-row"><span class="info-label">Estado:</span><span class="info-value"><span class="badge ' + badgeClass + '">' + estado + '</span></span></div>' +
+                '</div></div>' +
+                '<div class="col-md-6"><div class="detalle-compra-section">' +
+                    '<h6><i class="fas fa-truck me-2 text-primary"></i>Información del Proveedor</h6>' +
+                    '<div class="info-row"><span class="info-label">Proveedor:</span><span class="info-value">' + proveedor + '</span></div>' +
+                    '<div class="info-row"><span class="info-label">Administrador:</span><span class="info-value">' + administrador + '</span></div>' +
+                    '<div class="info-row"><span class="info-label">Nº Factura:</span><span class="info-value">' + numFactura + '</span></div>' +
+                '</div></div>' +
+                '<div class="col-12"><div class="detalle-compra-section">' +
+                    '<h6><i class="fas fa-comment-alt me-2 text-primary"></i>Observaciones</h6>' +
+                    '<p class="mb-0 text-muted">' + observaciones + '</p>' +
+                '</div></div>' +
+                '<div class="col-12"><div class="detalle-compra-section">' +
+                    '<h6><i class="fas fa-boxes me-2 text-primary"></i>Productos</h6>' +
+                    '<div class="table-responsive">' +
+                        '<table class="table table-sm table-bordered mb-0">' +
+                            '<thead class="table-light"><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Precio Unit.</th><th class="text-end">Subtotal</th></tr></thead>' +
+                            '<tbody>' + rowsHtml + '</tbody>' +
+                        '</table>' +
+                    '</div>' +
+                '</div></div>' +
+            '</div>';
+
+        $('#compraIdModal').text(compraId);
+        $('#modalCompraContent').html(html);
+        new bootstrap.Modal(document.getElementById('detalleCompraModal')).show();
+    });
+
+    /* 8. SweetAlert por URL action */
+    var action = new URLSearchParams(window.location.search).get('action');
+    var msgs   = { created: '¡Compra creada con éxito!', updated: '¡Compra editada con éxito!', deleted: '¡Compra eliminada con éxito!' };
+    if (msgs[action]) {
+        Swal.fire({ icon: 'success', title: msgs[action], showConfirmButton: false, timer: 2200 });
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+});
+
+/* 9. EXPORTACIÓN con SweetAlert (igual estilo que ventas) */
+$(document).on('click', '.export-btn-compras', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var url    = $(this).attr('href');
+    var format = $(this).data('format');
+
+    var filtros = '';
+    {% if filtros_actuales.proveedor %}filtros += '🏭 Proveedor filtrado<br>';{% endif %}
+    {% if filtros_actuales.estado %}filtros += '📋 Estado: {{ filtros_actuales.estado }}<br>';{% endif %}
+    {% if filtros_actuales.metodo_pago %}filtros += '💳 Método: {{ filtros_actuales.metodo_pago }}<br>';{% endif %}
+    {% if filtros_actuales.fecha_inicio %}filtros += '📅 Desde: {{ filtros_actuales.fecha_inicio }}<br>';{% endif %}
+    {% if filtros_actuales.fecha_fin %}filtros += '📅 Hasta: {{ filtros_actuales.fecha_fin }}<br>';{% endif %}
+    if (!filtros) filtros = '🌐 Todos los registros (sin filtros)';
+
+    Swal.fire({
+        title: '📊 Exportar Compras a ' + format,
+        html: '¿Exportar las compras a <strong>' + format + '</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>' + filtros,
+        icon: 'question',
+        showCancelButton:    true,
+        confirmButtonText:   '✅ Sí, exportar',
+        cancelButtonText:    '❌ Cancelar',
+        confirmButtonColor:  format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '500px',
+        allowOutsideClick:   false,
+        showLoaderOnConfirm: true,
+        preConfirm: function () {
+            return new Promise(function (resolve) {
+                fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': format === 'Excel'
+                            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                            : 'application/pdf'
+                    }
+                })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('Error ' + r.status);
+                    return r.blob();
+                })
+                .then(function (blob) {
+                    if (blob.size === 0) throw new Error('Archivo vacío');
+                    var bUrl = window.URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = bUrl; a.download = 'compras_euphoria_' + Date.now() + '.' + (format === 'Excel' ? 'xlsx' : 'pdf');
+                    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                    setTimeout(function () { window.URL.revokeObjectURL(bUrl); }, 100);
+                    resolve({ success: true });
+                })
+                .catch(function (err) {
+                    console.warn('Fallback a nueva pestaña:', err);
+                    window.open(url, '_blank');
+                    resolve({ success: true, fallback: true });
+                });
+            });
+        }
+    }).then(function (result) {
+        if (result.isConfirmed && result.value && result.value.success) {
+            Swal.fire({
+                title: '✅ Exportación completada',
+                text: result.value.fallback ? 'Abierto en nueva pestaña' : 'Archivo descargado correctamente',
+                icon: 'success', timer: 2500, showConfirmButton: false, timerProgressBar: true
+            });
+        }
+    });
+    return false;
+});
 </script>
 
-<style>
-.auto-submit {
-    font-size: 0.85rem;
-    padding: 0.4rem 0.6rem;
-}
+{% if messages %}
+<script>
+{% for message in messages %}
+Swal.fire({
+    icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
+    title: '{{ message|escapejs }}',
+    showConfirmButton: false, timer: 3000, timerProgressBar: true
+});
+{% endfor %}
+</script>
+{% endif %}
 
-.form-label {
-    margin-bottom: 0.25rem;
-    font-weight: 500;
-}
-
-.btn-secondary {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.4rem 0.6rem;
-}
-
-.btn-editar,
-.btn-eliminar {
-    transition: all 0.3s ease;
-}
-
-.btn-editar:hover,
-.btn-eliminar:hover {
-    transform: scale(1.1);
-}
-</style>
-
-
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

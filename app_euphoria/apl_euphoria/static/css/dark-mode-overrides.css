@@ -1422,10 +1422,13 @@ html.dark-mode body.dark-mode .alert-danger,
     border-color: rgba(255,255,255,0.12) !important;
 }
 
-html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show, 
-.dark-mode .swal2-icon.swal2-question.swal2-icon-show{
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
+.dark-mode .swal2-icon.swal2-question.swal2-icon-show {
     border-color: #ffffff !important;
-    border-radius: 28px !important;
+    border-radius: 50% !important;
+    width: 5em !important;
+    height: 5em !important;
+    font-size: 1rem !important;
 }
 
 html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded, 
@@ -1433,7 +1436,79 @@ html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
     border: 1px solid #ffffff !important;
    
 }
-    
+/* ================================================================
+   SWEETALERT2 - TAMAÑO CONSISTENTE MODO OSCURO (FIX FINAL)
+   ================================================================ */
+/* ================================================================
+   SWEETALERT2 - TAMAÑO CONSISTENTE MODO OSCURO (FIX FINAL)
+   ================================================================ */
+
+html.dark-mode .swal2-popup,
+html.dark-mode body.dark-mode .swal2-popup,
+body.dark-mode .swal2-popup {
+    width: 500px !important;
+    max-width: 500px !important;
+    min-width: 500px !important;
+    font-size: 1rem !important;
+    padding: 1.25em !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+
+/* CLAVE: el icono NO debe tener margin-top grande */
+html.dark-mode .swal2-icon,
+html.dark-mode body.dark-mode .swal2-icon,
+body.dark-mode .swal2-icon {
+    width: 5em !important;
+    height: 5em !important;
+    margin: 1em auto 0.4em !important;
+    font-size: 1rem !important;
+    box-sizing: content-box !important;
+    flex-shrink: 0 !important;
+}
+
+/* Icono de pregunta específicamente */
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
+.dark-mode .swal2-icon.swal2-question.swal2-icon-show{
+    border-color: #ffffff !important;
+    border-radius: 28px !important;
+}
+
+html.dark-mode .swal2-title,
+html.dark-mode body.dark-mode .swal2-title,
+body.dark-mode .swal2-title {
+    font-size: 1.575em !important;
+    padding: 0.4em 1em 0 !important;
+    margin: 0 !important;
+}
+
+html.dark-mode .swal2-html-container,
+html.dark-mode body.dark-mode .swal2-html-container,
+body.dark-mode .swal2-html-container {
+    font-size: 1em !important;
+    margin: 0.8em 1.6em 0.3em !important;
+}
+
+html.dark-mode .swal2-actions,
+html.dark-mode body.dark-mode .swal2-actions,
+body.dark-mode .swal2-actions {
+    gap: 8px !important;
+    margin: 1em auto !important;
+}
+
+html.dark-mode .swal2-confirm,
+html.dark-mode .swal2-cancel,
+html.dark-mode body.dark-mode .swal2-confirm,
+html.dark-mode body.dark-mode .swal2-cancel,
+body.dark-mode .swal2-confirm,
+body.dark-mode .swal2-cancel {
+    font-size: 0.9rem !important;
+    padding: 0.625em 1.1em !important;
+}
+
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */
+    
