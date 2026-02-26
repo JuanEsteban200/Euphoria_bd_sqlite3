@@ -16,7 +16,7 @@ SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-default")
 # OJO: en base NO lo fijamos, solo lo leemos por defecto
 DEBUG = os.getenv("DEBUG", "0") == "1"
 
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "192.168.18.8,127.0.0.1,localhost").split(",")
 
 # ============================================================
 # APPS

@@ -5,7 +5,7 @@
 <!-- inline CSS reducido y movido al archivo notifications.css -->
 
 <header>
-    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-custom" id="mainNavbar">
         <div class="container-fluid">
             <div class="header">
                 <style>
@@ -428,101 +428,151 @@
         document.addEventListener('DOMContentLoaded', function () {
             const pageNameElement = document.getElementById('pageName');
             const rawPath = window.location.pathname || '/';
+            // Normalizar: asegurar trailing slash
             const path = rawPath.endsWith('/') ? rawPath : rawPath + '/';
 
-            const routeTitles = {
-                '/': 'Panel de Control',
-                '/dashboard/': 'Dashboard',
+            // Tabla de rutas: orden importa → más específicas primero
+            // Soporta patrones con {n} = segmento numérico
+            const routeMap = [
+                // Dashboard
+                ['/gestion/dashboard/', 'Dashboard'],
 
-                // Gestión de clientes y personas
-                '/clientes/': 'Clientes',
-                '/clientes/crear/': 'Nuevo Cliente',
-                '/clientes/editar/': 'Editar Cliente',
+                // Clientes
+                ['/gestion/clientes/crear/', 'Nuevo Cliente'],
+                ['/gestion/clientes/{n}/editar/', 'Editar Cliente'],
+                ['/gestion/clientes/{n}/eliminar/', 'Eliminar Cliente'],
+                ['/gestion/clientes/', 'Clientes'],
 
-                '/administradores/': 'Administradores',
-                '/administradores/crear/': 'Nuevo Administrador',
-                '/administradores/editar/': 'Editar Administrador',
+                // Administradores
+                ['/gestion/administradores/crear/', 'Nuevo Administrador'],
+                ['/gestion/administradores/{n}/editar/', 'Editar Administrador'],
+                ['/gestion/administradores/{n}/eliminar/', 'Eliminar Administrador'],
+                ['/gestion/administradores/', 'Administradores'],
 
-                '/vendedores/': 'Vendedores',
-                '/vendedores/crear/': 'Nuevo Vendedor',
-                '/vendedores/editar/': 'Editar Vendedor',
+                // Vendedores
+                ['/gestion/vendedores/crear/', 'Nuevo Vendedor'],
+                ['/gestion/vendedores/{n}/editar/', 'Editar Vendedor'],
+                ['/gestion/vendedores/{n}/eliminar/', 'Eliminar Vendedor'],
+                ['/gestion/vendedores/', 'Vendedores'],
+
+                // Usuarios
+                ['/gestion/usuarios/crear/', 'Nuevo Usuario'],
+                ['/gestion/usuarios/{n}/editar/', 'Editar Usuario'],
+                ['/gestion/usuarios/', 'Usuarios'],
 
                 // Ventas
-                '/ventas/': 'Ventas',
-                '/ventas/crear/': 'Nueva Venta',
-                '/ventas/editar/': 'Editar Venta',
+                ['/gestion/ventas/crear/', 'Nueva Venta'],
+                ['/gestion/ventas/{n}/editar/', 'Editar Venta'],
+                ['/gestion/ventas/{n}/eliminar/', 'Eliminar Venta'],
+                ['/gestion/ventas/', 'Ventas'],
 
-                // Inventario y productos
-                '/productos/': 'Productos',
-                '/productos/crear/': 'Nuevo Producto',
-                '/productos/editar/': 'Editar Producto',
+                // Productos
+                ['/gestion/productos/crear/', 'Nuevo Producto'],
+                ['/gestion/productos/{n}/editar/', 'Editar Producto'],
+                ['/gestion/productos/{n}/eliminar/', 'Eliminar Producto'],
+                ['/gestion/productos/{n}/ajustar-inventario/', 'Ajustar Inventario'],
+                ['/gestion/productos/{n}/historial-inventario/', 'Historial de Inventario'],
+                ['/gestion/productos/', 'Productos'],
 
-                '/categorias/': 'Categorías',
-                '/categorias/crear/': 'Nueva Categoría',
-                '/categorias/editar/': 'Editar Categoría',
+                // Categorías
+                ['/gestion/categorias/crear/', 'Nueva Categoría'],
+                ['/gestion/categorias/{n}/editar/', 'Editar Categoría'],
+                ['/gestion/categorias/{n}/eliminar/', 'Eliminar Categoría'],
+                ['/gestion/categorias/', 'Categorías'],
 
-                '/marcas/': 'Marcas de Cosméticos',
-                '/marcas/crear/': 'Nueva Marca',
-                '/marcas/editar/': 'Editar Marca',
+                // Marcas
+                ['/gestion/marcas/crear/', 'Nueva Marca'],
+                ['/gestion/marcas/{n}/editar/', 'Editar Marca'],
+                ['/gestion/marcas/{n}/eliminar/', 'Eliminar Marca'],
+                ['/gestion/marcas/', 'Marcas de Cosméticos'],
 
-                // Compras y proveedores
-                '/compras/': 'Compras',
-                '/compras/crear/': 'Nueva Compra',
-                '/compras/editar/': 'Editar Compra',
+                // Compras
+                ['/gestion/compras/crear/', 'Nueva Compra'],
+                ['/gestion/compras/editar/{n}/', 'Editar Compra'],
+                ['/gestion/compras/eliminar/{n}/', 'Eliminar Compra'],
+                ['/gestion/compras/', 'Compras'],
 
-                '/proveedores/': 'Proveedores',
-                '/proveedores/crear/': 'Nuevo Proveedor',
-                '/proveedores/editar/': 'Editar Proveedor',
+                // Proveedores
+                ['/gestion/proveedores/crear/', 'Nuevo Proveedor'],
+                ['/gestion/proveedores/{n}/editar/', 'Editar Proveedor'],
+                ['/gestion/proveedores/{n}/eliminar/', 'Eliminar Proveedor'],
+                ['/gestion/proveedores/', 'Proveedores'],
 
-                // Pedidos y detalles
-                '/pedidos/': 'Pedidos',
-                '/pedidos/crear/': 'Nuevo Pedido',
-                '/pedidos/editar/': 'Editar Pedido',
+                // Pedidos
+                ['/gestion/pedidos/crear/', 'Nuevo Pedido'],
+                ['/gestion/pedidos/{n}/detalle/', 'Detalle del Pedido'],
+                ['/gestion/pedidos/{n}/editar/', 'Editar Pedido'],
+                ['/gestion/pedidos/{n}/eliminar/', 'Eliminar Pedido'],
+                ['/gestion/pedidos/', 'Pedidos'],
 
-                '/detalles-pedido/': 'Detalles del Pedido',
+                // Detalles Pedido
+                ['/gestion/detalles-pedido/crear/', 'Nuevo Detalle de Pedido'],
+                ['/gestion/detalles-pedido/{n}/editar/', 'Editar Detalle de Pedido'],
+                ['/gestion/detalles-pedido/', 'Detalles del Pedido'],
 
-                // Pagos y facturas
-                '/pagos/': 'Pagos',
-                '/pagos/crear/': 'Nuevo Pago',
-                '/pagos/editar/': 'Editar Pago',
+                // Pagos
+                ['/gestion/pagos/crear/', 'Nuevo Pago'],
+                ['/gestion/pagos/{n}/editar/', 'Editar Pago'],
+                ['/gestion/pagos/{n}/eliminar/', 'Eliminar Pago'],
+                ['/gestion/pagos/', 'Pagos'],
 
-                '/facturas/': 'Facturas',
-                '/facturas/crear/': 'Nueva Factura',
-                '/facturas/editar/': 'Editar Factura',
+                // Facturas
+                ['/gestion/facturas/', 'Facturas'],
 
                 // Promociones
-                '/promociones/': 'Promociones',
-                '/promociones/crear/': 'Nueva Promoción',
-                '/promociones/editar/': 'Editar Promoción',
+                ['/gestion/promociones/crear/', 'Nueva Promoción'],
+                ['/gestion/promociones/{n}/editar/', 'Editar Promoción'],
+                ['/gestion/promociones/{n}/eliminar/', 'Eliminar Promoción'],
+                ['/gestion/promociones/', 'Promociones'],
 
                 // PQR
-                '/pqrs/': 'PQR',
-                '/pqrs/crear/': 'Nuevo PQR',
-                '/pqrs/editar/': 'Editar PQR',
+                ['/gestion/pqrs/crear/', 'Nuevo PQR'],
+                ['/gestion/pqrs/{n}/editar/', 'Editar PQR'],
+                ['/gestion/pqrs/{n}/eliminar/', 'Eliminar PQR'],
+                ['/gestion/pqrs/', 'PQR - Solicitudes'],
 
-                // Otras páginas
-                '/productos_pag/': 'Catálogo de Productos',
-                '/ubicacion_pag/': 'Ubicación',
-                '/comentarios_pag/': 'Comentarios',
+                // Respaldos
+                ['/gestion/respaldos/crear/', 'Crear Respaldo'],
+                ['/gestion/respaldos/subir/', 'Subir Respaldo'],
+                ['/gestion/respaldos/limpiar/', 'Limpiar Respaldos'],
+                ['/gestion/respaldos/historial-restauraciones/', 'Historial de Restauraciones'],
+                ['/gestion/respaldos/{n}/descargar/', 'Descargar Respaldo'],
+                ['/gestion/respaldos/{n}/eliminar/', 'Eliminar Respaldo'],
+                ['/gestion/respaldos/{n}/restaurar/', 'Restaurar Respaldo'],
+                ['/gestion/respaldos/', 'Respaldos'],
 
-                // Configuración y autenticación
-                '/configuracion/': 'Configuración',
-                '/login/': 'Iniciar Sesión',
-                '/logout/': 'Cerrar Sesión',
-            };
+                // Reportes
+                ['/gestion/respaldo/ventas/', 'Reporte de Ventas'],
+                ['/gestion/respaldo/pedidos/', 'Reporte de Pedidos'],
+                ['/gestion/respaldo/pagos/', 'Reporte de Pagos'],
+                ['/gestion/respaldo/productos/', 'Reporte de Productos'],
+                ['/gestion/respaldo/compras/', 'Reporte de Compras'],
+                ['/gestion/respaldo/facturas/', 'Reporte de Facturas'],
+                ['/gestion/respaldo/', 'Reportes'],
 
+            ];
 
-            // Ordenar por longitud de la ruta (las más específicas primero)
-            const entries = Object.entries(routeTitles).sort((a, b) => b[0].length - a[0].length);
+            /**
+             * Convierte un patrón con {n} en una RegExp que coincide exactamente.
+             * Ej: '/gestion/clientes/{n}/editar/' → /^\/gestion\/clientes\/\d+\/editar\/$/
+             */
+            function patternToRegex(pattern) {
+                var escaped = pattern
+                    .replace(/[.+*?^${}()|[\]\\]/g, function(ch) {
+                        // Preservar {n} como marcador antes de escapar
+                        return ch === '{' || ch === '}' ? ch : '\\' + ch;
+                    })
+                    // Ahora reemplazar {n} por \d+
+                    .replace(/\{n\}/g, '\\d+');
+                return new RegExp('^' + escaped + '$');
+            }
 
-            let pageTitle = 'Panel de Control';
-            for (const [route, title] of entries) {
-                const normalizedRoute = route.endsWith('/') ? route : route + '/';
-                if (normalizedRoute === '/' && path === '/') {
-                    pageTitle = title;
-                    break;
-                }
-                if (path === normalizedRoute || (normalizedRoute !== '/' && path.startsWith(normalizedRoute))) {
+            var pageTitle = 'Panel de Control';
+            for (var i = 0; i < routeMap.length; i++) {
+                var pattern = routeMap[i][0];
+                var title   = routeMap[i][1];
+                var regex   = patternToRegex(pattern);
+                if (regex.test(path)) {
                     pageTitle = title;
                     break;
                 }
