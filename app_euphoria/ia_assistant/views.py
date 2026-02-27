@@ -23,3 +23,5 @@ def ayuda_inteligente(request):
 def chatbot_admin_view(request):
     """Vista del panel completo de chatbot para el dashboard del administrador."""
     return render(request, "ia_assistant/chatbot_admin.html")
+
+
