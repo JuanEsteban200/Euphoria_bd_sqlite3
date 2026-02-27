@@ -586,7 +586,7 @@ body.menu-open {
    CARRITO DROPDOWN
    ============================================ */
 .cart-dropdown {
-    position: absolute;
+    position: fixed;
     top: calc(100% + 0.5rem);
     right: 0;
     max-width: 300px;
@@ -594,13 +594,13 @@ body.menu-open {
     background: white;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    z-index: 1001;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
     transition: all 0.3s ease;
     display: none;
     flex-direction: column;
+    z-index: 99999 !important;
 }
 
 .cart-dropdown.show {
@@ -845,7 +845,7 @@ body.menu-open {
     position: fixed;
     top: 80px;
     right: 20px;
-    z-index: 10000;
+    z-index: 10 !important;
     max-width: 420px;
     width: calc(100% - 40px);
     pointer-events: none;

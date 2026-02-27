@@ -1273,19 +1273,6 @@
     .user-dropdown.show {
         display: block !important;
     }
-
-    /* Overlay oscuro opcional */
-    .dropdown-menu.show::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.3);
-        z-index: -1;
-    }
-
     /* CONTENIDO NOTIFICACIONES RESPONSIVO */
     .notification-header {
         padding: 0.875rem 1rem;

@@ -1,169 +1,331 @@
 {% extends "body.html" %}
-{% load widget_tweaks %}
 {% load static %}
+{% load widget_tweaks %}
 
 {% block title %}Editar Compra - Euphoria{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'formularioscss/editar.css' %}">
-<style>
-.form-container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.form-section {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 15px;
-}
-
-.bg-readonly {
-    background-color: #e9ecef !important;
-    cursor: not-allowed !important;
-}
-
-.botones-container button,
-.botones-container .btn,
-button[type="submit"],
-.btn-primary,
-.btn-secondary,
-.btn-agregar {
-    pointer-events: auto !important;
-    cursor: pointer !important;
-    opacity: 1 !important;
-    position: relative !important;
-    z-index: 9999 !important;
-}
-
-.botones-container {
-    margin-top: 20px;
-    position: relative;
-    z-index: 10000 !important;
-}
-</style>
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="form-container">
-    <h2><i class="fas fa-edit"></i> {{ titulo|default:"EDITAR COMPRA" }}</h2>
+  <h2>Editar Compra #{{ object.id_compra }}</h2>
 
-    <form method="post" id="compraForm" novalidate>
-        {% csrf_token %}
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
 
-        <div class="form-section">
-            {{ form.non_field_errors }}
+  <form method="post" id="CompraEditForm">
+    {% csrf_token %}
+    <input type="hidden" id="detalles_data" name="detalles_data" value="">
 
-            <div class="row">
-              {% for field in form %}
-                <div class="col-md-6 mb-3 campo-formulario">
-                  <label for="{{ field.id_for_label }}" class="form-label">
-                    <strong>{{ field.label }}</strong>
-                    {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
-                  </label>
-                  {{ field|add_class:'form-control' }}
-                  {% if field.help_text %}
-                    <small class="text-muted">{{ field.help_text }}</small>
-                  {% endif %}
-                  {% if field.errors %}
-                    <div class="text-danger small">{{ field.errors }}</div>
-                  {% endif %}
-                </div>
-              {% endfor %}
+    <div class="row">
+      {% for field in form %}
+        {% if field.name != 'producto' and field.name != 'cantidad' and field.name != 'precio_unitario' %}
+
+          {% if field.name == 'observaciones' %}
+            <!-- ✅ Campo observaciones ocupa toda la fila -->
+            <div class="col-12 mb-4 campo-formulario">
+              <label for="{{ field.id_for_label }}" class="form-label">
+                <strong>{{ field.label }}</strong>
+                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+              </label>
+              {% if field.name == 'fecha_compra' %}
+                {{ field|add_class:'form-control bg-light'|attr:'rows:3' }}
+              {% else %}
+                {{ field|add_class:'form-control'|attr:'rows:3' }}
+              {% endif %}
+              {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
             </div>
-        </div>
+          {% else %}
+            <!-- Los demás campos en columnas de 4 -->
+            <div class="col-md-4 mb-4 campo-formulario">
+              <label for="{{ field.id_for_label }}" class="form-label">
+                <strong>{{ field.label }}</strong>
+                {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+              </label>
+              {% if field.name == 'fecha_compra' %}
+                {{ field|add_class:'form-control bg-light' }}
+              {% else %}
+                {{ field|add_class:'form-control' }}
+              {% endif %}
+              {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endif %}
 
-        <div class="botones-container">
-            <button type="submit" class="btn btn-primary btn-agregar" id="btn-guardar">
-                <i class="fas fa-save"></i> Guardar
-            </button>
-            <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary">
-                <i class="fas fa-times"></i> Cancelar
-            </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <hr>
+
+    <div id="seccion_productos">
+      <h4>Detalles de Productos</h4>
+      <div id="detalle-list">
+        <div class="detalle-item mb-2 p-3 border rounded" data-index="0">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ object.producto.nombre }}</strong><br>
+              <small>
+                Cantidad: {{ object.cantidad }} |
+                Precio: ${{ object.precio_unitario }} |
+                Subtotal: ${{ object.total|floatformat:2 }}
+              </small>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm remove-item">Eliminar</button>
+          </div>
         </div>
-    </form>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-4">
+          <label class="form-label"><strong>Total</strong></label>
+          <input type="text" class="form-control" id="id_total_display" readonly
+                 value="${{ object.total|floatformat:2 }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="botones-container">
+      <button type="submit" class="btn btn-primary btn-agregar">Guardar</button>
+      <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn btn-secondary">Cancelar</a>
+      <button type="button" class="btn btn-success"
+              data-bs-toggle="modal" data-bs-target="#addProductModal"
+              id="btn_agregar_producto">
+        Agregar Producto
+      </button>
+    </div>
+  </form>
 </div>
+
+<!-- Modal Agregar Producto -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addProductModalLabel">Agregar Producto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="modal_product" class="form-label">Producto</label>
+          <select class="form-control" id="modal_product" data-autocomplete-light-disabled="true" autocomplete="off">
+            <option value="">Seleccionar producto...</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="modal_cantidad" class="form-label">Cantidad</label>
+          <input type="number" class="form-control" id="modal_cantidad" value="1" min="1">
+          <small id="stock_disponible_msg" class="text-muted mt-1" style="display:none;">
+            Stock actual: <span id="stock_disponible_num" class="fw-bold text-success">0</span> unidades
+          </small>
+          <div class="mt-2">
+            <button type="button" class="btn btn-danger btn-sm" id="subtract-quantity">-</button>
+            <button type="button" class="btn btn-success btn-sm" id="add-quantity">+</button>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="modal_precio" class="form-label">Precio Unitario</label>
+          <input type="number" class="form-control" id="modal_precio" step="0.01" min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Subtotal</label>
+          <p id="modal_subtotal" class="form-control-plaintext">$0.00</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="saveProduct">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON igual que en crear - funciona porque evita interferencia de select2 -->
+<script id="productos-data" type="application/json">{% if productos_count|default:0 > 0 %}{{ productos_json|safe }}{% else %}[]{% endif %}</script>
+
 {% endblock %}
 
 {% block extra_scripts %}
-    {{ block.super }}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // ===== BLOQUEAR FECHA COMPLETAMENTE =====
-        const fechaInput = document.querySelector('input[name="fecha_compra"]');
-        if (fechaInput && fechaInput.value) {
-            fechaInput.setAttribute('readonly', 'readonly');
-            fechaInput.classList.add('bg-readonly');
-            fechaInput.style.backgroundColor = '#e9ecef';
-            fechaInput.style.cursor = 'not-allowed';
+{{ block.super }}
+<script>
+$(document).ready(function() {
+  let productosAgregados = [{{ object.producto.id_producto }}];
+  let detallesCompra = [
+    {
+      producto: {{ object.producto.id_producto }},
+      nombre:   "{{ object.producto.nombre|escapejs }}",
+      cantidad: {{ object.cantidad }},
+      precio_unitario: parseFloat("{{ object.precio_unitario }}")
+    }
+  ];
 
-            fechaInput.addEventListener('keydown', (e) => e.preventDefault());
-            fechaInput.addEventListener('click', (e) => e.preventDefault());
-        }
+  // Cargar productos IGUAL que en crear (el enfoque que ya funciona)
+  let productos = [];
+  try {
+    const raw = document.getElementById('productos-data')?.textContent || '[]';
+    productos = JSON.parse(raw);
+  } catch(e) { productos = []; }
+  console.log('[compras/editar] productos count:', productos.length);
 
-        // ===== VALIDACIÓN PARA CANTIDAD =====
-        const cantidadInput = document.querySelector('input[name="cantidad"]');
-        if (cantidadInput) {
-            cantidadInput.addEventListener('input', function(e) {
-                this.value = this.value.replace(/[^0-9]/g, '');
-                if (parseInt(this.value) < 1 && this.value !== '') {
-                    this.value = '1';
-                }
-            });
+  // Bloquear "e", "E", "+", "-"
+  $('#modal_cantidad, #modal_precio').on('keydown', function(e) {
+    if (['e','E','+','-'].includes(e.key)) e.preventDefault();
+  });
 
-            cantidadInput.addEventListener('keydown', function(e) {
-                if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+' || e.key === '.') {
-                    e.preventDefault();
-                }
-            });
-        }
+  // Fecha readonly
+  const campoFecha = document.querySelector('input[name="fecha_compra"]');
+  if (campoFecha) {
+    campoFecha.setAttribute('readonly', 'readonly');
+    campoFecha.style.backgroundColor = '#e9ecef';
+    campoFecha.style.cursor = 'not-allowed';
+    campoFecha.addEventListener('keydown', e => e.preventDefault());
+  }
 
-        // ===== VALIDACIÓN PARA PRECIO UNITARIO =====
-        const precioInput = document.querySelector('input[name="precio_unitario"]');
-        if (precioInput) {
-            precioInput.addEventListener('input', function(e) {
-                let value = this.value.replace(/[eE\-\+]/g, '');
-                if (parseFloat(value) < 0) {
-                    value = '0';
-                }
-                this.value = value;
-            });
-
-            precioInput.addEventListener('keydown', function(e) {
-                if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '+') {
-                    e.preventDefault();
-                }
-            });
-        }
-
-        // ===== ASEGURAR QUE BOTONES FUNCIONEN =====
-        document.querySelectorAll('button, .btn').forEach(btn => {
-            btn.style.pointerEvents = 'auto';
-            btn.style.cursor = 'pointer';
-        });
-
-        // ===== VALIDACIÓN ANTES DE ENVIAR =====
-        const formCompra = document.getElementById('compraForm');
-        if (formCompra) {
-            formCompra.addEventListener('submit', function(e) {
-                const cantidad = cantidadInput ? parseInt(cantidadInput.value) : 0;
-                if (!cantidad || cantidad < 1) {
-                    e.preventDefault();
-                    Swal.fire('Error', 'La cantidad debe ser un número entero mayor a 0', 'error');
-                    return false;
-                }
-
-                const precio = precioInput ? parseFloat(precioInput.value) : 0;
-                if (precio < 0) {
-                    e.preventDefault();
-                    Swal.fire('Error', 'El precio unitario no puede ser negativo', 'error');
-                    return false;
-                }
-            });
-        }
+  function llenarSelectProductos() {
+    const $select = $('#modal_product');
+    $select.empty().append('<option value="">Seleccionar producto...</option>');
+    if (!productos || productos.length === 0) {
+      $select.append('<option disabled value="">No hay productos disponibles</option>');
+      return;
+    }
+    productos.forEach(function(p) {
+      if (!productosAgregados.includes(p.id_producto)) {
+        const stock = p.cantidades || 0;
+        $select.append($('<option>', {
+          value: p.id_producto,
+          text: `${p.nombre} (Stock: ${stock})`,
+          'data-precio': p.precio || 0,
+          'data-stock': stock
+        }));
+      }
     });
-    </script>
+  }
+
+  function actualizarSubtotalModal() {
+    const cant   = parseFloat($('#modal_cantidad').val()) || 0;
+    const precio = parseFloat($('#modal_precio').val())   || 0;
+    $('#modal_subtotal').text('$' + (cant * precio).toFixed(2));
+  }
+
+  function actualizarTotal() {
+    let total = 0;
+    detallesCompra.forEach(d => total += d.cantidad * d.precio_unitario);
+    $('#id_total_display').val('$' + total.toFixed(2));
+    $('#detalles_data').val(JSON.stringify(detallesCompra));
+  }
+
+  actualizarTotal();
+
+  document.getElementById('modal_product').addEventListener('change', function() {
+    const opt    = this.options[this.selectedIndex];
+    const precio = parseFloat(opt ? opt.dataset.precio : 0) || 0;
+    const stock  = parseInt(opt ? opt.dataset.stock : 0)    || 0;
+    if (this.value) {
+      $('#modal_precio').val(precio.toFixed(2));
+      $('#stock_disponible_num').text(stock)
+        .removeClass('text-danger text-success')
+        .addClass(stock > 0 ? 'text-success' : 'text-danger');
+      $('#stock_disponible_msg').show();
+    } else {
+      $('#stock_disponible_msg').hide();
+    }
+    actualizarSubtotalModal();
+  });
+
+  $('#modal_cantidad').on('input', function() {
+    let val = parseInt(this.value) || 0;
+    if (val < 1 && this.value !== '') this.value = 1;
+    actualizarSubtotalModal();
+  });
+  $('#modal_precio').on('input', actualizarSubtotalModal);
+
+  $('#add-quantity').on('click', function() {
+    $('#modal_cantidad').val((parseInt($('#modal_cantidad').val()) || 0) + 1).trigger('input');
+  });
+  $('#subtract-quantity').on('click', function() {
+    const val = parseInt($('#modal_cantidad').val()) || 1;
+    if (val > 1) $('#modal_cantidad').val(val - 1).trigger('input');
+  });
+
+  $('#addProductModal').on('show.bs.modal', function() {
+    llenarSelectProductos();
+    document.getElementById('modal_product').value = '';
+    $('#modal_cantidad').val(1);
+    $('#modal_precio').val('');
+    $('#modal_subtotal').text('$0.00');
+    $('#stock_disponible_msg').hide();
+  });
+
+  $('#saveProduct').on('click', function() {
+    const selEl  = document.getElementById('modal_product');
+    const id     = parseInt(selEl.value);
+    const opt    = selEl.options[selEl.selectedIndex];
+    const nombre = opt ? opt.text.replace(/\s*\(Stock:.*\)/, '') : '';
+    const cant   = parseFloat($('#modal_cantidad').val());
+    const precio = parseFloat($('#modal_precio').val());
+
+    if (!id)               { Swal.fire('Error', 'Selecciona un producto', 'error'); return; }
+    if (!cant || cant < 1) { Swal.fire('Error', 'La cantidad debe ser mayor a 0', 'error'); return; }
+    if (!precio || precio <= 0){ Swal.fire('Error', 'El precio debe ser mayor a 0', 'error'); return; }
+    if (productosAgregados.includes(id)){ Swal.fire('Error', 'Este producto ya está agregado', 'warning'); return; }
+
+    const subtotal = cant * precio;
+    detallesCompra.push({ producto: id, nombre, cantidad: cant, precio_unitario: precio });
+    productosAgregados.push(id);
+
+    $('#detalle-list').append(`
+      <div class="detalle-item mb-2 p-3 border rounded" data-index="${detallesCompra.length - 1}">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong>${nombre}</strong><br>
+            <small>Cantidad: ${cant} | Precio: $${precio.toFixed(2)} | Subtotal: $${subtotal.toFixed(2)}</small>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm remove-item">Eliminar</button>
+        </div>
+      </div>
+    `);
+
+    actualizarTotal();
+    $('#addProductModal').modal('hide');
+    $('body').removeClass('modal-open');
+    $('.modal-backdrop').remove();
+  });
+
+  $(document).on('click', '.remove-item', function() {
+    const $item      = $(this).closest('.detalle-item');
+    const index      = parseInt($item.attr('data-index'));
+    const productoId = detallesCompra[index].producto;
+    const idx = productosAgregados.indexOf(productoId);
+    if (idx > -1) productosAgregados.splice(idx, 1);
+    detallesCompra.splice(index, 1);
+    $item.remove();
+    $('#detalle-list .detalle-item').each(function(i){ $(this).attr('data-index', i); });
+    actualizarTotal();
+    llenarSelectProductos();
+  });
+
+  $('#CompraEditForm').on('submit', function(e) {
+    if (detallesCompra.length === 0) {
+      e.preventDefault();
+      Swal.fire('Error', 'Debe haber al menos un producto en la compra', 'error');
+      return false;
+    }
+    $('#detalles_data').val(JSON.stringify(detallesCompra));
+  });
+
+  // Mismo setTimeout que en crear
+  setTimeout(function() {
+    llenarSelectProductos();
+  }, 300);
+});
+</script>
 {% endblock %}

@@ -62,20 +62,14 @@
         <div class="col-6 mb-2">{{ object.numero_factura }}</div>
         {% endif %}
 
+        {# ✅ Observaciones ahora en col-6 para que queden a la derecha del label #}
         {% if object.observaciones %}
-        <div class="col-12 mb-2 mt-2"><strong>Observaciones:</strong></div>
-        <div class="col-12 mb-2">{{ object.observaciones }}</div>
+        <div class="col-6 mb-2"><strong>Observaciones:</strong></div>
+        <div class="col-6 mb-2">{{ object.observaciones }}</div>
         {% endif %}
     </div>
 
-    {% if object.estado == 'recibida' %}
-    <div class="alert alert-warning mt-3 mb-3">
-        <i class="fas fa-exclamation-triangle"></i>
-        <strong>Advertencia:</strong> Esta compra está marcada como "Recibida".
-        Al eliminarla, se restará automáticamente <strong>{{ object.cantidad }} unidades</strong>
-        del stock de <strong>{{ object.producto.nombre }}</strong>.
-    </div>
-    {% endif %}
+    {# ✅ Se eliminó el alert de "Esta compra está marcada como Recibida" #}
 
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
