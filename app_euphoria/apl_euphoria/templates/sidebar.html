@@ -57,6 +57,10 @@
                     <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
                     <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
                 </ul>
+                {% elif perms.apl_euphoria.add_producto or perms.apl_euphoria.change_producto %}
+                <ul class="collapse" id="productosSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+                </ul>
                 {% endif %}
             </li>
 
@@ -121,6 +125,7 @@
                     <span class="sidebar-text">PQR</span>
                 </a>
             </li>
+
 
 
             <!-- Respaldo (Solo para Superusuarios y Administradores) -->

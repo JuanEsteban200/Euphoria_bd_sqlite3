@@ -5,24 +5,25 @@
 
 {% block content %}
 <div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <h3 class="card-title mb-0">Proveedores</h3>
-    {% if perms.apl_euphoria.add_proveedor %}
-    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-         <a href="{% url 'apl_euphoria:exportar_proveedor_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
-          <i class="fas fa-file-excel btn-icon"></i>
-          <span class="btn-text">Exportar a Excel</span>
-        </a>
-
-        <a href="{% url 'apl_euphoria:exportar_proveedores_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
-          <i class="fas fa-file-pdf btn-icon"></i>
-          <span class="btn-text">Exportar a PDF</span>
-        </a>
-        <a href="{% url 'apl_euphoria:proveedor_crear' %}" class="btn btn-primary btn-sm">
-          <i class="fas fa-plus me-1"></i> Agregar Proveedor
-        </a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      {% if perms.apl_euphoria.add_proveedor %}
+      <div class="action-buttons d-flex flex-wrap align-items-center gap-2">
+           <a href="{% url 'apl_euphoria:exportar_proveedor_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
+            <i class="fas fa-file-excel btn-icon"></i>
+            <span class="btn-text">Exportar a Excel</span>
+          </a>
+          <a href="{% url 'apl_euphoria:exportar_proveedores_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
+            <i class="fas fa-file-pdf btn-icon"></i>
+            <span class="btn-text">Exportar a PDF</span>
+          </a>
+          <a href="{% url 'apl_euphoria:proveedor_crear' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> Agregar Proveedor
+          </a>
+      </div>
+      {% endif %}
     </div>
-    {% endif %}
   </div>
 
   <!-- SECCIÓN DE FILTROS -->
@@ -392,6 +393,7 @@ td.text-center {
     transform: scale(1.1);
 }
 </style>
+
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

@@ -644,6 +644,43 @@ class ProductoForm(forms.ModelForm):
         return imagen_3
 
 
+# Formulario restringido para vendedores: puede ingresar precio al CREAR, pero no al EDITAR
+class ProductoVendedorForm(ProductoForm):
+    """
+    Formulario de producto para vendedores.
+    - CREAR: el vendedor puede ingresar el precio libremente (mínimo 100).
+    - EDITAR: el precio queda bloqueado (solo lectura); solo el Administrador puede cambiarlo.
+    - CANTIDADES: disponibles en creación; bloqueadas en edición (igual que el form normal).
+    """
+
+    def __init__(self, *args, **kwargs):
+        is_edit_mode = kwargs.get('is_edit_mode', False)
+        super().__init__(*args, **kwargs)
+
+        en_edicion = is_edit_mode or (self.instance and self.instance.pk)
+
+        if en_edicion:
+            # EDICIÓN: bloquear precio — el vendedor no puede cambiarlo
+            self.fields['precio'].widget.attrs['readonly'] = True
+            self.fields['precio'].widget.attrs['class'] += ' bg-light'
+            self.fields['precio'].help_text = '🔒 El precio solo puede ser modificado por el Administrador.'
+
+            # Bloquear cantidades igual que el form normal
+            self.fields['cantidades'].widget.attrs['readonly'] = True
+            self.fields['cantidades'].widget.attrs['class'] += ' bg-light'
+            self.fields['cantidades'].help_text = '⚠️ La cantidad solo puede modificarse desde "Ajustar Inventario"'
+        else:
+            # CREACIÓN: precio libre (editable), solo indicar el mínimo
+            self.fields['precio'].help_text = 'Ingresa el precio del producto (mínimo 100, múltiplo de 100).'
+
+    def clean_precio(self):
+        """En edición conserva el precio original del DB ignorando el POST."""
+        if self.instance and self.instance.pk:
+            return self.instance.precio
+        # Creación: validación normal (heredada de ProductoForm)
+        return super().clean_precio()
+
+
 # Formulario para crear o editar una promoción
 class PromocionForm(forms.ModelForm):
     class Meta:

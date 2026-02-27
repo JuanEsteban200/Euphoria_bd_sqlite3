@@ -58,19 +58,55 @@ def verificar_stock_pedido(request, pk):
     """
     Verifica si todos los productos del pedido tienen stock suficiente.
     Devuelve JSON: ok=True si hay stock, o lista de problemas.
+    Acepta GET (usa datos en DB) o POST con JSON {"detalles": [{"producto": id, "cantidad": n}, ...]} para validar contra
+    la lista enviada por el cliente (útil cuando el usuario eliminó productos en la UI pero aún no guardó en servidor).
     """
     pedido = get_object_or_404(PedidoCarrito, pk=pk)
     problemas = []
 
-    for detalle in pedido.detalles.select_related('producto').all():
-        disponible = detalle.producto.cantidades
-        if disponible < detalle.cantidad:
-            problemas.append({
-                'producto': detalle.producto.nombre,
-                'solicitado': detalle.cantidad,
-                'disponible': disponible,
-                'detalle_id': detalle.id,
-            })
+    # Si viene un POST con detalles en JSON, validar contra esos datos en vez de la DB
+    detalles_a_validar = None
+    if request.method == 'POST':
+        try:
+            payload = json.loads(request.body.decode('utf-8') or '{}')
+            detalles_a_validar = payload.get('detalles')
+        except Exception:
+            detalles_a_validar = None
+
+    if detalles_a_validar is None:
+        # Validación tradicional usando los detalles almacenados en DB
+        for detalle in pedido.detalles.select_related('producto').all():
+            disponible = detalle.producto.cantidades
+            if disponible < detalle.cantidad:
+                problemas.append({
+                    'producto': detalle.producto.nombre,
+                    'solicitado': detalle.cantidad,
+                    'disponible': disponible,
+                    'detalle_id': detalle.id,
+                })
+    else:
+        # Validar contra la lista enviada por el cliente
+        for item in detalles_a_validar:
+            try:
+                prod_id = item.get('producto')
+                solicitado = int(item.get('cantidad', 0))
+            except Exception:
+                continue
+            try:
+                producto = Producto.objects.get(id_producto=prod_id)
+                disponible = producto.cantidades
+                nombre = producto.nombre
+            except Producto.DoesNotExist:
+                disponible = 0
+                nombre = f'Producto ({prod_id})'
+
+            if disponible < solicitado:
+                problemas.append({
+                    'producto': nombre,
+                    'solicitado': solicitado,
+                    'disponible': disponible,
+                    'detalle_id': None,
+                })
 
     if problemas:
         return JsonResponse({'ok': False, 'problemas': problemas})

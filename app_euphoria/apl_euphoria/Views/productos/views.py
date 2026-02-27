@@ -5,7 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect,render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura, AjusteInventario
 from dal import autocomplete
-from apl_euphoria.forms import ProductoForm, AjusteInventarioForm
+from apl_euphoria.forms import ProductoForm, ProductoVendedorForm, AjusteInventarioForm
 from django.contrib import messages
 from django.http import JsonResponse, FileResponse, Http404
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -180,6 +180,22 @@ class ProductoCreateView(CreateView):
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.add_producto"
 
+    def get_form_class(self):
+        """Usa formulario restringido si el usuario es vendedor."""
+        try:
+            from customlogin.models import UserRole
+            user_role = UserRole.objects.filter(user=self.request.user).first()
+            if user_role and user_role.role == 'VENDEDOR':
+                return ProductoVendedorForm
+        except Exception:
+            pass
+        return ProductoForm
+
+    def get_initial(self):
+        initial = super().get_initial()
+        # Para vendedores, si no hay precio inicial se deja vacío para que lo ingresen
+        return initial
+
     def form_valid(self, form):
         messages.success(self.request, '¡Producto creado con éxito!')
         return super().form_valid(form)
@@ -201,6 +217,13 @@ class ProductoCreateView(CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear Producto'
+        # Indicar si es vendedor para mostrar nota en template
+        try:
+            from customlogin.models import UserRole
+            user_role = UserRole.objects.filter(user=self.request.user).first()
+            context['es_vendedor'] = user_role and user_role.role == 'VENDEDOR'
+        except Exception:
+            context['es_vendedor'] = False
         return context
 
     def crear_producto(request):
@@ -238,6 +261,20 @@ class ProductoUpdateView(UpdateView):
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.change_producto"
 
+    def _es_vendedor(self):
+        try:
+            from customlogin.models import UserRole
+            ur = UserRole.objects.filter(user=self.request.user).first()
+            return ur and ur.role == 'VENDEDOR'
+        except Exception:
+            return False
+
+    def get_form_class(self):
+        """Usa formulario restringido si el usuario es vendedor."""
+        if self._es_vendedor():
+            return ProductoVendedorForm
+        return ProductoForm
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['is_edit_mode'] = True
@@ -251,6 +288,9 @@ class ProductoUpdateView(UpdateView):
                 self.request,
                 '⚠️ El campo cantidad no puede modificarse desde aquí. Usa "Ajustar Inventario" para cambiar el stock.'
             )
+        # Proteger precio si es vendedor
+        if self._es_vendedor() and 'precio' in form.changed_data:
+            form.instance.precio = self.get_object().precio
         messages.success(self.request, '¡Producto editado con éxito!')
         return super().form_valid(form)
 
@@ -271,6 +311,7 @@ class ProductoUpdateView(UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Editar Producto'
+        context['es_vendedor'] = self._es_vendedor()
         return context
 
     def editar_producto(request, id_producto):

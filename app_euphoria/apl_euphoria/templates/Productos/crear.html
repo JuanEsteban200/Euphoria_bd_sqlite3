@@ -16,6 +16,13 @@
         {% endfor %}
     {% endif %}
     
+    {% if es_vendedor %}
+    <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+      <i class="fas fa-info-circle"></i>
+      <div><strong>Modo Vendedor:</strong> Puedes ingresar el precio al crear el producto. Ten en cuenta que <strong>una vez guardado, solo el Administrador podrá modificarlo</strong>.</div>
+    </div>
+    {% endif %}
+
     <form method="post" id="ProductoForm" enctype="multipart/form-data">
         {% csrf_token %}    
         {{ form.non_field_errors }}
