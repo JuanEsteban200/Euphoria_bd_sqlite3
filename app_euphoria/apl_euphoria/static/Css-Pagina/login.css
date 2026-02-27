@@ -68,7 +68,7 @@ body::after {
     backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.3);
     box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-    color: #2d3748;
+    color: #f8f8f8;
 }
 
 .card-back {
@@ -163,8 +163,7 @@ body::after {
     left: 1.2rem;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255,255,255,0.7);
-    font-size: 1.1rem;
+    color: #ffffff;
     z-index: 2;
 }
 .input {
@@ -172,20 +171,21 @@ body::after {
     padding: 1.2rem 1rem 0.7rem 3rem; /* Más compacto */
     border: 2px solid rgba(255,255,255,0.3);
     border-radius: 60px;
-    font-size: 0.65rem;
+    font-size: 1rem;
     background: rgba(255,255,255,0.15);
     backdrop-filter: blur(5px);
     color: white;
     outline: none;
+    transform: translateY(-5%);
 }
 .input:focus {
-    border-color: white;
+    border-color:#667eea;
     background: rgba(255,255,255,0.25);
 }
 .placeholder {
     position: absolute;
     left: 3rem;
-    top: 50%;
+    top: 40%;
     transform: translateY(-50%);
     color: rgba(255,255,255,0.8);
     pointer-events: none;
@@ -195,19 +195,28 @@ body::after {
 }
 .input:focus + .placeholder,
 .input:not(:placeholder-shown) + .placeholder {
-    top: -0.3rem;
-    left: 2rem;
-    font-size: 0.7rem;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: white;
-    padding: 0.1rem 0.6rem;
-    border-radius: 60px;
+    top: -0.1rem;
+    left: 1rem;
+    font-size: 0.8rem;
+    z-index: 1000;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    background: #667eea;
+    padding: 0 1rem;
+    border-radius: 2rem;
 }
+
 .input-hint {
     margin-top: 0.2rem;
     margin-left: 1rem;
     font-size: 0.7rem;
     color: rgba(255,255,255,0.6);
+
+}
+.terms-container .link-primary {
+    color: rgba(135, 201, 255, 0.9);
+    text-decoration: none;
+    font-weight: 600;
 }
 
 /* =================== TOGGLE PASSWORD =================== */
@@ -225,11 +234,10 @@ body::after {
 
 /* =================== BOTONES Y ENLACES =================== */
 .forgot-password {
-    display: inline-block;
+    justify-content: end;
     color: rgba(255,255,255,0.9);
     text-decoration: none;
     font-size: 0.85rem;
-    margin-bottom: 1rem;
 }
 .btn {
     width: 100%;
@@ -283,30 +291,21 @@ body::after {
 }
 .google-btn img { width: 20px; height: 20px; }
 
+.register-link {
+    text-align: center;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+.register-link a {
+    color: rgba(135, 201, 255, 0.9);
+    text-decoration: none;
+    font-weight: 600;
+}
+
 /* =================== LAYOUT RESPONSIVO EN DOS COLUMNAS =================== */
 /* Pantallas medianas y grandes: distribuimos los elementos en grid */
-
-/* ----- CARA LOGIN ----- */
-.card-face:not(.card-back) form {
-    grid-template-columns: 1fr 1fr;  /* Dos columnas */
-    gap: 0 1.5rem;                   /* Espacio horizontal, vertical reducido */
-    align-items: start;
-}
-
-/* Reordenamos los elementos */
-.card-face:not(.card-back) .input-group:nth-of-type(1) { grid-column: 1; grid-row: 1; } /* Usuario */
-.card-face:not(.card-back) .input-group:nth-of-type(2) { grid-column: 2; grid-row: 1; } /* Contraseña */
-.card-face:not(.card-back) #captcha-container { grid-column: 1; grid-row: 2; }          /* Captcha */
-.card-face:not(.card-back) .forgot-password { grid-column: 2; grid-row: 2; text-align: right; align-self: center; } /* Olvidé contraseña */
-.card-face:not(.card-back) .btn-primary { grid-column: 1 / span 2; grid-row: 3; }       /* Botón login */
-.card-face:not(.card-back) .divider { grid-column: 1 / span 2; grid-row: 4; }           /* Divisor */
-.card-face:not(.card-back) .google-btn { grid-column: 1 / span 2; grid-row: 5; }        /* Google */
-.card-face:not(.card-back) .register-link { grid-column: 1 / span 2; grid-row: 6; }     /* Enlace registro */
-
-/* Ajustes para que los inputs no tengan margen extra en grid */
-.card-face:not(.card-back) .input-group {
-    margin-bottom: 1rem;
-}
 
 /* ----- CARA REGISTRO ----- */
 .card-back form {
@@ -335,37 +334,675 @@ body::after {
     margin-bottom: 0.8rem;
 }
 
-/* =================== RESPONSIVE (vuelta a columna en móvil) =================== */
-@media (max-width: 700px) {
-    .container { max-width: 450px; }
-    .card-face form {
-        display: flex !important;
-        flex-direction: column;
+.card-back .texto-col {
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px 0 20px;
+    font-size: small;
+}
+.card-back .placeholder {
+    transform: translateY(-15px);
+    font-size: 0.8rem;
+    color: white;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.card-back .input-group::placeholder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card-back .input-group i {
+    transform: translateY(-20px);
+}
+
+/* =================== MEDIA QUERIES RESPONSIVAS =================== */
+
+/* ===== Extra Large Desktop (>1200px) ===== */
+@media (max-width: 1200px) {
+    .container {
+        max-width: 950px;
     }
-    .card-face .input-group,
-    .card-face .btn,
-    .card-face .google-btn,
-    .card-face .divider,
-    .card-face .register-link,
-    .card-face .footer {
-        width: 100%;
-        margin-bottom: 1rem;
+    
+    .logo-contenedor {
+        padding-bottom: 40px;
     }
-    /* Restablecemos márgenes específicos */
-    .card-face .forgot-password {
-        text-align: right;
-        margin-bottom: 1rem;
+    
+    .logo-col img {
+        width: 70px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1.8rem;
+    }
+    
+    .subtitulo {
+        font-size: 1rem;
     }
 }
 
-/* Ajuste fino en móvil muy pequeño */
-@media (max-width: 480px) {
-    .card-face { padding: 1.5rem 1rem; }
-    .logo img { width: 60px; height: 60px; }
-    .titulo-login, .logo h1 { font-size: 1.5rem; }
-    .input { padding: 0.8rem 0.8rem 0.8rem 2.8rem; }
-    .placeholder { left: 2.8rem; }
-    .btn, .google-btn { padding: 0.8rem; }
+/* ===== Large Desktop (992px - 1199px) ===== */
+
+
+/* ===== Medium Tablets Landscape (768px - 991px) ===== */
+@media (min-width: 768px) and (max-width: 991px) {
+    .container {
+        max-width: 700px;
+    }
+    
+    body {
+        padding: 0.8rem;
+    }
+    
+    .card-face {
+        background: none;
+        padding: 1.8rem 1.5rem;
+        border-radius: 35px;
+    }
+    
+    .logo-contenedor {
+        padding-bottom: 25px;
+    }
+    
+    .logo-col img {
+        width: 55px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1.4rem;
+    }
+    
+    .subtitulo {
+        font-size: 0.9rem;
+    }
+    
+    .texto-col {
+        padding: 0 15px;
+    }
+    
+    .card-face:not(.card-back) form,
+    .card-back form {
+        gap: 0 1rem;
+    }
+    
+    .input {
+        padding: 1rem 1rem 0.6rem 2.8rem;
+        font-size: 0.95rem;
+    }
+    
+    .input-group i {
+        left: 1rem;
+        font-size: 1rem;
+    }
+    
+    .placeholder {
+        left: 2.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 0.9rem;
+        font-size: 0.95rem;
+    }
+    
+    body::before {
+        width: 50vmin;
+        height: 50vmin;
+    }
+    
+    body::after {
+        width: 70vmin;
+        height: 70vmin;
+    }
+}
+
+/* ===== Small Tablets Portrait / Large Mobile (576px - 767px) ===== */
+@media (min-width: 576px) and (max-width: 767px) {
+    .container {
+        max-width: 500px;
+    }
+    
+    body {
+        padding: 0.8rem;
+    }
+    
+    .card {
+        min-height: 550px;
+    }
+    
+    .card-face {
+        padding: 1.5rem 1.3rem;
+        border-radius: 30px;
+        background: none;
+    }
+    
+    /* Cambiar a layout de una columna */
+    .card-face:not(.card-back) form,
+    .card-back form {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    
+    .card-face:not(.card-back) .forgot-password {
+        text-align: right;
+    }
+    
+    .card-back .input-group i {
+        transform: translateY(-50%);
+    }
+    
+    .card-back .placeholder {
+        transform: translateY(-50%);
+    }
+    
+    .logo-contenedor {
+        padding-bottom: 20px;
+    }
+    
+    .logo-col img {
+        width: 55px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1.3rem;
+    }
+    
+    .subtitulo {
+        font-size: 0.85rem;
+    }
+    
+    .texto-col {
+        padding: 0 12px;
+    }
+    
+    .input {
+        padding: 1rem 1rem 0.6rem 2.8rem;
+        font-size: 0.9rem;
+    }
+    
+    .input-group i {
+        left: 1rem;
+    }
+    
+    .placeholder {
+        left: 2.8rem;
+        font-size: 0.85rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 0.85rem;
+    }
+    
+    .alert {
+        padding: 0.7rem 0.9rem;
+        font-size: 0.8rem;
+    }
+    
+    body::before {
+        width: 45vmin;
+        height: 45vmin;
+    }
+    
+    body::after {
+        width: 60vmin;
+        height: 60vmin;
+    }
+}
+
+/* ===== Mobile (400px - 575px) ===== */
+@media (min-width: 400px) and (max-width: 575px) {
+    .container {
+        max-width: 100%;
+        padding: 0.5rem;
+    }
+    
+    body {
+        padding: 0.5rem;
+    }
+    
+    .card {
+        min-height: 520px;
+    }
+    
+    .card-face {
+        padding: 1.3rem 1.2rem;
+        border-radius: 25px;
+        background: none;
+    }
+    
+    /* Layout de una columna */
+    .card-face:not(.card-back) form,
+    .card-back form {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    /* Resetear grid */
+    .card-face:not(.card-back) .input-group,
+    .card-face:not(.card-back) #captcha-container,
+    .card-face:not(.card-back) .forgot-password,
+    .card-face:not(.card-back) .btn-primary,
+    .card-face:not(.card-back) .divider,
+    .card-face:not(.card-back) .google-btn,
+    .card-face:not(.card-back) .register-link,
+    .card-back .input-group,
+    .card-back .terms-container,
+    .card-back .btn-primary,
+    .card-back .divider,
+    .card-back .google-btn,
+    .card-back .register-link,
+    .card-back .footer {
+        grid-column: auto;
+        grid-row: auto;
+        width: 100%;
+        margin-bottom: 0.9rem;
+    }
+    
+    .card-face:not(.card-back) .forgot-password {
+        text-align: right;
+    }
+    
+    .card-back .input-group i {
+        transform: translateY(-50%);
+    }
+    
+    .card-back .placeholder {
+        transform: translateY(-50%);
+    }
+    
+    .logo-contenedor {
+        padding-bottom: 18px;
+        gap: 10px;
+    }
+    
+    .logo-col img {
+        width: 50px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1.2rem;
+    }
+    
+    .subtitulo {
+        font-size: 0.8rem;
+    }
+    
+    .texto-col {
+        padding: 0 10px;
+    }
+    
+    .input {
+        padding: 0.9rem 0.9rem 0.6rem 2.6rem;
+        font-size: 0.9rem;
+        border-radius: 50px;
+    }
+    
+    .input-group {
+        margin-bottom: 0.9rem;
+    }
+    
+    .input-group i {
+        left: 1rem;
+        font-size: 0.95rem;
+    }
+    
+    .placeholder {
+        left: 2.6rem;
+        font-size: 0.85rem;
+    }
+    
+    .toggle-password {
+        right: 1rem;
+        font-size: 1rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 0.85rem;
+        font-size: 0.9rem;
+        border-radius: 50px;
+    }
+    
+    .btn {
+        margin: 10px 0 8px 0;
+    }
+    
+    .divider {
+        margin: 0.2rem 0;
+        padding: 8px 0;
+    }
+    
+    .divider span {
+        font-size: 0.75rem;
+    }
+    
+    .alert {
+        padding: 0.65rem 0.8rem;
+        font-size: 0.75rem;
+        border-radius: 50px;
+    }
+    
+    .input-hint {
+        font-size: 0.65rem;
+    }
+    
+    .forgot-password,
+    .register-link {
+        font-size: 0.8rem;
+    }
+    
+    body::before {
+        width: 40vmin;
+        height: 40vmin;
+        filter: blur(50px);
+    }
+    
+    body::after {
+        width: 55vmin;
+        height: 55vmin;
+        filter: blur(50px);
+    }
+}
+
+/* ===== Small Mobile (<400px) ===== */
+@media (max-width: 399px) {
+    .container {
+        max-width: 100%;
+        padding: 0.3rem;
+    }
+    
+    body {
+        padding: 0.3rem;
+    }
+    
+    .card {
+        min-height: 500px;
+    }
+    
+    .card-face {
+        padding: 1.2rem 1rem;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px -8px rgba(0,0,0,0.3);
+        background: none;
+    }
+    
+    /* Layout de una columna */
+    .card-face:not(.card-back) form,
+    .card-back form {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    /* Resetear grid */
+    .card-face:not(.card-back) .input-group,
+    .card-face:not(.card-back) #captcha-container,
+    .card-face:not(.card-back) .forgot-password,
+    .card-face:not(.card-back) .btn-primary,
+    .card-face:not(.card-back) .divider,
+    .card-face:not(.card-back) .google-btn,
+    .card-face:not(.card-back) .register-link,
+    .card-back .input-group,
+    .card-back .terms-container,
+    .card-back .btn-primary,
+    .card-back .divider,
+    .card-back .google-btn,
+    .card-back .register-link,
+    .card-back .footer {
+        grid-column: auto;
+        grid-row: auto;
+        width: 100%;
+        margin-bottom: 0.8rem;
+    }
+    
+    .card-face:not(.card-back) .forgot-password {
+        text-align: right;
+    }
+    
+    .card-back .input-group i {
+        transform: translateY(-50%);
+    }
+    
+    .card-back .placeholder {
+        transform: translateY(-50%);
+    }
+    
+    .logo-contenedor {
+        padding-bottom: 15px;
+        gap: 8px;
+    }
+    
+    .logo-col img {
+        width: 45px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1.1rem;
+    }
+    
+    .subtitulo {
+        font-size: 0.75rem;
+    }
+    
+    .texto-col {
+        padding: 0 8px;
+    }
+    
+    .input {
+        padding: 0.85rem 0.8rem 0.55rem 2.5rem;
+        font-size: 0.85rem;
+        border-radius: 40px;
+    }
+    
+    .input-group {
+        margin-bottom: 0.8rem;
+    }
+    
+    .input-group i {
+        left: 0.9rem;
+        font-size: 0.9rem;
+    }
+    
+    .placeholder {
+        left: 2.5rem;
+        font-size: 0.8rem;
+    }
+    
+    .input:focus + .placeholder,
+    .input:not(:placeholder-shown) + .placeholder {
+        font-size: 0.7rem;
+        padding: 0 0.8rem;
+    }
+    
+    .toggle-password {
+        right: 0.9rem;
+        font-size: 0.95rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 0.8rem;
+        font-size: 0.85rem;
+        border-radius: 40px;
+    }
+    
+    .btn {
+        margin: 8px 0 6px 0;
+    }
+    
+    .divider {
+        margin: 0.15rem 0;
+        padding: 6px 0;
+    }
+    
+    .divider span {
+        font-size: 0.7rem;
+        padding: 0 0.6rem;
+    }
+    
+    .alert {
+        padding: 0.6rem 0.7rem;
+        font-size: 0.7rem;
+        border-radius: 40px;
+    }
+    
+    .input-hint {
+        font-size: 0.6rem;
+        margin-left: 0.8rem;
+    }
+    
+    .forgot-password,
+    .register-link {
+        font-size: 0.75rem;
+    }
+    
+    .google-btn img {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .footer p {
+        font-size: 0.7rem;
+    }
+    
+    body::before {
+        width: 35vmin;
+        height: 35vmin;
+        filter: blur(40px);
+    }
+    
+    body::after {
+        width: 50vmin;
+        height: 50vmin;
+        filter: blur(40px);
+    }
+}
+
+/* ===== Landscape Orientation (pantalla horizontal en móviles) ===== */
+@media (max-height: 600px) and (orientation: landscape) {
+    body {
+        padding: 0.5rem;
+    }
+    
+    .card {
+        min-height: auto;
+    }
+    
+    .card-face {
+        padding: 1rem 1.5rem;
+    }
+    
+    .logo-contenedor {
+        padding-bottom: 10px;
+    }
+    
+    .logo-col img {
+        width: 40px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 1rem;
+    }
+    
+    .subtitulo {
+        font-size: 0.75rem;
+    }
+    
+    .input-group {
+        margin-bottom: 0.6rem;
+    }
+    
+    .input {
+        padding: 0.7rem 0.8rem 0.5rem 2.4rem;
+        font-size: 0.85rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 0.7rem;
+        font-size: 0.85rem;
+    }
+    
+    .btn {
+        margin: 6px 0 4px 0;
+    }
+    
+    .divider {
+        padding: 4px 0;
+        margin: 0.1rem 0;
+    }
+    
+    .alert {
+        padding: 0.5rem 0.7rem;
+        font-size: 0.7rem;
+    }
+    
+    body::before,
+    body::after {
+        filter: blur(30px);
+    }
+}
+
+/* ===== Ajustes para pantallas muy anchas ===== */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1000px;
+    }
+    
+    .card-face {
+        padding: 3rem 2.5rem;
+    }
+    
+    .logo-col img {
+        width: 75px;
+    }
+    
+    .titulo-login, .logo h1 {
+        font-size: 2rem;
+    }
+    
+    .subtitulo {
+        font-size: 1.1rem;
+    }
+    
+    .input {
+        padding: 1.3rem 1.2rem 0.8rem 3.2rem;
+        font-size: 1.05rem;
+    }
+    
+    .input-group i {
+        left: 1.3rem;
+        font-size: 1.2rem;
+    }
+    
+    .placeholder {
+        left: 3.2rem;
+        font-size: 1rem;
+    }
+    
+    .btn, .google-btn {
+        padding: 1.1rem;
+        font-size: 1rem;
+    }
+}
+
+
+/* ===== Reducción de movimiento (accesibilidad) ===== */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    .card {
+        transition: none;
+    }
+    
+    .btn-primary:hover {
+        transform: none;
+    }
 }
 
 
