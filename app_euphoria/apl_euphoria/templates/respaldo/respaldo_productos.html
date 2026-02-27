@@ -1,7 +1,7 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Reportes de Productos - Euphoria{% endblock %}
+{% block title %}Respaldo de Productos - Euphoria{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -110,7 +110,7 @@
     .export-buttons-col {
         margin-top: 25px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
@@ -120,51 +120,51 @@
     .export-options {
         padding: 20px !important;
     }
-    
+
     .export-options h5 {
         font-size: 1rem !important;
     }
-    
+
     .export-options h6 {
         font-size: 1rem !important;
         text-align: center;
         margin-top: 20px !important;
     }
-    
+
     .export-buttons-col {
         margin-top: 20px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
-    
+
     .btn-exportar {
         padding: 12px 20px !important;
         font-size: 0.95rem !important;
     }
-    
+
     .export-options .row {
         flex-direction: column;
         gap: 0;
     }
-    
+
     .checkbox-group {
         gap: 8px;
     }
-    
+
     .checkbox-item {
         padding: 10px !important;
     }
-    
+
     .checkbox-item label {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label strong {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label small {
         font-size: 0.85rem !important;
     }
@@ -214,13 +214,13 @@
         border-radius: 8px;
         margin-bottom: 20px;
     }
-    
+
     .form-label {
         font-weight: 600;
         color: #495057;
         margin-bottom: 0.5rem;
     }
-    
+
     .preview-table {
         margin-top: 20px;
     }
@@ -229,7 +229,7 @@
 
 {% block content %}
 <div class="container-fluid">
-    
+
     <!-- BREADCRUMB -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
@@ -237,15 +237,15 @@
             <li class="breadcrumb-item active">Productos</li>
         </ol>
     </nav>
-    
+
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3><i class="fas fa-shopping-bag me-2"></i>Respaldo de Productos</h3>
+        <h3><i class="fas fa-shopping-bag me-2"></i>Reportes de Productos</h3>
         <a href="{% url 'apl_euphoria:respaldo_index' %}" class="btn btn-volver-respaldo">
             <i class="fas fa-arrow-left me-2"></i>Volver
         </a>
     </div>
-    
+
     <!-- FILTROS -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-primary text-white">
@@ -254,7 +254,7 @@
         <div class="card-body">
             <form method="get" id="formFiltros">
                 <div class="row g-3">
-                    
+
                     <!-- Estado -->
                     <div class="col-md-2">
                         <label class="form-label">Estado</label>
@@ -267,35 +267,35 @@
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                     <!-- Categoría -->
                     <div class="col-md-3">
                         <label class="form-label">Categoría</label>
                         <select name="categoria" class="form-select">
                             <option value="">Todas</option>
                             {% for categoria in categorias %}
-                            <option value="{{ categoria.id_categoria }}" 
+                            <option value="{{ categoria.id_categoria }}"
                                     {% if request.GET.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>
                                 {{ categoria.nombre }}
                             </option>
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                     <!-- Marca -->
                     <div class="col-md-3">
                         <label class="form-label">Marca</label>
                         <select name="marca" class="form-select">
                             <option value="">Todas</option>
                             {% for marca in marcas %}
-                            <option value="{{ marca.id_marca }}" 
+                            <option value="{{ marca.id_marca }}"
                                     {% if request.GET.marca == marca.id_marca|stringformat:"s" %}selected{% endif %}>
                                 {{ marca.nombre }}
                             </option>
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                     <!-- Stock -->
                     <div class="col-md-2">
                         <label class="form-label">Filtro de Stock</label>
@@ -312,10 +312,10 @@
                             </option>
                         </select>
                     </div>
-                    
+
                    <!-- Botón Limpiar -->
                     <div class="col-md-2 d-flex align-items-end">
-                     <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="btn btn-secondary w-100 py-2">
+                     <a href="{% url 'apl_euphoria:respaldo_pedidos' %}" class="btn btn-secondary w-100 py-2">
                     <i class="fas fa-eraser me-2"></i>Limpiar
                    </a>
                 </div>
@@ -325,7 +325,7 @@
             </form>
         </div>
     </div>
-    
+
     <!-- FILTROS APLICADOS -->
     {% if filtros_aplicados %}
     <div class="mb-3">
@@ -335,7 +335,7 @@
         {% endfor %}
     </div>
     {% endif %}
-    
+
     <!-- VISTA PREVIA -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
@@ -399,21 +399,21 @@
             {% endif %}
         </div>
     </div>
-    
+
     <!-- OPCIONES DE EXPORTACIÓN -->
     {% if productos %}
     <div class="export-options">
         <h5 class="mb-3"><i class="fas fa-download me-2"></i>Opciones de Exportación</h5>
-        
+
         <form method="get" id="formExportar">
             {% for key, value in request.GET.items %}
                 {% if key != 'export' and key != 'formato' %}
                 <input type="hidden" name="{{ key }}" value="{{ value }}">
                 {% endif %}
             {% endfor %}
-            
+
             <input type="hidden" name="export" value="1">
-            
+
             <div class="row">
                 <div class="col-md-6">
                     <h6 class="mb-3">Datos a Incluir:</h6>
@@ -434,16 +434,16 @@
                         </div>
                     </div>
                 </div>
-                
+
                   <div class="col-md-6 col-12">
                     <h6 class="mb-3">Formato de Exportación:</h6>
                     <div class="export-buttons-col">
                         <div class="d-grid gap-2">
-                            <button type="submit" name="formato" value="excel" 
+                            <button type="submit" name="formato" value="excel"
                                     class="btn btn-success btn-exportar">
                                 <i class="fas fa-file-excel me-2"></i>Exportar a Excel
                             </button>
-                            <button type="submit" name="formato" value="pdf" 
+                            <button type="submit" name="formato" value="pdf"
                                     class="btn btn-danger btn-exportar">
                                 <i class="fas fa-file-pdf me-2"></i>Exportar a PDF
                             </button>

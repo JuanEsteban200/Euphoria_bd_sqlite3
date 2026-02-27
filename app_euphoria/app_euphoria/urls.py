@@ -18,10 +18,13 @@ urlpatterns = [
     # Rutas generales (index y home)
     path('', index, name='index'),
 
-    path('productos/tienda/', views.productos, name='productos'),
-    path('productos/ventas/', pagina_ventas, name='pagina_ventas'),
+    # Productos - views importado desde apl_euphoria.views (el que tiene productos y buscar_productos_autocomplete)
+    path('productos/', views.productos, name='productos'),
+    path('productos/autocomplete/', views.buscar_productos_autocomplete, name='productos_autocomplete'),
+    path('productos/tienda/', views.productos, name='productos_tienda'),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
     path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
+
     path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
     path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
 
@@ -33,25 +36,13 @@ urlpatterns = [
 
     # Rutas de la aplicación principal
     path('gestion/', include('apl_euphoria.urls')),
-    #path('registro/', views.registro, name='registro'),
 
     # Rutas del carrito
     path('carrito/', include('carrito.urls')),
-
-
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    # Django también sirve automáticamente desde STATICFILES_DIRS cuando DEBUG=True
 
 # Servir archivos MEDIA siempre (incluso con DEBUG=False)
-# Esto es necesario para las imágenes de productos en la página pública
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-
-
-
-
-
-

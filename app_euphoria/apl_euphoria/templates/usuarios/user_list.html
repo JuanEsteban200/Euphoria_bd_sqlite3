@@ -10,14 +10,14 @@
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Lista de Usuarios</h3>
-        
+
     {% if perms.apl_euphoria.add_UserRole %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
       <a href="{% url 'apl_euphoria:exportar_usuarios_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
         <i class="fas fa-file-excel btn-icon"></i>
         <span class="btn-text">Exportar a Excel</span>
       </a>
-      
+
       <a href="{% url 'apl_euphoria:exportar_usuarios_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
         <i class="fas fa-file-pdf btn-icon"></i>
         <span class="btn-text">Exportar a PDF</span>
@@ -69,10 +69,10 @@
         <div class="d-flex align-items-center flex-wrap gap-2">
           <i class="fas fa-filter text-primary me-1"></i>
           <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
-          
+
           {% if request.GET.rol %}
           <span class="badge bg-primary">
-            Perfil: 
+            Perfil:
             {% if request.GET.rol == 'ADMIN' %}Administrador
             {% elif request.GET.rol == 'VENDEDOR' %}Vendedor
             {% elif request.GET.rol == 'CLIENTE' %}Cliente
@@ -80,14 +80,14 @@
             {% endif %}
           </span>
           {% endif %}
-          
+
           {% if request.GET.estado %}
           <span class="badge {% if request.GET.estado == '1' %}bg-success{% else %}bg-danger{% endif %}">
             Estado: {% if request.GET.estado == '1' %}Activo{% else %}Inactivo{% endif %}
           </span>
           {% endif %}
         </div>
-        
+
         <i class="fas fa-times fa-lg close-filter-icon position-absolute"
            style="right: 1rem; top: 50%; transform: translateY(-50%);"
            data-bs-dismiss="alert"
@@ -99,6 +99,7 @@
     {% endif %}
 
     <!-- TABLA DE USUARIOS - CON BÚSQUEDA DATATABLE -->
+    <div class="table-responsive">
     <table id="tabla-usuarios" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
@@ -113,23 +114,15 @@
       </thead>
       <tbody></tbody>
     </table>
+    </div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
-
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<!-- Bootstrap JS para tooltips -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <style>
 .auto-submit {
@@ -317,14 +310,14 @@ $(document).ready(function () {
             { data: 2, name: 'email', responsivePriority: 3 },
             { data: 3, name: 'perfil', orderable: false, responsivePriority: 4 },
             { data: 4, name: 'estado', orderable: false, responsivePriority: 5, className: 'text-center' },
-            { 
-                data: 5, 
-                name: 'acciones', 
-                orderable: false, 
-                searchable: false, 
-                className: 'text-center', 
+            {
+                data: 5,
+                name: 'acciones',
+                orderable: false,
+                searchable: false,
+                className: 'text-center dt-actions',
                 responsivePriority: 6,
-                
+
             }
         ],
         columnDefs: [
@@ -483,7 +476,7 @@ $(document).ready(function () {
         e.preventDefault();
         var url = $(this).attr('href');
         var format = $(this).data('format');
-        
+
         var mensajeFiltros = '';
         if (filtrosRol) {
             var rolTexto = {
@@ -500,7 +493,7 @@ $(document).ready(function () {
         if (!mensajeFiltros) {
             mensajeFiltros = '🌐 <em>Ninguno (todos los usuarios)</em>';
         }
-        
+
         Swal.fire({
             title: '📊 Confirmar Exportación',
             html: `¿Exportar a <strong>${format}</strong>?<br><br><strong>🔍 Filtros:</strong><br>${mensajeFiltros}`,

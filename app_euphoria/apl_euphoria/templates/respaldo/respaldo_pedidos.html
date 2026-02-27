@@ -1,7 +1,7 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Reportes de Pedidos - Euphoria{% endblock %}
+{% block title %}Respaldo de Pedidos - Euphoria{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -110,7 +110,7 @@
     .export-buttons-col {
         margin-top: 25px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
@@ -120,51 +120,51 @@
     .export-options {
         padding: 20px !important;
     }
-    
+
     .export-options h5 {
         font-size: 1rem !important;
     }
-    
+
     .export-options h6 {
         font-size: 1rem !important;
         text-align: center;
         margin-top: 20px !important;
     }
-    
+
     .export-buttons-col {
         margin-top: 20px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
-    
+
     .btn-exportar {
         padding: 12px 20px !important;
         font-size: 0.95rem !important;
     }
-    
+
     .export-options .row {
         flex-direction: column;
         gap: 0;
     }
-    
+
     .checkbox-group {
         gap: 8px;
     }
-    
+
     .checkbox-item {
         padding: 10px !important;
     }
-    
+
     .checkbox-item label {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label strong {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label small {
         font-size: 0.85rem !important;
     }
@@ -214,13 +214,13 @@
         border-radius: 8px;
         margin-bottom: 20px;
     }
-    
+
     .form-label {
         font-weight: 600;
         color: #495057;
         margin-bottom: 0.5rem;
     }
-    
+
     .preview-table {
         margin-top: 20px;
     }
@@ -240,7 +240,7 @@
 
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3><i class="fas fa-box me-2"></i>Respaldo de Pedidos</h3>
+        <h3><i class="fas fa-box me-2"></i>Reportes de Pedidos</h3>
         <a href="{% url 'apl_euphoria:respaldo_index' %}" class="btn btn-volver-respaldo">
             <i class="fas fa-arrow-left me-2"></i>Volver
         </a>
@@ -284,14 +284,14 @@
                     <!-- Fecha inicio -->
                     <div class="col-md-2">
                         <label class="form-label">Fecha Inicio</label>
-                        <input type="date" name="fecha_inicio" class="form-control" 
+                        <input type="date" name="fecha_inicio" class="form-control"
                                value="{{ request.GET.fecha_inicio }}">
                     </div>
-                    
+
                     <!-- Fecha fin -->
                     <div class="col-md-2">
                         <label class="form-label">Fecha Fin</label>
-                        <input type="date" name="fecha_fin" class="form-control" 
+                        <input type="date" name="fecha_fin" class="form-control"
                                value="{{ request.GET.fecha_fin }}">
                     </div>
 
@@ -310,7 +310,7 @@
 
                     <!-- Botón Limpiar -->
                     <div class="col-md-2 d-flex align-items-end">
-                     <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="btn btn-secondary w-100 py-2">
+                     <a href="{% url 'apl_euphoria:respaldo_pedidos' %}" class="btn btn-secondary w-100 py-2">
                     <i class="fas fa-eraser me-2"></i>Limpiar
                    </a>
                 </div>
@@ -457,11 +457,11 @@
                     <h6 class="mb-3">Formato de Exportación:</h6>
                     <div class="export-buttons-col">
                         <div class="d-grid gap-2">
-                            <button type="submit" name="formato" value="excel" 
+                            <button type="submit" name="formato" value="excel"
                                     class="btn btn-success btn-exportar">
                                 <i class="fas fa-file-excel me-2"></i>Exportar a Excel
                             </button>
-                            <button type="submit" name="formato" value="pdf" 
+                            <button type="submit" name="formato" value="pdf"
                                     class="btn btn-danger btn-exportar">
                                 <i class="fas fa-file-pdf me-2"></i>Exportar a PDF
                             </button>
@@ -483,7 +483,7 @@ $(document).ready(function() {
     $('#formFiltros select').on('change', function() {
         $('#formFiltros').submit();
     });
-    
+
     // Auto-submit al cambiar fechas (inputs date)
     $('#formFiltros input[type="date"]').on('change', function() {
         $('#formFiltros').submit();

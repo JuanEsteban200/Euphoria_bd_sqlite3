@@ -54,7 +54,7 @@ def obtener_fecha_spanish_colombia():
     }
     
     mes = meses_esp[ahora.month]
-    return f"{ahora.day} de {mes} de {ahora.year} {ahora.strftime('a las %H:%M')}"
+    return f"{ahora.day} de {mes} de {ahora.year} a las {ahora.strftime('a las %H:%M')}"
 
 
 # ====================== EXCEL PRODUCTOS ======================
@@ -367,109 +367,126 @@ def exportar_compra_excel(request):
     ws = wb.active
     ws.title = "Compras"
 
-    # Encabezados
-    ws.append(["ID", "Proveedor", "Cantidades", "Precio Unitario", "Producto", "Fecha Compra", "Administrador"])
-    
-    # Encabezados en NEGRITA solamente
+    ws.append(["ID", "Proveedor", "Producto", "Cantidad", "Precio Unitario", "Total", "Fecha Compra", "Administrador", "Estado", "Método Pago", "Nº Factura"])
     for cell in ws[1]:
-            cell.font = Font(bold=True)
-            cell.alignment = Alignment(horizontal='center')
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center')
 
-    # Aplicar filtros desde request.GET
-    compras = Compra.objects.all()
-    proveedor = request.GET.get('proveedor', '').strip()
-    producto = request.GET.get('producto', '').strip()
+    # ✅ Filtros IDÉNTICOS a CompraListView.get_queryset()
+    compras = Compra.objects.all().select_related('proveedor', 'producto', 'administrador')
+
+    proveedor    = request.GET.get('proveedor', '').strip()
     administrador = request.GET.get('administrador', '').strip()
-    periodo = request.GET.get('periodo', '').strip()
+    fecha_inicio = request.GET.get('fecha_inicio', '').strip()
+    fecha_fin    = request.GET.get('fecha_fin', '').strip()
+    estado       = request.GET.get('estado', '').strip()
+    metodo_pago  = request.GET.get('metodo_pago', '').strip()
 
-    # Filtro por proveedor
     if proveedor:
         try:
-            proveedor_id = int(proveedor)
-            compras = compras.filter(proveedor_id=proveedor_id)
+            compras = compras.filter(proveedor_id=int(proveedor))
         except (ValueError, TypeError):
             pass
 
-    # Filtro por producto
-    if producto:
-        try:
-            producto_id = int(producto)
-            compras = compras.filter(producto_id=producto_id)
-        except (ValueError, TypeError):
-            pass
-
-    # Filtro por administrador
     if administrador:
         try:
-            administrador_id = int(administrador)
-            compras = compras.filter(administrador_id=administrador_id)
+            compras = compras.filter(administrador_id=int(administrador))
         except (ValueError, TypeError):
             pass
 
-    # Filtro por periodo (fecha)
-    if periodo:
-        hoy = timezone.now().date()
-        if periodo == 'hoy':
-            compras = compras.filter(fecha_compra=hoy)
-        elif periodo == 'semana':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=7)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-        elif periodo == 'mes':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=30)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-        elif periodo == 'trimestre':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=90)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
+    if estado:
+        compras = compras.filter(estado=estado)
+
+    if metodo_pago:
+        compras = compras.filter(metodo_pago=metodo_pago)
+
+    # ✅ Parseo de fecha igual que la vista
+    if fecha_inicio:
+        try:
+            compras = compras.filter(
+                fecha_compra__gte=datetime.strptime(fecha_inicio, '%Y-%m-%d').date()
+            )
+        except ValueError:
+            pass
+
+    if fecha_fin:
+        try:
+            compras = compras.filter(
+                fecha_compra__lte=datetime.strptime(fecha_fin, '%Y-%m-%d').date()
+            )
+        except ValueError:
+            pass
+
+    compras = compras.order_by('-fecha_compra')
 
     # Datos
+    total_monto = Decimal('0')
+    total_cantidad = 0
+
     for co in compras:
+        subtotal = co.cantidad * co.precio_unitario
+        total_monto += subtotal
+        total_cantidad += co.cantidad
         ws.append([
             co.id_compra,
             co.proveedor.nombre_Empresa if co.proveedor else "",
+            co.producto.nombre if co.producto else "",
             co.cantidad,
             float(co.precio_unitario),
-            co.producto.nombre if co.producto else "",
+            float(subtotal),
             co.fecha_compra.strftime("%Y-%m-%d") if co.fecha_compra else "",
-            co.administrador.nombre if co.administrador else ""
+            str(co.administrador) if co.administrador else "",
+            co.get_estado_display(),
+            co.get_metodo_pago_display(),
+            co.numero_factura or "—",
         ])
 
-    # ========== RESUMEN COMPRAS ==========
-    summary_start_row = ws.max_row + 2
-    
-    ws.cell(row=summary_start_row, column=1, value="RESUMEN")
-    ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
-    total_compras = compras.count()
-    total_cantidad = sum(c.cantidad for c in compras)
-    total_monto = sum(c.cantidad * c.precio_unitario for c in compras)
-    
-    ws.cell(row=summary_start_row + 1, column=1, value="Total de compras")
-    ws.cell(row=summary_start_row + 1, column=2, value=total_compras)
-    ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
-    ws.cell(row=summary_start_row + 2, column=1, value="Total de productos")
-    ws.cell(row=summary_start_row + 2, column=2, value=total_cantidad)
-    ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
-    
-    ws.cell(row=summary_start_row + 3, column=1, value="Total invertido")
-    ws.cell(row=summary_start_row + 3, column=2, value=float(total_monto))
-    ws.cell(row=summary_start_row + 3, column=2).number_format = '#,##0.00'
-    ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
-    
-    ws.cell(row=summary_start_row + 4, column=1, value="Fecha exportación")
-    ws.cell(row=summary_start_row + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
-    ws.cell(row=summary_start_row + 4, column=1).font = Font(bold=True)
+    # Formato de números en columnas precio/total
+    for row in ws.iter_rows(min_row=2, max_row=ws.max_row):
+        for cell in [row[4], row[5]]:  # Precio Unitario y Total (índice 0-based)
+            cell.number_format = '#,##0.00'
+
+    # Resumen
+    summary_start = ws.max_row + 2
+
+    ws.cell(row=summary_start, column=1, value="RESUMEN")
+    ws.cell(row=summary_start, column=1).font = Font(bold=True, size=12)
+
+    ws.cell(row=summary_start + 1, column=1, value="Total de compras")
+    ws.cell(row=summary_start + 1, column=1).font = Font(bold=True)
+    ws.cell(row=summary_start + 1, column=2, value=compras.count())
+
+    ws.cell(row=summary_start + 2, column=1, value="Total unidades compradas")
+    ws.cell(row=summary_start + 2, column=1).font = Font(bold=True)
+    ws.cell(row=summary_start + 2, column=2, value=total_cantidad)
+
+    ws.cell(row=summary_start + 3, column=1, value="Total invertido")
+    ws.cell(row=summary_start + 3, column=1).font = Font(bold=True)
+    ws.cell(row=summary_start + 3, column=2, value=float(total_monto))
+    ws.cell(row=summary_start + 3, column=2).number_format = '#,##0.00'
+
+    ws.cell(row=summary_start + 4, column=1, value="Fecha exportación")
+    ws.cell(row=summary_start + 4, column=1).font = Font(bold=True)
+    ws.cell(row=summary_start + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
+
+    # Ajustar ancho de columnas automáticamente
+    for col in ws.columns:
+        max_length = 0
+        col_letter = col[0].column_letter
+        for cell in col:
+            try:
+                if cell.value:
+                    max_length = max(max_length, len(str(cell.value)))
+            except Exception:
+                pass
+        ws.column_dimensions[col_letter].width = min(max_length + 4, 40)
 
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response["Content-Disposition"] = 'attachment; filename="Compra_euphoria.xlsx"'
+    response["Content-Disposition"] = 'attachment; filename="Compras_euphoria.xlsx"'
     wb.save(response)
     return response
-
 
 # ====================== EXCEL PROVEEDOR ======================
 def exportar_proveedor_excel(request):
@@ -739,7 +756,7 @@ def exportar_usuarios_excel(request):
     from openpyxl.styles import Font, Alignment
     from openpyxl import Workbook
     from datetime import datetime
-    
+
     wb = Workbook()
     ws = wb.active
     ws.title = "Usuarios"
@@ -779,7 +796,7 @@ def exportar_usuarios_excel(request):
     # ========== ENCABEZADOS ==========
     headers = ["ID Usuario", "Username", "Email", "Nombre Completo", "Rol", "Estado", "Fecha Registro", "Último Login"]
     ws.append(headers)
-    
+
     # Estilo para encabezados
     for cell in ws[1]:
         cell.font = Font(bold=True)
@@ -789,7 +806,7 @@ def exportar_usuarios_excel(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-        
+
         # Primero verificar UserRole (nuevo sistema)
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
@@ -814,26 +831,26 @@ def exportar_usuarios_excel(request):
 
     # ========== RESUMEN USUARIOS ==========
     summary_start_row = ws.max_row + 2
-    
+
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
+
     total_usuarios = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total_usuarios - activos
-    
+
     ws.cell(row=summary_start_row + 1, column=1, value="Total de usuarios")
     ws.cell(row=summary_start_row + 1, column=2, value=total_usuarios)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 2, column=1, value="Usuarios activos")
     ws.cell(row=summary_start_row + 2, column=2, value=activos)
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 3, column=1, value="Usuarios inactivos")
     ws.cell(row=summary_start_row + 3, column=2, value=inactivos)
     ws.cell(row=summary_start_row + 3, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 4, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 4, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 4, column=1).font = Font(bold=True)
@@ -2510,11 +2527,9 @@ def exportar_promociones_pdf(request):
 
 # ====================== PDF COMPRAS ======================
 def exportar_compras_pdf(request):
-    # Crear respuesta HTTP
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="compras_euphoria.pdf"'
 
-    # Documento en horizontal (más espacio para columnas)
     doc = SimpleDocTemplate(
         response,
         pagesize=landscape(A4),
@@ -2522,180 +2537,129 @@ def exportar_compras_pdf(request):
         topMargin=40, bottomMargin=30
     )
 
-    # Contenedor de elementos
     elements = []
     styles = getSampleStyleSheet()
 
-    # Título principal
     title_style = ParagraphStyle(
-        'Title',
-        parent=styles['Heading1'],
-        fontSize=24,
-        textColor=colors.HexColor('#8B4789'),
-        alignment=TA_CENTER,
-        spaceAfter=10,
-        fontName='Helvetica-Bold'
+        'Title', parent=styles['Heading1'],
+        fontSize=24, textColor=colors.HexColor('#8B4789'),
+        alignment=TA_CENTER, spaceAfter=10, fontName='Helvetica-Bold'
     )
     elements.append(Paragraph("LISTA DE COMPRAS - EUPHORIA", title_style))
 
-    # Subtítulo con fecha
     fecha = obtener_fecha_spanish_colombia()
     subtitle_style = ParagraphStyle(
-        'Subtitle',
-        fontSize=11,
+        'Subtitle', fontSize=11,
         textColor=colors.HexColor('#555555'),
-        alignment=TA_CENTER,
-        spaceAfter=20
+        alignment=TA_CENTER, spaceAfter=20
     )
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    # Preparar datos de la tabla
-    data = [['ID', 'Proveedor', 'Producto', 'Cantidad', 'Precio Unit.', 'Total', 'Fecha', 'Admin']]
-    
-    # Aplicar filtros desde request.GET
-    compras = Compra.objects.all().select_related('proveedor', 'producto', 'administrador')
-    proveedor = request.GET.get('proveedor', '').strip()
-    producto = request.GET.get('producto', '').strip()
-    administrador = request.GET.get('administrador', '').strip()
-    periodo = request.GET.get('periodo', '').strip()
+    # ✅ Filtros que SÍ usa la vista lista
+    compras = Compra.objects.all().select_related('proveedor', 'administrador')
 
-    # Filtro por proveedor
+    proveedor    = request.GET.get('proveedor', '').strip()
+    estado       = request.GET.get('estado', '').strip()
+    metodo_pago  = request.GET.get('metodo_pago', '').strip()
+    fecha_inicio = request.GET.get('fecha_inicio', '').strip()
+    fecha_fin    = request.GET.get('fecha_fin', '').strip()
+    q            = request.GET.get('q', '').strip()
+
     if proveedor:
         try:
-            proveedor_id = int(proveedor)
-            compras = compras.filter(proveedor_id=proveedor_id)
+            compras = compras.filter(proveedor_id=int(proveedor))
         except (ValueError, TypeError):
             pass
 
-    # Filtro por producto
-    if producto:
-        try:
-            producto_id = int(producto)
-            compras = compras.filter(producto_id=producto_id)
-        except (ValueError, TypeError):
-            pass
+    if estado:
+        compras = compras.filter(estado=estado)
 
-    # Filtro por administrador
-    if administrador:
-        try:
-            administrador_id = int(administrador)
-            compras = compras.filter(administrador_id=administrador_id)
-        except (ValueError, TypeError):
-            pass
+    if metodo_pago:
+        compras = compras.filter(metodo_pago=metodo_pago)
 
-    # Filtro por periodo (fecha)
-    if periodo:
-        hoy = timezone.now().date()
-        if periodo == 'hoy':
-            compras = compras.filter(fecha_compra=hoy)
-        elif periodo == 'semana':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=7)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-        elif periodo == 'mes':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=30)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
-        elif periodo == 'trimestre':
-            from datetime import timedelta
-            fecha_inicio = hoy - timedelta(days=90)
-            compras = compras.filter(fecha_compra__gte=fecha_inicio, fecha_compra__lte=hoy)
+    if fecha_inicio:
+        compras = compras.filter(fecha_compra__gte=fecha_inicio)
+
+    if fecha_fin:
+        compras = compras.filter(fecha_compra__lte=fecha_fin)
+
+    if q:
+        compras = compras.filter(
+            Q(id_compra__icontains=q) |
+            Q(proveedor__nombre_Empresa__icontains=q) |
+            Q(administrador__nombre__icontains=q)
+        )
+
+    data = [['ID', 'Proveedor', 'Administrador', 'Método Pago', 'Estado', 'Fecha', 'Total']]
 
     for compra in compras:
-        total = compra.cantidad * compra.precio_unitario
         data.append([
             str(compra.id_compra),
             compra.proveedor.nombre_Empresa[:20] if compra.proveedor else '-',
-            compra.producto.nombre[:20] if compra.producto else '-',
-            str(compra.cantidad),
-            f"${float(compra.precio_unitario):,.2f}",
-            f"${float(total):,.2f}",
+            str(compra.administrador)[:15] if compra.administrador else '-',
+            compra.get_metodo_pago_display(),
+            compra.get_estado_display(),
             compra.fecha_compra.strftime('%d/%m/%Y') if compra.fecha_compra else '-',
-            compra.administrador.nombre[:15] if compra.administrador else '-',
+            f"${float(compra.total):,.2f}",
         ])
 
-    # Anchos de columnas optimizados
-    col_widths = [
-        0.6 * inch,
-        1.5 * inch,
-        1.5 * inch,
-        0.8 * inch,
-        1.0 * inch,
-        1.0 * inch,
-        1.0 * inch,
-        1.2 * inch,
-    ]
+    col_widths = [0.6*inch, 1.8*inch, 1.5*inch, 1.2*inch, 1.0*inch, 1.0*inch, 1.2*inch]
 
-    # Crear tabla
     table = Table(data, colWidths=col_widths, repeatRows=1)
-
-    # Estilo profesional y elegante
     table_style = TableStyle([
-        # Encabezado
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 11),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-
-        # Celdas de datos
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#DDDDDD")),
-        ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4789")),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#FAF0FA'), colors.white]),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 1), (-1, -1), 9),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 6),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 1), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+        ('BACKGROUND',    (0,0), (-1,0), colors.HexColor("#8B4789")),
+        ('TEXTCOLOR',     (0,0), (-1,0), colors.white),
+        ('ALIGN',         (0,0), (-1,0), 'CENTER'),
+        ('FONTNAME',      (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTSIZE',      (0,0), (-1,0), 11),
+        ('BOTTOMPADDING', (0,0), (-1,0), 12),
+        ('GRID',          (0,0), (-1,-1), 0.5, colors.HexColor("#DDDDDD")),
+        ('BOX',           (0,0), (-1,-1), 1.5, colors.HexColor("#8B4789")),
+        ('ROWBACKGROUNDS',(0,1), (-1,-1), [colors.HexColor('#FAF0FA'), colors.white]),
+        ('FONTNAME',      (0,1), (-1,-1), 'Helvetica'),
+        ('FONTSIZE',      (0,1), (-1,-1), 9),
+        ('VALIGN',        (0,0), (-1,-1), 'MIDDLE'),
+        ('LEFTPADDING',   (0,0), (-1,-1), 6),
+        ('RIGHTPADDING',  (0,0), (-1,-1), 6),
+        ('TOPPADDING',    (0,1), (-1,-1), 8),
+        ('BOTTOMPADDING', (0,1), (-1,-1), 8),
     ])
-
     table.setStyle(table_style)
     elements.append(table)
 
-    # === RESUMEN FINAL ===
     elements.append(Spacer(1, 0.4 * inch))
     total_compras = compras.count()
-    total_cantidad = sum(c.cantidad for c in compras)
-    total_monto = sum(c.cantidad * c.precio_unitario for c in compras)
+    total_monto   = sum(c.total for c in compras)
 
     summary_data = [
         ['RESUMEN DE COMPRAS'],
         [f'Total de compras: {total_compras}'],
-        [f'Total productos comprados: {total_cantidad}'],
         [f'Monto total invertido: ${total_monto:,.2f}'],
     ]
-
     summary_table = Table(summary_data, colWidths=[5 * inch])
     summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4789")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 12),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor("#FAF0FA")),
-        ('FONTSIZE', (0, 1), (-1, -1), 10),
-        ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4789")),
-        ('LEFTPADDING', (0, 0), (-1, -1), 10),
-        ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor("#8B4789")),
+        ('TEXTCOLOR',  (0,0), (-1,0), colors.white),
+        ('FONTNAME',   (0,0), (-1,0), 'Helvetica-Bold'),
+        ('FONTSIZE',   (0,0), (-1,0), 12),
+        ('ALIGN',      (0,0), (-1,-1), 'CENTER'),
+        ('BACKGROUND', (0,1), (-1,-1), colors.HexColor("#FAF0FA")),
+        ('FONTSIZE',   (0,1), (-1,-1), 10),
+        ('BOX',        (0,0), (-1,-1), 1.5, colors.HexColor("#8B4789")),
+        ('LEFTPADDING',(0,0), (-1,-1), 10),
+        ('TOPPADDING', (0,0), (-1,-1), 10),
     ]))
     elements.append(summary_table)
 
-    # === PIE DE PÁGINA ===
     elements.append(Spacer(1, 0.3 * inch))
-    footer = Paragraph(
+    elements.append(Paragraph(
         "© Euphoria - Sistema de Gestión de Belleza | Reporte generado automáticamente",
         ParagraphStyle(name='Footer', fontSize=9, textColor=colors.grey, alignment=TA_CENTER)
-    )
-    elements.append(footer)
+    ))
 
-    # === GENERAR EL PDF ===
     doc.build(elements)
     return response
-
 
 # ====================== PDF ADMINISTRADORES ======================
 def exportar_administradores_pdf(request):
@@ -2970,7 +2934,7 @@ def exportar_clientes_pdf(request):
     elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
     elements.append(Spacer(1, 0.2 * inch))
 
-    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número. Doc', 'Teléfono', 'Email', 'Fecha Registro']]
+    data = [['ID', 'Usuario', 'Nombre Completo', 'Tipo. Doc', 'Número Documento', 'Teléfono', 'Email', 'Fecha Registro']]
 
     # Aplicar filtros desde request.GET
     clientes = Cliente.objects.select_related('user').all()
@@ -3015,13 +2979,13 @@ def exportar_clientes_pdf(request):
         ])
 
     col_widths = [
-        0.5 * inch,
-        1.4 * inch,
-        1.9 * inch,
-        0.8 * inch,
+        0.6 * inch,
+        1.3 * inch,
+        1.8 * inch,
+        0.9 * inch,
+        1.2 * inch,
         1.0 * inch,
-        1.0 * inch,
-        2.5 * inch,
+        1.8 * inch,
         1.2 * inch,
     ]
 
@@ -3094,7 +3058,7 @@ def exportar_usuarios_pdf(request):
     from datetime import datetime
 
     response = HttpResponse(content_type='application/pdf')
-    
+
     # ========== OBTENER FILTROS DE LA URL ==========
     rol = request.GET.get('rol', '')
     estado = request.GET.get('estado', '')
@@ -3130,7 +3094,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== SUBTÍTULO CON FILTROS ==========
     fecha = obtener_fecha_spanish_colombia()
-    
+
     # Construir texto de filtros aplicados
     filtros_texto = []
     if rol:
@@ -3144,9 +3108,9 @@ def exportar_usuarios_pdf(request):
         filtros_texto.append(f"Perfil: {rol_texto}")
     if estado:
         filtros_texto.append(f"Estado: {'Activo' if estado == '1' else 'Inactivo'}")
-    
+
     filtros_str = " | ".join(filtros_texto) if filtros_texto else "Sin filtros aplicados"
-    
+
     subtitle_style = ParagraphStyle(
         'Subtitle',
         fontSize=11,
@@ -3191,7 +3155,7 @@ def exportar_usuarios_pdf(request):
     for user in usuarios:
         # Determinar rol
         rol_real = "Sin rol"
-        
+
         if hasattr(user, 'userrole') and user.userrole:
             rol_real = user.userrole.get_role_display()
         elif hasattr(user, 'vendedor') and user.vendedor:
@@ -3244,7 +3208,7 @@ def exportar_usuarios_pdf(request):
 
     # ========== RESUMEN CON FILTROS ==========
     elements.append(Spacer(1, 0.4 * inch))
-    
+
     total = usuarios.count()
     activos = usuarios.filter(is_active=True).count()
     inactivos = total - activos
@@ -3671,12 +3635,12 @@ def exportar_proveedores_pdf(request):
         ])
 
     col_widths = [
-        0.5 * inch,
-        1.7 * inch,
+        0.6 * inch,
+        1.5 * inch,
         1.0 * inch,
         1.2 * inch,
         1.0 * inch,
-        2.0 * inch,
+        1.2 * inch,
         1.0 * inch,
         1.5 * inch,
     ]

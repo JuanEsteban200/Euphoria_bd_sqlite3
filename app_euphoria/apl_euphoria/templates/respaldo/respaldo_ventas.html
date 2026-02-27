@@ -1,7 +1,7 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Reportes de Ventas - Euphoria{% endblock %}
+{% block title %}Respaldo de Ventas - Euphoria{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -110,7 +110,7 @@
     .export-buttons-col {
         margin-top: 25px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
@@ -120,51 +120,51 @@
     .export-options {
         padding: 20px !important;
     }
-    
+
     .export-options h5 {
         font-size: 1rem !important;
     }
-    
+
     .export-options h6 {
         font-size: 1rem !important;
         text-align: center;
         margin-top: 20px !important;
     }
-    
+
     .export-buttons-col {
         margin-top: 20px;
     }
-    
+
     .export-buttons-col .d-grid {
         max-width: 100%;
     }
-    
+
     .btn-exportar {
         padding: 12px 20px !important;
         font-size: 0.95rem !important;
     }
-    
+
     .export-options .row {
         flex-direction: column;
         gap: 0;
     }
-    
+
     .checkbox-group {
         gap: 8px;
     }
-    
+
     .checkbox-item {
         padding: 10px !important;
     }
-    
+
     .checkbox-item label {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label strong {
         font-size: 0.95rem !important;
     }
-    
+
     .checkbox-item label small {
         font-size: 0.85rem !important;
     }
@@ -214,13 +214,13 @@
         border-radius: 8px;
         margin-bottom: 20px;
     }
-    
+
     .form-label {
         font-weight: 600;
         color: #495057;
         margin-bottom: 0.5rem;
     }
-    
+
     .preview-table {
         margin-top: 20px;
     }
@@ -229,7 +229,7 @@
 
 {% block content %}
 <div class="container-fluid">
-    
+
     <!-- BREADCRUMB -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
@@ -237,15 +237,15 @@
             <li class="breadcrumb-item active">Ventas</li>
         </ol>
     </nav>
-    
+
     <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3><i class="fas fa-cash-register me-2"></i>Respaldo de Ventas</h3>
+        <h3><i class="fas fa-cash-register me-2"></i>Reportes de Ventas</h3>
         <a href="{% url 'apl_euphoria:respaldo_index' %}" class="btn btn-volver-respaldo">
             <i class="fas fa-arrow-left me-2"></i>Volver
         </a>
     </div>
-    
+
     <!-- FILTROS -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-primary text-white">
@@ -254,7 +254,7 @@
         <div class="card-body">
             <form method="get" id="formFiltros">
                 <div class="row g-3">
-                    
+
                     <!-- Tipo de venta -->
                     <div class="col-md-2">
                         <label class="form-label">Tipo de Venta</label>
@@ -268,7 +268,7 @@
                             </option>
                         </select>
                     </div>
-                    
+
                     <!-- Estado de pago -->
                     <div class="col-md-2">
                         <label class="form-label">Estado de Pago</label>
@@ -281,52 +281,52 @@
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                     <!-- Fecha inicio -->
                     <div class="col-md-2">
                         <label class="form-label">Fecha Inicio</label>
-                        <input type="date" name="fecha_inicio" class="form-control" 
+                        <input type="date" name="fecha_inicio" class="form-control"
                                value="{{ request.GET.fecha_inicio }}">
                     </div>
-                    
+
                     <!-- Fecha fin -->
                     <div class="col-md-2">
                         <label class="form-label">Fecha Fin</label>
-                        <input type="date" name="fecha_fin" class="form-control" 
+                        <input type="date" name="fecha_fin" class="form-control"
                                value="{{ request.GET.fecha_fin }}">
                     </div>
-                    
+
                     <!-- Vendedor -->
                     <div class="col-md-2">
                         <label class="form-label">Vendedor (Opcional)</label>
                         <select name="vendedor" class="form-select">
                             <option value="">Todos</option>
                             {% for vendedor in vendedores %}
-                            <option value="{{ vendedor.id_vendedor }}" 
+                            <option value="{{ vendedor.id_vendedor }}"
                                     {% if request.GET.vendedor == vendedor.id_vendedor|stringformat:"s" %}selected{% endif %}>
                                 {{ vendedor.nombre_completo }}
                             </option>
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                     <!-- Cliente -->
                     <div class="col-md-2">
                         <label class="form-label">Cliente (Opcional)</label>
                         <select name="cliente" class="form-select">
                             <option value="">Todos</option>
                             {% for cliente in clientes %}
-                            <option value="{{ cliente.id_cliente }}" 
+                            <option value="{{ cliente.id_cliente }}"
                                     {% if request.GET.cliente == cliente.id_cliente|stringformat:"s" %}selected{% endif %}>
                                 {{ cliente.nombre_completo }}
                             </option>
                             {% endfor %}
                         </select>
                     </div>
-                    
+
                    <!-- Botón Limpiar -->
                     <div class="col-md-2 d-flex align-items-end">
-                     <a href="{% url 'apl_euphoria:respaldo_pagos' %}" class="btn btn-secondary w-100 py-2">
+                     <a href="{% url 'apl_euphoria:respaldo_pedidos' %}" class="btn btn-secondary w-100 py-2">
                     <i class="fas fa-eraser me-2"></i>Limpiar
                     </a>
                   </div>
@@ -335,7 +335,7 @@
       </form>
     </div>
 </div>
-    
+
     <!-- FILTROS APLICADOS -->
     {% if filtros_aplicados %}
     <div class="mb-3">
@@ -345,7 +345,7 @@
         {% endfor %}
     </div>
     {% endif %}
-    
+
     <!-- VISTA PREVIA -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
@@ -409,12 +409,12 @@
             {% endif %}
         </div>
     </div>
-    
+
     <!-- OPCIONES DE EXPORTACIÓN -->
     {% if ventas %}
     <div class="export-options">
         <h5 class="mb-3"><i class="fas fa-download me-2"></i>Opciones de Exportación</h5>
-        
+
         <form method="get" id="formExportar">
             <!-- Mantener filtros -->
             {% for key, value in request.GET.items %}
@@ -422,9 +422,9 @@
                 <input type="hidden" name="{{ key }}" value="{{ value }}">
                 {% endif %}
             {% endfor %}
-            
+
             <input type="hidden" name="export" value="1">
-            
+
             <div class="row">
                 <div class="col-md-6 col-12">
                     <h6 class="mb-3">Datos a Incluir:</h6>
@@ -452,16 +452,16 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="col-md-6 col-12">
                     <h6 class="mb-3">Formato de Exportación:</h6>
                     <div class="export-buttons-col">
                         <div class="d-grid gap-2">
-                            <button type="submit" name="formato" value="excel" 
+                            <button type="submit" name="formato" value="excel"
                                     class="btn btn-success btn-exportar">
                                 <i class="fas fa-file-excel me-2"></i>Exportar a Excel
                             </button>
-                            <button type="submit" name="formato" value="pdf" 
+                            <button type="submit" name="formato" value="pdf"
                                     class="btn btn-danger btn-exportar">
                                 <i class="fas fa-file-pdf me-2"></i>Exportar a PDF
                             </button>
@@ -472,7 +472,7 @@
         </form>
     </div>
     {% endif %}
-    
+
 </div>
 {% endblock %}
 
@@ -483,7 +483,7 @@ $(document).ready(function() {
     $('#formFiltros select').on('change', function() {
         $('#formFiltros').submit();
     });
-    
+
     // Auto-submit al cambiar fechas (inputs date)
     $('#formFiltros input[type="date"]').on('change', function() {
         $('#formFiltros').submit();

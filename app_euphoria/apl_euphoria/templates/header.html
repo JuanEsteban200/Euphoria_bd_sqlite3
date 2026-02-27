@@ -153,7 +153,7 @@ body.dark-mode,
 .dark-mode .main-content,
 .dark-mode .card,
 .dark-mode .card-body {
-     background-color: #0c0c0c !important;
+     background-color: #0f0f0f !important;
 }
 
 /* INPUTS Y BOTONES */
@@ -309,6 +309,60 @@ body.dark-mode,
 .notification-time{
     color: #161719 !important;
 }
+
+/* ===============================
+MODAL PDF – CONSISTENTE EN DARK/LIGHT
+=============================== */
+
+/* Backdrop (fondo detrás del modal) */
+.modal-backdrop.show {
+    opacity: 0.5 !important; /* transparencia igual en ambos modos */
+    background-color: #000 !important;
+}
+
+/* Evitar que dark-mode pinte el fondo negro sólido */
+.dark-mode .modal-backdrop.show {
+    opacity: 0.5 !important;
+    background-color: #000 !important;
+}
+
+/* Contenedor del modal */
+.modal {
+    background: transparent !important;
+}
+
+/* Evitar fondo negro heredado en dark-mode */
+.dark-mode .modal {
+    background: transparent !important;
+}
+
+/* Contenido del modal */
+.modal-content {
+    background-color: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Modo oscuro mantiene diseño pero NO tapa el fondo */
+.dark-mode .modal-content {
+    background-color: #0f1115; /* tu tono oscuro del modal */
+}
+
+/* Asegura que el body detrás siga visible */
+body.modal-open {
+    background: inherit !important;
+}
+
+/* HEADER MORADO GLOBAL PARA EL MODAL DEL MANUAL */
+.pdf-modal .modal-header {
+    background-color: #8153d7 !important; /* morado */
+    border-bottom: none;
+}
+
+.pdf-modal .btn-close {
+    filter: invert(1); /* hace la X blanca */
+}
+
 </style>
                 <!-- Sección izquierda: Toggle y título de página -->
                 <div class="page-title">
@@ -323,6 +377,7 @@ body.dark-mode,
 
                 <!-- Sección derecha: Notificaciones y usuario -->
                 <div class="header-actions">
+
                     <!-- Botón de Modo Oscuro -->
                     <button id="accessDarkToggle" class="btn btn-accessibility" title="Alternar modo oscuro" type="button" aria-pressed="false">
                         <i class="fas fa-moon"></i>
@@ -330,6 +385,15 @@ body.dark-mode,
 
                     <!-- Notificaciones -->
                     {% include 'partials/notifications_js.html' %}
+
+                    <!-- Botón Manual de Usuario -->
+                <button class="btn btn-accessibility"
+                  title="Manual de usuario"
+                 data-bs-toggle="modal"
+                 data-bs-target="#manualUsuarioModal">
+                <i class="fas fa-question-circle"></i>
+                </button>
+
                     
                     <!-- Usuario -->
                     {% if user.is_authenticated %}

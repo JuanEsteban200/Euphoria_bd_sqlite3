@@ -3,6 +3,13 @@
 
 {% block title %}Lista de Categorias - Euphoria{% endblock %}
 
+{% block extra_head %}
+{{ block.super }}
+<!-- Estilos específicos para categorías - movidos aquí para respetar el modo oscuro -->
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+{% endblock %}
+
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -23,25 +30,38 @@
   </div>
 
   <div class="card-body">
+    <div class="table-responsive">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
           <th></th>
           <th>Id</th>
           <th>Nombre</th>
-          <th>Descripción</th>
-          <th>Estado</th>
-          <th>Productos</th>
-          <th>Acciones</th>
+          <th class="descripcion-header">Descripción</th>
+          <th class="text-center">Estado</th>
+          <th class="text-center">Productos</th>
+          <th class="text-center">Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for categoria in categoria_productos %}
         <tr>
-          <td></td>
+          <td class="control"></td>
           <td>{{ categoria.id_categoria }}</td>
           <td>{{ categoria.nombre }}</td>
-          <td>{{ categoria.descripcion }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-cat-{{ categoria.id_categoria }}">
+                {{ categoria.descripcion|default_if_none:"Sin descripción" }}
+              </div>
+              {% if categoria.descripcion and categoria.descripcion|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-cat-{{ categoria.id_categoria }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
           <td>
             {% if categoria.estado == 'A' %}
               <span class="badge badge-success">Activo</span>
@@ -56,7 +76,7 @@
               <span class="badge badge-light">Sin productos</span>
             {% endif %}
           </td>
-          <td class="text-center">
+          <td class="text-center dt-actions">
             <a href="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}" class="btn btn-info btn-xs btn-editar" title="Editar"
               data-url="{% url 'apl_euphoria:categoria_editar' categoria.id_categoria %}">
               <i class='fas fa-edit'></i>
@@ -83,25 +103,23 @@
         {% endfor %}
       </tbody>
     </table>
+    </div><!-- Cierre de table-responsive -->
   </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
-
+<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 $(document).ready(function () {
+    // Inicialización de DataTable con configuración responsive mejorada
     $('#tabla-generica').DataTable({
         responsive: {
             details: {
-                type: 'column'
+                type: 'column',
+                target: 0
             }
         },
         columnDefs: [
@@ -112,10 +130,31 @@ $(document).ready(function () {
             },
             {
                 responsivePriority: 1,
-                targets: 1
+                targets: 2 // Nombre (siempre visible)
+            },
+            {
+                responsivePriority: 2,
+                targets: -1 // Acciones (última columna, alta prioridad)
+            },
+            {
+                responsivePriority: 3,
+                targets: 4 // Estado
+            },
+            {
+                responsivePriority: 4,
+                targets: 3 // Descripción
+            },
+            {
+                responsivePriority: 5,
+                targets: 5 // Productos
+            },
+            {
+                responsivePriority: 10,
+                targets: 1 // ID (se oculta primero en móvil)
             }
         ],
         autoWidth: false,
+        scrollX: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
         language: {
@@ -192,7 +231,6 @@ $(document).ready(function () {
       });
     });
 
-
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
@@ -206,10 +244,4 @@ $(document).ready(function () {
     {% endif %}
 });
 </script>
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 {% endblock %}

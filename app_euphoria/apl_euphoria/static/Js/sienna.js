@@ -75,18 +75,18 @@ document.addEventListener("DOMContentLoaded", function() {
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons&text=${a.toString()}" rel="stylesheet">
     <style>
         :root {
-            --asw-bg-light: #ffffff;
+           --asw-bg-light: #ffffff;
             --asw-text-light: #333333;
             --asw-card-light: #ecf3ff;
             --asw-header-light: #161719;
             --asw-bg-dark: #0f0f23;
             --asw-text-dark: #e0e0e0;
             --asw-card-dark: #1a1a2e;
-            --asw-header-dark: #141414;
+            --asw-header-dark: #0f3460;
             --asw-border-dark: #161719;
         }
-        
-          .asw-menu, .asw-menu-btn { position: fixed; left: 2px; transition: .3s; z-index: 100000; }
+
+        .asw-menu, .asw-menu-btn { position: fixed; left: 2px; transition: .3s; z-index: 400000; top: 690px;}
         .asw-widget { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; font-weight: 400; -webkit-font-smoothing: antialiased; }
         .asw-widget * { box-sizing: border-box; }
         .asw-menu-btn { bottom: 20px; background: ${options.buttonColor}; box-shadow: 0 5px 15px 0 rgb(37 44 97 / 15%), 0 2px 4px 0 rgb(93 100 148 / 20%); border-radius: 50%; align-items: center; justify-content: center; transform: translateY(0); width: 50px; height: 50px; display: flex; fill: ${options.buttonIconColor} !important; cursor: pointer; }
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function() {
         .asw-reset-btn { background: #0048ff; color: white; border: none; border-radius: 8px; padding: 15px 30px; width: calc(100% - 30px); margin: 0 15px 20px; cursor: pointer; font-size: 16px; font-weight: 600; transition: .3s; }
         .asw-reset-btn:hover { background: #0038cc; }
         .asw-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; display: none; }
-        
+
         /* Estilos para Lector de Voz */
         .asw-tts-notification {
             position: fixed;
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function() {
             max-width: 300px;
             animation: slideIn 0.3s ease;
         }
-        
+
         @keyframes slideIn {
             from {
                 transform: translateX(-100%);
@@ -145,16 +145,16 @@ document.addEventListener("DOMContentLoaded", function() {
                 opacity: 1;
             }
         }
-        
+
         .asw-tts-notification.show {
             display: flex;
         }
-        
+
         .asw-tts-controls {
             display: flex;
             gap: 8px;
         }
-        
+
         .asw-tts-btn {
             background: rgba(255, 255, 255, 0.2);
             border: none;
@@ -168,20 +168,22 @@ document.addEventListener("DOMContentLoaded", function() {
             justify-content: center;
             transition: 0.2s;
         }
-        
+
         .asw-tts-btn:hover {
             background: rgba(255, 255, 255, 0.3);
             transform: scale(1.1);
         }
-        
+
         .asw-tts-btn .material-icons {
             font-size: 18px;
         }
-        
+
         body.text-to-speech-active {
             cursor: help !important;
         }
-        
+
+
+
         @media only screen and (max-width: 560px) {
             .asw-menu { width: calc(100vw - 20px); left: 10px; }
             .asw-btn { width: calc(50% - 8px); }
@@ -252,7 +254,7 @@ document.addEventListener("DOMContentLoaded", function() {
             </div>
         </div>
     </div>`;
-    
+
     // Sistema de Text-to-Speech
     let speechSynth = window.speechSynthesis;
     let currentUtterance = null;
@@ -260,11 +262,11 @@ document.addEventListener("DOMContentLoaded", function() {
     let lastSpokenText = '';
     let hoverTimeout = null;
     let isReady = false;
-    
+
     const initTTS = function() {
         ttsNotification = document.querySelector('.asw-tts-notification');
         const stopBtn = document.querySelector('.asw-tts-stop');
-        
+
         if (stopBtn) {
             stopBtn.addEventListener('click', function() {
                 if (speechSynth.speaking) {
@@ -272,100 +274,100 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             });
         }
-        
+
         if (speechSynth.onvoiceschanged !== undefined) {
             speechSynth.onvoiceschanged = () => {
                 isReady = true;
             };
         }
-        
+
         setTimeout(() => {
             isReady = true;
         }, 100);
-        
+
         attachHoverListeners();
     };
-    
+
     const attachHoverListeners = function() {
         const textElements = 'p, h1, h2, h3, h4, h5, h6, span, a, li, td, th, label, button, div, section, article, header, footer, nav, main, strong, em, small, code';
-        
+
         document.addEventListener('mouseover', function(event) {
             if (!t.states['text-to-speech']) return;
-            
+
             const target = event.target;
             if (target.closest('.asw-widget')) return;
             if (target.classList.contains('material-icons')) return;
-            
+
             if (target.matches(textElements)) {
                 clearTimeout(hoverTimeout);
                 hoverTimeout = setTimeout(() => {
                     let text = '';
-                    
+
                     let childText = Array.from(target.childNodes)
                         .filter(node => node.nodeType === Node.TEXT_NODE)
                         .map(node => node.textContent.trim())
                         .filter(txt => txt.length > 0)
                         .join(' ');
-                    
+
                     if (childText) {
                         text = childText;
                     } else {
                         text = target.textContent.trim();
                     }
-                    
-                    const isValidElement = text && 
-                        text.length > 0 && 
-                        text.length < 500 && 
+
+                    const isValidElement = text &&
+                        text.length > 0 &&
+                        text.length < 500 &&
                         !target.classList.contains('material-icons') &&
                         !target.classList.contains('asw-widget') &&
-                        !target.closest('script') && 
+                        !target.closest('script') &&
                         !target.closest('style') &&
                         !target.closest('.asw-widget');
-                    
+
                     if (isValidElement) {
                         speakText(text);
                     }
                 }, 300);
             }
         });
-        
+
         document.addEventListener('mouseout', function(event) {
             if (!t.states['text-to-speech']) return;
             clearTimeout(hoverTimeout);
         });
     };
-    
+
     const speakText = function(text) {
         if (!isReady) return;
         if (text === lastSpokenText && speechSynth.speaking) return;
-        
+
         if (speechSynth.speaking) {
             speechSynth.cancel();
         }
-        
+
         lastSpokenText = text;
-        
+
         if (text.length > 300) {
             text = text.substring(0, 300);
         }
-        
+
         currentUtterance = new SpeechSynthesisUtterance(text);
-        
+
         const voices = speechSynth.getVoices();
         const spanishVoice = voices.find(voice => voice.lang.startsWith('es'));
         if (spanishVoice) {
             currentUtterance.voice = spanishVoice;
         }
-        
+
         currentUtterance.lang = 'es-ES';
         currentUtterance.rate = 1.1;
         currentUtterance.pitch = 1.0;
         currentUtterance.volume = 1.0;
-        
+
         const ttsText = ttsNotification.querySelector('.asw-tts-text');
         ttsText.textContent = 'Leyendo...';
         ttsNotification.classList.add('show');
-        
+
         currentUtterance.onend = function() {
             ttsText.textContent = 'Pasa el cursor sobre el texto';
             setTimeout(() => {
@@ -375,19 +377,19 @@ document.addEventListener("DOMContentLoaded", function() {
             }, 1500);
             lastSpokenText = '';
         };
-        
+
         currentUtterance.onerror = function(event) {
             console.log('TTS Error:', event);
             lastSpokenText = '';
         };
-        
+
         try {
             speechSynth.speak(currentUtterance);
         } catch (error) {
             console.log('TTS Error:', error);
         }
     };
-    
+
     const c = function(t, e) {
         let s = document.getElementById(e || "") || document.createElement("style");
         s.innerHTML = t, s.id || (s.id = e, document.head.appendChild(s))
@@ -435,7 +437,7 @@ document.addEventListener("DOMContentLoaded", function() {
             let i = e[a];
             if (document.documentElement.classList.toggle(i.id, !!t.states[i.id]), t.states[i.id]) for (var n = i.childrenSelector.length; n--;) s += "." + i.id + " " + i.childrenSelector[n] + "{" + i.css + "}"
         }
-        
+
         if (t.states['text-to-speech']) {
             document.body.classList.add('text-to-speech-active');
             if (ttsNotification) {
@@ -451,7 +453,7 @@ document.addEventListener("DOMContentLoaded", function() {
             }
             clearTimeout(hoverTimeout);
         }
-        
+
         var i = document.querySelector(".asw-rg-container");
         if (false) {
         } else if (i) {
@@ -459,7 +461,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
         t.states["stop-animations"] && (s += `\nbody * {${d("none !important", "transition")}${d("forwards !important", "animation-fill-mode")}${d("1 !important", "animation-iteration-count")}${d(".01s !important", "animation-duration")}\n}`), t.states["big-cursor"] && (s += "\nbody * {cursor: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 512 512'%3E%3Cpath d='M429.742 319.31L82.49 0l-.231 471.744 105.375-100.826 61.89 141.083 96.559-42.358-61.89-141.083 145.549-9.25zM306.563 454.222l-41.62 18.259-67.066-152.879-85.589 81.894.164-333.193 245.264 225.529-118.219 7.512 67.066 152.878z' xmlns='http://www.w3.org/2000/svg'/%3E%3C/svg%3E\") ,default !important;\n}"), t.states["readable-font"] && (s += '\n@font-face {font-family: OpenDyslexic3;src: url("https://website-widgets.pages.dev/fonts/OpenDyslexic3-Regular.woff") format("woff"), url("https://website-widgets.pages.dev/fonts/OpenDyslexic3-Regular.ttf") format("truetype");\n}'), c(s, "asw-content-style")
     };
-    
+
     var f = function(s) {
         s.preventDefault();
         let a = s.currentTarget, n = a.dataset.key;
@@ -467,7 +469,7 @@ document.addEventListener("DOMContentLoaded", function() {
             t.classList.remove("asw-selected"), t.setAttribute("aria-pressed", "false")
         })), t.states.contrast = t.states.contrast !== n && n, t.states.contrast && (a.classList.add("asw-selected"), a.setAttribute("aria-pressed", "true")), p(t.states.contrast)) : (t.states[n] = !t.states[n], a.classList.toggle("asw-selected", t.states[n]), a.setAttribute("aria-pressed", t.states[n] ? "true" : "false"), u()), e()
     };
-    
+
     const h = function(e, s) {
         let a = !1;
         !s && e && (a = e.currentTarget, s = parseFloat(t.states.fontSize) || 1, a.classList.contains("asw-minus") ? s -= .1 : s += .1, s = Math.max(s, .1), s = Math.min(s, 2), s = parseFloat(s.toFixed(2))), document.querySelectorAll("h1,h2,h3,h4,h5,h6,p,a,dl,dt,li,ol,th,td,span").forEach((function(t) {
@@ -481,7 +483,7 @@ document.addEventListener("DOMContentLoaded", function() {
         let n = "Normal";
         1 !== s && (n = `${parseInt(100 * s)}%`), a && (a.parentElement.querySelector(".asw-amount").innerHTML = n), t.states.fontSize = s
     };
-    
+
     let m = r.querySelector(".asw-menu"),
         g = r.querySelector(".asw-overlay");
     r.querySelector(".asw-menu-btn").addEventListener("click", function() {
@@ -489,7 +491,7 @@ document.addEventListener("DOMContentLoaded", function() {
         m.style.display = isVisible ? "none" : "block";
         g.style.display = m.style.display;
     }, false);
-    m.querySelector(".asw-menu-close").addEventListener("click", function() {   
+    m.querySelector(".asw-menu-close").addEventListener("click", function() {
         m.style.display = "none";
         g.style.display = m.style.display;
     }, false);
@@ -497,7 +499,7 @@ document.addEventListener("DOMContentLoaded", function() {
         m.style.display = "none";
         g.style.display = "none";
     }, false);
-    
+
     m.querySelector(".asw-reset-btn").addEventListener("click", function() {
         t.states = {};
         p(), u(), h(void 0, 1), document.querySelectorAll(".asw-btn").forEach(function(t) {
@@ -506,7 +508,7 @@ document.addEventListener("DOMContentLoaded", function() {
             t.innerHTML = "Normal"
         }), e()
     }, false);
-    
+
     m.querySelectorAll(".asw-btn").forEach(function(t) {
         t.addEventListener("click", f, false)
     });
@@ -516,7 +518,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }, false)
     });
     document.body.appendChild(r);
-    
+
     initTTS();
     
     if (s) {

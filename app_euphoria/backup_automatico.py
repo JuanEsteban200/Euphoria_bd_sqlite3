@@ -67,6 +67,7 @@ def crear_backup_automatico():
             '--routines',
             '--triggers',
             '--events',
+            '--skip-ssl',  # Desactivar SSL para evitar errores de certificados autofirmados
             db_name
         ]
 

@@ -7,12 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Euphoria tienda de belleza</title>
 
-    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Estilos del sistema (incluye fuentes) -->
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
-
     <!-- CSS de Sienna Accessibility -->
     <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
 
@@ -22,30 +19,189 @@
     <!-- JS de Sienna Accessibility -->
     <script src="{% static 'Js/sienna.js' %}"></script>
     <script src="{% static 'Js/accesibilidad.js' %}"></script>
+
+
+    <style>
+    /* ===== BOTÓN FLOTANTE — estilos con !important para ganar a cualquier otro CSS ===== */
+    button.btn-manual-flotante {
+        position: fixed !important;
+        top: 680px !important;
+        right: 0px !important;  /* Agregado: posiciona en esquina izquierda */
+        bottom: 10px !important;
+        z-index: 99999 !important;
+        width: 43px !important;
+        height: 43px !important;
+        border-radius: 50% !important;
+        border: none !important;
+        background: linear-gradient(135deg, #7b4ce2, #9b6bff) !important;
+        color: #fff !important;
+        font-size: 20px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+
+    button.btn-manual-flotante:hover {
+        transform: scale(1.13) !important;
+        box-shadow: 0 10px 32px rgba(123, 76, 226, 0.7) !important;
+    }
+
+    button.btn-manual-flotante:active {
+        transform: scale(0.95) !important;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-xxl {
+        max-width: 95vw !important;
+    }
+
+    .pdf-modal-content {
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: none !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4) !important;
+    }
+
+    .pdf-header {
+        background: linear-gradient(90deg, #7b4ce2, #9b6bff) !important;
+        color: #fff !important;
+        border-bottom: none !important;
+        padding: 14px 20px !important;
+    }
+
+    .pdf-header .modal-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff !important;
+    }
+
+    .pdf-body {
+        height: 75vh !important;
+        background: #2b2b2b !important;
+        padding: 0 !important;
+    }
+
+    .pdf-frame {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        display: block !important;
+    }
+
+    .pdf-footer {
+        background: #f1f3f5 !important;
+        border-top: 1px solid #dee2e6 !important;
+        padding: 12px 20px !important;
+        display: flex !important;
+        gap: 10px !important;
+        justify-content: flex-end !important;
+    }
+
+    .pdf-footer .btn-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+
+    .pdf-footer .btn-secondary {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+
+    @media (max-width: 768px) {
+        button.btn-manual-flotante {
+            top: 800px;
+            bottom: 20px !important;
+            left: 380px !important;
+            width: 45px !important;
+            height: 45px !important;
+            font-size: 22px !important;
+        }
+        .pdf-body {
+            height: 65vh !important;
+        }
+    }
+    </style>
 </head>
 
 <body>
     {% csrf_token %}
-    <!-- Header de la página -->
+
     {% include "Secciones/headerpag.html" %}
-
-    <!-- Carrusel principal -->
     {% include "Secciones/carrusel.html" %}
-
-    <!-- Productos destacados -->
     {% include "Secciones/prodestacados.html" %}
-
-    <!-- Sección de misión -->
     {% include "Secciones/carrucelmarca.html" %}
-
-    <!-- Footer de la página -->
     {% include "Secciones/footerpag.html" %}
 
-    <!-- Scripts necesarios -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- ===== BOTÓN FLOTANTE — fuera de cualquier contenedor relativo ===== -->
+    <button class="btn-manual-flotante"
+            data-bs-toggle="modal"
+            data-bs-target="#manualUsuarioModal"
+            title="Manual de usuario"
+            type="button">
+        <i class="fas fa-question-circle"></i>
+    </button>
 
-    <!-- Mensajes de Django con SweetAlert2 -->
+    <!-- ===== MODAL MANUAL ===== -->
+    <div class="modal fade" id="manualUsuarioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xxl">
+            <div class="modal-content pdf-modal-content">
+
+                <div class="modal-header pdf-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-book me-2"></i>Manual de Usuario
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-0 pdf-body">
+                    <iframe
+                        src="{% static 'manual/Manual_Administrador_Euphoria.pdf' %}"
+                        class="pdf-frame"
+                        loading="lazy">
+                    </iframe>
+                </div>
+
+                <div class="modal-footer pdf-footer">
+                    <a href="{% static 'manual/Manual_Administrador_Euphoria.pdf' %}"
+                       target="_blank"
+                       class="btn btn-primary">
+                        <i class="fas fa-expand me-1"></i> Abrir en pantalla completa
+                    </a>
+                    <a href="{% static 'manual/Manual_Administrador_Euphoria.pdf' %}"
+                       download
+                       class="btn btn-secondary">
+                        <i class="fas fa-download me-1"></i> Descargar PDF
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+
+    <script>
+    // Garantizar que el botón esté visible después de que todo cargue
+    document.addEventListener('DOMContentLoaded', function () {
+        const btn = document.querySelector('button.btn-manual-flotante');
+        if (btn) {
+            btn.style.cssText +=
+                'position:fixed!important;bottom:30px!important;right:30px!important;' +
+                'z-index:99999!important;display:flex!important;visibility:visible!important;opacity:1!important;';
+        }
+    });
+    </script>
 
 </body>
-
 </html>

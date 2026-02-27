@@ -31,7 +31,7 @@
   <div class="card-body bg-light py-3">
     <form method="get" class="row g-3 align-items-center" id="filtro-form">
       <!-- Filtro por Estado -->
-      <div class="col-md-2">
+      <div class="col-md-3">
         <label class="form-label small text-muted mb-1">Estado</label>
         <select name="estado" class="form-select auto-submit">
           <option value="">Todos los estados</option>
@@ -77,11 +77,11 @@
         </select>
       </div>
 
-       <!-- Botón limpiar -->
-      <div class="col-md-2">
+      <!-- Botón limpiar - CAMBIO 1 APLICADO -->
+      <div class="col-md-1">
         <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
         <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
-          <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+        <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
         </a>
       </div>
     </form>
@@ -127,6 +127,7 @@
     </div>
     {% endif %}
 
+    <div class="table-responsive">
     <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
       <thead>
         <tr>
@@ -136,16 +137,16 @@
           <th>Cantidad del producto</th>
           <th>Categoría</th>
           <th>Marca</th>
-          <th>Descripción</th>
+          <th class="descripcion-header">Descripción</th>
           <th>Estado</th>
           <th>Imagen</th>
-          <th>Acciones</th>
+          <th class="dt-actions text-center">Acciones</th>
         </tr>
       </thead>
       <tbody>
         {% for producto in productos %}
-        <tr data-producto-id="{{ producto.id_producto }}" data-estado="{{ producto.estado }}">
-          <td></td> <td>{{ producto.id_producto }}</td>
+        <tr>
+          <td class="control"></td> <td>{{ producto.id_producto }}</td>
           <td>{{ producto.nombre }}</td>
           <td>${{ producto.precio|floatformat:2 }}</td>
           <!-- CAMBIO 4 APLICADO: class="text-center" -->
@@ -156,7 +157,19 @@
           </td>
           <td>{{ producto.categoria }}</td>
           <td>{{ producto.marca }}</td>
-          <td>{{ producto.descripcion_breve|default_if_none:"Sin descripción" }}</td>
+          <td class="descripcion-cell">
+            <div class="descripcion-wrapper">
+              <div class="descripcion-texto truncado" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                {{ producto.descripcion_breve|default_if_none:"Sin descripción" }}
+              </div>
+              {% if producto.descripcion_breve and producto.descripcion_breve|length > 100 %}
+              <button type="button" class="btn-ver-mas" data-descripcion-id="desc-prod-{{ producto.id_producto }}">
+                <span class="texto-btn">Ver más</span>
+                <i class="fas fa-chevron-down"></i>
+              </button>
+              {% endif %}
+            </div>
+          </td>
           <td class="text-center estado-badge">
             {% if producto.estado == 'A' %}
               <span class="badge bg-success">Activo</span>
@@ -176,7 +189,7 @@
               <span class="text-muted small">Sin imagen</span>
             {% endif %}
           </td>
-          <td class="text-center">
+          <td class="text-center dt-actions">
             <!-- Botón de ajustar inventario -->
             <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.id_producto %}"
                class="btn btn-primary btn-xs"
@@ -242,6 +255,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
   </div>
 </div>
 
@@ -372,11 +386,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -384,16 +394,28 @@
 $(document).ready(function () {
     var table = $('#tabla-generica').DataTable({
         responsive: {
-            details: { type: 'column' }
+            details: {
+                type: 'column',
+                target: 0
+            }
         },
         columnDefs: [
             { className: 'control', orderable: false, targets: 0 },
-            { responsivePriority: 1, targets: 1 },
-            { responsivePriority: 2, targets: 2 },
-            { responsivePriority: 3, targets: 1 },
-            { orderable: false, searchable: false, targets: [8, 9, 10] }
+            { responsivePriority: 1, targets: 2 }, // Nombre (siempre visible)
+
+            { responsivePriority: 2, targets: 3 }, // Precio
+            { responsivePriority: 3, targets: 4 }, // Cantidad
+            { responsivePriority: 4, targets: 8 }, // Estado
+            { responsivePriority: 5, targets: 7 }, // Descripción
+            { responsivePriority: 6, targets: 5 }, // Categoría
+            { responsivePriority: 7, targets: 6 }, // Marca
+            { responsivePriority: 8, targets: 9 }, // Imagen
+            { responsivePriority: 9, targets: 1 }, // ID (se oculta primero)
+            { responsivePriority: 10, targets: -1 }, // Acciones (última columna)
+            { orderable: false, searchable: false, targets: [0, 9, 10] }
         ],
         autoWidth: false,
+        scrollX: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
         language: { url: '../../static/json/es-ES.json' }
@@ -753,6 +775,6 @@ function detenerRotacionImagenes() {
     }
 }
 </script>
-
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
+
+

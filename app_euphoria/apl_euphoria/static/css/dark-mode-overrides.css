@@ -310,13 +310,13 @@ html.dark-mode body.dark-mode .btn-pdf.btn-responsive,
 }
 
 /* Boton crearbackup*/
-html.dark-mode body.dark-mode .btn.btn-crear-backup.btn-sm,
+html.dark-mode body.dark-mode .btn.btn-crear-backup.btn-responsive,
 .dark-mode .btn.btn-crear-backup.btn-sm{
      background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
 }
 
 /* Boton limpiar antiguos*/
-html.dark-mode body.dark-mode .btn.btn-limpiar-antiguos.btn-sm,
+html.dark-mode body.dark-mode .btn.btn-limpiar-antiguos.btn-responsive,
 .dark-mode .btn.btn-limpiar-antiguos.btn-sm{
     background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%) !important;
 }
@@ -357,6 +357,13 @@ background-color: #337641 !important;
 html.dark-mode body.dark-mode .estado.inactiva,
 .dark-mode .estado.inactiva{
 background-color: rgb(218, 168, 32) !important;
+}
+
+/* Badge de productos mas vendidos*/
+html.dark-mode body.dark-mode.badge-vendido,
+.dark-mode .badge-vendido{
+border:solid 1px #fff !important; 
+
 }
 
 
@@ -427,6 +434,11 @@ body.dark-mode .stats-card.stats-cancelado {
 
 html.dark-mode body.dark-mode .detalle-pedido-section,
 body.dark-mode .detalle-pedido-section {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .detalle-compra-section,
+body.dark-mode .detalle-compra-section {
     border: 2px solid #ffffff !important;
 }
 
@@ -995,6 +1007,11 @@ html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detal
     background: linear-gradient(135deg, #667eea 0%, #764ba2) 100% !important;
 }
 
+html.dark-mode body.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-compra,
+.dark-mode .btn.btn.btn-gradient-primary.btn-xs.btn-ver-detalle-compra{
+    background: linear-gradient(135deg, #667eea 0%, #764ba2) 100% !important;
+}
+
 html.dark-mode body.dark-mode .asw-btn,
 .dark-mode .asw-btn {
     background-color: #0f0f0f !important; /* Fondo de los botones */
@@ -1016,7 +1033,7 @@ html.dark-mode body.dark-mode .asw-btn.asw-selected,
 
 html.dark-mode body.dark-mode .asw-adjust-font,
 .dark-mode .asw-adjust-font {
-    background-color: #0c0c0c !important; /* Fondo del ajuste de fuente */
+    background-color: #0f0f0f !important; /* Fondo del ajuste de fuente */
 }
 
 html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
@@ -1033,7 +1050,7 @@ html.dark-mode body.dark-mode .asw-reset-btn,
 
 html.dark-mode body.dark-mode .asw-footer,
 .dark-mode .asw-footer {
-    background-color: #0c0c0c !important; /* Pie del panel */
+    background-color: #161719 !important; /* Pie del panel */
     color: #ffffff !important;
 }
 
@@ -1433,6 +1450,87 @@ html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
     border: 1px solid #ffffff !important;
    
 }
+
+/* ============ ESTILOS SIDEBAR MOVIL ============ */
+@media (max-width: 768px) {
+    /* Forzar fondo oscuro en móvil cuando dark-mode está activo */
+    body.dark-mode .sidebar,
+    .dark-mode .sidebar {
+        background-color: #161616 !important;
+        background: #161616 !important;
+    }
+    
+    /* Mantener los colores de iconos en móvil */
+    body.dark-mode .nav-item:nth-child(1) .nav-link i,
+    .dark-mode .nav-item:nth-child(1) .nav-link i {
+        color: #ef4444 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(2) .nav-link i,
+    .dark-mode .nav-item:nth-child(2) .nav-link i {
+        color: #f59e0b !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(3) .nav-link i,
+    .dark-mode .nav-item:nth-child(3) .nav-link i {
+        color: #10b981 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(4) .nav-link i,
+    .dark-mode .nav-item:nth-child(4) .nav-link i {
+        color: #3b82f6 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(5) .nav-link i,
+    .dark-mode .nav-item:nth-child(5) .nav-link i {
+        color: #8b5cf6 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(6) .nav-link i,
+    .dark-mode .nav-item:nth-child(6) .nav-link i {
+        color: #ec4899 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(7) .nav-link i,
+    .dark-mode .nav-item:nth-child(7) .nav-link i {
+        color: #03d9b6 !important;
+    }
+    
+    body.dark-mode .nav-item:nth-child(8) .nav-link i,
+    .dark-mode .nav-item:nth-child(8) .nav-link i {
+        color: #6366f1 !important;
+    }
+    
+    /* Forzar input de búsqueda en modo oscuro */
+    body.dark-mode .sidebar .sidebar-search-input,
+    .dark-mode .sidebar .sidebar-search-input {
+        background-color: #2d2d2d !important;
+        color: #ffffff !important;
+        border-color: #444444 !important;
+    }
+    
+    body.dark-mode .sidebar .search-container i,
+    .dark-mode .sidebar .search-container i {
+        color: #9b6cc7 !important;
+    }
+}
+
+/* Eliminar cualquier posible fondo azul */
+.sidebar.bg-primary,
+.sidebar.bg-info,
+.sidebar.bg-blue,
+.sidebar[class*="bg-"] {
+    background-color: #161616 !important;
+}
+
+.dark-mode .sidebar.bg-primary,
+.dark-mode .sidebar.bg-info,
+.dark-mode .sidebar.bg-blue,
+.dark-mode .sidebar[class*="bg-"] {
+    background-color: #161616 !important;
+}
+
+
     
 /* ================================================================
    FIN DE CORRECCIONES

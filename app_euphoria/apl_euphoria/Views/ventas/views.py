@@ -1037,7 +1037,7 @@ def crear_pago_desde_venta(venta, request=None):
                 pago.save()
 
         if request:
-            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+            messages.info(request, f"Pago editado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
         return pago
 
     except Exception as e:
@@ -1107,7 +1107,7 @@ def crear_pago_desde_pedido(pedido, request=None):
                 pago.save()
 
         if request:
-            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+            messages.info(request, f"Pago editado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
 
         return pago
 

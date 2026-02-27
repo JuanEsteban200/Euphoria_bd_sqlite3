@@ -1335,7 +1335,7 @@ body.menu-open {
     .hamburger-menu {
         display: block; /* Visible en móvil */
     }
-    
+
     .nav-container {
         position: fixed;
         width: 80%;
@@ -1346,11 +1346,13 @@ body.menu-open {
         z-index: 1000;
         padding: 3px;
     }
-    
+
      .nav-header-mobile {
         display: flex;
         justify-content: flex-end;
         padding: 28px;
     }
-    
+
   }
+
+  

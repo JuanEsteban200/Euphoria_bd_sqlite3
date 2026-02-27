@@ -4,8 +4,7 @@
 {% block title %}Lista de Pagos - Euphoria{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -206,7 +205,7 @@ nav .pagination {
     vertical-align: middle;
     padding: 6px 0;
   }
-  
+
   td.control > * { display: none !important; }
   td.control:before {
     content: '+' !important;
@@ -226,7 +225,7 @@ nav .pagination {
     transition: transform .12s ease, box-shadow .12s ease;
     margin-left: 4px;
   }
-  
+
   td.control:hover:before { transform: translateY(-2px); }
   tr.parent td.control:before,
   tr.shown td.control:before {
@@ -299,7 +298,7 @@ nav .pagination {
     border-radius: 0.375rem;
     transition: all 0.3s ease;
   }
-  
+
   .btn-ver-detalles:hover {
     background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
     color: white;
@@ -328,12 +327,29 @@ nav .pagination {
     </div>
   </div>
 
-  <div class="card">
+   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="card-title mb-0">Tabla de Pagos</h3>
+
+      <!-- Botones de exportación -->
+      {% if perms.apl_euphoria.add_pedidos %}
+         <div class="action-buttons d-flex flex-wrap align-items-center ms-2">
+          <a href="{% url 'apl_euphoria:exportar_pagos_excel' %}?{{ request.GET.urlencode }}"
+             class="btn btn-excel btn-responsive export-btn-pagos" data-format="Excel">
+            <i class="btn-icon fas fa-file-excel"></i>
+            <span class="btn-text">Exportar a Excel</span>
+          </a>
+
+          <a href="{% url 'apl_euphoria:exportar_pagos_pdf' %}?{{ request.GET.urlencode }}"
+             class="btn btn-pdf btn-responsive export-btn-pagos" data-format="PDF">
+            <i class="btn-icon fas fa-file-pdf"></i>
+            <span class="btn-text">Exportar a PDF</span>
+          </a>
+        </div>
+      {% endif %}
     </div>
 
-    <!-- SECCIÓN DE FILTROS - SIMPLIFICADA -->
+     <!-- SECCIÓN DE FILTROS - SIMPLIFICADA -->
     <div class="card-body bg-light py-3">
       <form method="get" class="form-row-filtros" id="formFiltros">
         <!-- Método de Pago -->
@@ -349,6 +365,7 @@ nav .pagination {
           </select>
         </div>
 
+
         <!-- Tipo de Venta -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Tipo de Venta</label>
@@ -362,7 +379,7 @@ nav .pagination {
         <!-- Fecha inicio -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha inicio</label>
-          <input type="date" name="fecha_inicio" class="form-control auto-submit" 
+          <input type="date" name="fecha_inicio" class="form-control auto-submit"
                  value="{{ filter_fecha_inicio }}"
                  autocomplete="off">
         </div>
@@ -370,7 +387,7 @@ nav .pagination {
         <!-- Fecha fin -->
         <div class="filtro-item">
           <label class="form-label small text-muted mb-1">Fecha fin</label>
-          <input type="date" name="fecha_fin" class="form-control auto-submit" 
+          <input type="date" name="fecha_fin" class="form-control auto-submit"
                  value="{{ filter_fecha_fin }}"
                  autocomplete="off">
         </div>
@@ -395,7 +412,7 @@ nav .pagination {
             <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
             {% if filter_metodo %}
               <span class="badge bg-info">
-                Método: 
+                Método:
                 {% if filter_metodo == 'efectivo' %}Efectivo
                 {% elif filter_metodo == 'tarjeta' %}Tarjeta
                 {% elif filter_metodo == 'transferencia' %}Transferencia
@@ -442,7 +459,7 @@ nav .pagination {
         <!-- Buscar - LADO DERECHO -->
         <div class="buscar-container">
           <label>Buscar:</label>
-          <input type="text" id="inputBusqueda" class="form-control" 
+          <input type="text" id="inputBusqueda" class="form-control"
                  placeholder="ID pago, cliente, referencia..."
                  autocomplete="off">
         </div>
@@ -584,10 +601,8 @@ nav .pagination {
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
-<script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
 <script>
@@ -595,7 +610,7 @@ $(document).ready(function () {
     var $form = $('#formFiltros');
     var $searchInput = $('#inputBusqueda');
     var typingTimerSearch;
-    
+
     // DataTable configurado para búsqueda (DOM modificado para quitar searchbox incorporado)
     if ($('#tabla-pago tbody tr').length > 0 && !$('#tabla-pago tbody tr td[colspan]').length) {
         var table = $('#tabla-pago').DataTable({
@@ -614,7 +629,7 @@ $(document).ready(function () {
             autoWidth: false,
             language: { url: '{% static "json/es-ES.json" %}' }
         });
-        
+
         // Usar búsqueda de DataTables con nuestro input custom
         $searchInput.on('keyup', function() {
             table.search(this.value).draw();
@@ -644,6 +659,165 @@ $(document).ready(function () {
         }
     }, 100);
 });
+// ====================== CONFIGURACIÓN INICIAL ======================
+console.log("=== EXPORTACIÓN PAGOS - CONFIGURACIÓN ===");
+console.log("URL Excel: {% url 'apl_euphoria:exportar_pagos_excel' %}?{{ request.GET.urlencode }}");
+console.log("URL PDF: {% url 'apl_euphoria:exportar_pagos_pdf' %}?{{ request.GET.urlencode }}");
+
+// ====================== FUNCIÓN PRINCIPAL DE EXPORTACIÓN ======================
+$(document).on('click', '.export-btn-pagos', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var url = $(this).attr('href');
+    var format = $(this).data('format');
+
+    console.log("=== INICIANDO EXPORTACIÓN ===");
+    console.log("Formato:", format);
+    console.log("URL completa:", url);
+
+    // Construir mensaje de filtros
+    var filtrosHTML = construirMensajeFiltrosPagos();
+
+    // Mostrar SweetAlert de confirmación
+    Swal.fire({
+        title: '📊 Exportar Pagos a ' + format,
+        html: `¿Estás seguro de exportar estos pedidos a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '✅ Sí, exportar',
+        cancelButtonText: '❌ Cancelar',
+        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+        width: '600px',
+        preConfirm: () => {
+            // Mostrar loader mientras se genera
+            Swal.showLoading();
+
+            // Usar fetch para verificar que la vista funciona
+            return fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': format === 'Excel' ?
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
+                        'application/pdf'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                if (blob.size === 0) {
+                    throw new Error('El archivo está vacío');
+                }
+
+                // Crear enlace de descarga
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `pagos_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // Liberar memoria
+                window.URL.revokeObjectURL(blobUrl);
+
+                return { success: true, message: 'Archivo descargado exitosamente' };
+            })
+            .catch(error => {
+                console.error('Error en exportación:', error);
+                throw new Error(`Error al exportar: ${error.message}`);
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (result.value && result.value.success) {
+                // Éxito
+                Swal.fire({
+                    title: '✅ Exportación Completada',
+                    text: result.value.message,
+                    icon: 'success',
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            }
+        }
+    }).catch((error) => {
+        // Error en el proceso
+        console.error('Error en SweetAlert:', error);
+
+        // Intentar descarga directa como fallback
+        Swal.fire({
+            title: '⚠️ Método alternativo',
+            text: 'Usando método alternativo de descarga...',
+            icon: 'info',
+            timer: 2000,
+            showConfirmButton: false
+        }).then(() => {
+            // Redirección directa
+            window.open(url, '_blank');
+        });
+    });
+
+    return false;
+});
+
+// ====================== FUNCIÓN PARA CONSTRUIR MENSAJE DE FILTROS ======================
+function construirMensajeFiltrosPagos() {
+    var mensaje = '';
+    var hayFiltros = false;
+
+    // Método de pago
+    {% if request.GET.metodo %}
+        hayFiltros = true;
+        var metodoTexto = {
+            'transferencia': '🏦 Transferencia',
+            'efectivo': '💰 Efectivo',
+            'tarjeta': '💳 Tarjeta',
+            'nequi': '📱 Nequi',
+            'daviplata': '📱 Daviplata'
+        }['{{ request.GET.metodo }}'] || '{{ request.GET.metodo }}';
+        mensaje += `${metodoTexto}`;
+    {% endif %}
+
+    // Tipo de venta
+    {% if request.GET.tipo_venta %}
+        hayFiltros = true;
+        var tipoVentaTexto = {
+            'presencial': '🏪 Presencial',
+            'pedido': '🛒 Pedido Web'
+        }['{{ request.GET.tipo_venta }}'] || '{{ request.GET.tipo_venta }}';
+        mensaje += `${tipoVentaTexto}`;
+    {% endif %}
+
+    // Fechas
+    {% if request.GET.fecha_inicio %}
+        hayFiltros = true;
+        mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
+    {% endif %}
+
+    {% if request.GET.fecha_fin %}
+        hayFiltros = true;
+        mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
+    {% endif %}
+
+    // Búsqueda
+    {% if request.GET.q %}
+        hayFiltros = true;
+        mensaje += `🔍 "{{ request.GET.q }}"`;
+    {% endif %}
+
+    if (!hayFiltros) {
+        mensaje = '🌐 Todos los pagos';
+    }
+
+    return mensaje;
+}
+
+
 
 // Función para ver detalles del pago
 function verDetallesPago(pagoId) {
@@ -656,11 +830,11 @@ function verDetallesPago(pagoId) {
             <p class="mt-3">Cargando detalles del pago...</p>
         </div>
     `);
-    
+
     // Mostrar el modal
     var modal = new bootstrap.Modal(document.getElementById('modalDetallesPago'));
     modal.show();
-    
+
     // Cargar detalles via AJAX
     $.ajax({
         url: '{% url "apl_euphoria:pago_detalle" 0 %}'.replace('0', pagoId),

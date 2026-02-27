@@ -875,10 +875,10 @@ function mostrarLista(tipo) {
     const listaDestacados = document.getElementById('lista-destacados');
     const listaMasVendidos = document.getElementById('lista-mas-vendidos');
     const botones = document.querySelectorAll('.toggle-btn');
-    
+
     // Remover clase active de todos los botones
     botones.forEach(btn => btn.classList.remove('active'));
-    
+
     if (tipo === 'destacados') {
         listaDestacados.classList.add('active-list');
         listaMasVendidos.classList.remove('active-list');

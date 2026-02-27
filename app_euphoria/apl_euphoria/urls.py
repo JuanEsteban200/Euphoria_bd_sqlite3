@@ -1,27 +1,40 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
 from apl_euphoria.Views.cliente.views import ClienteListView, ClienteCreateView, ClienteUpdateView, ClienteDeleteView
-from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, ProductoDeleteView, pagina_ventas, pagina_nosotros, producto_detalle_json, producto_cambiar_estado, ubicacion,ajustar_inventario,historial_ajustes_inventario,ajustar_inventario_rapido, producto_detalle_page, secure_image_view
-from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView, PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
-from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
-from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, confirmar_pago_ajax, detalle_pago, lista_pagos, ClienteAutocomplete
-from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, ProveedorDeleteView
-from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
+from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateView, ProductoUpdateView, \
+ProductoDeleteView, pagina_ventas, pagina_nosotros, producto_detalle_json, producto_cambiar_estado, ubicacion, \
+ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido, producto_detalle_page, \
+secure_image_view
+from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView,
+                                              PedidoDetailView, PedidoJSONView, PedidoToggleActivoView, verificar_stock_pedido, eliminar_productos_sin_stock)
+from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, \
+    Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
+from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, \
+    confirmar_pago_ajax, detalle_pago, lista_pagos, ClienteAutocomplete
+from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, \
+    ProveedorDeleteView
+from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, \
+    ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
 from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura_pdf, reenviar_factura_email
-from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, PromocionDeleteView
-from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, CategoriaProductoUpdateView, CategoriaProductoDeleteView, toggle_categoria_estado
+from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, \
+    PromocionDeleteView
+from apl_euphoria.Views.categoria_producto.views import CategoriaProductoListView, CategoriaProductoCreateView, \
+    CategoriaProductoUpdateView, CategoriaProductoDeleteView, toggle_categoria_estado
 from apl_euphoria.Views.productos.views import MarcaAutocomplete, CategoriaAutocomplete
-from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView, toggle_marca_estado
+from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView, MarcaCosmeticoCreateView, \
+    MarcaCosmeticoUpdateView, MarcaCosmeticoDeleteView, toggle_marca_estado
 from apl_euphoria.Views.pqr.views import PqrListView, PqrCreateView, PqrUpdateView, PqrDeleteView, EnviarPqrView
-from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, AdministradorUpdateView, AdministradorDeleteView
-from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, VendedorDeleteView
-from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, pedido_json
+from apl_euphoria.Views.administrador.views import AdministradorListView, AdministradorCreateView, \
+    AdministradorUpdateView, AdministradorDeleteView
+from apl_euphoria.Views.vendedor.views import VendedorListView, VendedorCreateView, VendedorUpdateView, \
+    VendedorDeleteView
+from apl_euphoria.Views.ventas.views import VentaListView, VentaCreateView, VentaUpdateView, VentaDeleteView, \
+    pedido_json
 from apl_euphoria.Views.pedidos.views import VendedorAutocomplete
 from apl_euphoria.Views.pedidos.views import EstadoAutocomplete, MetodoPagoAutocomplete
 from apl_euphoria.Views.usuarios.views import (
     UserListView, UserUpdateView, toggle_user_active, reset_user_password, user_delete
 )
-from apl_euphoria.Views.reportes.views import (respaldo_index,respaldo_ventas,respaldo_pedidos,respaldo_pagos,respaldo_productos,respaldo_compras,respaldo_facturas,)
 
 from apl_euphoria import views, views_export
 from apl_euphoria.views import (
@@ -148,7 +161,8 @@ from apl_euphoria.Views.ventas.views import (
     VentaDeleteView,
     pedido_json,
 )
-from apl_euphoria.Views.marca_producto.views import MarcaCosmeticoListView as _MarcaCosmeticoListView  # placeholder to avoid unused import lint
+from apl_euphoria.Views.marca_producto.views import \
+    MarcaCosmeticoListView as _MarcaCosmeticoListView  # placeholder to avoid unused import lint
 
 from apl_euphoria.Views.respaldos.views import (
     BackupListView,
@@ -156,9 +170,9 @@ from apl_euphoria.Views.respaldos.views import (
     descargar_backup,
     eliminar_backup,
     restaurar_backup,
-    cambiar_estado_backup,
     limpiar_backups_manual,
     subir_backup,
+    historial_restauraciones,
 )
 from apl_euphoria.Views.usuarios.views import (
     UserListView,
@@ -168,6 +182,8 @@ from apl_euphoria.Views.usuarios.views import (
     user_delete,
     usuarios_datatable_json,
 )
+from apl_euphoria.Views.reportes.views import (respaldo_index, respaldo_ventas, respaldo_pedidos, respaldo_pagos,
+                                               respaldo_productos, respaldo_compras, respaldo_facturas, )
 
 app_name = 'apl_euphoria'
 
@@ -181,13 +197,16 @@ urlpatterns = [
     # Exportaciones
     path('exportar/productos/excel/', views_export.exportar_productos_excel, name='exportar_productos_excel'),
     path('exportar/productos/pdf/', views_export.exportar_productos_pdf, name='exportar_productos_pdf'),
-    path('exportar/CategoriaProducto/excel/', views_export.exportar_CategoriaProducto_excel, name='exportar_CategoriaProducto_excel'),
-    path('exportar/MarcaCosmetico/excel/', views_export.exportar_MarcaCosmetico_excel, name='exportar_MarcaCosmetico_excel'),
+    path('exportar/CategoriaProducto/excel/', views_export.exportar_CategoriaProducto_excel,
+         name='exportar_CategoriaProducto_excel'),
+    path('exportar/MarcaCosmetico/excel/', views_export.exportar_MarcaCosmetico_excel,
+         name='exportar_MarcaCosmetico_excel'),
     path('exportar/promocion/excel/', views_export.exportar_promocion_excel, name='exportar_promocion_excel'),
     path('exportar/compra/excel/', views_export.exportar_compra_excel, name='exportar_compra_excel'),
     path('exportar/proveedor/excel/', views_export.exportar_proveedor_excel, name='exportar_proveedor_excel'),
     path('exportar/cliente/excel/', views_export.exportar_cliente_excel, name='exportar_cliente_excel'),
-    path('exportar/administrador/excel/', views_export.exportar_administrador_excel, name='exportar_administrador_excel'),
+    path('exportar/administrador/excel/', views_export.exportar_administrador_excel,
+         name='exportar_administrador_excel'),
     path('exportar/vendedor/excel/', views_export.exportar_vendedor_excel, name='exportar_vendedor_excel'),
     path('exportar/usuarios/excel/', views_export.exportar_usuarios_excel, name='exportar_usuarios_excel'),
     path('exportar/ventas/excel/', login_required(views_export.exportar_ventas_excel), name='exportar_ventas_excel'),
@@ -240,12 +259,10 @@ urlpatterns = [
     path('productos/<int:pk>/eliminar/', ProductoDeleteView.as_view(), name='producto_eliminar'),
     path('productos/<int:pk>/cambiar-estado/', producto_cambiar_estado, name='producto_cambiar_estado'),
     path('productos/<int:pk>/ajustar-inventario/', ajustar_inventario, name='producto_ajustar_inventario'),
-    path('productos/<int:pk>/historial-inventario/', historial_ajustes_inventario, name='producto_historial_inventario'),
+    path('productos/<int:pk>/historial-inventario/', historial_ajustes_inventario,name='producto_historial_inventario'),
     path('productos/<int:pk>/ajustar-rapido/', ajustar_inventario_rapido, name='producto_ajustar_rapido'),
     path('categoria-autocomplete/', CategoriaAutocomplete.as_view(), name='categoria-autocomplete'),
     path('marca-autocomplete/', MarcaAutocomplete.as_view(), name='marca-autocomplete'),
-
-
 
     # Pedidos
     path('pedidos/', PedidoListView.as_view(), name='pedido_lista'),
@@ -260,6 +277,8 @@ urlpatterns = [
     path('factura-pedido/<int:pedido_id>/', generar_factura_pedido_pdf, name='factura_pedido_pdf'),
     path('factura-pedido-web/<int:venta_id>/', generar_factura_pedido_web_pdf, name='generar_factura_pedido_web_pdf'),
     path('pedido/<int:pedido_id>/json/', pedido_json, name='pedido_json'),
+    path('pedidos/<int:pk>/verificar-stock/', verificar_stock_pedido, name='verificar_stock_pedido'),
+    path('pedidos/<int:pk>/eliminar-sin-stock/', eliminar_productos_sin_stock, name='eliminar_productos_sin_stock'),
 
     # Detalle Pedido
     path('detalles-pedido/', Detalle_PedidoListView.as_view(), name='detalle_pedido_lista'),
@@ -362,10 +381,12 @@ urlpatterns = [
     path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
     path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
     path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
-    path('backups/<int:backup_id>/cambiar-estado/', cambiar_estado_backup, name='backup_cambiar_estado'),
     path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
 
-    #REPORTES
+    # Historial de Restauraciones (JSON)
+    path('backups/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),
+
+    # RESPALDO Y REPORTES
     path('respaldo/', respaldo_index, name='respaldo_index'),
     path('respaldo/ventas/', respaldo_ventas, name='respaldo_ventas'),
     path('respaldo/pedidos/', respaldo_pedidos, name='respaldo_pedidos'),
@@ -381,4 +402,3 @@ urlpatterns += [
     path('pedidos/json/<int:pk>/', PedidoJSONView.as_view(), name='pedido_json'),
     path('facturas/preview/<int:id_factura>/', facturas_views.factura_preview, name='factura_preview'),
 ]
-

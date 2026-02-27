@@ -1167,20 +1167,62 @@ def generar_factura_pedido_pdf(request, pedido_id):
 def generar_factura_pedido_web_pdf_bytes(venta_id):
     """
     Devuelve los bytes del PDF para facturas de pedidos web
+    ✅ VERSIÓN CORREGIDA - Datos completos en la tabla
     """
     from django.shortcuts import get_object_or_404
     from apl_euphoria.models import Venta
     from io import BytesIO
     from reportlab.lib.pagesizes import letter
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportLabImage
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib import colors
     import os
+    import logging
 
-    venta = get_object_or_404(Venta, id_venta=venta_id)
+    # ✅ Inicializar logger
+    logger = logging.getLogger(__name__)
+
+    # ✅ CRÍTICO: Cargar la venta con todas sus relaciones
+    venta = get_object_or_404(
+        Venta.objects.select_related('id_pedido_web', 'id_pedido_web__cliente'),
+        id_venta=venta_id
+    )
     pedido_web = venta.id_pedido_web
+
     if not pedido_web:
+        print(f"❌ No hay pedido web asociado a venta {venta_id}")
+        logger.error(f"❌ No hay pedido web asociado a venta {venta_id}")
         return None
+
+    print(f"🔍 Generando PDF para venta {venta_id}, pedido {pedido_web.numero_pedido}")
+
+    # ✅ CRÍTICO: Re-cargar el pedido FRESCO desde la base de datos con prefetch_related
+    # Esto fuerza una nueva consulta para asegurar que los detalles estén actualizados
+    from carrito.models import PedidoCarrito, DetallePedidoCarrito
+    pedido_web_id = pedido_web.id
+
+    # Primero verificar si hay detalles con consulta directa
+    total_detalles_db = DetallePedidoCarrito.objects.filter(pedido_id=pedido_web_id).count()
+    print(f"🔍 Verificación: Detalles en DB para pedido {pedido_web.numero_pedido}: {total_detalles_db}")
+    logger.info(f"🔍 Verificación: Detalles en DB para pedido {pedido_web.numero_pedido}: {total_detalles_db}")
+
+    # Cargar el pedido con sus detalles
+    pedido_web = PedidoCarrito.objects.prefetch_related(
+        'detalles',
+        'detalles__producto',
+        'detalles__producto__categoria',
+        'detalles__producto__marca'
+    ).get(id=pedido_web_id)
+
+    print(f"📦 Detalles del pedido {pedido_web.numero_pedido}: {pedido_web.detalles.count()}")
+
+    # ✅ VERIFICACIÓN ADICIONAL: Si no hay detalles, intentar consulta directa
+    if not pedido_web.detalles.exists():
+        from carrito.models import DetallePedidoCarrito
+        detalles_directos = DetallePedidoCarrito.objects.filter(pedido_id=pedido_web_id).count()
+        print(f"⚠️ Consulta directa a DetallePedidoCarrito: {detalles_directos} detalles")
+        if detalles_directos > 0:
+            print(f"❌ ERROR CRÍTICO: Los detalles existen ({detalles_directos}) pero no se cargan con prefetch_related")
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=50, leftMargin=50, topMargin=40, bottomMargin=40)
@@ -1190,21 +1232,20 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
     color_morado_header = colors.HexColor("#6A3969")
     color_borde = colors.HexColor('#CCCCCC')
 
+    # Estilos personalizados
     style_factura_title = ParagraphStyle('FacturaTitle', parent=styles['Title'], fontSize=20, textColor=colors.black,
                                          spaceAfter=7, alignment=1, fontName='Helvetica-Bold')
     style_factura_info = ParagraphStyle('FacturaInfo', parent=styles['Normal'], fontSize=10, textColor=colors.black,
-                                        spaceAfter=2, alignment=1)
+                                        spaceAfter=2, alignment=1, fontName='Helvetica')
     style_section_title = ParagraphStyle('SectionTitle', parent=styles['Normal'], fontSize=11, textColor=colors.black,
                                          spaceAfter=8, spaceBefore=10, fontName='Helvetica-Bold')
     style_normal = ParagraphStyle('NormalStyle', parent=styles['Normal'], fontSize=10, textColor=colors.black,
-                                  spaceAfter=3)
-    style_total = ParagraphStyle('TotalStyle', parent=styles['Normal'], fontSize=12, textColor=colors.black,
-                                 spaceAfter=12, alignment=2, fontName='Helvetica-Bold')
-    style_notes = ParagraphStyle('NotesStyle', parent=styles['Normal'], fontSize=9, leading=12)
+                                  spaceAfter=3, fontName='Helvetica')
+    style_notes = ParagraphStyle('NotesStyle', parent=styles['Normal'], fontSize=9, leading=12, fontName='Helvetica')
     style_company = ParagraphStyle('CompanyStyle', parent=styles['Normal'], fontSize=9,
-                                   textColor=colors.HexColor('#8B4789'), alignment=2)
+                                   textColor=colors.HexColor('#8B4789'), alignment=2, fontName='Helvetica')
 
-    # LOGO - usar la función auxiliar encontrar_logo() (resuelve rutas absolutas y relativas)
+    # LOGO
     logo_path = encontrar_logo()
     logo_displayed = False
     if logo_path and os.path.exists(logo_path):
@@ -1215,10 +1256,9 @@ def generar_factura_pedido_web_pdf_bytes(venta_id):
             elements.append(Spacer(1, 8))
             logo_displayed = True
         except Exception as e:
-            print(f"Error cargando logo {logo_path}: {e}")
-            pass
+            print(f"⚠️ Error cargando logo: {e}")
+
     if not logo_displayed:
-        # Si no hay logo, mostrar un título simple para mantener el diseño
         elements.append(Paragraph("EUPHORIA", style_factura_title))
         elements.append(Spacer(1, 8))
 
@@ -1267,25 +1307,93 @@ Teléfono: {pedido_web.telefono}
     elements.append(Paragraph(cliente_info.strip(), style_normal))
     elements.append(Spacer(1, 15))
 
-    # PRODUCTOS
+    # ✅ PRODUCTOS - SOLUCIÓN DEFINITIVA
     productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
-    for d in pedido_web.detalles.all():
-        productos_data.append([
-            d.producto.nombre,
-            'Producto de belleza natural',
-            str(d.cantidad),
-            f"{d.precio_unitario:.2f}",
-            f"{d.subtotal:.2f}"
-        ])
 
+    # ✅ CRÍTICO: Obtener detalles - INTENTAR CON RELACIÓN PRIMERO
+    detalles = pedido_web.detalles.select_related('producto').all()
+    print(f"📦 Total detalles encontrados para pedido {pedido_web.numero_pedido}: {detalles.count()}")
+    logger.info(f"📦 Total detalles con relación: {detalles.count()}")
+
+    # ✅ RESPALDO: Si no hay detalles, usar consulta directa
+    if not detalles.exists():
+        print(f"⚠️ NO HAY DETALLES con relación, intentando consulta directa...")
+        logger.warning(f"⚠️ NO HAY DETALLES con relación para pedido {pedido_web.numero_pedido}")
+        detalles = DetallePedidoCarrito.objects.filter(
+            pedido_id=pedido_web_id
+        ).select_related('producto').all()
+        print(f"📦 Detalles con consulta directa: {detalles.count()}")
+        logger.info(f"📦 Detalles con consulta directa: {detalles.count()}")
+
+    # ✅ DEBUG: Mostrar todos los detalles
+    for d in detalles:
+        print(f"   - Detalle ID: {d.id}, Producto: {d.producto.nombre if d.producto else 'SIN PRODUCTO'}, Cantidad: {d.cantidad}")
+
+    if not detalles.exists():
+        print(f"⚠️ NO HAY DETALLES para pedido {pedido_web.numero_pedido}")
+        logger.error(f"⚠️ Pedido {pedido_web.numero_pedido} NO TIENE DETALLES - PDF vacío")
+        productos_data.append([
+            'Sin productos',
+            'Error al cargar',
+            '0',
+            '$0.00',
+            '$0.00'
+        ])
+    else:
+        for detalle in detalles:
+            try:
+                nombre = detalle.producto.nombre if detalle.producto else 'Producto no disponible'
+                cantidad = int(detalle.cantidad)
+                precio_unit = float(detalle.precio_unitario)
+                subtotal = float(detalle.subtotal)
+
+                print(f"  ✅ {nombre} | Cant: {cantidad} | Precio: ${precio_unit:,.2f} | Sub: ${subtotal:,.2f}")
+
+                productos_data.append([Paragraph(nombre, style_normal),
+                                       Paragraph('Producto de belleza\nnatural', style_normal),
+                                       Paragraph(str(cantidad), style_normal),
+                                       Paragraph(f"${precio_unit:,.2f}", style_normal),
+                                       Paragraph(f"${subtotal:,.2f}", style_normal)
+                                       ])
+            except Exception as e:
+                print(f"  ❌ Error procesando detalle: {e}")
+                import traceback
+                traceback.print_exc()
+
+    print(f"📊 Total filas en productos_data: {len(productos_data)}")
+
+    # Crear tabla de productos
     productos_table = Table(productos_data, colWidths=[85, 130, 65, 95, 95])
     productos_table.setStyle(TableStyle([
+        # Header
         ('BACKGROUND', (0, 0), (-1, 0), color_morado_header),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+
+        # Contenido
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+
+        # Alineaciones
+        ('ALIGN', (0, 1), (1, -1), 'LEFT'),
+        ('ALIGN', (2, 1), (2, -1), 'CENTER'),
+        ('ALIGN', (3, 1), (-1, -1), 'RIGHT'),
+
+        # Bordes
         ('GRID', (0, 0), (-1, -1), 0.5, color_borde),
-        ('ALIGN', (2, 1), (-1, -1), 'RIGHT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 8),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+        ('TOPPADDING', (0, 1), (-1, -1), 6),
+        ('BOTTOMPADDING', (0, 1), (-1, -1), 6),
     ]))
+
     elements.append(productos_table)
     elements.append(Spacer(1, 15))
 
@@ -1293,22 +1401,24 @@ Teléfono: {pedido_web.telefono}
     total_table = Table([['', ''], ['Total:', f"${venta.total:,.2f}"]], colWidths=[400, 100])
     total_table.setStyle(TableStyle([
         ('LINEABOVE', (1, 1), (1, 1), 1, color_borde),
+        ('ALIGN', (0, 1), (0, 1), 'RIGHT'),
         ('ALIGN', (1, 1), (1, 1), 'RIGHT'),
         ('FONTNAME', (0, 1), (1, 1), 'Helvetica-Bold'),
         ('FONTSIZE', (0, 1), (1, 1), 12),
+        ('TOPPADDING', (0, 1), (1, 1), 8),
     ]))
     elements.append(total_table)
     elements.append(Spacer(1, 25))
 
     # NOTAS Y EMPRESA
-    notas = "<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"
-    empresa = "<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"
+    notas = """<b>Notas:</b><br/>• Todos nuestros productos son 100% naturales y cruelty-free.<br/>• Plazo de devolución: 30 días.<br/>• Gracias por tu compra en línea"""
+    empresa = """<b>EUPHORIA</b><br/>Cl. 11 #13-01<br/>Sogamoso-Boyacá<br/>Tel: +57 320 4890878<br/>IG: @euphoria.tienda_belleza"""
 
     footer = Table([[Paragraph(notas, style_notes), Paragraph(empresa, style_company)]], colWidths=[280, 220])
     footer.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT')]))
     elements.append(footer)
 
-    # BORDE ROSA DELGADO
+    # BORDE
     def _draw_border(canvas, doc):
         canvas.saveState()
         canvas.setStrokeColor(colors.HexColor('#ffe9e3'))
@@ -1319,26 +1429,16 @@ Teléfono: {pedido_web.telefono}
     try:
         doc.build(elements, onFirstPage=_draw_border, onLaterPages=_draw_border)
         buffer.seek(0)
-        return buffer.getvalue()
+        pdf_bytes = buffer.getvalue()
+        print(f"✅ PDF generado: {len(pdf_bytes)} bytes")
+
+        # ✅ CRÍTICO: Retornar los bytes correctamente
+        return pdf_bytes
     except Exception as e:
-        print(f"Error generando PDF: {e}")
+        print(f"❌ Error generando PDF: {e}")
+        import traceback
+        traceback.print_exc()
         return None
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def index(request):
@@ -1463,14 +1563,28 @@ def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
 
+from django.shortcuts import render
+from django.db.models import Q
+from django.http import JsonResponse
+from .models import Producto, MarcaCosmetico, CategoriaProducto
+
+
 def productos(request):
-    # Solo mostrar productos activos en la tienda con filtrado sencillo por marca y categoría
     qs = Producto.objects.filter(estado='A')
 
     # Parámetros GET
     marca_id = request.GET.get('marca')
     categoria_id = request.GET.get('categoria')
-    orden = request.GET.get('orden')  # nuevo parámetro de ordenación
+    orden = request.GET.get('orden')
+    search = request.GET.get('search', '').strip()
+
+    # Filtro de búsqueda por texto
+    if search:
+        qs = qs.filter(
+            Q(nombre__icontains=search) |
+            Q(categoria__nombre__icontains=search) |
+            Q(marca__nombre__icontains=search)
+        )
 
     # Aplicar filtros si existen (IDs válidos)
     if marca_id:
@@ -1494,7 +1608,6 @@ def productos(request):
     }
     qs = qs.order_by(orden_map.get(orden, '-id_producto'))
 
-    # Listas para selects de filtros
     try:
         marcas = MarcaCosmetico.objects.all().order_by('nombre')
     except Exception:
@@ -1512,8 +1625,59 @@ def productos(request):
         'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
         'orden_seleccionado': orden or 'recientes',
         'total_resultados': qs.count(),
+        'search': search,
     }
     return render(request, 'Pagina_ventas/productos.html', context)
+
+
+def buscar_productos_autocomplete(request):
+    """
+    Endpoint JSON para el autocomplete del buscador del header.
+    """
+    from django.db.models import Q
+    from django.http import JsonResponse
+
+    q = request.GET.get('q', '').strip()
+    resultados = []
+
+    if len(q) >= 2:
+        try:
+            productos_qs = Producto.objects.filter(estado='A').filter(
+                Q(nombre__icontains=q) |
+                Q(categoria__nombre__icontains=q) |
+                Q(marca__nombre__icontains=q)
+            ).select_related('categoria', 'marca')[:8]  # máximo 8 sugerencias
+
+            for p in productos_qs:
+                imagen_url = None
+                if p.imagen and p.imagen.name:
+                    try:
+                        from apl_euphoria.image_utils import generate_image_token
+                        from django.urls import reverse
+                        token = generate_image_token(p.imagen.name)
+                        imagen_url = request.build_absolute_uri(
+                            reverse('apl_euphoria:secure_image', kwargs={'token': token})
+                        )
+                    except Exception:
+                        try:
+                            imagen_url = request.build_absolute_uri(p.imagen.url)
+                        except Exception:
+                            imagen_url = None
+
+                resultados.append({
+                    'id':        p.id_producto,
+                    'nombre':    p.nombre,
+                    'precio':    str(p.precio),
+                    'categoria': p.categoria.nombre if p.categoria else '',
+                    'marca':     p.marca.nombre if p.marca else '',
+                    'imagen':    imagen_url,
+                })
+        except Exception as e:
+            print(f"Error en autocomplete: {e}")
+            return JsonResponse({'resultados': [], 'error': str(e)})
+
+    return JsonResponse({'resultados': resultados})
+
 
 
 def ubicacion(request):

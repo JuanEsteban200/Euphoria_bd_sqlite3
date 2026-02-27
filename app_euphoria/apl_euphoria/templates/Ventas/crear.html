@@ -112,6 +112,10 @@
         <div class="mb-3">
           <label for="modal_cantidad" class="form-label">Cantidad</label>
           <input type="number" class="form-control" id="modal_cantidad" value="1" min="1">
+          <!-- Aviso de stock disponible -->
+          <small id="stock_disponible_msg" class="text-muted mt-1" style="display:none;">
+            Stock disponible: <span id="stock_disponible_num" class="fw-bold text-success">0</span> unidades
+          </small>
           <div class="mt-2">
             <button type="button" class="btn btn-danger btn-sm" id="subtract-quantity">-</button>
             <button type="button" class="btn btn-success btn-sm" id="add-quantity">+</button>
@@ -144,6 +148,15 @@ $(document).ready(function() {
     let detallesVenta = [];
     let productos = [];
 
+    // ── BLOQUEAR letra "e", "E", "+" y "-" en campos numéricos del modal ──
+    // La "e" activa notación científica en inputs type="number" lo cual no tiene
+    // sentido en cantidades ni precios de una venta.
+    $('#modal_cantidad, #modal_precio').on('keydown', function(e) {
+        if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
+            e.preventDefault();
+        }
+    });
+
     // NUEVO: Bloquear fechas anteriores a hoy en el campo fecha
     function bloquearFechasAnteriores() {
         const campoFecha = document.querySelector('.fecha-field, input[type="date"]');
@@ -154,15 +167,12 @@ $(document).ready(function() {
             const dia = String(hoy.getDate()).padStart(2, '0');
             const fechaHoy = `${año}-${mes}-${dia}`;
             campoFecha.setAttribute('min', fechaHoy);
-            
-            // Si no tiene valor, poner fecha de hoy
             if (!campoFecha.value) {
                 campoFecha.value = fechaHoy;
             }
         }
     }
 
-    // Ejecutar al cargar la página
     bloquearFechasAnteriores();
 
     // Mostrar mensajes de Django
@@ -188,10 +198,13 @@ $(document).ready(function() {
         $select.append('<option value="">Seleccionar producto...</option>');
         productos.forEach(function(p) {
             if (!productosAgregados.includes(p.id_producto)) {
+                const stock = p.cantidades || 0;
+                // Mostrar stock junto al nombre para que el vendedor sepa cuánto hay
                 $select.append($('<option>', {
                     value: p.id_producto,
-                    text: p.nombre,
-                    'data-precio': p.precio || 0
+                    text: p.nombre + ' (Stock: ' + stock + ')',
+                    'data-precio': p.precio || 0,
+                    'data-stock': stock
                 }));
             }
         });
@@ -210,14 +223,12 @@ $(document).ready(function() {
         $('#detalles_data').val(JSON.stringify(detallesVenta));
     }
 
-    // Marcar inputs/selects como requeridos, excepto el campo de cliente
     function marcarRequeridos() {
       $('#VentaForm .campo-formulario').each(function() {
         const $fieldDiv = $(this);
         const $input = $fieldDiv.find('input, select, textarea').first();
         if (!$input.length) return;
         const name = ($input.attr('name') || '').toString();
-        // Omitir campos ocultos o deshabilitados y el campo cliente/id_pedido
         if ($fieldDiv.is(':hidden') || $input.is(':hidden') || $input.prop('disabled')) return;
         if (name === 'id_cliente' || name === 'id_pedido' || $input.is('[type="hidden"]')) {
           $input.prop('required', false);
@@ -227,21 +238,19 @@ $(document).ready(function() {
       });
     }
 
-    // Validar campos obligatorios antes de enviar (cliente es opcional)
     function validarCamposRequeridos() {
       let invalid = null;
       $('#VentaForm .campo-formulario').each(function() {
         const $fieldDiv = $(this);
         const $input = $fieldDiv.find('input, select, textarea').first();
         if (!$input.length) return true;
-        // Omitir campos ocultos o deshabilitados
         if ($fieldDiv.is(':hidden') || $input.is(':hidden') || $input.prop('disabled')) return true;
         const name = ($input.attr('name') || '').toString();
         if (name === 'id_cliente' || name === 'id_pedido' || $input.is('[type="hidden"]')) return true;
         const val = $input.val();
         if (val === undefined || val === null || (typeof val === 'string' && val.trim() === '')) {
           invalid = $input;
-          return false; // break
+          return false;
         }
         return true;
       });
@@ -253,38 +262,128 @@ $(document).ready(function() {
       return true;
     }
 
-    // Eventos del modal
+    // ── Al cambiar producto: actualizar precio, stock máximo y aviso ──
     $('#modal_product').on('change', function() {
-        const precio = $(this).find('option:selected').data('precio') || 0;
+        const selected = $(this).find('option:selected');
+        const precio = selected.data('precio') || 0;
+        const stock = parseInt(selected.data('stock')) || 0;
+
         $('#modal_precio').val(precio.toFixed(2));
+
+        // Actualizar límite de cantidad según stock
+        $('#modal_cantidad').attr('max', stock);
+        $('#modal_cantidad').val(stock > 0 ? 1 : 0);
+
+        // Mostrar/ocultar aviso de stock disponible
+        if (stock > 0) {
+            $('#stock_disponible_num').text(stock);
+            $('#stock_disponible_num').removeClass('text-danger').addClass('text-success');
+            $('#stock_disponible_msg').show();
+            $('#saveProduct').prop('disabled', false);
+        } else if ($(this).val() !== '') {
+            // Producto seleccionado pero sin stock
+            $('#stock_disponible_num').text('0 — Sin stock');
+            $('#stock_disponible_num').removeClass('text-success').addClass('text-danger');
+            $('#stock_disponible_msg').show();
+            $('#saveProduct').prop('disabled', true);
+        } else {
+            $('#stock_disponible_msg').hide();
+            $('#saveProduct').prop('disabled', false);
+        }
+
         actualizarSubtotalModal();
     });
 
-    $('#modal_cantidad, #modal_precio').on('input', actualizarSubtotalModal);
+    // ── Validar cantidad al escribir directamente ──
+    $('#modal_cantidad').on('input', function() {
+        const max = parseInt($(this).attr('max')) || 0;
+        let val = parseInt($(this).val()) || 0;
 
-    $('#add-quantity').on('click', () => $('#modal_cantidad').val((parseInt($('#modal_cantidad').val()) || 0) + 1).trigger('input'));
-    $('#subtract-quantity').on('click', () => {
+        if (max > 0 && val > max) {
+            $(this).val(max);
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'warning',
+                title: `Máximo ${max} unidades disponibles`,
+                showConfirmButton: false,
+                timer: 2000
+            });
+        }
+
+        if (val < 1 && $(this).val() !== '') {
+            $(this).val(1);
+        }
+
+        actualizarSubtotalModal();
+    });
+
+    $('#modal_precio').on('input', actualizarSubtotalModal);
+
+    // ── Botón "+" con validación de stock ──
+    $('#add-quantity').on('click', function() {
+        const max = parseInt($('#modal_cantidad').attr('max')) || 999;
+        const actual = parseInt($('#modal_cantidad').val()) || 0;
+        if (actual < max) {
+            $('#modal_cantidad').val(actual + 1).trigger('input');
+        } else {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'warning',
+                title: `Stock máximo: ${max} unidades`,
+                showConfirmButton: false,
+                timer: 2000
+            });
+        }
+    });
+
+    // ── Botón "-" ──
+    $('#subtract-quantity').on('click', function() {
         let val = parseInt($('#modal_cantidad').val()) || 1;
         if (val > 1) $('#modal_cantidad').val(val - 1).trigger('input');
     });
 
     $('#addProductModal').on('show.bs.modal', function() {
         llenarSelectProductos();
-        // Resetear campos
         $('#modal_product').val('');
-        $('#modal_cantidad').val(1);
+        $('#modal_cantidad').val(1).removeAttr('max');
         $('#modal_precio').val('');
         $('#modal_subtotal').text('$0.00');
+        $('#stock_disponible_msg').hide();
+        $('#saveProduct').prop('disabled', false);
     });
 
     $('#saveProduct').on('click', function() {
         const id = parseInt($('#modal_product').val());
-        const nombre = $('#modal_product option:selected').text();
+        const selected = $('#modal_product option:selected');
+        const nombre = selected.text().replace(/\s*\(Stock:.*\)/, ''); // quitar "(Stock: X)" del nombre
         const cant = parseFloat($('#modal_cantidad').val());
         const precio = parseFloat($('#modal_precio').val());
+        const stock = parseInt($('#modal_cantidad').attr('max')) || 0;
 
-        if (!id || cant <= 0 || precio <= 0) {
-            Swal.fire('Error', 'Complete todos los campos correctamente', 'error');
+        if (!id) {
+            Swal.fire('Error', 'Selecciona un producto', 'error');
+            return;
+        }
+
+        if (stock === 0) {
+            Swal.fire('Sin stock', 'Este producto no tiene unidades disponibles', 'warning');
+            return;
+        }
+
+        if (!cant || cant <= 0) {
+            Swal.fire('Error', 'La cantidad debe ser mayor a 0', 'error');
+            return;
+        }
+
+        if (cant > stock) {
+            Swal.fire('Error', `Solo hay ${stock} unidades disponibles de este producto`, 'warning');
+            return;
+        }
+
+        if (!precio || precio <= 0) {
+            Swal.fire('Error', 'El precio debe ser mayor a 0', 'error');
             return;
         }
 
@@ -315,23 +414,18 @@ $(document).ready(function() {
         $('.modal-backdrop').remove();
     });
 
-    // Nota: el campo cliente puede dejarse vacío para que la lista muestre un identificador aleatorio.
-
     $(document).on('click', '.remove-item', function() {
         const index = $(this).closest('.detalle-item').data('index');
         const productoId = detallesVenta[index].producto;
 
-        // Remover producto del array de agregados
         const indexEnAgregados = productosAgregados.indexOf(productoId);
         if (indexEnAgregados > -1) {
             productosAgregados.splice(indexEnAgregados, 1);
         }
 
-        // Remover detalle
         detallesVenta.splice(index, 1);
         $(this).closest('.detalle-item').remove();
 
-        // Reindexar elementos restantes
         $('#detalle-list .detalle-item').each(function(i) {
             $(this).attr('data-index', i);
         });
@@ -341,20 +435,17 @@ $(document).ready(function() {
     });
 
     $('#VentaForm').on('submit', function(e) {
-      // Validar campos requeridos (excepto nombre del cliente)
       if (!validarCamposRequeridos()) {
         e.preventDefault();
         return false;
       }
 
-      // Validar que haya productos
       if (detallesVenta.length === 0) {
         e.preventDefault();
         Swal.fire('Error', 'Debe agregar al menos un producto', 'error');
         return false;
       }
 
-        // Validar que se haya seleccionado un estado de pago
         const estadoPago = $('.estado-pago-field').val();
         if (!estadoPago) {
             e.preventDefault();
@@ -365,7 +456,6 @@ $(document).ready(function() {
         $('#detalles_data').val(JSON.stringify(detallesVenta));
     });
 
-    // NUEVO: Restaurar productos cuando hay error de validación
     {% if detalles_preservados %}
       try {
           detallesVenta = {{ detalles_preservados|safe }};
@@ -394,7 +484,6 @@ $(document).ready(function() {
     actualizarTotal();
     marcarRequeridos();
 
-    // Eliminar la opción "contraentrega" del select metodo_pago (si existe)
     (function eliminarContraentrega() {
         var $select = $('select[name="metodo_pago"]');
         if (!$select.length) return;
@@ -403,7 +492,6 @@ $(document).ready(function() {
             var v = (this.value || '').toLowerCase();
             return valoresContra.indexOf(v) !== -1;
         }).remove();
-        // Si la opción eliminada estaba seleccionada, asignar un valor por defecto
         var valActual = ($select.val() || '').toLowerCase();
         if (valoresContra.indexOf(valActual) !== -1) {
             if ($select.find('option[value="efectivo"]').length) {
@@ -458,14 +546,10 @@ $(document).ready(function() {
         });
     }
 
-    // CSS paginación responsive
     $('<style>')
       .prop('type', 'text/css')
       .html('nav[aria-label=\"Paginación\"] .pagination { flex-wrap:wrap; gap:8px; }')
       .appendTo('head');
-
-    // Resto del JS (botones, modales...)
-    // ...existing code...
 });
 </script>
 {% endblock %}
