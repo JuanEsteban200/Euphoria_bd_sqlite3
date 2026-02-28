@@ -31,7 +31,7 @@
     <div class="row">
       {% for field in form %}
         {% if field.name != 'producto' and field.name != 'cantidad' and field.name != 'precio_unitario' %}
-          
+
           {% if field.name == 'observaciones' %}
             <!-- ✅ Campo observaciones ocupa toda la fila -->
             <div class="col-12 mb-4 campo-formulario">
@@ -55,7 +55,7 @@
               {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
             </div>
           {% endif %}
-          
+
         {% endif %}
       {% endfor %}
     </div>

@@ -987,7 +987,6 @@ class Pqr(models.Model):
     )
 
     comentario = models.TextField()
-
     estado = models.CharField(
         max_length=20,
         choices=ESTADO,
@@ -1001,7 +1000,7 @@ class Pqr(models.Model):
         return f"{self.nombre} - {self.tipo_solicitud}"
 
 
-class Backup(models.Model):
+class Respaldo(models.Model):
     ESTADO_CHOICES = [
         ('P', 'Pendiente'),
         ('C', 'Completado'),
@@ -1020,42 +1019,42 @@ class Backup(models.Model):
         ('W', 'Web'),
     ]
 
-    id_backup = models.AutoField(primary_key=True)
+    id_respaldo = models.AutoField(primary_key=True)
     nombre_archivo = models.CharField(max_length=255)
     ruta_archivo = models.CharField(max_length=500)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     tamanio = models.BigIntegerField(help_text="Tamaño en bytes")
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
     tipo = models.CharField(max_length=1, choices=TIPO_CHOICES, default='M')
-    origen = models.CharField(max_length=1, choices=ORIGEN_CHOICES, default='C', help_text="Origen del backup: Creado o Subido")
+    origen = models.CharField(max_length=1, choices=ORIGEN_CHOICES, default='C', help_text="Origen del respaldo: Creado o Subido")
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     descripcion = models.TextField(blank=True, null=True)
     mensaje_error = models.TextField(blank=True, null=True)
 
     # Campos de versionado y validación agregados por migraciones
-    version = models.IntegerField(default=1, help_text="Número de versión del backup")
+    version = models.IntegerField(default=1, help_text="Número de versión del respaldo")
     checksum = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum del archivo")
     checksum_sha256 = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum completo")
     django_version = models.CharField(max_length=20, blank=True, null=True, help_text="Versión de Django")
     git_commit = models.CharField(max_length=40, blank=True, null=True, help_text="Hash del commit de Git")
-    encriptado = models.BooleanField(default=False, help_text="Indica si el backup está encriptado")
+    encriptado = models.BooleanField(default=False, help_text="Indica si el respaldo está encriptado")
 
     # Nuevos campos para encriptación automática
     descargado_encriptado = models.BooleanField(default=True, help_text="Si la descarga está encriptada con hash")
     hash_descarga = models.CharField(max_length=128, blank=True, null=True, help_text="Hash usado para encriptar descargas")
-    comprimido = models.BooleanField(default=False, help_text="Indica si el backup está comprimido")
+    comprimido = models.BooleanField(default=False, help_text="Indica si el respaldo está comprimido")
 
     # Campos para validación de subida
-    validado = models.BooleanField(default=False, help_text="Indica si el backup fue validado")
+    validado = models.BooleanField(default=False, help_text="Indica si el respaldo fue validado")
     fecha_validacion = models.DateTimeField(null=True, blank=True, help_text="Fecha de validación")
 
     class Meta:
         ordering = ['-fecha_creacion']
-        verbose_name = 'Backup'
-        verbose_name_plural = 'Backups'
+        verbose_name = 'Respaldo'
+        verbose_name_plural = 'Respaldos'
 
     def __str__(self):
-        return f"Backup {self.id_backup} - {self.nombre_archivo} ({self.get_estado_display()})"
+        return f"Respaldo {self.id_respaldo} - {self.nombre_archivo} ({self.get_estado_display()})"
 
     @property
     def tamanio_mb(self):
@@ -1064,7 +1063,7 @@ class Backup(models.Model):
 
     @property
     def es_antiguo(self):
-        """Verifica si el backup tiene más de 30 días"""
+        """Verifica si el respaldo tiene más de 30 días"""
         from datetime import timedelta
         return timezone.now() - self.fecha_creacion > timedelta(days=30)
 
@@ -1080,10 +1079,10 @@ class RestauracionPendiente(models.Model):
     ]
 
     id_restauracion = models.AutoField(primary_key=True)
-    backup = models.ForeignKey(Backup, on_delete=models.CASCADE, related_name='restauraciones')
-    backup_seguridad = models.ForeignKey(Backup, on_delete=models.SET_NULL, null=True, blank=True,
+    respaldo = models.ForeignKey(Respaldo, on_delete=models.CASCADE, related_name='restauraciones')
+    respaldo_seguridad = models.ForeignKey(Respaldo, on_delete=models.SET_NULL, null=True, blank=True,
                                         related_name='restauraciones_seguridad',
-                                        help_text="Backup de seguridad creado antes de restaurar")
+                                        help_text="Respaldo de seguridad creado antes de restaurar")
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     fecha_solicitud = models.DateTimeField(auto_now_add=True)
     fecha_respuesta = models.DateTimeField(null=True, blank=True)
@@ -1111,7 +1110,7 @@ class RestauracionPendiente(models.Model):
         verbose_name_plural = 'Restauraciones Pendientes'
 
     def __str__(self):
-        return f"Restauración {self.id_restauracion} - Backup {self.backup.id_backup} ({self.get_estado_display()})"
+        return f"Restauración {self.id_restauracion} - Respaldo {self.respaldo.id_respaldo} ({self.get_estado_display()})"
 
     @property
     def tiempo_pendiente(self):

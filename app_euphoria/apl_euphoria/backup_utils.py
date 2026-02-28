@@ -1,5 +1,5 @@
 """
-Utilidades para manejo de backups de la base de datos
+Utilidades para manejo de respaldos de la base de datos
 Incluye funcionalidades de creación, restauración, validación y encriptación
 """
 
@@ -11,13 +11,13 @@ from datetime import datetime
 from django.conf import settings
 from django.utils import timezone
 from django.db import models
-from apl_euphoria.models import Backup
+from apl_euphoria.models import Respaldo
 
 logger = logging.getLogger(__name__)
 
 
-class BackupEncryption:
-    """Clase para manejar la encriptación y desencriptación de backups"""
+class RespaldoEncryption:
+    """Clase para manejar la encriptación y desencriptación de respaldos"""
 
     @staticmethod
     def encriptar_archivo(archivo_origen, archivo_destino, password):
@@ -84,8 +84,8 @@ class BackupEncryption:
             return {'exito': False, 'mensaje': f'Error al desencriptar archivo: {str(e)}'}
 
 
-class BackupValidator:
-    """Clase para validar la integridad y compatibilidad de backups"""
+class RespaldoValidator:
+    """Clase para validar la integridad y compatibilidad de respaldos"""
 
     @staticmethod
     def calcular_checksum(archivo):
@@ -109,33 +109,33 @@ class BackupValidator:
             return None
 
     @staticmethod
-    def validar_integridad(backup):
+    def validar_integridad(respaldo):
         """
-        Valida la integridad de un backup comparando su checksum
+        Valida la integridad de un respaldo comparando su checksum
 
         Args:
-            backup: Instancia del modelo Backup
+            respaldo: Instancia del modelo Respaldo
 
         Returns:
             dict: {'valido': bool, 'mensaje': str}
         """
         try:
-            if not os.path.exists(backup.ruta_archivo):
-                return {'valido': False, 'mensaje': 'El archivo de backup no existe'}
+            if not os.path.exists(respaldo.ruta_archivo):
+                return {'valido': False, 'mensaje': 'El archivo de respaldo no existe'}
 
             # Verificar si tiene checksum_sha256 o checksum
-            checksum_guardado = backup.checksum_sha256 or backup.checksum
+            checksum_guardado = respaldo.checksum_sha256 or respaldo.checksum
 
             if not checksum_guardado:
-                return {'valido': False, 'mensaje': 'El backup no tiene checksum registrado'}
+                return {'valido': False, 'mensaje': 'El respaldo no tiene checksum registrado'}
 
-            checksum_actual = BackupValidator.calcular_checksum(backup.ruta_archivo)
+            checksum_actual = RespaldoValidator.calcular_checksum(respaldo.ruta_archivo)
 
             # Comparar con el checksum completo si está disponible
-            if backup.checksum_sha256 and checksum_actual == backup.checksum_sha256:
+            if respaldo.checksum_sha256 and checksum_actual == respaldo.checksum_sha256:
                 return {'valido': True, 'mensaje': 'Integridad verificada correctamente'}
             # Fallback: comparar con los primeros 32 caracteres si solo hay checksum corto
-            elif backup.checksum and checksum_actual[:32] == backup.checksum:
+            elif respaldo.checksum and checksum_actual[:32] == respaldo.checksum:
                 return {'valido': True, 'mensaje': 'Integridad verificada correctamente'}
             else:
                 return {'valido': False, 'mensaje': 'El checksum no coincide, el archivo puede estar corrupto'}
@@ -144,27 +144,27 @@ class BackupValidator:
             return {'valido': False, 'mensaje': f'Error al validar integridad: {str(e)}'}
 
 
-class BackupManager:
-    """Clase principal para gestionar backups de la base de datos"""
+class RespaldoManager:
+    """Clase principal para gestionar respaldos de la base de datos"""
 
     @staticmethod
-    def crear_backup_completo(descripcion='', usuario=None, encriptar=False, password=None):
+    def crear_respaldo_completo(descripcion='', usuario=None, encriptar=False, password=None):
         """
-        Crea un backup completo de la base de datos
+        Crea un respaldo completo de la base de datos
 
         Args:
-            descripcion: Descripción del backup
-            usuario: Usuario que crea el backup
-            encriptar: Si el backup debe ser encriptado
+            descripcion: Descripción del respaldo
+            usuario: Usuario que crea el respaldo
+            encriptar: Si el respaldo debe ser encriptado
             password: Contraseña para encriptar (requerida si encriptar=True)
 
         Returns:
-            dict: {'exito': bool, 'mensaje': str, 'backup': Backup, 'tamanio_mb': float, 'checksum': str}
+            dict: {'exito': bool, 'mensaje': str, 'respaldo': Respaldo, 'tamanio_mb': float, 'checksum': str}
         """
         try:
-            # Crear directorio de backups si no existe
-            backup_dir = os.path.join(settings.BASE_DIR, 'backups')
-            os.makedirs(backup_dir, exist_ok=True)
+            # Crear directorio de respaldos si no existe
+            respaldos_dir = os.path.join(settings.BASE_DIR, 'backups')
+            os.makedirs(respaldos_dir, exist_ok=True)
 
             # Generar nombre del archivo
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -172,22 +172,22 @@ class BackupManager:
             if encriptar:
                 filename += '.enc'
 
-            filepath = os.path.join(backup_dir, filename)
+            filepath = os.path.join(respaldos_dir, filename)
             filepath_temp = filepath + '.tmp'
 
             # Obtener versión (siguiente número de versión)
-            ultima_version = Backup.objects.aggregate(models.Max('version'))['version__max'] or 0
+            ultima_version = Respaldo.objects.aggregate(models.Max('version'))['version__max'] or 0
             nueva_version = ultima_version + 1
 
-            # Crear registro de backup
-            backup = Backup.objects.create(
+            # Crear registro de respaldo
+            respaldo = Respaldo.objects.create(
                 nombre_archivo=filename,
                 ruta_archivo=filepath,
                 estado='P',  # En proceso
                 tipo='M' if usuario else 'A',  # Manual o Automático
                 origen='W',  # Web
                 usuario=usuario,
-                descripcion=descripcion or f'Backup creado el {datetime.now().strftime("%d/%m/%Y %H:%M")}',
+                descripcion=descripcion or f'Respaldo creado el {datetime.now().strftime("%d/%m/%Y %H:%M")}',
                 tamanio=0,
                 version=nueva_version,
                 encriptado=encriptar
@@ -230,20 +230,20 @@ class BackupManager:
                 )
 
             if result.returncode != 0:
-                backup.estado = 'F'  # Fallido
-                backup.save()
+                respaldo.estado = 'F'  # Fallido
+                respaldo.save()
                 return {
                     'exito': False,
-                    'mensaje': f'Error al crear backup: {result.stderr}'
+                    'mensaje': f'Error al crear respaldo: {result.stderr}'
                 }
 
             # Calcular checksum del archivo SQL ANTES de encriptar
-            checksum_sql = BackupValidator.calcular_checksum(archivo_sql)
+            checksum_sql = RespaldoValidator.calcular_checksum(archivo_sql)
             file_size_sql = os.path.getsize(archivo_sql)
 
             # Encriptar si es necesario
             if encriptar:
-                resultado_enc = BackupEncryption.encriptar_archivo(
+                resultado_enc = RespaldoEncryption.encriptar_archivo(
                     archivo_sql, filepath, password
                 )
 
@@ -252,8 +252,8 @@ class BackupManager:
                     os.remove(archivo_sql)
 
                 if not resultado_enc['exito']:
-                    backup.estado = 'F'
-                    backup.save()
+                    respaldo.estado = 'F'
+                    respaldo.save()
                     return {
                         'exito': False,
                         'mensaje': resultado_enc['mensaje']
@@ -265,55 +265,55 @@ class BackupManager:
                 file_size = file_size_sql
 
             # Actualizar registro con checksum del SQL (no del encriptado)
-            backup.estado = 'C'  # Completado
-            backup.tamanio = file_size
-            backup.checksum_sha256 = checksum_sql  # Guardar checksum completo del SQL
-            backup.checksum = checksum_sql[:32]  # Guardar también versión corta
-            backup.save()
+            respaldo.estado = 'C'  # Completado
+            respaldo.tamanio = file_size
+            respaldo.checksum_sha256 = checksum_sql  # Guardar checksum completo del SQL
+            respaldo.checksum = checksum_sql[:32]  # Guardar también versión corta
+            respaldo.save()
 
             tamanio_mb = round(file_size / (1024 * 1024), 2)
 
-            logger.info(f"Backup {backup.id_backup} creado exitosamente. Tamaño: {tamanio_mb} MB, Checksum: {checksum_sql[:16]}...")
+            logger.info(f"Respaldo {respaldo.id_respaldo} creado exitosamente. Tamaño: {tamanio_mb} MB, Checksum: {checksum_sql[:16]}...")
 
             return {
                 'exito': True,
-                'mensaje': f'Backup creado exitosamente (v{nueva_version})',
-                'backup': backup,
+                'mensaje': f'Respaldo creado exitosamente (v{nueva_version})',
+                'respaldo': respaldo,
                 'tamanio_mb': tamanio_mb,
                 'checksum': checksum_sql
             }
 
         except Exception as e:
-            logger.exception(f"Error al crear backup: {str(e)}")
-            if 'backup' in locals():
-                backup.estado = 'F'
-                backup.save()
+            logger.exception(f"Error al crear respaldo: {str(e)}")
+            if 'respaldo' in locals():
+                respaldo.estado = 'F'
+                respaldo.save()
 
             return {
                 'exito': False,
-                'mensaje': f'Error inesperado al crear backup: {str(e)}'
+                'mensaje': f'Error inesperado al crear respaldo: {str(e)}'
             }
 
     @staticmethod
-    def validar_backup_completo(backup_id):
+    def validar_respaldo_completo(respaldo_id):
         """
-        Valida un backup antes de restaurar
+        Valida un respaldo antes de restaurar
 
         Args:
-            backup_id: ID del backup a validar
+            respaldo_id: ID del respaldo a validar
 
         Returns:
             dict: Información de validación
         """
         try:
-            backup = Backup.objects.get(id_backup=backup_id)
+            respaldo = Respaldo.objects.get(id_respaldo=respaldo_id)
 
             validaciones = {
-                'archivo_existe': os.path.exists(backup.ruta_archivo),
+                'archivo_existe': os.path.exists(respaldo.ruta_archivo),
                 'integridad': None,
-                'tamanio_valido': backup.tamanio > 0,
-                'estado_completado': backup.estado == 'C',
-                'encriptado': backup.encriptado,
+                'tamanio_valido': respaldo.tamanio > 0,
+                'estado_completado': respaldo.estado == 'C',
+                'encriptado': respaldo.encriptado,
                 'valido': False,
                 'advertencias': [],
                 'errores': []
@@ -321,22 +321,22 @@ class BackupManager:
 
             # Validar integridad
             if validaciones['archivo_existe']:
-                resultado_integridad = BackupValidator.validar_integridad(backup)
+                resultado_integridad = RespaldoValidator.validar_integridad(respaldo)
                 validaciones['integridad'] = resultado_integridad['valido']
 
                 if not resultado_integridad['valido']:
                     validaciones['errores'].append(resultado_integridad['mensaje'])
             else:
-                validaciones['errores'].append('El archivo de backup no existe')
+                validaciones['errores'].append('El archivo de respaldo no existe')
 
             # Advertencias
-            if backup.encriptado:
-                validaciones['advertencias'].append('Este backup está encriptado, necesitará la contraseña correcta')
+            if respaldo.encriptado:
+                validaciones['advertencias'].append('Este respaldo está encriptado, necesitará la contraseña correcta')
 
             # Calcular días de antigüedad
-            dias_antiguedad = (timezone.now() - backup.fecha_creacion).days
+            dias_antiguedad = (timezone.now() - respaldo.fecha_creacion).days
             if dias_antiguedad > 30:
-                validaciones['advertencias'].append(f'Este backup tiene {dias_antiguedad} días de antigüedad')
+                validaciones['advertencias'].append(f'Este respaldo tiene {dias_antiguedad} días de antigüedad')
 
             validaciones['valido'] = (
                     validaciones['archivo_existe'] and
@@ -347,84 +347,83 @@ class BackupManager:
 
             return validaciones
 
-        except Backup.DoesNotExist:
+        except Respaldo.DoesNotExist:
             return {
                 'valido': False,
-                'errores': ['El backup no existe']
+                'errores': ['El respaldo no existe']
             }
         except Exception as e:
-            logger.exception(f"Error al validar backup: {str(e)}")
+            logger.exception(f"Error al validar respaldo: {str(e)}")
             return {
                 'valido': False,
                 'errores': [f'Error al validar: {str(e)}']
             }
 
     @staticmethod
-    @staticmethod
-    def restaurar_backup(backup_id, password=None, forzar=False, archivo_temporal=None):
+    def restaurar_respaldo(respaldo_id, password=None, forzar=False, archivo_temporal=None):
         """
-        Restaura un backup de la base de datos
+        Restaura un respaldo de la base de datos
 
         Args:
-            backup_id: ID del backup a restaurar
+            respaldo_id: ID del respaldo a restaurar
             password: Contraseña para desencriptar (si es necesario)
             forzar: Forzar restauración incluso con advertencias
             archivo_temporal: Ruta a archivo ya desencriptado (para restauraciones pendientes)
 
         Returns:
-            dict: {'exito': bool, 'mensaje': str, 'backup_seguridad': Backup}
+            dict: {'exito': bool, 'mensaje': str, 'respaldo_seguridad': Respaldo}
         """
         archivo_temp_creado = None
         try:
-            backup = Backup.objects.get(id_backup=backup_id)
+            respaldo = Respaldo.objects.get(id_respaldo=respaldo_id)
 
             # Validar que el archivo existe
-            if not os.path.exists(backup.ruta_archivo):
+            if not os.path.exists(respaldo.ruta_archivo):
                 return {
                     'exito': False,
-                    'mensaje': f'El archivo de backup no existe en la ruta: {backup.ruta_archivo}'
+                    'mensaje': f'El archivo de respaldo no existe en la ruta: {respaldo.ruta_archivo}'
                 }
 
-            # Validar backup si no se está forzando
+            # Validar respaldo si no se está forzando
             if not forzar:
-                validacion = BackupManager.validar_backup_completo(backup_id)
+                validacion = RespaldoManager.validar_respaldo_completo(respaldo_id)
 
                 if not validacion['valido']:
                     return {
                         'exito': False,
                         'requiere_confirmacion': len(validacion['advertencias']) > 0,
-                        'mensaje': 'El backup tiene problemas de validación',
+                        'mensaje': 'El respaldo tiene problemas de validación',
                         'errores': validacion['errores'],
                         'advertencias': validacion['advertencias']
                     }
 
-            logger.info(f"Iniciando restauración de backup {backup_id} v{backup.version}")
+            logger.info(f"Iniciando restauración de respaldo {respaldo_id} v{respaldo.version}")
 
             # Determinar archivo a restaurar
             archivo_restaurar = None
 
-            # Caso 1: Hay archivo temporal (backup encriptado ya desencriptado)
+            # Caso 1: Hay archivo temporal (respaldo encriptado ya desencriptado)
             if archivo_temporal and os.path.exists(archivo_temporal):
                 archivo_restaurar = archivo_temporal
                 logger.info(f"✅ Usando archivo temporal desencriptado: {archivo_temporal}")
 
-            # Caso 2: Backup encriptado pero no hay archivo temporal
-            elif backup.encriptado:
+            # Caso 2: Respaldo encriptado pero no hay archivo temporal
+            elif respaldo.encriptado:
                 if not password:
                     return {
                         'exito': False,
-                        'mensaje': 'El backup está encriptado y no se proporcionó contraseña ni archivo temporal'
+                        'mensaje': 'El respaldo está encriptado y no se proporcionó contraseña ni archivo temporal'
                     }
 
-                logger.info("🔓 Desencriptando backup...")
+                logger.info("🔓 Desencriptando respaldo...")
                 archivo_temp_creado = os.path.join(
-                    os.path.dirname(backup.ruta_archivo),
-                    f'temp_restore_{backup.id_backup}_{int(timezone.now().timestamp())}.sql'
+                    os.path.dirname(respaldo.ruta_archivo),
+                    f'temp_restore_{respaldo.id_respaldo}_{int(timezone.now().timestamp())}.sql'
                 )
 
-                from apl_euphoria.encryption_system import BackupEncryptionSystem
-                resultado_desc = BackupEncryptionSystem.decrypt_file(
-                    backup.ruta_archivo,
+                from apl_euphoria.encryption_system import RespaldoEncryptionSystem
+                resultado_desc = RespaldoEncryptionSystem.decrypt_file(
+                    respaldo.ruta_archivo,
                     archivo_temp_creado,
                     password
                 )
@@ -436,12 +435,12 @@ class BackupManager:
                     }
 
                 archivo_restaurar = archivo_temp_creado
-                logger.info(f"✅ Backup desencriptado: {archivo_temp_creado}")
+                logger.info(f"✅ Respaldo desencriptado: {archivo_temp_creado}")
 
-            # Caso 3: Backup no encriptado
+            # Caso 3: Respaldo no encriptado
             else:
-                archivo_restaurar = backup.ruta_archivo
-                logger.info(f"📄 Usando archivo original: {backup.ruta_archivo}")
+                archivo_restaurar = respaldo.ruta_archivo
+                logger.info(f"📄 Usando archivo original: {respaldo.ruta_archivo}")
 
             # Verificar que el archivo SQL existe
             if not archivo_restaurar or not os.path.exists(archivo_restaurar):
@@ -552,21 +551,21 @@ class BackupManager:
                     'mensaje': f'Error al restaurar: {error_msg[:500]}'  # Limitar tamaño del mensaje
                 }
 
-            logger.info(f"✅ Backup {backup_id} v{backup.version} restaurado exitosamente")
+            logger.info(f"✅ Respaldo {respaldo_id} v{respaldo.version} restaurado exitosamente")
 
             return {
                 'exito': True,
-                'mensaje': f'Backup v{backup.version} restaurado exitosamente'
+                'mensaje': f'Respaldo v{respaldo.version} restaurado exitosamente'
             }
 
-        except Backup.DoesNotExist:
-            logger.error(f"Backup {backup_id} no existe")
+        except Respaldo.DoesNotExist:
+            logger.error(f"Respaldo {respaldo_id} no existe")
             return {
                 'exito': False,
-                'mensaje': f'El backup con ID {backup_id} no existe'
+                'mensaje': f'El respaldo con ID {respaldo_id} no existe'
             }
         except Exception as e:
-            logger.exception(f"Error inesperado al restaurar backup {backup_id}")
+            logger.exception(f"Error inesperado al restaurar respaldo {respaldo_id}")
 
             # Limpiar archivo temporal si existe
             if archivo_temp_creado and os.path.exists(archivo_temp_creado):

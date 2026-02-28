@@ -16,6 +16,7 @@ from apl_euphoria.mixins import PermissionRedirectMixin
 from django.db import transaction
 import json
 from decimal import Decimal
+from django.shortcuts import redirect
 from django.db.models import Q
 
 
@@ -397,9 +398,12 @@ class CompraDeleteView(PermissionRedirectMixin, DeleteView):
 
     def form_valid(self, form):
         compra = self.get_object()
+
+        # ✅ Bloquear si ya fue recibida
         if compra.estado == 'recibida':
-            compra.producto.cantidades -= compra.cantidad
-            compra.producto.save()
+            messages.error(self.request, 'No se puede eliminar una compra que ya fue recibida.')
+            return redirect('apl_euphoria:compra_lista')
+
         compra.delete()
         url = reverse('apl_euphoria:compra_lista') + '?action=deleted'
         return HttpResponseRedirect(url)

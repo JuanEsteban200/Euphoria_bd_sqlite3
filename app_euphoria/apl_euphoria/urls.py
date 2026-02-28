@@ -85,6 +85,8 @@ from apl_euphoria.Views.pedidos.views import (
     VendedorAutocomplete,
     EstadoAutocomplete,
     MetodoPagoAutocomplete,
+    verificar_stock_pedido,
+eliminar_productos_sin_stock
 )
 from apl_euphoria.Views.detalles_pedidos.views import (
     Detalle_PedidoListView,
@@ -165,13 +167,13 @@ from apl_euphoria.Views.marca_producto.views import \
     MarcaCosmeticoListView as _MarcaCosmeticoListView  # placeholder to avoid unused import lint
 
 from apl_euphoria.Views.respaldos.views import (
-    BackupListView,
-    crear_backup,
-    descargar_backup,
-    eliminar_backup,
-    restaurar_backup,
-    limpiar_backups_manual,
-    subir_backup,
+    RespaldoListView,
+    crear_respaldo,
+    descargar_respaldo,
+    eliminar_respaldo,
+    restaurar_respaldo,
+    limpiar_respaldos_manual,
+    subir_respaldo,
     historial_restauraciones,
 )
 from apl_euphoria.Views.usuarios.views import (
@@ -374,17 +376,17 @@ urlpatterns = [
     path('notifications/mark-read/', views.notifications_mark_read, name='notifications_mark_read'),
     path('notifications/mark-one/<int:pk>/', views.notifications_mark_one_read, name='notifications_mark_one_read'),
 
-    # Backups
-    path('backups/', BackupListView.as_view(), name='backup_lista'),
-    path('backups/crear/', crear_backup, name='backup_crear'),
-    path('backups/subir/', subir_backup, name='backup_subir'),
-    path('backups/<int:backup_id>/descargar/', descargar_backup, name='backup_descargar'),
-    path('backups/<int:backup_id>/eliminar/', eliminar_backup, name='backup_eliminar'),
-    path('backups/<int:backup_id>/restaurar/', restaurar_backup, name='backup_restaurar'),
-    path('backups/limpiar/', limpiar_backups_manual, name='backup_limpiar'),
+    # Respaldos
+    path('respaldos/', RespaldoListView.as_view(), name='respaldo_lista'),
+    path('respaldos/crear/', crear_respaldo, name='respaldo_crear'),
+    path('respaldos/subir/', subir_respaldo, name='respaldo_subir'),
+    path('respaldos/<int:respaldo_id>/descargar/', descargar_respaldo, name='respaldo_descargar'),
+    path('respaldos/<int:respaldo_id>/eliminar/', eliminar_respaldo, name='respaldo_eliminar'),
+    path('respaldos/<int:respaldo_id>/restaurar/', restaurar_respaldo, name='respaldo_restaurar'),
+    path('respaldos/limpiar/', limpiar_respaldos_manual, name='respaldo_limpiar'),
 
     # Historial de Restauraciones (JSON)
-    path('backups/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),
+    path('respaldos/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),
 
     # RESPALDO Y REPORTES
     path('respaldo/', respaldo_index, name='respaldo_index'),
