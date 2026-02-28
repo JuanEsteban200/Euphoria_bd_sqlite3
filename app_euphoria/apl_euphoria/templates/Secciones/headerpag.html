@@ -17,18 +17,19 @@
         <button class="menu-toggle" id="hamburgerBtn" aria-label="Menú principal" aria-controls="navLinks"
                 aria-expanded="false" type="button">
     <span class="hamburger-icon">
-        <span></span>
-        <span></span>
-        <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
     </span>
-</button>
-
-<!-- Navegación Principal -->
-<nav class="nav-container" id="navLinks">
-    <div class="nav-header-mobile">
-        <!-- SOLO UN BOTÓN DE CIERRE -->
         </button>
-    </div>
+
+        <!-- Navegación Principal -->
+        <nav class="nav-container" id="navLinks">
+            <div class="nav-header-mobile">
+                <button class="nav-close" id="navCloseBtn" aria-label="Cerrar menú">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
 
             <ul class="nav-links">
                 <li>
@@ -239,6 +240,14 @@
         </div>
     </header>
 
+    <!-- Mensajes fuera del header -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="msg {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
     <!-- Dropdown Usuario -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -431,6 +440,16 @@
 
     // Función ESPECÍFICA para cambiar cantidad en el carrito (renombrada para evitar conflictos)
     function cambiarCantidadCarrito(itemId, nuevaCantidad, stock) {
+        // Validaciones previas
+        if (nuevaCantidad < 1) {
+            mostrarMensaje('La cantidad mínima es 1', 'error');
+            return;
+        }
+
+        if (nuevaCantidad > stock) {
+            mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
+            return;
+        }
 
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
@@ -446,6 +465,9 @@
             .then(data => {
                 if (data.success) {
                     actualizarCarritoModal();
+                    if (data.message) {
+                        mostrarMensaje(data.message, 'success');
+                    }
                 } else {
                     mostrarMensaje(data.message || 'Error al actualizar cantidad', 'error');
                     actualizarCarritoModal(); // Recargar para mostrar el estado correcto
@@ -459,23 +481,31 @@
     }
 
     // Función para eliminar un item del carrito
-function eliminarItemCarrito(itemId) {
-    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    function eliminarItemCarrito(itemId) {
 
-    fetch(`/carrito/eliminar/${itemId}/`, {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': csrftoken
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        actualizarCarritoModal(); 
-    })
-    .catch(error => {
-        console.error('Error:', error);
-    });
-}
+                const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                fetch(`/carrito/eliminar/${itemId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            actualizarCarritoModal();
+                            mostrarMensaje(data.message || 'Producto eliminado del carrito', 'success');
+                        } else {
+                            mostrarMensaje(data.message || 'Error al eliminar producto', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        mostrarMensaje('Error al eliminar producto', 'error');
+                    });
+    }
+
     // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
     (function () {
         const searchContainer = document.querySelector('.search-container');
