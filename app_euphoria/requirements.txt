@@ -64,3 +64,4 @@ langchain-openai==0.1.23
 langchain-core==0.2.43
 langchain-community>=0.2.0,<0.3
 tiktoken>=0.7.0
+django-recaptcha==4.1.0

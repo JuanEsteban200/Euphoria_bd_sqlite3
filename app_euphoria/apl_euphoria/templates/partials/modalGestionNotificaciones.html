@@ -1,0 +1,1146 @@
+{% load static %}
+<!-- ============================================================
+     MODAL GESTIÓN DE NOTIFICACIONES
+     Se carga vía fetch desde notifications_js.html
+     ============================================================ -->
+<div
+  id="miModalnotifi"
+  class="notif-modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalNotifTitle"
+  style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999999;
+  "
+>
+  <div class="notif-modal-box">
+    <!-- ── Cabecera ── -->
+    <div class="notif-modal-header">
+      <div class="notif-modal-header-left">
+        <div class="notif-modal-icon-wrap">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div>
+          <h5 id="modalNotifTitle" class="notif-modal-title">
+            Centro de Notificaciones
+          </h5>
+          <p class="notif-modal-subtitle">
+            Gestiona todas tus alertas y avisos
+          </p>
+        </div>
+      </div>
+      <button
+        class="notif-modal-close"
+        id="btnCerrarModalNotif"
+        aria-label="Cerrar"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- ── Barra de herramientas ── -->
+    <div class="notif-modal-toolbar">
+      <div class="notif-filters">
+        <button class="notif-filter-btn active" data-filter="all">
+          <i class="fas fa-layer-group"></i> Todas
+        </button>
+        <button class="notif-filter-btn" data-filter="unread">
+          <i class="fas fa-circle-dot"></i> Sin leer
+          <span class="notif-filter-badge" id="filterUnreadCount">0</span>
+        </button>
+        <button class="notif-filter-btn" data-filter="read">
+          <i class="fas fa-check-double"></i> Leídas
+        </button>
+      </div>
+      <div class="notif-modal-actions">
+        <button
+          class="notif-action-btn"
+          id="modalMarkAllRead"
+          title="Marcar todas como leídas"
+        >
+          <i class="fas fa-check-double"></i>
+          <span>Leer todas</span>
+        </button>
+        <button
+          class="notif-action-btn danger"
+          id="modalDeleteAllRead"
+          title="Eliminar notificaciones leídas"
+        >
+          <i class="fas fa-trash-alt"></i>
+          <span>Limpiar leídas</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Buscador ── -->
+    <div class="notif-modal-search">
+      <i class="fas fa-search notif-search-icon"></i>
+      <input
+        type="text"
+        id="notifSearchInput"
+        class="notif-search-input"
+        placeholder="Buscar en notificaciones..."
+      />
+      <button
+        class="notif-search-clear"
+        id="notifSearchClear"
+        style="display: none"
+      >
+        <i class="fas fa-times-circle"></i>
+      </button>
+    </div>
+
+    <!-- ── Lista ── -->
+    <div class="notif-modal-body">
+      <div id="modalNotifList" class="notif-modal-list">
+        <div class="notif-modal-loading">
+          <div class="notif-spinner"></div>
+          <p>Cargando notificaciones...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Pie ── -->
+    <div class="notif-modal-footer">
+      <div class="notif-modal-stats">
+        <span
+          ><i class="fas fa-bell"></i>
+          <strong id="statTotal">0</strong> notificaciones</span
+        >
+        <span
+          ><i class="fas fa-circle-dot" style="color: #e53e3e"></i>
+          <strong id="statUnread">0</strong> sin leer</span
+        >
+      </div>
+      <button class="notif-btn-close-footer" id="btnCerrarModalNotifFooter">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ==========================================
+   MODAL OVERLAY - Debe estar sobre TODOS los elementos
+   z-index: 999999 para sobreponer sobre sidebar, header, etc.
+   ========================================== */
+  .notif-modal-overlay {
+    position: fixed;
+    inset: 0;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 10, 30, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 999999 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: notifFadeIn 0.25s ease;
+  }
+  @keyframes notifFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .notif-modal-box {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow:
+      0 24px 64px rgba(124, 91, 168, 0.18),
+      0 8px 24px rgba(0, 0, 0, 0.12);
+    animation: notifSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: hidden;
+    position: relative;
+    z-index: 1000000 !important;
+  }
+  @keyframes notifSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .notif-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #6b3fa0 0%, #9b6cc7 50%, #a57ac8 100%);
+    flex-shrink: 0;
+  }
+  .notif-modal-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .notif-modal-icon-wrap {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .notif-modal-icon-wrap i {
+    color: #fff;
+    font-size: 1.25rem;
+  }
+  .notif-modal-title {
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+  .notif-modal-subtitle {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.78rem;
+    margin: 0;
+  }
+  .notif-modal-close {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .notif-modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+  }
+
+  .notif-modal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #ede9f6;
+    background: #faf8fd;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .notif-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .notif-filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #fff;
+    border: 1.5px solid #e0d8f0;
+    color: #5a4a78;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .notif-filter-btn:hover {
+    border-color: #9b6cc7;
+    color: #9b6cc7;
+    background: #f5f0fb;
+  }
+  .notif-filter-btn.active {
+    background: linear-gradient(135deg, #9b6cc7, #7c5ba8);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(124, 91, 168, 0.3);
+  }
+  .notif-filter-badge {
+    background: #e53e3e;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .notif-filter-btn.active .notif-filter-badge {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .notif-modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .notif-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #fff;
+    border: 1.5px solid #e0d8f0;
+    color: #5a4a78;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .notif-action-btn:hover {
+    background: #9b6cc7;
+    border-color: #9b6cc7;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(124, 91, 168, 0.25);
+  }
+  .notif-action-btn.danger:hover {
+    background: #e53e3e;
+    border-color: #e53e3e;
+    box-shadow: 0 3px 10px rgba(229, 62, 62, 0.25);
+  }
+
+  .notif-modal-search {
+    position: relative;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid #ede9f6;
+    background: #faf8fd;
+    flex-shrink: 0;
+  }
+  .notif-search-icon {
+    position: absolute;
+    left: 2.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a78fc4;
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+  .notif-search-input {
+    width: 100%;
+    padding: 0.55rem 2.5rem 0.55rem 2.25rem;
+    border: 1.5px solid #e0d8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: #2d3748;
+    background: #fff;
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .notif-search-input:focus {
+    border-color: #9b6cc7;
+    box-shadow: 0 0 0 3px rgba(155, 108, 199, 0.12);
+  }
+  .notif-search-input::placeholder {
+    color: #b8aed0;
+  }
+  .notif-search-clear {
+    position: absolute;
+    right: 2.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #a78fc4;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0;
+  }
+  .notif-search-clear:hover {
+    color: #e53e3e;
+  }
+
+  .notif-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    background: #ffffff;
+    scrollbar-width: thin;
+    scrollbar-color: #d0bff0 #f5f0fb;
+  }
+  .notif-modal-body::-webkit-scrollbar {
+    width: 5px;
+  }
+  .notif-modal-body::-webkit-scrollbar-track {
+    background: #f5f0fb;
+  }
+  .notif-modal-body::-webkit-scrollbar-thumb {
+    background: #c4aee8;
+    border-radius: 4px;
+  }
+
+  .notif-modal-list {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+  }
+
+  .notif-modal-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1rem 1.5rem;
+    background: #ffffff;
+    border-bottom: 1px solid #f3f0f9;
+    transition: background 0.2s;
+    position: relative;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .notif-modal-item:hover {
+    background: #faf7fd !important;
+  }
+  .notif-modal-item.unread {
+    background: linear-gradient(90deg, #faf4ff 0%, #fff 60%) !important;
+  }
+  .notif-modal-item.unread::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #9b6cc7, #7c5ba8);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .notif-item-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .notif-item-icon i {
+    color: #fff;
+  }
+  .notif-item-icon.level-info {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+  }
+  .notif-item-icon.level-success {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+  }
+  .notif-item-icon.level-warning {
+    background: linear-gradient(135deg, #ed8936, #dd6b20);
+  }
+  .notif-item-icon.level-error {
+    background: linear-gradient(135deg, #f56565, #e53e3e);
+  }
+  .notif-item-icon.level-primary {
+    background: linear-gradient(135deg, #9b6cc7, #7c5ba8);
+  }
+
+  .notif-item-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .notif-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+  .notif-item-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #2d3748;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .notif-item-time {
+    font-size: 0.72rem;
+    color: #a0aec0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .notif-item-msg {
+    font-size: 0.8rem;
+    color: #718096;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .notif-item-badge-unread {
+    width: 8px;
+    height: 8px;
+    background: #9b6cc7;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .notif-item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .notif-modal-item:hover .notif-item-actions {
+    opacity: 1;
+  }
+
+  .notif-item-action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.72rem;
+    transition: all 0.2s;
+  }
+  .notif-item-action-btn.read-btn {
+    background: #ede9f6;
+    color: #7c5ba8;
+  }
+  .notif-item-action-btn.read-btn:hover {
+    background: #9b6cc7;
+    color: #fff;
+  }
+  .notif-item-action-btn.del-btn {
+    background: #fff0f0;
+    color: #e53e3e;
+  }
+  .notif-item-action-btn.del-btn:hover {
+    background: #e53e3e;
+    color: #fff;
+  }
+
+  .notif-modal-loading,
+  .notif-modal-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    gap: 0.75rem;
+    color: #a0aec0;
+    text-align: center;
+  }
+  .notif-modal-empty i {
+    font-size: 3rem;
+    color: #d0bff0;
+  }
+  .notif-modal-empty p {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .notif-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #e0d8f0;
+    border-top-color: #9b6cc7;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .notif-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1.5rem;
+    border-top: 1px solid #ede9f6;
+    background: #faf8fd;
+    flex-shrink: 0;
+  }
+  .notif-modal-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #718096;
+  }
+  .notif-modal-stats strong {
+    color: #2d3748;
+  }
+  .notif-btn-close-footer {
+    background: linear-gradient(135deg, #9b6cc7, #7c5ba8);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .notif-btn-close-footer:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124, 91, 168, 0.35);
+  }
+
+  @media (max-width: 640px) {
+    .notif-modal-overlay {
+      align-items: flex-end;
+      padding: 0;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 999999 !important;
+    }
+    .notif-modal-box {
+      max-width: 100% !important;
+      max-height: 95vh;
+      border-radius: 16px 16px 0 0;
+      align-self: flex-end;
+      position: relative;
+      z-index: 1000000 !important;
+      background: #ffffff !important;
+    }
+    .notif-modal-header {
+      padding: 1rem 1.25rem 0.875rem;
+    }
+    .notif-modal-icon-wrap {
+      width: 38px;
+      height: 38px;
+    }
+    .notif-modal-title {
+      font-size: 0.95rem;
+    }
+    .notif-modal-subtitle {
+      font-size: 0.72rem;
+    }
+    .notif-modal-close {
+      width: 32px;
+      height: 32px;
+    }
+    .notif-modal-toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.875rem 1.25rem;
+    }
+    .notif-filters {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .notif-modal-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .notif-modal-search {
+      padding: 0.65rem 1.25rem;
+    }
+    .notif-modal-item {
+      padding: 0.875rem 1.25rem;
+      gap: 0.75rem;
+      background: #ffffff !important;
+    }
+    .notif-modal-item:hover {
+      background: #faf7fd !important;
+    }
+    .notif-modal-item.unread {
+      background: linear-gradient(90deg, #faf4ff 0%, #fff 60%) !important;
+    }
+    .notif-item-icon {
+      width: 38px;
+      height: 38px;
+      font-size: 0.9rem;
+    }
+    .notif-item-title {
+      font-size: 0.82rem;
+    }
+    .notif-item-msg {
+      font-size: 0.75rem;
+    }
+    .notif-item-time {
+      font-size: 0.68rem;
+    }
+    .notif-modal-footer {
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+    }
+    .notif-modal-stats {
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      width: 100%;
+    }
+    .notif-action-btn span {
+      display: none;
+    }
+    .notif-modal-body,
+    .notif-modal-list {
+      background: #ffffff !important;
+    }
+  }
+
+  /* Móviles pequeños */
+  @media (max-width: 399px) {
+    .notif-modal-box {
+      max-height: 98vh;
+      border-radius: 12px 12px 0 0;
+    }
+    .notif-modal-header {
+      padding: 0.875rem 1rem;
+    }
+    .notif-modal-icon-wrap {
+      width: 36px;
+      height: 36px;
+    }
+    .notif-modal-icon-wrap i {
+      font-size: 1.1rem;
+    }
+    .notif-modal-title {
+      font-size: 0.9rem;
+    }
+    .notif-modal-subtitle {
+      font-size: 0.68rem;
+    }
+    .notif-modal-close {
+      width: 30px;
+      height: 30px;
+      font-size: 0.85rem;
+    }
+    .notif-modal-toolbar {
+      padding: 0.75rem 1rem;
+    }
+    .notif-filter-btn,
+    .notif-action-btn {
+      font-size: 0.72rem;
+      padding: 0.3rem 0.75rem;
+    }
+    .notif-modal-search {
+      padding: 0.6rem 1rem;
+    }
+    .notif-search-input {
+      font-size: 0.8rem;
+      padding: 0.5rem 2.3rem 0.5rem 2rem;
+    }
+    .notif-modal-item {
+      padding: 0.75rem 1rem;
+    }
+    .notif-item-icon {
+      width: 36px;
+      height: 36px;
+      font-size: 0.85rem;
+    }
+    .notif-item-title {
+      font-size: 0.78rem;
+    }
+    .notif-item-msg {
+      font-size: 0.72rem;
+    }
+    .notif-item-time {
+      font-size: 0.65rem;
+    }
+    .notif-modal-footer {
+      padding: 0.65rem 1rem;
+    }
+    .notif-modal-stats {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Tablets */
+  @media (min-width: 641px) and (max-width: 767px) {
+    .notif-modal-box {
+      max-width: 560px;
+    }
+    .notif-modal-item {
+      padding: 0.925rem 1.375rem;
+    }
+  }
+
+  /* Orientación landscape en móviles */
+  @media (max-width: 767px) and (orientation: landscape) {
+    .notif-modal-box {
+      max-height: 92vh;
+    }
+    .notif-modal-header {
+      padding: 0.75rem 1.25rem;
+    }
+    .notif-modal-toolbar {
+      padding: 0.65rem 1.25rem;
+    }
+    .notif-modal-search {
+      padding: 0.5rem 1.25rem;
+    }
+    .notif-modal-item {
+      padding: 0.7rem 1.25rem;
+    }
+    .notif-modal-footer {
+      padding: 0.6rem 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var modal = document.getElementById("miModalnotifi");
+    var listEl = document.getElementById("modalNotifList");
+    var searchInput = document.getElementById("notifSearchInput");
+    var searchClear = document.getElementById("notifSearchClear");
+    var statTotal = document.getElementById("statTotal");
+    var statUnread = document.getElementById("statUnread");
+    var filterCount = document.getElementById("filterUnreadCount");
+    if (!modal) return;
+
+    var hdr = document.getElementById("headerNotifications");
+    var URL_LIST = hdr ? hdr.dataset.url : "";
+    var URL_MARK_READ = hdr ? hdr.dataset.urlMarkRead : "";
+    var URL_MARK_ONE = hdr ? hdr.dataset.urlMarkOne : "";
+    var URL_DEL_BASE = hdr ? hdr.dataset.urlDelete : ""; // /notifications/delete/0/
+    var URL_DEL_READ = hdr ? hdr.dataset.urlDeleteRead : ""; // /notifications/delete-read/
+
+    function csrfToken() {
+      var c = document.cookie.split(";").find(function (x) {
+        return x.trim().startsWith("csrftoken=");
+      });
+      return c ? c.split("=")[1] : "";
+    }
+
+    var allNotifs = [];
+    var activeFilter = "all";
+    var searchTerm = "";
+
+    /* ── Abrir / Cerrar ── */
+    function openModal() {
+      modal.style.display = "flex";
+      modal.style.position = "fixed";
+      modal.style.top = "0";
+      modal.style.left = "0";
+      modal.style.right = "0";
+      modal.style.bottom = "0";
+      modal.style.zIndex = "999999";
+
+      // Asegurar que el modal esté al final del body
+      if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
+
+      document.body.style.overflow = "hidden";
+      loadNotifications();
+    }
+    function closeModal() {
+      modal.style.display = "none";
+      document.body.style.overflow = "";
+    }
+
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeModal();
+    });
+    ["btnCerrarModalNotif", "btnCerrarModalNotifFooter"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener("click", closeModal);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.style.display === "flex") closeModal();
+    });
+
+    /* ── Cargar ── */
+    async function loadNotifications() {
+      if (!listEl || !URL_LIST) return;
+      listEl.innerHTML =
+        '<div class="notif-modal-loading"><div class="notif-spinner"></div><p>Cargando...</p></div>';
+      try {
+        var res = await fetch(URL_LIST, { credentials: "same-origin" });
+        var data = await res.json();
+        allNotifs = data.notifications || [];
+        updateStats();
+        renderList();
+      } catch (e) {
+        listEl.innerHTML =
+          '<div class="notif-modal-empty"><i class="fas fa-exclamation-circle"></i><p>Error al cargar</p></div>';
+      }
+    }
+
+    function updateStats() {
+      var unread = allNotifs.filter(function (n) {
+        return !n.read;
+      }).length;
+      if (statTotal) statTotal.textContent = allNotifs.length;
+      if (statUnread) statUnread.textContent = unread;
+      if (filterCount) filterCount.textContent = unread;
+    }
+
+    function renderList() {
+      if (!listEl) return;
+      var items = allNotifs.slice();
+      if (activeFilter === "unread")
+        items = items.filter(function (n) {
+          return !n.read;
+        });
+      if (activeFilter === "read")
+        items = items.filter(function (n) {
+          return n.read;
+        });
+      if (searchTerm) {
+        var q = searchTerm.toLowerCase();
+        items = items.filter(function (n) {
+          return (
+            (n.title || "").toLowerCase().includes(q) ||
+            (n.message || "").toLowerCase().includes(q)
+          );
+        });
+      }
+      if (!items.length) {
+        listEl.innerHTML =
+          '<div class="notif-modal-empty"><i class="fas fa-bell-slash"></i><p>No hay notificaciones</p></div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      items.forEach(function (n) {
+        listEl.appendChild(buildItem(n));
+      });
+    }
+
+    function buildItem(n) {
+      var lvl =
+        {
+          info: "level-info",
+          success: "level-success",
+          warning: "level-warning",
+          error: "level-error",
+          danger: "level-error",
+        }[n.level] || "level-primary";
+      var el = document.createElement("div");
+      el.className = "notif-modal-item" + (n.read ? "" : " unread");
+      el.dataset.id = n.id;
+      el.innerHTML =
+        '<div class="notif-item-icon ' +
+        lvl +
+        '"><i class="' +
+        (n.icon || "fas fa-info-circle") +
+        '"></i></div>' +
+        '<div class="notif-item-content">' +
+        '<div class="notif-item-top">' +
+        '<span class="notif-item-title">' +
+        esc(n.title) +
+        "</span>" +
+        '<span class="notif-item-time">' +
+        timeAgo(new Date(n.created_at)) +
+        "</span>" +
+        "</div>" +
+        '<div class="notif-item-msg">' +
+        esc(n.message) +
+        "</div>" +
+        "</div>" +
+        (!n.read ? '<div class="notif-item-badge-unread"></div>' : "") +
+        '<div class="notif-item-actions">' +
+        (!n.read
+          ? '<button class="notif-item-action-btn read-btn" title="Marcar leída" data-action="read" data-id="' +
+            n.id +
+            '"><i class="fas fa-check"></i></button>'
+          : "") +
+        '<button class="notif-item-action-btn del-btn" title="Eliminar" data-action="delete" data-id="' +
+        n.id +
+        '"><i class="fas fa-trash"></i></button>' +
+        "</div>";
+
+      el.addEventListener("click", async function (e) {
+        if (e.target.closest("[data-action]")) return;
+        if (!n.read) await markOneRead(n.id);
+        if (n.url && n.url !== "#") {
+          closeModal();
+          window.location.href = n.url;
+        }
+      });
+      el.querySelectorAll("[data-action]").forEach(function (btn) {
+        btn.addEventListener("click", async function (e) {
+          e.stopPropagation();
+          if (btn.dataset.action === "read")
+            await markOneRead(parseInt(btn.dataset.id, 10));
+          if (btn.dataset.action === "delete")
+            await deleteOne(parseInt(btn.dataset.id, 10));
+        });
+      });
+      return el;
+    }
+
+    async function markOneRead(id) {
+      if (!URL_MARK_ONE) return;
+      var url = URL_MARK_ONE.replace(/0\/?$/, id + "/");
+      try {
+        await fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": csrfToken() },
+        });
+      } catch (_) {}
+      var n = allNotifs.find(function (x) {
+        return x.id === id;
+      });
+      if (n) n.read = true;
+      updateStats();
+      renderList();
+      syncBadge();
+    }
+
+    async function deleteOne(id) {
+      if (URL_DEL_BASE) {
+        /* URL_DEL_BASE es tipo /gestion/notifications/delete/0/ — reemplazamos el 0 */
+        var url = URL_DEL_BASE.replace(/\/0\/$/, "/" + id + "/");
+        try {
+          await fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": csrfToken() },
+          });
+        } catch (_) {}
+      }
+      allNotifs = allNotifs.filter(function (n) {
+        return n.id !== id;
+      });
+      updateStats();
+      renderList();
+      syncBadge();
+    }
+
+    var btnMarkAll = document.getElementById("modalMarkAllRead");
+    if (btnMarkAll)
+      btnMarkAll.addEventListener("click", async function () {
+        if (!URL_MARK_READ) return;
+        try {
+          await fetch(URL_MARK_READ, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-CSRFToken": csrfToken() },
+          });
+        } catch (_) {}
+        allNotifs.forEach(function (n) {
+          n.read = true;
+        });
+        updateStats();
+        renderList();
+        syncBadge();
+      });
+
+    var btnDelRead = document.getElementById("modalDeleteAllRead");
+    if (btnDelRead)
+      btnDelRead.addEventListener("click", async function () {
+        /* Si existe el endpoint de borrar-leídas en masa, úsalo; si no, borra una a una */
+        if (URL_DEL_READ) {
+          try {
+            await fetch(URL_DEL_READ, {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "X-CSRFToken": csrfToken() },
+            });
+          } catch (_) {}
+          allNotifs = allNotifs.filter(function (n) {
+            return !n.read;
+          });
+          updateStats();
+          renderList();
+          syncBadge();
+        } else {
+          var ids = allNotifs
+            .filter(function (n) {
+              return n.read;
+            })
+            .map(function (n) {
+              return n.id;
+            });
+          for (var i = 0; i < ids.length; i++) await deleteOne(ids[i]);
+        }
+      });
+
+    document.querySelectorAll(".notif-filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".notif-filter-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    if (searchInput)
+      searchInput.addEventListener("input", function () {
+        searchTerm = searchInput.value.trim();
+        if (searchClear)
+          searchClear.style.display = searchTerm ? "block" : "none";
+        renderList();
+      });
+    if (searchClear)
+      searchClear.addEventListener("click", function () {
+        searchInput.value = "";
+        searchTerm = "";
+        searchClear.style.display = "none";
+        renderList();
+      });
+
+    function syncBadge() {
+      var badge = document.getElementById("notificationBadge");
+      if (badge)
+        badge.textContent = allNotifs.filter(function (n) {
+          return !n.read;
+        }).length;
+    }
+
+    function esc(s) {
+      return (s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+    function timeAgo(date) {
+      var d = (Date.now() - date.getTime()) / 1000;
+      if (d < 60) return Math.floor(d) + "s";
+      if (d < 3600) return Math.floor(d / 60) + "m";
+      if (d < 86400) return Math.floor(d / 3600) + "h";
+      return Math.floor(d / 86400) + "d";
+    }
+
+    window.openNotifModal = openModal;
+  })();
+</script>

@@ -6,6 +6,8 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.validators import EmailValidator
+from django_recaptcha.fields import ReCaptchaField
+from django_recaptcha.widgets import ReCaptchaV2Checkbox
 
 
 class CustomLoginForm(AuthenticationForm):
@@ -30,6 +32,7 @@ class CustomLoginForm(AuthenticationForm):
             'autocomplete': 'current-password'
         })
     )
+    captcha = ReCaptchaField(widget=ReCaptchaV2Checkbox())
 
 
 class CustomRegistroForm(UserCreationForm):
@@ -85,4 +88,5 @@ class CustomRegistroForm(UserCreationForm):
         if User.objects.filter(username=username).exists():
             raise forms.ValidationError('Este nombre de usuario ya está en uso.')
         return username
+
 

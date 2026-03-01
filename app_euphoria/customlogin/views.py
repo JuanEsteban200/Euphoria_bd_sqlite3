@@ -5,20 +5,22 @@ Maneja login, registro, logout y gestión de perfil de cliente.
 import logging
 import traceback
 
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login as auth_login, logout
-from django.contrib.auth.models import User
 from django.contrib import messages
+from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.db import transaction
+from django.shortcuts import render, redirect
 
-from apl_euphoria.models import Cliente
 from apl_euphoria.forms import ClienteExtraForm
-from .models import UserRole
+from apl_euphoria.models import Cliente
 from customlogin.signals import ensure_user_role, ensure_cliente_profile
+from .models import UserRole
+from customlogin.forms import CustomLoginForm
 
 # Configurar logger para debug
 logger = logging.getLogger(__name__)
+
 
 # También imprimir en consola para debug inmediato
 def debug_log(message, level='INFO'):
@@ -37,52 +39,37 @@ def debug_log(message, level='INFO'):
 # ============================================
 
 def login_view(request):
-    """
-    Vista de inicio de sesión.
-    Permite login con username o email.
-    Redirige según el rol del usuario.
-    """
-    debug_log("=" * 50)
-    debug_log("INICIO login_view")
-    debug_log(f"Método: {request.method}")
-    debug_log(f"Usuario autenticado: {request.user.is_authenticated}")
-
     if request.user.is_authenticated:
-        debug_log(f"Usuario ya autenticado: {request.user.username}, redirigiendo...")
         return _redirect_by_role(request.user)
 
+    form = CustomLoginForm(request, data=request.POST or None)
+
     if request.method == "POST":
+        # Extraemos los datos brutos del POST para validar credenciales primero
         identifier = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
-        debug_log(f"POST recibido - identifier: {identifier}")
-
-        if not identifier or not password:
-            debug_log("Campos vacíos detectados", "WARNING")
-            messages.error(request, "Por favor ingresa usuario y contraseña")
-            return render(request, "account/login.html")
-
-        debug_log("Intentando autenticar usuario...")
+        # 1. Intentamos la autenticación de inmediato
         user = _authenticate_user(request, identifier, password)
 
-        if user is not None:
-            debug_log(f"✅ Usuario autenticado exitosamente: {user.username} (ID: {user.id})")
+        if user is None:
+            # Si el usuario no existe o la clave está mal, lanzamos el error de una vez
+            # Ignoramos el estado del captcha porque las credenciales ya fallaron
+            messages.error(request, "Usuario o contraseña incorrectos.")
+        else:
+            # 2. Si las credenciales son correctas, RECIÉN AHÍ verificamos el captcha
+            if form.is_valid():
+                auth_login(request, user)
+                messages.success(request, f"¡Bienvenido {user.username}!")
+                return _redirect_by_role(user)
+            else:
+                # Si el usuario es válido pero olvidó el captcha
+                messages.warning(request, "Credenciales correctas. Por favor, completa el captcha para continuar.")
 
-            auth_login(request, user)
-            debug_log("✅ Sesión iniciada con auth_login")
+    return render(request, "account/login.html", {'form': form})
 
 
 
-            messages.success(request, f"Bienvenido {user.username}")
-            debug_log("Redirigiendo por rol...")
-            return _redirect_by_role(user)
-
-        debug_log("❌ Autenticación fallida - usuario o contraseña incorrectos", "WARNING")
-        messages.error(request, "Usuario o contraseña incorrectos")
-        return render(request, "account/login.html")
-
-    debug_log("Mostrando formulario de login (GET)")
-    return render(request, "account/login.html")
 
 
 def _authenticate_user(request, identifier, password):
@@ -422,4 +409,3 @@ def mis_compras(request):
     }
 
     return render(request, 'customlogin/mis_compras.html', context)
-

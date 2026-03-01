@@ -13,9 +13,9 @@ body {
   align-items: center;
   min-height: 100vh;
   background: linear-gradient(
-              rgba(0, 0, 0, 0.6),   /* negro con opacidad 50% */
+              rgba(0, 0, 0, 0.9),   /* negro con opacidad 50% */
               rgba(0, 0, 0, 0.6)
-            ), url("/static/img-pagina/fondologin2.webp") no-repeat center center;
+            ), url("/static/img-pagina/img2.jpg") no-repeat center center;
   background-size: cover;
   padding: 0;
   overflow: hidden;
