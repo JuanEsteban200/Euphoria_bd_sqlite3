@@ -82,6 +82,7 @@
                             />
                             <span class="placeholder">Contraseña</span>
                         </div>
+
                         <div id="captcha-container" class="captcha-box p-2">
                             {{ form.captcha }}
                             <p id="captcha-error"
@@ -91,23 +92,25 @@
                                 Por favor, completa el captcha antes de continuar.
                             </p>
                         </div>
+
                         <a href="{% url 'account_reset_password' %}" class="forgot-password">
                             ¿Olvidaste tu contraseña?
                         </a>
-                         <div class="divider"><span>O continúa con</span></div>
-                    <a href="{% provider_login_url 'google' %}" class="google-btn">
-                        <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google"/>
-                        <span>Continuar con Google</span>
-                    </a>
 
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
                         </button>
 
+                        <div class="divider"><span>O continúa con</span></div>
+
+                        <a href="{% provider_login_url 'google' %}" class="google-btn">
+                            <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google"/>
+                            <span>Continuar con Google</span>
+                        </a>
 
                         <div class="register-link">
                             <p>¿No tienes una cuenta?
-                                <a id="switch-to-register" href="{% provider_login_url 'google' %}"
+                                <a id="switch-to-register" href="#"
                                    class="link-primary">Regístrate aquí</a>
                             </p>
                         </div>
@@ -222,9 +225,8 @@
 
                             <div class="register-link">
                                 <p>¿Ya tienes una cuenta?
-                                    <a id="switch-to-login" href="{% provider_login_url 'google' %}"
-                                       class="link-primary">Inicia
-                                        sesión aquí</a>
+                                    <a id="switch-to-login" href="#"
+                                       class="link-primary">Inicia sesión aquí</a>
                                 </p>
                             </div>
                         </form>
@@ -261,11 +263,11 @@
                 card.classList.remove("flipped");
             });
 
-            // Ajustar altura de la tarjeta según el contenido y la pantalla
+            // Ajustar altura de la tarjeta según el contenido visible
             function adjustCardHeight() {
-                let vh = window.innerHeight;
-                let cardHeight = Math.min(650, vh - 40);
-                card.style.minHeight = cardHeight + "px";
+                // Con el nuevo sistema display:block/none no necesitamos forzar altura
+                // La tarjeta se adapta al contenido automáticamente
+                card.style.minHeight = '';
             }
 
             adjustCardHeight();

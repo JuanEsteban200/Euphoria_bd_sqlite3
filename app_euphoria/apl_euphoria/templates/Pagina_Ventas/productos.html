@@ -102,22 +102,23 @@ productos.hmtl
     <div class="products-container active-list">
         {% if productos %}
             {% for producto in productos %}
-                <div class="product-card">
-                    <div class="product-image">
-                        <a href="{% url 'producto_detalle_page' producto.id_producto %}">
-                            {% if producto.imagen|has_image %}
-                                <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}">
-                            {% else %}
-                                <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
-                            {% endif %}
-                            {% if producto.cantidades <= 0 %}
-                                <span class="badge-agotado">Agotado</span>
-                            {% elif producto.cantidades <= 10 %}
-                                <span class="badge-pocas">Pocas unidades</span>
-                            {% endif %}
-                        </a>
-                    </div>
-                    <div class="product-info">
+                            <div class="product-card">
+                                <div class="product-image">
+                                    <a href="{% url 'producto_detalle_page' producto.id_producto %}">
+                                        {% if producto.imagen|has_image %}
+                                            <!-- antes: <img src="{% secure_image_url producto.imagen %}" ...> -->
+                                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                                        {% else %}
+                                            <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
+                                        {% endif %}
+                                        {% if producto.cantidades <= 0 %}
+                                            <span class="badge-agotado">Agotado</span>
+                                        {% elif producto.cantidades <= 10 %}
+                                            <span class="badge-pocas">Pocas unidades</span>
+                                        {% endif %}
+                                    </a>
+                                </div>
+                                <div class="product-info">
                         <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="product-link">
                             <h3 class="product-name">{{ producto.nombre }}</h3>
                         </a>
