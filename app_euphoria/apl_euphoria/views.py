@@ -1561,14 +1561,28 @@ def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
 
+from django.shortcuts import render
+from django.db.models import Q
+from django.http import JsonResponse
+from .models import Producto, MarcaCosmetico, CategoriaProducto
+
+
 def productos(request):
-    # Solo mostrar productos activos en la tienda con filtrado sencillo por marca y categoría
     qs = Producto.objects.filter(estado='A')
 
     # Parámetros GET
     marca_id = request.GET.get('marca')
     categoria_id = request.GET.get('categoria')
-    orden = request.GET.get('orden')  # nuevo parámetro de ordenación
+    orden = request.GET.get('orden')
+    search = request.GET.get('search', '').strip()
+
+    # Filtro de búsqueda por texto
+    if search:
+        qs = qs.filter(
+            Q(nombre__icontains=search) |
+            Q(categoria__nombre__icontains=search) |
+            Q(marca__nombre__icontains=search)
+        )
 
     # Aplicar filtros si existen (IDs válidos)
     if marca_id:
@@ -1592,7 +1606,6 @@ def productos(request):
     }
     qs = qs.order_by(orden_map.get(orden, '-id_producto'))
 
-    # Listas para selects de filtros
     try:
         marcas = MarcaCosmetico.objects.all().order_by('nombre')
     except Exception:
@@ -1610,9 +1623,58 @@ def productos(request):
         'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
         'orden_seleccionado': orden or 'recientes',
         'total_resultados': qs.count(),
+        'search': search,
     }
     return render(request, 'Pagina_ventas/productos.html', context)
 
+
+def buscar_productos_autocomplete(request):
+    """
+    Endpoint JSON para el autocomplete del buscador del header.
+    """
+    from django.db.models import Q
+    from django.http import JsonResponse
+
+    q = request.GET.get('q', '').strip()
+    resultados = []
+
+    if len(q) >= 2:
+        try:
+            productos_qs = Producto.objects.filter(estado='A').filter(
+                Q(nombre__icontains=q) |
+                Q(categoria__nombre__icontains=q) |
+                Q(marca__nombre__icontains=q)
+            ).select_related('categoria', 'marca')[:8]  # máximo 8 sugerencias
+
+            for p in productos_qs:
+                imagen_url = None
+                if p.imagen and p.imagen.name:
+                    try:
+                        from apl_euphoria.image_utils import generate_image_token
+                        from django.urls import reverse
+                        token = generate_image_token(p.imagen.name)
+                        imagen_url = request.build_absolute_uri(
+                            reverse('apl_euphoria:secure_image', kwargs={'token': token})
+                        )
+                    except Exception:
+                        try:
+                            imagen_url = request.build_absolute_uri(p.imagen.url)
+                        except Exception:
+                            imagen_url = None
+
+                resultados.append({
+                    'id':        p.id_producto,
+                    'nombre':    p.nombre,
+                    'precio':    str(p.precio),
+                    'categoria': p.categoria.nombre if p.categoria else '',
+                    'marca':     p.marca.nombre if p.marca else '',
+                    'imagen':    imagen_url,
+                })
+        except Exception as e:
+            print(f"Error en autocomplete: {e}")
+            return JsonResponse({'resultados': [], 'error': str(e)})
+
+    return JsonResponse({'resultados': resultados})
 
 def ubicacion(request):
     return render(request, 'Pagina_ventas/ubicacion.html')

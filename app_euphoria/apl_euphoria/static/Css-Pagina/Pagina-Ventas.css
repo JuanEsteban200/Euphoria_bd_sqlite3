@@ -324,11 +324,7 @@ body {
     position: relative;
 }
 
-.modal-title {
-    font-family: 'Montserrat', sans-serif;
-    color: #a67c52;
-    font-size: 1.8rem;
-}
+
 
 .close-modal {
     background: none;
@@ -345,171 +341,6 @@ body {
     border-radius: 50%;
 }
 
-.close-modal:hover {
-    color: #D14D8B;
-    background-color: #f0e6dc;
-    transform: rotate(90deg);
-}
-
-.modal-body {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-}
-
-.modal-img-container {
-    width: 100%;
-    padding: 30px;
-    background-color: #f9f5f0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.modal-img {
-    width: 100%;
-    max-width: 280px;
-    height: 280px;
-    object-fit: contain;
-    margin: 0 auto;
-    display: block;
-}
-
-.modal-info {
-    padding: 25px;
-}
-
-/* TÍTULO DEL PRODUCTO - Exactamente como la referencia */
-.modal-info h3 {
-    font-family: 'Montserrat', sans-serif;
-    color: #333;
-    font-size: 1.5rem;
-    margin-bottom: 10px;
-    font-weight: 600;
-}
-
-/* PRECIO - Exactamente como la referencia */
-.modal-price {
-    font-weight: bold;
-    color: #D14D8B;
-    font-size: 1.5rem;
-    margin: 15px 0;
-    font-family: 'Montserrat', sans-serif;
-}
-
-/* DESCRIPCIÓN - Exactamente como la referencia */
-.modal-description {
-    color: #777;
-    margin-bottom: 20px;
-    line-height: 1.6;
-    font-size: 0.95rem;
-}
-
-/* SECCIÓN DE BENEFICIOS - Exactamente como la referencia */
-.modal-features {
-    margin-bottom: 20px;
-}
-
-.modal-features h4 {
-    font-family: 'Montserrat', sans-serif;
-    color: #333;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-    font-weight: 600;
-}
-
-.feature-list {
-    list-style: none;
-    padding-left: 0;
-}
-
-.feature-list li {
-    margin-bottom: 8px;
-    padding-left: 25px;
-    position: relative;
-    font-size: 0.95rem;
-}
-
-.feature-list li:before {
-    content: "✓";
-    position: absolute;
-    left: 0;
-    color: #05ac4b;
-    font-weight: bold;
-}
-
-/* CONTROLES DE CANTIDAD - Exactamente como la referencia */
-.quantity-controls {
-    display: flex;
-    align-items: center;
-    margin: 20px 0;
-}
-
-.quantity-btn {
-    width: 35px;
-    height: 35px;
-    background: #f0e6dc;
-    border: none;
-    border-radius: 25px;
-    font-size: 1.2rem;
-    cursor: pointer;
-    color: #D14D8B;
-    transition: all 0.2s;
-}
-
-.quantity-btn:hover {
-    background: #e0d0c0;
-}
-
-.quantity-input {
-    width: 50px;
-    height: 35px;
-    text-align: center;
-    margin: 0 10px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    font-family: 'Poppins', sans-serif;
-}
-
-/* BOTONES - Exactamente como la referencia */
-.modal-actions {
-    display: flex;
-    gap: 15px;
-    margin-top: 20px;
-}
-
-.btn {
-    flex: 1;
-    padding: 12px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-family: 'Poppins', sans-serif;
-    font-weight: 500;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.btn-primary {
-    background: #D14D8B;
-    color: white;
-}
-
-.btn-primary:hover {
-    background: #b83c76;
-}
-
-.btn-secondary {
-    background: #f0e6dc;
-    color: #D14D8B;
-}
-
-.btn-secondary:hover {
-    background: #e0d0c0;
-}
 
 /* BADGE - Posición corregida para que esté cerca del título */
 .modal-badge {
@@ -865,3 +696,100 @@ input[type="submit"]:hover {
     color: rgb(49, 6, 65);
     text-decoration: underline;
 }
+
+/* ===== Manual de usuario ===== */
+
+   /* ===== BOTÓN FLOTANTE ===== */
+    button.btn-manual-flotante {
+    left: 1475px !important;
+    top: 670px !important;
+    width: 43px !important;
+    height: 43px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: linear-gradient(135deg, #7b4ce2, #9b6bff) !important;
+    color: #fff !important;
+    font-size: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+    button.btn-manual-flotante:hover {
+        transform: scale(1.13) !important;
+        box-shadow: 0 10px 32px rgba(123, 76, 226, 0.7) !important;
+    }
+
+    button.btn-manual-flotante:active {
+        transform: scale(0.95) !important;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-xxl {
+        max-width: 95vw !important;
+    }
+
+    .pdf-modal-content {
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: none !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4) !important;
+    }
+    /* ===== Header modal ===== */
+    .pdf-header {
+        background: linear-gradient(90deg, #7b4ce2, #9b6bff) !important;
+        color: #fff !important;
+        border-bottom: none !important;
+        padding: 14px 20px !important;
+    }
+
+    .pdf-header .modal-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff !important;
+    }
+
+    .pdf-body {
+        height: 75vh !important;
+        background: #2b2b2b !important;
+        padding: 0 !important;
+    }
+    /* ===== Tamaño del modal ===== */
+    .pdf-frame {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        display: block !important;
+    }
+    /* ===== BOTÓNES ===== */
+    .pdf-footer .btn-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+
+    .pdf-footer .btn-secondary {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+    /* ===== Responsividad manual de usuario ===== */
+    @media (max-width: 768px) {
+        button.btn-manual-flotante {
+            top: 800px;
+            bottom: 20px !important;
+            left: 380px !important;
+            width: 45px !important;
+            height: 45px !important;
+            font-size: 22px !important;
+        }
+        .pdf-body {
+            height: 65vh !important;
+        }
+    }

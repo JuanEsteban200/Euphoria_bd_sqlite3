@@ -328,7 +328,7 @@
     btn.disabled = true;
     btn.textContent = '…';
 
-    fetch(`/ia/ayuda-vendedor/?pregunta=${encodeURIComponent(texto)}`)
+    fetch(`/ia/ayuda/?pregunta=${encodeURIComponent(texto)}`)
       .then(res => res.json())
       .then(data => {
         loading.remove();

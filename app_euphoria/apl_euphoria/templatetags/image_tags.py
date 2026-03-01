@@ -12,8 +12,11 @@ register = template.Library()
 def secure_image_url(context, image_field):
     """
     Genera una URL para acceder a una imagen de producto.
-    En la página pública usa MEDIA_URL directo.
-    En el área de gestión usa tokens seguros.
+
+    IMPORTANTE:
+    - Para evitar exponer rutas directas (/media/...) en el HTML, esta función
+      SIEMPRE retorna una URL firmada por token (/imagen-segura/<token>/).
+    - El endpoint valida firma y expiración.
 
     Uso en templates:
         {% load image_tags %}
@@ -31,26 +34,10 @@ def secure_image_url(context, image_field):
         return ''
 
     try:
-        from django.conf import settings
-
-        # Para la página pública, usar MEDIA_URL directo
-        # Para el área de gestión, usar tokens
-        request = context.get('request')
-        if request and not request.path.startswith('/gestion/'):
-            # Página pública: usar MEDIA_URL directo
-            return settings.MEDIA_URL + image_field.name
-
-        # Área de gestión: usar tokens seguros
         token = generate_image_token(image_field.name)
-        url = reverse('apl_euphoria:secure_image', kwargs={'token': token})
-        return url
-    except Exception as e:
-        # En caso de error, intentar retornar la URL directa
-        try:
-            from django.conf import settings
-            return settings.MEDIA_URL + image_field.name
-        except:
-            return ''
+        return reverse('apl_euphoria:secure_image', kwargs={'token': token})
+    except Exception:
+        return ''
 
 
 @register.filter

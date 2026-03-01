@@ -1,5 +1,5 @@
 {% load static %}
-{% load role_tags %}
+
 <style>
 /* ═══════════════════════════════════════════════
    BOTÓN FLOTANTE
@@ -257,8 +257,26 @@
 
 /* ── Responsive ── */
 @media (max-width: 480px) {
-    #eup-window { width: calc(100vw - 20px); right: 10px; bottom: 78px; }
-    #eup-launcher { bottom: 16px; right: 16px; }
+    /* Mantener márgenes pequeños para pantallas muy angostas */
+    #eup-launcher { bottom: 18px; right: 12px; }
+
+    /* Ventana: ocupar casi todo el ancho sin pegarse a los bordes */
+    #eup-window {
+        width: min(420px, calc(100vw - 24px));
+        right: 12px;
+        bottom: 86px;
+        max-height: min(70vh, 560px);
+    }
+
+    /* Toast alineado al mismo margen */
+    #eup-toast { right: 12px; }
+}
+
+@media (max-width: 360px) {
+    /* Extra compacto para celulares pequeños */
+    #eup-window { width: calc(100vw - 16px); right: 8px; }
+    #eup-launcher { right: 8px; }
+    #eup-toast { right: 8px; }
 }
 </style>
 
@@ -275,8 +293,7 @@
     <div id="eup-header">
         <div class="eup-avatar">🤖</div>
         <div class="eup-info">
-            <div class="eup-title">Asistente Euphoria</div>
-            <div class="eup-sub">Solo datos internos del sistema</div>
+            <div class="eup-title">Asistente Euphoria Solo datos internos del sistema</div>
         </div>
         <button class="eup-hbtn" onclick="eupTabSwitch('consultas')" title="Consultas disponibles">📋</button>
         <button class="eup-hbtn" onclick="eupConfirmarLimpiar()" title="Limpiar">🗑️</button>
@@ -343,13 +360,9 @@
         <button class="eup-chip" onclick="eupEnviar('Total facturado este mes')">💰 Ingresos por facturas</button>
 
         <div class="eup-section-label">👔 Vendedores</div>
-        {% if not request.user|is_vendedor %}
         <button class="eup-chip" onclick="eupEnviar('¿Cuántos vendedores hay?')">🔢 Total vendedores</button>
         <button class="eup-chip" onclick="eupEnviar('Lista de vendedores activos')">📋 Lista vendedores</button>
         <button class="eup-chip" onclick="eupEnviar('Ranking de vendedores')">🏆 Ranking vendedores</button>
-        {% else %}
-        <p style="font-size:11.5px;color:#9d87c7;padding:2px 4px;margin:0;">🔒 Consultas de vendedores no disponibles para tu rol.</p>
-        {% endif %}
 
         <div class="eup-section-label">🏷️ Catálogo </div>
         <button class="eup-chip" onclick="eupEnviar('¿Cuántas categorías hay?')">📂 Categorías</button>
@@ -376,7 +389,7 @@
     /* ── Constantes ── */
     var STORAGE_KEY  = 'eup_chat_v2';
     var MAX_MENSAJES = 60;
-    var URL_IA       = {% if request.user|is_vendedor %}'/ia/ayuda-vendedor/'{% else %}'/ia/ayuda/'{% endif %};
+    var URL_IA       = '/ia/ayuda/';
     var TAB_ACTIVO   = 'eup_tab_v2';
 
     /* ── Estado ── */
@@ -656,13 +669,3 @@
 
 })();
 </script>
-
-
-
-
-
-
-
-
-
-

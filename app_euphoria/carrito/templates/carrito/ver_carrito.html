@@ -1,4 +1,5 @@
 {% load static %}
+{% load image_tags %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -314,7 +315,7 @@
                 method: 'POST',
                 headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' }
               })
-              .then(r => r.json())
+              .then r => r.json())
               .then(data => {
                 if (data.success) {
                   fila.style.transition = 'opacity 0.3s';

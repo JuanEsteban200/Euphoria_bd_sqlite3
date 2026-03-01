@@ -644,41 +644,40 @@ class ProductoForm(forms.ModelForm):
         return imagen_3
 
 
-# Formulario restringido para vendedores: puede ingresar precio al CREAR, pero no al EDITAR
+# Formulario restringido para vendedores: no permite modificar precio
 class ProductoVendedorForm(ProductoForm):
     """
     Formulario de producto para vendedores.
-    - CREAR: el vendedor puede ingresar el precio libremente (mínimo 100).
-    - EDITAR: el precio queda bloqueado (solo lectura); solo el Administrador puede cambiarlo.
-    - CANTIDADES: disponibles en creación; bloqueadas en edición (igual que el form normal).
+    Permite crear/editar productos pero el precio es de solo lectura
+    (solo lo puede modificar el administrador).
+    Las cantidades SÍ pueden modificarse en creación.
     """
 
     def __init__(self, *args, **kwargs):
         is_edit_mode = kwargs.get('is_edit_mode', False)
         super().__init__(*args, **kwargs)
 
-        en_edicion = is_edit_mode or (self.instance and self.instance.pk)
+        # Bloquear precio para vendedores
+        self.fields['precio'].widget.attrs['readonly'] = True
+        self.fields['precio'].widget.attrs['class'] += ' bg-light'
+        self.fields['precio'].help_text = '🔒 El precio solo puede ser modificado por el Administrador.'
 
-        if en_edicion:
-            # EDICIÓN: bloquear precio — el vendedor no puede cambiarlo
-            self.fields['precio'].widget.attrs['readonly'] = True
-            self.fields['precio'].widget.attrs['class'] += ' bg-light'
-            self.fields['precio'].help_text = '🔒 El precio solo puede ser modificado por el Administrador.'
-
-            # Bloquear cantidades igual que el form normal
+        # En edición también bloquear cantidades (igual que el form normal)
+        if is_edit_mode or (self.instance and self.instance.pk):
             self.fields['cantidades'].widget.attrs['readonly'] = True
             self.fields['cantidades'].widget.attrs['class'] += ' bg-light'
             self.fields['cantidades'].help_text = '⚠️ La cantidad solo puede modificarse desde "Ajustar Inventario"'
-        else:
-            # CREACIÓN: precio libre (editable), solo indicar el mínimo
-            self.fields['precio'].help_text = 'Ingresa el precio del producto (mínimo 100, múltiplo de 100).'
 
     def clean_precio(self):
-        """En edición conserva el precio original del DB ignorando el POST."""
+        """En edición conservar el precio original; en creación usar el valor enviado."""
         if self.instance and self.instance.pk:
+            # Edición: ignorar cualquier cambio de precio enviado por el formulario
             return self.instance.precio
-        # Creación: validación normal (heredada de ProductoForm)
-        return super().clean_precio()
+        # Creación: aceptar el precio enviado (el campo viene del valor inicial)
+        precio = self.cleaned_data.get('precio')
+        if precio is not None and precio < 100:
+            raise forms.ValidationError("El precio no puede ser menor de 100.")
+        return precio
 
 
 # Formulario para crear o editar una promoción

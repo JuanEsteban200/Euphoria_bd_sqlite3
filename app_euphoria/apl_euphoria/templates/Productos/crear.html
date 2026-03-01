@@ -17,9 +17,9 @@
     {% endif %}
     
     {% if es_vendedor %}
-    <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
-      <i class="fas fa-info-circle"></i>
-      <div><strong>Modo Vendedor:</strong> Puedes ingresar el precio al crear el producto. Ten en cuenta que <strong>una vez guardado, solo el Administrador podrá modificarlo</strong>.</div>
+    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+      <i class="fas fa-lock"></i>
+      <div><strong>Modo Vendedor:</strong> Puedes agregar productos, pero <strong>el precio solo puede ser establecido por el Administrador</strong>. Las cantidades sí están disponibles para ti.</div>
     </div>
     {% endif %}
 

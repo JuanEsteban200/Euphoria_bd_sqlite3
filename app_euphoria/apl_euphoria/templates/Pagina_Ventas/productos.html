@@ -1,5 +1,4 @@
 {% load static %}
-{% load image_tags %}
 
 <!-- Meta tags -->
 <meta charset="UTF-8">
@@ -89,8 +88,8 @@
       {% for producto in productos %}
       <div class="product-card">
         <div class="product-image">
-          {% if producto.imagen|has_image %}
-            <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}">
+          {% if producto.imagen %}
+            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
           {% else %}
             <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
           {% endif %}

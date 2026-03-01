@@ -16,18 +16,20 @@
     <!-- CSS Base -->
     <link href="{% static 'lib/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'lib/fontawesome/css/all.min.css' %}" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/customs.css' %}">
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-    <link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+    <!-- En body.html -->
+ <link rel="stylesheet" href="{% static 'css/dark-mode-overrides.css' %}">
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
     <link rel="stylesheet" href="{% static 'css/tabla-overflow-global.css' %}">
   <!-- Overrides específicos para modo oscuro (carga posterior para tener prioridad) -->
-  <link rel="stylesheet" href="{% static 'css/dark-mode-overrides.css' %}">
+
   <link rel="stylesheet" href="{% static 'css/footer.css' %}">
-    
+
     <!-- Select2 CSS -->
     <link href="{% static 'lib/css/select2.min.css' %}" rel="stylesheet">
     <link href="{% static 'lib/css/select2-bootstrap-5-theme.min.css' %}" rel="stylesheet">
-    
+
     <!-- Bloque para CSS adicionales -->
     {% block extra_head %}
     {{ form.media.css }}
@@ -36,7 +38,7 @@
 </head>
 {% include 'header.html' %}
 <body class="preload">
-    
+
     {% include 'sidebar.html' %}
 
 <main class="main-content">
@@ -47,6 +49,7 @@
 </main>
 
     <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{% static 'lib/js/jquery-3.6.0.min.js'%}"></script>
     <script src="{% static 'lib/js/bootstrap.bundle.min.js' %}"></script>
 
@@ -72,7 +75,7 @@
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.getElementById("sidebarToggle");
   const mqMobile = window.matchMedia("(max-width: 767px)");
-  
+
 
 
   // Estado inicial: restaurar colapsado en computadpor y en móvil
@@ -81,7 +84,7 @@
     document.body.classList.add("sidebar-collapsed");
     closeAllSubmenus();
   }
-  
+
   // En móvil, asegurar que el sidebar empiece cerrado
   if (mqMobile.matches) {
     sidebar.classList.remove("sidebar-open");
@@ -232,11 +235,11 @@
         // Lógica para escritorio
         if (isSidebarCollapsed()) {
           expandSidebar();
-          
+
           // Si es un enlace con submenú, expandirlo después del sidebar
           if (plink.hasAttribute("data-bs-toggle")) {
             e.preventDefault();
-            
+
             setTimeout(function() {
               var target = link.getAttribute("href");
               if (target && target.startsWith("#")) {
@@ -653,6 +656,46 @@ document.addEventListener('DOMContentLoaded', function() {
 {% include 'footer.html' %}
 
 </body>
+ <!-- Modal Manual de Usuario -->
+<div class="modal fade pdf-modal" id="manualUsuarioModal" tabindex="-1" aria-labelledby="manualUsuarioLabel" aria-hidden="true">
+
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="manualUsuarioLabel">
+            <i class="fas fa-book me-1"></i>Manual de Usuario
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-0">
+        <iframe
+            src="{% static 'manual/Manual_Administrador_Euphoria-tabla contenido.docx.pdf' %}"
+            width="100%"
+            height="550px"
+            style="border:none;">
+        </iframe>
+      </div>
+
+      <div class="modal-footer">
+        <a href="{% static 'manual/Manual_Administrador_Euphoria-tabla contenido.docx.pdf' %}"
+           target="_blank"
+           class="btn btn-primary">
+           Abrir en pantalla completa
+        </a>
+
+        <a href="{% static 'manual/Manual_Administrador_Euphoria-tabla contenido.docx.pdf' %}"
+           download
+           class="btn btn-secondary">
+           Descargar PDF
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 </html>
 
 <!-- Include notifications css and highlight js -->

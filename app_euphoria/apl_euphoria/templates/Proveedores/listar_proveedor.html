@@ -23,6 +23,12 @@
           </a>
       </div>
       {% endif %}
+      <!-- Botón Asistente IA — solo para vendedores -->
+      {% if perms.apl_euphoria.add_producto and not perms.apl_euphoria.view_administrador %}
+      <button class="btn btn-success btn-sm" onclick="toggleIAPanel()" title="Abrir Asistente IA">
+        🤖 Asistente IA
+      </button>
+      {% endif %}
     </div>
   </div>
 
@@ -394,6 +400,158 @@ td.text-center {
 }
 </style>
 
+<!-- ═══════════════════════════════════════════════
+     PANEL FLOTANTE — ASISTENTE IA (solo vendedores)
+═══════════════════════════════════════════════ -->
+{% if perms.apl_euphoria.add_producto and not perms.apl_euphoria.view_administrador %}
+<div id="ia-panel" class="ia-panel-flotante shadow" style="display:none;">
+  <div class="ia-panel-header bg-success text-white d-flex align-items-center justify-content-between px-3 py-2">
+    <span><strong>🤖 Asistente IA</strong></span>
+    <button class="btn btn-sm text-white p-0" onclick="toggleIAPanel()" title="Cerrar">&times;</button>
+  </div>
+
+  <!-- Accesos rápidos compactos -->
+  <div class="ia-panel-accesos px-2 py-2 border-bottom" style="max-height:160px; overflow-y:auto;">
+    <p class="text-muted small fw-bold mb-1 text-uppercase">💰 Ventas</p>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="¿Cuántas ventas hay?">Ventas</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Ingresos del mes">Ingresos mes</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Ingresos esta semana">Ingresos semana</button>
+    </div>
+    <p class="text-muted small fw-bold mb-1 text-uppercase">📦 Pedidos / Clientes</p>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Resumen pedidos por estado">Pedidos</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="¿Cuántos clientes hay?">Clientes</button>
+    </div>
+    <p class="text-muted small fw-bold mb-1 text-uppercase">🚚 Proveedores / Compras</p>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Lista de proveedores">Proveedores</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Últimas compras realizadas">Compras recientes</button>
+    </div>
+    <p class="text-muted small fw-bold mb-1 text-uppercase">🏭 Inventario</p>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Productos con stock bajo">Stock bajo</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="¿Cuáles son los productos más vendidos?">Más vendidos</button>
+    </div>
+    <p class="text-muted small fw-bold mb-1 text-uppercase">🧾 Facturas</p>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="Facturas pendientes">Fact. pendientes</button>
+      <button class="btn btn-xs btn-outline-success ia-btn" data-q="¿Cuántas facturas hay?">Contar facturas</button>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div id="ia-chat-body" class="ia-chat-body p-2" style="height:240px; overflow-y:auto; background:#f8f9fa; display:flex; flex-direction:column; gap:8px;">
+    <div class="ia-msg ia-bot-msg">👋 ¡Hola! Puedo consultar ventas, pedidos, clientes, inventario, proveedores, compras y facturas.</div>
+  </div>
+
+  <!-- Input -->
+  <div class="ia-panel-footer p-2 border-top bg-white">
+    <div class="input-group input-group-sm">
+      <input type="text" id="ia-input" class="form-control" placeholder="Escribe tu pregunta…" autocomplete="off">
+      <button class="btn btn-success" onclick="iaEnviar()">➤</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.ia-panel-flotante {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 360px;
+  max-width: 95vw;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #dee2e6;
+  z-index: 9999;
+  background: #fff;
+}
+.ia-panel-header { border-radius: 12px 12px 0 0; cursor: default; }
+.ia-panel-header button { font-size: 1.3rem; line-height: 1; }
+.ia-msg {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  max-width: 90%;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ia-bot-msg {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  align-self: flex-start;
+  border-radius: 0 10px 10px 10px;
+}
+.ia-user-msg {
+  background: #198754;
+  color: white;
+  align-self: flex-end;
+  border-radius: 10px 0 10px 10px;
+}
+.ia-loading {
+  background: #e9ecef;
+  align-self: flex-start;
+  border-radius: 0 10px 10px 10px;
+  font-style: italic;
+  color: #888;
+}
+.btn-xs { font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; }
+</style>
+
+<script>
+function toggleIAPanel() {
+  const panel = document.getElementById('ia-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+function iaAgregarBurbuja(tipo, texto) {
+  const body = document.getElementById('ia-chat-body');
+  const div = document.createElement('div');
+  div.className = 'ia-msg ' + (tipo === 'user' ? 'ia-user-msg' : 'ia-bot-msg');
+  div.innerHTML = texto;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function iaEnviar(textoPredefinido) {
+  const input = document.getElementById('ia-input');
+  const texto = textoPredefinido || input.value.trim();
+  if (!texto) return;
+  iaAgregarBurbuja('user', texto);
+  input.value = '';
+
+  const body = document.getElementById('ia-chat-body');
+  const loading = document.createElement('div');
+  loading.className = 'ia-msg ia-loading';
+  loading.id = 'ia-loading';
+  loading.textContent = '⏳ Consultando…';
+  body.appendChild(loading);
+  body.scrollTop = body.scrollHeight;
+
+  fetch(`/ia/ayuda-vendedor/?pregunta=${encodeURIComponent(texto)}`)
+    .then(r => r.json())
+    .then(data => {
+      loading.remove();
+      const html = (data.respuesta || 'Sin respuesta.').replace(/\n/g, '<br>');
+      iaAgregarBurbuja('bot', html);
+    })
+    .catch(() => { loading.remove(); iaAgregarBurbuja('bot', '❌ Error de conexión.'); });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Accesos rápidos del panel IA
+  document.querySelectorAll('.ia-btn').forEach(btn => {
+    btn.addEventListener('click', () => iaEnviar(btn.getAttribute('data-q')));
+  });
+  // Enter en el input
+  document.getElementById('ia-input')?.addEventListener('keypress', e => {
+    if (e.key === 'Enter') iaEnviar();
+  });
+});
+</script>
+{% endif %}
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}
