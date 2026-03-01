@@ -39,14 +39,13 @@ class VendedorForm(forms.ModelForm):
 
     class Meta:
         model = Vendedor
-        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion', 'estado']
+        fields = ['nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'direccion']
         widgets = {
             'nombre_completo': forms.TextInput(attrs={'placeholder': 'Nombre del vendedor', 'required': False}),
             'tipo_documento': forms.Select(attrs={'class': 'form-control'}),
             'numero_documento': forms.TextInput(attrs={'placeholder': 'Número de documento'}),
             'telefono': forms.TextInput(attrs={'placeholder': 'Telefono del vendedor'}),
             'direccion': forms.TextInput(attrs={'placeholder': 'Direccion vendedor'}),
-            'estado': forms.Select(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):

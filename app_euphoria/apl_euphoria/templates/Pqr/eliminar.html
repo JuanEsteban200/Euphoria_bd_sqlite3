@@ -13,8 +13,10 @@
   <div class="modal-delete-body">
     <p class="mb-3">¿Estás seguro de eliminar este PQR?</p>
     <p><strong>Cliente:</strong> {{ object.nombre }}</p>
+    <p><strong>Tipo solicitud:</strong> {{ object.correo_cliente }}</p>
+    <p><strong>Descripcion:</strong> {{ object.comentario  }}</p>
+    <p><strong>Estado:</strong> {{ object.get_estdo_display }}</p>
     <p><strong>Correo:</strong> {{ object.correo_cliente }}</p>
-    <p><strong>Calificación:</strong> {{ object.calificacion }}</p>
 
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">

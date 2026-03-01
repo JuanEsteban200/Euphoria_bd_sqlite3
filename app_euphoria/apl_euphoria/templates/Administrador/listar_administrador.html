@@ -1,12 +1,12 @@
 {% extends 'body.html' %}
 {% load static %}
 
-{% block title %}Lista de Administradores - Euphoria{% endblock %}
+{% block title %}Lista de Administrador - Euphoria{% endblock %}
 
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h3 class="card-title mb-0">Administradores</h3>
+    <h3 class="card-title mb-0">Lista - Administrador</h3>
 
     {% if perms.apl_euphoria.add_administrador %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
@@ -31,9 +31,12 @@
           <th> </th>
           <th>Id</th>
           <th>Nombre</th>
-          <th>teléfono</th>
-          <th>Usuario</th>
           <th>correo</th>
+          <th>teléfono</th>
+          <th>Tipo documento</th>
+          <th>Nro documento</th>
+          <th>Usuario</th>
+          <th>Dirección</th>
           <th class="text-center">Acciones</th>
         </tr>
       </thead>
@@ -43,9 +46,21 @@
           <td> </td>
           <td>{{ Administrador.id_administrador}}</td>
           <td>{{ Administrador.nombre }}</td>
-          <td>{{ Administrador.telefono }}</td>
-          <td>{{ Administrador.user.username }}</td>
           <td>{{ Administrador.user.email }}</td>
+          <td>{{ Administrador.telefono }}</td>
+          <td class="text-center">
+                        <span class="badge
+                            {% if Administrador.tipo_documento == 'CC' %}bg-primary
+                            {% elif Administrador.tipo_documento == 'CE' %}bg-info
+                            {% elif Administrador.tipo_documento == 'NIT' %}bg-success
+                            {% elif Administrador.tipo_documento == 'PA' %}bg-warning text-dark
+                            {% endif %}">
+                            {{ Administrador.tipo_documento }}
+                        </span>
+          </td>
+          <td>{{ Administrador.numero_documento }}</td>
+          <td>{{ Administrador.user.username }}</td>
+          <td>{{ Administrador.direccion}}</td>
           <td class="text-center">
             <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
               <i class='fas fa-edit'></i>
@@ -60,15 +75,15 @@
     </table>
   </div>
 </div>
-
 {% endblock %}
-
+username
 {% block extra_scripts %}
 <!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
+ 
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
 <script>
 $(document).ready(function () {
@@ -80,12 +95,71 @@ $(document).ready(function () {
             }
         },
         columnDefs: [
-            { className: 'control', orderable: false, searchable: false, targets: 0 },
-            {
-                responsivePriority: 1,
-                targets: 1 // La última columna (Acciones)
-            }
-        ],
+    // Control responsive
+    {
+        targets: 0,
+        className: 'control',
+        orderable: false,
+        searchable: false,
+        responsivePriority: 0
+    },
+
+    // Id
+    {
+        targets: 1,
+        responsivePriority: 6
+    },
+
+    // ✅ Nombre (nunca ocultar)
+    {
+        targets: 2,
+        responsivePriority: 1
+    },
+
+    // Correo
+    {
+        targets: 3,
+        responsivePriority: 7
+    },
+
+    // Teléfono
+    {
+        targets: 4,
+        responsivePriority: 3
+    },
+
+    // Tipo documento
+    {
+        targets: 5,
+        responsivePriority: 4
+    },
+
+    // Número documento
+    {
+        targets: 6,
+        responsivePriority: 8
+    },
+
+    // Usuario
+    {
+        targets: 7,
+        responsivePriority: 5
+    },
+
+    // Dirección (la más prescindible)
+    {
+        targets: 8,
+        responsivePriority: 9
+    },
+
+    // Acciones (siempre visible)
+    {
+        targets: 9,
+        orderable: false,
+        searchable: false,
+        responsivePriority: 1
+    }
+],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
@@ -141,6 +215,7 @@ $(document).on('click', '.btn-editar', function(e) {
   });
 
 </script>
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 
 {% endblock %}

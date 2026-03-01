@@ -3,6 +3,9 @@
 
 {% block title %}Lista de Categorias - Euphoria{% endblock %}
 
+<link rel="stylesheet" href="{% static 'css/tabla' %}"> 
+
+
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -24,10 +27,10 @@
 
   <div class="card-body">
     <div class="table-responsive">
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive" style="width:100%">
       <thead>
         <tr>
-          <th></th>
+          <th> </th>
           <th>Id</th>
           <th>Nombre</th>
           <th class="descripcion-header">Descripción</th>
@@ -107,6 +110,10 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+
+
+scrollX: false,
+
 $(document).ready(function () {
     // Inicialización de DataTable con configuración responsive mejorada
     $('#tabla-generica').DataTable({

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title mb-0">Vendedores</h3>
+        <h3 class="card-title mb-0">Lista - Vendedores</h3>
 
         {% if perms.apl_euphoria.add_vendedor %}
         <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
@@ -26,23 +26,19 @@
         {% endif %}
     </div>
 
-    <div class="card-body">
         <!-- IMPORTANTE: contenedor responsive -->
-        <div class="table-responsive">
-            <table id="tabla-vendedor"
-                   class="table table-bordered table-striped nowrap"
-                   style="width:100%">
-                <thead>
+  <div class="card-body">
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+      <thead>
                     <tr>
                         <th></th>
                         <th>ID</th>
                         <th>Nombre</th>
-                        <th>Usuario</th>
-                        <th>Tipo Doc.</th>
-                        <th>N° Doc.</th>
-                        <th>Teléfono</th>
-                        <th>Estado</th>
                         <th>Correo</th>
+                        <th>Tipo Doc.</th>
+                        <th>Teléfono</th>
+                        <th>N° Doc.</th>
+                        <th>Usuario</th>
                         <th>Dirección</th>
                         <th class="text-center">Acciones</th>
                     </tr>
@@ -53,13 +49,23 @@
                         <td></td>
                         <td>{{ vendedor.id_vendedor }}</td>
                         <td>{{ vendedor.nombre_completo }}</td>
-                        <td>{{ vendedor.user.username }}</td>
-                        <td>{{ vendedor.tipo_documento }}</td>
-                        <td>{{ vendedor.numero_documento }}</td>
-                        <td>{{ vendedor.telefono }}</td>
-                        <td>{{ vendedor.get_estado_display }}</td>
                         <td>{{ vendedor.user.email }}</td>
-                        <td>{{ vendedor.direccion }}</td>
+
+<td class="text-center">
+  <span class="badge
+    {% if vendedor.tipo_documento == 'CC' %}bg-primary
+    {% elif vendedor.tipo_documento == 'CE' %}bg-info
+    {% elif vendedor.tipo_documento == 'NIT' %}bg-success
+    {% elif vendedor.tipo_documento == 'PA' %}bg-warning text-dark
+    {% endif %}">
+    {{ vendedor.tipo_documento }}
+  </span>
+</td>
+
+<td>{{ vendedor.telefono }}</td>
+<td>{{ vendedor.numero_documento }}</td>
+<td>{{ vendedor.user.username }}</td>
+<td>{{ vendedor.direccion }}</td>
                         <td class="text-center">
                             <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}"
                                class="btn btn-info btn-xs">
@@ -76,68 +82,91 @@
             </table>
         </div>
     </div>
-</div>
 {% endblock %}
 
 
 {% block extra_scripts %}
 <!-- DataTables -->
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
-<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}"/>
-<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+<link rel="stylesheet" href="{% static 'css/crear.css' %}">
     <script>
     $(document).ready(function () {
         // Inicialización general de DataTable
-        $('#tabla-vendedor').DataTable({
-            responsive: {
-                details: {
-                    type: 'column'
-                }
-            },
-            columnDefs: [
-                {
-                    className: 'control',
-                    orderable: false,
-                    searchable: false,
-                    targets: 0
-                },
-                {
-                    responsivePriority: 1,
-                    targets: 1
-                },
-                {
-                    responsivePriority: 2,
-                    targets: [2]
-                },
-                {
-                    responsivePriority: 3,
-                    targets: [6]
-                },
-                {
-                    responsivePriority: 4,
-                    targets: [8]
-                },
-                {
-                    responsivePriority: 5,
-                    targets: [9]
-                },
-                {
-                    responsivePriority: 10001,
-                    targets: [10]
-                },
-                {
-                    orderable: false,
-                    searchable: false,
-                    targets: [0, 10]
-                }
-            ],
+        $('#tabla-generica').DataTable({
+        responsive: {
+            details: {
+                type: 'column',
+                target: 0
+            }
+        },
+        columnDefs: [
+    // Control responsive
+    {
+        targets: 0,
+        className: 'control',
+        orderable: false,
+        searchable: false,
+        responsivePriority: 0
+    },
 
+    // ID
+    {
+        targets: 1,
+        responsivePriority: 6
+    },
+
+    // ✅ Nombre (siempre visible)
+    {
+        targets: 2,
+        responsivePriority: 1
+    },
+
+    // Correo
+    {
+        targets: 3,
+        responsivePriority: 7
+    },
+
+    // Tipo documento
+    {
+        targets: 4,
+        responsivePriority: 3
+    },
+
+    // Teléfono
+    {
+        targets: 5,
+        responsivePriority: 4
+    },
+
+    // Número documento
+    {
+        targets: 6,
+        responsivePriority: 8
+    },
+
+    // Usuario
+    {
+        targets: 7,
+        responsivePriority: 5
+    },
+
+    // Dirección (la más prescindible)
+    {
+        targets: 8,
+        responsivePriority: 9
+    },
+
+    // Acciones (nunca ocultar)
+    {
+        targets: 9,
+        orderable: false,
+        searchable: false,
+        responsivePriority: 1
+    }
+],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
@@ -176,4 +205,6 @@
         {% endif %}
     });
     </script>
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+
 {% endblock %}

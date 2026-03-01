@@ -363,14 +363,14 @@ def usuarios_datatable_json(request):
             </div>
         '''
 
-        data.append([
-            user.id,
-            user.username,
-            user.email,
-            rol_html,
-            estado_html,
-            acciones_html
-        ])
+        data.append({
+    "id": user.id,
+    "usuario": user.username,
+    "correo": user.email,
+    "rol": rol_html,
+    "estado": estado_html,
+    "acciones": acciones_html,
+})
 
     return JsonResponse({
         'draw': draw,

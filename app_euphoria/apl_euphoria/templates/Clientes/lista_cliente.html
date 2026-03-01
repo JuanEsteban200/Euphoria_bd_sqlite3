@@ -6,7 +6,7 @@
 {% block content %}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Clientes</h3>
+            <h3 class="card-title mb-0">Lista - Clientes</h3>
             {% if perms.apl_euphoria.add_cliente %}
                 <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
                     <a href="{% url 'apl_euphoria:exportar_cliente_excel' %}?{{ request.GET.urlencode }}"
@@ -126,21 +126,23 @@
                 <th></th>
                 <th>ID</th>
                 <th>Nombre</th>
-                <th>Tipo de Documento</th>
-                <th>Número de Documento</th>
-                <th>Teléfono</th>
                 <th>Correo</th>
-                <th>Fecha de Registro</th>
+                <th>Teléfono</th>
+                <th>Tipo de Documento</th>
                 <th>Usuario</th>
+                <th>Número de Documento</th>
+                <th>Fecha de Registro</th>
                 <th class="text-center">Acciones</th>
             </tr>
-            </thead>
-            <tbody>
+        </thead>
+        <tbody>
             {% for cliente in clientes %}
                 <tr>
                     <td></td>
                     <td>{{ cliente.id_cliente }}</td>
-                    <td>{{ cliente.user.username }}</td>
+                    <td>{{ cliente.nombre_completo }}</td>
+                    <td>{{ cliente.user.email }}</td>
+                    <td>{{ cliente.numero_telefono }}</td>
                     <td class="text-center">
                         <span class="badge
                             {% if cliente.Tipo_documento == 'CC' %}bg-primary
@@ -151,11 +153,9 @@
                             {{ cliente.Tipo_documento }}
                         </span>
                     </td>
+                    <td>{{ cliente.user.username }}</td>
                     <td>{{ cliente.numero_documento }}</td>
-                    <td>{{ cliente.numero_telefono }}</td>
-                    <td>{{ cliente.user.email }}</td>
                     <td>{{ cliente.fecha_registro|date:"d/m/Y" }}</td>
-                    <td>{{ cliente.nombre_completo }}</td>
                     <td class="text-center">
                         <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"
                            class="btn btn-info btn-xs btn-editar"
@@ -192,17 +192,71 @@
                     }
                 },
                 columnDefs: [
-                    {
-                        className: 'control',
-                        orderable: false,
-                        targets: 0
-                    },
-                    {
-                        responsivePriority: 1,
-                        targets: -1
-                    },
-                    {orderable: false, searchable: false, targets: [9]}
-                ],
+    // Control responsive
+    {
+        targets: 0,
+        className: 'control',
+        orderable: false,
+        searchable: false,
+        responsivePriority: 0
+    },
+
+    // ID (no tan importante)
+    {
+        targets: 1,
+        responsivePriority: 6
+    },
+
+    // ✅ Nombre (SIEMPRE visible)
+    {
+        targets: 2,
+        responsivePriority: 1
+    },
+
+    // Correo
+    {
+        targets: 3,
+        responsivePriority: 7
+    },
+
+    // Teléfono
+    {
+        targets: 4,
+        responsivePriority: 4
+    },
+
+    // Tipo de Documento
+    {
+        targets: 5,
+        responsivePriority: 3
+    },
+
+    // Usuario
+    {
+        targets: 6,
+        responsivePriority: 8
+    },
+
+    // Número de Documento
+    {
+        targets: 7,
+        responsivePriority: 9
+    },
+
+    // Fecha de Registro
+    {
+        targets: 8,
+        responsivePriority: 10
+    },
+
+    // Acciones (nunca ocultar)
+    {
+        targets: 9,
+        orderable: false,
+        searchable: false,
+        responsivePriority: 1
+    }
+],
                 autoWidth: false,
                 dom: '<"top"lf>rt<"bottom"ip><"clear">',
                 lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
