@@ -914,6 +914,7 @@ class VentaDeleteView(LoginRequiredMixin, DeleteView):
 # ============================================================================
 # FUNCIÓN PARA DEVOLVER DATOS DEL PEDIDO WEB EN JSON (PARA EL MODAL)
 # ============================================================================
+@login_required
 def pedido_json(request, pedido_id):
     """
     Vista que devuelve los datos de un pedido web (PedidoCarrito) en formato JSON
@@ -1104,3 +1105,4 @@ def crear_pago_desde_pedido(pedido, request=None):
             messages.error(request, f'Error al crear registro de pago desde pedido: {e}')
         print(f"Error creando pago desde pedido: {e}")
         return None
+

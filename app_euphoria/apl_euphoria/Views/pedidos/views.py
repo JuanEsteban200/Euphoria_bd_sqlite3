@@ -1,6 +1,7 @@
 # apl_euphoria/Views/pedidos/views.py
 from django.views.generic import ListView, UpdateView, DeleteView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from django.urls import reverse_lazy
@@ -54,6 +55,7 @@ class DecimalEncoder(DjangoJSONEncoder):
 # ==================================================================
 # VERIFICAR STOCK — endpoint AJAX
 # ==================================================================
+@login_required
 def verificar_stock_pedido(request, pk):
     """
     Verifica si todos los productos del pedido tienen stock suficiente.
@@ -116,6 +118,7 @@ def verificar_stock_pedido(request, pk):
 # ==================================================================
 # ⭐ NUEVO: ELIMINAR PRODUCTOS SIN STOCK Y APROBAR — Opción B
 # ==================================================================
+@login_required
 def eliminar_productos_sin_stock(request, pk):
     """
     Opción B: elimina los detalles del pedido cuyos productos no tienen
@@ -930,3 +933,4 @@ class PedidoJSONView(LoginRequiredMixin, View):
         }
 
         return JsonResponse({'pedido': pedido_completo, 'detalles': detalles}, encoder=DecimalEncoder)
+
