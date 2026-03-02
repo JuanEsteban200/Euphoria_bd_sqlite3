@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 from django.views.generic import ListView
 from apl_euphoria.models import Respaldo
-from apl_euphoria.forms import SubirRespaldoForm, RestaurarRespaldoForm
+from .forms import SubirRespaldoForm, RestaurarRespaldoForm
 from apl_euphoria.backup_utils import (
     RespaldoManager,
     RespaldoValidator,
@@ -687,7 +687,6 @@ def limpiar_respaldos_manual(request):
 @login_required
 def subir_respaldo(request):
     """Vista para subir un archivo de respaldo existente - REQUIERE CONTRASEÑA PARA DESENCRIPTAR"""
-    from apl_euphoria.forms import SubirRespaldoForm
     from apl_euphoria.encryption_system import RespaldoEncryptionSystem, validate_upload_password
 
     # Verificar permisos

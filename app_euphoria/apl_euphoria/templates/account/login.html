@@ -81,6 +81,9 @@
                                     required
                             />
                             <span class="placeholder">Contraseña</span>
+                            <button type="button" class="toggle-password" data-target="password" tabindex="-1" aria-label="Mostrar contraseña">
+                                <i class="fas fa-eye"></i>
+                            </button>
                         </div>
 
                         <div id="captcha-container" class="captcha-box p-2">
@@ -186,6 +189,9 @@
                                         required
                                 />
                                 <span class="placeholder">Contraseña</span>
+                                <button type="button" class="toggle-password" data-target="password-register" tabindex="-1" aria-label="Mostrar contraseña">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                                 <small class="input-hint">Mínimo 8 caracteres</small>
                             </div>
 
@@ -202,6 +208,9 @@
                                         required
                                 />
                                 <span class="placeholder">Confirma</span>
+                                <button type="button" class="toggle-password" data-target="password-confirm" tabindex="-1" aria-label="Mostrar contraseña">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                             </div>
 
                             <div class="terms-container">
@@ -346,9 +355,30 @@
                     }
                 });
             }
-        });
 
-        // Función para mostrar/ocultar contraseña
+            // ── Mostrar / ocultar contraseña ──
+            document.querySelectorAll('.toggle-password').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var targetId = this.getAttribute('data-target');
+                    var input = document.getElementById(targetId);
+                    var icon = this.querySelector('i');
+                    if (!input) return;
+
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                        this.setAttribute('aria-label', 'Ocultar contraseña');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                        this.setAttribute('aria-label', 'Mostrar contraseña');
+                    }
+                });
+            });
+
+        });
     </script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </body>

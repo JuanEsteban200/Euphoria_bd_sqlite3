@@ -334,7 +334,7 @@
      JAVASCRIPT
 ══════════════════════════════════════════════════════════ -->
 <script>
-  const STORAGE_KEY = 'euphoria_admin_chat_history';
+  const STORAGE_KEY = 'euphoria_admin_chat_{{ request.user.id }}';
 
   // ── Cargar historial desde sessionStorage ──────────────────
   function cargarHistorial() {

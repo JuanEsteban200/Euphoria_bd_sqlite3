@@ -1,22 +1,26 @@
 import json
+import logging
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.db import transaction
 from django.db.models import Q, Sum, Count
 from django.utils import timezone
 from dal import autocomplete
 from apl_euphoria.models import PagoNuevo, Venta, Cliente, EstadoPago, metodoPago, ConfirmacionPago
-from apl_euphoria.forms import PagoForm, ActualizarEstadoPagoForm
+from .forms import PagoForm, ActualizarEstadoPagoForm
 from apl_euphoria.Views.ventas.views import generar_nombre_random
+
+logger = logging.getLogger(__name__)
+
 # Vista para listar pagos CON FILTROS COMPLETOS Y TIPO VENTA
-class PagoListView(ListView):
+class PagoListView(LoginRequiredMixin, ListView):
     model = PagoNuevo
     template_name = 'Pagos/listar_pago.html'
     context_object_name = 'pagos'
@@ -176,7 +180,7 @@ class PagoListView(ListView):
 
 
 # Vista para crear pagos
-class PagoCreateView(CreateView):
+class PagoCreateView(LoginRequiredMixin, CreateView):
     model = PagoNuevo
     template_name = 'Pagos/crear.html'
     form_class = PagoForm
@@ -229,7 +233,7 @@ class ClienteAutocomplete(autocomplete.Select2QuerySetView):
 
 
 # Vista para editar pagos
-class PagoUpdateView(UpdateView):
+class PagoUpdateView(LoginRequiredMixin, UpdateView):
     model = PagoNuevo
     template_name = 'Pagos/editar.html'
     form_class = ActualizarEstadoPagoForm
@@ -241,7 +245,7 @@ class PagoUpdateView(UpdateView):
 
 
 # Vista para eliminar pagos (solo si están pendientes)
-class PagoDeleteView(DeleteView):
+class PagoDeleteView(LoginRequiredMixin, DeleteView):
     model = PagoNuevo
     template_name = 'Pagos/eliminar.html'
     success_url = reverse_lazy('apl_euphoria:pago_lista')
@@ -262,7 +266,7 @@ class PagoDeleteView(DeleteView):
 
 
 # Vista AJAX para confirmar pagos rápidos
-@csrf_exempt
+@login_required
 @require_http_methods(["POST"])
 def confirmar_pago_ajax(request):
     try:
@@ -307,6 +311,7 @@ def confirmar_pago_ajax(request):
 
 
 # Vista para mostrar detalle de un pago
+@login_required
 def detalle_pago(request, pago_id):
     pago = get_object_or_404(PagoNuevo, id_pago=pago_id)
     return render(request, 'Pagos/detalle_pago.html', {
@@ -316,6 +321,7 @@ def detalle_pago(request, pago_id):
 
 
 # Vista para mostrar historial de pagos de una venta
+@login_required
 def lista_pagos(request, venta_id=None):
     if venta_id:
         venta = get_object_or_404(Venta, id_venta=venta_id)

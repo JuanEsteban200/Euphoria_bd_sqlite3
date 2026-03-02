@@ -1,14 +1,12 @@
-from django.views.decorators.csrf import csrf_exempt
+import logging
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.contrib import messages
-from django.views.generic import ListView
 from apl_euphoria.models import Compra, Producto, Proveedor, Administrador
 from dal import autocomplete
-from apl_euphoria.forms import CompraForm
+from .forms import CompraForm
 from django.http import JsonResponse, HttpResponseRedirect
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy, reverse
 from datetime import datetime, timedelta
 from django.utils import timezone
@@ -16,8 +14,9 @@ from apl_euphoria.mixins import PermissionRedirectMixin
 from django.db import transaction
 import json
 from decimal import Decimal
-from django.shortcuts import redirect
 from django.db.models import Q
+
+logger = logging.getLogger(__name__)
 
 
 class DecimalEncoder(json.JSONEncoder):
@@ -89,9 +88,6 @@ class CompraListView(PermissionRedirectMixin, ListView):
         except ValueError:
             return 8
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -138,25 +134,19 @@ class CompraListView(PermissionRedirectMixin, ListView):
 def _productos_json_context():
     """Helper: devuelve lista de productos serializados para el modal."""
     try:
-        productos = list(Producto.objects.all().values(
-            'id_producto', 'nombre', 'precio', 'cantidades'
-        ))
-        print(f"✅ _productos_json_context: {len(productos)} productos encontrados")
-        resultado = []
-        for p in productos:
-            resultado.append({
+        productos = list(Producto.objects.all().values('id_producto', 'nombre', 'precio', 'cantidades'))
+        resultado = [
+            {
                 'id_producto': p['id_producto'],
                 'nombre':      p['nombre'],
                 'precio':      float(p['precio']) if p['precio'] else 0,
                 'cantidades':  p['cantidades'] if p['cantidades'] else 0,
-            })
-        json_str = json.dumps(resultado)
-        print(f"✅ JSON generado correctamente, longitud: {len(json_str)} chars")
-        return json_str
+            }
+            for p in productos
+        ]
+        return json.dumps(resultado)
     except Exception as e:
-        import traceback
-        print(f"❌ ERROR en _productos_json_context: {e}")
-        traceback.print_exc()
+        logger.exception("Error en _productos_json_context: %s", e)
         return json.dumps([])
 
 
@@ -167,9 +157,6 @@ class CompraCreateView(PermissionRedirectMixin, CreateView):
     permission_required = 'apl_euphoria.add_compra'
     raise_exception = True
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -295,9 +282,6 @@ class CompraUpdateView(PermissionRedirectMixin, UpdateView):
     permission_required = 'apl_euphoria.change_compra'
     raise_exception = True
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -408,9 +392,6 @@ class CompraDeleteView(PermissionRedirectMixin, DeleteView):
         url = reverse('apl_euphoria:compra_lista') + '?action=deleted'
         return HttpResponseRedirect(url)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

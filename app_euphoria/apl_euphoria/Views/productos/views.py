@@ -1,15 +1,13 @@
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.views.decorators.cache import never_cache
-from django.shortcuts import redirect,render, get_object_or_404
+from django.shortcuts import redirect, render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura, AjusteInventario
 from dal import autocomplete
-from apl_euphoria.forms import ProductoForm, ProductoVendedorForm, AjusteInventarioForm
+from .forms import ProductoForm, ProductoVendedorForm, AjusteInventarioForm
 from django.contrib import messages
 from django.http import JsonResponse, FileResponse, Http404
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
 from django.urls import reverse_lazy
 from django.db.models import Exists, OuterRef, Q
 from django.db.models.deletion import ProtectedError
@@ -17,11 +15,14 @@ from datetime import datetime
 from django.core.exceptions import ValidationError
 from apl_euphoria.image_utils import verify_image_token, generate_image_token, get_secure_image_url
 import os
+import logging
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 # Vista para listar productos CON FILTROS CORREGIDOS
-class ProductoListView(ListView):
+class ProductoListView(LoginRequiredMixin, ListView):
     model = Producto
     template_name = "Productos/lista_productos.html"
     context_object_name = 'productos'
@@ -37,71 +38,41 @@ class ProductoListView(ListView):
             tiene_promociones=Exists(Promocion.objects.filter(producto=OuterRef('pk')))
         )
 
-        # APLICAR FILTROS CORREGIDOS - USANDO LOS NOMBRES CORRECTOS DE LOS CAMPOS
+        # APLICAR FILTROS - USANDO LOS NOMBRES CORRECTOS DE LOS CAMPOS
         estado = self.request.GET.get('estado', '').strip()
         categoria = self.request.GET.get('categoria', '').strip()
         marca = self.request.GET.get('marca', '').strip()
         stock_bajo = self.request.GET.get('stock_bajo', '').strip()
 
-        # Debug: imprimir los valores de los filtros
-        print(f"Filtros recibidos - Estado: {estado}, Categoría: {categoria}, Marca: {marca}, Stock: {stock_bajo}")
-
         # Filtro por estado
         if estado:
             queryset = queryset.filter(estado=estado)
-            print(f"Filtrando por estado: {estado}")
 
-        # Filtro por categoría (CORREGIDO - usando el campo correcto 'categoria')
+        # Filtro por categoría
         if categoria:
             try:
                 categoria_id = int(categoria)
                 queryset = queryset.filter(categoria_id=categoria_id)
-                print(f"Filtrando por categoría ID: {categoria_id}")
-                # Debug: verificar si hay productos con esta categoría
-                productos_filtrados = queryset.count()
-                print(f"Productos encontrados después de filtrar por categoría: {productos_filtrados}")
-
-                # Debug adicional: mostrar los productos filtrados
-                productos_lista = list(queryset.values('id_producto', 'nombre', 'categoria_id'))
-                print(f"Productos filtrados: {productos_lista}")
-
             except (ValueError, TypeError):
-                # Si no es un ID válido, ignorar el filtro
-                print("ID de categoría inválido")
                 pass
 
-        # Filtro por marca (CORREGIDO - usando el campo correcto 'marca')
+        # Filtro por marca
         if marca:
             try:
                 marca_id = int(marca)
                 queryset = queryset.filter(marca_id=marca_id)
-                print(f"Filtrando por marca ID: {marca_id}")
-                # Debug: verificar si hay productos con esta marca
-                productos_filtrados = queryset.count()
-                print(f"Productos encontrados después de filtrar por marca: {productos_filtrados}")
-
-                # Debug adicional: mostrar los productos filtrados
-                productos_lista = list(queryset.values('id_producto', 'nombre', 'marca_id'))
-                print(f"Productos filtrados: {productos_lista}")
-
             except (ValueError, TypeError):
-                # Si no es un ID válido, ignorar el filtro
-                print("ID de marca inválido")
                 pass
 
-        # Filtro por stock bajo
+        # Filtro por stock
         if stock_bajo:
             if stock_bajo == 'bajo':
                 queryset = queryset.filter(cantidades__lte=10)
-                print("Filtrando por stock bajo (≤10)")
             elif stock_bajo == 'medio':
                 queryset = queryset.filter(cantidades__gt=10, cantidades__lte=30)
-                print("Filtrando por stock medio (11-30)")
             elif stock_bajo == 'alto':
                 queryset = queryset.filter(cantidades__gt=30)
-                print("Filtrando por stock alto (>30)")
 
-        print(f"Total de productos después de aplicar filtros: {queryset.count()}")
         return queryset
 
     def get_context_data(self, **kwargs):
@@ -112,12 +83,6 @@ class ProductoListView(ListView):
         context['categorias'] = CategoriaProducto.objects.all()
         context['marcas'] = MarcaCosmetico.objects.all()
 
-        # Debug: imprimir categorías y marcas disponibles (CORREGIDO - usando los nombres correctos de campos)
-        categorias_disponibles = list(context['categorias'].values('id_categoria', 'nombre'))
-        marcas_disponibles = list(context['marcas'].values('id_marca', 'nombre'))
-        print(f"Categorías disponibles: {categorias_disponibles}")
-        print(f"Marcas disponibles: {marcas_disponibles}")
-
         # Pasar valores actuales de filtros al contexto
         context['filtros_actuales'] = {
             'estado': self.request.GET.get('estado', ''),
@@ -125,15 +90,8 @@ class ProductoListView(ListView):
             'marca': self.request.GET.get('marca', ''),
             'stock_bajo': self.request.GET.get('stock_bajo', ''),
         }
-
-        # Debug: imprimir filtros actuales
-        print(f"Filtros actuales en contexto: {context['filtros_actuales']}")
-
         return context
 
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
 
 
 def pagina_ventas(request):
@@ -173,7 +131,7 @@ def pagina_nosotros(request):
     return render(request, "Pagina_Ventas/nosotros.html")
 
 # crear producto
-class ProductoCreateView(CreateView):
+class ProductoCreateView(LoginRequiredMixin, CreateView):
     model = Producto
     form_class = ProductoForm
     template_name = "Productos/crear.html"
@@ -210,14 +168,9 @@ class ProductoCreateView(CreateView):
             )
         return super().form_invalid(form)
 
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Crear Producto'
-        # Indicar si es vendedor para mostrar nota en template
         try:
             from customlogin.models import UserRole
             user_role = UserRole.objects.filter(user=self.request.user).first()
@@ -226,16 +179,6 @@ class ProductoCreateView(CreateView):
             context['es_vendedor'] = False
         return context
 
-    def crear_producto(request):
-        if request.method == 'POST':
-            form = ProductoForm(request.POST, request.FILES)
-            if form.is_valid():
-                form.save()
-                messages.success(request, 'Producto creado exitosamente.')
-                return redirect('apl_euphoria:producto_lista')
-        else:
-            form = ProductoForm()
-        return render(request, 'apl_euphoria/crear.html', {'form': form})
 
 
 class CategoriaAutocomplete(autocomplete.Select2QuerySetView):
@@ -254,7 +197,7 @@ class MarcaAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class ProductoUpdateView(UpdateView):
+class ProductoUpdateView(LoginRequiredMixin, UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
     form_class = ProductoForm
@@ -281,14 +224,8 @@ class ProductoUpdateView(UpdateView):
         return kwargs
 
     def form_valid(self, form):
-        # No permitir cambios en cantidades desde el formulario de edición
-        if 'cantidades' in form.changed_data:
-            form.instance.cantidades = self.get_object().cantidades
-            messages.warning(
-                self.request,
-                '⚠️ El campo cantidad no puede modificarse desde aquí. Usa "Ajustar Inventario" para cambiar el stock.'
-            )
-        # Proteger precio si es vendedor
+        # El campo cantidades está disabled en modo edición → clean_cantidades preserva el valor original
+        # Solo proteger precio si el usuario es vendedor
         if self._es_vendedor() and 'precio' in form.changed_data:
             form.instance.precio = self.get_object().precio
         messages.success(self.request, '¡Producto editado con éxito!')
@@ -304,27 +241,12 @@ class ProductoUpdateView(UpdateView):
             )
         return super().form_invalid(form)
 
-    def dispatch(self, request, *args, **kwargs):
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Editar Producto'
         context['es_vendedor'] = self._es_vendedor()
         return context
 
-    def editar_producto(request, id_producto):
-        producto = get_object_or_404(Producto, id_producto=id_producto)
-        if request.method == 'POST':
-            form = ProductoForm(request.POST, request.FILES, instance=producto)
-            if form.is_valid():
-                form.save()
-                messages.success(request, 'Producto actualizado exitosamente.')
-                return redirect('apl_euphoria:producto_lista')
-        else:
-            form = ProductoForm(instance=producto)
-        return render(request, 'apl_euphoria/editar.html', {'form': form})
 
 
 class ProductoDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
@@ -393,11 +315,10 @@ def producto_detalle_json(request, id_producto):
                 from django.urls import reverse
                 imagen_url = request.build_absolute_uri(reverse('apl_euphoria:secure_image', kwargs={'token': token}))
             except Exception as e:
-                print(f"Error generando URL de imagen: {e}")
-                # Intentar usar URL estática como fallback
+                logger.warning("Error generando URL de imagen: %s", e)
                 try:
                     imagen_url = request.build_absolute_uri(producto.imagen.url)
-                except:
+                except Exception:
                     imagen_url = ''
 
         data = {
@@ -418,11 +339,8 @@ def producto_detalle_json(request, id_producto):
             'error': 'Producto no encontrado'
         }, status=404)
     except Exception as e:
-        print(f"Error en producto_detalle_json: {e}")
-        return JsonResponse({
-            'success': False,
-            'error': 'Error al cargar el producto'
-        }, status=500)
+        logger.exception("Error en producto_detalle_json: %s", e)
+        return JsonResponse({'success': False, 'error': 'Error al cargar el producto'}, status=500)
 
 
 

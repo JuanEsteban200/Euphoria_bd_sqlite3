@@ -3,7 +3,9 @@
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import ListView
 from django.contrib import messages
-from django.http import HttpResponse  # <-- agregado
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponse
 from django.db.models import Q, Sum
 from datetime import datetime
 from django.utils import timezone
@@ -23,7 +25,7 @@ logger = logging.getLogger(__name__)
 # VISTA DE FACTURA LISTVIEW
 # ============================================================================
 
-class FacturaListView(ListView):
+class FacturaListView(LoginRequiredMixin, ListView):
     model = Factura
     template_name = "Facturas/listar_facturas.html"
     context_object_name = 'facturas'
@@ -280,6 +282,7 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
 # VISTAS PARA REENVIAR - MODIFICADA
 # ============================================================================
 
+@login_required
 def reenviar_factura_email(request, id_factura):
     """
     Reenviar factura por email al cliente como CORREO NUEVO INDEPENDENTE
@@ -310,6 +313,7 @@ def reenviar_factura_email(request, id_factura):
 # VISTAS PARA DESCARGAR Y REENVIAR
 # ============================================================================
 
+@login_required
 def descargar_factura_pdf(request, id_factura):
     """
     Descargar factura en PDF - Redirige a la función correspondiente
@@ -350,6 +354,7 @@ def reenviar_factura_email(request, id_factura):
     return redirect('apl_euphoria:factura_lista')
 
 
+@login_required
 def factura_preview(request, id_factura):
     """Retorna el HTML de la factura para mostrar en modal (preview)."""
     try:

@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, get_object_or_404
 from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, Cliente, Factura
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
-from apl_euphoria.forms import VentaForm, DetalleVentaForm
+from .forms import VentaForm, DetalleVentaForm, DetalleVentaFormSet
 from django.contrib import messages
 from django.forms import inlineformset_factory
 from django.core.serializers.json import DjangoJSONEncoder
@@ -115,37 +116,26 @@ def generar_factura_automatica(venta, request=None):
         # Refrescar desde BD
         venta.refresh_from_db()
         total_venta = venta.total
-        print(f"💰 Total en BD: {total_venta}")
 
-        # 🔥 CORRECCIÓN: Si el total es 0, calcular desde detalles
+        # Si el total es 0, calcular desde detalles
         if total_venta <= 0:
-            print(f"⚠️ Total es 0, calculando desde detalles...")
             from apl_euphoria.models import DetalleVenta
             detalles = DetalleVenta.objects.filter(venta=venta)
             total_calculado = Decimal('0.00')
             for d in detalles:
                 total_calculado += d.subtotal
-                print(f"  - Producto: {d.producto.nombre}, Subtotal: {d.subtotal}")
-
             if total_calculado > 0:
                 total_venta = total_calculado
-                print(f"✅ Total calculado desde detalles: {total_venta}")
-                # Actualizar la venta
                 venta.total = total_venta
                 venta.save()
-                print(f"✅ Venta actualizada con total: {venta.total}")
 
         # Evitar duplicados
         factura_existente = Factura.objects.filter(venta=venta).first()
         if factura_existente:
-            print(f"⚠️ Factura ya existe: {factura_existente.numero_factura} con total {factura_existente.total}")
-            # 🔥 CORRECCIÓN: Si la factura existente tiene total 0 pero la venta tiene total > 0, corregirla
             if factura_existente.total == 0 and total_venta > 0:
-                print(f"⚠️ Corrigiendo factura existente de 0 a {total_venta}")
                 factura_existente.total = total_venta
                 factura_existente.subtotal = total_venta
                 factura_existente.save()
-                print(f"✅ Factura corregida: {factura_existente.numero_factura} - Total: {factura_existente.total}")
             return factura_existente
 
         # Obtener datos del cliente
@@ -168,8 +158,6 @@ def generar_factura_automatica(venta, request=None):
         else:
             numero = "FACT-0001"
 
-        print(f"📄 Creando factura {numero} con total: {total_venta}")
-
         # Crear factura
         factura = Factura.objects.create(
             venta=venta,
@@ -184,21 +172,17 @@ def generar_factura_automatica(venta, request=None):
             estado='completada'
         )
 
-        print(f"✅ FACTURA {numero} CREADA - Total: {factura.total}")
-
         if request:
             messages.info(request, f'Factura {numero} generada con total ${total_venta}')
 
         return factura
 
     except Exception as e:
-        print(f"❌ ERROR EN generar_factura_automatica: {e}")
-        import traceback
-        traceback.print_exc()
+        logger.exception("Error en generar_factura_automatica: %s", e)
         return None
 
 
-class VentaListView(ListView):
+class VentaListView(LoginRequiredMixin, ListView):
     model = Venta
     template_name = "Ventas/lista_ventas.html"
     context_object_name = 'ventas'
@@ -361,7 +345,7 @@ class VentaListView(ListView):
         return context
 
 
-class VentaCreateView(CreateView):
+class VentaCreateView(LoginRequiredMixin, CreateView):
     model = Venta
     form_class = VentaForm
     template_name = "Ventas/crear.html"
@@ -680,7 +664,7 @@ class VentaCreateView(CreateView):
             return self.form_invalid(form)
 
 
-class VentaUpdateView(UpdateView):
+class VentaUpdateView(LoginRequiredMixin, UpdateView):
     model = Venta
     form_class = VentaForm
     template_name = "Ventas/editar.html"
@@ -883,7 +867,7 @@ class VentaUpdateView(UpdateView):
         return super().form_invalid(form)
 
 
-class VentaDeleteView(DeleteView):
+class VentaDeleteView(LoginRequiredMixin, DeleteView):
     model = Venta
     template_name = "Ventas/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:venta_lista')

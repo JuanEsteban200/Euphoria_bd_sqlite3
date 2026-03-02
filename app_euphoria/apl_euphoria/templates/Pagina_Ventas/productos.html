@@ -86,7 +86,7 @@ productos.hmtl
 
             <div class="filter-item filter-action">
                 <label class="form-label invisible">Acción</label>
-                <a href="{% url 'productos' %}" class="btn btn-view w-100">Limpiar</a>
+                <a href="{% url 'productos' %}" class="btn btn-limpiar-filtros w-100">Limpiar</a>
             </div>
 
             <div class="filters-count">
@@ -210,6 +210,32 @@ productos.hmtl
 
 <!-- Estilos específicos de productos (sin afectar header) -->
 <style>
+
+    /* Botón "Limpiar" (filtros): mismo color que el header (usa variable si existe) */
+    .btn-limpiar-filtros{
+        --header-accent: var(--header-color, var(--primary, #A66DD4FF));
+        background: var(--header-accent);
+        border: 1px solid color-mix(in srgb, var(--header-accent), #000 12%);
+        color: #fff;
+        font-weight: 600;
+
+        /* NUEVO: más pequeño (menos alto) */
+        padding: 0.3rem 0.65rem;
+        line-height: 1.1;
+        min-height: 34px; /* antes se sentía como ~38px */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-limpiar-filtros:hover{
+        background: color-mix(in srgb, var(--header-accent), #000 10%);
+        border-color: color-mix(in srgb, var(--header-accent), #000 18%);
+        color: #fff;
+    }
+    .btn-limpiar-filtros:focus-visible{
+        outline: 3px solid color-mix(in srgb, var(--header-accent), #fff 55%);
+        outline-offset: 2px;
+    }
 
     /* Fondo para la página de productos (aplica porque document.body.classList.add('productos-page') en la plantilla) */
     body.productos-page {
@@ -1784,3 +1810,5 @@ productos.hmtl
 
 </script>
 {% include 'Secciones/footerpag.html' %}
+
+

@@ -387,13 +387,13 @@
     'use strict';
 
     /* ── Constantes ── */
-    var STORAGE_KEY  = 'eup_chat_v2';
+    var STORAGE_KEY  = 'eup_superuser_chat_{{ request.user.id }}';
     var MAX_MENSAJES = 60;
     var URL_IA       = '/ia/ayuda/';
-    var TAB_ACTIVO   = 'eup_tab_v2';
+    var TAB_ACTIVO   = 'eup_tab_superuser_{{ request.user.id }}';
 
     /* ── Estado ── */
-    let tabActual = localStorage.getItem(TAB_ACTIVO) || 'chat';
+    let tabActual = sessionStorage.getItem(TAB_ACTIVO) || 'chat';
     let ventanaAbierta = false;
 
     /* ── Elementos DOM ── */
@@ -404,11 +404,11 @@
     const badge    = () => document.getElementById('eup-badge');
 
     /* ════════════════════════════════════════════
-       HISTORIAL PERSISTENTE (localStorage)
+       HISTORIAL PERSISTENTE (sessionStorage — aislado por rol/usuario)
     ════════════════════════════════════════════ */
     function cargarHistorial() {
         try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
         } catch { return []; }
     }
 
@@ -416,7 +416,7 @@
         try {
             // Mantener solo los últimos MAX_MENSAJES
             const recortado = msgs.slice(-MAX_MENSAJES);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(recortado));
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(recortado));
         } catch {}
     }
 
@@ -464,7 +464,7 @@
     ════════════════════════════════════════════ */
     window.eupTabSwitch = function (tab) {
         tabActual = tab;
-        localStorage.setItem(TAB_ACTIVO, tab);
+        sessionStorage.setItem(TAB_ACTIVO, tab);
 
         const tabChat     = document.getElementById('tab-chat');
         const tabConsult  = document.getElementById('tab-consultas');
@@ -605,7 +605,7 @@
     };
 
     window.eupLimpiarConfirmado = function () {
-        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
         renderizarTodo();
         mostrarToast('✅ Historial eliminado correctamente');
     };

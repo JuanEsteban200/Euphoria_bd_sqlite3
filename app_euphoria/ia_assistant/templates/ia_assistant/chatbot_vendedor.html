@@ -135,6 +135,20 @@
             </button>
           </div>
 
+          <!-- VENDEDORES — BLOQUEADO -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1 mt-2">🚫 Vendedores</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Contar vendedores
+            </button>
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Listar vendedores
+            </button>
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Ranking de vendedores
+            </button>
+          </div>
+
         </div>
       </div>
     </div><!-- /col-lg-3 -->
@@ -266,6 +280,23 @@
     border-color: var(--color-vendedor) !important;
   }
 
+  /* ── Botones bloqueados (solo administrador) ── */
+  .acceso-bloqueado {
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0.75;
+    cursor: not-allowed;
+    transition: opacity .15s;
+  }
+  .acceso-bloqueado:hover {
+    opacity: 1;
+    background: #fff0f0 !important;
+  }
+
   /* ── Scroll chat ── */
   #chat-body { scroll-behavior: smooth; }
 
@@ -280,7 +311,7 @@
      JAVASCRIPT
 ══════════════════════════════════════════════════════════ -->
 <script>
-  const STORAGE_KEY = 'euphoria_vendedor_chat_history';
+  const STORAGE_KEY = 'euphoria_vendedor_chat_{{ request.user.id }}';
 
   function cargarHistorial() {
     try {
@@ -308,6 +339,28 @@
     if (guardar) guardarMensaje(tipo, texto);
   }
 
+  // Palabras clave de vendedores que están bloqueadas para este rol
+  const _PALABRAS_BLOQUEADAS_VENDEDOR = [
+    'ranking vendedor', 'ranking de vendedor',
+    'lista vendedor', 'listar vendedor', 'lista de vendedor',
+    'ver vendedor', 'mostrar vendedor',
+    'cuantos vendedores', 'total vendedores', 'total de vendedores',
+    'numero de vendedores', 'los vendedores', 'mis vendedores',
+    'vendedores registrados', 'vendedores del sistema', 'vendedores activos',
+    'contar vendedores', 'cuántos vendedores',
+  ];
+
+  function _esBloqueadoVendedor(texto) {
+    const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return _PALABRAS_BLOQUEADAS_VENDEDOR.some(p => t.includes(p));
+  }
+
+  const _MSG_BLOQUEADO_HTML =
+    '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
+    'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
+    'está restringida exclusivamente al rol de Administrador.<br><br>' +
+    'Si necesitas esta información, contacta a tu administrador del sistema.';
+
   function enviarPregunta(textoPredefinido) {
     const input = document.getElementById('chat-input');
     const texto = textoPredefinido || input.value.trim();
@@ -315,6 +368,12 @@
 
     agregarBurbuja('user', texto);
     input.value = '';
+
+    // Bloqueo client-side para consultas sobre vendedores
+    if (_esBloqueadoVendedor(texto)) {
+      agregarBurbuja('bot', _MSG_BLOQUEADO_HTML);
+      return;
+    }
 
     const body = document.getElementById('chat-body');
     const loading = document.createElement('div');
@@ -328,7 +387,7 @@
     btn.disabled = true;
     btn.textContent = '…';
 
-    fetch(`/ia/ayuda/?pregunta=${encodeURIComponent(texto)}`)
+    fetch(`/ia/ayuda-vendedor/?pregunta=${encodeURIComponent(texto)}`)
       .then(res => res.json())
       .then(data => {
         loading.remove();
@@ -368,6 +427,19 @@
         e.preventDefault();
         const pregunta = el.getAttribute('data-q');
         if (pregunta) enviarPregunta(pregunta);
+      });
+    });
+
+    // Botones bloqueados — muestran mensaje de restricción directamente en el chat
+    document.querySelectorAll('.acceso-bloqueado').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const msgBloqueado =
+          '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
+          'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
+          'está restringida exclusivamente al rol de Administrador.<br><br>' +
+          'Si necesitas esta información, contacta a tu administrador del sistema.';
+        agregarBurbuja('bot', msgBloqueado);
       });
     });
 

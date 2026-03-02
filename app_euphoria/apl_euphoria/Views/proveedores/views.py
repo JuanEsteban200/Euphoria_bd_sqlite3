@@ -1,14 +1,11 @@
 # Importación de módulos necesarios de Django
-from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import render, redirect
 from apl_euphoria.models import Proveedor, CategoriaProducto
-from apl_euphoria.forms import ProveedorForm
+from .forms import ProveedorForm
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponseRedirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
-from django.forms import ModelForm
 from django.db.models import Q
 from apl_euphoria.mixins import PermissionRedirectMixin
 
@@ -41,14 +38,12 @@ class ProveedorListView(PermissionRedirectMixin, ListView):
 
         # Aplicar búsqueda general (empresa, NIT o representante)
         if buscar:
-            busq = (
-                    Q(nombre_Empresa__icontains=buscar) |
-                    Q(Nit__icontains=buscar) |
-                    Q(representante__icontains=buscar) |
-                    Q(telefono__icontains=buscar)
-
+            qs = qs.filter(
+                Q(nombre_Empresa__icontains=buscar) |
+                Q(Nit__icontains=buscar) |
+                Q(representante__icontains=buscar) |
+                Q(telefono__icontains=buscar)
             )
-            qs = qs.filter(busq)
 
         return qs.order_by('-id_proveedor')
 
@@ -56,21 +51,12 @@ class ProveedorListView(PermissionRedirectMixin, ListView):
         """Método para agregar contexto adicional al template"""
         context = super().get_context_data(**kwargs)
         context['titulo'] = 'Lista de Proveedores'
-        context['Proveedor'] = 'Proveedor'
-
-        # Obtener lista de ciudades únicas para el filtro
         context['ciudades'] = Proveedor.objects.values_list('ciudad', flat=True).distinct().order_by('ciudad')
 
         # Obtener lista de categorías para el filtro
         context['categorias'] = CategoriaProducto.objects.all().order_by('nombre')
 
         return context
-
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        """dispatch método para interceptar las peticiones"""
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
 
 
 # Vista para crear nuevos proveedores
@@ -86,22 +72,6 @@ class ProveedorCreateView(PermissionRedirectMixin, CreateView):
         form.save()
         url = reverse('apl_euphoria:proveedor_lista') + '?action=created'
         return HttpResponseRedirect(url)
-
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        """Método decorado para interceptar peticiones"""
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
-
-    def get(self, request, *args, **kwargs):
-        """Maneja peticiones GET (mostrar formulario vacío)"""
-        print("Entrando al GET")
-        return super().get(request, *args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
-        """Maneja peticiones POST (procesar formulario)"""
-        print("Entrando al POST")
-        return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional al template"""
@@ -125,22 +95,6 @@ class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
         url = reverse('apl_euphoria:proveedor_lista') + '?action=updated'
         return HttpResponseRedirect(url)
 
-    @method_decorator(csrf_exempt)
-    def dispatch(self, request, *args, **kwargs):
-        """Método decorado para interceptar peticiones"""
-        print("Entrando al método dispatch")
-        return super().dispatch(request, *args, **kwargs)
-
-    def get(self, request, *args, **kwargs):
-        """Maneja peticiones GET (mostrar formulario con datos)"""
-        print("Método GET ejecutado - mostrar formulario con datos")
-        return super().get(request, *args, **kwargs)
-
-    def post(self, request, *args, **kwargs):
-        """Maneja peticiones POST (procesar formulario)"""
-        print("Método POST ejecutado - procesar formulario")
-        return super().post(request, *args, **kwargs)
-
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional al template"""
         context = super().get_context_data(**kwargs)
@@ -162,10 +116,6 @@ class ProveedorDeleteView(PermissionRedirectMixin, DeleteView):
         url = reverse('apl_euphoria:proveedor_lista') + '?action=deleted'
         return HttpResponseRedirect(url)
 
-    def dispatch(self, request, *args, **kwargs):
-        """Método decorado para interceptar peticiones"""
-        print("Interceptando en dispatch")
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         """Agrega contexto adicional al template"""

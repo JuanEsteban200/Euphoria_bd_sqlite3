@@ -18,18 +18,18 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportLabImage
 from reportlab.lib.units import inch
 import os
+import logging
 from django.contrib.auth.forms import PasswordResetForm
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
 import tempfile
-from PIL import Image as PILImage  # <-- CAMBIA AQUÍ TAMBIÉN
+from PIL import Image as PILImage
 from django.conf import settings
 from django.db.models import Q
 
+logger = logging.getLogger(__name__)
+
 def encontrar_logo():
-    """
-    Función auxiliar para encontrar el logo en múltiples ubicaciones
-    """
+    """Función auxiliar para encontrar el logo en múltiples ubicaciones"""
     posibles_logos = [
         os.path.join(settings.BASE_DIR, 'static', 'img-pagina', 'logo index.png'),
         os.path.join(settings.BASE_DIR, 'apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
@@ -42,16 +42,13 @@ def encontrar_logo():
         os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
         os.path.join('static', 'img-pagina', 'logo index.png'),
     ]
-
     for path in posibles_logos:
         if os.path.exists(path):
-            print(f"✅ Logo encontrado en: {path}")  # Para debug
             return path
-
-    print("❌ No se encontró el logo")  # Para debug
     return None
 
 # --- DASHBOARD ---
+@login_required
 def dashboard(request):
     # Inicializar variables legibles; serán calculadas más abajo si existen registros
     estado_pedido_legible = None
@@ -171,6 +168,7 @@ def dashboard(request):
 
 
 # --- GENERAR FACTURA PDF ---
+@login_required
 def generar_factura_pdf(request, venta_id):
     """
     Genera un PDF de factura para una venta específica
@@ -287,9 +285,7 @@ def generar_factura_pdf(request, venta_id):
             elements.append(Spacer(1, 8))
             logo_displayed = True
         except Exception as e:
-            print(f"Error cargando logo {logo_path}: {e}")
-            # Si hay error con el logo, continuar sin él
-            pass
+            logger.warning("Error cargando logo %s: %s", logo_path, e)
 
     if not logo_displayed:
         elements.append(Paragraph("EUPHORIA", style_factura_title))
@@ -534,37 +530,23 @@ def index(request):
 
             # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
             if user_role.role in ['ADMIN', 'VENDEDOR']:
-                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
-
-                # Preparar productos para admin/vendedor (igual que para clientes)
                 from django.db.models import Sum, FloatField
                 from django.db.models.functions import Coalesce
-
                 productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
-
-                # Productos más vendidos
                 productos_mas_vendidos = (
                     Producto.objects.filter(estado='A')
-                    .annotate(
-                        total_vendido=Coalesce(
-                            Sum('detalles__cantidad'),
-                            0,
-                            output_field=FloatField()
-                        )
-                    )
+                    .annotate(total_vendido=Coalesce(Sum('detalles__cantidad'), 0, output_field=FloatField()))
                     .filter(total_vendido__gt=0)
                     .order_by('-total_vendido')[:8]
                 )
-
                 context.update({
                     'productos': productos,
                     'productos_destacados': productos,
                     'productos_mas_vendidos': productos_mas_vendidos,
                 })
-
                 return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
         except UserRole.DoesNotExist:
-            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+            pass
 
         # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()

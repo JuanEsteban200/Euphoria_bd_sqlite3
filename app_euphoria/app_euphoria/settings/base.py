@@ -60,6 +60,16 @@ AUTHENTICATION_BACKENDS = [
 
 LOGIN_REDIRECT_URL = 'index'
 LOGOUT_REDIRECT_URL = 'index'
+LOGIN_URL = '/accounts/login/'
+
+# ============================================================
+# SEGURIDAD
+# ============================================================
+SESSION_COOKIE_HTTPONLY = True       # JS no puede acceder a la cookie de sesión
+CSRF_COOKIE_HTTPONLY = False         # El CSRF token lo lee JS para formularios AJAX
+SESSION_COOKIE_SAMESITE = 'Lax'      # Protección CSRF en navegación cruzada
+X_FRAME_OPTIONS = 'DENY'            # Protección clickjacking
+SECURE_CONTENT_TYPE_NOSNIFF = True   # Evita MIME sniffing
 
 # ============================================================
 # MIDDLEWARE
@@ -75,6 +85,9 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    # Middlewares de seguridad personalizados
+    'apl_euphoria.middleware.security.LoginRateLimitMiddleware',
+    'apl_euphoria.middleware.security.SecurityHeadersMiddleware',
 ]
 
 ROOT_URLCONF = 'app_euphoria.urls'
@@ -125,7 +138,10 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 8},
+    },
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]

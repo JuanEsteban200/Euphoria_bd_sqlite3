@@ -4,7 +4,7 @@ from apl_euphoria.models import Administrador
 from django.urls import reverse_lazy   
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib import messages
-from apl_euphoria.forms import AdministradorForm
+from .forms import AdministradorForm
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from apl_euphoria.mixins import PermissionRedirectMixin
 

@@ -98,7 +98,6 @@
                             {% elif producto.cantidades <= 5 %}
                                 <span class="badge-pocas">Pocas unidades</span>
                             {% endif %}
-                        </a>
                     </div>
                     <div class="product-info">
                         <h3 class="product-name">{{ producto.nombre }}</h3>
@@ -247,6 +246,9 @@
 
 .products-container.active-list {
     display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+    padding: 0 30px;
 }
 
 @keyframes fadeInProducts {
@@ -681,8 +683,7 @@
 
     /* Para pantallas normales (1400px o menos): 4 columnas */
     @media (max-width: 1400px) {
-        .products-container {
-            grid-template-columns: repeat(4, 1fr);
+        .products-container.active-list {
             gap: 25px;
             padding: 0 25px;
         }
@@ -690,7 +691,7 @@
 
     /* Para pantallas medianas (1024px o menos): 3 columnas */
     @media (max-width: 1024px) {
-        .products-container {
+        .products-container.active-list {
             grid-template-columns: repeat(3, 1fr);
             gap: 25px;
             padding: 0 20px;
@@ -699,7 +700,7 @@
 
     /* Para tablets y móviles (768px o menos): 2 columnas */
     @media (max-width: 768px) {
-     .products-container {
+     .products-container.active-list {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
         padding: 0 12px;
@@ -710,7 +711,7 @@
 
     .product-card {
         border-radius: 12px;
-        height: 350px; /* ✅ que crezca según el contenido */
+        /* altura automática según el contenido */
     }
     .product-card:hover {
         transform: none; /* ❌ sin zoom en móviles */
@@ -779,7 +780,7 @@
 
     /* Para móviles muy pequeños (480px o menos): mantener 2 columnas pero más compacto */
     @media (max-width: 480px) {
-        .products-container {
+        .products-container.active-list {
             grid-template-columns: repeat(2, 1fr);
             gap: 15px;
             padding: 0 10px;

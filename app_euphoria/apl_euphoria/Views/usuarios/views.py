@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.utils.decorators import method_decorator
-from apl_euphoria.forms import UserAdminForm
+from .forms import UserAdminForm
 from django.db.models import Q
 from django.http import JsonResponse
 

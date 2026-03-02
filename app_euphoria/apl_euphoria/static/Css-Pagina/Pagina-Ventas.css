@@ -783,15 +783,18 @@ input[type="submit"]:hover {
 
    /* ===== BOTÓN FLOTANTE ===== */
     button.btn-manual-flotante {
-    left: 1475px !important;
-    top: 670px !important;
-    width: 43px !important;
-    height: 43px !important;
+    position: fixed !important;
+    bottom: 30px !important;
+    right: 30px !important;
+    top: auto !important;
+    left: auto !important;
+    width: 50px !important;
+    height: 50px !important;
     border-radius: 50% !important;
     border: none !important;
     background: linear-gradient(135deg, #7b4ce2, #9b6bff) !important;
     color: #fff !important;
-    font-size: 20px !important;
+    font-size: 22px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -799,6 +802,8 @@ input[type="submit"]:hover {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     visibility: visible !important;
     opacity: 1 !important;
+    z-index: 99999 !important;
+    box-shadow: 0 4px 15px rgba(123, 76, 226, 0.5) !important;
 }
 
     button.btn-manual-flotante:hover {
@@ -851,6 +856,7 @@ input[type="submit"]:hover {
     .pdf-footer .btn-primary {
         background-color: #0d6efd !important;
         border-color: #0d6efd !important;
+        color: #fff !important;
         font-weight: 500;
         padding: 8px 18px;
     }
@@ -858,15 +864,23 @@ input[type="submit"]:hover {
     .pdf-footer .btn-secondary {
         background-color: #6c757d !important;
         border-color: #6c757d !important;
+        color: #fff !important;
         font-weight: 500;
         padding: 8px 18px;
+    }
+
+    .pdf-footer .btn-secondary:hover {
+        background-color: #5a6268 !important;
+        border-color: #545b62 !important;
+        color: #fff !important;
     }
     /* ===== Responsividad manual de usuario ===== */
     @media (max-width: 768px) {
         button.btn-manual-flotante {
-            top: 800px;
             bottom: 20px !important;
-            left: 380px !important;
+            right: 15px !important;
+            top: auto !important;
+            left: auto !important;
             width: 45px !important;
             height: 45px !important;
             font-size: 22px !important;
