@@ -3,6 +3,13 @@
 
 {% block title %}Lista de Marcas - Euphoria{% endblock %}
 
+{% block extra_head %}
+{{ block.super }}
+<!-- Estilos específicos para marcas - movidos aquí para respetar el modo oscuro -->
+<link rel="stylesheet" href="{% static 'css/customs.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
+{% endblock %}
+
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -102,8 +109,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
-
+<!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
@@ -219,22 +225,17 @@ $(document).ready(function () {
     });
   });
 
-
-
-    // Mostrar mensajes
-    {% if messages %}
-      {% for message in messages %}
-        Swal.fire({
-          icon: 'success',
-          title: '{{ message|escapejs }}',
-          showConfirmButton: false,
-          timer: 2000
-        });
-      {% endfor %}
-    {% endif %}
-  });
+  // Mostrar mensajes
+  {% if messages %}
+    {% for message in messages %}
+      Swal.fire({
+        icon: 'success',
+        title: '{{ message|escapejs }}',
+        showConfirmButton: false,
+        timer: 2000
+      });
+    {% endfor %}
+  {% endif %}
+});
 </script>
-
-<link rel="stylesheet" href="{% static 'css/customs.css' %}">
-<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}

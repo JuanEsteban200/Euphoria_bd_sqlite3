@@ -214,6 +214,94 @@ def eliminar_productos_sin_stock(request, pk):
         return JsonResponse({'ok': False, 'error': str(e)}, status=500)
 
 
+
+# ==================================================================
+# CORREO DE ACTUALIZACIÓN AL CLIENTE
+# ==================================================================
+def _enviar_correo_actualizacion_pedido(pedido, request=None):
+    """
+    Envía correo al cliente cuando cambia estado_envio, guía o empresa.
+    Usa correo_enviado_con_factura.html y adjunta PDF si existe.
+    """
+    try:
+        # Email destino
+        email_destino = getattr(pedido, 'email', '') or ''
+        if not email_destino:
+            cliente = getattr(pedido, 'cliente', None)
+            if cliente:
+                user = getattr(cliente, 'user', None)
+                email_destino = (getattr(user, 'email', '') or
+                                 getattr(cliente, 'email', '') or '')
+        if not email_destino:
+            logger.warning(f"Pedido #{pedido.id}: sin email, no se envía correo.")
+            return False
+
+        # Asunto según estado
+        estado_envio = getattr(pedido, 'estado_envio', '') or ''
+        estado_pago  = getattr(pedido, 'estado_pago',  '') or ''
+        if estado_envio == 'entregado':
+            asunto = f"✅ Tu pedido #{pedido.numero_pedido} fue entregado - EUPHORIA"
+        elif estado_envio in ('enviado', 'en_transito'):
+            asunto = f"📦 Tu pedido #{pedido.numero_pedido} ya va en camino - EUPHORIA"
+        elif estado_envio == 'cancelado':
+            asunto = f"❌ Tu pedido #{pedido.numero_pedido} fue cancelado - EUPHORIA"
+        elif estado_pago == 'pagado':
+            asunto = f"✅ Pago confirmado para tu pedido #{pedido.numero_pedido} - EUPHORIA"
+        else:
+            asunto = f"📋 Actualización de tu pedido #{pedido.numero_pedido} - EUPHORIA"
+
+        # Renderizar con el template oficial (P mayúscula — Docker/Linux)
+        context = {
+            'pedido':        pedido,
+            'detalles':      pedido.detalles.select_related('producto').all(),
+            'es_reenvio':    False,
+            'es_envio_guia': True,
+            'now':           timezone.now(),
+        }
+        html_correo = render_to_string('Pedidos/correo_enviado_con_factura.html', context)
+        texto_plano = strip_tags(html_correo)
+
+        msg = EmailMultiAlternatives(
+            subject=asunto,
+            body=texto_plano,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[email_destino],
+        )
+        msg.attach_alternative(html_correo, "text/html")
+
+        # Adjuntar PDF si existe factura para este pedido
+        pdf_adjuntado = False
+        try:
+            venta = Venta.objects.filter(id_pedido_web=pedido).first()
+            if venta:
+                from apl_euphoria.views import generar_factura_pedido_web_pdf_bytes
+                pdf_bytes = generar_factura_pedido_web_pdf_bytes(venta.id_venta)
+                if pdf_bytes:
+                    msg.attach(f"Factura_{pedido.numero_pedido}.pdf", pdf_bytes, 'application/pdf')
+                    pdf_adjuntado = True
+        except Exception as pdf_err:
+            logger.warning(f"No se pudo adjuntar PDF: {pdf_err}")
+
+        msg.send(fail_silently=False)
+
+        if getattr(pedido, 'numero_guia', None):
+            PedidoCarrito.objects.filter(pk=pedido.pk).update(guia_enviada=True)
+
+        logger.info(
+            f"Correo {'con PDF' if pdf_adjuntado else 'sin PDF'} enviado "
+            f"a {email_destino} — pedido #{pedido.numero_pedido}"
+        )
+        if request:
+            messages.success(request, f'✅ Correo enviado a {email_destino}')
+        return True
+
+    except Exception as e:
+        logger.exception(f"Error correo actualización pedido #{getattr(pedido,'id','?')}: {e}")
+        if request:
+            messages.warning(request, f'⚠️ No se pudo enviar correo al cliente: {e}')
+        return False
+
+
 # ==================================================================
 # GENERAR FACTURA AUTOMÁTICA PARA PEDIDOS
 # ==================================================================
@@ -233,9 +321,11 @@ def generar_factura_automatica_pedido(pedido, request=None, notify=True):
             pedido.venta_generada = True
             pedido.save(update_fields=['venta_generada'])
 
-        factura_existente = Factura.objects.filter(venta=venta_asociada).first()
+        factura_existente = Factura.objects.select_related(
+            'venta', 'venta__id_pedido_web', 'venta__id_cliente', 'venta__id_cliente__user'
+        ).filter(venta=venta_asociada).first()
         if factura_existente:
-            # Si ya existe una factura, actualizar total si es necesario, pero no notificar aquí.
+            # Factura ya existe — actualizar total si cambió y enviar correo igual
             try:
                 total_pedido = getattr(pedido, 'total', Decimal('0.00'))
                 if getattr(factura_existente, 'total', Decimal('0.00')) != total_pedido:
@@ -244,6 +334,12 @@ def generar_factura_automatica_pedido(pedido, request=None, notify=True):
                     factura_existente.save(update_fields=['total', 'subtotal'])
             except Exception:
                 logger.exception('Error actualizando factura existente')
+            # Enviar correo (enviar_factura_pedido_web_por_email rastrea el email si está vacío)
+            try:
+                from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
+                enviar_factura_pedido_web_por_email(factura_existente, request=request, es_reenvio=False)
+            except Exception as e:
+                logger.exception(f"Error enviando correo factura existente: {e}")
             return factura_existente
 
         cliente = getattr(pedido, 'cliente', None)
@@ -526,7 +622,13 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
         try:
             with transaction.atomic():
                 pedido = form.save(commit=False)
-                estado_pago_anterior = PedidoCarrito.objects.get(pk=pedido.pk).estado_pago
+
+                # Capturar estado ANTERIOR de todos los campos relevantes
+                pedido_ant           = PedidoCarrito.objects.get(pk=pedido.pk)
+                estado_pago_anterior = pedido_ant.estado_pago
+                estado_envio_ant     = pedido_ant.estado_envio or ''
+                guia_ant             = pedido_ant.numero_guia or ''
+                empresa_ant          = pedido_ant.empresa_envio or ''
 
                 if pedido.estado_envio == 'cancelado':
                     motivo = self.request.POST.get('motivo_cancelacion', '').strip()
@@ -535,7 +637,6 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         return self.form_invalid(form)
                     pedido.motivo_cancelacion = motivo
 
-                # Bloquear cambios en estado_pago si el pedido ya estaba pagado
                 posted_estado_pago = (self.request.POST.get('estado_pago') or '').strip()
                 if estado_pago_anterior == 'pagado' and posted_estado_pago and posted_estado_pago != 'pagado':
                     messages.error(self.request, 'No se puede modificar el estado de pago de un pedido ya pagado.')
@@ -551,33 +652,28 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                     messages.error(self.request, "El pedido debe tener al menos un producto.")
                     return self.form_invalid(form)
 
-                # Antes de modificar DB, validar stock si se está cambiando a 'pagado'
+                # Validar stock si cambia a pagado
                 if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
                     problemas_stock = []
                     for item in detalles_data:
                         try:
                             producto = Producto.objects.get(id_producto=item['producto'])
                         except Producto.DoesNotExist:
-                            problemas_stock.append(f"Producto con id {item.get('producto')} no encontrado")
+                            problemas_stock.append(f"Producto {item.get('producto')} no encontrado")
                             continue
-                        solicitado = int(item.get('cantidad', 0))
-                        if producto.cantidades < solicitado:
+                        if producto.cantidades < int(item.get('cantidad', 0)):
                             problemas_stock.append(
-                                f"'{producto.nombre}': disponible {producto.cantidades}, solicitado {solicitado}"
+                                f"'{producto.nombre}': disponible {producto.cantidades}, "
+                                f"solicitado {item.get('cantidad')}"
                             )
-
                     if problemas_stock:
-                        messages.error(
-                            self.request,
-                            f"⚠️ Stock insuficiente: {' | '.join(problemas_stock)}. Contacta al cliente para gestionar un reembolso o alternativa."
-                        )
+                        messages.error(self.request,
+                            f"⚠️ Stock insuficiente: {' | '.join(problemas_stock)}.")
                         return self.form_invalid(form)
 
-                # ===== Persistir cambios en detalles: eliminar existentes y crear según detalles_data =====
+                # Persistir detalles
                 try:
-                    # Borrar detalles actuales
                     self.object.detalles.all().delete()
-
                     nuevo_total = Decimal('0.00')
                     detalles_creados = []
                     for item in detalles_data:
@@ -585,32 +681,24 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
                         cantidad = int(item.get('cantidad', 0))
                         precio_unitario = Decimal(str(item.get('precio_unitario', producto.precio)))
                         subtotal = precio_unitario * Decimal(cantidad)
-
-                        detalle_obj = DetallePedidoCarrito.objects.create(
-                            pedido=pedido,
-                            producto=producto,
-                            cantidad=cantidad,
-                            precio_unitario=precio_unitario,
-                            subtotal=subtotal
+                        det = DetallePedidoCarrito.objects.create(
+                            pedido=pedido, producto=producto,
+                            cantidad=cantidad, precio_unitario=precio_unitario, subtotal=subtotal
                         )
-                        detalles_creados.append(detalle_obj)
+                        detalles_creados.append(det)
                         nuevo_total += subtotal
 
-                    # Si se marcó como pagado ahora, descontar stock de los productos creados
                     if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
                         for det in detalles_creados:
-                            prod = det.producto
-                            prod.cantidades -= det.cantidad
-                            prod.save(update_fields=['cantidades'])
+                            det.producto.cantidades -= det.cantidad
+                            det.producto.save(update_fields=['cantidades'])
 
                     pedido.total = nuevo_total
-
                 except Exception as e:
-                    logger.exception(f"Error actualizando detalles del pedido: {e}")
+                    logger.exception(f"Error actualizando detalles: {e}")
                     messages.error(self.request, 'Error al actualizar los detalles del pedido.')
                     return self.form_invalid(form)
 
-                # Aplicar campos editables enviados desde el formulario
                 for campo in ['estado_envio', 'notas', 'empresa_envio', 'numero_guia']:
                     valor = self.request.POST.get(campo)
                     if valor is not None:
@@ -618,31 +706,59 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
 
                 pedido.save()
 
-                # Si se cambió a pagado, programar generación de factura y creación de pago para después del commit
-                if estado_pago_anterior != 'pagado' and pedido.estado_pago == 'pagado':
-                    def _generar_factura_post_commit():
+                # ── Detectar qué cambió ───────────────────────────────────
+                paso_a_pagado    = (estado_pago_anterior != 'pagado'
+                                    and (pedido.estado_pago or '') == 'pagado')
+                cambio_envio     = (pedido.estado_envio or '') != estado_envio_ant
+                cambio_guia      = bool(pedido.numero_guia) and (pedido.numero_guia or '') != guia_ant
+                cambio_empresa   = bool(pedido.empresa_envio) and (pedido.empresa_envio or '') != empresa_ant
+                hay_cambio_envio = cambio_envio or cambio_guia or cambio_empresa
+
+                # Capturar pk para recargar objeto fresco en los callbacks
+                _pedido_pk  = pedido.pk
+                _request    = self.request
+
+                # ── 1) Pagado → factura (que incluye envío de correo) + pago ─
+                if paso_a_pagado:
+                    def _factura(pk=_pedido_pk, req=_request):
                         try:
-                            # notify=True para que el usuario reciba notificación sólo después del commit
-                            generar_factura_automatica_pedido(pedido, request=self.request, notify=True)
+                            from carrito.models import PedidoCarrito as PC
+                            p = PC.objects.get(pk=pk)
+                            generar_factura_automatica_pedido(p, request=req, notify=True)
                         except Exception as e:
-                            logger.exception(f"Error generando factura post-commit (update pedido): {e}")
+                            logger.exception(f"Error factura post-commit: {e}")
+                    transaction.on_commit(_factura)
 
-                    transaction.on_commit(_generar_factura_post_commit)
-
-                    def _crear_pago_post_commit():
+                    def _pago(pk=_pedido_pk, req=_request):
                         try:
-                            import django.contrib.messages as messages_mod
+                            import django.contrib.messages as mm
                             _noop = lambda *a, **k: None
-                            orig_s, orig_i, orig_w = messages_mod.success, messages_mod.info, messages_mod.warning
-                            messages_mod.success = messages_mod.info = messages_mod.warning = _noop
+                            orig_s, orig_i, orig_w = mm.success, mm.info, mm.warning
+                            mm.success = mm.info = mm.warning = _noop
                             try:
-                                crear_pago_desde_pedido(pedido, self.request)
+                                from carrito.models import PedidoCarrito as PC
+                                p = PC.objects.get(pk=pk)
+                                crear_pago_desde_pedido(p, req)
                             finally:
-                                messages_mod.success, messages_mod.info, messages_mod.warning = orig_s, orig_i, orig_w
+                                mm.success, mm.info, mm.warning = orig_s, orig_i, orig_w
                         except Exception as e:
-                            logger.exception(f"Error creando pago desde pedido tras commit: {e}")
+                            logger.exception(f"Error pago post-commit: {e}")
+                    transaction.on_commit(_pago)
 
-                    transaction.on_commit(_crear_pago_post_commit)
+                # ── 2) Cambio estado/guía/empresa → correo con PDF ────────
+                # Se envía SIEMPRE que haya cambio relevante, incluso si también
+                # se marcó como pagado (generar_factura lo envía, pero solo si
+                # la factura es nueva; si ya existía, _enviar_correo_actualizacion
+                # también lo cubre por si acaso)
+                if hay_cambio_envio:
+                    def _correo(pk=_pedido_pk, req=_request):
+                        try:
+                            from carrito.models import PedidoCarrito as PC
+                            p = PC.objects.get(pk=pk)
+                            _enviar_correo_actualizacion_pedido(p, req)
+                        except Exception as e:
+                            logger.exception(f"Error correo actualización: {e}")
+                    transaction.on_commit(_correo)
 
                 messages.success(self.request, "Pedido actualizado correctamente.")
                 return redirect(self.get_success_url())

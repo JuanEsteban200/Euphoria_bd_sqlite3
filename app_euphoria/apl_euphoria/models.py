@@ -836,7 +836,7 @@ class Factura(models.Model):
             self.numero_factura = nuevo_numero
 
         super().save(*args, **kwargs)
-3
+
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)

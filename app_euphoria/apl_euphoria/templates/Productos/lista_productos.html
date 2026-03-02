@@ -1,5 +1,6 @@
 {% extends 'body.html' %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}Lista de Productos - Euphoria{% endblock %}
 
@@ -177,9 +178,9 @@
             {% endif %}
           </td>
           <td class="text-center">
-            {% if producto.imagen %}
+            {% if producto.imagen|has_image %}
               <button class="btn btn-outline-info btn-xs btn-ver-imagen"
-                      data-imagen-url="{{ producto.imagen.url }}"
+                      data-imagen-url="{% secure_image_url producto.imagen %}"
                       data-nombre-producto="{{ producto.nombre }}"
                       title="Ver Imagen del Producto">
                 <i class="fas fa-eye"></i>
@@ -774,9 +775,4 @@ function detenerRotacionImagenes() {
     }
 }
 </script>
-
-<link rel="stylesheet" href="{% static 'css/customs.css' %}">
-<link rel="stylesheet" href="{% static 'css/tabla-responsive.css' %}">
 {% endblock %}
-
-
