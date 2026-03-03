@@ -16,9 +16,6 @@ from django.conf import settings
 import logging
 from django.shortcuts import render
 
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
-
 logger = logging.getLogger(__name__)
 
 
@@ -26,7 +23,7 @@ logger = logging.getLogger(__name__)
 # VISTA DE FACTURA LISTVIEW
 # ============================================================================
 
-class FacturaListView(LoginRequiredMixin, ListView):
+class FacturaListView(ListView):
     model = Factura
     template_name = "Facturas/listar_facturas.html"
     context_object_name = 'facturas'
@@ -144,7 +141,7 @@ class FacturaListView(LoginRequiredMixin, ListView):
 def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False):
     """
     Envía la factura por email al cliente - SOLO PARA PEDIDOS WEB
-    Si es_reenvio=True, crea un NUEVO EMAIL INDEPENDENTE con asunto único
+    Si es_reenvio=True, crea un NUEVO EMAIL INDEPENDIENTE con asunto único
     """
     try:
         # Verificar que sea un pedido web
@@ -283,7 +280,6 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
 # VISTAS PARA REENVIAR - MODIFICADA
 # ============================================================================
 
-@login_required
 def reenviar_factura_email(request, id_factura):
     """
     Reenviar factura por email al cliente como CORREO NUEVO INDEPENDENTE
@@ -304,7 +300,7 @@ def reenviar_factura_email(request, id_factura):
     if request.method == 'GET':
         return render(request, 'facturas/confirmar_reenvio.html', {'factura': factura})
 
-    # Enviar la factura por email como REENVÍO INDEPENDENTE
+    # Enviar la factura por email como REENVÍO INDEPENDIENTE
     enviada = enviar_factura_pedido_web_por_email(factura, request, es_reenvio=True)
 
     return redirect('apl_euphoria:factura_lista')
@@ -314,7 +310,6 @@ def reenviar_factura_email(request, id_factura):
 # VISTAS PARA DESCARGAR Y REENVIAR
 # ============================================================================
 
-@login_required
 def descargar_factura_pdf(request, id_factura):
     """
     Descargar factura en PDF - Redirige a la función correspondiente
@@ -333,7 +328,28 @@ def descargar_factura_pdf(request, id_factura):
         return main_views.generar_factura_pdf(request, venta.id_venta)
 
 
-@login_required
+def reenviar_factura_email(request, id_factura):
+    """
+    Reenviar factura por email al cliente - SOLO PARA PEDIDOS WEB
+    """
+    factura = get_object_or_404(Factura, id=id_factura)
+
+    # Verificar que sea un pedido web
+    if not factura.venta.id_pedido_web:
+        messages.error(request, 'Esta función solo está disponible para facturas de pedidos web')
+        return redirect('apl_euphoria:factura_lista')
+
+    # Verificar que tenga email
+    if not factura.email:
+        messages.error(request, 'La factura no tiene email asociado.')
+        return redirect('apl_euphoria:factura_lista')
+
+    # Enviar la factura por email
+    enviada = enviar_factura_pedido_web_por_email(factura, request)
+
+    return redirect('apl_euphoria:factura_lista')
+
+
 def factura_preview(request, id_factura):
     """Retorna el HTML de la factura para mostrar en modal (preview)."""
     try:

@@ -365,12 +365,48 @@ html.dark-mode body.dark-mode.badge-vendido,
 border:solid 1px #fff !important;
 
 }
-
 /* Badge de productos mas vendidos*/
+html.dark-mode body.dark-mode .eup-msg.eup-bot,
+.dark-mode .eup-msg.eup-bot{
+border:solid 1px #fff !important;
+}
+
+/* Header chat bot*/
 html.dark-mode body.dark-mode .eup-title,
 .dark-mode .eup-title{
 color: #fff !important;
 background: #7136d6 !important;
+}
+
+/* Header chat bot*/
+html.dark-mode body.dark-mode .chip,
+.dark-mode .chip{
+border:solid 1px #fff !important;
+}
+
+/* Header chat bot*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-ver-productos,
+.dark-mode .btn.btn-sm.btn-ver-productos{
+background: linear-gradient(135deg, #a855f7, #7c3aed) !important;
+}
+
+/* ===== MODAL PRODUCTOS - MODO OSCURO ===== */
+
+/* Footer del modal */
+.dark-mode #modalProductos .modal-footer {
+    background-color: #f1f1f3;
+    border-top: 1px solid #4a4a6a;
+}
+
+/* Botón confirmar morado en modo oscuro */
+.dark-mode #btn-confirmar-modal {
+    background: linear-gradient(135deg, #a855f7, #7c3aed) !important;
+    color: white !important;
+    border: none !important;
+}
+
+.dark-mode .producto-tag {
+    border: 2px solid #ffffff !important;
 }
 
 /* Bordes etiquetas pedidos de conteo*/

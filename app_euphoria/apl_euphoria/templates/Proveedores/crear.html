@@ -1,38 +1,229 @@
 {% extends "body.html" %}
-{% load widget_tweaks %}
 {% load static %}
+{% load widget_tweaks %}
 
-{% block content %} 
+{% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 <div class="form-container">
-  <h2>Crear nuevo proveedor</h2>
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
-  <form method="post" id="ProveedorForm" novalidate>
+  <h2>Crear Proveedor</h2>
+
+  <form method="post" id="ProveedorForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
-      <div class="mb-3">
-        <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
-        {% if field.errors %}
-          <div class="text-danger small">{{ field.errors }}</div>
-        {% endif %}
-      </div>
+      {% if field.name == 'productos_servicios' %}
+        <div class="mb-3">
+          <label class="form-label"><strong>{{ field.label }}</strong></label>
+          <!-- ✅ Inputs hidden aquí se inyectan dinámicamente -->
+          <div id="inputs-hidden-productos"></div>
+          <div id="chips-container" class="chips-wrapper">
+            <span class="text-muted">Ningún producto seleccionado</span>
+          </div>
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
+          {{ field|add_class:'form-control' }}
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
     {% endfor %}
+
     <div class="botones-container">
-      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar </button>
+      <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
       <a href="{% url 'apl_euphoria:proveedor_lista' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+      <button type="button" class="btn btn-success" id="btn-abrir-modal-productos">
+        <i class="fas fa-plus me-1"></i> Seleccionar Productos
+      </button>
     </div>
   </form>
 </div>
 
+<!-- MODAL -->
+<div class="modal fade" id="modalProductos" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color: white;">
+        <h5 class="modal-title"><i class="fas fa-tags me-2"></i>Seleccionar Productos</h5>
+        <button type="button" class="btn-close btn-close-white" id="btn-cerrar-modal-top"></button>
+      </div>
+      <div class="modal-body">
+        <div id="lista-categorias">
+          {% for categoria in categorias_disponibles %}
+            <div class="categoria-item d-flex align-items-center p-2 rounded mb-1" data-nombre="{{ categoria.nombre|lower }}">
+              <input type="checkbox"
+                     class="check-categoria"
+                     id="cat_{{ categoria.pk }}"
+                     value="{{ categoria.pk }}"
+                     style="width:40px; height:18px; accent-color:#a855f7; cursor:pointer;">
+              <label for="cat_{{ categoria.pk }}" class="form-check-label w-100" style="cursor:pointer; font-size:0.95rem;">
+                {{ categoria.nombre }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer d-flex justify-content-between">
+        <small class="text-muted" id="contador-seleccionados">0 seleccionados</small>
+        <div>
+          <button type="button" class="btn btn-secondary btn-sm me-2" id="btn-cerrar-modal">Cancelar</button>
+          <button type="button" class="btn btn-sm" id="btn-confirmar-modal"
+                  style="background: linear-gradient(135deg, #a855f7, #7c3aed); color:white; border:none;">
+            <i class="fas fa-check me-1"></i>Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
+<style>
+.chips-wrapper {
+    min-height: 44px;
+    border: 2px solid #c084fc;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #fff;
+}
+.chip {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: white;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(124,58,237,0.3);
+}
+.chip .chip-remove {
+    background: rgba(0,0,0,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: 0.75rem;
+    padding: 0;
+    pointer-events: all;
+    z-index: 999;
+    position: relative;
+}
+.chip .chip-remove:hover { background: rgba(255,255,255,0.9); color: #7c3aed; }
+.categoria-item:hover { background-color: #f3e8ff; }
+.categoria-item.seleccionado { background-color: #f3e8ff; border: 1px solid #c084fc; }
+</style>
+
+<script>
+window.addEventListener('load', function () {
+    var seleccionados = {};
+    var modalEl = document.getElementById('modalProductos');
+    var modalInstance = null;
+
+    function getModal() {
+        if (!modalInstance) {
+            modalInstance = new bootstrap.Modal(modalEl, { keyboard: true, backdrop: true });
+        }
+        return modalInstance;
+    }
+
+    document.getElementById('btn-abrir-modal-productos').addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.check-categoria').forEach(function (chk) {
+            var checked = seleccionados.hasOwnProperty(chk.value);
+            chk.checked = checked;
+            chk.closest('.categoria-item').classList.toggle('seleccionado', checked);
+        });
+        actualizarContador();
+        getModal().show();
+    });
+
+    document.getElementById('btn-cerrar-modal').addEventListener('click', function () { getModal().hide(); });
+    document.getElementById('btn-cerrar-modal-top').addEventListener('click', function () { getModal().hide(); });
+
+    document.addEventListener('change', function (e) {
+        if (e.target.classList.contains('check-categoria')) {
+            e.target.closest('.categoria-item').classList.toggle('seleccionado', e.target.checked);
+            actualizarContador();
+        }
+    });
+
+    function actualizarContador() {
+        var total = document.querySelectorAll('.check-categoria:checked').length;
+        document.getElementById('contador-seleccionados').textContent =
+            total + ' seleccionado' + (total !== 1 ? 's' : '');
+    }
+
+    document.getElementById('btn-confirmar-modal').addEventListener('click', function () {
+        seleccionados = {};
+        document.querySelectorAll('.check-categoria:checked').forEach(function (chk) {
+            var label = chk.closest('.categoria-item').querySelector('label');
+            seleccionados[chk.value] = label.textContent.trim();
+        });
+        renderChips();
+        sincronizarInputs();
+        getModal().hide();
+    });
+
+    document.getElementById('chips-container').addEventListener('click', function (e) {
+        var btn = e.target.closest('.chip-remove');
+        if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            delete seleccionados[btn.getAttribute('data-id')];
+            renderChips();
+            sincronizarInputs();
+        }
+    });
+
+    function renderChips() {
+        var container = document.getElementById('chips-container');
+        container.innerHTML = '';
+        var ids = Object.keys(seleccionados);
+        if (ids.length === 0) {
+            container.innerHTML = '<span class="text-muted">Ningún producto seleccionado</span>';
+            return;
+        }
+        ids.forEach(function (id) {
+            var chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerHTML =
+                '<span>' + seleccionados[id] + '</span>' +
+                '<button type="button" class="chip-remove" data-id="' + id + '">' +
+                    '<i class="fas fa-times"></i>' +
+                '</button>';
+            container.appendChild(chip);
+        });
+    }
+
+    // ✅ En lugar de usar el select de dal, creamos inputs hidden con el nombre correcto
+    function sincronizarInputs() {
+        var container = document.getElementById('inputs-hidden-productos');
+        container.innerHTML = '';
+        Object.keys(seleccionados).forEach(function (id) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'productos_servicios';
+            input.value = id;
+            container.appendChild(input);
+        });
+    }
+});
+</script>
 {% endblock %}
-
