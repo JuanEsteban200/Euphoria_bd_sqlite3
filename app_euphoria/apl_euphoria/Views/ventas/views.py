@@ -1054,16 +1054,26 @@ def crear_pago_desde_venta(venta, request=None):
 def crear_pago_desde_pedido(pedido, request=None):
     """
     Crea (o devuelve) un PagoNuevo cuando un pedido se marca como pagado.
+    NO crea la venta — eso lo hace generar_factura_automatica_pedido.
+    Espera a que la venta ya exista antes de crear el pago.
     """
+    import time as _time
     try:
-        # Si el pedido ya tiene cliente directo, usarlo; si no, crear venta asociada y usar helper
         cliente_pedido = getattr(pedido, 'cliente', None)
-        monto = getattr(pedido, 'total', None) or getattr(pedido, 'total_pedido', None) or Decimal('0.00')
+        monto = getattr(pedido, 'total', None) or Decimal('0.00')
         monto = Decimal(monto or 0)
 
-        # Buscar/crear venta asociada como antes
-        venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+        # Esperar hasta 3 segundos a que la venta sea creada por generar_factura_automatica_pedido
+        venta_asociada = None
+        for intento in range(6):
+            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
+            if venta_asociada:
+                break
+            print(f"⏳ crear_pago_desde_pedido: esperando venta para pedido {pedido.pk} (intento {intento+1})")
+            _time.sleep(0.5)
+
         if not venta_asociada:
+            print(f"⚠️ crear_pago_desde_pedido: no se encontró venta para pedido {pedido.pk}, creando...")
             venta_asociada = Venta.objects.create(
                 id_vendedor=None,
                 id_cliente=cliente_pedido,
@@ -1098,26 +1108,29 @@ def crear_pago_desde_pedido(pedido, request=None):
         if not created:
             updated = False
             if pago.monto_total != monto:
-                pago.monto_total = monto;
+                pago.monto_total = monto
                 updated = True
             if pago.monto_pagado != monto:
-                pago.monto_pagado = monto;
+                pago.monto_pagado = monto
                 updated = True
             if pago.estado != 'CO':
-                pago.estado = 'CO';
+                pago.estado = 'CO'
+                updated = True
+            if pago.confirmacion_pago != 'pagado':
+                pago.confirmacion_pago = 'pagado'
                 updated = True
             if updated:
                 pago.fecha_completado = timezone.now()
                 pago.save()
 
+        print(f"✅ crear_pago_desde_pedido: pago {'creado' if created else 'actualizado'} para pedido {pedido.pk}")
         if request:
-            messages.info(request, f"Pago editado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
-
+            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
         return pago
 
     except Exception as e:
+        print(f"❌ Error creando pago desde pedido {getattr(pedido, 'pk', '?')}: {e}")
         if request:
             messages.error(request, f'Error al crear registro de pago desde pedido: {e}')
-        print(f"Error creando pago desde pedido: {e}")
         return None
 

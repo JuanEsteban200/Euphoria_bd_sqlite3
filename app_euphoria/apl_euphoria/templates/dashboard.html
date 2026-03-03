@@ -63,6 +63,7 @@
       </div>
     </div>
   </div>
+
   <!-- Últimos registros -->
   <div class="row mt-4">
     <div class="col-12">
@@ -73,51 +74,47 @@
             {% if ultimo_cliente %}
             <div class="col-lg-3 col-md-6 col-sm-6">
               <div class="alert alert-primary mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalCliente">
-                <div class="click-indicator">
-                </div>
+                <div class="click-indicator"></div>
                 <i class="fas fa-user me-2"></i>
                 Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
                 <small>Documento: {{ ultimo_cliente.numero_documento }}</small>
-                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                   <span class="click-text">Has clic para ver detalles</span></center>
+                <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                  <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultimo_producto %}
             <div class="col-lg-3 col-md-6 col-sm-6">
               <div class="alert alert-success mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalProducto">
-                <div class="click-indicator">
-                </div>
+                <div class="click-indicator"></div>
                 <i class="fas fa-box me-2"></i>
                 Último producto: <strong>{{ ultimo_producto.nombre }}</strong><br>
                 <small>Precio: ${{ ultimo_producto.precio }}</small>
-                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                   <span class="click-text">Has clic para ver detalles</span></center>
+                <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                  <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultima_venta %}
             <div class="col-lg-3 col-md-6 col-sm-6">
               <div class="alert alert-warning mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalVenta">
-                <div class="click-indicator">
-                </div>
+                <div class="click-indicator"></div>
                 <i class="fas fa-shopping-cart me-2"></i>
                 Última venta: <strong>ID {{ ultima_venta.id_venta }}</strong><br>
                 <small>Fecha: {{ ultima_venta.fecha }}</small>
-                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                   <span class="click-text">Has clic para ver detalles</span></center>
+                <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                  <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
             {% endif %}
             {% if ultimo_pedido %}
             <div class="col-lg-3 col-md-6 col-sm-6">
               <div class="alert alert-danger mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalPedido">
-                <div class="click-indicator">
-                </div>
+                <div class="click-indicator"></div>
                 <i class="fas fa-file-invoice me-2"></i>
                 Último pedido: <strong>ID {{ ultimo_pedido.numero_pedido }}</strong><br>
                 <small>Fecha: {{ ultimo_pedido.fecha_creacion }}</small>
-                 <center><i class="fas fa-mouse-pointer fa-beat"></i>
+                <center><i class="fas fa-mouse-pointer fa-beat"></i>
                   <span class="click-text">Has clic para ver detalles</span></center>
               </div>
             </div>
@@ -130,7 +127,7 @@
 
   <!-- Gráficas -->
   <div class="row mt-4">
-    <!-- Columna izquierda -->
+    <!-- Ventas por mes -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-blue ventas-bg-gradient h-100">
         <div class="chart-title-blue chart-title-full">Ventas por mes (últimos 6 meses)</div>
@@ -141,7 +138,7 @@
         </div>
       </div>
     </div>
-    <!-- Columna derecha -->
+    <!-- Productos por categoría -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-blue productos-bg-gradient h-100">
         <div class="chart-title-blue chart-title-full">Productos por categoría</div>
@@ -152,7 +149,7 @@
         </div>
       </div>
     </div>
-    <!-- Segunda fila de gráficas -->
+    <!-- Pagos de ventas -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-bar h-100">
         <div class="chart-title-bar chart-title-full">Pagos de ventas</div>
@@ -163,26 +160,22 @@
         </div>
       </div>
     </div>
+
+    <!-- ✅ Productos más vendidos - CORREGIDO -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow productos-mas-vendidos-card-responsive h-100">
         <div class="chart-title-blue chart-title-full">Productos mas vendidos</div>
         {% if productos_mas_vendidos %}
         <div class="tabla-mas-vendidos-responsive-wrapper">
-          <table style="width: 100%; background: transparent; border-collapse: collapse;">
-            <tbody>
-              {% for prod in productos_mas_vendidos|slice:":5" %}
-              <tr style="border-bottom: 1px solid #e3e6ff;">
-                <td class="td-producto-nombre" style="font-size: 1.15rem; color: #222; font-weight: 500; padding: 16px 18px; vertical-align: middle;">{{ prod.producto__nombre }}</td>
-                <td class="td-producto-cantidad" style="padding: 16px 18px; vertical-align: middle; text-align: right;">
-                  <span class="badge-vendido" style="background: #24b353ff; color: #fff; font-size: 1rem; font-weight: 700; border-radius: 18px; padding: 8px 20px; display: inline-block;">{{ prod.cantidad }} unidades</span>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+          {% for prod in productos_mas_vendidos|slice:":5" %}
+          <div class="fila-producto">
+            <span class="td-producto-nombre">{{ prod.producto__nombre }}</span>
+            <span class="badge-vendido">{{ prod.cantidad }} unidades</span>
+          </div>
+          {% endfor %}
         </div>
         {% else %}
-        <div style="color: #888; font-size: 1.1rem; text-align: center; margin-top: 24px;">No hay productos vendidos.</div>
+        <div class="sin-productos">No hay productos vendidos.</div>
         {% endif %}
       </div>
     </div>
@@ -194,15 +187,15 @@
 <div class="modal fade" id="modalCliente" tabindex="-1" aria-labelledby="modalClienteLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header" style="background: #6f42c1; color: #fff;">
+      <div class="modal-header">
         <h5 class="modal-title" id="modalClienteLabel">Detalles del último cliente</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
         <ul class="list-group">
-           <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
+          <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
           <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.user }}</li>
-          <li class="list-group-item"><strong>Fecha de registro:</strong> {{ ultimo_cliente.fecha_registro}}</li>
+          <li class="list-group-item"><strong>Fecha de registro:</strong> {{ ultimo_cliente.fecha_registro }}</li>
           <li class="list-group-item"><strong>Teléfono:</strong> {{ ultimo_cliente.numero_telefono }}</li>
         </ul>
       </div>
@@ -215,7 +208,7 @@
 <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="modalProductoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header" style="background: #6f42c1; color: #fff;">
+      <div class="modal-header">
         <h5 class="modal-title" id="modalProductoLabel">Detalles del último producto</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -238,7 +231,7 @@
 <div class="modal fade" id="modalVenta" tabindex="-1" aria-labelledby="modalVentaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header" style="background: #6f42c1; color: #fff;">
+      <div class="modal-header">
         <h5 class="modal-title" id="modalVentaLabel">Detalles de la última venta</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -260,7 +253,7 @@
 <div class="modal fade" id="modalPedido" tabindex="-1" aria-labelledby="modalPedidoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header" style="background: #6f42c1; color: #fff;">
+      <div class="modal-header">
         <h5 class="modal-title" id="modalPedidoLabel">Detalles del último pedido</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -280,51 +273,35 @@
   </div>
 </div>
 {% endif %}
+
 {% endblock %}
 
 {% block extra_scripts %}
-{{ block.super }}
-{{ block.super }}
 {{ block.super }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   let ventasChart, pagosChart, productosCatChart;
 
-  function isMobile() {
-    return window.innerWidth < 768;
-  }
-
+  function isMobile() { return window.innerWidth < 768; }
   function getFontSize() {
     return window.innerWidth < 576 ? 10 : window.innerWidth < 768 ? 12 : window.innerWidth < 992 ? 14 : 16;
   }
+  function isDarkMode() { return document.body.classList.contains('dark-mode'); }
+  function getTextColor() { return isDarkMode() ? '#ffffff' : '#333333'; }
 
-  // Detectar modo oscuro dinámicamente
-  function isDarkMode() {
-    return document.body.classList.contains('dark-mode');
-  }
-
-  // Obtener color de texto según modo
-  function getTextColor() {
-    return isDarkMode() ? '#ffffff' : '#333333'; // Blanco en modo oscuro, negro en modo claro
-  }
-
-  // Función para re-renderizar todas las gráficas
   function renderAllCharts() {
     renderVentasChart();
     renderPagosChart();
     renderProductosCatChart();
   }
 
-  // Total de las ventas por mes y sus ganancias
   function renderVentasChart() {
     const ctx = document.getElementById('ventasMesChart');
     if (!ctx) return;
     if (ventasChart) ventasChart.destroy();
-
     const ctxContext = ctx.getContext('2d');
     const ventasGradient = ctxContext.createLinearGradient(0, 0, 0, 220);
     ventasGradient.addColorStop(1, '#14f5a3ff');
-
     ventasChart = new Chart(ctx, {
       type: 'line',
       data: {
@@ -371,24 +348,12 @@
         layout: { padding: isMobile() ? 10 : 18 },
         scales: {
           x: {
-            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(30, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
-            ticks: {
-              color: getTextColor(),
-              font: { weight: 'bold', size: getFontSize() },
-              padding: 10,
-              maxRotation: 45,
-              minRotation: 0
-            }
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(30,29,29,0.25)', lineWidth: 1.5, borderDash: [4, 4] },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, padding: 10, maxRotation: 45, minRotation: 0 }
           },
           y: {
-            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(32, 29, 29, 0.25)', lineWidth: 1.5, borderDash: [4, 4] },
-            ticks: {
-              color: getTextColor(),
-              font: { weight: 'bold', size: getFontSize() },
-              padding: 10,
-              stepSize: 1,
-              callback: value => Number.isInteger(value) ? value : null
-            },
+            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(32,29,29,0.25)', lineWidth: 1.5, borderDash: [4, 4] },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, padding: 10, stepSize: 1, callback: value => Number.isInteger(value) ? value : null },
             beginAtZero: true,
             precision: 0
           }
@@ -397,7 +362,6 @@
     });
   }
 
-  // Pagos de ventas
   function renderPagosChart() {
     const ctx = document.getElementById('pagosVentasChart');
     if (!ctx) return;
@@ -421,21 +385,12 @@
         layout: { padding: 16 },
         scales: {
           x: {
-            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
-            ticks: {
-              color: getTextColor(),
-              font: { weight: 'bold', size: getFontSize() },
-              maxRotation: 45
-            }
+            grid: { color: 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, maxRotation: 45 }
           },
           y: {
-            grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
-            ticks: {
-              color: getTextColor(),
-              font: { weight: 'bold', size: getFontSize() },
-              stepSize: 1,
-              callback: value => Number.isInteger(value) ? value : null
-            },
+            grid: { color: 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, stepSize: 1, callback: value => Number.isInteger(value) ? value : null },
             beginAtZero: true,
             precision: 0
           }
@@ -444,17 +399,13 @@
     });
   }
 
-  // Productos por categoría
   function renderProductosCatChart() {
     const wrapper = document.querySelector('.chart-canvas-wrapper');
     const canvas = document.getElementById('productosCatChart');
     if (!wrapper || !canvas) return;
-
     if (productosCatChart) productosCatChart.destroy();
-
     canvas.width = wrapper.offsetWidth;
     canvas.height = wrapper.offsetHeight;
-
     productosCatChart = new Chart(canvas, {
       type: 'doughnut',
       data: {
@@ -476,7 +427,7 @@
               font: { size: window.innerWidth < 576 ? 9 : window.innerWidth < 768 ? 10 : 11 },
               boxWidth: 12,
               padding: window.innerWidth < 576 ? 5 : 10,
-              color: getTextColor() // Ajustar color de leyenda
+              color: getTextColor()
             }
           }
         },
@@ -485,35 +436,22 @@
     });
   }
 
-  // Inicializar
   renderAllCharts();
 
-  // Redimensionar y actualizar al cambiar modo
   let resizeTimeout;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      renderAllCharts();
-    }, 250);
+    resizeTimeout = setTimeout(() => { renderAllCharts(); }, 250);
   });
 
-  // Escuchar cambios de modo oscuro con MutationObserver
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
-      if (mutation.attributeName === 'class') {
-        renderAllCharts(); // Forzar re-renderizado completo
-      }
+      if (mutation.attributeName === 'class') { renderAllCharts(); }
     });
   });
   observer.observe(document.body, { attributes: true });
 
-  // Escuchar evento personalizado (si tu toggle usa un evento)
-  document.addEventListener('darkModeToggle', () => {
-    renderAllCharts();
-  });
-
-  // Iniciar observador
-  observer.observe(document.body, { attributes: true });
+  document.addEventListener('darkModeToggle', () => { renderAllCharts(); });
 </script>
 
 <style>
@@ -521,10 +459,14 @@
   .pointer { cursor: pointer; transition: box-shadow 0.2s; }
   .pointer:hover { box-shadow: 0 0 0 2px #6f42c1; opacity: 0.95; }
   .card { border: 2px solid rgba(255,255,255,0.12); border-radius: 10px; }
- .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 8px !important; }
+  .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 8px !important; }
+
   .chart-card-blue { background: #0d42d2ff !important; border-radius: 12px; color: #1a191aff !important; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
   .chart-card-bar { background: #b3c6ff !important; border-radius: 12px; color: #49494b; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
-  .chart-title-blue, .chart-title-full, .chart-title-bar {
+
+  .chart-title-blue,
+  .chart-title-full,
+  .chart-title-bar {
     background: #b3c6ff;
     color: #504949ff;
     border: 2.5px solid #fff;
@@ -537,24 +479,13 @@
     letter-spacing: 0.5px;
     width: 100%;
     text-align: left;
-  }
-
-  /* Alinear estilo del título como en las otras gráficas */
-  .productos-mas-vendidos-card-responsive > .chart-title-blue {
-    border: 2.5px solid #fff;
-    border-radius: 14px 14px 0 0 ;
-    font-weight: bold;
-    font-size: 1.18rem;
-    padding: 12px 20px 15px 20px;
-    margin: -15px -15px 12px -15px; /* extender hasta los bordes del card */
-    width: calc(100% + 30px);
-
+    display: block;
+    box-sizing: border-box;
   }
 
   .ventas-bg-gradient { background: linear-gradient(180deg, #6b82c6ff 0%, #b3c6ff 100%) !important; }
   .productos-bg-gradient { background: linear-gradient(180deg, #1e7384ff 0%, #b3c6ff 100%) !important; }
 
-  /* Contenedores responsivos */
   .chart-responsive-wrapper {
     position: relative;
     width: 100%;
@@ -577,27 +508,102 @@
     background: transparent;
     border-radius: 12px;
   }
-  /* Tabla productos más vendidos */
+
+  /* ✅ TABLA PRODUCTOS MÁS VENDIDOS - DEFINITIVO */
   .productos-mas-vendidos-card-responsive {
     background: #b3c6ff !important;
     border-radius: 12px;
     box-shadow: 0 2px 10px rgba(60,60,120,0.08);
-    padding: 15px;
-    width: 100%;
-    min-width: 0;
+    border: 1px solid rgba(255,255,255,0.12) !important;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.12) !important;
-  }
-  .tabla-mas-vendidos-responsive-wrapper {
-    width: 100%;
-    overflow-y: auto;
-    max-height: 350px;
   }
 
+  .tabla-mas-vendidos-responsive-wrapper {
+    padding: 8px 16px 16px 16px;
+    flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tabla-productos-vendidos {
+    width: 100%;
+    background: transparent;
+    border-collapse: collapse;
+  }
+
+  .fila-producto {
+    border-bottom: 1px solid #c5caf5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+
+  .td-producto-nombre {
+    font-size: 1.15rem;
+    color: #222;
+    font-weight: 500;
+    flex: 1;
+    padding-right: 12px;
+  }
+
+  .td-producto-cantidad {
+    flex-shrink: 0;
+  }
+
+  .badge-vendido {
+    background: #24b353;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 18px;
+    padding: 8px 16px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .fila-producto {
+    border-bottom: 2px solid #d3d7f8;
+  }
+
+  .td-producto-nombre {
+    font-size: 1.15rem;
+    color: #222;
+    font-weight: 500;
+    padding: 12px 10px 13px 4px;
+    vertical-align: middle;
+    word-break: break-word;
+  }
+
+  .td-producto-cantidad {
+    vertical-align: middle;
+    text-align: right;
+    padding: 12px 8px 13px 4px;
+    white-space: nowrap;
+    width: 45%;
+  }
+
+  .badge-vendido {
+    background: #24b353;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 18px;
+    padding: 8px 18px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .sin-productos {
+    color: #888;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 24px;
+    padding: 16px;
+  }
+
+  /* Alertas y modales */
   .alert { border-radius: 8px; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.12) !important; }
   .alert-primary { border-color: rgba(255,255,255,0.12) !important; }
   .alert-success { border-color: rgba(255,255,255,0.12) !important; }
@@ -606,60 +612,40 @@
   .modal-header { background: #6f42c1; color: #fff; }
   .modal-content { border-radius: 12px; }
 
-  /* Ajustes para computadoras */
+  /* Computadoras grandes */
   @media (min-width: 992px) {
-    .chart-responsive-wrapper {
-      height: 280px;
-    }
-    .chart-canvas-wrapper {
-      height: 280px;
-      max-width: 500px;
-    }
-
-    #productosCatChart {
-      max-height: 280px;
-    }
-
-    .chart-title-blue, .chart-title-full, .chart-title-bar {
-      font-size: 1.25rem;
-      padding: 14px 20px 12px 20px;
-    }
-    /* Asegurar que todas las tarjetas tengan la misma altura */
-    .row.mt-4 > div {
-      display: flex;
-    }
-    .row.mt-4 > div > .card {
-      flex: 1;
-    }
+    .chart-responsive-wrapper { height: 280px; }
+    .chart-canvas-wrapper { height: 280px; max-width: 500px; }
+    #productosCatChart { max-height: 280px; }
+    .chart-title-blue, .chart-title-full, .chart-title-bar { font-size: 1.25rem; padding: 14px 20px 12px 20px; }
+    .row.mt-4 > div { display: flex; }
+    .row.mt-4 > div > .card { flex: 1; }
   }
-  /* Responsividad para tablets */
+
+  /* Tablets */
   @media (max-width: 991.98px) {
     .chart-responsive-wrapper { height: 220px; }
     .chart-canvas-wrapper { height: 220px; }
     .chart-title-blue, .chart-title-bar { font-size: 1rem; padding: 10px 12px; }
-    .td-producto-nombre { font-size: 1rem !important; padding: 12px 10px !important; }
-    .badge-vendido { font-size: 0.85rem !important; padding: 5px 12px !important; }
+    .td-producto-nombre { font-size: 1rem; padding: 12px 8px 12px 4px; }
+    .badge-vendido { font-size: 0.85rem; padding: 6px 14px; }
   }
 
-  /* Responsividad para móviles */
+  /* Móviles */
   @media (max-width: 767.98px) {
     .chart-responsive-wrapper { height: 200px; }
     .chart-canvas-wrapper { height: 200px; }
     .chart-title-blue, .chart-title-bar { font-size: 0.95rem; padding: 8px 10px; }
-    .td-producto-nombre { font-size: 0.95rem !important; padding: 10px 8px !important; }
-    .td-producto-cantidad { padding: 10px 8px !important; }
-    .badge-vendido { font-size: 0.8rem !important; padding: 4px 10px !important; }
+    .td-producto-nombre { font-size: 0.9rem; padding: 10px 6px 10px 2px; }
+    .badge-vendido { font-size: 0.82rem; padding: 6px 12px; }
+    .tabla-mas-vendidos-responsive-wrapper { padding: 8px 10px 12px 10px; }
   }
 
-  /* Responsividad para móviles pequeños */
-  @media (max-width: 575.98px) {
-    .chart-responsive-wrapper { height: 180px; }
-    .chart-canvas-wrapper { height: 180px; }
-    .chart-title-blue, .chart-title-bar { font-size: 0.85rem; padding: 6px 8px; }
-    .td-producto-nombre { font-size: 0.85rem !important; padding: 8px 6px !important; }
-    .td-producto-cantidad { padding: 8px 6px !important; }
-    .badge-vendido { font-size: 0.75rem !important; padding: 3px 8px !important; }
-    .card-body { padding: 10px !important; }
+  /* Móviles pequeños */
+  @media (max-width: 480px) {
+    .td-producto-nombre { font-size: 0.82rem; padding: 8px 4px 8px 2px; }
+    .badge-vendido { font-size: 0.75rem; padding: 5px 10px; }
+    .tabla-mas-vendidos-responsive-wrapper { padding: 6px 8px 10px 8px; }
   }
 </style>
 {% endblock %}

@@ -37,7 +37,7 @@ class ProveedorListView(PermissionRedirectMixin, ListView):
 
         # Aplicar filtro de categoría
         if categoria:
-            qs = qs.filter(productos_servicios_id=categoria)
+            qs = qs.filter(productos_servicios__id_categoria=categoria)
 
         # Aplicar búsqueda general (empresa, NIT o representante)
         if buscar:
@@ -50,7 +50,7 @@ class ProveedorListView(PermissionRedirectMixin, ListView):
             )
             qs = qs.filter(busq)
 
-        return qs.order_by('-id_proveedor')
+        return qs.order_by('id_proveedor')
 
     def get_context_data(self, **kwargs):
         """Método para agregar contexto adicional al template"""
@@ -104,11 +104,12 @@ class ProveedorCreateView(PermissionRedirectMixin, CreateView):
         return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        """Agrega contexto adicional al template"""
-        context = super().get_context_data(**kwargs)
-        context["titulo"] = 'Crear nuevo proveedor'
-        context["mensaje"] = 'Ingrese los datos del proveedor'
-        return context
+       context = super().get_context_data(**kwargs)
+       context["titulo"] = 'Crear nuevo proveedor'
+       context["mensaje"] = 'Ingrese los datos del proveedor'
+    # ✅ Agregar esto
+       context["categorias_disponibles"] = CategoriaProducto.objects.all().order_by('nombre')
+       return context
 
 
 # Vista para editar proveedores existentes
@@ -142,11 +143,12 @@ class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
         return super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
-        """Agrega contexto adicional al template"""
-        context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Editar Proveedor'
-        context['mensaje'] = 'Actualiza la información del Proveedor'
-        return context
+       context = super().get_context_data(**kwargs)
+       context['titulo'] = 'Editar Proveedor'
+       context['mensaje'] = 'Actualiza la información del Proveedor'
+    # ✅ Agregar esto
+       context["categorias_disponibles"] = CategoriaProducto.objects.all().order_by('nombre')
+       return context
 
 
 # Vista para eliminar proveedores

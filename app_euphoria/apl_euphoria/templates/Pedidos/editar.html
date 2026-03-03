@@ -132,7 +132,19 @@
     <script>
         const URL_VERIFICAR_STOCK  = "{{ url_verificar_stock }}";
         const URL_ELIMINAR_SIN_STOCK = "{{ url_eliminar_sin_stock }}";
-        const CSRF_TOKEN = "{{ csrf_token }}";
+        let CSRF_TOKEN = "{{ csrf_token }}";
+
+        // Si la variable template no contiene el token, obtenerlo del input hidden del formulario
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                const tokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+                if ((!CSRF_TOKEN || CSRF_TOKEN.trim() === '') && tokenInput) {
+                    CSRF_TOKEN = tokenInput.value;
+                }
+            } catch (e) {
+                // noop
+            }
+        }, { once: true });
 
         document.addEventListener('DOMContentLoaded', function () {
             const camposEditables = {{ campos_editables|default:"[]"|safe }};
@@ -290,7 +302,18 @@
                     Swal.fire({ title: 'Verificando stock...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
                     try {
-                        const resp = await fetch(URL_VERIFICAR_STOCK, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        // Enviar la lista actual de detalles al endpoint para validar respecto a la UI (POST JSON)
+                        const detallesParaValidar = JSON.parse(document.getElementById('detalles_data').value || '[]');
+                        const resp = await fetch(URL_VERIFICAR_STOCK, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRFToken': CSRF_TOKEN
+                            },
+                            body: JSON.stringify({ detalles: detallesParaValidar })
+                        });
+
                         const data = await resp.json();
                         Swal.close();
 

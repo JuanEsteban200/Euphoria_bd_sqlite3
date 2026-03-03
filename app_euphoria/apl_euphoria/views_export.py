@@ -495,33 +495,30 @@ def exportar_proveedor_excel(request):
     ws = wb.active
     ws.title = "Proveedores"
 
-    # Encabezados
-    ws.append(["ID", "Nombre Empresa", "NIT", "Representante", "Dirección", "Teléfono", "Correo", "Ciudad", "Productos/Servicios"])
-    
-    # Encabezados en NEGRITA solamente
+    ws.append(["ID", "Nombre Empresa", "NIT", "Representante", "Dirección", "Teléfono", "Correo", "Ciudad",
+               "Productos/Servicios"])
+
     for cell in ws[1]:
-            cell.font = Font(bold=True)
-            cell.alignment = Alignment(horizontal='center')
-    
-    # Aplicar filtros desde request.GET
-    proveedores = Proveedor.objects.all().select_related('productos_servicios')
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center')
+
+    # ✅ prefetch_related en lugar de select_related
+    proveedores = Proveedor.objects.all().prefetch_related('productos_servicios')
     ciudad = request.GET.get('ciudad', '').strip()
     categoria = request.GET.get('categoria', '').strip()
     buscar = request.GET.get('buscar', '').strip()
 
-    # Filtro por ciudad
     if ciudad:
         proveedores = proveedores.filter(ciudad=ciudad)
 
-    # Filtro por categoría (productos_servicios)
     if categoria:
         try:
             categoria_id = int(categoria)
-            proveedores = proveedores.filter(productos_servicios_id=categoria_id)
+            # ✅ filtro correcto para ManyToMany
+            proveedores = proveedores.filter(productos_servicios__id_categoria=categoria_id)
         except (ValueError, TypeError):
             pass
 
-    # Filtro de búsqueda general (empresa, NIT o representante)
     if buscar:
         from django.db.models import Q
         proveedores = proveedores.filter(
@@ -530,8 +527,9 @@ def exportar_proveedor_excel(request):
             Q(representante__icontains=buscar)
         )
 
-    # Datos
     for pr in proveedores:
+        # ✅ join de múltiples productos
+        productos = ', '.join([cat.nombre for cat in pr.productos_servicios.all()])
         ws.append([
             pr.id_proveedor,
             pr.nombre_Empresa,
@@ -541,21 +539,19 @@ def exportar_proveedor_excel(request):
             pr.telefono,
             pr.correo,
             pr.ciudad,
-            pr.productos_servicios.nombre if pr.productos_servicios else ""
+            productos
         ])
 
-    # ========== RESUMEN PROVEEDORES ==========
     summary_start_row = ws.max_row + 2
-    
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
+
     total_proveedores = proveedores.count()
-    
+
     ws.cell(row=summary_start_row + 1, column=1, value="Total de proveedores")
     ws.cell(row=summary_start_row + 1, column=2, value=total_proveedores)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 2, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 2, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
@@ -3601,7 +3597,8 @@ def exportar_proveedores_pdf(request):
 
     data = [['ID', 'Empresa', 'NIT', 'Representante', 'Teléfono', 'Email', 'Ciudad', 'Productos/Servicios']]
 
-    proveedores = Proveedor.objects.all().select_related('productos_servicios')
+   # ✅ prefetch_related en lugar de select_related
+    proveedores = Proveedor.objects.all().prefetch_related('productos_servicios')
     ciudad = request.GET.get('ciudad', '').strip()
     categoria = request.GET.get('categoria', '').strip()
     buscar = request.GET.get('buscar', '').strip()
@@ -3612,7 +3609,8 @@ def exportar_proveedores_pdf(request):
     if categoria:
         try:
             categoria_id = int(categoria)
-            proveedores = proveedores.filter(productos_servicios_id=categoria_id)
+            # ✅ filtro correcto para ManyToMany
+            proveedores = proveedores.filter(productos_servicios__id_categoria=categoria_id)
         except (ValueError, TypeError):
             pass
 
@@ -3625,6 +3623,8 @@ def exportar_proveedores_pdf(request):
         )
 
     for pr in proveedores:
+        # ✅ join de múltiples productos
+        productos = ', '.join([cat.nombre for cat in pr.productos_servicios.all()])
         data.append([
             str(pr.id_proveedor),
             pr.nombre_Empresa,
@@ -3633,7 +3633,7 @@ def exportar_proveedores_pdf(request):
             pr.telefono,
             pr.correo,
             pr.ciudad,
-            pr.productos_servicios.nombre if pr.productos_servicios else ""
+            productos
         ])
 
     col_widths = [
@@ -3644,7 +3644,7 @@ def exportar_proveedores_pdf(request):
         1.0 * inch,
         1.2 * inch,
         1.0 * inch,
-        1.5 * inch,
+        2.5 * inch,
     ]
 
     table = Table(data, colWidths=col_widths, repeatRows=1)
@@ -3706,7 +3706,6 @@ def exportar_proveedores_pdf(request):
     # === GENERAR EL PDF ===
     doc.build(elements)
     return response
-
 
 # ====================== PDF PEDIDOS ======================
 def exportar_pedidos_pdf(request):
