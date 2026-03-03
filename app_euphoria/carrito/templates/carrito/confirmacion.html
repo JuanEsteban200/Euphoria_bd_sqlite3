@@ -1,358 +1,490 @@
 {% load static %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Carrito - Euphoria</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    .stock-badge-agotado {
-      background: #fee2e2;
-      color: #dc2626;
-      border: 1px solid #fca5a5;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.78em;
-      font-weight: 600;
-      display: inline-block;
-      margin-top: 4px;
-    }
-    .stock-badge-parcial {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.78em;
-      font-weight: 600;
-      display: inline-block;
-      margin-top: 4px;
-    }
-    .fila-sin-stock {
-      background-color: #fff5f5 !important;
-    }
-    .fila-stock-parcial {
-      background-color: #fffbeb !important;
-    }
-    .btn-checkout-disabled {
-      pointer-events: none;
-      opacity: 0.6;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - Euphoria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 </head>
-<body class="p-4">
-  <div class="container">
-    <h1 class="mb-4">Tu carrito</h1>
+<body>
 
-    {% if items and items|length > 0 %}
-
-      {# ⭐ ALERTA GLOBAL DE STOCK #}
-      {% if hay_problema_stock %}
-      <div class="alert alert-warning d-flex align-items-start gap-3 mb-4" role="alert">
-        <i class="fas fa-exclamation-triangle fa-lg mt-1 text-warning"></i>
-        <div>
-          <strong>Algunos productos tienen problemas de stock:</strong>
-          <ul class="mb-1 mt-2">
-            {% for p in items_sin_stock %}
-              <li>
-                {% if p.sin_stock %}
-                  <strong>{{ p.nombre }}</strong>: <span class="text-danger">agotado</span> — debes eliminarlo del carrito para continuar.
-                {% else %}
-                  <strong>{{ p.nombre }}</strong>: tienes {{ p.solicitado }} en el carrito pero solo hay <span class="text-warning fw-bold">{{ p.disponible }}</span> disponibles.
-                {% endif %}
-              </li>
-            {% endfor %}
-          </ul>
-          <span class="text-muted small">Actualiza las cantidades o elimina los productos agotados antes de continuar.</span>
-        </div>
-      </div>
-      {% endif %}
-
-      <table class="table table-striped align-middle">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Stock disponible</th>
-            <th>Precio</th>
-            <th>Subtotal</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in items %}
-          {% with stock=item.producto.cantidades %}
-          <tr class="{% if stock == 0 %}fila-sin-stock{% elif stock < item.cantidad %}fila-stock-parcial{% endif %}">
-            <td>
-              {% if item.producto.imagen %}
-                <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}"
-                     style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-right:8px;">
-              {% endif %}
-              {{ item.producto.nombre }}
-              <br>
-              {% if stock == 0 %}
-                <span class="stock-badge-agotado"><i class="fas fa-times-circle"></i> Agotado</span>
-              {% elif stock < item.cantidad %}
-                <span class="stock-badge-parcial"><i class="fas fa-exclamation-circle"></i> Solo {{ stock }} disponibles</span>
-              {% endif %}
-            </td>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-sm btn-outline-secondary btn-restar"
-                        data-item-id="{{ item.id }}"
-                        data-cantidad="{{ item.cantidad }}"
-                        {% if stock == 0 %}disabled{% endif %}>
-                  <i class="fas fa-minus"></i>
-                </button>
-                <span class="fw-bold cantidad-display">{{ item.cantidad }}</span>
-                <button class="btn btn-sm btn-outline-secondary btn-sumar"
-                        data-item-id="{{ item.id }}"
-                        data-cantidad="{{ item.cantidad }}"
-                        data-stock="{{ stock }}"
-                        {% if item.cantidad >= stock %}disabled title="Stock máximo alcanzado"{% endif %}>
-                  <i class="fas fa-plus"></i>
-                </button>
-              </div>
-            </td>
-            <td>
-              {% if stock == 0 %}
-                <span class="text-danger fw-bold">0</span>
-              {% elif stock < item.cantidad %}
-                <span class="text-warning fw-bold">{{ stock }}</span>
-              {% else %}
-                <span class="text-success">{{ stock }}</span>
-              {% endif %}
-            </td>
-            <td>${{ item.producto.precio|floatformat:0 }} COP</td>
-            <td class="subtotal-item">${{ item.get_subtotal|floatformat:0 }} COP</td>
-            <td>
-              <button class="btn btn-sm btn-outline-danger btn-eliminar" data-item-id="{{ item.id }}">
-                <i class="fas fa-trash"></i>
-              </button>
-            </td>
-          </tr>
-          {% endwith %}
-          {% endfor %}
-        </tbody>
-      </table>
-
-      <div class="d-flex justify-content-between align-items-center mt-3">
-        <div>
-          <strong>Total:</strong> <span id="total-carrito">${{ total|floatformat:0 }} COP</span>
-        </div>
-        <div class="d-flex gap-2 align-items-center">
-          <a href="{% url 'index' %}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left"></i> Seguir comprando
-          </a>
-          {% if hay_problema_stock %}
-            <button class="btn btn-primary btn-checkout-disabled" disabled
-                    title="Resuelve los problemas de stock antes de continuar">
-              <i class="fas fa-lock"></i> Finalizar compra
-            </button>
-          {% else %}
-            <a href="{% url 'carrito:checkout' %}" class="btn btn-primary">
-              <i class="fas fa-check-circle"></i> Finalizar compra
+<!-- Header del Panel de Cliente -->
+<div class="client-panel-header">
+    <div class="header-content">
+        <div class="header-left">
+            <a href="{% url 'index' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Volver a la tienda
             </a>
-          {% endif %}
         </div>
-      </div>
+        <div class="header-center">
+            <h2><i class="fas fa-check-circle"></i> Pedido Confirmado</h2>
+        </div>
+        <div class="header-right">
+            <a href="{% url 'customlogin:perfil_cliente' %}" class="btn-profile">
+                <i class="fas fa-user"></i>
+                Mi Perfil
+            </a>
+        </div>
+    </div>
+</div>
+<div class="confirmation-container">
+    <div class="confirmation-content">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
 
-    {% else %}
-      <div class="alert alert-info">
-        Tu carrito está vacío. <a href="{% url 'index' %}">Volver a la tienda</a>
-      </div>
-    {% endif %}
-  </div>
+        <h1 class="confirmation-title">¡Pedido Realizado Exitosamente!</h1>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script>
-    function getCsrf() {
-      return document.cookie.split('; ').find(r => r.startsWith('csrftoken='))?.split('=')[1] || '';
+        <p class="confirmation-message">
+            Tu pedido ha sido confirmado y está siendo procesado. Recibirás un correo electrónico con los detalles de tu pedido.
+        </p>
+
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <h2>Número de Pedido</h2>
+                    <p class="order-number">{{ pedido.numero_pedido }}</p>
+                </div>
+                <div class="order-status">
+                    <span class="status-badge">{{ pedido.get_estado_display }}</span>
+                </div>
+            </div>
+
+            <div class="order-details">
+                <div class="detail-section">
+                    <h3><i class="fas fa-user"></i> Información del Cliente</h3>
+                    <p><strong>Nombre:</strong> {{ pedido.nombre_completo }}</p>
+                    <p><strong>Email:</strong> {{ pedido.email }}</p>
+                    <p><strong>Teléfono:</strong> {{ pedido.telefono }}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h3>
+                    <p>{{ pedido.direccion }}</p>
+                    <p>{{ pedido.ciudad }}, {{ pedido.departamento }}</p>
+                    {% if pedido.codigo_postal %}
+                    <p>C.P. {{ pedido.codigo_postal }}</p>
+                    {% endif %}
+                </div>
+
+                {% if pedido.notas %}
+                <div class="detail-section">
+                    <h3><i class="fas fa-sticky-note"></i> Notas</h3>
+                    <p>{{ pedido.notas }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="order-items-section">
+                <h3><i class="fas fa-box"></i> Productos</h3>
+                <div class="items-list">
+                    {% for detalle in detalles %}
+                    <div class="item-row">
+                        <div class="item-image">
+                            {% if detalle.producto.imagen %}
+                                <img src="{{ detalle.producto.imagen.url }}" alt="{{ detalle.producto.nombre }}">
+                            {% else %}
+                                <i class="fas fa-image"></i>
+                            {% endif %}
+                        </div>
+                        <div class="item-info">
+                            <h4>{{ detalle.producto.nombre }}</h4>
+                            <p>Cantidad: {{ detalle.cantidad }} x ${{ detalle.precio_unitario|floatformat:0 }} COP</p>
+                        </div>
+                        <div class="item-total">
+                            ${{ detalle.subtotal|floatformat:0 }} COP
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="order-total-section">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span>${{ pedido.total|floatformat:0 }} COP</span>
+                </div>
+                <div class="total-row">
+                    <span>Envío:</span>
+                    <span>Gratis</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>Total:</span>
+                    <span>${{ pedido.total|floatformat:0 }} COP</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'customlogin:mis_compras' %}" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i>
+                Ver Mis Compras
+            </a>
+            <a href="{% url 'index' %}" class="btn btn-secondary">
+                <i class="fas fa-home"></i>
+                Volver al Inicio
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.client-panel-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-center h2 {
+    margin: 0;
+    font-size: 1.5em;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-back, .btn-profile {
+    padding: 0.6rem 1.2rem;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95em;
+}
+
+.btn-back:hover, .btn-profile:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.confirmation-container {
+    background: #f8f9fa;
+    min-height: calc(100vh - 80px);
+    padding: 60px 20px;
+}
+
+.confirmation-content {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.success-icon {
+    font-size: 5em;
+    color: #10b981;
+    margin-bottom: 20px;
+    animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.confirmation-title {
+    font-size: 2.5em;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.confirmation-message {
+    font-size: 1.1em;
+    color: #666;
+    margin-bottom: 40px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.order-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f0f0f0;
+    margin-bottom: 25px;
+}
+
+.order-header h2 {
+    font-size: 1.2em;
+    color: #666;
+    margin: 0 0 5px 0;
+}
+
+.order-number {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: #667eea;
+    margin: 0;
+}
+
+.status-badge {
+    padding: 8px 16px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.order-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.detail-section h3 {
+    font-size: 1.1em;
+    color: #333;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-section h3 i {
+    color: #667eea;
+}
+
+.detail-section p {
+    color: #666;
+    margin: 5px 0;
+    line-height: 1.6;
+}
+
+.order-items-section {
+    border-top: 2px solid #f0f0f0;
+    padding-top: 25px;
+    margin-bottom: 25px;
+}
+
+.order-items-section h3 {
+    font-size: 1.2em;
+    color: #333;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.order-items-section h3 i {
+    color: #667eea;
+}
+
+.items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.item-row {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.item-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.item-image i {
+    font-size: 1.5em;
+    color: #ccc;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-info h4 {
+    margin: 0 0 5px 0;
+    color: #333;
+    font-size: 1em;
+}
+
+.item-info p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9em;
+}
+
+.item-total {
+    font-weight: 700;
+    color: #333;
+    font-size: 1.1em;
+}
+
+.order-total-section {
+    border-top: 2px solid #f0f0f0;
+    padding-top: 20px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 1em;
+    color: #666;
+}
+
+.grand-total {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #333;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 15px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+    font-size: 1em;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+}
+
+.btn-secondary:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .confirmation-title {
+        font-size: 2em;
     }
 
-    // ── ACTUALIZAR CANTIDAD SIN RECARGAR PÁGINA ──
-    // Actualiza el DOM directamente: cantidad, subtotal, total y badges de stock
-    function actualizarCantidadDOM(fila, nuevaCantidad, data) {
-      // Actualizar data-cantidad en los botones
-      fila.querySelector('.btn-sumar').dataset.cantidad = nuevaCantidad;
-      fila.querySelector('.btn-restar').dataset.cantidad = nuevaCantidad;
-
-      // Actualizar el número visible de cantidad
-      fila.querySelector('.cantidad-display').textContent = nuevaCantidad;
-
-      // Actualizar subtotal de la fila
-      const subtotalEl = fila.querySelector('.subtotal-item');
-      if (subtotalEl && data.item_subtotal) {
-        const num = parseFloat(data.item_subtotal);
-        subtotalEl.textContent = '$' + num.toLocaleString('es-CO', {maximumFractionDigits:0}) + ' COP';
-      }
-
-      // Actualizar total general
-      const totalEl = document.getElementById('total-carrito');
-      if (totalEl && data.carrito_total) {
-        const tot = parseFloat(data.carrito_total);
-        totalEl.textContent = '$' + tot.toLocaleString('es-CO', {maximumFractionDigits:0}) + ' COP';
-      }
-
-      // Habilitar/deshabilitar botón + según stock
-      const stock = parseInt(fila.querySelector('.btn-sumar').dataset.stock);
-      const btnSumar = fila.querySelector('.btn-sumar');
-      if (nuevaCantidad >= stock) {
-        btnSumar.disabled = true;
-        btnSumar.title = 'Stock máximo alcanzado';
-      } else {
-        btnSumar.disabled = false;
-        btnSumar.title = '';
-      }
+    .success-icon {
+        font-size: 4em;
     }
 
-    // ── ELIMINAR ITEM ──
-    document.querySelectorAll('.btn-eliminar').forEach(btn => {
-      btn.addEventListener('click', function () {
-        const itemId = this.dataset.itemId;
-        const fila = this.closest('tr');
-        Swal.fire({
-          title: '¿Eliminar producto?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#d33',
-          cancelButtonColor: '#6c757d',
-          confirmButtonText: 'Sí, eliminar',
-          cancelButtonText: 'Cancelar'
-        }).then(result => {
-          if (result.isConfirmed) {
-            fetch(`{% url 'carrito:eliminar' 0 %}`.replace('/0/', `/${itemId}/`), {
-              method: 'POST',
-              headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(r => r.json())
-            .then(data => {
-              if (data.success) {
-                // Eliminar fila del DOM sin recargar
-                fila.style.transition = 'opacity 0.3s';
-                fila.style.opacity = '0';
-                setTimeout(() => {
-                  fila.remove();
-                  // Actualizar total
-                  const totalEl = document.getElementById('total-carrito');
-                  if (totalEl && data.carrito_total) {
-                    const tot = parseFloat(data.carrito_total);
-                    totalEl.textContent = '$' + tot.toLocaleString('es-CO', {maximumFractionDigits:0}) + ' COP';
-                  }
-                  // Si no quedan filas, recargar para mostrar carrito vacío
-                  if (document.querySelectorAll('tbody tr').length === 0) {
-                    window.location.reload();
-                  }
-                }, 300);
-              } else {
-                Swal.fire('Error', data.message, 'error');
-              }
-            });
-          }
-        });
-      });
-    });
+    .order-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
 
-    // ── SUMAR CANTIDAD ──
-    document.querySelectorAll('.btn-sumar').forEach(btn => {
-      btn.addEventListener('click', function () {
-        if (this._cargando) return;
-        const itemId = this.dataset.itemId;
-        const cantidadActual = parseInt(this.dataset.cantidad);
-        const stock = parseInt(this.dataset.stock);
-        const nueva = cantidadActual + 1;
-        const fila = this.closest('tr');
+    .order-details {
+        grid-template-columns: 1fr;
+    }
 
-        if (nueva > stock) {
-          Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: `Solo hay ${stock} disponibles`, showConfirmButton: false, timer: 2000 });
-          return;
-        }
+    .action-buttons {
+        flex-direction: column;
+    }
 
-        this._cargando = true;
-        this.disabled = true;
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
 
-        fetch(`{% url 'carrito:actualizar' 0 %}`.replace('/0/', `/${itemId}/`), {
-          method: 'POST',
-          headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: `cantidad=${nueva}`
-        })
-        .then(r => r.json())
-        .then(data => {
-          if (data.success) {
-            actualizarCantidadDOM(fila, nueva, data);
-          } else {
-            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: data.message, showConfirmButton: false, timer: 2500 });
-          }
-        })
-        .finally(() => { this._cargando = false; });
-      });
-    });
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
 
-    // ── RESTAR CANTIDAD ──
-    document.querySelectorAll('.btn-restar').forEach(btn => {
-      btn.addEventListener('click', function () {
-        if (this._cargando) return;
-        const itemId = this.dataset.itemId;
-        const cantidadActual = parseInt(this.dataset.cantidad);
-        const nueva = cantidadActual - 1;
-        const fila = this.closest('tr');
+    .header-center h2 {
+        font-size: 1.2em;
+    }
+}
+</style>
 
-        if (nueva <= 0) {
-          Swal.fire({
-            title: '¿Eliminar producto?',
-            text: 'La cantidad llegará a 0.',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-          }).then(result => {
-            if (result.isConfirmed) {
-              fetch(`{% url 'carrito:eliminar' 0 %}`.replace('/0/', `/${itemId}/`), {
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest' }
-              })
-              .then(r => r.json())
-              .then(data => {
-                if (data.success) {
-                  fila.style.transition = 'opacity 0.3s';
-                  fila.style.opacity = '0';
-                  setTimeout(() => {
-                    fila.remove();
-                    const totalEl = document.getElementById('total-carrito');
-                    if (totalEl && data.carrito_total) {
-                      const tot = parseFloat(data.carrito_total);
-                      totalEl.textContent = '$' + tot.toLocaleString('es-CO', {maximumFractionDigits:0}) + ' COP';
-                    }
-                    if (document.querySelectorAll('tbody tr').length === 0) window.location.reload();
-                  }, 300);
-                }
-              });
-            }
-          });
-          return;
-        }
-
-        this._cargando = true;
-
-        fetch(`{% url 'carrito:actualizar' 0 %}`.replace('/0/', `/${itemId}/`), {
-          method: 'POST',
-          headers: { 'X-CSRFToken': getCsrf(), 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: `cantidad=${nueva}`
-        })
-        .then(r => r.json())
-        .then(data => {
-          if (data.success) {
-            actualizarCantidadDOM(fila, nueva, data);
-          } else {
-            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: data.message, showConfirmButton: false, timer: 2500 });
-          }
-        })
-        .finally(() => { this._cargando = false; });
-      });
-    });
-  </script>
 </body>
 </html>

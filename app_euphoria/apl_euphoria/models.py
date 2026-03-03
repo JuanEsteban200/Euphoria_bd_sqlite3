@@ -670,7 +670,12 @@ class Proveedor(models.Model):
     telefono = models.CharField(max_length=20)
     correo = models.CharField(max_length=100)
     ciudad = models.CharField(max_length=100)
-    productos_servicios = models.ForeignKey('CategoriaProducto', on_delete=models.CASCADE)
+    # ✅ CAMBIO: ForeignKey → ManyToManyField
+    productos_servicios = models.ManyToManyField(
+        'CategoriaProducto',
+        blank=True,
+        verbose_name='Productos/Servicios'
+    )
 
     def __str__(self):
         return self.nombre_Empresa

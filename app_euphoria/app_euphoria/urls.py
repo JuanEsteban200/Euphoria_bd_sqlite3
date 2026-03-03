@@ -39,6 +39,8 @@ urlpatterns = [
 
     # Rutas del carrito
     path('carrito/', include('carrito.urls')),
+
+    path("ia/", include("ia_assistant.urls")),
 ]
 
 if settings.DEBUG:

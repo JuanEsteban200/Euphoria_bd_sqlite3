@@ -1678,8 +1678,6 @@ def buscar_productos_autocomplete(request):
 
     return JsonResponse({'resultados': resultados})
 
-
-
 def ubicacion(request):
     return render(request, 'Pagina_ventas/ubicacion.html')
 

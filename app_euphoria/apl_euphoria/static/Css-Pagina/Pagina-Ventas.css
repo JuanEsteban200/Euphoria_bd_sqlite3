@@ -697,5 +697,113 @@ input[type="submit"]:hover {
     text-decoration: underline;
 }
 
+/* ===== Manual de usuario ===== */
 
+   /* ===== BOTÓN FLOTANTE ===== */
+    button.btn-manual-flotante {
+    position: fixed !important;
+    top: 720px !important;
+    left: 30px !important;
+    top: auto !important;
+    left: auto !important;
+    width: 45px !important;
+    height: 45px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    background: linear-gradient(135deg, #7b4ce2, #9b6bff) !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 99999 !important;
+    box-shadow: 0 4px 15px rgba(123, 76, 226, 0.5) !important;
+}
 
+    button.btn-manual-flotante:hover {
+        transform: scale(1.13) !important;
+        box-shadow: 0 10px 32px rgba(123, 76, 226, 0.7) !important;
+    }
+
+    button.btn-manual-flotante:active {
+        transform: scale(0.95) !important;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-xxl {
+        max-width: 95vw !important;
+    }
+
+    .pdf-modal-content {
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        border: none !important;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4) !important;
+    }
+    /* ===== Header modal ===== */
+    .pdf-header {
+        background: linear-gradient(90deg, #7b4ce2, #9b6bff) !important;
+        color: #fff !important;
+        border-bottom: none !important;
+        padding: 14px 20px !important;
+    }
+
+    .pdf-header .modal-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff !important;
+    }
+
+    .pdf-body {
+        height: 75vh !important;
+        background: #2b2b2b !important;
+        padding: 0 !important;
+    }
+    /* ===== Tamaño del modal ===== */
+    .pdf-frame {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
+        display: block !important;
+    }
+    /* ===== BOTÓNES ===== */
+    .pdf-footer .btn-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #fff !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+
+    .pdf-footer .btn-secondary {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: #fff !important;
+        font-weight: 500;
+        padding: 8px 18px;
+    }
+
+    .pdf-footer .btn-secondary:hover {
+        background-color: #5a6268 !important;
+        border-color: #545b62 !important;
+        color: #fff !important;
+    }
+    /* ===== Responsividad manual de usuario ===== */
+    @media (max-width: 768px) {
+        button.btn-manual-flotante {
+            bottom: 20px !important;
+            right: 15px !important;
+            top: auto !important;
+            left: auto !important;
+            width: 45px !important;
+            height: 45px !important;
+            font-size: 22px !important;
+        }
+        .pdf-body {
+            height: 65vh !important;
+        }
+    }
