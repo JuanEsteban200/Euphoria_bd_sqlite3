@@ -62,10 +62,13 @@
           <td>{{ Administrador.user.username }}</td>
           <td>{{ Administrador.direccion}}</td>
           <td class="text-center">
-            <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
+            <a href="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}"    data-bs-toggle="tooltip"
+   data-bs-placement="top"
+   title="Editar admin" class="btn btn-info btn-xs btn-editar" title="Editar" data-url="{% url 'apl_euphoria:administrador_editar' Administrador.id_administrador %}" title="Editar">
               <i class='fas fa-edit'></i>
             </a>
-            <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" title="Eliminar">
+            <a href="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" data-bs-placement="top"
+   title="Eliminar admin" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar" data-url="{% url 'apl_euphoria:administrador_eliminar' Administrador.id_administrador %}" title="Eliminar">
               <i class='far fa-trash-alt'></i>
             </a>
           </td>

@@ -198,28 +198,73 @@ $(document).ready(function () {
                 type: 'column',
                 target: 0
             }
-        },
+          },
 columnDefs: [
-        {
-          className: "control",
-          orderable: false,
-          targets: 0,
-        },
-        {
-          responsivePriority: 0,
-          targets: 0, // Usuario tiene prioridad 1
-        },
-        {
-          responsivePriority: 2,
-          targets: 
-          2, // Acciones tiene prioridad 2
-        },
-        {
-          orderable: false,
-          searchable: false,
-          targets: [5],
-        },
-      ],
+    // Control responsive
+    {
+        targets: 0,
+        className: 'control',
+        orderable: false,
+        searchable: false,
+        responsivePriority: 0
+    },
+
+    // ID (no tan importante)
+    {
+        targets: 1,
+        responsivePriority: 6
+    },
+
+    // ✅ Nombre (SIEMPRE visible)
+    {
+        targets: 2,
+        responsivePriority: 1
+    },
+
+    // Correo
+    {
+        targets: 3,
+        responsivePriority: 7
+    },
+
+    // Teléfono
+    {
+        targets: 4,
+        responsivePriority: 4
+    },
+
+    // Tipo de Documento
+    {
+        targets: 5,
+        responsivePriority: 3
+    },
+
+    // Usuario
+    {
+        targets: 6,
+        responsivePriority: 8
+    },
+
+    // Número de Documento
+    {
+        targets: 7,
+        responsivePriority: 9
+    },
+
+    // Fecha de Registro
+    {
+        targets: 8,
+        responsivePriority: 10
+    },
+
+    // Acciones (nunca ocultar)
+    {
+        targets: 10,
+        orderable: false,
+        searchable: false,
+        responsivePriority: 1
+    }
+],
         autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
