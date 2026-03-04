@@ -22,14 +22,16 @@ class CompraForm(forms.ModelForm):
                 'placeholder': 'Ingrese la cantidad',
                 'min': '1',
                 'step': '1',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
+                'onkeydown': r"if(['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(event.key)) return true; return !/[eE+\-a-zA-Z]/.test(event.key)",
+                'inputmode': 'numeric',
             }),
             'precio_unitario': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Ingrese el precio unitario',
                 'min': '0',
                 'step': '100',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
+                'onkeydown': r"if(['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(event.key)) return true; return !/[eE+\-a-zA-Z]/.test(event.key)",
+                'inputmode': 'numeric',
             }),
             'fecha_compra': forms.DateInput(attrs={
                 'class': 'form-control',
@@ -64,11 +66,13 @@ class CompraForm(forms.ModelForm):
             'numero_factura': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Ej: FAC-2024-001',
+                'onkeydown': r'return !/[<>"\'/\\;=&%$#@!*\^`~|{}()\[\]]/.test(event.key)',
             }),
             'observaciones': forms.Textarea(attrs={
                 'class': 'form-control',
                 'placeholder': 'Observaciones adicionales (opcional)',
                 'rows': 3,
+                'onkeydown': r'return !/[<>"\'/\\;=&%$#@!*\^`~|{}()\[\]]/.test(event.key)',
             }),
         }
 
@@ -103,7 +107,11 @@ class CompraForm(forms.ModelForm):
         precio = self.cleaned_data.get('precio_unitario')
         if precio is None:
             raise forms.ValidationError("El precio unitario es obligatorio.")
-        validate_numero_positivo(str(precio))
+        try:
+            precio_str = format(precio, 'f')
+        except Exception:
+            precio_str = str(precio)
+        validate_numero_positivo(precio_str)
         if precio < 0:
             raise forms.ValidationError("El precio unitario no puede ser negativo.")
         return precio

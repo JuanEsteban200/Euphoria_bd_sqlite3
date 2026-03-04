@@ -135,19 +135,6 @@
             </button>
           </div>
 
-          <!-- VENDEDORES — BLOQUEADO -->
-          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1 mt-2">🚫 Vendedores</p>
-          <div class="d-grid gap-1 mb-2">
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Contar vendedores
-            </button>
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Listar vendedores
-            </button>
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Ranking de vendedores
-            </button>
-          </div>
 
         </div>
       </div>
@@ -280,22 +267,6 @@
     border-color: var(--color-vendedor) !important;
   }
 
-  /* ── Botones bloqueados (solo administrador) ── */
-  .acceso-bloqueado {
-    font-size: 12.5px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0.75;
-    cursor: not-allowed;
-    transition: opacity .15s;
-  }
-  .acceso-bloqueado:hover {
-    opacity: 1;
-    background: #fff0f0 !important;
-  }
 
   /* ── Scroll chat ── */
   #chat-body { scroll-behavior: smooth; }
@@ -430,18 +401,6 @@
       });
     });
 
-    // Botones bloqueados — muestran mensaje de restricción directamente en el chat
-    document.querySelectorAll('.acceso-bloqueado').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        const msgBloqueado =
-          '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
-          'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
-          'está restringida exclusivamente al rol de Administrador.<br><br>' +
-          'Si necesitas esta información, contacta a tu administrador del sistema.';
-        agregarBurbuja('bot', msgBloqueado);
-      });
-    });
 
     document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') enviarPregunta();

@@ -13,8 +13,6 @@ from .tools_db import (
     contar_compras, compras_recientes, gasto_compras_mes,
     # Facturas
     contar_facturas, facturas_pendientes, ingresos_facturas_mes,
-    # Vendedores
-    contar_vendedores, listar_vendedores, ranking_vendedores,
     # Administradores
     contar_administradores,
     # Categorías y Marcas
@@ -37,7 +35,7 @@ _FUERA_ALCANCE = (
     "• Productos, Inventario, Ajustes de stock\n"
     "• PQR (Peticiones, Quejas, Reclamos, Sugerencias)\n"
     "• Proveedores, Compras\n"
-    "• Facturas, Vendedores, Administradores\n"
+    "• Facturas, Administradores\n"
     "• Categorías, Marcas\n"
     "• Estadísticas y tendencias del negocio"
 )
@@ -53,8 +51,6 @@ _NO_RECONOCIDA = (
     "• 'Tendencia de ventas últimas semanas'\n"
     "• '¿Cuántas facturas pendientes?'\n"
     "• 'Lista de proveedores'\n"
-    "• 'Ranking de vendedores'\n"
-
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -91,10 +87,6 @@ _INTENT_MAP = {
     "contar_facturas":                  lambda _: contar_facturas.run({}),
     "facturas_pendientes":              lambda _: facturas_pendientes.run({"limite": 10}),
     "ingresos_facturas_mes":            lambda _: ingresos_facturas_mes.run({}),
-    # Vendedores
-    "contar_vendedores":                lambda _: contar_vendedores.run({}),
-    "listar_vendedores":                lambda _: listar_vendedores.run({}),
-    "ranking_vendedores":               lambda _: ranking_vendedores.run({"limite": 5}),
     # Administradores
     "contar_administradores":           lambda _: contar_administradores.run({}),
 
