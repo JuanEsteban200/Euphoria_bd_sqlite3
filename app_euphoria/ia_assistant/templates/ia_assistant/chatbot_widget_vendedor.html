@@ -63,38 +63,53 @@ body.dark-mode, html.dark-mode {
 
 /* ── Botón flotante ── */
 #evd-launcher {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    width: 58px;
-    height: 58px;
+    position: fixed !important;
+    bottom: 30px !important;
+    right: 30px !important;
+    top: auto !important;
+    left: auto !important;
+    width: 50px;
+    height: 50px;
     background: linear-gradient(135deg, var(--ev-accent), var(--ev-accent-dark));
     border-radius: 50%;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 22px;
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(224,123,0,.45);
+    box-shadow: 0 4px 15px rgba(224,123,0,.5);
     z-index: 10500;
-    transition: transform .25s, box-shadow .25s;
+    transition: transform .2s ease, box-shadow .2s ease;
     border: none;
+    outline: none;
+    outline-offset: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
-#evd-launcher:hover {
-    transform: scale(1.12);
-    box-shadow: 0 8px 28px rgba(224,123,0,.6);
-}
+#evd-launcher:hover  { transform: scale(1.13); box-shadow: 0 10px 32px rgba(224,123,0,.7); }
+#evd-launcher:active { transform: scale(.95); }
+#evd-launcher:focus,
+#evd-launcher:focus-visible { outline: none !important; box-shadow: 0 4px 15px rgba(224,123,0,.5); }
 
-/* ── Ícono animado ── */
+/* ── Ícono: sin fondo, sin bordes, sin sombras ── */
 #evd-brain-icon {
-    font-size: 26px;
-    filter: drop-shadow(0 0 6px #fbbf24) drop-shadow(0 0 12px #f59e0b);
+    font-size: 22px;
+    color: #fff;
+    filter: none;
+    text-shadow: none;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    background: transparent !important;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
     animation: evdPulse 2.4s ease-in-out infinite;
 }
 @keyframes evdPulse {
-    0%,100% { filter: drop-shadow(0 0 4px #fbbf24) drop-shadow(0 0 10px #f59e0b); transform: scale(1); }
-    50%      { filter: drop-shadow(0 0 10px #fde68a) drop-shadow(0 0 22px #d97706); transform: scale(1.08); }
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.08); opacity: .88; }
 }
 
 /* Badge */
@@ -153,9 +168,9 @@ body.dark-mode, html.dark-mode {
     display: flex; align-items: center; justify-content: center;
     font-size: 18px;
 }
-#evd-header .evd-info { flex: 1; }
-#evd-header .evd-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
-#evd-header .evd-sub   { font-size: 11px; opacity: .78; }
+#evd-header .evd-info { flex: 1; background: transparent !important; }
+#evd-header .evd-title { font-weight: 700; font-size: 14px; line-height: 1.2; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
+#evd-header .evd-sub   { font-size: 11px; opacity: .78; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
 .evd-hbtn {
     background: rgba(255,255,255,.18);
     border: none; color: #fff;
@@ -334,16 +349,101 @@ body.dark-mode, html.dark-mode {
 }
 #evd-toast.show { opacity: 1; }
 
-/* ── Responsive ── */
-@media (max-width: 480px) {
-    #evd-launcher { bottom: 18px; right: 12px; }
-    #evd-window   { width: min(420px, calc(100vw - 24px)); right: 12px; bottom: 86px; max-height: min(70vh, 560px); }
-    #evd-toast    { right: 12px; }
+/* ── Responsive — igual que el manual de usuario ── */
+@media (max-width: 768px) {
+    #evd-launcher {
+        bottom: 90px !important;
+        right: 15px !important;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+    #evd-brain-icon { font-size: 20px; }
+    #evd-window {
+        width: calc(100vw - 24px);
+        right: 12px;
+        bottom: 146px;
+        max-height: min(68vh, 540px);
+    }
+    #evd-toast { right: 12px; bottom: 150px; }
 }
-@media (max-width: 360px) {
-    #evd-window   { width: calc(100vw - 16px); right: 8px; }
-    #evd-launcher { right: 8px; }
-    #evd-toast    { right: 8px; }
+@media (max-width: 400px) {
+    #evd-launcher {
+        bottom: 90px !important;
+        right: 10px !important;
+    }
+    #evd-window { right: 8px; width: calc(100vw - 16px); bottom: 146px; }
+    #evd-toast  { right: 8px; bottom: 150px; }
+}
+
+/* ═══════════════════════════════════════════════
+   CORRECCIONES MODO OSCURO — VENDEDOR
+═══════════════════════════════════════════════ */
+/* Botón flotante: restaurar gradiente naranja y quitar filtros globales */
+body.dark-mode #evd-launcher,
+html.dark-mode #evd-launcher {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    filter: none !important;
+}
+/* Ícono del botón flotante: blanco puro */
+body.dark-mode #evd-launcher i,
+body.dark-mode #evd-launcher .fas,
+html.dark-mode #evd-launcher i,
+html.dark-mode #evd-launcher .fas {
+    color: #fff !important;
+    filter: none !important;
+}
+/* Header: restaurar gradiente naranja y forzar texto blanco */
+body.dark-mode #evd-header,
+html.dark-mode #evd-header {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    color: #fff !important;
+}
+body.dark-mode #evd-header .evd-title,
+body.dark-mode #evd-header .evd-sub,
+html.dark-mode #evd-header .evd-title,
+html.dark-mode #evd-header .evd-sub {
+    color: #fff !important;
+    background: transparent !important;
+    -webkit-text-fill-color: #fff !important;
+    filter: none !important;
+}
+body.dark-mode #evd-header .evd-avatar,
+html.dark-mode #evd-header .evd-avatar {
+    background: rgba(255,255,255,.2) !important;
+    color: #fff !important;
+}
+body.dark-mode #evd-header i,
+body.dark-mode #evd-header .fas,
+html.dark-mode #evd-header i,
+html.dark-mode #evd-header .fas {
+    color: #fff !important;
+    filter: none !important;
+}
+body.dark-mode .evd-hbtn,
+html.dark-mode .evd-hbtn {
+    background: rgba(255,255,255,.18) !important;
+    color: #fff !important;
+    filter: none !important;
+}
+/* Bordes visibles en burbujas — solo dark-mode */
+body.dark-mode .evd-bot,
+html.dark-mode .evd-bot {
+    border: 1.5px solid #5a3c10 !important;
+    box-shadow: 0 0 0 1px rgba(245,200,112,.07) !important;
+}
+body.dark-mode .evd-user,
+html.dark-mode .evd-user {
+    border: 1.5px solid rgba(224,123,0,.55) !important;
+    box-shadow: 0 0 0 1px rgba(224,123,0,.18) !important;
+}
+body.dark-mode .evd-chip,
+html.dark-mode .evd-chip {
+    border: 1px solid #5a3c10 !important;
+}
+body.dark-mode #evd-input,
+html.dark-mode #evd-input {
+    color: #fde8c4 !important;
 }
 </style>
 

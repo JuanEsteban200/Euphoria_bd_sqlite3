@@ -1577,3 +1577,206 @@ html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
 /* ================================================================
    FIN DE CORRECCIONES
    ================================================================ */
+
+/* ================================================================
+   CHATBOTS IA — NEUTRALIZAR REGLAS GLOBALES DE DARK-MODE
+   customs.css aplica globalmente:
+     .dark-mode i/.fas/.fa  → color:#b0b0ff   (colorea el logo)
+     .dark-mode .btn        → background-color:#ebedf1; filter:brightness(.9)
+                              (fondo gris + bordeado en botón flotante y header)
+   Se neutralizan con selectores de máxima especificidad (html + body + id).
+   ================================================================ */
+
+/* ── 1. BOTÓN FLOTANTE — gradiente propio, sin filtros ni bordes ── */
+html.dark-mode body.dark-mode #eup-launcher,
+html.dark-mode #eup-launcher,
+body.dark-mode #eup-launcher {
+    background: linear-gradient(135deg, #7c3aed, #6f42c1) !important;
+    filter: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(111,66,193,.55) !important;
+}
+html.dark-mode body.dark-mode #evd-launcher,
+html.dark-mode #evd-launcher,
+body.dark-mode #evd-launcher {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    filter: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(224,123,0,.55) !important;
+}
+html.dark-mode #eup-launcher:focus, html.dark-mode #eup-launcher:focus-visible,
+body.dark-mode  #eup-launcher:focus, body.dark-mode  #eup-launcher:focus-visible {
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(111,66,193,.55) !important;
+}
+html.dark-mode #evd-launcher:focus, html.dark-mode #evd-launcher:focus-visible,
+body.dark-mode  #evd-launcher:focus, body.dark-mode  #evd-launcher:focus-visible {
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(224,123,0,.55) !important;
+}
+
+/* ── 2. LOGO del botón flotante — blanco puro, SIN fondo, sin bordes ni sombras ── */
+html.dark-mode body.dark-mode #eup-launcher i,
+html.dark-mode body.dark-mode #eup-launcher .fas,
+html.dark-mode #eup-launcher i,
+html.dark-mode #eup-launcher .fas,
+body.dark-mode #eup-launcher i,
+body.dark-mode #eup-launcher .fas {
+    color: #ffffff !important;
+    background: transparent !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode body.dark-mode #evd-launcher i,
+html.dark-mode body.dark-mode #evd-launcher .fas,
+html.dark-mode #evd-launcher i,
+html.dark-mode #evd-launcher .fas,
+body.dark-mode #evd-launcher i,
+body.dark-mode #evd-launcher .fas {
+    color: #ffffff !important;
+    background: transparent !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* ── 3. HEADER — gradiente propio ── */
+html.dark-mode body.dark-mode #eup-header,
+html.dark-mode #eup-header,
+body.dark-mode #eup-header {
+    background: linear-gradient(135deg, #7c3aed, #6f42c1) !important;
+    color: #ffffff !important;
+}
+html.dark-mode body.dark-mode #evd-header,
+html.dark-mode #evd-header,
+body.dark-mode #evd-header {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    color: #ffffff !important;
+}
+
+/* ── 4. TÍTULO Y SUBTÍTULO — blanco puro sin resaltado ni borde ── */
+html.dark-mode body.dark-mode #eup-header .eup-info,
+html.dark-mode #eup-header .eup-info,
+body.dark-mode  #eup-header .eup-info {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+html.dark-mode body.dark-mode #eup-header .eup-title,
+html.dark-mode body.dark-mode #eup-header .eup-sub,
+html.dark-mode #eup-header .eup-title, html.dark-mode #eup-header .eup-sub,
+body.dark-mode  #eup-header .eup-title, body.dark-mode  #eup-header .eup-sub {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+    filter: none !important;
+}
+html.dark-mode body.dark-mode #evd-header .evd-info,
+html.dark-mode #evd-header .evd-info,
+body.dark-mode  #evd-header .evd-info {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+html.dark-mode body.dark-mode #evd-header .evd-title,
+html.dark-mode body.dark-mode #evd-header .evd-sub,
+html.dark-mode #evd-header .evd-title, html.dark-mode #evd-header .evd-sub,
+body.dark-mode  #evd-header .evd-title, body.dark-mode  #evd-header .evd-sub {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+    filter: none !important;
+}
+
+/* ── 5. AVATAR + logo al lado del título — sin bordeado ni sombra ── */
+html.dark-mode body.dark-mode #eup-header .eup-avatar,
+html.dark-mode #eup-header .eup-avatar,
+body.dark-mode #eup-header .eup-avatar {
+    background: rgba(255,255,255,.22) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode body.dark-mode #evd-header .evd-avatar,
+html.dark-mode #evd-header .evd-avatar,
+body.dark-mode #evd-header .evd-avatar {
+    background: rgba(255,255,255,.20) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+/* Logo dentro del avatar (fa-robot / fa-headset) */
+html.dark-mode body.dark-mode #eup-header i,
+html.dark-mode body.dark-mode #eup-header .fas,
+html.dark-mode #eup-header i, html.dark-mode #eup-header .fas,
+body.dark-mode #eup-header i, body.dark-mode #eup-header .fas {
+    color: #ffffff !important;
+    background: transparent !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode body.dark-mode #evd-header i,
+html.dark-mode body.dark-mode #evd-header .fas,
+html.dark-mode #evd-header i, html.dark-mode #evd-header .fas,
+body.dark-mode #evd-header i, body.dark-mode #evd-header .fas {
+    color: #ffffff !important;
+    background: transparent !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* ── 6. BOTONES DEL HEADER (📋 🗑️ ✕) — sin bordeado ── */
+html.dark-mode body.dark-mode .eup-hbtn,
+html.dark-mode .eup-hbtn, body.dark-mode .eup-hbtn {
+    background: rgba(255,255,255,.18) !important;
+    color: #ffffff !important;
+    filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode body.dark-mode .evd-hbtn,
+html.dark-mode .evd-hbtn, body.dark-mode .evd-hbtn {
+    background: rgba(255,255,255,.18) !important;
+    color: #ffffff !important;
+    filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode .eup-hbtn:hover, body.dark-mode .eup-hbtn:hover,
+html.dark-mode .evd-hbtn:hover, body.dark-mode .evd-hbtn:hover {
+    background: rgba(255,255,255,.32) !important;
+    box-shadow: none !important;
+}
+html.dark-mode .eup-hbtn:focus, html.dark-mode .eup-hbtn:focus-visible,
+body.dark-mode  .eup-hbtn:focus, body.dark-mode  .eup-hbtn:focus-visible,
+html.dark-mode .evd-hbtn:focus, html.dark-mode .evd-hbtn:focus-visible,
+body.dark-mode  .evd-hbtn:focus, body.dark-mode  .evd-hbtn:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+

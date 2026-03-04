@@ -60,35 +60,54 @@ body.dark-mode, html.dark-mode {
    BOTÓN FLOTANTE
 ═══════════════════════════════════════════════ */
 #eup-launcher {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    width: 58px;
-    height: 58px;
+    position: fixed !important;
+    bottom: 30px !important;
+    right: 30px !important;
+    top: auto !important;
+    left: auto !important;
+    width: 50px;
+    height: 50px;
     background: linear-gradient(135deg,#7c3aed,#6f42c1);
     border-radius: 50%;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 22px;
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(111,66,193,.45);
+    box-shadow: 0 4px 15px rgba(111,66,193,.5);
     z-index: 10500;
-    transition: transform .25s, box-shadow .25s;
+    transition: transform .2s ease, box-shadow .2s ease;
     border: none;
+    outline: none;
+    outline-offset: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
-#eup-launcher:hover { transform: scale(1.12); box-shadow: 0 8px 28px rgba(111,66,193,.6); }
+#eup-launcher:hover  { transform: scale(1.13); box-shadow: 0 10px 32px rgba(111,66,193,.7); }
+#eup-launcher:active { transform: scale(.95); }
+#eup-launcher:focus,
+#eup-launcher:focus-visible { outline: none !important; box-shadow: 0 4px 15px rgba(111,66,193,.5); }
 
-/* ── Cerebro futurista ── */
+/* ── Ícono: sin fondo, sin bordes, sin sombras ── */
 #eup-brain-icon {
-    font-size: 26px;
-    filter: drop-shadow(0 0 6px #c084fc) drop-shadow(0 0 12px #a855f7);
+    font-size: 22px;
+    color: #fff;
+    filter: none;
+    text-shadow: none;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    background: transparent !important;
+    background-color: transparent !important;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
     animation: brainPulse 2.4s ease-in-out infinite;
 }
 @keyframes brainPulse {
-    0%,100% { filter: drop-shadow(0 0 4px #c084fc) drop-shadow(0 0 10px #a855f7); transform: scale(1); }
-    50%      { filter: drop-shadow(0 0 10px #e879f9) drop-shadow(0 0 22px #c026d3); transform: scale(1.08); }
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.08); opacity: .88; }
 }
 
 /* Badge de mensajes no leídos */
@@ -149,9 +168,9 @@ body.dark-mode, html.dark-mode {
     display: flex; align-items: center; justify-content: center;
     font-size: 18px;
 }
-#eup-header .eup-info { flex:1; }
-#eup-header .eup-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
-#eup-header .eup-sub   { font-size: 11px; opacity: .75; }
+#eup-header .eup-info { flex:1; background: transparent !important; }
+#eup-header .eup-title { font-weight: 700; font-size: 14px; line-height: 1.2; color: #fff !important; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
+#eup-header .eup-sub   { font-size: 11px; opacity: .75; color: #fff !important; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
 .eup-hbtn {
     background: rgba(255,255,255,.18);
     border: none; color: #fff;
@@ -331,21 +350,31 @@ body.dark-mode, html.dark-mode {
 }
 #eup-toast.show { opacity: 1; }
 
-/* ── Responsive ── */
-@media (max-width: 480px) {
-    #eup-launcher { bottom: 18px; right: 12px; }
-    #eup-window {
-        width: min(420px, calc(100vw - 24px));
-        right: 12px;
-        bottom: 86px;
-        max-height: min(70vh, 560px);
+/* ── Responsive — igual que el manual de usuario ── */
+@media (max-width: 768px) {
+    #eup-launcher {
+        bottom: 90px !important;
+        right: 15px !important;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
     }
-    #eup-toast { right: 12px; }
+    #eup-brain-icon { font-size: 20px; }
+    #eup-window {
+        width: calc(100vw - 24px);
+        right: 12px;
+        bottom: 146px;
+        max-height: min(68vh, 540px);
+    }
+    #eup-toast { right: 12px; bottom: 150px; }
 }
-@media (max-width: 360px) {
-    #eup-window { width: calc(100vw - 16px); right: 8px; }
-    #eup-launcher { right: 8px; }
-    #eup-toast { right: 8px; }
+@media (max-width: 400px) {
+    #eup-launcher {
+        bottom: 90px !important;
+        right: 10px !important;
+    }
+    #eup-window { right: 8px; width: calc(100vw - 16px); bottom: 146px; }
+    #eup-toast  { right: 8px; bottom: 150px; }
 }
 </style>
 
