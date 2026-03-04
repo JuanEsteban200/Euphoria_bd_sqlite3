@@ -310,8 +310,9 @@
     if (guardar) guardarMensaje(tipo, texto);
   }
 
-  // Palabras clave de vendedores que están bloqueadas para este rol
+  // Palabras clave bloqueadas para el rol vendedor
   const _PALABRAS_BLOQUEADAS_VENDEDOR = [
+    // Vendedores
     'ranking vendedor', 'ranking de vendedor',
     'lista vendedor', 'listar vendedor', 'lista de vendedor',
     'ver vendedor', 'mostrar vendedor',
@@ -319,6 +320,10 @@
     'numero de vendedores', 'los vendedores', 'mis vendedores',
     'vendedores registrados', 'vendedores del sistema', 'vendedores activos',
     'contar vendedores', 'cuántos vendedores',
+    // Resumen general del sistema
+    'resumen general del sistema', 'resumen del sistema', 'dame un resumen',
+    'estado del sistema', 'panorama general', 'informe general',
+    'reporte general', 'como va el negocio', 'como esta el negocio',
   ];
 
   function _esBloqueadoVendedor(texto) {
@@ -327,9 +332,10 @@
   }
 
   const _MSG_BLOQUEADO_HTML =
-    '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
-    'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
-    'está restringida exclusivamente al rol de Administrador.<br><br>' +
+    '🔒 <strong>Esta opción solo está disponible para Administrador o Superusuario.</strong><br><br>' +
+    'Las siguientes consultas están restringidas al rol de Administrador / Superusuario:<br>' +
+    '• Vendedores (listado, total y ranking)<br>' +
+    '• Resumen general del sistema<br><br>' +
     'Si necesitas esta información, contacta a tu administrador del sistema.';
 
   function enviarPregunta(textoPredefinido) {
