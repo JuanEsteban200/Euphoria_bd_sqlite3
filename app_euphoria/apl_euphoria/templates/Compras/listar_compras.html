@@ -364,6 +364,25 @@
         table.dataTable thead > tr > th.sorting_desc:after {
             opacity: .6;
         }
+
+        /* Flechas de orden en header oscuro: blancas + transición */
+        #tabla-compras thead.table-dark th.sorting:before,
+        #tabla-compras thead.table-dark th.sorting:after,
+        #tabla-compras thead.table-dark th.sorting_asc:before,
+        #tabla-compras thead.table-dark th.sorting_asc:after,
+        #tabla-compras thead.table-dark th.sorting_desc:before,
+        #tabla-compras thead.table-dark th.sorting_desc:after {
+            color: #fff !important;
+            opacity: .55;
+            transition: opacity .18s ease, transform .18s ease;
+        }
+
+        /* “Pintar” más cuando está activo */
+        #tabla-compras thead.table-dark th.sorting_asc:before,
+        #tabla-compras thead.table-dark th.sorting_desc:after {
+            opacity: .95;
+            transform: translateY(-1px);
+        }
     </style>
 {% endblock %}
 

@@ -21,6 +21,7 @@
             {% for producto in productos_destacados %}
             <div class="product-card">
                 <div class="product-image">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}">
                     {% if producto.imagen %}
                         <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
                     {% else %}
@@ -31,9 +32,12 @@
                     {% elif producto.cantidades <= 5 %}
                         <span class="badge-pocas">Pocas unidades</span>
                     {% endif %}
+                    </a>
                 </div>
                 <div class="product-info">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="product-link">
                     <h3 class="product-name">{{ producto.nombre }}</h3>
+                    </a>
                     <div class="product-meta">
                       <span class="meta-inline">
                         <span class="product-brand">{{ producto.marca }}</span>
@@ -85,6 +89,7 @@
             {% for producto in productos_mas_vendidos %}
             <div class="product-card">
                 <div class="product-image">
+                    <a href="{% url 'producto_detalle_page' producto.id_producto %}">
                     {% if producto.imagen %}
                         <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
                     {% else %}
@@ -98,9 +103,12 @@
                             {% elif producto.cantidades <= 5 %}
                                 <span class="badge-pocas">Pocas unidades</span>
                             {% endif %}
+                    </a>
                     </div>
                     <div class="product-info">
+                        <a href="{% url 'producto_detalle_page' producto.id_producto %}" class="product-link">
                         <h3 class="product-name">{{ producto.nombre }}</h3>
+                        </a>
                         <div class="product-meta">
                       <span class="meta-inline">
                         <span class="product-brand">{{ producto.marca }}</span>

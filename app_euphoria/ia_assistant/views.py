@@ -1,14 +1,15 @@
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 from .services.agente_ia import obtener_respuesta_ia, obtener_respuesta_ia_vendedor
 
 # ── Mensaje bloqueado ─────────────────────────────────────────────────────────
 _MSG_BLOQUEADO_VENDEDOR = (
-    "🔒 Esta opción solo está disponible para el Administrador.\n\n"
-    "La consulta de información sobre vendedores (listado, total, "
-    "ranking y detalles) está restringida exclusivamente al rol de Administrador.\n\n"
+    "🔒 Esta opción solo está disponible para Administrador o Superusuario.\n\n"
+    "Las siguientes consultas están restringidas al rol de Administrador / Superusuario:\n"
+    "• Vendedores (listado, total y ranking)\n"
+    "• Resumen general del sistema\n\n"
     "Si necesitas esta información, contacta a tu administrador del sistema."
 )
 
@@ -22,6 +23,10 @@ _PALABRAS_BLOQUEADAS_VENDEDOR = (
     "los vendedores", "mis vendedores", "vendedores registrados",
     "vendedores del sistema", "vendedores activos",
     "contar vendedores",
+    # Resumen general del sistema
+    "resumen general del sistema", "resumen del sistema", "dame un resumen",
+    "estado del sistema", "panorama general", "informe general",
+    "reporte general", "como va el negocio", "como esta el negocio",
 )
 
 
@@ -30,6 +35,16 @@ def chatbot_view(request):
 
 
 def ayuda_inteligente(request):
+    """Endpoint de IA para superusuario y administrador.
+    El rol vendedor es redirigido a su endpoint restringido.
+    """
+    # Protección: si un vendedor llama directamente a este endpoint, usar el restringido
+    if request.user.is_authenticated:
+        user = request.user
+        if (not user.is_superuser and
+                hasattr(user, 'userrole') and user.userrole.role == 'VENDEDOR'):
+            return ayuda_inteligente_vendedor(request)
+
     pregunta = request.GET.get("pregunta", "").strip()
     if not pregunta:
         return JsonResponse({"respuesta": "Escribe una pregunta."})
@@ -64,12 +79,25 @@ def ayuda_inteligente_vendedor(request):
 
 @login_required
 def chatbot_admin_view(request):
-    """Vista del panel completo de chatbot para el dashboard del administrador."""
+    """Vista del panel completo de chatbot para superusuario y administrador."""
+    user = request.user
+    # Solo superusuario o rol ADMIN
+    is_admin = user.is_superuser or (
+        hasattr(user, 'userrole') and user.userrole.role == 'ADMIN'
+    )
+    if not is_admin:
+        return redirect('/')
     return render(request, "ia_assistant/chatbot_admin.html")
 
 
 @login_required
 def chatbot_vendedor_view(request):
     """Vista del panel completo de chatbot para el rol vendedor."""
+    user = request.user
+    is_vendedor = (
+        hasattr(user, 'userrole') and user.userrole.role == 'VENDEDOR'
+    )
+    if not is_vendedor:
+        return redirect('/')
     return render(request, "ia_assistant/chatbot_vendedor.html")
 

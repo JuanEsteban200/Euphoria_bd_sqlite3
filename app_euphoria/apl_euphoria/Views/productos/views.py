@@ -5,7 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.shortcuts import redirect,render, get_object_or_404
 from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura, AjusteInventario
 from dal import autocomplete
-from apl_euphoria.forms import ProductoForm, AjusteInventarioForm
+from apl_euphoria.forms import ProductoForm, AjusteInventarioForm, ProductoVendedorForm
 from django.contrib import messages
 from django.http import JsonResponse, FileResponse, Http404
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
@@ -138,10 +138,15 @@ def pagina_nosotros(request):
 
 class ProductoCreateView(CreateView):
     model = Producto
-    form_class = ProductoForm
     template_name = "Productos/crear.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.add_producto"
+
+    def get_form_class(self):
+        if (not self.request.user.is_superuser and
+                self.request.user.groups.filter(name='vendedor_group').exists()):
+            return ProductoVendedorForm
+        return ProductoForm
 
     def form_valid(self, form):
         messages.success(self.request, '¡Producto creado con éxito!')
@@ -195,9 +200,14 @@ class MarcaAutocomplete(autocomplete.Select2QuerySetView):
 class ProductoUpdateView(UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
-    form_class = ProductoForm
     success_url = reverse_lazy('apl_euphoria:producto_lista')
     permission_required = "apl_euphoria.change_producto"
+
+    def get_form_class(self):
+        if (not self.request.user.is_superuser and
+                self.request.user.groups.filter(name='vendedor_group').exists()):
+            return ProductoVendedorForm
+        return ProductoForm
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

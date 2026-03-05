@@ -6,7 +6,7 @@ from apl_euphoria.Views.productos.views import ProductoListView, ProductoCreateV
     ajustar_inventario, historial_ajustes_inventario, ajustar_inventario_rapido, producto_detalle_page, \
     secure_image_view
 from apl_euphoria.Views.pedidos.views import (PedidoListView, PedidoCarritoUpdateView, PedidoCarritoDeleteView,
-                                              PedidoDetailView, PedidoJSONView, PedidoToggleActivoView,verificar_stock_pedido,eliminar_productos_sin_stock)
+                                              PedidoDetailView, PedidoJSONView, PedidoToggleActivoView)
 from apl_euphoria.Views.detalles_pedidos.views import Detalle_PedidoListView, Detalle_PedidoCreateView, \
     Detalle_PedidoUpdateView, Detalle_PedidoDeleteView
 from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpdateView, PagoDeleteView, \
@@ -86,7 +86,7 @@ from apl_euphoria.Views.pedidos.views import (
     EstadoAutocomplete,
     MetodoPagoAutocomplete,
     verificar_stock_pedido,
-eliminar_productos_sin_stock
+    eliminar_productos_sin_stock
 )
 from apl_euphoria.Views.detalles_pedidos.views import (
     Detalle_PedidoListView,
@@ -311,7 +311,8 @@ urlpatterns = [
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
     path('compras/eliminar/<int:pk>/', CompraDeleteView.as_view(), name='compra_eliminar'),
-    path('compras/productos-por-proveedor/', productos_por_proveedor, name='compras_productos_por_proveedor'),  # ✅ NUEVO
+    path('compras/productos-por-proveedor/', productos_por_proveedor, name='compras_productos_por_proveedor'),
+    # ✅ NUEVO
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
     path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
@@ -381,7 +382,6 @@ urlpatterns = [
     path('notifications/delete/<int:pk>/', views.notifications_delete, name='notifications_delete'),
     path('notifications/delete-read/', views.notifications_delete_read, name='notifications_delete_read'),
     path('notifications/modal/', views.notifications_modal, name='notifications_modal'),
-
     # Respaldos
     path('respaldos/', RespaldoListView.as_view(), name='respaldo_lista'),
     path('respaldos/crear/', crear_respaldo, name='respaldo_crear'),
