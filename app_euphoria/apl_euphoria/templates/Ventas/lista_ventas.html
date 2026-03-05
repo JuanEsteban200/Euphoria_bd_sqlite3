@@ -27,6 +27,13 @@
             overflow-y: visible;
         }
 
+        /* Ordenamiento DataTables (Bootstrap 5) */
+        #tabla-venta thead th.sorting,
+        #tabla-venta thead th.sorting_asc,
+        #tabla-venta thead th.sorting_desc { cursor: pointer; user-select: none; }
+
+        #tabla-venta thead th.no-sort { cursor: default !important; }
+
         /* Hacer las secciones más compactas */
         .detalle-pedido-section {
             margin-bottom: 10px;
@@ -604,7 +611,7 @@
                            style="width:100%">
                         <thead class="table-dark">
                         <tr>
-                            <th></th>
+                            <th class="no-sort"></th>
                             <th>ID</th>
                             <th>Vendedor</th>
                             <th>Cliente</th>
@@ -613,7 +620,7 @@
                             <th>Estado Pago</th>
                             <th>Fecha</th>
                             <th>Total</th>
-                            <th>Acciones</th>
+                            <th class="no-sort">Acciones</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -949,13 +956,13 @@
                     columnDefs: [
                         {className: 'control', orderable: false, searchable: false, targets: 0},
                         {targets: [7], type: 'num'},
-                        {targets: [8, 9], orderable: false, searchable: false}
+                        {targets: [9], orderable: false, searchable: false} // Acciones
                     ],
                     order: [[1, 'desc']],
                     paging: false,
                     info: false,
                     searching: false,
-                    ordering: false,
+                    ordering: true,
                     autoWidth: false,
                     language: {url: '{% static "json/es-ES.json" %}'}
                 });

@@ -335,6 +335,13 @@ nav .pagination {
       justify-content: center;
     }
   }
+
+  /* Ordenamiento DataTables (Bootstrap 5) */
+  #tabla-factura thead th.sorting,
+  #tabla-factura thead th.sorting_asc,
+  #tabla-factura thead th.sorting_desc { cursor: pointer; user-select: none; }
+
+  #tabla-factura thead th.no-sort { cursor: default !important; }
 </style>
 {% endblock %}
 
@@ -455,7 +462,7 @@ nav .pagination {
         <table id="tabla-factura" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
           <thead class="table-dark">
             <tr>
-              <th></th>
+              <th class="no-sort"></th>
               <th>N° Factura</th>
               <th>Cliente</th>
               <th>Email</th>
@@ -464,7 +471,7 @@ nav .pagination {
               <th>Tipo de Venta</th>
               <th>Total</th>
               <th>Venta Asociada</th>
-              <th>Acciones</th>
+              <th class="no-sort">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -614,7 +621,7 @@ $(document).ready(function () {
             paging: false,
             info: false,
             searching: true,
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             language: { url: '{% static "json/es-ES.json" %}' }
         });
