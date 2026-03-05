@@ -1634,3 +1634,52 @@ body.menu-open {
     max-height: 250px;
   }
 }
+
+.user-profile-dropdown{
+    background:white;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.12);
+    width:260px;
+}
+
+/* header usuario */
+.dropdown-header{
+    background:#f5f5f5;
+    padding:20px;
+}
+
+/* lista */
+.profile-menu{
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+
+/* items */
+.profile-menu li a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 20px;
+    text-decoration:none;
+    color:#333;
+    font-size:14px;
+    transition:background .2s;
+}
+
+.profile-menu li a:hover{
+    background:#f3f3f3;
+}
+
+/* divider */
+.profile-divider{
+    border-top:1px solid #eee;
+    margin:0;
+}
+
+/* logout */
+.logout-item{
+    color:#dc3545;
+}
+
