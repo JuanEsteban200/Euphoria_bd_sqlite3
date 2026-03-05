@@ -263,7 +263,7 @@
                     <li>
                         {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
                             <a href="{% url 'apl_euphoria:dashboard' %}" class="nav-link">
-                                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+                                <i class="fas fa-tachometer-alt"></i><span>Panel de control</span>
                             </a>
                         {% else %}
                             <a href="{% url 'customlogin:perfil_cliente' %}" class="nav-link">
@@ -356,7 +356,7 @@
                     <li>
                         {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
                             <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
-                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                                <i class="fas fa-tachometer-alt"></i> Panel de control
                             </a>
                         {% else %}
                             <a href="{% url 'customlogin:perfil_cliente' %}" class="dropdown-item">

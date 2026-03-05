@@ -3,15 +3,10 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/eliminar.css' %}">
-<style>
-    .btn-delete-cancel {
-        text-decoration: none !important;
-    }
-</style>
 {% endblock %}
 
 {% block content %}
-<div style="max-width: 550px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
+<div style="max-width: 580px; margin: 40px auto; box-shadow: 0 2px 16px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden;">
   <div class="modal-delete-header">
     <i class="fas fa-trash-alt"></i> Eliminar Compra #{{ object.id_compra }}
   </div>
@@ -19,66 +14,72 @@
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar esta compra?</div>
 
     <div class="row">
-        <div class="col-6 mb-2"><strong>ID compra:</strong></div>
-        <div class="col-6 mb-2">{{ object.id_compra }}</div>
+      <div class="col-6 mb-2"><strong>ID compra:</strong></div>
+      <div class="col-6 mb-2">{{ object.id_compra }}</div>
 
-        <div class="col-6 mb-2"><strong>Proveedor:</strong></div>
-        <div class="col-6 mb-2">{{ object.proveedor }}</div>
+      <div class="col-6 mb-2"><strong>Proveedor:</strong></div>
+      <div class="col-6 mb-2">{{ object.proveedor }}</div>
 
-        <div class="col-6 mb-2"><strong>Producto:</strong></div>
-        <div class="col-6 mb-2">{{ object.producto }}</div>
+      <div class="col-6 mb-2"><strong>Administrador:</strong></div>
+      <div class="col-6 mb-2">{{ object.administrador }}</div>
 
-        <div class="col-6 mb-2"><strong>Cantidad:</strong></div>
-        <div class="col-6 mb-2">{{ object.cantidad }}</div>
+      <div class="col-6 mb-2"><strong>Estado:</strong></div>
+      <div class="col-6 mb-2">
+        {% if object.estado == 'recibida' %}<span class="badge bg-success">Recibida</span>
+        {% elif object.estado == 'pendiente' %}<span class="badge bg-warning text-dark">Pendiente</span>
+        {% else %}<span class="badge bg-danger">Cancelada</span>{% endif %}
+      </div>
 
-        <div class="col-6 mb-2"><strong>Precio unitario:</strong></div>
-        <div class="col-6 mb-2">${{ object.precio_unitario|floatformat:2 }}</div>
+      <div class="col-6 mb-2"><strong>Método de pago:</strong></div>
+      <div class="col-6 mb-2">{{ object.get_metodo_pago_display }}</div>
 
-        <div class="col-6 mb-2"><strong>Total:</strong></div>
-        <div class="col-6 mb-2 fw-bold">${{ object.total|floatformat:2 }}</div>
+      <div class="col-6 mb-2"><strong>Fecha de compra:</strong></div>
+      <div class="col-6 mb-2">{{ object.fecha_compra|date:"d/m/Y" }}</div>
 
-        <div class="col-6 mb-2"><strong>Estado:</strong></div>
-        <div class="col-6 mb-2">
-            {% if object.estado == 'recibida' %}
-                <span class="badge bg-success">Recibida</span>
-            {% elif object.estado == 'pendiente' %}
-                <span class="badge bg-warning text-dark">Pendiente</span>
-            {% else %}
-                <span class="badge bg-danger">Cancelada</span>
-            {% endif %}
-        </div>
+      {% if object.numero_factura %}
+      <div class="col-6 mb-2"><strong>Núm. Factura:</strong></div>
+      <div class="col-6 mb-2">{{ object.numero_factura }}</div>
+      {% endif %}
 
-        <div class="col-6 mb-2"><strong>Método de pago:</strong></div>
-        <div class="col-6 mb-2">{{ object.get_metodo_pago_display }}</div>
-
-        <div class="col-6 mb-2"><strong>Fecha de compra:</strong></div>
-        <div class="col-6 mb-2">{{ object.fecha_compra|date:"d/m/Y" }}</div>
-
-        <div class="col-6 mb-2"><strong>Administrador:</strong></div>
-        <div class="col-6 mb-2">{{ object.administrador }}</div>
-
-        {% if object.numero_factura %}
-        <div class="col-6 mb-2"><strong>Núm. Factura:</strong></div>
-        <div class="col-6 mb-2">{{ object.numero_factura }}</div>
-        {% endif %}
-
-        {# ✅ Observaciones ahora en col-6 para que queden a la derecha del label #}
-        {% if object.observaciones %}
-        <div class="col-6 mb-2"><strong>Observaciones:</strong></div>
-        <div class="col-6 mb-2">{{ object.observaciones }}</div>
-        {% endif %}
+      {% if object.observaciones %}
+      <div class="col-6 mb-2"><strong>Observaciones:</strong></div>
+      <div class="col-6 mb-2">{{ object.observaciones }}</div>
+      {% endif %}
     </div>
 
-    {# ✅ Se eliminó el alert de "Esta compra está marcada como Recibida" #}
+    <!-- Tabla de productos -->
+    {% if detalles_compra %}
+    <hr>
+    <strong>Productos:</strong>
+    <table class="table table-sm table-bordered mt-2">
+      <thead class="table-light">
+        <tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr>
+      </thead>
+      <tbody>
+        {% for d in detalles_compra %}
+        <tr>
+          <td>{{ d.producto.nombre }}</td>
+          <td class="text-center">{{ d.cantidad }}</td>
+          <td class="text-end">${{ d.precio_unitario|floatformat:2 }}</td>
+          <td class="text-end fw-bold">${{ d.subtotal|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="table-light">
+          <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+          <td class="text-end fw-bold text-success">${{ total_compra|floatformat:2 }}</td>
+        </tr>
+      </tbody>
+    </table>
+    {% endif %}
 
     <div class="modal-delete-footer">
-      <form method="post" class="form-eliminar-clean" id="formEliminar">
+      <form method="post" id="formEliminar">
         {% csrf_token %}
         <div class="botones-centrados">
           <button type="submit" class="btn-delete-confirm">
             <i class="far fa-trash-alt"></i> Sí, eliminar
           </button>
-          <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn-delete-cancel">
+          <a href="{% url 'apl_euphoria:compra_lista' %}" class="btn-delete-cancel" style="text-decoration:none;">
             <i class="fas fa-times"></i> Cancelar
           </a>
         </div>

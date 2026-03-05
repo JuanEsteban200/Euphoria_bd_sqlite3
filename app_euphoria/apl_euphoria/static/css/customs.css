@@ -2310,7 +2310,7 @@ html.dark-mode body.dark-mode .btn-user-profile,
 html.dark-mode body.dark-mode .btn-menu-toggle,
 html.dark-mode body.dark-mode .btn-accessibility {
     background-color: #161719 !important; /* slightly lighter than header for button surface */
-    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(142, 134, 147, 0.3) !important;   
     color: #ffffff !important;
 }
 
@@ -2626,7 +2626,7 @@ html.dark-mode body.dark-mode .notification-item.unread {
 /* Remover transparencia accidental en la cabecera de usuario (cuando se usa .btn-user-profile) */
 html.dark-mode body.dark-mode .btn-user-profile {
     background-color: rgba(255, 255, 255, 0.02) !important;
-    border: 1px solid rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(142, 134, 147, 0.3) !important;
     color: #eef3ff !important;
 }
 
@@ -3076,8 +3076,6 @@ html.dark-mode .table-bordered th {
 html.dark-mode .dtr-details li {
     border-bottom-color: #4a4a6a;
 }
-
-
 
 /* Modo oscuro para las mejoras responsivas */
 [data-theme="dark"] .table-bordered td,

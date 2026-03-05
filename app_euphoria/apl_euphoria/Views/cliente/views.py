@@ -1,16 +1,17 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.db.models import Q
 from django.utils.dateparse import parse_date
-from apl_euphoria.forms import ClienteForm
+from .forms import ClienteForm
 from apl_euphoria.models import Cliente
 from apl_euphoria.mixins import PermissionRedirectMixin
 
 
 # Create your views here.
 
-class ClienteListView(ListView):
+class ClienteListView(LoginRequiredMixin, ListView):
     model = Cliente
     template_name = "Clientes/lista_cliente.html"
     context_object_name = 'clientes'
@@ -58,7 +59,7 @@ class ClienteListView(ListView):
         return qs.order_by('-fecha_registro')
 
 
-class ClienteCreateView(CreateView):
+class ClienteCreateView(LoginRequiredMixin, CreateView):
     model = Cliente
     template_name = "Clientes/crear.html"
     form_class = ClienteForm
@@ -67,7 +68,7 @@ class ClienteCreateView(CreateView):
         messages.success(self.request, "Cliente agregado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
 
-class ClienteUpdateView(UpdateView):
+class ClienteUpdateView(LoginRequiredMixin, UpdateView):
     model = Cliente
     template_name = "Clientes/editar.html"
     form_class = ClienteForm
@@ -75,6 +76,7 @@ class ClienteUpdateView(UpdateView):
     def get_success_url(self):
         messages.success(self.request, "Cliente editado exitosamente.")
         return reverse_lazy('apl_euphoria:cliente_lista')
+
 
     def get_form_kwargs(self):
         """

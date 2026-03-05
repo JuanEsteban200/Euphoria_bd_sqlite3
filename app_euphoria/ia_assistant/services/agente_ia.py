@@ -139,3 +139,52 @@ def obtener_respuesta_ia(pregunta: str) -> str:
 
     # Ruta "manual" → pregunta del sistema no mapeada aún → respuesta local
     return _NO_RECONOCIDA
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# INTENTS BLOQUEADOS PARA EL ROL VENDEDOR
+# ─────────────────────────────────────────────────────────────────────────────
+
+_INTENTS_BLOQUEADOS_VENDEDOR = {
+    "contar_vendedores",
+    "listar_vendedores",
+    "ranking_vendedores",
+}
+
+_MSG_BLOQUEADO_VENDEDOR = (
+    "🔒 Esta opción solo está disponible para el Administrador.\n\n"
+    "La consulta de información sobre vendedores (listado, total, "
+    "ranking y detalles) está restringida exclusivamente al rol de Administrador.\n\n"
+    "Si necesitas esta información, contacta a tu administrador del sistema."
+)
+
+
+def obtener_respuesta_ia_vendedor(pregunta: str) -> str:
+    """
+    Igual que obtener_respuesta_ia pero bloquea cualquier consulta
+    relacionada con vendedores antes de ejecutar el tool.
+    Úsalo exclusivamente para el endpoint del rol Vendedor.
+    """
+    decision = decide_route(pregunta)
+
+    # Tema externo bloqueado
+    if decision.route == "blocked":
+        return _FUERA_ALCANCE
+
+    # Consulta interna reconocida
+    if decision.route == "db":
+        # ── Bloqueo de intents de vendedores ──────────────────────────────
+        if decision.intent in _INTENTS_BLOQUEADOS_VENDEDOR:
+            return _MSG_BLOQUEADO_VENDEDOR
+
+        fn = _INTENT_MAP.get(decision.intent)
+        if fn:
+            try:
+                return fn(decision.arg)
+            except Exception as e:
+                print(f"[IA-VENDEDOR] Error en intent='{decision.intent}': {e}")
+                return "❌ Ocurrió un error al consultar la base de datos. Intenta de nuevo."
+        return _NO_RECONOCIDA
+
+    return _NO_RECONOCIDA
+

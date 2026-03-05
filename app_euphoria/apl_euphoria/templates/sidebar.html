@@ -1,246 +1,267 @@
-    {% load static %}
-    <!-- Sidebar/Navegacion - Partial para incluir en body.html -->
-
-    <div class="sidebar">
-        <div class="sidebar-header">
-            <div class="logo-container">
-                <div class="logo-icon">
-                    <img src="{% static 'img/icons/euphoria_icon_512x512.png'%}" alt="Euphoria">
-                </div>
-                <div class="logo-text">
-                    <h4>Euphoria</h4>
-                    <p>Tienda de Belleza</p>
-                </div>
-            </div>                                                      
-        </div>
-
-        <div class="search-container">
-            <i class="fas fa-search"></i>
-            <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
-        </div>
-
-        <!-- Contenedor con scroll para los módulos -->
-        <div class="sidebar-content">
-            <ul class="sidebar-menu">
-                <!-- Dashboard -->
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
-                        <span class="nav-icon"><i class="fas fa-home"></i></span>
-                        <span class="sidebar-text">Panel de Control</span>
-                    </a>
-                </li>
-
-                <!-- Gestión de Ventas -->
-                <li class="nav-item">
-                    <a class="nav-link" href="#ventasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
-                        <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
-                        <span class="sidebar-text">Sistema Comercial</span>
-                        <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
-                    </a>
-                    <ul class="collapse" id="ventasSubmenu">
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
-                    </ul>
-                </li>
-
-                <!-- Gestión de Productos -->
-                <li class="nav-item">
-                    <a class="nav-link" href="#productosSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="productosSubmenu">
-                        <span class="nav-icon"><i class="fas fa-box"></i></span>
-                        <span class="sidebar-text">Inventario</span>
-                        <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
-                    </a>
-                    {% if perms.apl_euphoria.view_administrador %}
-                    <ul class="collapse" id="productosSubmenu">
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
-                    </ul>
-                    {% endif %}
-                </li>
-
-                <!-- Gestión de Compras y Proveedores -->
-                {% if perms.apl_euphoria.view_compra or perms.apl_euphoria.view_proveedor %}
-                <li class="nav-item">
-                    <a class="nav-link" href="#comprasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
-                        <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
-                        <span class="sidebar-text">Negociación</span>
-                        <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
-                    </a>
-                    <ul class="collapse" id="comprasSubmenu">
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'compra_lista' %}active{% endif %}" href="{% url 'apl_euphoria:compra_lista' %}">Compras</a></li>
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
-                    </ul>
-                </li>
-                {% endif %}
-
-                <!-- Gestión de Personas -->
-                <li class="nav-item">
-                    <a class="nav-link" href="#personasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="personasSubmenu">
-                        <span class="nav-icon"><i class="fas fa-users"></i></span>
-                        <span class="sidebar-text">Personas</span>
-                        <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
-                    </a>
-                    <ul class="collapse" id="personasSubmenu">
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
-                        {% if perms.apl_euphoria.view_administrador %}
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
-                        {% endif %}
-                        {% if perms.apl_euphoria.view_vendedor %}
-                        <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
-                        {% endif %}
-                    </ul>
-                </li>
-
-                <!-- usuarios -->
-                <li class="nav-item">
-                    {% if perms.apl_euphoria.view_administrador %}
-                    <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
-                        <span class="nav-icon"><i class='fas fa-address-book'></i></span>
-                        <span class="sidebar-text">Usuarios</span>
-                    </a>
-                    {% endif %}
-                </li>
-
-                <!-- reportes -->
-                {% if perms.apl_euphoria.view_administrador or user.is_superuser %}
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_index' %}active{% endif %}"
-                    href="{% url 'apl_euphoria:respaldo_index' %}">
-                        <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
-                        <span class="sidebar-text">Reportes</span>
-                    </a>
-                </li>
-                {% endif %}
-
-                <!-- PQR -->
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">
-                        <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
-                        <span class="sidebar-text">PQR</span>
-                    </a>
-                </li>
-
-                <!-- Respaldo (Solo para Superusuarios y Administradores) -->
-                {% if perms.apl_euphoria.view_administrador or user.is_superuser %}
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'backup_lista' %}active{% endif %}" href="{% url 'apl_euphoria:respaldo_lista' %}">
-                        <span class="nav-icon"><i class="fas fa-database"></i></span>
-                        <span class="sidebar-text">Respaldo</span>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
+{% load static %}
+<!-- Sidebar/Navegacion -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <img src="{% static 'img/icons/euphoria_icon_512x512.png'%}" alt="Euphoria">
+            </div>
+            <div class="logo-text">
+                <h4>Euphoria</h4>
+                <p>Tienda de Belleza</p>
+            </div>
         </div>
     </div>
 
-    <!-- Script de búsqueda -->
-    <script src="{% static 'Js/sidebar-search.js' %}"></script>
+    <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" class="sidebar-search-input" placeholder="Buscar..." aria-label="Buscar en el menú" autocomplete="off">
+    </div>
 
-    <!-- Script para controlar el comportamiento del sidebar -->
-    <script>
-    (function() {
-        'use strict';
+    <!-- Contenedor con scroll para los módulos -->
+    <div class="sidebar-content">
+        <ul class="sidebar-menu">
+            <!-- Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/gestion/dashboard/">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span>
+                    <span class="sidebar-text">Panel de Control</span>
+                </a>
+            </li>
 
-        function handleMobileSidebar() {
-            const sidebar = document.querySelector('.sidebar');
-            if (!sidebar) return;
+            <!-- Gestión de Ventas -->
+            <li class="nav-item">
+                <a class="nav-link" href="#ventasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="ventasSubmenu">
+                    <span class="nav-icon"><i class="fas fa-cash-register"></i></span>
+                    <span class="sidebar-text">Sistema Comercial</span>
+                    <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
+                </a>
+                <ul class="collapse" id="ventasSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'venta_lista' %}active{% endif %}" href="{% url 'apl_euphoria:venta_lista' %}">Ventas</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'pedido_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pedido_lista' %}">Pedidos</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'pago_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pago_lista' %}">Pagos</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'factura_lista' %}active{% endif %}" href="{% url 'apl_euphoria:factura_lista' %}">Facturas</a></li>
+                </ul>
+            </li>
 
-            sidebar.addEventListener('click', function(e) {
+            <!-- Gestión de Productos -->
+            <li class="nav-item">
+                <a class="nav-link" href="#productosSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="productosSubmenu">
+                    <span class="nav-icon"><i class="fas fa-box"></i></span>
+                    <span class="sidebar-text">Inventario</span>
+                    <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
+                </a>
+                {% if perms.apl_euphoria.view_administrador %}
+                <ul class="collapse" id="productosSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'categoria_lista' %}active{% endif %}" href="{% url 'apl_euphoria:categoria_lista' %}">Categorías de Productos</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'marca_lista' %}active{% endif %}" href="{% url 'apl_euphoria:marca_lista' %}">Marcas de Cosméticos</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+                </ul>
+                {% elif perms.apl_euphoria.add_producto or perms.apl_euphoria.change_producto %}
+                <ul class="collapse" id="productosSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'producto_lista' %}active{% endif %}" href="{% url 'apl_euphoria:producto_lista' %}">Productos</a></li>
+                </ul>
+                {% endif %}
+            </li>
+
+            <!-- Gestión de Compras y Proveedores -->
+            {% if perms.apl_euphoria.view_compra or perms.apl_euphoria.view_proveedor %}
+            <li class="nav-item">
+                <a class="nav-link" href="#comprasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="comprasSubmenu">
+                    <span class="nav-icon"><i class="fas fa-shopping-cart"></i></span>
+                    <span class="sidebar-text">Negociación</span>
+                    <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
+                </a>
+                <ul class="collapse" id="comprasSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'compra_lista' %}active{% endif %}" href="{% url 'apl_euphoria:compra_lista' %}">Compras</a></li>
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'proveedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:proveedor_lista' %}">Proveedores</a></li>
+                </ul>
+            </li>
+            {% endif %}
+
+            <!-- Gestión de Personas -->
+            <li class="nav-item">
+                <a class="nav-link" href="#personasSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="personasSubmenu">
+                    <span class="nav-icon"><i class="fas fa-users"></i></span>
+                    <span class="sidebar-text">Personas</span>
+                    <i class="fas fa-chevron-down ms-auto menu-arrow"></i>
+                </a>
+                <ul class="collapse" id="personasSubmenu">
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'cliente_lista' %}active{% endif %}" href="{% url 'apl_euphoria:cliente_lista' %}">Clientes</a></li>
+                    {% if perms.apl_euphoria.view_administrador %}
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'lista_administrador' %}active{% endif %}" href="{% url 'apl_euphoria:lista_administrador' %}">Administrador</a></li>
+                    {% endif %}
+                    {% if perms.apl_euphoria.view_vendedor %}
+                    <li><a class="nav-link {% if request.resolver_match.url_name == 'vendedor_lista' %}active{% endif %}" href="{% url 'apl_euphoria:vendedor_lista' %}">Vendedores</a></li>
+                    {% endif %}
+                </ul>
+            </li>
+
+            <!-- usuarios -->
+            <li class="nav-item">
+                {% if perms.apl_euphoria.view_administrador %}
+                <a class="nav-link {% if request.resolver_match.url_name == 'usuarios_lista' %}active{% endif %}" href="{% url 'apl_euphoria:usuarios_lista' %}">
+                    <span class="nav-icon"><i class='fas fa-address-book'></i></span>
+                    <span class="sidebar-text">Usuarios</span>
+                </a>
+                {% endif %}
+            </li>
+
+                        <!-- reportes -->
+{% if perms.apl_euphoria.view_administrador or user.is_superuser %}
+<li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_index' %}active{% endif %}"
+       href="{% url 'apl_euphoria:respaldo_index' %}">
+        <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
+        <span class="sidebar-text">Reportes </span>
+    </a>
+</li>
+{% endif %}
+
+            <!-- Otros -->
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'pqr_lista' %}active{% endif %}" href="{% url 'apl_euphoria:pqr_lista' %}">
+                    <span class="nav-icon"><i class="fas fa-question-circle"></i></span>
+                    <span class="sidebar-text">PQR</span>
+                </a>
+            </li>
+
+
+
+            <!-- Respaldo (Solo para Superusuarios y Administradores) -->
+            {% if perms.apl_euphoria.view_administrador or is_superuser %}
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'respaldo_lista' %}active{% endif %}" href="{% url 'apl_euphoria:respaldo_lista' %}">
+                    <span class="nav-icon"><i class="fas fa-database"></i></span>
+                    <span class="sidebar-text">Respaldo</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+
+</div>
+
+<!-- Script para controlar el comportamiento de los menús y el sidebar en móvil -->
+<script>
+(function() {
+    'use strict';
+
+    // Función para manejar el sidebar en móvil
+    function handleMobileSidebar() {
+        const sidebar = document.querySelector('.sidebar');
+        const isMobile = window.innerWidth <= 768;
+
+        if (!sidebar) return;
+
+        // Prevenir que el sidebar se cierre cuando se hace click dentro de él
+        sidebar.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Manejar clicks en enlaces del menú desplegable
+        const dropdownLinks = document.querySelectorAll('.sidebar .collapse .nav-link');
+        dropdownLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Permitir la navegación normal
+                // El sidebar permanecerá abierto porque prevenimos la propagación
                 e.stopPropagation();
             });
-
-            const dropdownLinks = document.querySelectorAll('.sidebar .collapse .nav-link');
-            dropdownLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                });
-            });
-        }
-
-        function initDropdownMenus() {
-            const dropdownToggles = document.querySelectorAll('.sidebar .nav-link[data-bs-toggle="collapse"]');
-            dropdownToggles.forEach(toggle => {
-                toggle.removeEventListener('click', handleDropdownClick);
-                toggle.addEventListener('click', handleDropdownClick);
-            });
-        }
-
-        function handleDropdownClick(e) {
-            e.preventDefault();
-            e.stopPropagation();
-
-            const toggle = this;
-            const targetId = toggle.getAttribute('href');
-            const targetMenu = document.querySelector(targetId);
-            const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
-
-            if (!isExpanded) {
-                const openDropdowns = document.querySelectorAll('.sidebar .collapse.show');
-                openDropdowns.forEach(menu => {
-                    if (menu.id !== targetId.substring(1)) {
-                        menu.classList.remove('show');
-                        const relatedToggle = document.querySelector(`[href="#${menu.id}"]`);
-                        if (relatedToggle) {
-                            relatedToggle.setAttribute('aria-expanded', 'false');
-                            relatedToggle.classList.remove('collapsed');
-                        }
-                    }
-                });
-            }
-
-            if (targetMenu) {
-                if (isExpanded) {
-                    targetMenu.classList.remove('show');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    toggle.classList.remove('collapsed');
-                } else {
-                    targetMenu.classList.add('show');
-                    toggle.setAttribute('aria-expanded', 'true');
-                    toggle.classList.add('collapsed');
-                }
-            }
-        }
-
-        function initSidebar() {
-            handleMobileSidebar();
-            initDropdownMenus();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initSidebar);
-        } else {
-            initSidebar();
-        }
-
-        window.addEventListener('resize', function() {
-            handleMobileSidebar();
         });
-    })();
-    </script>
-
-    <style>
-    /* Estilos para el mensaje de 'no results' */
-    .sidebar .no-search-results { 
-        color: #bdb8d9; 
-        font-size: 0.95rem; 
-        padding: 10px 20px; 
     }
 
-    .sidebar-search-input { 
-        width: calc(100% - 40px); 
+    // Función para manejar los menús desplegables
+    function initDropdownMenus() {
+        const dropdownToggles = document.querySelectorAll('.sidebar .nav-link[data-bs-toggle="collapse"]');
+
+        dropdownToggles.forEach(toggle => {
+            // Remover listeners anteriores
+            toggle.removeEventListener('click', handleDropdownClick);
+            // Agregar nuevo listener
+            toggle.addEventListener('click', handleDropdownClick);
+        });
     }
 
-    .sidebar .search-match {
-        background: rgba(155,108,199,0.07);
-        border-left: 4px solid #9b6cc7;
-        color: #2d3748;
+    // Función manejadora del click en dropdown
+    function handleDropdownClick(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const toggle = this;
+        const targetId = toggle.getAttribute('href');
+        const targetMenu = document.querySelector(targetId);
+        const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+
+        // Primero, cerrar cualquier otro dropdown abierto (opcional)
+        if (!isExpanded) {
+            const openDropdowns = document.querySelectorAll('.sidebar .collapse.show');
+            openDropdowns.forEach(menu => {
+                if (menu.id !== targetId.substring(1)) {
+                    menu.classList.remove('show');
+                    const relatedToggle = document.querySelector(`[href="#${menu.id}"]`);
+                    if (relatedToggle) {
+                        relatedToggle.setAttribute('aria-expanded', 'false');
+                        relatedToggle.classList.remove('collapsed');
+                    }
+                }
+            });
+        }
+
+        // Toggle del menú actual
+        if (targetMenu) {
+            if (isExpanded) {
+                targetMenu.classList.remove('show');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.classList.remove('collapsed');
+            } else {
+                targetMenu.classList.add('show');
+                toggle.setAttribute('aria-expanded', 'true');
+                toggle.classList.add('collapsed');
+            }
+        }
     }
 
-    .search-container {
-        position: relative;
-        padding: 10px 22px !important;
+    // Función para inicializar todo
+    function initSidebar() {
+        handleMobileSidebar();
+        initDropdownMenus();
     }
-    </style>
+
+    // Ejecutar cuando el DOM esté listo
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSidebar);
+    } else {
+        initSidebar();
+    }
+
+    // Re-inicializar cuando se cargue contenido dinámico
+    document.addEventListener('turbolinks:load', initSidebar);
+    document.addEventListener('pjax:end', initSidebar);
+
+    // Manejar cambios de tamaño de ventana
+    window.addEventListener('resize', function() {
+        handleMobileSidebar();
+    });
+
+})();
+</script>
+
+<style>
+/*Estilos para el mensaje de 'no results'*/
+.sidebar .no-search-results{ color: #bdb8d9; font-size: 0.95rem; padding: 10px 20px; }
+.sidebar-search-input{ width: calc(100% - 40px); }
+.sidebar .search-match {
+    background: rgba(155,108,199,0.07);
+    border-left: 4px solid #9b6cc7;
+    color: #2d3748;
+}
+
+/*Contenedor de busqueda*/
+.search-container {
+    position: relative;
+    padding: 10px 22px !important;
+}
+</style>
+
+<!-- Script de búsqueda -->
+<script src="{% static 'Js/sidebar-search.js' %}"></script>

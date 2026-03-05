@@ -392,7 +392,7 @@
 }
 
 /* ============================================
-   RESPONSIVE — TABLET (≤1024px)
+   RESPONSIVE — XL (≥1400px)
    ============================================ */
 @media (min-width: 1400px) {
     .content-panel {
@@ -400,7 +400,6 @@
         align-items: flex-start;
         min-height: 0;
     }
-
     .carousel-container {
         height: 560px;
     }
@@ -411,80 +410,116 @@
         width: 100%;
         max-width: 1380px;
     }
-
-
 }
+
+/* ============================================
+   RESPONSIVE — GRANDE (≤1200px)
+   left y right se desvanecen progresivamente
+   ============================================ */
+@media (max-width: 1200px) {
+    .team-carousel {
+        width: 500px;
+    }
+    .member.left {
+        opacity: 0.5;
+        filter: grayscale(80%) blur(2px);
+        transform: translate(-50%, -50%) scale(0.65);
+    }
+    .member.right {
+        opacity: 0.5;
+        filter: grayscale(80%) blur(2px);
+        transform: translate(-50%, -50%) scale(0.65);
+    }
+}
+
+/* ============================================
+   RESPONSIVE — TABLET GRANDE (≤1024px)
+   left y right muy pequeñas
+   ============================================ */
 @media (max-width: 1024px) {
     .content-panel {
         min-height: 0;
         align-items: flex-start;
     }
-
     .content-wrapper {
         gap: 32px;
         padding: 120px 40px 60px;
     }
-
     .team-carousel {
-        display: contents;
+        width: 400px;
+    }
+    .member.left {
+        left: 15%;
+        transform: translate(-50%, -50%) scale(0.65);
+        opacity: 0.4;
+        filter: grayscale(90%) blur(2px);
+    }
+    .member.right {
+        left: 85%;
+        transform: translate(-50%, -50%) scale(0.65);
+        opacity: 0.4;
+        filter: grayscale(90%) blur(2px);
     }
 }
+
+/* ============================================
+   RESPONSIVE — TABLET (≤992px)
+   Solo queda la card active
+   ============================================ */
 @media (max-width: 992px) {
     .content-panel {
         min-height: 0;
         align-items: flex-start;
     }
-    .member.left, .member.right {
-        display: none;
-    }
-
     .content-wrapper {
         gap: 32px;
         padding: 120px 40px 60px;
     }
-
+    .member.left,
+    .member.right {
+        display: none;
+    }
     .team-carousel {
-        display: contents;
+        width: 300px;
+        margin: 0 auto;
+    }
+    .carousel-container {
+        height: 370px;
     }
 }
 
 /* ============================================
    RESPONSIVE — MÓVIL GRANDE (≤768px)
+   Carrusel oculto, layout en columna
    ============================================ */
 @media (max-width: 768px) {
     .content-panel {
         min-height: 0;
         align-items: flex-start;
     }
-
     .content-wrapper {
         flex-direction: column;
         align-items: flex-start;
         padding: 100px 24px 48px;
         gap: 0;
     }
-
     .content-left {
         max-width: 100%;
         width: 100%;
         padding: 30px 20px;
     }
-
     .team-carousel {
         display: none;
     }
-
     .hero-stats {
         gap: 0;
         margin-top: 32px;
         padding-top: 24px;
         flex-wrap: wrap;
     }
-
     .hero-stat {
         padding: 0 20px;
     }
-
     .hero-stat strong {
         font-size: 1.35rem;
     }
@@ -497,39 +532,27 @@
         width: 100%;
         height: 100%;
     }
-
-    /* ✅ CORRECCIÓN: Elimina el "borde" extra en móviles */
     .catalog-btn {
-        /* Elimina el anillo de box-shadow (0 0 0 1px) que causa el borde extra */
         box-shadow:
             0 4px 14px rgba(124, 58, 237, 0.28),
             0 2px 6px rgba(124, 58, 237, 0.15);
         transform: none;
-        /* Asegura que no haya outline visible */
         outline: none;
-        /* Evita tap highlight en móviles */
         -webkit-tap-highlight-color: transparent;
     }
-
-    /* Quitar efectos de brillo que pueden causar overflow visual */
     .catalog-btn::before,
     .catalog-btn::after {
         display: none;
     }
-
-    /* Evitar animaciones pesadas y mantener sombra simple */
     .catalog-btn:hover {
         transform: none;
         box-shadow:
             0 4px 14px rgba(124, 58, 237, 0.28),
             0 2px 6px rgba(124, 58, 237, 0.15);
     }
-
     .catalog-btn:hover .btn-icon {
         transform: none;
     }
-
-    /* Estado activo (al tocar) con feedback sutil */
     .catalog-btn:active {
         transform: scale(0.97);
         box-shadow:
@@ -545,56 +568,45 @@
     .content-wrapper {
         padding: 90px 20px 40px;
     }
-
     .brand img {
         width: 90px;
     }
-
     .hero-tag {
         font-size: 0.66rem;
         padding: 6px 12px;
         letter-spacing: 2px;
     }
-
     .main-title {
         letter-spacing: -0.8px;
         margin-bottom: 10px;
     }
-
     .subtitle {
         margin-bottom: 20px;
     }
-
     .hero-divider {
         margin-bottom: 18px;
     }
-
     .description {
         font-size: 0.88rem;
         margin-bottom: 28px;
     }
-
-
     .hero-stats {
         justify-content: center;
         gap: 0;
         margin-top: 28px;
     }
-
     .hero-stat {
         padding: 0 16px;
     }
-
-    .hero-stat:first-child { padding-left: 0; }
-
+    .hero-stat:first-child {
+        padding-left: 0;
+    }
     .hero-stat strong {
         font-size: 1.2rem;
     }
-
     .hero-stat span {
         font-size: 0.66rem;
     }
-
     .stat-sep {
         height: 28px;
     }
@@ -607,21 +619,17 @@
     .content-wrapper {
         padding: 85px 16px 36px;
     }
-
     .catalog-btn {
         font-size: 13px;
         padding: 12px 22px;
     }
-
     .hero-stat {
         padding: 0 12px;
     }
-
     .stat-sep {
         height: 22px;
     }
 }
-
 </style>
 <div class="content-panel">
     <div class="content-wrapper">
@@ -637,7 +645,7 @@
             <div class="subtitle">para toda Colombia</div>
 
             <p class="description">
-                En Explorería encuentras maquillaje, cuidado de la piel, fragancias y accesorios de calidad, elegidos para resaltar tu belleza y hacerte sentir increíble cada día.
+                En Euphoria encuentras maquillaje, cuidado de la piel, fragancias y accesorios de calidad, elegidos para resaltar tu belleza y hacerte sentir increíble cada día.
             </p>
 
             <a href="{% url 'productos' %}"  class="catalog-btn">

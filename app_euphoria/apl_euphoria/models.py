@@ -694,92 +694,26 @@ class Compra(models.Model):
         ('tarjeta', 'Tarjeta'),
     ]
 
-    id_compra = models.AutoField(primary_key=True)
-    proveedor = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
-    producto = models.ForeignKey('Producto', on_delete=models.PROTECT)
-    cantidad = models.IntegerField()
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
-    fecha_compra = models.DateField()
-    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-
-    # ===== CAMPOS ADICIONALES =====
-    estado = models.CharField(
-        max_length=20,
-        choices=ESTADO_CHOICES,
-        default='recibida',
-        verbose_name="Estado de la Compra"
-    )
-
-    metodo_pago = models.CharField(
-        max_length=20,
-        choices=METODO_PAGO_CHOICES,
-        default='efectivo',
-        verbose_name="Método de Pago"
-    )
-
-    numero_factura = models.CharField(
-        max_length=50,
-        blank=True,
-        null=True,
-        verbose_name="Número de Factura"
-    )
-
-    observaciones = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Observaciones"
-    )
+    id_compra       = models.AutoField(primary_key=True)
+    proveedor       = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
+    fecha_compra    = models.DateField()
+    administrador   = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+    estado          = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente', verbose_name="Estado de la Compra")
+    metodo_pago     = models.CharField(max_length=20, choices=METODO_PAGO_CHOICES, default='efectivo', verbose_name="Método de Pago")
+    numero_factura  = models.CharField(max_length=50, blank=True, null=True, verbose_name="Número de Factura")
+    observaciones   = models.TextField(blank=True, null=True, verbose_name="Observaciones")
 
     @property
     def total(self):
-        """Calcula el total de la compra (cantidad × precio unitario)"""
-        return self.cantidad * self.precio_unitario
+        return sum(d.subtotal for d in self.detalles.all())
 
     def __str__(self):
-        return f"Compra #{self.id_compra} - {self.producto.nombre} ({self.fecha_compra})"
+        return f"Compra #{self.id_compra} - {self.proveedor} ({self.fecha_compra})"
 
     class Meta:
         verbose_name = "Compra"
         verbose_name_plural = "Compras"
-        ordering = ['-fecha_compra']
-
-    def save(self, *args, **kwargs):
-        """
-        Al guardar una compra con estado 'recibida',
-        actualizar automáticamente el stock del producto
-        """
-        # Verificar si es una compra nueva o actualización
-        is_new = self.pk is None
-
-        if is_new:
-            # Nueva compra - guardar primero
-            super().save(*args, **kwargs)
-
-            # Si el estado es 'recibida', actualizar stock
-            if self.estado == 'recibida':
-                self.producto.cantidades += self.cantidad
-                self.producto.save()
-        else:
-            # Compra existente - verificar cambio de estado
-            old_compra = Compra.objects.get(pk=self.pk)
-
-            # Si cambió de NO recibida a recibida, sumar al stock
-            if old_compra.estado != 'recibida' and self.estado == 'recibida':
-                self.producto.cantidades += self.cantidad
-                self.producto.save()
-
-            # Si cambió de recibida a NO recibida, restar del stock
-            elif old_compra.estado == 'recibida' and self.estado != 'recibida':
-                self.producto.cantidades -= old_compra.cantidad
-                self.producto.save()
-
-            # Si sigue recibida pero cambió la cantidad
-            elif old_compra.estado == 'recibida' and self.estado == 'recibida':
-                diferencia = self.cantidad - old_compra.cantidad
-                self.producto.cantidades += diferencia
-                self.producto.save()
-
-            super().save(*args, **kwargs)
+        ordering = ['-id_compra']
 
 
 class Factura(models.Model):
@@ -841,7 +775,7 @@ class Factura(models.Model):
             self.numero_factura = nuevo_numero
 
         super().save(*args, **kwargs)
-3
+
 
 class Promocion(models.Model):
     id_promocion = models.AutoField(primary_key=True)
@@ -1340,3 +1274,20 @@ class ReportePersonalizado(models.Model):
         """Actualiza la fecha de última ejecución"""
         self.ultima_ejecucion = timezone.now()
         self.save(update_fields=['ultima_ejecucion'])
+        
+class DetalleCompra(models.Model):
+    compra          = models.ForeignKey(Compra, on_delete=models.CASCADE, related_name='detalles')
+    producto        = models.ForeignKey('Producto', on_delete=models.PROTECT)
+    cantidad        = models.IntegerField()
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    def subtotal(self):
+        return self.cantidad * self.precio_unitario
+
+    def __str__(self):
+        return f"{self.producto.nombre} x{self.cantidad}"
+
+    class Meta:
+        verbose_name = "Detalle de Compra"
+        verbose_name_plural = "Detalles de Compra"

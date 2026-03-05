@@ -1,0 +1,273 @@
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/modalnotificaciones.css' %}">
+<div
+  id="miModalnotifi"
+  class="notif-modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalNotifTitle"
+  style="display: none;"
+>
+  <div class="notif-modal-box">
+    <div class="notif-modal-header">
+      <div class="notif-modal-header-left">
+        <div class="notif-modal-icon-wrap">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="notif-header-text">
+          <span class="notif-modal-title">Centro de Notificaciones</span>
+          <span class="notif-modal-subtitle">Gestiona todas tus alertas y avisos</span>
+        </div>
+      </div>
+      <button type="button" class="notif-modal-close" id="btnCerrarModalNotif" aria-label="Cerrar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="notif-modal-toolbar">
+      <div class="notif-filters">
+        <button type="button" class="notif-filter-btn active" data-filter="all">
+          <i class="fas fa-layer-group"></i> Todas
+        </button>
+        <button type="button" class="notif-filter-btn" data-filter="unread">
+          <i class="fas fa-circle-dot"></i> Sin leer
+          <span class="notif-filter-badge" id="filterUnreadCount">0</span>
+        </button>
+        <button type="button" class="notif-filter-btn" data-filter="read">
+          <i class="fas fa-check-double"></i> Leídas
+        </button>
+      </div>
+      <div class="notif-modal-actions">
+        <button type="button" class="notif-action-btn" id="modalMarkAllRead">
+          <i class="fas fa-check-double"></i><span>Leer todas</span>
+        </button>
+        <button type="button" class="notif-action-btn danger" id="modalDeleteAllRead">
+          <i class="fas fa-trash-alt"></i><span>Limpiar leídas</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="notif-modal-search">
+      <i class="fas fa-search notif-search-icon"></i>
+      <input type="text" id="notifSearchInput" class="notif-search-input" placeholder="Buscar en notificaciones..."/>
+      <button type="button" class="notif-search-clear" id="notifSearchClear" style="display:none">
+        <i class="fas fa-times-circle"></i>
+      </button>
+    </div>
+
+    <div class="notif-modal-body">
+      <div id="modalNotifList" class="notif-modal-list">
+        <div class="notif-modal-loading">
+          <div class="notif-spinner"></div>
+          <p>Cargando notificaciones...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-modal-footer">
+      <div class="notif-modal-stats">
+        <span><i class="fas fa-bell"></i> <strong id="statTotal">0</strong> notificaciones</span>
+        <span><i class="fas fa-circle-dot" style="color:#ef4444;"></i> <strong id="statUnread">0</strong> sin leer</span>
+      </div>
+      <button type="button" class="notif-btn-close-footer" id="btnCerrarModalNotifFooter">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  (function () {
+    var modal = document.getElementById("miModalnotifi");
+    var listEl = document.getElementById("modalNotifList");
+    var searchInput = document.getElementById("notifSearchInput");
+    var searchClear = document.getElementById("notifSearchClear");
+    var statTotal = document.getElementById("statTotal");
+    var statUnread = document.getElementById("statUnread");
+    var filterCount = document.getElementById("filterUnreadCount");
+    if (!modal) return;
+
+    var hdr = document.getElementById("headerNotifications");
+    var URL_LIST      = hdr ? hdr.dataset.url : "";
+    var URL_MARK_READ = hdr ? hdr.dataset.urlMarkRead : "";
+    var URL_MARK_ONE  = hdr ? hdr.dataset.urlMarkOne : "";
+    var URL_DEL_BASE  = hdr ? hdr.dataset.urlDelete : "";
+    var URL_DEL_READ  = hdr ? hdr.dataset.urlDeleteRead : "";
+
+    function csrfToken() {
+      var c = document.cookie.split(";").find(function(x){ return x.trim().startsWith("csrftoken="); });
+      return c ? c.split("=")[1] : "";
+    }
+
+    var allNotifs = []; var activeFilter = "all"; var searchTerm = "";
+
+    function openModal() {
+      modal.style.display = "flex";
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
+      document.body.style.overflow = "hidden";
+      loadNotifications();
+    }
+    function closeModal() { modal.style.display = "none"; document.body.style.overflow = ""; }
+
+    // Listeners de cierre (se asignan una sola vez)
+    console.log("Asignando listeners de cierre"); // Para depuración
+    modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
+    ["btnCerrarModalNotif","btnCerrarModalNotifFooter"].forEach(function(id){
+      var b = document.getElementById(id); 
+      if (b) {
+        b.addEventListener("click", function(e) {
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && modal.style.display === "flex") closeModal();
+    });
+
+    async function loadNotifications() {
+      if (!listEl || !URL_LIST) return;
+      listEl.innerHTML = '<div class="notif-modal-loading"><div class="notif-spinner"></div><p>Cargando...</p></div>';
+      try {
+        var res = await fetch(URL_LIST, { credentials:"same-origin" });
+        var data = await res.json();
+        allNotifs = data.notifications || [];
+        updateStats(); renderList();
+      } catch(e) {
+        listEl.innerHTML = '<div class="notif-modal-empty"><i class="fas fa-exclamation-circle"></i><p>Error al cargar</p></div>';
+      }
+    }
+
+    function updateStats() {
+      var unread = allNotifs.filter(function(n){ return !n.read; }).length;
+      if (statTotal)   statTotal.textContent  = allNotifs.length;
+      if (statUnread)  statUnread.textContent = unread;
+      if (filterCount) filterCount.textContent = unread;
+    }
+
+    function renderList() {
+      if (!listEl) return;
+      var items = allNotifs.slice();
+      if (activeFilter === "unread") items = items.filter(function(n){ return !n.read; });
+      if (activeFilter === "read")   items = items.filter(function(n){ return n.read; });
+      if (searchTerm) {
+        var q = searchTerm.toLowerCase();
+        items = items.filter(function(n){
+          return (n.title||"").toLowerCase().includes(q) || (n.message||"").toLowerCase().includes(q);
+        });
+      }
+      if (!items.length) {
+        listEl.innerHTML = '<div class="notif-modal-empty"><i class="fas fa-bell-slash"></i><p>No hay notificaciones</p></div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      items.forEach(function(n){ listEl.appendChild(buildItem(n)); });
+    }
+
+    function buildItem(n) {
+      var lvl = {info:"level-info",success:"level-success",warning:"level-warning",error:"level-error",danger:"level-error"}[n.level] || "level-primary";
+      var el = document.createElement("div");
+      el.className = "notif-modal-item" + (n.read ? "" : " unread");
+      el.dataset.id = n.id;
+      el.innerHTML =
+        '<div class="notif-item-icon '+lvl+'"><i class="'+(n.icon||"fas fa-info-circle")+'"></i></div>' +
+        '<div class="notif-item-content">' +
+          '<div class="notif-item-top">' +
+            '<span class="notif-item-title">'+esc(n.title)+'</span>' +
+            '<span class="notif-item-time">'+timeAgo(new Date(n.created_at))+'</span>' +
+          '</div>' +
+          '<div class="notif-item-msg">'+esc(n.message)+'</div>' +
+        '</div>' +
+        (!n.read ? '<div class="notif-item-badge-unread"></div>' : '') +
+        '<div class="notif-item-actions">' +
+          (!n.read ? '<button class="notif-item-action-btn read-btn" title="Marcar leída" data-action="read" data-id="'+n.id+'"><i class="fas fa-check"></i></button>' : '') +
+          '<button class="notif-item-action-btn del-btn" title="Eliminar" data-action="delete" data-id="'+n.id+'"><i class="fas fa-trash"></i></button>' +
+        '</div>';
+
+      el.addEventListener("click", async function(e){
+        if (e.target.closest("[data-action]")) return;
+        if (!n.read) await markOneRead(n.id);
+        if (n.url && n.url !== "#") { closeModal(); window.location.href = n.url; }
+      });
+      el.querySelectorAll("[data-action]").forEach(function(btn){
+        btn.addEventListener("click", async function(e){
+          e.stopPropagation();
+          if (btn.dataset.action === "read")   await markOneRead(parseInt(btn.dataset.id,10));
+          if (btn.dataset.action === "delete") await deleteOne(parseInt(btn.dataset.id,10));
+        });
+      });
+      return el;
+    }
+
+    async function markOneRead(id) {
+      if (!URL_MARK_ONE) return;
+      var url = URL_MARK_ONE.replace(/0\/?$/, id+"/");
+      try { await fetch(url,{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}}); } catch(_){}
+      var n = allNotifs.find(function(x){return x.id===id;}); if(n) n.read=true;
+      updateStats(); renderList(); syncBadge();
+    }
+
+    async function deleteOne(id) {
+      if (URL_DEL_BASE) {
+        var url = URL_DEL_BASE.replace(/\/0\/$/, "/"+id+"/");
+        try { await fetch(url,{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}}); } catch(_){}
+      }
+      allNotifs = allNotifs.filter(function(n){return n.id!==id;});
+      updateStats(); renderList(); syncBadge();
+    }
+
+    var btnMarkAll = document.getElementById("modalMarkAllRead");
+    if (btnMarkAll) btnMarkAll.addEventListener("click", async function(){
+      if (!URL_MARK_READ) return;
+      try { await fetch(URL_MARK_READ,{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}}); } catch(_){}
+      allNotifs.forEach(function(n){n.read=true;});
+      updateStats(); renderList(); syncBadge();
+    });
+
+    var btnDelRead = document.getElementById("modalDeleteAllRead");
+    if (btnDelRead) btnDelRead.addEventListener("click", async function(){
+      if (URL_DEL_READ) {
+        try { await fetch(URL_DEL_READ,{method:"POST",credentials:"same-origin",headers:{"X-CSRFToken":csrfToken()}}); } catch(_){}
+        allNotifs = allNotifs.filter(function(n){return !n.read;});
+        updateStats(); renderList(); syncBadge();
+      } else {
+        var ids = allNotifs.filter(function(n){return n.read;}).map(function(n){return n.id;});
+        for (var i=0;i<ids.length;i++) await deleteOne(ids[i]);
+      }
+    });
+
+    document.querySelectorAll(".notif-filter-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        document.querySelectorAll(".notif-filter-btn").forEach(function(b){b.classList.remove("active");});
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    if (searchInput) searchInput.addEventListener("input", function(){
+      searchTerm = searchInput.value.trim();
+      if (searchClear) searchClear.style.display = searchTerm ? "block" : "none";
+      renderList();
+    });
+    if (searchClear) searchClear.addEventListener("click", function(){
+      searchInput.value=""; searchTerm="";
+      searchClear.style.display="none"; renderList();
+    });
+
+    function syncBadge() {
+      var badge = document.getElementById("notificationBadge");
+      if (badge) badge.textContent = allNotifs.filter(function(n){return !n.read;}).length;
+    }
+    function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function timeAgo(date){
+      var d=(Date.now()-date.getTime())/1000;
+      if(d<60) return Math.floor(d)+"s";
+      if(d<3600) return Math.floor(d/60)+"m";
+      if(d<86400) return Math.floor(d/3600)+"h";
+      return Math.floor(d/86400)+"d";
+    }
+
+    window.openNotifModal = openModal;
+  })();
+</script>

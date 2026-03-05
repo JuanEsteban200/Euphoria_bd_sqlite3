@@ -6,10 +6,10 @@
 ═══════════════════════════════════════════════ */
 #eup-launcher {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
-    width: 58px;
-    height: 58px;
+    bottom: 63px;
+    right: 8px;
+    width: 50px;
+    height: 50px;
     background: linear-gradient(135deg,#7c3aed,#6f42c1);
     border-radius: 50%;
     display: flex;
@@ -257,14 +257,17 @@
 
 /* ── Responsive ── */
 @media (max-width: 480px) {
-    /* Mantener márgenes pequeños para pantallas muy angostas */
-    #eup-launcher { bottom: 18px; right: 12px; }
+    /* Botón más arriba (ajusta este valor) */
+    #eup-launcher { 
+        bottom: 115px;  /* Aumenta este número para subirlo más */
+        right: 12px; 
+    }
 
-    /* Ventana: ocupar casi todo el ancho sin pegarse a los bordes */
+    /* Ventana del chat: se abre justo encima del botón */
     #eup-window {
         width: min(420px, calc(100vw - 24px));
         right: 12px;
-        bottom: 86px;
+        bottom: calc(100px + 10px); /* Mantén la suma con el nuevo valor */
         max-height: min(70vh, 560px);
     }
 
@@ -273,9 +276,15 @@
 }
 
 @media (max-width: 360px) {
-    /* Extra compacto para celulares pequeños */
-    #eup-window { width: calc(100vw - 16px); right: 8px; }
-    #eup-launcher { right: 8px; }
+    /* Extra compacto */
+    #eup-window { 
+        width: calc(100vw - 16px); 
+        right: 8px; 
+    }
+    #eup-launcher { 
+        bottom: 100px;   /* También ajustado */
+        right: 8px; 
+    }
     #eup-toast { right: 8px; }
 }
 </style>
@@ -669,13 +678,3 @@
 
 })();
 </script>
-
-
-
-
-
-
-
-
-
-

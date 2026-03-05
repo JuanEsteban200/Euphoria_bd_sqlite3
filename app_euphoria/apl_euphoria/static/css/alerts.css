@@ -1,0 +1,109 @@
+/* ========================================
+   SweetAlert Estilo Premium - Cosmética
+   ======================================== */
+
+/* Popup principal */
+.alert-popup {
+    width: 320px;
+    max-width: 90%;
+    padding: 18px 20px;
+    border-radius: 18px;
+
+    /* Glass elegante */
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+
+    /* Sombra suave y moderna */
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.12),
+        0 6px 12px rgba(0, 0, 0, 0.06);
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    font-family: 'Poppins', sans-serif;
+
+    animation: swalFadeUp 0.25s ease;
+}
+
+/* Animación elegante */
+@keyframes swalFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Título */
+.alert-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #2c2c2c;
+    margin-bottom: 6px;
+}
+
+/* Texto */
+.alert-content {
+    font-size: 0.9rem;
+    color: #6b6b6b;
+    line-height: 1.4;
+}
+
+/* Barra de progreso (rosa elegante) */
+.alert-bar {
+    background: linear-gradient(90deg, #ff7aa2, #ffb6c9);
+    height: 3px;
+}
+
+/* Botón principal (estilo cosmético) */
+.alert-confirm-btn {
+    background: linear-gradient(135deg, #ff7aa2, #ff9bb8) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 8px 20px !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    box-shadow: 0 4px 12px rgba(255, 122, 162, 0.35) !important;
+    transition: all 0.25s ease !important;
+}
+
+.alert-confirm-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(255, 122, 162, 0.45) !important;
+}
+
+/* Botón cancelar */
+.alert-cancel-btn {
+    background: #f1f1f1 !important;
+    color: #555 !important;
+    border-radius: 10px !important;
+    padding: 8px 20px !important;
+    font-size: 0.85rem !important;
+    transition: all 0.2s ease !important;
+}
+
+.alert-cancel-btn:hover {
+    background: #e7e7e7 !important;
+}
+
+/* Iconos más suaves */
+.alert-icon {
+    transform: scale(0.9);
+}
+
+/* Toast moderno */
+.swal2-toast {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+}
+/* Quitar fondo oscuro en toast */
+.swal2-toast.swal2-top-end,
+.swal2-toast.swal2-top,
+.swal2-toast.swal2-top-start {
+  background: none;
+    backdrop-filter: none !important;
+}
+

@@ -488,18 +488,20 @@ def exportar_compra_excel(request):
     wb.save(response)
     return response
 
+
 # ====================== EXCEL PROVEEDOR ======================
 def exportar_proveedor_excel(request):
     wb = Workbook()
     ws = wb.active
     ws.title = "Proveedores"
 
-    ws.append(["ID", "Nombre Empresa", "NIT", "Representante", "Dirección", "Teléfono", "Correo", "Ciudad", "Productos/Servicios"])
-    
+    ws.append(["ID", "Nombre Empresa", "NIT", "Representante", "Dirección", "Teléfono", "Correo", "Ciudad",
+               "Productos/Servicios"])
+
     for cell in ws[1]:
         cell.font = Font(bold=True)
         cell.alignment = Alignment(horizontal='center')
-    
+
     # ✅ prefetch_related en lugar de select_related
     proveedores = Proveedor.objects.all().prefetch_related('productos_servicios')
     ciudad = request.GET.get('ciudad', '').strip()
@@ -543,13 +545,13 @@ def exportar_proveedor_excel(request):
     summary_start_row = ws.max_row + 2
     ws.cell(row=summary_start_row, column=1, value="RESUMEN")
     ws.cell(row=summary_start_row, column=1).font = Font(bold=True, size=12)
-    
+
     total_proveedores = proveedores.count()
-    
+
     ws.cell(row=summary_start_row + 1, column=1, value="Total de proveedores")
     ws.cell(row=summary_start_row + 1, column=2, value=total_proveedores)
     ws.cell(row=summary_start_row + 1, column=1).font = Font(bold=True)
-    
+
     ws.cell(row=summary_start_row + 2, column=1, value="Fecha exportación")
     ws.cell(row=summary_start_row + 2, column=2, value=datetime.now().strftime("%d/%m/%Y %H:%M"))
     ws.cell(row=summary_start_row + 2, column=1).font = Font(bold=True)
@@ -2655,6 +2657,7 @@ def exportar_compras_pdf(request):
 
     doc.build(elements)
     return response
+
 
 # ====================== PDF ADMINISTRADORES ======================
 def exportar_administradores_pdf(request):
