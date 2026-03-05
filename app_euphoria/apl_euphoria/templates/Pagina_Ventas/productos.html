@@ -151,7 +151,9 @@
 
       <div class="filter-item filter-action">
         <label class="form-label invisible">Acción</label>
-        <a href="{% url 'productos' %}" class="btn btn-view w-100">Limpiar</a>
+        <button type="button" class="btn btn-view w-100" id="btnRestablecer">
+          <i class="fas fa-redo-alt"></i> Restablecer
+        </button>
       </div>
 
       <div class="filters-count">
@@ -261,10 +263,10 @@
       cargarProductosAJAX();
     });
 
-    // Manejar botón de "Limpiar" con AJAX
-    const btnLimpiar = form.querySelector(".btn-view");
-    if (btnLimpiar) {
-      btnLimpiar.addEventListener("click", function (e) {
+    // Manejar botón de "Restablecer" con AJAX
+    const btnRestablecer = document.getElementById('btnRestablecer');
+    if (btnRestablecer) {
+      btnRestablecer.addEventListener("click", function (e) {
         e.preventDefault();
         // Resetear los selects
         marca.value = "";
