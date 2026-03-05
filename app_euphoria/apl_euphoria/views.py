@@ -1611,6 +1611,16 @@ def productos(request):
         'orden_seleccionado': orden or 'recientes',
         'total_resultados': qs.count(),
     }
+    
+    # Si es una petición AJAX, devolver solo el HTML de los productos
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        html = render(request, 'Pagina_ventas/productos_lista.html', context).content.decode('utf-8')
+        return JsonResponse({
+            'success': True,
+            'html': html,
+            'total_resultados': context['total_resultados']
+        })
+    
     return render(request, 'Pagina_ventas/productos.html', context)
 
 

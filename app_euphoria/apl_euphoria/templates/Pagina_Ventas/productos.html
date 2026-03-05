@@ -163,78 +163,17 @@
   <!-- Token CSRF para AJAX -->
   {% csrf_token %}
 
+  <!-- Indicador de carga -->
+  <div id="loading-overlay" class="loading-overlay" style="display: none">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Cargando productos...</p>
+    </div>
+  </div>
+
   <!-- Contenedor de productos -->
-  <div class="products-container active-list">
-    {% if productos %} {% for producto in productos %}
-    <div class="product-card">
-      <div class="product-image">
-        <a href="{% url 'producto_detalle_page' producto.id_producto %}">
-          {% if producto.imagen|has_image %}
-          <img
-            src="{% secure_image_url producto.imagen %}"
-            alt="{{ producto.nombre }}"
-          />
-          {% else %}
-          <img
-            src="{% static 'img-pagina/default-product.png' %}"
-            alt="{{ producto.nombre }}"
-          />
-          {% endif %} {% if producto.cantidades <= 0 %}
-          <span class="badge-agotado">Agotado</span>
-          {% elif producto.cantidades <= 10 %}
-          <span class="badge-pocas">Pocas unidades</span>
-          {% endif %}
-        </a>
-      </div>
-      <div class="product-info">
-        <a
-          href="{% url 'producto_detalle_page' producto.id_producto %}"
-          class="product-link"
-        >
-          <h3 class="product-name">{{ producto.nombre }}</h3>
-        </a>
-        <div class="product-meta">
-          <span class="meta-inline">
-            <span class="product-brand">{{ producto.marca.nombre }}</span>
-            <span class="meta-sep">-</span>
-            <span class="product-category"
-              >{{ producto.categoria.nombre }}</span
-            >
-          </span>
-        </div>
-        <div class="product-price">
-          <span class="amount"> $ {{ producto.precio }}</span>
-          <span class="currency">COP</span>
-        </div>
-        {% if producto.cantidades > 10 %}
-        <p class="product-stock stock-disponible">Producto disponible</p>
-        {% elif producto.cantidades > 0 %}
-        <p class="product-stock stock-limitado">Pocas unidades</p>
-        {% else %}
-        <p class="product-stock stock-agotado">Sin existencias</p>
-        {% endif %}
-      </div>
-      <div class="product-actions">
-        {% if producto.cantidades > 0 %}
-        <button
-          class="btn btn-add-cart"
-          onclick="agregarAlCarrito({{ producto.id_producto }}, 1, this)"
-        >
-          <i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>
-        </button>
-        {% else %}
-        <button class="btn btn-add-cart" disabled>
-          <i class="fas fa-times-circle"></i> Agotado
-        </button>
-        {% endif %}
-      </div>
-    </div>
-    {% endfor %} {% else %}
-    <div class="no-products">
-      <i class="fas fa-box-open"></i>
-      <p>No hay productos disponibles en este momento</p>
-    </div>
-    {% endif %}
+  <div id="productos-grid" class="products-container active-list">
+    {% include 'Pagina_ventas/productos_lista.html' %}
   </div>
 </div>
 <!-- FIN de product-section -->
@@ -248,20 +187,93 @@
     document.body.classList.add("productos-page");
   });
 
-  // Aplicar filtro automáticamente al cambiar selects
+  // Filtrado con AJAX
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("filtrosForm");
     const marca = document.getElementById("marca");
     const categoria = document.getElementById("categoria");
     const orden = document.getElementById("orden");
+    const productosGrid = document.getElementById("productos-grid");
+    const loadingOverlay = document.getElementById("loading-overlay");
+    const filtersCount = document.querySelector(".filters-count small");
 
-    function submitAuto() {
-      form.submit();
+    function cargarProductosAJAX() {
+      // Mostrar indicador de carga
+      loadingOverlay.style.display = "flex";
+      productosGrid.style.opacity = "0.3";
+
+      // Obtener los valores de los filtros
+      const formData = new FormData(form);
+      const params = new URLSearchParams(formData);
+
+      // Construir URL con parámetros
+      const url = `{% url 'productos' %}?${params.toString()}`;
+
+      // Realizar petición AJAX
+      fetch(url, {
+        method: "GET",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            // Actualizar el contenido de productos
+            productosGrid.innerHTML = data.html;
+
+            // Actualizar contador de resultados
+            if (filtersCount) {
+              filtersCount.textContent = `${data.total_resultados} resultados`;
+            }
+
+            // Actualizar URL del navegador sin recargar
+            window.history.pushState({}, "", url);
+
+            // Scroll suave al inicio de productos
+            productosGrid.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          } else {
+            mostrarMensaje("Error al cargar productos", "error");
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          mostrarMensaje("Error al cargar productos", "error");
+        })
+        .finally(() => {
+          // Ocultar indicador de carga
+          loadingOverlay.style.display = "none";
+          productosGrid.style.opacity = "1";
+        });
     }
 
-    if (marca) marca.addEventListener("change", submitAuto);
-    if (categoria) categoria.addEventListener("change", submitAuto);
-    if (orden) orden.addEventListener("change", submitAuto);
+    // Aplicar filtros automáticamente al cambiar
+    if (marca) marca.addEventListener("change", cargarProductosAJAX);
+    if (categoria) categoria.addEventListener("change", cargarProductosAJAX);
+    if (orden) orden.addEventListener("change", cargarProductosAJAX);
+
+    // Prevenir submit tradicional del formulario
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      cargarProductosAJAX();
+    });
+
+    // Manejar botón de "Limpiar" con AJAX
+    const btnLimpiar = form.querySelector(".btn-view");
+    if (btnLimpiar) {
+      btnLimpiar.addEventListener("click", function (e) {
+        e.preventDefault();
+        // Resetear los selects
+        marca.value = "";
+        categoria.value = "";
+        orden.value = "recientes";
+        // Cargar productos sin filtros
+        cargarProductosAJAX();
+      });
+    }
   });
 </script>
 
