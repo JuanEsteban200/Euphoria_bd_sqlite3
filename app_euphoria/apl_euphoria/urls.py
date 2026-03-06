@@ -363,7 +363,7 @@ urlpatterns = [
     # Public pages
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
-    path('comentarios_pag/', views.comentario_view, name='comentarios'),
+    #path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
     path('ubicacion/', ubicacion, name='ubicacion'),
 

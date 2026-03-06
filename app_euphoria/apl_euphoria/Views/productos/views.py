@@ -23,10 +23,11 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
-class ProductoListView(ListView):
+class ProductoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     model = Producto
     template_name = "Productos/lista_productos.html"
     context_object_name = 'productos'
+    permission_required = "apl_euphoria.view_producto"
 
     def get_queryset(self):
         from apl_euphoria.models import DetalleVenta, DetallePedido, Promocion
@@ -136,7 +137,7 @@ def pagina_nosotros(request):
     return render(request, "Pagina_Ventas/nosotros.html")
 
 
-class ProductoCreateView(CreateView):
+class ProductoCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Producto
     template_name = "Productos/crear.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')
@@ -197,7 +198,7 @@ class MarcaAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class ProductoUpdateView(UpdateView):
+class ProductoUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Producto
     template_name = "Productos/editar.html"
     success_url = reverse_lazy('apl_euphoria:producto_lista')

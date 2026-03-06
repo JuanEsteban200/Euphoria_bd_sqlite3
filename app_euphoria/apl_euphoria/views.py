@@ -615,9 +615,6 @@ def ubicacion(request):
     return render(request, 'Pagina_ventas/templates/Secciones/ubicacion.html')
 
 
-def comentario_view(request):
-    return render(request, 'Pagina_ventas/templates/Secciones/comentarios.html')
-
 
 def registro(request):
     if request.method == 'POST':
@@ -1665,8 +1662,7 @@ def ubicacion(request):
 
 
 def comentario_view(request):
-    return render(request, 'Pagina_ventas/comentarios.html')
-
+  return render(request, 'Secciones/comentarios.html')
 
 
 
