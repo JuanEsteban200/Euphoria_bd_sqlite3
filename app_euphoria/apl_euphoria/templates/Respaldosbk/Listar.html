@@ -16,6 +16,10 @@
                         data-bs-target="#modalSubirBackup">
                     <i class="fas fa-upload btn-icon"></i> Subir respaldo
                 </button>
+                <button id="btn-eliminar-seleccionados" class="btn btn-danger btn-responsive d-none">
+                    <i class="fas fa-trash-alt btn-icon"></i>
+                    <span class="btn-text">Eliminar seleccionados (<span id="contador-seleccionados">0</span>)</span>
+                </button>
                 <a href="{% url 'apl_euphoria:respaldo_limpiar' %}"
                    class="btn btn-limpiar-antiguos btn-responsive"
                    onclick="return confirm('¿Desea eliminar Respaldos con más de 30 días?')">
@@ -180,6 +184,9 @@
                     <thead>
                     <tr>
                         <th></th>
+                        <th class="text-center" style="width:40px;">
+                            <input type="checkbox" id="check-todos" title="Seleccionar todos" class="form-check-input">
+                        </th>
                         <th>ID</th>
                         <th>Versión</th>
                         <th>Nombre Archivo</th>
@@ -197,6 +204,11 @@
                     {% for respaldo in respaldos %}
                         <tr data-respaldo-id="{{ respaldo.id_respaldo }}">
                             <td></td>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input check-respaldo"
+                                       value="{{ respaldo.id_respaldo }}"
+                                       title="Seleccionar respaldo {{ respaldo.id_respaldo }}">
+                            </td>
                             <td>{{ respaldo.id_respaldo }}</td>
                             <td>
                                 <span class="badge bg-dark">v{{ respaldo.version }}</span>
@@ -337,6 +349,8 @@
                                 Si no puede ver el archivo, seleccione "Todos los archivos (*.*)" en el selector.<br>
                                 Tamaño máximo: 500MB
                             </div>
+                            <!-- Info del archivo seleccionado (se llena con JS) -->
+                            <div id="info-archivo-seleccionado"></div>
                         </div>
 
                         <div class="mb-3">
@@ -875,20 +889,27 @@
                         responsivePriority: 1
                     },
                     {
+                        // Columna checkbox - no ordenable, no buscable, siempre visible
+                        orderable: false,
+                        searchable: false,
+                        targets: 1,
+                        responsivePriority: 1
+                    },
+                    {
                         responsivePriority: 1,
-                        targets: [1, 2, 10] // ID, Nombre archivo, Acciones (siempre visibles)
+                        targets: [2, 3, 12] // ID, Versión, Acciones (siempre visibles)
                     },
                     {
                         responsivePriority: 2,
-                        targets: 3 // Fecha de creación
+                        targets: 4 // Nombre archivo
                     },
                     {
                         responsivePriority: 3,
-                        targets: [5, 6] // Estado y Tipo
+                        targets: [5, 7] // Fecha creación, Estado
                     },
                     {
                         responsivePriority: 4,
-                        targets: [4, 7, 8, 9] // Tamaño, Origen, Usuario, Descripción (se ocultan primero)
+                        targets: [6, 8, 9, 10, 11] // Tamaño, Tipo, Origen, Usuario, Descripción
                     },
                     {
                         orderable: false,
@@ -947,71 +968,110 @@
                 table.columns.adjust().responsive.recalc();
             }, 100);
 
-            // Ajustar cuando se complete el dibujo de la tabla
-            table.on('draw.dt', function () {
-                setTimeout(function () {
-                    table.columns.adjust();
-                }, 50);
-            });
-
             // Auto-submit en filtros
             $('.auto-submit').on('change', function () {
                 $('#filtro-form').submit();
             });
 
-            // Validar archivo antes de subir
+            // ============================================================
+            // VALIDACIÓN DE ARCHIVO ANTES DE SUBIR
+            // ============================================================
+            const inputArchivo = document.getElementById('archivo_respaldo');
+            const infoArchivo = document.getElementById('info-archivo-seleccionado');
+
             $('#archivo_respaldo').on('change', function () {
                 const archivo = this.files[0];
-                if (archivo) {
-                    // Validar extensión - aceptar archivos encriptados
-                    const nombreLower = archivo.name.toLowerCase();
-                    const esEncriptado = nombreLower.endsWith('.encrypted') ||
-                        nombreLower.endsWith('.enc') ||
-                        nombreLower.includes('backup_encrypted');
 
-                    if (!esEncriptado) {
-                        Swal.fire({
-                            title: 'Advertencia',
-                            html: `
-                                <div class="text-start">
-                                    <p>El archivo seleccionado no parece ser un respaldo encriptado.</p>
-                                    <div class="alert alert-info mb-0">
-                                        <i class="fas fa-info-circle"></i>
-                                        <strong>Archivos aceptados:</strong>
-                                        <ul class="mb-0 mt-2">
-                                            <li>.encrypted (archivos encriptados del sistema)</li>
-                                            <li>.enc (archivos encriptados)</li>
-                                        </ul>
-                                    </div>
+                // Limpiar info previa
+                if (infoArchivo) infoArchivo.innerHTML = '';
+
+                if (!archivo) return;
+
+                // 1. Validar que NO esté vacío (0 bytes)
+                if (archivo.size === 0) {
+                    Swal.fire({
+                        title: '❌ Archivo vacío',
+                        html: `
+                            <div class="text-start">
+                                <p>El archivo <strong>"${archivo.name}"</strong> está <strong>vacío (0 bytes)</strong>.</p>
+                                <div class="alert alert-danger mb-0">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    No se puede subir un archivo vacío. Por favor seleccione un archivo de respaldo válido.
                                 </div>
-                            `,
-                            icon: 'warning',
-                            showCancelButton: true,
-                            confirmButtonText: 'Continuar de todos modos',
-                            cancelButtonText: 'Cancelar'
-                        }).then((result) => {
-                            if (!result.isConfirmed) {
-                                this.value = '';
-                            }
-                        });
-                    }
+                            </div>`,
+                        icon: 'error',
+                        confirmButtonText: 'Entendido'
+                    });
+                    this.value = '';
+                    return;
+                }
 
-                    // Validar tamaño (500MB)
-                    const maxSize = 500 * 1024 * 1024;
-                    if (archivo.size > maxSize) {
-                        Swal.fire({
-                            title: 'Archivo muy grande',
-                            text: 'El archivo no puede superar los 500MB',
-                            icon: 'error',
-                            confirmButtonText: 'Aceptar'
-                        });
-                        this.value = '';
-                        return;
-                    }
+                // 2. Validar tamaño mínimo razonable (100 bytes)
+                if (archivo.size < 100) {
+                    Swal.fire({
+                        title: '⚠️ Archivo demasiado pequeño',
+                        html: `El archivo solo tiene <strong>${archivo.size} bytes</strong>. No parece ser un respaldo encriptado válido.`,
+                        icon: 'warning',
+                        confirmButtonText: 'Entendido'
+                    });
+                    this.value = '';
+                    return;
+                }
 
-                    // Mostrar tamaño del archivo
-                    const sizeMB = (archivo.size / (1024 * 1024)).toFixed(2);
-                    console.log(`Archivo seleccionado: ${archivo.name} (${sizeMB} MB)`);
+                // 3. Validar extensión
+                const nombreLower = archivo.name.toLowerCase();
+                const esEncriptado = nombreLower.endsWith('.encrypted') ||
+                    nombreLower.endsWith('.enc') ||
+                    nombreLower.includes('backup_encrypted');
+
+                if (!esEncriptado) {
+                    Swal.fire({
+                        title: 'Advertencia de extensión',
+                        html: `
+                            <div class="text-start">
+                                <p>El archivo seleccionado no tiene una extensión de respaldo encriptado.</p>
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Archivos aceptados:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>.encrypted (archivos encriptados del sistema)</li>
+                                        <li>.enc (archivos encriptados)</li>
+                                    </ul>
+                                </div>
+                            </div>`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Continuar de todos modos',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (!result.isConfirmed) {
+                            inputArchivo.value = '';
+                            if (infoArchivo) infoArchivo.innerHTML = '';
+                        }
+                    });
+                }
+
+                // 4. Validar tamaño máximo (500MB)
+                const maxSize = 500 * 1024 * 1024;
+                if (archivo.size > maxSize) {
+                    Swal.fire({
+                        title: 'Archivo muy grande',
+                        text: 'El archivo no puede superar los 500MB',
+                        icon: 'error',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    this.value = '';
+                    return;
+                }
+
+                // 5. Mostrar info del archivo seleccionado
+                const sizeMB = (archivo.size / (1024 * 1024)).toFixed(2);
+                if (infoArchivo) {
+                    infoArchivo.innerHTML = `
+                        <div class="alert alert-success py-2 mt-2 mb-0">
+                            <i class="fas fa-check-circle me-1"></i>
+                            <strong>${archivo.name}</strong> — ${sizeMB} MB
+                        </div>`;
                 }
             });
 
@@ -1020,12 +1080,24 @@
                 e.preventDefault();
 
                 const formData = new FormData(this);
-                const archivo = $('#archivo_respaldo')[0].files[0];
+                const archivoInput = document.getElementById('archivo_respaldo');
+                const archivo = archivoInput.files[0];
 
                 if (!archivo) {
                     Swal.fire({
                         title: 'Error',
                         text: 'Debe seleccionar un archivo',
+                        icon: 'error',
+                        confirmButtonText: 'Aceptar'
+                    });
+                    return;
+                }
+
+                // Bloquear envío si el archivo está vacío
+                if (archivo.size === 0) {
+                    Swal.fire({
+                        title: '❌ Archivo vacío',
+                        text: 'No se puede subir un archivo vacío (0 bytes). Por favor seleccione un archivo válido.',
                         icon: 'error',
                         confirmButtonText: 'Aceptar'
                     });
@@ -1074,6 +1146,117 @@
             // Limpiar formulario al cerrar modal
             $('#modalSubirBackup').on('hidden.bs.modal', function () {
                 $('#formSubirBackup')[0].reset();
+                const infoEl = document.getElementById('info-archivo-seleccionado');
+                if (infoEl) infoEl.innerHTML = '';
+            });
+
+            // ============================================================
+            // SELECCIÓN MÚLTIPLE Y ELIMINACIÓN MASIVA
+            // ============================================================
+
+            function actualizarBotonMasivo() {
+                const seleccionados = $('.check-respaldo:checked').length;
+                const btn = $('#btn-eliminar-seleccionados');
+                $('#contador-seleccionados').text(seleccionados);
+                if (seleccionados > 0) {
+                    btn.removeClass('d-none');
+                } else {
+                    btn.addClass('d-none');
+                }
+                // Actualizar estado del check-todos
+                const total = $('.check-respaldo').length;
+                $('#check-todos').prop('indeterminate', seleccionados > 0 && seleccionados < total);
+                $('#check-todos').prop('checked', seleccionados === total && total > 0);
+            }
+
+            // Seleccionar / deseleccionar todos
+            $(document).on('change', '#check-todos', function () {
+                const checked = $(this).is(':checked');
+                // Seleccionar los visibles en la página actual de DataTables
+                table.rows({page: 'current'}).nodes().to$().find('.check-respaldo').prop('checked', checked);
+                actualizarBotonMasivo();
+            });
+
+            // Cambio en checkbox individual
+            $(document).on('change', '.check-respaldo', function () {
+                actualizarBotonMasivo();
+            });
+
+            // Recalcular al cambiar de página
+            table.on('draw.dt', function () {
+                actualizarBotonMasivo();
+                setTimeout(function () { table.columns.adjust(); }, 50);
+            });
+
+            // Botón eliminar seleccionados
+            $('#btn-eliminar-seleccionados').on('click', function () {
+                const ids = $('.check-respaldo:checked').map(function () {
+                    return parseInt($(this).val());
+                }).get();
+
+                if (ids.length === 0) {
+                    Swal.fire('Sin selección', 'No hay respaldos seleccionados.', 'info');
+                    return;
+                }
+
+                Swal.fire({
+                    title: `🗑️ ¿Eliminar ${ids.length} respaldo(s)?`,
+                    html: `
+                        <div class="text-start" style="padding:8px;">
+                            <p>Ha seleccionado <strong>${ids.length}</strong> respaldo(s) para eliminar.</p>
+                            <div style="background:#fff3cd;padding:10px;border-radius:5px;margin:10px 0;">
+                                <strong>⚠️ Esta acción:</strong>
+                                <ul style="margin:5px 0;padding-left:20px;">
+                                    <li>Eliminará los archivos físicos del servidor</li>
+                                    <li>Eliminará los registros de la base de datos</li>
+                                    <li><strong>NO SE PUEDE DESHACER</strong></li>
+                                </ul>
+                            </div>
+                        </div>`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: `<i class="fas fa-trash"></i> Sí, eliminar ${ids.length} respaldo(s)`,
+                    cancelButtonText: '<i class="fas fa-times"></i> Cancelar',
+                    width: 560
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Swal.fire({
+                            title: 'Eliminando...',
+                            text: 'Por favor espere',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: () => { Swal.showLoading(); }
+                        });
+
+                        $.ajax({
+                            url: '{% url "apl_euphoria:respaldo_eliminar_masivo" %}',
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({ids: ids}),
+                            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                            success: function (response) {
+                                Swal.fire({
+                                    title: '✅ ¡Eliminados!',
+                                    html: `<p>${response.message}</p>`,
+                                    icon: 'success',
+                                    confirmButtonText: 'Aceptar'
+                                }).then(() => { location.reload(); });
+                            },
+                            error: function (xhr) {
+                                const resp = xhr.responseJSON;
+                                Swal.fire({
+                                    title: '❌ Error',
+                                    text: resp ? resp.message : 'Error al eliminar los respaldos',
+                                    icon: 'error',
+                                    confirmButtonText: 'Aceptar'
+                                });
+                            }
+                        });
+                    }
+                });
             });
 
             // Crear backup

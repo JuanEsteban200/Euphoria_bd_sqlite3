@@ -33,6 +33,13 @@ class SubirRespaldoForm(forms.Form):
     def clean_archivo_respaldo(self):
         archivo = self.cleaned_data.get('archivo_respaldo')
         if archivo:
+            # Validar que el archivo no esté vacío
+            if archivo.size == 0:
+                raise forms.ValidationError(
+                    '⚠️ El archivo seleccionado está vacío (0 bytes). '
+                    'Por favor seleccione un archivo de respaldo válido.'
+                )
+
             nombre = archivo.name.lower()
             if nombre.endswith('.sql'):
                 raise forms.ValidationError(
@@ -42,6 +49,13 @@ class SubirRespaldoForm(forms.Form):
             max_size = 500 * 1024 * 1024
             if archivo.size > max_size:
                 raise forms.ValidationError('El archivo es demasiado grande. Tamaño máximo: 500MB')
+
+            # Validar tamaño mínimo razonable (al menos 100 bytes para un archivo encriptado válido)
+            if archivo.size < 100:
+                raise forms.ValidationError(
+                    f'El archivo es demasiado pequeño ({archivo.size} bytes). '
+                    'No parece ser un archivo de respaldo encriptado válido.'
+                )
         return archivo
 
     def clean_password_desencriptacion(self):
