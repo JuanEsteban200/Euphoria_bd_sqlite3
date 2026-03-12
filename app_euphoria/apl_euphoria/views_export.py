@@ -760,8 +760,9 @@ def exportar_usuarios_excel(request):
 
     # ========== OBTENER FILTROS DE LA URL ==========
     rol = request.GET.get('rol', '')
-    estado = request.GET.get('estado', '')
+    activo = request.GET.get('activo', '')
     q = request.GET.get('q', '')
+    staff = request.GET.get('staff', '')
 
     # ========== APLICAR FILTROS AL QUERYSET ==========
     queryset = User.objects.prefetch_related(
@@ -776,10 +777,14 @@ def exportar_usuarios_excel(request):
             queryset = queryset.filter(userrole__role=rol)
 
     # 2. FILTRO POR ESTADO
-    if estado in ('0', '1'):
-        queryset = queryset.filter(is_active=bool(int(estado)))
+    if activo in ('0', '1'):
+        queryset = queryset.filter(is_active=bool(int(activo)))
 
-    # 3. BÚSQUEDA POR USUARIO O CORREO
+    # 3. FILTRO POR STAFF
+    if staff in ('0', '1'):
+        queryset = queryset.filter(is_staff=bool(int(staff)))
+
+    # 4. BÚSQUEDA POR USUARIO O CORREO
     if q:
         queryset = queryset.filter(
             Q(username__icontains=q) |
@@ -3059,12 +3064,13 @@ def exportar_usuarios_pdf(request):
 
     # ========== OBTENER FILTROS DE LA URL ==========
     rol = request.GET.get('rol', '')
-    estado = request.GET.get('estado', '')
+    activo = request.GET.get('activo', '')
     q = request.GET.get('q', '')
+    staff = request.GET.get('staff', '')
 
     # ========== CONSTRUIR NOMBRE DEL ARCHIVO ==========
     filename = "usuarios_euphoria"
-    if rol or estado or q:
+    if rol or activo or q or staff:
         filename += "_filtrados"
     response['Content-Disposition'] = f'attachment; filename="{filename}.pdf"'
 
@@ -3104,8 +3110,10 @@ def exportar_usuarios_pdf(request):
             'SIN_ROL': 'Sin rol'
         }.get(rol, rol)
         filtros_texto.append(f"Perfil: {rol_texto}")
-    if estado:
-        filtros_texto.append(f"Estado: {'Activo' if estado == '1' else 'Inactivo'}")
+    if activo:
+        filtros_texto.append(f"Estado: {'Activo' if activo == '1' else 'Inactivo'}")
+    if staff:
+        filtros_texto.append(f"Staff: {'Sí' if staff == '1' else 'No'}")
 
     filtros_str = " | ".join(filtros_texto) if filtros_texto else "Sin filtros aplicados"
 
@@ -3133,10 +3141,14 @@ def exportar_usuarios_pdf(request):
             queryset = queryset.filter(userrole__role=rol)
 
     # 2. FILTRO POR ESTADO
-    if estado in ('0', '1'):
-        queryset = queryset.filter(is_active=bool(int(estado)))
+    if activo in ('0', '1'):
+        queryset = queryset.filter(is_active=bool(int(activo)))
 
-    # 3. BÚSQUEDA
+    # 3. FILTRO POR STAFF
+    if staff in ('0', '1'):
+        queryset = queryset.filter(is_staff=bool(int(staff)))
+
+    # 4. BÚSQUEDA
     if q:
         queryset = queryset.filter(
             Q(username__icontains=q) |

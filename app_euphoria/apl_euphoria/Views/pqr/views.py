@@ -12,30 +12,16 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from apl_euphoria.mixins import PermissionRedirectMixin
 
+
 class EnviarPqrView(View):
     """
-    Vista para enviar PQR desde el formulario público (comentarios.html)
+    Vista para enviar PQR desde el formulario público (nosotros.html)
     Guarda en BD y envía email
     """
 
-    # URL de fallback — redirige a la raíz de la tienda pública
-    # Cambia '/' por la ruta correcta si es diferente, ej: '/tienda/' o '/ventas/'
-    URL_VENTAS = 'comentarios'
+    URL_VENTAS = '/nosotros/'
 
     def _redirect_ventas(self):
-        """Intenta resolver la URL de ventas de forma segura."""
-        # Prueba los nombres más comunes hasta encontrar uno válido
-        for nombre in [
-            'apl_euphoria:comentarios',
-            'comentarios',
-            'apl_euphoria:productos-pagina',
-            'productos-pagina',
-        ]:
-            try:
-                return redirect(nombre)
-            except Exception:
-                continue
-        # Último recurso: redirect a ruta fija
         return redirect(self.URL_VENTAS)
 
     def post(self, request, *args, **kwargs):
@@ -66,25 +52,33 @@ class EnviarPqrView(View):
                 messages.error(request, '❌ Error al guardar tu mensaje. Intenta nuevamente.')
                 return self._redirect_ventas()
 
+            # Capturar valores antes del thread para evitar problemas de contexto
+            tipo_display = pqr.get_tipo_solicitud_display()
+
             def enviar_email_background():
                 try:
                     html_content = render_to_string('emails/email_pqr.html', {
                         'nombre':         nombre,
                         'correo_cliente': correo_cliente,
-                        'tipo_solicitud': pqr.get_tipo_solicitud_display(),
+                        'tipo_solicitud': tipo_display,
                         'comentario':     comentario
                     })
-                    asunto = f"Nueva solicitud PQR - {pqr.get_tipo_solicitud_display()}"
+                    asunto = f"Nueva solicitud PQR - {tipo_display}"
                     correo_html = EmailMultiAlternatives(
-                        asunto, '',
+                        asunto,
+                        f"PQR de {nombre} ({correo_cliente})\n\n{comentario}",
                         'soporteuphoria@gmail.com',
                         ['soporteuphoria@gmail.com'],
                     )
                     correo_html.attach_alternative(html_content, "text/html")
-                    correo_html.send(fail_silently=True)
+                    correo_html.send(fail_silently=False)
+                    print(f"✅ Email PQR enviado correctamente a soporteuphoria@gmail.com")
                 except Exception as e:
-                    print(f"⚠️ Error al enviar email (no crítico): {e}")
+                    print(f"❌ Error al enviar email PQR: {e}")
+                    import traceback
+                    traceback.print_exc()
 
+            # Iniciar el thread para enviar email en segundo plano
             threading.Thread(target=enviar_email_background, daemon=True).start()
 
             messages.success(request, '¡Gracias! Tu mensaje ha sido enviado correctamente. Te responderemos pronto.')
@@ -103,7 +97,7 @@ class PqrListView(ListView):
     context_object_name = 'pqr_list'
 
     def get_queryset(self):
-        return self.model.objects.all()
+        return self.model.objects.all().order_by('-id_pqr')
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -113,6 +107,7 @@ class PqrListView(ListView):
         context = super().get_context_data(**kwargs)
         context['titulo'] = ' PQRS'
         return context
+
 
 import logging
 from django.db import transaction, connection
@@ -151,10 +146,11 @@ class PqrCreateView(CreateView):
                             message=f'PQR de {pqr.nombre} ({pqr.correo_cliente})\n\n{pqr.comentario}',
                             from_email='soporteuphoria@gmail.com',
                             recipient_list=['soporteuphoria@gmail.com'],
-                            fail_silently=True
+                            fail_silently=False
                         )
+                        print(f"✅ Email enviado correctamente")
                     except Exception as e:
-                        print(f"⚠️ Error enviando email (no crítico): {e}")
+                        print(f"⚠️ Error enviando email: {e}")
                 threading.Thread(target=enviar_email, daemon=True).start()
             except Exception as e:
                 print(f"⚠️ Error programando email: {e}")

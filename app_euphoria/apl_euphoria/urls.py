@@ -176,6 +176,7 @@ from apl_euphoria.Views.respaldos.views import (
     limpiar_respaldos_manual,
     subir_respaldo,
     historial_restauraciones,
+    eliminar_respaldos_masivo,
 )
 from apl_euphoria.Views.usuarios.views import (
     UserListView,
@@ -390,6 +391,7 @@ urlpatterns = [
     path('respaldos/<int:respaldo_id>/eliminar/', eliminar_respaldo, name='respaldo_eliminar'),
     path('respaldos/<int:respaldo_id>/restaurar/', restaurar_respaldo, name='respaldo_restaurar'),
     path('respaldos/limpiar/', limpiar_respaldos_manual, name='respaldo_limpiar'),
+    path('respaldos/eliminar-masivo/', eliminar_respaldos_masivo, name='respaldo_eliminar_masivo'),
 
     # Historial de Restauraciones (JSON)
     path('respaldos/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),

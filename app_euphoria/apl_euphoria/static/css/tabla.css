@@ -732,7 +732,7 @@ table {
   .btn-text small { display: inline; font-size: 12px; margin-left: 4px; }
 
  /* Si prefieres que los botones ocupen todo el ancho y se apilen, descomenta lo siguiente */
-  .btn-responsive { display:block; width:100%; }
+  .btn-responsive { width:100%; }
 }
 
 
@@ -1066,4 +1066,18 @@ table.dataTable tbody tr:has(td.dataTables_empty):hover {
 /* Ancho total del select2 */
 .select2-container {
   width: 100% !important;
+}
+/* Contenido desplegable responsive */
+table.dataTable tbody td.child {
+    white-space: normal !important;
+}
+
+table.dataTable tbody td.child ul {
+    width: 100%;
+}
+
+table.dataTable tbody td.child ul li {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }

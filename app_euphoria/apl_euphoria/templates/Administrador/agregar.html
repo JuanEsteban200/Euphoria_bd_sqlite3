@@ -16,11 +16,11 @@
                 </div>
             {% endfor %}
         {% endif %}
-        <form method="post" id="clienteForm" novalidate>
+        <form method="post"  class="row" id="clienteForm" novalidate>
             {% csrf_token %}
             {{ form.non_field_errors }}
             {% for field in form %}
-                <div class="mb-3">
+                <div class="col-md-6 mb-3">
                     <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
                     {{ field|add_class:'form-control' }}
                     {% if field.errors %}
@@ -28,7 +28,7 @@
                     {% endif %}
                 </div>
             {% endfor %}
-            <div class="botones-container">
+            <div class="botones-container mt-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
                 <a href="{% url 'apl_euphoria:lista_administrador' %}" class="btn btn-secondary"><i
                         class="fas fa-times"></i> Cancelar</a>

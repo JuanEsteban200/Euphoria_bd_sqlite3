@@ -324,6 +324,21 @@
     document.querySelectorAll('.feature-card, .text-card, .image-card').forEach(el => {
         observer.observe(el);
     });
+
+    // Auto-cerrar alertas de Django messages después de 3 segundos
+document.addEventListener('DOMContentLoaded', function () {
+    const alertas = document.querySelectorAll('.msg, .messages-container div, .alert, [class*="msg"]');
+    
+    alertas.forEach(function (alerta) {
+        setTimeout(function () {
+            alerta.style.transition = 'opacity 0.5s ease';
+            alerta.style.opacity = '0';
+            setTimeout(function () {
+                alerta.remove();
+            }, 500);
+        }, 3000);
+    });
+});
 </script>
 </body>
 </html>

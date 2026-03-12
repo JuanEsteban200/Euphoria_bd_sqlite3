@@ -31,7 +31,7 @@
   <div class="card-body bg-light py-3">
     <form method="get" class="row g-3 align-items-center" id="filtro-form">
       <!-- Filtro por Estado -->
-      <div class="col-md-2">
+      <div class="col-md-3">
         <label class="form-label small text-muted mb-1">Estado</label>
         <select name="estado" class="form-select auto-submit">
           <option value="">Todos los estados</option>
@@ -41,7 +41,7 @@
       </div>
 
       <!-- Filtro por Categoría -->
-      <div class="col-md-2">
+      <div class="col-md-3">
         <label class="form-label small text-muted mb-1">Categoría</label>
         <select name="categoria" class="form-select auto-submit">
           <option value="">Todas las categorías</option>
@@ -67,7 +67,7 @@
       </div>
 
       <!-- Filtro por Stock -->
-      <div class="col-md-3">
+      <div class="col-md-2">
         <label class="form-label small text-muted mb-1">Cantidad</label>
         <select name="stock_bajo" class="form-select auto-submit">
           <option value="">Todas las cantidades</option>
@@ -78,7 +78,7 @@
       </div>
 
       <!-- Botón limpiar - CAMBIO 1 APLICADO -->
-      <div class="col-md-2">
+      <div class="col-md-1">
         <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
         <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary w-100" style="background-color: #6c757d; border-color: #6c757d;">
         <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
