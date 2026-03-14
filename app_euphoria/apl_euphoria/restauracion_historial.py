@@ -41,16 +41,16 @@ class RestauracionHistorial:
             return False
 
     @staticmethod
-    def registrar_inicio_restauracion(backup_id, backup_nombre, usuario, archivo_backup):
+    def registrar_inicio_restauracion(respaldo_id, respaldo_nombre, usuario, archivo_respaldo):
         """Registra el inicio de una restauración"""
         historial = RestauracionHistorial.cargar_historial()
 
         registro = {
             'id': len(historial) + 1,
-            'backup_id': backup_id,
-            'backup_nombre': backup_nombre,
+            'respaldo_id': respaldo_id,
+            'respaldo_nombre': respaldo_nombre,
             'usuario': usuario,
-            'archivo_backup': archivo_backup,
+            'archivo_respaldo': archivo_respaldo,
             'fecha_inicio': datetime.now().isoformat(),
             'fecha_fin': None,
             'estado': 'EN_PROCESO',

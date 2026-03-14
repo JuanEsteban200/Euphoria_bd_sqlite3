@@ -2,7 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block title %}Validar Restauración - Respaldo v{{ backup.version }}{% endblock %}
+{% block title %}Validar Restauración - Respaldo v{{ respaldo.version }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid mt-4">
@@ -12,7 +12,7 @@
                 <div class="card-header bg-warning text-dark">
                     <h4 class="mb-0">
                         <i class="fas fa-exclamation-triangle"></i>
-                        Validación de Restauración - Respaldo v{{ backup.version }}
+                        Validación de Restauración - Respaldo v{{ respaldo.version }}
                     </h4>
                 </div>
                 <div class="card-body">
@@ -21,40 +21,40 @@
                         <h5><i class="fas fa-info-circle"></i> Información del respaldo</h5>
                         <dl class="row mb-0">
                             <dt class="col-sm-3">Nombre:</dt>
-                            <dd class="col-sm-9">{{ backup.nombre_archivo }}</dd>
+                            <dd class="col-sm-9">{{ respaldo.nombre_archivo }}</dd>
 
                             <dt class="col-sm-3">Versión:</dt>
-                            <dd class="col-sm-9">v{{ backup.version }}</dd>
+                            <dd class="col-sm-9">v{{ respaldo.version }}</dd>
 
                             <dt class="col-sm-3">Fecha creación:</dt>
-                            <dd class="col-sm-9">{{ backup.fecha_creacion|date:"d/m/Y H:i:s" }}</dd>
+                            <dd class="col-sm-9">{{ respaldo.fecha_creacion|date:"d/m/Y H:i:s" }}</dd>
 
                             <dt class="col-sm-3">Tamaño:</dt>
-                            <dd class="col-sm-9">{{ backup.tamanio_mb }} MB</dd>
+                            <dd class="col-sm-9">{{ respaldo.tamanio_mb }} MB</dd>
 
                             <dt class="col-sm-3">Tipo:</dt>
                             <dd class="col-sm-9">
-                                {% if backup.encriptado %}
+                                {% if respaldo.encriptado %}
                                     <span class="badge bg-warning"><i class="fas fa-lock"></i> Encriptado</span>
                                 {% endif %}
-                                {% if backup.comprimido %}
+                                {% if respaldo.comprimido %}
                                     <span class="badge bg-info"><i class="fas fa-file-archive"></i> Comprimido</span>
                                 {% endif %}
                             </dd>
 
-                            {% if backup.django_version %}
+                            {% if respaldo.django_version %}
                             <dt class="col-sm-3">Versión Django:</dt>
-                            <dd class="col-sm-9">{{ backup.django_version }}</dd>
+                            <dd class="col-sm-9">{{ respaldo.django_version }}</dd>
                             {% endif %}
 
-                            {% if backup.git_commit %}
+                            {% if respaldo.git_commit %}
                             <dt class="col-sm-3">Commit Git:</dt>
-                            <dd class="col-sm-9"><code>{{ backup.git_commit|slice:":8" }}</code></dd>
+                            <dd class="col-sm-9"><code>{{ respaldo.git_commit|slice:":8" }}</code></dd>
                             {% endif %}
 
-                            {% if backup.checksum_sha256 %}
+                            {% if respaldo.checksum_sha256 %}
                             <dt class="col-sm-3">Checksum SHA256:</dt>
-                            <dd class="col-sm-9"><code class="small">{{ backup.checksum_sha256|slice:":16" }}...</code></dd>
+                            <dd class="col-sm-9"><code class="small">{{ respaldo.checksum_sha256|slice:":16" }}...</code></dd>
                             {% endif %}
                         </dl>
                     </div>
@@ -110,9 +110,9 @@
                     {% if validacion.valido or validacion.advertencias %}
                     <form id="formRestaurar" method="post">
                         {% csrf_token %}
-                        <input type="hidden" name="backup_id" value="{{ backup.id_backup }}">
+                        <input type="hidden" name="respaldo_id" value="{{ respaldo.id_respaldo }}">
 
-                        {% if backup.encriptado %}
+                        {% if respaldo.encriptado %}
                         <div class="mb-3">
                             <label for="password" class="form-label">
                                 <i class="fas fa-key"></i> Password de Desencriptación *
@@ -157,14 +157,14 @@
                             <button type="submit" class="btn btn-danger" id="btnRestaurar">
                                 <i class="fas fa-undo"></i> Restaurar Respaldo
                             </button>
-                            <a href="{% url 'apl_euphoria:backup_lista' %}" class="btn btn-secondary">
+                            <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Cancelar
                             </a>
                         </div>
                     </form>
                     {% else %}
                     <div class="d-flex gap-2">
-                        <a href="{% url 'apl_euphoria:backup_lista' %}" class="btn btn-secondary">
+                        <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary">
                             <i class="fas fa-arrow-left"></i> Volver
                         </a>
                     </div>
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Validar password si es necesario
-        {% if backup.encriptado %}
+        {% if respaldo.encriptado %}
         const password = document.getElementById('password');
         if (!password.value.trim()) {
             Swal.fire({
@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
                     allowOutsideClick: false
                 }).then(() => {
-                    window.location.href = '{% url "apl_euphoria:backup_lista" %}';
+                    window.location.href = '{% url "apl_euphoria:respaldo_lista" %}';
                 });
             } else if (data.requiere_confirmacion) {
                 // Requiere confirmación adicional
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     confirmButtonText: '<i class="fas fa-arrow-left"></i> Volver a Respaldos',
                                     allowOutsideClick: false
                                 }).then(() => {
-                                    window.location.href = "{% url 'apl_euphoria:backup_lista' %}";
+                                    window.location.href = "{% url 'apl_euphoria:respaldo_lista' %}";
                                 });
                             } else {
                                 Swal.fire({
@@ -368,3 +368,5 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 {% endblock %}
+
+

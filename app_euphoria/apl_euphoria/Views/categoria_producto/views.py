@@ -1,16 +1,17 @@
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import redirect, render, get_object_or_404
 from dal import autocomplete
-from django.views.generic import ListView
-from apl_euphoria.models import CategoriaProducto
-from apl_euphoria.forms import CategoriaProductoForm
-from django.http import JsonResponse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
+from django.contrib.auth.mixins import LoginRequiredMixin
+from apl_euphoria.models import CategoriaProducto
+from .forms import CategoriaProductoForm
+from django.http import JsonResponse
 from django.urls import reverse_lazy
 from apl_euphoria.mixins import PermissionRedirectMixin
+import logging
+
+logger = logging.getLogger(__name__)
 
 # lista de categoria de productos
 class CategoriaProductoListView(PermissionRedirectMixin, ListView):
@@ -23,18 +24,12 @@ class CategoriaProductoListView(PermissionRedirectMixin, ListView):
     def get_queryset(self):
         return self.model.objects.all()
     
-    #@method_decorator(login_required)
-    def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Lista de Categorias'
-       
-       return context
-#crear categoria
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Lista de Categorias'
+
+        return context
+# crear categoria
 class CategoriaProductoCreateView(PermissionRedirectMixin, CreateView):
     model = CategoriaProducto
     template_name = "Categoria_productos/crear.html"
@@ -48,18 +43,12 @@ class CategoriaProductoCreateView(PermissionRedirectMixin, CreateView):
         messages.success(self.request, '¡Categoria creada con éxito!')
         return super().form_valid(form)
 
-    #@method_decorator(login_required)
-    def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Crear Categoria'
-       
-       return context
-# actualizar categoria  
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Crear Categoria'
+
+        return context
+# actualizar categoria
 class CategoriaProductoUpdateView(PermissionRedirectMixin, UpdateView):
     model = CategoriaProducto
     template_name = "Categoria_productos/editar.html"
@@ -73,18 +62,12 @@ class CategoriaProductoUpdateView(PermissionRedirectMixin, UpdateView):
         messages.success(self.request, '¡Categoria editada con éxito!')
         return super().form_valid(form)
     
-   # @method_decorator(login_required)
-    def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
-   
     def get_context_data(self, **kwargs):
-       context = super().get_context_data(**kwargs)
-       context['titulo'] = 'Editar Categoria'
-       
-       return context
-#eliminar categoria
+        context = super().get_context_data(**kwargs)
+        context['titulo'] = 'Editar Categoria'
+
+        return context
+# eliminar categoria
 class CategoriaProductoDeleteView(PermissionRedirectMixin, DeleteView):
     model = CategoriaProducto
     template_name = "Categoria_productos/eliminar.html"
@@ -113,31 +96,19 @@ class CategoriaProductoDeleteView(PermissionRedirectMixin, DeleteView):
     def form_valid(self, form):
         messages.success(self.request, '¡Categoria eliminada con éxito!')
         return super().form_valid(form)
-    
-    #@method_decorator(login_required)
-    def dispatch(self, request, *args, **kwargs):
-       print("Interceptando en dispatch")
-       
-       return super().dispatch(request, *args, **kwargs)
 
 
 # Cambiar estado de categoria (activar/desactivar)
-@csrf_exempt
+@login_required
 def toggle_categoria_estado(request, pk):
     """Vista para cambiar el estado de una categoría (activar/desactivar)"""
     if request.method == 'POST':
         categoria = get_object_or_404(CategoriaProducto, pk=pk)
-
         if categoria.estado == 'A':
             categoria.desactivar()
             messages.success(request, f'La categoría "{categoria.nombre}" ha sido desactivada.')
         else:
             categoria.activar()
             messages.success(request, f'La categoría "{categoria.nombre}" ha sido activada.')
-
         return redirect('apl_euphoria:categoria_lista')
-
     return redirect('apl_euphoria:categoria_lista')
-
-
-

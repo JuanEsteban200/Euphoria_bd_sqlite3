@@ -187,7 +187,7 @@
                             <li>
                                 {% if request.user|is_admin or request.user|is_vendedor or request.user.is_superuser or request.user.is_staff %}
                                     <a href="{% url 'apl_euphoria:dashboard' %}" class="dropdown-item">
-                                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                                        <i class="fas fa-tachometer-alt"></i> Panel de control
                                     </a>
                                 {% else %}
                                     <a href="{% url 'customlogin:perfil_cliente' %}" class="dropdown-item">
@@ -239,14 +239,6 @@
         </div>
     </header>
 
-    <!-- Mensajes fuera del header -->
-    {% if messages %}
-        <div class="messages-container">
-            {% for message in messages %}
-                <div class="msg {{ message.tags }}">{{ message }}</div>
-            {% endfor %}
-        </div>
-    {% endif %}
     <!-- Dropdown Usuario -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -439,16 +431,6 @@
 
     // Función ESPECÍFICA para cambiar cantidad en el carrito (renombrada para evitar conflictos)
     function cambiarCantidadCarrito(itemId, nuevaCantidad, stock) {
-        // Validaciones previas
-        if (nuevaCantidad < 1) {
-            mostrarMensaje('La cantidad mínima es 1', 'error');
-            return;
-        }
-
-        if (nuevaCantidad > stock) {
-            mostrarMensaje(`Stock máximo disponible: ${stock} unidades`, 'error');
-            return;
-        }
 
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
@@ -464,9 +446,6 @@
             .then(data => {
                 if (data.success) {
                     actualizarCarritoModal();
-                    if (data.message) {
-                        mostrarMensaje(data.message, 'success');
-                    }
                 } else {
                     mostrarMensaje(data.message || 'Error al actualizar cantidad', 'error');
                     actualizarCarritoModal(); // Recargar para mostrar el estado correcto
@@ -480,44 +459,23 @@
     }
 
     // Función para eliminar un item del carrito
-    function eliminarItemCarrito(itemId) {
-        Swal.fire({
-            title: '¿Eliminar producto?',
-            text: '¿Estás seguro de eliminar este producto del carrito?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6b7280',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+function eliminarItemCarrito(itemId) {
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-                fetch(`/carrito/eliminar/${itemId}/`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrftoken
-                    }
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            actualizarCarritoModal();
-                            mostrarMensaje(data.message || 'Producto eliminado del carrito', 'success');
-                        } else {
-                            mostrarMensaje(data.message || 'Error al eliminar producto', 'error');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        mostrarMensaje('Error al eliminar producto', 'error');
-                    });
-            }
-        });
-    }
-
+    fetch(`/carrito/eliminar/${itemId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        actualizarCarritoModal(); 
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
     // 🎨 BÚSQUEDA EXPANDIBLE - Solo lupa que se expande
     (function () {
         const searchContainer = document.querySelector('.search-container');

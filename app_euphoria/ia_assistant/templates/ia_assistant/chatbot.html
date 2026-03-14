@@ -1,0 +1,671 @@
+{% load static %}
+
+<style>
+/* ═══════════════════════════════════════════════
+   BOTÓN FLOTANTE
+═══════════════════════════════════════════════ */
+#eup-launcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 58px;
+    height: 58px;
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(111,66,193,.45);
+    z-index: 10500;
+    transition: transform .25s, box-shadow .25s;
+    border: none;
+}
+#eup-launcher:hover { transform: scale(1.12); box-shadow: 0 8px 28px rgba(111,66,193,.6); }
+
+/* Badge de mensajes no leídos */
+#eup-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* ═══════════════════════════════════════════════
+   VENTANA DE CHAT
+═══════════════════════════════════════════════ */
+#eup-window {
+    position: fixed;
+    bottom: 92px;
+    right: 24px;
+    width: 380px;
+    max-height: 600px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.18);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 10500;
+    border: 1px solid rgba(111,66,193,.15);
+    animation: eupSlideUp .22s ease;
+}
+@keyframes eupSlideUp {
+    from { opacity:0; transform: translateY(18px) scale(.97); }
+    to   { opacity:1; transform: translateY(0)   scale(1);    }
+}
+
+/* ── Cabecera ── */
+#eup-header {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+#eup-header .eup-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,.22);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+#eup-header .eup-info { flex:1; }
+#eup-header .eup-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+#eup-header .eup-sub   { font-size: 11px; opacity: .75; }
+.eup-hbtn {
+    background: rgba(255,255,255,.18);
+    border: none; color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.eup-hbtn:hover { background: rgba(255,255,255,.32); }
+.eup-hbtn[title="Limpiar"] { font-size: 13px; }
+
+/* ── Tabs ── */
+#eup-tabs {
+    display: flex;
+    border-bottom: 1px solid #ede9f8;
+    flex-shrink: 0;
+    background: #faf8ff;
+}
+.eup-tab {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7c7c9a;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+}
+.eup-tab.active {
+    color: #6f42c1;
+    border-bottom-color: #6f42c1;
+    background: #fff;
+}
+
+/* ── Cuerpo del chat ── */
+#eup-chat-body {
+    flex: 1;
+    padding: 14px 12px;
+    overflow-y: auto;
+    background: #f7f5ff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 240px;
+    max-height: 360px;
+    scroll-behavior: smooth;
+}
+.eup-msg {
+    padding: 9px 13px;
+    border-radius: 13px;
+    max-width: 82%;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.eup-bot {
+    background: #fff;
+    border: 1px solid #e5e0f5;
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.eup-user {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    align-self: flex-end;
+    border-radius: 13px 4px 13px 13px;
+}
+.eup-typing {
+    background: #eee;
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    color: #888;
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* ── Panel de consultas disponibles ── */
+#eup-panel-consultas {
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 400px;
+    padding: 10px 12px;
+    background: #faf8ff;
+    gap: 4px;
+}
+.eup-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9d87c7;
+    letter-spacing: .6px;
+    margin: 8px 0 3px 2px;
+}
+.eup-chip {
+    background: #fff;
+    border: 1px solid #e0d9f5;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #5b3ea6;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    text-align: left;
+    display: block;
+    width: 100%;
+}
+.eup-chip:hover {
+    background: #ede9ff;
+    border-color: #7c3aed;
+    color: #4c2d9a;
+}
+
+/* ── Footer del chat ── */
+#eup-footer {
+    padding: 10px 12px;
+    border-top: 1px solid #ede9f8;
+    display: flex;
+    gap: 7px;
+    background: #fff;
+    flex-shrink: 0;
+}
+#eup-input {
+    flex: 1;
+    border: 1.5px solid #d8d0f0;
+    padding: 8px 12px;
+    border-radius: 22px;
+    outline: none;
+    font-size: 13px;
+    transition: border-color .15s;
+    background: #faf8ff;
+}
+#eup-input:focus { border-color: #7c3aed; background: #fff; }
+#eup-send {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s;
+    flex-shrink: 0;
+}
+#eup-send:hover { opacity: .88; }
+#eup-send:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Toast de confirmación de limpieza ── */
+#eup-toast {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+    background: #1e1b2e;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 10600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+#eup-toast.show { opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    /* Mantener márgenes pequeños para pantallas muy angostas */
+    #eup-launcher { bottom: 18px; right: 12px; }
+
+    /* Ventana: ocupar casi todo el ancho sin pegarse a los bordes */
+    #eup-window {
+        width: min(420px, calc(100vw - 24px));
+        right: 12px;
+        bottom: 86px;
+        max-height: min(70vh, 560px);
+    }
+
+    /* Toast alineado al mismo margen */
+    #eup-toast { right: 12px; }
+}
+
+@media (max-width: 360px) {
+    /* Extra compacto para celulares pequeños */
+    #eup-window { width: calc(100vw - 16px); right: 8px; }
+    #eup-launcher { right: 8px; }
+    #eup-toast { right: 8px; }
+}
+</style>
+
+<!-- Botón flotante -->
+<button id="eup-launcher" onclick="eupToggle()" title="Asistente IA Euphoria" style="position:fixed">
+    🤖
+    <span id="eup-badge"></span>
+</button>
+
+<!-- Ventana del chat -->
+<div id="eup-window">
+
+    <!-- Cabecera -->
+    <div id="eup-header">
+        <div class="eup-avatar">🤖</div>
+        <div class="eup-info">
+            <div class="eup-title">Asistente Euphoria Solo datos internos del sistema</div>
+        </div>
+        <button class="eup-hbtn" onclick="eupTabSwitch('consultas')" title="Consultas disponibles">📋</button>
+        <button class="eup-hbtn" onclick="eupConfirmarLimpiar()" title="Limpiar">🗑️</button>
+        <button class="eup-hbtn" onclick="eupToggle()" title="Cerrar">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div id="eup-tabs">
+        <button class="eup-tab active" id="tab-chat"     onclick="eupTabSwitch('chat')">💬 Chat</button>
+        <button class="eup-tab"        id="tab-consultas" onclick="eupTabSwitch('consultas')">📋 Consultas</button>
+    </div>
+
+    <!-- Panel Chat -->
+    <div id="eup-chat-body">
+        <!-- mensajes se renderizan aquí desde JS -->
+    </div>
+
+    <!-- Panel Consultas Disponibles -->
+    <div id="eup-panel-consultas">
+
+        <div class="eup-section-label">📊 Estadísticas generales</div>
+        <button class="eup-chip" onclick="eupEnviar('Dame un resumen general del sistema')">📊 Resumen general del sistema</button>
+        <button class="eup-chip" onclick="eupEnviar('Tendencia de ventas últimas semanas')">📈 Tendencia de ventas (semanas)</button>
+        <button class="eup-chip" onclick="eupEnviar('Productos más vendidos')">🏆 Productos más vendidos</button>
+        <button class="eup-chip" onclick="eupEnviar('Top clientes por número de compras')">🥇 Top clientes</button>
+        <button class="eup-chip" onclick="eupEnviar('Comparar ventas presenciales vs web')">🔄 Ventas presenciales vs Web</button>
+
+        <div class="eup-section-label">💰 Ventas y Pagos</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántas ventas hay?')">🔢 Total de ventas</button>
+        <button class="eup-chip" onclick="eupEnviar('Ingresos de esta semana')">📅 Ingresos esta semana</button>
+        <button class="eup-chip" onclick="eupEnviar('Ingresos del mes')">🗓️ Ingresos del mes</button>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos pagos hay?')">💳 Total de pagos</button>
+
+        <div class="eup-section-label">📦 Pedidos</div>
+        <button class="eup-chip" onclick="eupEnviar('Resumen de pedidos por estado')">🗂️ Pedidos por estado</button>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos pedidos hay?')">🔢 Total de pedidos</button>
+
+        <div class="eup-section-label">🏭 Inventario</div>
+        <button class="eup-chip" onclick="eupEnviar('Productos con stock bajo')">⚠️ Stock bajo</button>
+        <button class="eup-chip" onclick="eupEnviar('Inventario total')">📋 Inventario total</button>
+        <button class="eup-chip" onclick="eupEnviar('Últimos ajustes de inventario')">🔧 Últimos ajustes</button>
+        <button class="eup-chip" onclick="eupEnviar('Resumen de ajustes de inventario')">📊 Resumen ajustes</button>
+
+        <div class="eup-section-label">👥 Clientes</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos clientes hay?')">🔢 Total de clientes</button>
+        <button class="eup-chip" onclick="eupEnviar('Últimos clientes registrados')">🆕 Nuevos clientes</button>
+
+        <div class="eup-section-label">📣 PQR</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos PQR hay?')">🔢 Total PQR</button>
+        <button class="eup-chip" onclick="eupEnviar('PQR pendientes')">⏳ PQR pendientes</button>
+        <button class="eup-chip" onclick="eupEnviar('PQR por tipo')">📂 PQR por tipo</button>
+        <button class="eup-chip" onclick="eupEnviar('PQR por estado')">📊 PQR por estado</button>
+
+        <div class="eup-section-label">🚚 Proveedores y Compras</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos proveedores hay?')">🔢 Total proveedores</button>
+        <button class="eup-chip" onclick="eupEnviar('Lista de proveedores')">📋 Lista proveedores</button>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántas compras hay?')">🔢 Total compras</button>
+        <button class="eup-chip" onclick="eupEnviar('Compras recientes')">🕐 Compras recientes</button>
+        <button class="eup-chip" onclick="eupEnviar('Gasto en compras este mes')">💸 Gasto compras del mes</button>
+
+        <div class="eup-section-label">🧾 Facturas</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántas facturas hay?')">🔢 Total facturas</button>
+        <button class="eup-chip" onclick="eupEnviar('Facturas pendientes')">⏳ Facturas pendientes</button>
+        <button class="eup-chip" onclick="eupEnviar('Total facturado este mes')">💰 Ingresos por facturas</button>
+
+        <div class="eup-section-label">👔 Vendedores</div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántos vendedores hay?')">🔢 Total vendedores</button>
+        <button class="eup-chip" onclick="eupEnviar('Lista de vendedores activos')">📋 Lista vendedores</button>
+        <button class="eup-chip" onclick="eupEnviar('Ranking de vendedores')">🏆 Ranking vendedores</button>
+
+        <div class="eup-section-label">🏷️ Catálogo </div>
+        <button class="eup-chip" onclick="eupEnviar('¿Cuántas categorías hay?')">📂 Categorías</button>
+        <button class="eup-chip" onclick="eupEnviar('Lista de marcas')">🏷️ Marcas cosméticas</button>
+
+    </div>
+
+    <!-- Footer input -->
+    <div id="eup-footer">
+        <input type="text" id="eup-input" placeholder="Pregunta sobre el sistema..." autocomplete="off" />
+        <button id="eup-send" onclick="eupEnviarInput()" title="Enviar">➤</button>
+    </div>
+
+</div>
+
+<!-- Toast notificación -->
+<div id="eup-toast">✅ Historial eliminado</div>
+
+<script>
+/* ─── Asistente IA Euphoria — motor 100% local ─── */
+(function () {
+    'use strict';
+
+    /* ── Constantes ── */
+    var STORAGE_KEY  = 'eup_superuser_chat_{{ request.user.id }}';
+    var MAX_MENSAJES = 60;
+    var URL_IA       = '/ia/ayuda/';
+    var TAB_ACTIVO   = 'eup_tab_superuser_{{ request.user.id }}';
+
+    /* ── Estado ── */
+    let tabActual = sessionStorage.getItem(TAB_ACTIVO) || 'chat';
+    let ventanaAbierta = false;
+
+    /* ── Elementos DOM ── */
+    const win      = () => document.getElementById('eup-window');
+    const chatBody = () => document.getElementById('eup-chat-body');
+    const input    = () => document.getElementById('eup-input');
+    const sendBtn  = () => document.getElementById('eup-send');
+    const badge    = () => document.getElementById('eup-badge');
+
+    /* ════════════════════════════════════════════
+       HISTORIAL PERSISTENTE (sessionStorage — aislado por rol/usuario)
+    ════════════════════════════════════════════ */
+    function cargarHistorial() {
+        try {
+            return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+        } catch { return []; }
+    }
+
+    function guardarHistorial(msgs) {
+        try {
+            // Mantener solo los últimos MAX_MENSAJES
+            const recortado = msgs.slice(-MAX_MENSAJES);
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(recortado));
+        } catch {}
+    }
+
+    function agregarAlHistorial(tipo, texto) {
+        const msgs = cargarHistorial();
+        msgs.push({ tipo, texto, ts: Date.now() });
+        guardarHistorial(msgs);
+    }
+
+    /* ════════════════════════════════════════════
+       RENDERIZADO DE BURBUJAS
+    ════════════════════════════════════════════ */
+    function crearBurbuja(tipo, texto) {
+        const div = document.createElement('div');
+        div.className = 'eup-msg ' + (tipo === 'user' ? 'eup-user' : 'eup-bot');
+        // Convertir \n en <br> para las respuestas del bot
+        div.innerHTML = tipo === 'bot'
+            ? texto.replace(/\n/g, '<br>')
+            : escHtml(texto);
+        return div;
+    }
+
+    function escHtml(s) {
+        return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderizarTodo() {
+        const body = chatBody();
+        body.innerHTML = '';
+        const msgs = cargarHistorial();
+        if (msgs.length === 0) {
+            body.appendChild(crearBurbuja('bot',
+                '👋 ¡Hola! Soy el Asistente IA de <strong>Euphoria</strong>.\n' +
+                'Consulta datos internos del sistema desde la pestaña 📋 o escribe tu pregunta.\n' +
+                'Tu historial se guarda automáticamente.'
+            ));
+        } else {
+            msgs.forEach(m => body.appendChild(crearBurbuja(m.tipo, m.texto)));
+        }
+        body.scrollTop = body.scrollHeight;
+    }
+
+    /* ════════════════════════════════════════════
+       TABS  — expuesto en window para onclick
+    ════════════════════════════════════════════ */
+    window.eupTabSwitch = function (tab) {
+        tabActual = tab;
+        sessionStorage.setItem(TAB_ACTIVO, tab);
+
+        const tabChat     = document.getElementById('tab-chat');
+        const tabConsult  = document.getElementById('tab-consultas');
+        const chatPanel   = chatBody();
+        const footerPanel = document.getElementById('eup-footer');
+        const consPanel   = document.getElementById('eup-panel-consultas');
+
+        if (!chatPanel || !footerPanel || !consPanel) return;
+
+        if (tabChat)    tabChat.classList.toggle('active',    tab === 'chat');
+        if (tabConsult) tabConsult.classList.toggle('active', tab === 'consultas');
+
+        if (tab === 'chat') {
+            chatPanel.style.display   = 'flex';
+            footerPanel.style.display = 'flex';
+            consPanel.style.display   = 'none';
+            chatPanel.scrollTop = chatPanel.scrollHeight;
+        } else {
+            chatPanel.style.display   = 'none';
+            footerPanel.style.display = 'none';
+            consPanel.style.display   = 'flex';
+        }
+    };
+
+    /* ════════════════════════════════════════════
+       ABRIR / CERRAR
+    ════════════════════════════════════════════ */
+    window.eupToggle = function () {
+        ventanaAbierta = !ventanaAbierta;
+        win().style.display = ventanaAbierta ? 'flex' : 'none';
+        if (ventanaAbierta) {
+            ocultarBadge();
+            renderizarTodo();
+            window.eupTabSwitch(tabActual);
+            setTimeout(function() { var i = input(); if(i) i.focus(); }, 80);
+        }
+    };
+
+    /* ════════════════════════════════════════════
+       ENVIAR PREGUNTA
+    ════════════════════════════════════════════ */
+    function eupEnviarTexto(texto) {
+        if (!texto.trim()) return;
+
+        // Cambiar a tab chat si estamos en consultas
+        if (tabActual !== 'chat') window.eupTabSwitch('chat');
+
+        // Mostrar mensaje usuario
+        const body = chatBody();
+        const burbuja = crearBurbuja('user', texto);
+        body.appendChild(burbuja);
+        agregarAlHistorial('user', texto);
+        body.scrollTop = body.scrollHeight;
+
+        // Indicador "escribiendo..."
+        const typing = document.createElement('div');
+        typing.className = 'eup-msg eup-typing';
+        typing.id = 'eup-typing';
+        typing.textContent = '⏳ Consultando...';
+        body.appendChild(typing);
+        body.scrollTop = body.scrollHeight;
+
+        // Deshabilitar botón
+        sendBtn().disabled = true;
+
+        fetch(`${URL_IA}?pregunta=${encodeURIComponent(texto)}`)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('eup-typing')?.remove();
+                const respuesta = data.respuesta || 'Sin respuesta.';
+                body.appendChild(crearBurbuja('bot', respuesta));
+                agregarAlHistorial('bot', respuesta);
+                body.scrollTop = body.scrollHeight;
+                // Mostrar badge si la ventana estaba cerrada
+                if (!ventanaAbierta) mostrarBadge();
+            })
+            .catch(() => {
+                document.getElementById('eup-typing')?.remove();
+                const err = '❌ Error de conexión con el servidor.';
+                body.appendChild(crearBurbuja('bot', err));
+                agregarAlHistorial('bot', err);
+                body.scrollTop = body.scrollHeight;
+            })
+            .finally(() => {
+                sendBtn().disabled = false;
+            });
+    }
+
+    /* Llamado desde botones de chips */
+    window.eupEnviar = function (texto) {
+        window.eupTabSwitch('chat');
+        eupEnviarTexto(texto);
+    };
+
+    /* Llamado desde botón Enviar / Enter */
+    window.eupEnviarInput = function () {
+        const inp = input();
+        const texto = inp.value.trim();
+        if (!texto) return;
+        inp.value = '';
+        eupEnviarTexto(texto);
+    };
+
+    /* ════════════════════════════════════════════
+       LIMPIAR HISTORIAL (con confirmación visual)
+    ════════════════════════════════════════════ */
+    window.eupConfirmarLimpiar = function () {
+        // Mini confirmación inline en el chat
+        if (tabActual !== 'chat') window.eupTabSwitch('chat');
+        const body = chatBody();
+
+        // Si ya hay un banner de confirmación, no duplicar
+        if (document.getElementById('eup-confirm-banner')) return;
+
+        const banner = document.createElement('div');
+        banner.id = 'eup-confirm-banner';
+        banner.style.cssText = `
+            background:#fff3cd; border:1px solid #ffc107; border-radius:10px;
+            padding:10px 12px; font-size:12.5px; color:#856404;
+            display:flex; flex-direction:column; gap:7px; align-self:stretch;
+        `;
+        banner.innerHTML = `
+            <span>🗑️ ¿Eliminar todo el historial del chat?</span>
+            <div style="display:flex;gap:8px">
+                <button onclick="eupLimpiarConfirmado()" style="
+                    flex:1; background:#dc3545; color:#fff; border:none;
+                    border-radius:7px; padding:5px; font-size:12px; cursor:pointer;">
+                    Sí, eliminar
+                </button>
+                <button onclick="document.getElementById('eup-confirm-banner')?.remove()" style="
+                    flex:1; background:#6c757d; color:#fff; border:none;
+                    border-radius:7px; padding:5px; font-size:12px; cursor:pointer;">
+                    Cancelar
+                </button>
+            </div>`;
+        body.appendChild(banner);
+        body.scrollTop = body.scrollHeight;
+    };
+
+    window.eupLimpiarConfirmado = function () {
+        sessionStorage.removeItem(STORAGE_KEY);
+        renderizarTodo();
+        mostrarToast('✅ Historial eliminado correctamente');
+    };
+
+    /* ════════════════════════════════════════════
+       BADGE Y TOAST
+    ════════════════════════════════════════════ */
+    function mostrarBadge() {
+        const b = badge();
+        b.style.display = 'flex';
+        b.textContent = '!';
+    }
+    function ocultarBadge() {
+        const b = badge();
+        b.style.display = 'none';
+    }
+    function mostrarToast(msg) {
+        const t = document.getElementById('eup-toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    /* ════════════════════════════════════════════
+       INICIALIZACIÓN
+    ════════════════════════════════════════════ */
+    function eupInit() {
+        // Aplicar tab guardado (sin abrir la ventana)
+        window.eupTabSwitch(tabActual);
+
+        // Enter en el input
+        var inp = input();
+        if (inp && !inp._eupBound) {
+            inp._eupBound = true;
+            inp.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') eupEnviarInput();
+            });
+        }
+
+        // Cerrar si se hace clic fuera de la ventana
+        if (!window._eupOutsideClick) {
+            window._eupOutsideClick = true;
+            document.addEventListener('click', function(e) {
+                var w = win();
+                var launcher = document.getElementById('eup-launcher');
+                if (ventanaAbierta && w && launcher &&
+                    !w.contains(e.target) && !launcher.contains(e.target)) {
+                    ventanaAbierta = false;
+                    w.style.display = 'none';
+                }
+            });
+        }
+    }
+
+    // Ejecutar cuando el DOM esté listo (funciona si ya cargó o está cargando)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', eupInit);
+    } else {
+        eupInit();
+    }
+
+})();
+</script>

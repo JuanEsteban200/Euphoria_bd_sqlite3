@@ -1,5 +1,4 @@
 {% load static %}
-{% load image_tags %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,7 +26,7 @@
             {% if imagenes %}
                 {% for imagen in imagenes %}
                     <div class="carousel-slide {% if forloop.first %}active{% endif %}">
-                        <img src="{% secure_image_url imagen %}"
+                        <img src="{{ imagen.url }}"
                              alt="{{ producto.nombre }} - Imagen {{ forloop.counter }}">
                     </div>
                 {% endfor %}
@@ -129,8 +128,8 @@
                     {% for prod in productos_relacionados %}
                         <div class="product-card-relacionado">
                             <div class="product-image-relacionado">
-                                {% if prod.imagen|has_image %}
-                                    <img src="{% secure_image_url prod.imagen %}" alt="{{ prod.nombre }}">
+                                {% if prod.imagen %}
+                                    <img src="{{ prod.imagen.url }}" alt="{{ prod.nombre }}">
                                 {% else %}
                                     <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ prod.nombre }}">
                                 {% endif %}

@@ -1,5 +1,5 @@
 """
-Script de instalación para el Sistema de Backups Mejorado V3
+Script de instalación para el Sistema de Respaldos Mejorado V3
 Ejecutar con: python instalar_sistema_backups_v3.py
 """
 
@@ -15,7 +15,7 @@ from django.core.management import call_command
 from django.db import connection
 
 print("="*70)
-print("🔐 SISTEMA DE BACKUPS MEJORADO V3 - INSTALACIÓN")
+print("🔐 SISTEMA DE RESPALDOS MEJORADO V3 - INSTALACIÓN")
 print("="*70)
 print()
 
@@ -57,13 +57,13 @@ print()
 # Paso 4: Verificar modelos
 print("🔍 Paso 4: Verificando modelos...")
 try:
-    from apl_euphoria.models import Backup, RestauracionPendiente
-    print("✅ Modelo Backup encontrado")
+    from apl_euphoria.models import Respaldo, RestauracionPendiente
+    print("✅ Modelo Respaldo encontrado")
     print("✅ Modelo RestauracionPendiente encontrado")
 
     # Contar registros
-    backups_count = Backup.objects.count()
-    print(f"   📊 Backups existentes: {backups_count}")
+    respaldos_count = Respaldo.objects.count()
+    print(f"   📊 Respaldos existentes: {respaldos_count}")
 
     restauraciones_count = RestauracionPendiente.objects.count()
     print(f"   📊 Restauraciones pendientes: {restauraciones_count}")
@@ -76,10 +76,10 @@ print()
 # Paso 5: Verificar encriptación
 print("🔐 Paso 5: Verificando sistema de encriptación...")
 try:
-    from apl_euphoria.encryption_system import BackupEncryptionSystem, INTERNAL_DOWNLOAD_PASSWORD
+    from apl_euphoria.encryption_system import RespaldoEncryptionSystem, INTERNAL_DOWNLOAD_PASSWORD
     print("✅ Sistema de encriptación AES-256-CBC cargado")
     print(f"   🔑 Contraseña interna configurada (longitud: {len(INTERNAL_DOWNLOAD_PASSWORD)} caracteres)")
-    print(f"   🔑 Hash SHA256: {BackupEncryptionSystem.get_password_hash()[:16]}...")
+    print(f"   🔑 Hash SHA256: {RespaldoEncryptionSystem.get_password_hash()[:16]}...")
     print("   ℹ️  Algoritmo: AES-256 en modo CBC con PBKDF2")
 except Exception as e:
     print(f"❌ Error al cargar sistema de encriptación: {e}")
@@ -96,8 +96,8 @@ print(f"   {INTERNAL_DOWNLOAD_PASSWORD}")
 print()
 print("⚠️  GUARDE ESTA CONTRASEÑA DE FORMA SEGURA")
 print("   Será necesaria para:")
-print("   - Subir backups encriptados")
-print("   - Desencriptar backups descargados")
+print("   - Subir respaldos encriptados")
+print("   - Desencriptar respaldos descargados")
 print()
 print("="*70)
 print("✅ INSTALACIÓN COMPLETADA")

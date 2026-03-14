@@ -1,0 +1,452 @@
+{% extends 'body.html' %}
+{% load static %}
+
+{% block title %}Asistente IA — Panel Vendedor{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+  <!-- ENCABEZADO -->
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span style="font-size:2rem;">🤖</span>
+      <div>
+        <h4 class="mb-0 fw-bold text-vendedor">Asistente IA — Euphoria</h4>
+        <small class="text-muted">Panel Vendedor • Consulta de datos del negocio</small>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-outline-secondary" onclick="limpiarChat()" title="Limpiar conversación">
+        🗑️ Limpiar
+      </button>
+      <button class="btn btn-sm btn-outline-vendedor" onclick="togglePanel()" id="btn-panel" title="Mostrar/ocultar panel de accesos rápidos">
+        📊 Accesos rápidos
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-3">
+
+    <!-- ══════════════════════════════════════════════════════════
+         PANEL IZQUIERDO — ACCESOS RÁPIDOS (solo módulos del vendedor)
+    ══════════════════════════════════════════════════════════ -->
+    <div class="col-lg-3" id="panel-accesos">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-vendedor text-white py-2">
+          <strong>📌 Accesos Rápidos</strong>
+        </div>
+        <div class="card-body p-2 overflow-auto" style="max-height: 72vh;">
+
+          <!-- VENTAS Y PAGOS -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 mt-1 ps-1">💰 Ventas y Pagos</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántas ventas hay registradas?">
+              🔢 Contar ventas
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuáles son los ingresos de esta semana?">
+              📅 Ingresos esta semana
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuáles son los ingresos del mes?">
+              🗓️ Ingresos del mes
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántos pagos hay registrados?">
+              💳 Total de pagos
+            </button>
+          </div>
+
+          <!-- PEDIDOS -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">📦 Pedidos</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Resumen de pedidos por estado">
+              🗂️ Pedidos por estado
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántos pedidos hay en total?">
+              🔢 Contar pedidos
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Comparar ventas presenciales vs web">
+              🔄 Ventas presencial vs Web
+            </button>
+          </div>
+
+          <!-- CLIENTES -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">👥 Clientes</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántos clientes hay registrados?">
+              🔢 Contar clientes
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Últimos clientes registrados">
+              🆕 Nuevos clientes
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Top 5 clientes por número de compras">
+              🥇 Top clientes
+            </button>
+          </div>
+
+          <!-- INVENTARIO / PRODUCTOS -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">🏭 Inventario</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Qué productos tienen stock bajo?">
+              ⚠️ Stock bajo
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuál es el inventario total?">
+              📋 Inventario total
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuáles son los productos más vendidos?">
+              🏆 Productos más vendidos
+            </button>
+          </div>
+
+          <!-- PROVEEDORES Y COMPRAS -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">🚚 Proveedores y Compras</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántos proveedores hay?">
+              🔢 Contar proveedores
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Lista de proveedores">
+              📋 Listar proveedores
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántas compras hay registradas?">
+              🔢 Contar compras
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Últimas compras realizadas">
+              🕐 Compras recientes
+            </button>
+          </div>
+
+          <!-- FACTURAS -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">🧾 Facturas</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántas facturas hay?">
+              🔢 Contar facturas
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Facturas pendientes">
+              ⏳ Facturas pendientes
+            </button>
+          </div>
+
+          <!-- CATÁLOGO -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">🏷️ Catálogo</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántas categorías de productos hay?">
+              📂 Categorías
+            </button>
+            <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="Lista de marcas cosméticas">
+              🏷️ Marcas
+            </button>
+          </div>
+
+          <!-- VENDEDORES — BLOQUEADO -->
+          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1 mt-2">🚫 Vendedores</p>
+          <div class="d-grid gap-1 mb-2">
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Contar vendedores
+            </button>
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Listar vendedores
+            </button>
+            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
+              🔒 Ranking de vendedores
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- /col-lg-3 -->
+
+    <!-- ══════════════════════════════════════════════════════════
+         PANEL CENTRAL — CHAT
+    ══════════════════════════════════════════════════════════ -->
+    <div class="col-lg-9" id="panel-chat">
+      <div class="card shadow-sm d-flex flex-column" style="height: 80vh;">
+
+        <!-- Cabecera del chat -->
+        <div class="card-header bg-vendedor text-white d-flex align-items-center gap-2 py-2">
+          <span>💬</span>
+          <strong>Chat con el Asistente</strong>
+          <span class="ms-auto badge bg-light text-vendedor">Solo datos internos</span>
+        </div>
+
+        <!-- Cuerpo del chat -->
+        <div id="chat-body" class="flex-grow-1 overflow-auto p-3 bg-light" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="msg bot-msg">
+            👋 Hola, soy el asistente IA de <strong>Euphoria</strong>.<br>
+            Puedo consultarte datos de: ventas, pedidos, clientes, inventario, proveedores, compras y facturas.<br>
+            <em>Usa los botones de acceso rápido o escribe tu pregunta.</em>
+          </div>
+        </div>
+
+        <!-- Footer del chat -->
+        <div class="card-footer p-2 bg-white border-top">
+          <div class="input-group">
+            <input
+              type="text"
+              id="chat-input"
+              class="form-control"
+              placeholder="Ej: ¿Qué productos tienen stock bajo? o ¿Cuántos pedidos hay?"
+              autocomplete="off"
+            >
+            <button class="btn btn-vendedor" id="btn-enviar" onclick="enviarPregunta()">
+              ➤ Enviar
+            </button>
+          </div>
+          <div class="mt-1">
+            <small class="text-muted">
+              💡 Sugerencias:
+              <a href="#" class="text-muted text-decoration-none acceso-rapido" data-q="¿Qué productos tienen stock bajo?">stock bajo</a> •
+              <a href="#" class="text-muted text-decoration-none acceso-rapido" data-q="¿Cuáles son los ingresos del mes?">ingresos del mes</a> •
+              <a href="#" class="text-muted text-decoration-none acceso-rapido" data-q="Lista de proveedores">lista proveedores</a>
+            </small>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /col-lg-9 -->
+
+  </div><!-- /row -->
+</div><!-- /container-fluid -->
+
+
+<!-- ══════════════════════════════════════════════════════════
+     ESTILOS
+══════════════════════════════════════════════════════════ -->
+<style>
+  :root {
+    --color-vendedor: #198754;
+    --color-vendedor-light: #e8f5e9;
+  }
+
+  .bg-vendedor    { background-color: var(--color-vendedor) !important; }
+  .text-vendedor  { color: var(--color-vendedor) !important; }
+  .btn-vendedor   {
+    background-color: var(--color-vendedor);
+    color: white;
+    border: none;
+  }
+  .btn-vendedor:hover { background-color: #157347; color: white; }
+  .btn-outline-vendedor {
+    color: var(--color-vendedor);
+    border-color: var(--color-vendedor);
+  }
+  .btn-outline-vendedor:hover {
+    background-color: var(--color-vendedor);
+    color: white;
+  }
+  .badge.text-vendedor { color: var(--color-vendedor) !important; }
+
+  /* ── Burbuja del chat ── */
+  .msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 85%;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bot-msg {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    align-self: flex-start;
+    border-radius: 0 12px 12px 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .user-msg {
+    background: var(--color-vendedor);
+    color: white;
+    align-self: flex-end;
+    border-radius: 12px 0 12px 12px;
+  }
+  .bot-loading {
+    background: #e9ecef;
+    align-self: flex-start;
+    border-radius: 0 12px 12px 12px;
+    font-style: italic;
+    color: #888;
+  }
+
+  /* ── Botones acceso rápido ── */
+  .acceso-rapido {
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .acceso-rapido:hover {
+    background: var(--color-vendedor-light) !important;
+    color: var(--color-vendedor) !important;
+    border-color: var(--color-vendedor) !important;
+  }
+
+  /* ── Botones bloqueados (solo administrador) ── */
+  .acceso-bloqueado {
+    font-size: 12.5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0.75;
+    cursor: not-allowed;
+    transition: opacity .15s;
+  }
+  .acceso-bloqueado:hover {
+    opacity: 1;
+    background: #fff0f0 !important;
+  }
+
+  /* ── Scroll chat ── */
+  #chat-body { scroll-behavior: smooth; }
+
+  /* ── Responsive: ocultar panel en móvil por defecto ── */
+  @media (max-width: 991px) {
+    #panel-accesos { display: none; }
+    #panel-accesos.show { display: block; }
+  }
+</style>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+<script>
+  const STORAGE_KEY = 'euphoria_vendedor_chat_{{ request.user.id }}';
+
+  function cargarHistorial() {
+    try {
+      const historial = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+      historial.forEach(({ tipo, texto }) => agregarBurbuja(tipo, texto, false));
+    } catch (e) { /* ignorar */ }
+  }
+
+  function guardarMensaje(tipo, texto) {
+    try {
+      const historial = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+      historial.push({ tipo, texto });
+      if (historial.length > 40) historial.splice(0, historial.length - 40);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(historial));
+    } catch (e) { /* ignorar */ }
+  }
+
+  function agregarBurbuja(tipo, texto, guardar = true) {
+    const body = document.getElementById('chat-body');
+    const div = document.createElement('div');
+    div.className = 'msg ' + (tipo === 'user' ? 'user-msg' : 'bot-msg');
+    div.innerHTML = texto;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+    if (guardar) guardarMensaje(tipo, texto);
+  }
+
+  // Palabras clave de vendedores que están bloqueadas para este rol
+  const _PALABRAS_BLOQUEADAS_VENDEDOR = [
+    'ranking vendedor', 'ranking de vendedor',
+    'lista vendedor', 'listar vendedor', 'lista de vendedor',
+    'ver vendedor', 'mostrar vendedor',
+    'cuantos vendedores', 'total vendedores', 'total de vendedores',
+    'numero de vendedores', 'los vendedores', 'mis vendedores',
+    'vendedores registrados', 'vendedores del sistema', 'vendedores activos',
+    'contar vendedores', 'cuántos vendedores',
+  ];
+
+  function _esBloqueadoVendedor(texto) {
+    const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return _PALABRAS_BLOQUEADAS_VENDEDOR.some(p => t.includes(p));
+  }
+
+  const _MSG_BLOQUEADO_HTML =
+    '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
+    'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
+    'está restringida exclusivamente al rol de Administrador.<br><br>' +
+    'Si necesitas esta información, contacta a tu administrador del sistema.';
+
+  function enviarPregunta(textoPredefinido) {
+    const input = document.getElementById('chat-input');
+    const texto = textoPredefinido || input.value.trim();
+    if (!texto) return;
+
+    agregarBurbuja('user', texto);
+    input.value = '';
+
+    // Bloqueo client-side para consultas sobre vendedores
+    if (_esBloqueadoVendedor(texto)) {
+      agregarBurbuja('bot', _MSG_BLOQUEADO_HTML);
+      return;
+    }
+
+    const body = document.getElementById('chat-body');
+    const loading = document.createElement('div');
+    loading.className = 'msg bot-loading';
+    loading.id = 'chat-loading';
+    loading.textContent = '⏳ Consultando datos del sistema…';
+    body.appendChild(loading);
+    body.scrollTop = body.scrollHeight;
+
+    const btn = document.getElementById('btn-enviar');
+    btn.disabled = true;
+    btn.textContent = '…';
+
+    fetch(`/ia/ayuda-vendedor/?pregunta=${encodeURIComponent(texto)}`)
+      .then(res => res.json())
+      .then(data => {
+        loading.remove();
+        const respuesta = data.respuesta || 'Sin respuesta del servidor.';
+        const respuestaHtml = respuesta.replace(/\n/g, '<br>');
+        agregarBurbuja('bot', respuestaHtml);
+      })
+      .catch(() => {
+        loading.remove();
+        agregarBurbuja('bot', '❌ Error de conexión con el servidor.');
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '➤ Enviar';
+      });
+  }
+
+  function limpiarChat() {
+    const body = document.getElementById('chat-body');
+    body.innerHTML = `
+      <div class="msg bot-msg">
+        🔄 Conversación reiniciada. ¿En qué puedo ayudarte?
+      </div>`;
+    sessionStorage.removeItem(STORAGE_KEY);
+  }
+
+  function togglePanel() {
+    const panel = document.getElementById('panel-accesos');
+    panel.classList.toggle('show');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    cargarHistorial();
+
+    document.querySelectorAll('.acceso-rapido').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pregunta = el.getAttribute('data-q');
+        if (pregunta) enviarPregunta(pregunta);
+      });
+    });
+
+    // Botones bloqueados — muestran mensaje de restricción directamente en el chat
+    document.querySelectorAll('.acceso-bloqueado').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const msgBloqueado =
+          '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
+          'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
+          'está restringida exclusivamente al rol de Administrador.<br><br>' +
+          'Si necesitas esta información, contacta a tu administrador del sistema.';
+        agregarBurbuja('bot', msgBloqueado);
+      });
+    });
+
+    document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') enviarPregunta();
+    });
+  });
+</script>
+{% endblock %}
+

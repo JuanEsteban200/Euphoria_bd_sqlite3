@@ -102,6 +102,10 @@
           <select class="form-control" id="modal_product" data-autocomplete-light-disabled="true" autocomplete="off">
             <option value="">Seleccionar producto...</option>
           </select>
+          <!-- ✅ NUEVO: mensaje cuando no hay productos del proveedor -->
+          <small id="msg_sin_productos" class="text-warning mt-1" style="display:none;">
+            ⚠️ Este proveedor no tiene productos asociados a sus categorías, o aún no has seleccionado un proveedor.
+          </small>
         </div>
 
         <div class="mb-3">
@@ -163,23 +167,45 @@ $(document).ready(function() {
     }
   })();
 
-  // Cargar productos desde el script application/json
+  // ✅ CAMBIO: productos empieza vacío, se carga según proveedor seleccionado
   let productos = [];
-  try {
-    const raw = document.getElementById('productos-data')?.textContent || '[]';
-    productos = JSON.parse(raw);
-  } catch (e) {
+
+  // ✅ NUEVO: Escuchar cambio de proveedor y cargar sus productos via AJAX
+  $(document).on('change', 'select[name="proveedor"]', function() {
+    const proveedorId = $(this).val();
     productos = [];
-  }
-  console.log('[compras/crear] productos parsed count:', productos.length, productos.slice(0,5));
+    productosAgregados = [];
+    detallesCompra = [];
+    $('#detalle-list').empty();
+    actualizarTotal();
+
+    if (!proveedorId) {
+      llenarSelectProductos();
+      return;
+    }
+
+  $.getJSON(`/gestion/compras/productos-por-proveedor/?proveedor_id=${proveedorId}`, function(data) {
+      productos = data;
+      console.log(`[proveedor] ${productos.length} productos cargados`);
+      llenarSelectProductos();
+    }).fail(function() {
+      console.error('Error al cargar productos del proveedor');
+      productos = [];
+      llenarSelectProductos();
+    });
+  });
 
   function llenarSelectProductos() {
     const $select = $('#modal_product');
     $select.empty().append('<option value="">Seleccionar producto...</option>');
+    $('#msg_sin_productos').hide();
+
     if (!productos || productos.length === 0) {
-      $select.append('<option disabled value="">No hay productos disponibles</option>');
+      $('#msg_sin_productos').show();
       return;
     }
+
+    let agregados = 0;
     productos.forEach(function(p) {
       if (!productosAgregados.includes(p.id_producto)) {
         const stock = p.cantidades || 0;
@@ -189,8 +215,13 @@ $(document).ready(function() {
           'data-precio': p.precio || 0,
           'data-stock': stock
         }));
+        agregados++;
       }
     });
+
+    if (agregados === 0) {
+      $('#msg_sin_productos').show();
+    }
   }
 
   function actualizarSubtotalModal() {
@@ -312,10 +343,6 @@ $(document).ready(function() {
     $('#detalles_data').val(JSON.stringify(detallesCompra));
   });
 
-  // Esperar a que select2/autocomplete termine de inicializar antes de poblar
-  setTimeout(function() {
-    llenarSelectProductos();
-  }, 300);
   actualizarTotal();
 });
 </script>

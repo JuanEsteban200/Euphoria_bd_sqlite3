@@ -694,92 +694,29 @@ class Compra(models.Model):
         ('tarjeta', 'Tarjeta'),
     ]
 
-    id_compra = models.AutoField(primary_key=True)
-    proveedor = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
-    producto = models.ForeignKey('Producto', on_delete=models.PROTECT)
-    cantidad = models.IntegerField()
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
-    fecha_compra = models.DateField()
-    administrador = models.ForeignKey('Administrador', on_delete=models.CASCADE)
-
-    # ===== CAMPOS ADICIONALES =====
-    estado = models.CharField(
-        max_length=20,
-        choices=ESTADO_CHOICES,
-        default='recibida',
-        verbose_name="Estado de la Compra"
-    )
-
-    metodo_pago = models.CharField(
-        max_length=20,
-        choices=METODO_PAGO_CHOICES,
-        default='efectivo',
-        verbose_name="Método de Pago"
-    )
-
-    numero_factura = models.CharField(
-        max_length=50,
-        blank=True,
-        null=True,
-        verbose_name="Número de Factura"
-    )
-
-    observaciones = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Observaciones"
-    )
+    id_compra       = models.AutoField(primary_key=True)
+    proveedor       = models.ForeignKey('Proveedor', on_delete=models.CASCADE)
+    fecha_compra    = models.DateField()
+    administrador   = models.ForeignKey('Administrador', on_delete=models.CASCADE)
+    estado          = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente', verbose_name="Estado de la Compra")
+    metodo_pago     = models.CharField(max_length=20, choices=METODO_PAGO_CHOICES, default='efectivo', verbose_name="Método de Pago")
+    numero_factura  = models.CharField(max_length=50, blank=True, null=True, verbose_name="Número de Factura")
+    observaciones   = models.TextField(blank=True, null=True, verbose_name="Observaciones")
 
     @property
     def total(self):
-        """Calcula el total de la compra (cantidad × precio unitario)"""
-        return self.cantidad * self.precio_unitario
+        return sum(d.subtotal for d in self.detalles.all())
 
     def __str__(self):
-        return f"Compra #{self.id_compra} - {self.producto.nombre} ({self.fecha_compra})"
+        return f"Compra #{self.id_compra} - {self.proveedor} ({self.fecha_compra})"
 
     class Meta:
         verbose_name = "Compra"
         verbose_name_plural = "Compras"
-        ordering = ['-fecha_compra']
+        ordering = ['-id_compra']
 
-    def save(self, *args, **kwargs):
-        """
-        Al guardar una compra con estado 'recibida',
-        actualizar automáticamente el stock del producto
-        """
-        # Verificar si es una compra nueva o actualización
-        is_new = self.pk is None
 
-        if is_new:
-            # Nueva compra - guardar primero
-            super().save(*args, **kwargs)
 
-            # Si el estado es 'recibida', actualizar stock
-            if self.estado == 'recibida':
-                self.producto.cantidades += self.cantidad
-                self.producto.save()
-        else:
-            # Compra existente - verificar cambio de estado
-            old_compra = Compra.objects.get(pk=self.pk)
-
-            # Si cambió de NO recibida a recibida, sumar al stock
-            if old_compra.estado != 'recibida' and self.estado == 'recibida':
-                self.producto.cantidades += self.cantidad
-                self.producto.save()
-
-            # Si cambió de recibida a NO recibida, restar del stock
-            elif old_compra.estado == 'recibida' and self.estado != 'recibida':
-                self.producto.cantidades -= old_compra.cantidad
-                self.producto.save()
-
-            # Si sigue recibida pero cambió la cantidad
-            elif old_compra.estado == 'recibida' and self.estado == 'recibida':
-                diferencia = self.cantidad - old_compra.cantidad
-                self.producto.cantidades += diferencia
-                self.producto.save()
-
-            super().save(*args, **kwargs)
 
 
 class Factura(models.Model):
@@ -992,7 +929,6 @@ class Pqr(models.Model):
     )
 
     comentario = models.TextField()
-
     estado = models.CharField(
         max_length=20,
         choices=ESTADO,
@@ -1006,7 +942,7 @@ class Pqr(models.Model):
         return f"{self.nombre} - {self.tipo_solicitud}"
 
 
-class Backup(models.Model):
+class Respaldo(models.Model):
     ESTADO_CHOICES = [
         ('P', 'Pendiente'),
         ('C', 'Completado'),
@@ -1025,42 +961,42 @@ class Backup(models.Model):
         ('W', 'Web'),
     ]
 
-    id_backup = models.AutoField(primary_key=True)
+    id_respaldo = models.AutoField(primary_key=True)
     nombre_archivo = models.CharField(max_length=255)
     ruta_archivo = models.CharField(max_length=500)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     tamanio = models.BigIntegerField(help_text="Tamaño en bytes")
     estado = models.CharField(max_length=1, choices=ESTADO_CHOICES, default='P')
     tipo = models.CharField(max_length=1, choices=TIPO_CHOICES, default='M')
-    origen = models.CharField(max_length=1, choices=ORIGEN_CHOICES, default='C', help_text="Origen del backup: Creado o Subido")
+    origen = models.CharField(max_length=1, choices=ORIGEN_CHOICES, default='C', help_text="Origen del respaldo: Creado o Subido")
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     descripcion = models.TextField(blank=True, null=True)
     mensaje_error = models.TextField(blank=True, null=True)
 
     # Campos de versionado y validación agregados por migraciones
-    version = models.IntegerField(default=1, help_text="Número de versión del backup")
+    version = models.IntegerField(default=1, help_text="Número de versión del respaldo")
     checksum = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum del archivo")
     checksum_sha256 = models.CharField(max_length=64, blank=True, null=True, help_text="SHA256 checksum completo")
     django_version = models.CharField(max_length=20, blank=True, null=True, help_text="Versión de Django")
     git_commit = models.CharField(max_length=40, blank=True, null=True, help_text="Hash del commit de Git")
-    encriptado = models.BooleanField(default=False, help_text="Indica si el backup está encriptado")
+    encriptado = models.BooleanField(default=False, help_text="Indica si el respaldo está encriptado")
 
     # Nuevos campos para encriptación automática
     descargado_encriptado = models.BooleanField(default=True, help_text="Si la descarga está encriptada con hash")
     hash_descarga = models.CharField(max_length=128, blank=True, null=True, help_text="Hash usado para encriptar descargas")
-    comprimido = models.BooleanField(default=False, help_text="Indica si el backup está comprimido")
+    comprimido = models.BooleanField(default=False, help_text="Indica si el respaldo está comprimido")
 
     # Campos para validación de subida
-    validado = models.BooleanField(default=False, help_text="Indica si el backup fue validado")
+    validado = models.BooleanField(default=False, help_text="Indica si el respaldo fue validado")
     fecha_validacion = models.DateTimeField(null=True, blank=True, help_text="Fecha de validación")
 
     class Meta:
         ordering = ['-fecha_creacion']
-        verbose_name = 'Backup'
-        verbose_name_plural = 'Backups'
+        verbose_name = 'Respaldo'
+        verbose_name_plural = 'Respaldos'
 
     def __str__(self):
-        return f"Backup {self.id_backup} - {self.nombre_archivo} ({self.get_estado_display()})"
+        return f"Respaldo {self.id_respaldo} - {self.nombre_archivo} ({self.get_estado_display()})"
 
     @property
     def tamanio_mb(self):
@@ -1069,7 +1005,7 @@ class Backup(models.Model):
 
     @property
     def es_antiguo(self):
-        """Verifica si el backup tiene más de 30 días"""
+        """Verifica si el respaldo tiene más de 30 días"""
         from datetime import timedelta
         return timezone.now() - self.fecha_creacion > timedelta(days=30)
 
@@ -1085,10 +1021,10 @@ class RestauracionPendiente(models.Model):
     ]
 
     id_restauracion = models.AutoField(primary_key=True)
-    backup = models.ForeignKey(Backup, on_delete=models.CASCADE, related_name='restauraciones')
-    backup_seguridad = models.ForeignKey(Backup, on_delete=models.SET_NULL, null=True, blank=True,
+    respaldo = models.ForeignKey(Respaldo, on_delete=models.CASCADE, related_name='restauraciones')
+    respaldo_seguridad = models.ForeignKey(Respaldo, on_delete=models.SET_NULL, null=True, blank=True,
                                         related_name='restauraciones_seguridad',
-                                        help_text="Backup de seguridad creado antes de restaurar")
+                                        help_text="Respaldo de seguridad creado antes de restaurar")
     usuario = models.ForeignKey(Administrador, on_delete=models.SET_NULL, null=True, blank=True)
     fecha_solicitud = models.DateTimeField(auto_now_add=True)
     fecha_respuesta = models.DateTimeField(null=True, blank=True)
@@ -1116,7 +1052,7 @@ class RestauracionPendiente(models.Model):
         verbose_name_plural = 'Restauraciones Pendientes'
 
     def __str__(self):
-        return f"Restauración {self.id_restauracion} - Backup {self.backup.id_backup} ({self.get_estado_display()})"
+        return f"Restauración {self.id_restauracion} - Respaldo {self.respaldo.id_respaldo} ({self.get_estado_display()})"
 
     @property
     def tiempo_pendiente(self):
@@ -1341,3 +1277,23 @@ class ReportePersonalizado(models.Model):
         """Actualiza la fecha de última ejecución"""
         self.ultima_ejecucion = timezone.now()
         self.save(update_fields=['ultima_ejecucion'])
+
+
+
+
+class DetalleCompra(models.Model):
+    compra          = models.ForeignKey(Compra, on_delete=models.CASCADE, related_name='detalles')
+    producto        = models.ForeignKey('Producto', on_delete=models.PROTECT)
+    cantidad        = models.IntegerField()
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+
+    @property
+    def subtotal(self):
+        return self.cantidad * self.precio_unitario
+
+    def __str__(self):
+        return f"{self.producto.nombre} x{self.cantidad}"
+
+    class Meta:
+        verbose_name = "Detalle de Compra"
+        verbose_name_plural = "Detalles de Compra"
