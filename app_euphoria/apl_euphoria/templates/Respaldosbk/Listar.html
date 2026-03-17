@@ -7,7 +7,7 @@
 {% block content %}
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">🔐 Gestión de Copias de Seguridad (ENCRIPTADAS)</h3>
+            <h3 class="card-title mb-0">Gestión de Copias de Seguridad (ENCRIPTADAS)</h3>
             <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
                 <button id="btn-crear-respaldo" class="btn btn-crear-respaldo btn-responsive">
                     <i class="fas fa-database btn-icon"></i> Crear respaldo
@@ -333,7 +333,7 @@
                     <div class="modal-body">
                         <div class="alert alert-warning">
                             <i class="fas fa-exclamation-triangle me-2"></i>
-                            <strong>⚠️ IMPORTANTE:</strong> Solo puede subir archivos <strong>ENCRIPTADOS con
+                            <strong>?? IMPORTANTE:</strong> Solo puede subir archivos <strong>ENCRIPTADOS con
                             AES-256</strong>
                             descargados del sistema (extensión <code>.encrypted</code>)
                         </div>
@@ -990,7 +990,7 @@
                 // 1. Validar que NO esté vacío (0 bytes)
                 if (archivo.size === 0) {
                     Swal.fire({
-                        title: '❌ Archivo vacío',
+                        title: '? Archivo vacío',
                         html: `
                             <div class="text-start">
                                 <p>El archivo <strong>"${archivo.name}"</strong> está <strong>vacío (0 bytes)</strong>.</p>
@@ -1009,7 +1009,7 @@
                 // 2. Validar tamaño mínimo razonable (100 bytes)
                 if (archivo.size < 100) {
                     Swal.fire({
-                        title: '⚠️ Archivo demasiado pequeño',
+                        title: '?? Archivo demasiado pequeño',
                         html: `El archivo solo tiene <strong>${archivo.size} bytes</strong>. No parece ser un respaldo encriptado válido.`,
                         icon: 'warning',
                         confirmButtonText: 'Entendido'
@@ -1096,7 +1096,7 @@
                 // Bloquear envío si el archivo está vacío
                 if (archivo.size === 0) {
                     Swal.fire({
-                        title: '❌ Archivo vacío',
+                        title: '? Archivo vacío',
                         text: 'No se puede subir un archivo vacío (0 bytes). Por favor seleccione un archivo válido.',
                         icon: 'error',
                         confirmButtonText: 'Aceptar'
@@ -1200,12 +1200,12 @@
                 }
 
                 Swal.fire({
-                    title: `🗑️ ¿Eliminar ${ids.length} respaldo(s)?`,
+                    title: `??? ¿Eliminar ${ids.length} respaldo(s)?`,
                     html: `
                         <div class="text-start" style="padding:8px;">
                             <p>Ha seleccionado <strong>${ids.length}</strong> respaldo(s) para eliminar.</p>
                             <div style="background:#fff3cd;padding:10px;border-radius:5px;margin:10px 0;">
-                                <strong>⚠️ Esta acción:</strong>
+                                <strong>?? Esta acción:</strong>
                                 <ul style="margin:5px 0;padding-left:20px;">
                                     <li>Eliminará los archivos físicos del servidor</li>
                                     <li>Eliminará los registros de la base de datos</li>
@@ -1239,7 +1239,7 @@
                             headers: {'X-CSRFToken': '{{ csrf_token }}'},
                             success: function (response) {
                                 Swal.fire({
-                                    title: '✅ ¡Eliminados!',
+                                    title: '? ¡Eliminados!',
                                     html: `<p>${response.message}</p>`,
                                     icon: 'success',
                                     confirmButtonText: 'Aceptar'
@@ -1248,7 +1248,7 @@
                             error: function (xhr) {
                                 const resp = xhr.responseJSON;
                                 Swal.fire({
-                                    title: '❌ Error',
+                                    title: '? Error',
                                     text: resp ? resp.message : 'Error al eliminar los respaldos',
                                     icon: 'error',
                                     confirmButtonText: 'Aceptar'
@@ -1339,13 +1339,13 @@
                 const respaldoNombre = $(this).data('respaldo-nombre');
 
                 Swal.fire({
-                    title: '🗑️ ¿Eliminar respaldo?',
+                    title: '??? ¿Eliminar respaldo?',
                     html: `
                         <div style="text-align: left; padding: 10px;">
                             <p><strong>¿Está seguro de eliminar el respaldo?</strong></p>
                             <p style="margin: 10px 0;"><strong>Archivo:</strong> <code>${respaldoNombre}</code></p>
                             <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin: 10px 0;">
-                                <strong>⚠️ Esta acción:</strong>
+                                <strong>?? Esta acción:</strong>
                                 <ul style="margin: 5px 0; padding-left: 20px;">
                                     <li>Eliminará el archivo físico del servidor</li>
                                     <li>Eliminará el registro de la base de datos</li>
@@ -1383,7 +1383,7 @@
                             },
                             success: function (response) {
                                 Swal.fire({
-                                    title: '✅ ¡Eliminado!',
+                                    title: '? ¡Eliminado!',
                                     html: `
                                         <div style="text-align: left; padding: 10px;">
                                             <p>${response.message}</p>
@@ -1400,7 +1400,7 @@
                             error: function (xhr) {
                                 const response = xhr.responseJSON;
                                 Swal.fire({
-                                    title: '❌ Error',
+                                    title: '? Error',
                                     text: response ? response.message : 'Error al eliminar el respaldo',
                                     icon: 'error',
                                     confirmButtonText: 'Aceptar'
@@ -1418,7 +1418,7 @@
                 const respaldoUrl = $(this).data('respaldo-url');
 
                 Swal.fire({
-                    title: '⚠️ Restaurar Copia de Seguridad',
+                    title: '?? Restaurar Copia de Seguridad',
                     html: `
                         <div class="text-start" style="font-size: 0.95rem;">
                             <div class="alert alert-warning mb-3">

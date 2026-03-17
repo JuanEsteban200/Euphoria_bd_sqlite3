@@ -13,8 +13,10 @@
   <div class="modal-delete-body">
     <p class="mb-3">¿Estás seguro de eliminar este PQR?</p>
     <p><strong>Cliente:</strong> {{ object.nombre }}</p>
+    <p><strong>Tipo solicitud:</strong> {{ object.tipo_solicitud}}</p>
+    <p><strong>Descripcion:</strong> {{ object.comentario  }}</p>
+    <p><strong>Estado:</strong> {{ object.get_estado_display }}</p>
     <p><strong>Correo:</strong> {{ object.correo_cliente }}</p>
-    <p><strong>Calificación:</strong> {{ object.calificacion }}</p>
 
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
@@ -34,65 +36,5 @@
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-<!-- Script de confirmación -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  const form = document.getElementById('formEliminar');
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    Swal.fire({
-      title: 'Eliminar PQR',
-      text: '¿Deseas eliminar este PQR?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
-      reverseButtons: true,
-      confirmButtonColor: '#7b2cbf',
-      cancelButtonColor: '#6c757d',
-      backdrop: true,
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      customClass: {
-        popup: 'rounded-3 shadow-lg',
-        confirmButton: 'px-4 py-2 fw-bold',
-        cancelButton: 'px-4 py-2 fw-bold'
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        Swal.fire({
-          title: 'Eliminando...',
-          text: 'Por favor espera.',
-          allowOutsideClick: false,
-          didOpen: () => {
-            Swal.showLoading();
-            form.submit();
-          }
-        });
-      }
-    });
-  });
-});
-</script>
-
-<!-- Mostrar alerta de éxito después de eliminar -->
-{% if messages %}
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      {% for message in messages %}
-        Swal.fire({
-          title: 'Éxito',
-          text: '{{ message }}',
-          icon: 'success',
-          confirmButtonColor: '#7b2cbf',
-          confirmButtonText: 'Aceptar'
-        });
-      {% endfor %}
-    });
-  </script>
-{% endif %}
 
 {% endblock %}

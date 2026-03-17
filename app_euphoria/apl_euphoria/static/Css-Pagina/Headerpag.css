@@ -1683,3 +1683,53 @@ body.menu-open {
     color:#dc3545;
 }
 
+/* Estilos del menú hamburguesa */
+.hamburger-menu {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+    display: none; /* Oculto en desktop */
+}
+
+.hamburger-icon {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hamburger-icon span {
+    width: 25px;
+    height: 3px;
+    background-color: #ffffff;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+
+@media (max-width: 768px) {
+    .hamburger-menu {
+        display: block; /* Visible en móvil */
+    }
+
+    .nav-container {
+        position: fixed;
+        width: 80%;
+        max-width: 300px;
+        background: white;
+        box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+        transition: right 0.3s ease;
+        z-index: 1000;
+        padding: 3px;
+    }
+
+     .nav-header-mobile {
+        display: flex;
+        justify-content: flex-end;
+        padding: 28px;
+    }
+
+  }
+
+  
+

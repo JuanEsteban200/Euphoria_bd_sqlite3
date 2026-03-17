@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function() {
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons&text=${a.toString()}" rel="stylesheet">
     <style>
         :root {
-            --asw-bg-light: #ffffff;
+           --asw-bg-light: #ffffff;
             --asw-text-light: #333333;
             --asw-card-light: #ecf3ff;
             --asw-header-light: #161719;

@@ -53,19 +53,19 @@
 
                 <div class="modal-body p-0 pdf-body">
                     <iframe
-                        src="{% static 'manual/Manual_Cliente_Euphoria.pdf' %}"
+                        src="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
                         class="pdf-frame"
                         loading="lazy">
                     </iframe>
                 </div>
 
                 <div class="modal-footer pdf-footer">
-                    <a href="{% static 'manual/Manual_Cliente_Euphoria.pdf' %}"
+                    <a href="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
                        target="_blank"
                        class="btn btn-primary">
                         <i class="fas fa-expand me-1"></i> Abrir en pantalla completa
                     </a>
-                    <a href="{% static 'manual/Manual_Cliente_Euphoria.pdf' %}"
+                    <a href="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
                        download
                        class="btn btn-secondary">
                         <i class="fas fa-download me-1"></i> Descargar PDF
@@ -80,17 +80,16 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 
-    <script>
-    // Garantizar que el botón esté visible después de que todo cargue
+   <script>
     document.addEventListener('DOMContentLoaded', function () {
         const btn = document.querySelector('button.btn-manual-flotante');
         if (btn) {
             btn.style.cssText +=
-                'position:fixed!important;bottom:30px!important;right:30px!important;' +
-                'z-index:99999!important;display:flex!important;visibility:visible!important;opacity:1!important;';
+                'z-index:99999!important;display:flex!important;' +
+                'visibility:visible!important;opacity:1!important;';
         }
     });
-    </script>
+</script>
 
 </body>
 </html>

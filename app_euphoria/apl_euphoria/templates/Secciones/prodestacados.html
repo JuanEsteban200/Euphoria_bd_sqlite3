@@ -91,7 +91,7 @@
                 <div class="product-image">
                     <a href="{% url 'producto_detalle_page' producto.id_producto %}">
                     {% if producto.imagen %}
-                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
                     {% else %}
                         <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
                     {% endif %}
@@ -539,31 +539,44 @@
         justify-content: space-between;
         padding: 0 16px 16px;
     }
-
+    
     /* Botón carrito circular */
-    .btn-add-cart {
-        flex: 1;
-        padding: 12px 20px;
-        border: none;
-        background: #A66DD4FF;
-        border-radius: 8px;
-        font-size: 0.95em;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        text-decoration: none;
-    }
+  /* Estilos base para el botón */
+.btn-add-cart {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    background: #A66DD4FF;
+    border-radius: 8px;
+    font-size: 0.95em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    color: white;  /* Texto blanco */
+}
 
-    .btn-added {
-        background: #006e26;
-        color: #fff;
-        cursor: default;
-        pointer-events: none;
-    }
+/* Hover - SOLO cambia el fondo, el texto SIGUE BLANCO */
+.btn-add-cart:hover:not(:disabled):not(.btn-out-stock):not(.btn-added) {
+    background: #8a4fc9;  /* Fondo más oscuro */
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(166, 109, 212, 0.4);
+    color: white;  /* ✅ FORZAMOS que el texto SIGA siendo blanco */
+}
+     
+
+    /* Estado: producto agregado al carrito */
+    .btn-add-cart.btn-added {
+    background: #22a122 !important;
+    color: #ffffff !important;
+    border: none;
+    cursor: default;
+    pointer-events: none;
+}
 
     /* Corregir selector: sin espacio (misma etiqueta) y cubrir estado disabled.
        Colocar estas reglas después de .btn-add-cart para que sobreescriban correctamente. */
@@ -688,6 +701,11 @@
         }
     }
 
+    .messages-container{
+        top: 95px;
+        right: 8px;
+
+    }
 
     /* Para pantallas normales (1400px o menos): 4 columnas */
     @media (max-width: 1400px) {

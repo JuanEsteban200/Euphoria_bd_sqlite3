@@ -1,4 +1,4 @@
-﻿"""
+"""
 forms.py - Archivo de compatibilidad / re-exportacion.
 Los formularios han sido separados en sus modulos correspondientes dentro de Views/.
 Este archivo re-exporta todo para mantener compatibilidad con importaciones existentes.

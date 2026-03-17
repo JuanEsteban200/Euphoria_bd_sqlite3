@@ -2,8 +2,101 @@
 {% load static %}
 
 {% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  .container {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    max-width: 660px;
+    padding: 0 16px;
+  }
+
+  .container h2 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-align: center;
+    color: #7c3aed;
+  }
+
+  .container h2 span {
+    font-size: 1.8rem;
+    font-weight: 600;
+    text-align: center;
+    color: #000000;
+  }
+
+  .container p {
+    background-color: rgba(184, 143, 255, 0.4);
+    text-align: center;
+    padding: 10px 0;
+    color: black;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .container .alert {
+    text-align: center;
+  }
+
+  .container .form-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #7c3aed;
+  }
+
+  .container .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+  }
+
+  /* Botones en fila flexible */
+  .btn-group-responsive {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Tablet */
+  @media (max-width: 768px) {
+    .container {
+      max-width: 100%;
+    }
+
+    .container h2,
+    .container h2 span {
+      font-size: 1.4rem;
+    }
+  }
+
+  /* Móvil */
+  @media (max-width: 540px) {
+    .container h2,
+    .container h2 span {
+      font-size: 1.15rem;
+    }
+
+    .container p {
+      font-size: 0.875rem;
+    }
+
+    .container .form-label {
+      font-size: 0.8rem;
+    }
+
+    .btn-group-responsive .btn {
+      width: 100%;
+      text-align: center;
+      justify-content: center;
+    }
+  }
+</style>
+
 <div class="container mt-4">
-  <h2>Editar usuario: {{ user_obj.username }}</h2>
+  <h2>Editar usuario: <span>{{ user_obj.username }}</span></h2>
 
   <p>Perfil: <strong>{{ profile }}</strong></p>
 
@@ -29,10 +122,13 @@
       {{ form.password.errors }}
     </div>
 
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a class="btn btn-secondary" href="{% url 'apl_euphoria:usuarios_lista' %}">Volver</a>
-    <a class="btn btn-warning" href="{% url 'apl_euphoria:usuario_reset_password' user_obj.pk %}">Restablecer contraseña (auto)</a>
-    <a class="btn btn-danger" href="{% url 'apl_euphoria:usuario_eliminar' user_obj.pk %}">Eliminar</a>
+    <div class="btn-group-responsive">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a class="btn btn-secondary" href="{% url 'apl_euphoria:usuarios_lista' %}">Volver</a>
+      <a class="btn btn-warning" href="{% url 'apl_euphoria:usuario_reset_password' user_obj.pk %}">Generar contraseña temporal</a>
+      <a class="btn btn-danger" href="{% url 'apl_euphoria:usuario_eliminar' user_obj.pk %}">Eliminar</a>
+    </div>
   </form>
 </div>
+
 {% endblock %}

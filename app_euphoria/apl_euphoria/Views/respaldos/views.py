@@ -976,7 +976,3 @@ def historial_restauraciones(request):
     }
 
     return render(request, 'Respaldosbk/historial_restauraciones.html', context)
-
-
-
-

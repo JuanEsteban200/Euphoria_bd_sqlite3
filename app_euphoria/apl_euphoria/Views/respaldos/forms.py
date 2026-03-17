@@ -105,4 +105,3 @@ class RestaurarRespaldoForm(forms.Form):
         if confirmacion != 'CONFIRMAR':
             raise forms.ValidationError('Debe escribir exactamente "CONFIRMAR" para confirmar la restauración')
         return confirmacion
-

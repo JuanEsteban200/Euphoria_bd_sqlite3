@@ -86,9 +86,11 @@ class VentaForm(forms.ModelForm):
         fecha = self.cleaned_data.get('fecha')
         if not fecha:
             raise forms.ValidationError("La fecha es obligatoria.")
-        hoy = timezone.localtime(timezone.now()).date()
-        if fecha < hoy:
-            raise forms.ValidationError("La fecha de la venta no puede ser en el pasado.")
+
+        if not self.instance.pk:
+            hoy = timezone.localtime(timezone.now()).date()
+            if fecha < hoy:
+                raise forms.ValidationError("La fecha de la venta no puede ser en el pasado.")
         return fecha
 
     def clean(self):
@@ -134,4 +136,3 @@ class VentaForm(forms.ModelForm):
 DetalleVentaFormSet = forms.inlineformset_factory(
     Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True
 )
-

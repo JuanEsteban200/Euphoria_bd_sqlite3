@@ -1,5 +1,4 @@
 {% load static %}
-<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -8,9 +7,128 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{% static 'Css-Pagina/detallespro.css' %}">
+    <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
 
+    <style>
+        /* ── Ocultar flechas nativas del input number ── */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* ── Botón agregar carrito tarjetas relacionadas ── */
+        .btn-agregar-rel {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: #a66dd4ff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+        }
+        .btn-agregar-rel:hover {
+            background: rgb(136, 83, 180);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+            color: white;
+        }
+        .btn-agregar-rel:active { transform: translateY(0); }
+        .btn-agregar-rel.btn-added {
+            background: #16a34a !important;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+            transform: none;
+            color: white !important;
+        }
+        .btn-agotado-rel {
+            background: #e5e7eb !important;
+            color: #9ca3af !important;
+            cursor: not-allowed !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        /* ══════════════════════════════════════
+           ALERTAS - Diseño píldora verde menta
+           ══════════════════════════════════════ */
+        .messages-container {
+            position: fixed;
+            top: 95px !important;
+            right: 8px !important;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            max-width: 380px;
+        }
+
+        .msg {
+            background: #c8f5d8;
+            color: #1a5e35;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s ease-out;
+            border: none;
+        }
+
+        .msg-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            background: #22c55e;
+            border-radius: 50%;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .msg.error {
+            background: #fde8e8;
+            color: #7f1d1d;
+        }
+        .msg.error .msg-icon {
+            background: #ef4444;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(110%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0);    opacity: 1; }
+            to   { transform: translateX(110%); opacity: 0; }
+        }
+        .msg.ocultar {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+    </style>
 </head>
 <body>
+{% include 'Secciones/headerpag.html' %}
+
 {% csrf_token %}
 <div class="detalle-container">
     <div class="header-detalle">
@@ -31,7 +149,6 @@
                     </div>
                 {% endfor %}
 
-                <!-- Controles del carrusel -->
                 {% if imagenes|length > 1 %}
                     <button class="carousel-nav prev" onclick="cambiarSlide(-1)">
                         <i class="bi bi-chevron-left"></i>
@@ -39,8 +156,6 @@
                     <button class="carousel-nav next" onclick="cambiarSlide(1)">
                         <i class="bi bi-chevron-right"></i>
                     </button>
-
-                    <!-- Indicadores -->
                     <div class="carousel-indicators">
                         {% for imagen in imagenes %}
                             <span class="indicator {% if forloop.first %}active{% endif %}"
@@ -114,7 +229,7 @@
         </div>
     </div>
 
-    <!-- Sección de Productos Relacionados por Marca -->
+    <!-- Productos Relacionados -->
     {% if productos_relacionados %}
         <div class="productos-relacionados-section">
             <h2 class="relacionados-title">
@@ -126,7 +241,7 @@
                 </button>
                 <div class="relacionados-wrapper" id="relacionadosWrapper">
                     {% for prod in productos_relacionados %}
-                        <div class="product-card-relacionado">
+                        <div class="product-card-relacionado" data-href="{% url 'producto_detalle_page' prod.id_producto %}" style="cursor:pointer;">
                             <div class="product-image-relacionado">
                                 {% if prod.imagen %}
                                     <img src="{{ prod.imagen.url }}" alt="{{ prod.nombre }}">
@@ -153,18 +268,14 @@
                                 </p>
                             </div>
                             <div class="product-actions-relacionado">
-                                <a href="{% url 'producto_detalle_page' prod.id_producto %}"
-                                   class="btn-modal-relacionado">
-                                    <i class="bi bi-eye"></i> Ver Detalles
-                                </a>
                                 {% if prod.cantidades > 0 %}
-                                    <button class="btn-add-relacionado"
-                                            onclick="agregarAlCarritoDirecto({{ prod.id_producto }})">
-                                        <i class="bi bi-cart-plus"></i>
+                                    <button class="btn-agregar-rel"
+                                            onclick="event.stopPropagation(); agregarAlCarritoDirecto({{ prod.id_producto }}, this)">
+                                        <i class="bi bi-cart-check-fill"></i> Agregar al Carrito
                                     </button>
                                 {% else %}
-                                    <button class="btn-add-relacionado" disabled>
-                                        <i class="bi bi-x-circle"></i>
+                                    <button class="btn-agregar-rel btn-agotado-rel" disabled>
+                                        <i class="bi bi-x-circle"></i> Agotado
                                     </button>
                                 {% endif %}
                             </div>
@@ -180,70 +291,38 @@
 </div>
 
 <script>
-    // Variables del producto
     const productoId = {{ producto.id_producto }};
     const stockDisponible = {{ producto.cantidades }};
 
-    // Variables del carrusel
     let slideActual = 0;
     const slides = document.querySelectorAll('.carousel-slide');
     const indicators = document.querySelectorAll('.indicator');
     const totalSlides = slides.length;
     let intervaloAutomatico;
 
-    // ===== FUNCIONES DEL CARRUSEL =====
     function mostrarSlide(n) {
         if (totalSlides === 0) return;
-
-        // Asegurar que n esté en el rango correcto
-        if (n >= totalSlides) {
-            slideActual = 0;
-        } else if (n < 0) {
-            slideActual = totalSlides - 1;
-        } else {
-            slideActual = n;
-        }
-
-        // Ocultar todos los slides
-        slides.forEach(slide => {
-            slide.classList.remove('active');
-        });
-
-        // Desactivar todos los indicadores
-        indicators.forEach(indicator => {
-            indicator.classList.remove('active');
-        });
-
-        // Mostrar el slide actual
+        if (n >= totalSlides) slideActual = 0;
+        else if (n < 0) slideActual = totalSlides - 1;
+        else slideActual = n;
+        slides.forEach(s => s.classList.remove('active'));
+        indicators.forEach(i => i.classList.remove('active'));
         slides[slideActual].classList.add('active');
-
-        // Activar el indicador correspondiente
-        if (indicators[slideActual]) {
-            indicators[slideActual].classList.add('active');
-        }
+        if (indicators[slideActual]) indicators[slideActual].classList.add('active');
     }
 
     function cambiarSlide(direccion) {
-        // Reiniciar el intervalo automático
         reiniciarAutomatico();
         mostrarSlide(slideActual + direccion);
     }
 
     function irASlide(n) {
-        // Reiniciar el intervalo automático
         reiniciarAutomatico();
         mostrarSlide(n);
     }
 
-    function siguienteSlideAutomatico() {
-        mostrarSlide(slideActual + 1);
-    }
-
     function iniciarAutomatico() {
-        if (totalSlides > 1) {
-            // Cambiar slide cada 3 segundos
-            intervaloAutomatico = setInterval(siguienteSlideAutomatico, 3000);
-        }
+        if (totalSlides > 1) intervaloAutomatico = setInterval(() => mostrarSlide(slideActual + 1), 3000);
     }
 
     function reiniciarAutomatico() {
@@ -251,482 +330,175 @@
         iniciarAutomatico();
     }
 
-    // ===== FUNCIONES DE CANTIDAD Y CARRITO =====
     function cambiarCantidad(valor) {
-        const inputCantidad = document.getElementById('cantidadProducto');
+        const input = document.getElementById('cantidadProducto');
         const btnDisminuir = document.getElementById('btnDisminuir');
         const btnAumentar = document.getElementById('btnAumentar');
-
-        let cantidadActual = parseInt(inputCantidad.value) || 1;
-        let nuevaCantidad = cantidadActual + valor;
-
-        // Validar límites
-        if (nuevaCantidad < 1) {
-            mostrarMensaje('La cantidad mínima es 1', 'error');
-            return;
-        }
-
-        if (nuevaCantidad > stockDisponible) {
-            mostrarMensaje(`Solo hay ${stockDisponible} unidades disponibles`, 'error');
-            return;
-        }
-
-        // Actualizar cantidad
-        inputCantidad.value = nuevaCantidad;
-
-        // Actualizar estado de botones
-        btnDisminuir.disabled = nuevaCantidad <= 1;
-        btnAumentar.disabled = nuevaCantidad >= stockDisponible;
+        let cantidad = parseInt(input.value) || 1;
+        cantidad += valor;
+        if (cantidad < 1) { mostrarMensaje('La cantidad mínima es 1', 'error'); return; }
+        if (cantidad > stockDisponible) { mostrarMensaje(`Solo hay ${stockDisponible} unidades disponibles`, 'error'); return; }
+        input.value = cantidad;
+        btnDisminuir.disabled = cantidad <= 1;
+        btnAumentar.disabled = cantidad >= stockDisponible;
     }
 
     function agregarAlCarritoDetalle() {
         const cantidad = parseInt(document.getElementById('cantidadProducto').value);
-
-        // Validar stock
-        if (stockDisponible <= 0) {
-            mostrarMensaje('Este producto no tiene stock disponible', 'error');
-            return;
-        }
-
-        if (cantidad <= 0 || cantidad > stockDisponible) {
-            mostrarMensaje(`Cantidad inválida. Disponible: ${stockDisponible}`, 'error');
-            return;
-        }
-
-        // Obtener CSRF token
-        const csrftoken = getCookie('csrftoken');
-
-        // Enviar petición AJAX
+        if (stockDisponible <= 0) { mostrarMensaje('Este producto no tiene stock disponible', 'error'); return; }
+        if (cantidad <= 0 || cantidad > stockDisponible) { mostrarMensaje(`Cantidad inválida. Disponible: ${stockDisponible}`, 'error'); return; }
         fetch(`/carrito/agregar/${productoId}/`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': csrftoken
-            },
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': getCookie('csrftoken') },
             body: `cantidad=${cantidad}`
         })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    mostrarMensaje(`✓ ${data.message || 'Producto agregado al carrito'}`, 'exito');
-
-                    // Actualizar contador del carrito si existe
-                    const cartCount = document.querySelector('.cart-count');
-                    if (cartCount) {
-                        cartCount.textContent = data.carrito_count;
-                    }
-
-                    // Reiniciar cantidad a 1
-                    document.getElementById('cantidadProducto').value = 1;
-                } else {
-                    mostrarMensaje(`✗ ${data.message || 'Error al agregar al carrito'}`, 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                mostrarMensaje('✗ Error al conectar con el servidor', 'error');
-            });
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                mostrarMensaje(data.message || '¡Producto agregado al carrito!', 'success');
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) cartCount.textContent = data.carrito_count;
+                if (typeof actualizarCarritoModal === 'function') actualizarCarritoModal();
+                document.getElementById('cantidadProducto').value = 1;
+            } else {
+                mostrarMensaje(data.message || 'Error al agregar al carrito', 'error');
+            }
+        })
+        .catch(() => mostrarMensaje('Error al conectar con el servidor', 'error'));
     }
 
-    function mostrarMensaje(texto, tipo) {
-        // Crear elemento de mensaje
-        const mensaje = document.createElement('div');
-        mensaje.className = `mensaje-notificacion mensaje-${tipo}`;
-        mensaje.textContent = texto;
+    // ══════════════════════════════════════════════
+    // FUNCIÓN MOSTRAR MENSAJE - Diseño píldora verde
+    // ══════════════════════════════════════════════
+    function mostrarMensaje(mensaje, tipo) {
+        const mensajeDiv = document.createElement('div');
+        mensajeDiv.className = `msg${tipo === 'error' ? ' error' : ''}`;
 
-        // Agregar al DOM
-        document.body.appendChild(mensaje);
+        // Ícono circular
+        const icono = document.createElement('span');
+        icono.className = 'msg-icon';
+        icono.innerHTML = tipo === 'error' ? '✕' : '✓';
 
-        // Eliminar después de 3 segundos
+        // Texto
+        const texto = document.createElement('span');
+        texto.textContent = mensaje;
+
+        mensajeDiv.appendChild(icono);
+        mensajeDiv.appendChild(texto);
+
+        let container = document.querySelector('.messages-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'messages-container';
+            document.body.appendChild(container);
+        }
+
+        container.appendChild(mensajeDiv);
+
+        // Auto-eliminar con animación después de 3 segundos
         setTimeout(() => {
-            mensaje.style.animation = 'slideIn 0.3s ease-out reverse';
-            setTimeout(() => mensaje.remove(), 300);
+            if (mensajeDiv.parentNode) {
+                mensajeDiv.classList.add('ocultar');
+                setTimeout(() => mensajeDiv.remove(), 300);
+            }
         }, 3000);
     }
 
     function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
+        let val = null;
+        if (document.cookie) {
+            document.cookie.split(';').forEach(c => {
+                c = c.trim();
+                if (c.startsWith(name + '=')) val = decodeURIComponent(c.substring(name.length + 1));
+            });
         }
-        return cookieValue;
+        return val;
     }
 
-    // ===== INICIALIZACIÓN =====
-    document.addEventListener('DOMContentLoaded', function () {
-        // Iniciar carrusel automático
-        iniciarAutomatico();
-
-        // Configurar eventos del carrusel
-        const carouselContainer = document.querySelector('.carousel-container');
-        if (carouselContainer) {
-            carouselContainer.addEventListener('mouseenter', function () {
-                clearInterval(intervaloAutomatico);
-            });
-
-            carouselContainer.addEventListener('mouseleave', function () {
-                iniciarAutomatico();
-            });
+    function scrollRelacionados(direction) {
+        const wrapper = document.getElementById('relacionadosWrapper');
+        const start = wrapper.scrollLeft;
+        const target = start + 320 * direction;
+        const startTime = performance.now();
+        function animate(now) {
+            const p = Math.min((now - startTime) / 500, 1);
+            const ease = p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
+            wrapper.scrollLeft = start + (target - start) * ease;
+            if (p < 1) requestAnimationFrame(animate);
         }
+        requestAnimationFrame(animate);
+    }
 
-        // Configurar estado inicial de botones de cantidad
-        const btnDisminuir = document.getElementById('btnDisminuir');
-        const btnAumentar = document.getElementById('btnAumentar');
-        const cantidadInput = document.getElementById('cantidadProducto');
-
-        if (btnDisminuir && btnAumentar && cantidadInput) {
-            btnDisminuir.disabled = parseInt(cantidadInput.value) <= 1;
-            btnAumentar.disabled = parseInt(cantidadInput.value) >= stockDisponible;
+    function agregarAlCarritoDirecto(prodId, btn) {
+        if (btn) {
+            btn.__orig = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg"></i> Agregado';
+            btn.classList.add('btn-added');
+            btn.disabled = true;
         }
-
-        // Cerrar modal al hacer clic fuera del contenido
-        const modal = document.getElementById('modalProductoRelacionado');
-        if (modal) {
-            modal.addEventListener('click', function (e) {
-                if (e.target === modal) {
-                    cerrarModalRelacionado();
+        fetch(`/carrito/agregar/${prodId}/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': getCookie('csrftoken') },
+            body: 'cantidad=1'
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                mostrarMensaje(data.message || 'Producto agregado al carrito', 'success');
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) cartCount.textContent = data.carrito_count;
+                if (typeof actualizarCarritoModal === 'function') actualizarCarritoModal();
+                setTimeout(() => {
+                    if (btn) {
+                        btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                        btn.classList.remove('btn-added');
+                        btn.disabled = false;
+                    }
+                }, 1800);
+            } else {
+                mostrarMensaje(data.message || 'Error al agregar al carrito', 'error');
+                if (btn) {
+                    btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                    btn.classList.remove('btn-added');
+                    btn.disabled = false;
                 }
-            });
-        }
+            }
+        })
+        .catch(() => {
+            mostrarMensaje('Error al conectar con el servidor', 'error');
+            if (btn) {
+                btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                btn.classList.remove('btn-added');
+                btn.disabled = false;
+            }
+        });
+    }
 
-        // Cerrar modal con tecla ESC
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('modalProductoRelacionado');
-                if (modal && modal.classList.contains('show')) {
-                    cerrarModalRelacionado();
-                }
+    // Tarjetas relacionadas clickeables
+    document.querySelectorAll('.product-card-relacionado[data-href]').forEach(function(card) {
+        card.addEventListener('click', function(e) {
+            if (!e.target.closest('button')) {
+                window.location.href = card.dataset.href;
             }
         });
     });
 
-    // ===== FUNCIONES PRODUCTOS RELACIONADOS =====
-
-    // Scroll horizontal de productos relacionados
-    function scrollRelacionados(direction) {
-        const wrapper = document.getElementById('relacionadosWrapper');
-        const scrollAmount = 320; // ancho de tarjeta + gap
-        const currentScroll = wrapper.scrollLeft;
-        const targetScroll = currentScroll + (scrollAmount * direction);
-
-        // Scroll suave con animación personalizada
-        const startTime = performance.now();
-        const duration = 500; // Duración de la animación en ms
-
-        function animateScroll(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-
-            // Función de easing para suavizar la animación
-            const easeProgress = progress < 0.5
-                ? 4 * progress * progress * progress
-                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-            wrapper.scrollLeft = currentScroll + ((targetScroll - currentScroll) * easeProgress);
-
-            if (progress < 1) {
-                requestAnimationFrame(animateScroll);
-            }
+    document.addEventListener('DOMContentLoaded', function () {
+        iniciarAutomatico();
+        const carousel = document.querySelector('.carousel-container');
+        if (carousel) {
+            carousel.addEventListener('mouseenter', () => clearInterval(intervaloAutomatico));
+            carousel.addEventListener('mouseleave', iniciarAutomatico);
         }
-
-        requestAnimationFrame(animateScroll);
-    }
-
-    // Agregar producto directo al carrito (sin modal)
-    function agregarAlCarritoDirecto(productoId) {
-        const cantidad = 1; // Cantidad por defecto
-
-        // Obtener CSRF token
-        const csrftoken = getCookie('csrftoken');
-
-        // Enviar petición AJAX
-        fetch(`/carrito/agregar/${productoId}/`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': csrftoken
-            },
-            body: `cantidad=${cantidad}`
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    mostrarMensaje(`✓ ${data.message || 'Producto agregado al carrito'}`, 'exito');
-
-                    // Actualizar contador del carrito si existe
-                    const cartCount = document.querySelector('.cart-count');
-                    if (cartCount) {
-                        cartCount.textContent = data.carrito_count;
-                    }
-                } else {
-                    mostrarMensaje(`✗ ${data.message || 'Error al agregar al carrito'}`, 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                mostrarMensaje('✗ Error al conectar con el servidor', 'error');
-            });
-    }
-
-    // Abrir modal de producto relacionado
-    function abrirModalRelacionado(productoId) {
-        const modal = document.getElementById('modalProductoRelacionado');
-        const loader = document.getElementById('modalLoader');
-        const content = document.getElementById('modalBodyContent');
-
-        // Mostrar loader, ocultar contenido
-        loader.style.display = 'flex';
-        content.style.display = 'none';
-
-        // Mostrar modal inmediatamente
-        modal.style.display = 'block';
-        document.body.style.overflow = 'hidden';
-
-        // Aplicar clase show después de un pequeño delay para activar la transición
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                modal.classList.add('show');
-            });
-        });
-
-        // Obtener detalles del producto via AJAX
-        fetch(`/productos/detalle/${productoId}/`)
-            .then(response => {
-                if (!response.ok) throw new Error('Error al cargar producto');
-                return response.json();
-            })
-            .then(data => {
-                // Ocultar loader, mostrar contenido
-                setTimeout(() => {
-                    loader.style.display = 'none';
-                    content.style.display = 'grid';
-
-                    // Llenar datos del modal usando el formato de la respuesta
-                    const imgElement = document.getElementById('modalImagenRel');
-                    imgElement.src = data.imagen_url || '{% static "img-pagina/default-product.png" %}';
-                    imgElement.alt = data.nombre;
-                    imgElement.onerror = function () {
-                        this.src = '{% static "img-pagina/default-product.png" %}';
-                    };
-
-                    // Animación suave al cargar la imagen
-                    imgElement.style.opacity = '0';
-                    imgElement.onload = function () {
-                        this.style.transition = 'opacity 0.3s ease';
-                        this.style.opacity = '1';
-                    };
-
-                    document.getElementById('modalNombreRel').textContent = data.nombre;
-                    document.getElementById('modalMarcaRel').textContent = data.marca;
-                    document.getElementById('modalCategoriaRel').textContent = data.categoria;
-                    document.getElementById('modalPrecioRel').textContent = `$${parseFloat(data.precio).toLocaleString('es-CO')} COP`;
-
-                    // Mostrar stock de forma más visual
-                    const cantidades = parseInt(data.cantidades) || 0;
-                    const stockElement = document.getElementById('modalStockRel');
-
-                    if (cantidades > 5) {
-                        stockElement.innerHTML = `<i class="bi bi-check-circle"></i> ${cantidades} unidades disponibles`;
-                        stockElement.style.background = '#d1fae5';
-                        stockElement.style.color = '#065f46';
-                    } else if (cantidades > 0) {
-                        stockElement.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Solo ${cantidades} unidades`;
-                        stockElement.style.background = '#fef3c7';
-                        stockElement.style.color = '#92400e';
-                    } else {
-                        stockElement.innerHTML = `<i class="bi bi-x-circle"></i> Sin stock`;
-                        stockElement.style.background = '#fee2e2';
-                        stockElement.style.color = '#991b1b';
-                    }
-
-                    document.getElementById('modalDescripcionRel').textContent = data.descripcion || 'Sin descripción disponible';
-
-                    // Configurar datos del modal
-                    modal.dataset.productoId = productoId;
-                    modal.dataset.stock = cantidades;
-
-                    // Configurar enlace de ver detalle completo
-                    document.getElementById('btnVerDetalleRel').href = `/productos/ver/${productoId}/`;
-
-                    // Resetear cantidad
-                    document.getElementById('cantidadInputRel').value = 1;
-
-                    // Mostrar/ocultar botón de agregar según stock
-                    const btnAgregar = document.getElementById('btnAgregarModalRel');
-                    const btnDisminuir = document.getElementById('btnDisminuirRel');
-                    const btnAumentar = document.getElementById('btnAumentarRel');
-
-                    if (cantidades <= 0) {
-                        btnAgregar.disabled = true;
-                        btnAgregar.innerHTML = '<i class="bi bi-x-circle"></i> Sin Stock';
-                        btnAgregar.style.opacity = '0.5';
-                        btnDisminuir.disabled = true;
-                        btnAumentar.disabled = true;
-                    } else {
-                        btnAgregar.disabled = false;
-                        btnAgregar.innerHTML = '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
-                        btnAgregar.style.opacity = '1';
-                        btnDisminuir.disabled = false;
-                        btnAumentar.disabled = false;
-                    }
-                }, 300); // Pequeño delay para mostrar el loader
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                cerrarModalRelacionado();
-                mostrarMensaje('✗ Error al cargar los detalles del producto', 'error');
-            });
-    }
-
-    // Cerrar modal relacionado
-    function cerrarModalRelacionado() {
-        const modal = document.getElementById('modalProductoRelacionado');
-
-        // Agregar clase de cierre para activar la animación de salida
-        modal.classList.add('closing');
-        modal.classList.remove('show');
-
-        // Esperar a que termine la animación antes de ocultar
-        setTimeout(() => {
-            modal.style.display = 'none';
-            modal.classList.remove('closing');
-            document.body.style.overflow = 'auto';
-
-            // Resetear valores
-            document.getElementById('cantidadInputRel').value = 1;
-
-            // Resetear imagen
-            const imgElement = document.getElementById('modalImagenRel');
-            imgElement.style.opacity = '0';
-        }, 400); // Debe coincidir con la duración de la transición CSS
-    }
-
-    // Cambiar cantidad en modal relacionado
-    function cambiarCantidadModalRel(valor) {
-        const modal = document.getElementById('modalProductoRelacionado');
-        const input = document.getElementById('cantidadInputRel');
-        const btnDisminuir = document.getElementById('btnDisminuirRel');
-        const btnAumentar = document.getElementById('btnAumentarRel');
-        const stock = parseInt(modal.dataset.stock) || 0;
-
-        // Si no hay stock, no permitir cambios
-        if (stock <= 0) {
-            mostrarMensaje('Producto sin stock disponible', 'error');
-            return;
-        }
-
-        let cantidad = parseInt(input.value) || 1;
-        cantidad += valor;
-
-        // Validar límite inferior
-        if (cantidad < 1) {
-            cantidad = 1;
-            mostrarMensaje('La cantidad mínima es 1', 'error');
-        }
-
-        // Validar límite superior (stock)
-        if (cantidad > stock) {
-            cantidad = stock;
-            mostrarMensaje(`Solo hay ${stock} unidades disponibles`, 'error');
-        }
-
-        // Actualizar valor
-        input.value = cantidad;
-
-        // Controlar estado de botones según la cantidad actual
-        btnDisminuir.style.opacity = cantidad <= 1 ? '0.5' : '1';
-        btnDisminuir.style.cursor = cantidad <= 1 ? 'not-allowed' : 'pointer';
-
-        btnAumentar.style.opacity = cantidad >= stock ? '0.5' : '1';
-        btnAumentar.style.cursor = cantidad >= stock ? 'not-allowed' : 'pointer';
-    }
-
-    // Agregar al carrito desde modal relacionado
-    function agregarAlCarritoDesdeModalRel() {
-        const modal = document.getElementById('modalProductoRelacionado');
-        const productoId = modal.dataset.productoId;
-        const stock = parseInt(modal.dataset.stock) || 0;
-        const cantidad = parseInt(document.getElementById('cantidadInputRel').value) || 0;
-
-        // Validar que hay stock
-        if (stock <= 0) {
-            mostrarMensaje('Este producto no tiene stock disponible', 'error');
-            return;
-        }
-
-        // Validar cantidad
-        if (cantidad <= 0) {
-            mostrarMensaje('Selecciona una cantidad válida', 'error');
-            return;
-        }
-
-        // Validar que no se exceda el stock
-        if (cantidad > stock) {
-            mostrarMensaje(`Solo hay ${stock} unidades disponibles`, 'error');
-            document.getElementById('cantidadInputRel').value = stock;
-            return;
-        }
-
-        if (productoId) {
-            // Obtener CSRF token
-            const csrftoken = getCookie('csrftoken');
-
-            // Enviar petición AJAX
-            fetch(`/carrito/agregar/${productoId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRFToken': csrftoken
-                },
-                body: `cantidad=${cantidad}`
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        mostrarMensaje(`✓ ${data.message || 'Producto agregado al carrito'}`, 'exito');
-
-                        // Actualizar contador del carrito si existe
-                        const cartCount = document.querySelector('.cart-count');
-                        if (cartCount) {
-                            cartCount.textContent = data.carrito_count;
-                        }
-
-                        cerrarModalRelacionado();
-                    } else {
-                        mostrarMensaje(`✗ ${data.message || 'Error al agregar al carrito'}`, 'error');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    mostrarMensaje('✗ Error al conectar con el servidor', 'error');
-                });
-        }
-    }
-
-    // Cerrar modal al hacer clic fuera de él
-    window.onclick = function (event) {
-        const modal = document.getElementById('modalProductoRelacionado');
-        if (event.target === modal) {
-            cerrarModalRelacionado();
-        }
-    }
-
-    // Cerrar modal con tecla Escape
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            cerrarModalRelacionado();
+        const btnDisminuir = document.getElementById('btnDisminuir');
+        const btnAumentar  = document.getElementById('btnAumentar');
+        const cantInput    = document.getElementById('cantidadProducto');
+        if (btnDisminuir && btnAumentar && cantInput) {
+            btnDisminuir.disabled = parseInt(cantInput.value) <= 1;
+            btnAumentar.disabled  = parseInt(cantInput.value) >= stockDisponible;
         }
     });
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% include 'Secciones/footerpag.html' %}
 </body>
 </html>
-

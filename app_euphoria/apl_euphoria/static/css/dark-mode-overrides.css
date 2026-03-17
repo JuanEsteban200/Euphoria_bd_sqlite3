@@ -1,7 +1,3 @@
-/* ================================================================
-   CORRECCIÓN CRÍTICA PARA MODALES Y SELECTS EN MODO OSCURO
-   ================================================================ */
-
 /*1. MODALES VISIBLES Y CON BUEN CONTRASTE*/
 
 /* Contenedor principal del modal */
@@ -324,12 +320,24 @@ html.dark-mode body.dark-mode .btn.btn-limpiar-antiguos.btn-responsive,
 /*Badges de cantidades de productos*/
 html.dark-mode body.dark-mode .badge.bg-success,
 .dark-mode .badge.bg-success {
-    background-color: #198754 !important; /* Pie del panel */
+    background-color: #198754 !important; 
+
+}
+/*Badges de estado categorias-marcas*/
+html.dark-mode body.dark-mode .badge.badge-success,
+.dark-mode .badge.badge-success {
+    background-color: #198754 !important; 
+}
+
+/*Badges de productos categorias-marcas*/
+html.dark-mode body.dark-mode .badge.badge-info,
+.dark-mode .badge.badge.badge-info {
+    background-color: #286eb0 !important; 
 }
 
 html.dark-mode body.dark-mode .badge.bg-warning.text-dark,
 .dark-mode .badge.bg-warning.text-dark {
-    background-color: #d2a51d !important; /* Pie del panel */
+    background-color: #d2a51d !important; 
 }
 
 html.dark-mode body.dark-mode .badge.bg-danger,
@@ -362,13 +370,26 @@ background-color: rgb(218, 168, 32) !important;
 /* Badge de productos mas vendidos*/
 html.dark-mode body.dark-mode.badge-vendido,
 .dark-mode .badge-vendido{
-border:solid 1px #fff !important;
-
+border:solid 2px #fff !important;
 }
-/* Badge de productos mas vendidos*/
+
+/* Chat bot*/
 html.dark-mode body.dark-mode .eup-msg.eup-bot,
 .dark-mode .eup-msg.eup-bot{
-border:solid 1px #fff !important;
+border:solid 1px #7c3aed !important;
+}
+
+/* Bordes mensage chat bot*/
+html.dark-mode body.dark-mode .eup-chip,
+.dark-mode .eup-chip{
+border:solid 2px #6f42c1 !important;
+}
+
+/* Badge numero notificaciones*/
+ html.dark-mode body.dark-mode #notificationBadge.nh-badge,
+.dark-mode #notificationBadge.nh-badge{
+    background-color: #e61212 !important; /* Encabezado oscuro */
+    border: 1px solid #fff !important;
 }
 
 /* Header chat bot*/
@@ -778,18 +799,12 @@ html.dark-mode body.dark-mode .modal .btn i,
 /* === 11. OVERLAY/BACKDROP DEL MODAL === */
 html.dark-mode body.dark-mode .modal-backdrop,
 .dark-mode .modal-backdrop {
-    /* En modo oscuro queremos BLOQUEAR interacción pero SIN oscurecer visualmente
-       el contenido de fondo. Por eso el backdrop se deja TRANSPARENTE aunque
-       siga presente para prevenir clicks detrás del modal. */
     background-color: transparent !important;
 }
 
-/* Mantener el backdrop presente (bloqueo de clicks) pero sin opacidad ni color
-   que oscurezca la página. No tocamos pointer-events para que siga evitando
-   clicks accidentales debajo del modal. */
 html.dark-mode body.dark-mode .modal-backdrop.show,
 .dark-mode .modal-backdrop.show {
-    opacity: 1 !important; /* opacidad 1 con color transparente = sin oscurecer */
+    opacity: 1 !important; 
 }
 
 /* SweetAlert2: evitar que la capa de fondo oscurezca en modo oscuro */
@@ -799,8 +814,6 @@ html.dark-mode .swal2-container,
 .dark-mode .swal2-container {
   background-color: rgba(34, 35, 34, 0.15) !important;
 }
-
-
 
 /* === 12. ALERTAS DENTRO DE MODALES === */
 html.dark-mode body.dark-mode .modal .alert,
@@ -1236,11 +1249,6 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
     }
 }
 
-    /* ===== SweetAlert2: estilo correcto del icono de éxito (usar el elemento nativo) =====
-       - Eliminamos la estrategia de pseudo-elemento para evitar problemas de posicionamiento.
-       - Cubrimos tanto versiones que usan DIVs/lines como las que usan SVG.
-    */
-
     /* Popup general (borde y fondo coherente con resto de modales) */
     html.dark-mode .swal2-popup {
         border: 1px solid rgba(255,255,255,0.95) !important;
@@ -1277,10 +1285,6 @@ html.dark-mode body.dark-mode .chartjs-tooltip,
         fill: none !important;
         opacity: 1 !important;
     }
-
-    /* No anulamos las transformaciones nativas de SweetAlert2: permitimos que la librería
-       rote y posicione las líneas para formar el chulito correctamente. Solo forzamos
-       visibilidad y colores apropiados en modo oscuro. */
 
     html.dark-mode .swal2-icon.swal2-success {
         display: inline-block !important;
@@ -1431,11 +1435,6 @@ html.dark-mode body.dark-mode .chart-card-bar{
     border-radius: 12px !important;
 }
 
-/* ================================================================
-   ESTANDARIZACIÓN DE BORDES EN MODO OSCURO (Dec 10, 2025)
-   Todos los elementos usan rgba(255,255,255,0.12) para consistencia
-   ================================================================ */
-
 /* Cards estándar */
 html.dark-mode body.dark-mode .card,
 .dark-mode .card {
@@ -1573,21 +1572,6 @@ html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
 }
 
 
-
-    
-/* ================================================================
-   FIN DE CORRECCIONES
-   ================================================================ */
-
-/* ================================================================
-   CHATBOTS IA — NEUTRALIZAR REGLAS GLOBALES DE DARK-MODE
-   customs.css aplica globalmente:
-     .dark-mode i/.fas/.fa  → color:#b0b0ff   (colorea el logo)
-     .dark-mode .btn        → background-color:#ebedf1; filter:brightness(.9)
-                              (fondo gris + bordeado en botón flotante y header)
-   Se neutralizan con selectores de máxima especificidad (html + body + id).
-   ================================================================ */
-
 /* ── 1. BOTÓN FLOTANTE — gradiente propio, sin filtros ni bordes ── */
 html.dark-mode body.dark-mode #eup-launcher,
 html.dark-mode #eup-launcher,
@@ -1607,6 +1591,7 @@ body.dark-mode #evd-launcher {
     outline: none !important;
     box-shadow: 0 4px 15px rgba(224,123,0,.55) !important;
 }
+
 html.dark-mode #eup-launcher:focus, html.dark-mode #eup-launcher:focus-visible,
 body.dark-mode  #eup-launcher:focus, body.dark-mode  #eup-launcher:focus-visible {
     outline: none !important;
@@ -1807,4 +1792,8 @@ html.dark-mode body.dark-mode .form-select.auto-submit,
   background-color: #19191a !important;
   color: #ffffff !important;
 }
+
+/* ================================================================
+   FIN 
+================================================================ */
 
