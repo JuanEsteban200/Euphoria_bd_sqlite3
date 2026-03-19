@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+import re
 
 
 class UserAdminForm(forms.Form):
@@ -32,4 +33,27 @@ class UserAdminForm(forms.Form):
         if qs.exists():
             raise forms.ValidationError('Este correo ya está en uso por otro usuario.')
         return email
+
+    def clean_password(self):
+        password = self.cleaned_data.get('password')
+
+        # Mantener contraseña opcional al editar: solo validar si el usuario escribe una nueva.
+        if not password:
+            return password
+
+        errores = []
+
+        if len(password) < 8:
+            errores.append('Debe tener al menos 8 caracteres.')
+
+        if not re.search(r'[A-Z]', password):
+            errores.append('Debe incluir al menos una letra mayuscula.')
+
+        if not re.search(r'\d', password):
+            errores.append('Debe incluir al menos un numero.')
+
+        if errores:
+            raise forms.ValidationError(errores)
+
+        return password
 

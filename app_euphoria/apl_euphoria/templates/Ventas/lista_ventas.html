@@ -1,6 +1,5 @@
 {% extends 'body.html' %}
-{% load static %}
-
+{% load static tz %}
 {% block title %}Lista de Ventas - Euphoria{% endblock %}
 
 {% block extra_head %}
@@ -634,8 +633,7 @@
                                 data-metodo-pago='
                                         {% if item.venta.id_pedido_web %}{{ item.venta.id_pedido_web.get_metodo_pago_display }}{% else %}{{ item.venta.get_metodo_pago_display|default:"Sin método" }}{% endif %}'
                                 data-estado-pago='{% if item.venta.estado_pago == "PA" %}Pagado{% elif item.venta.estado_pago == "CA" %}Cancelado{% else %}Pendiente{% endif %}'
-                                data-fecha='{{ item.venta.fecha|date:"d/m/Y" }}'
-                                data-total='${{ item.venta.total|floatformat:2 }}'>
+                                data-fecha='{% if item.venta.id_pedido_web %}{{ item.venta.id_pedido_web.fecha_creacion|localtime|date:"d/m/Y" }}{% else %}{{ item.venta.fecha|date:"d/m/Y" }}{% endif %}'                                data-total='${{ item.venta.total|floatformat:2 }}'>
 
                                 <td class="control"></td>
 

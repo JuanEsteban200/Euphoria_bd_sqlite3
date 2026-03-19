@@ -836,7 +836,7 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'codigo_postal': pedido.codigo_postal or '',
             'notas': pedido.notas or '',
             'total': float(total),
-            'fecha_creacion': pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
+            'fecha_creacion': timezone.localtime(pedido.fecha_creacion).strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
             'metodo_pago': pedido.metodo_pago,
             'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (pedido.metodo_pago or ''),
             'estado_pago': pedido.estado_pago,

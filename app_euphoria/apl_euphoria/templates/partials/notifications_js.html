@@ -189,6 +189,20 @@
       updateBadge();
     }
 
+    function buildNotifTargetUrl(baseUrl, n) {
+      if (!baseUrl || baseUrl === "#") return baseUrl;
+      try {
+        var target = new URL(baseUrl, window.location.origin);
+        if (n && n.id) target.searchParams.set("notif_id", n.id);
+        if (n && n.highlight_pk) target.searchParams.set("notif_pk", n.highlight_pk);
+        if (n && n.highlight_model) target.searchParams.set("notif_model", n.highlight_model);
+        target.searchParams.set("from_notif", "1");
+        return target.toString();
+      } catch (e) {
+        return baseUrl;
+      }
+    }
+
     function buildItem(n) {
       var el = document.createElement("a");
       el.className = "nh-item" + (n.read ? "" : " unread");
@@ -214,71 +228,39 @@
         "</div>" +
         '<div class="nh-item-feedback"></div>';
 
-      // Modificar el manejador de clic para mejor manejo de redirección
       el.addEventListener("click", function (e) {
-        // Si el clic fue en un botón de acción, no hacer nada
         if (e.target.closest("[data-action]")) return;
-        
+
         e.preventDefault();
-        
+
         var id = parseInt(el.dataset.id, 10);
-        var href = el.href;
         var notification = allNotifs.find(function(x) { return x.id === id; });
-        
-        console.log("Clic en notificación:", id, "URL:", href, "Read:", notification?.read);
-        
-        // Función para navegar después de marcar como leída
+        var targetUrl = buildNotifTargetUrl(el.href, notification);
+
         function navigateToTarget() {
-          if (href && href !== "#" && href !== window.location.href) {
-            console.log("Navegando a:", href);
-            
-            // Verificar si la URL tiene fragmento (#) para scroll
-            if (href.includes('#')) {
-              // Si estamos en la misma página base, hacer scroll suave
-              var baseUrl = href.split('#')[0];
-              var fragment = href.split('#')[1];
-              
-              if (baseUrl === window.location.href.split('#')[0]) {
-                // Misma página, solo hacer scroll
-                var targetElement = document.getElementById(fragment);
-                if (targetElement) {
-                  targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  // Resaltar el elemento
-                  targetElement.style.transition = 'background-color 0.5s';
-                  targetElement.style.backgroundColor = '#fff3cd';
-                  setTimeout(function() {
-                    targetElement.style.backgroundColor = '';
-                  }, 2000);
-                } else {
-                  console.warn("Elemento no encontrado:", fragment);
-                }
-              } else {
-                // Diferente página, navegar normalmente
-                window.location.href = href;
-              }
-            } else {
-              // URL sin fragmento, navegar directamente
-              window.location.href = href;
-            }
+          if (targetUrl && targetUrl !== "#") {
+            window.location.href = targetUrl;
           }
         }
 
-        // Marcar como leída si no lo está
-        if (!notification?.read && urlMarkOneTpl) {
-          var url = urlMarkOneTpl.replace(/\/0\/?$/, "/" + id + "/");
-          postJSON(url)
-            .then(function (data) {
-              console.log("Notificación marcada como leída:", data);
-              markItemRead(el, id);
-            })
-            .catch(function (error) {
-              console.error("Error marcando como leída:", error);
-            })
-            .finally(function () {
-              navigateToTarget();
-            });
+        if (!notification || !notification.read) {
+          if (urlMarkOneTpl) {
+            var url = urlMarkOneTpl.replace(/\/0\/?$/, "/" + id + "/");
+            postJSON(url)
+              .then(function (data) {
+                if (notification) notification.read = true;
+                markItemRead(el, id);
+              })
+              .catch(function (error) {
+                console.error("Error marcando como leída:", error);
+              })
+              .finally(function () {
+                navigateToTarget();
+              });
+          } else {
+            navigateToTarget();
+          }
         } else {
-          // Si ya está leída, navegar directamente
           navigateToTarget();
         }
       });
