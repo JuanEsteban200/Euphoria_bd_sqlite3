@@ -554,6 +554,20 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
 
         return context
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Si el pedido ya está pagado, hacer el campo estado_pago no requerido
+        # y forzar su valor al valor actual
+        if getattr(self.object, 'estado_pago', None) == 'pagado':
+            if 'estado_pago' in form.fields:
+                form.fields['estado_pago'].required = False
+                form.initial['estado_pago'] = 'pagado'
+                # Si viene en POST sin estado_pago, inyectarlo
+                if self.request.method == 'POST' and 'estado_pago' not in self.request.POST:
+                    form.data = form.data.copy()
+                    form.data['estado_pago'] = 'pagado'
+        return form
+
     def form_valid(self, form):
         try:
             with transaction.atomic():
@@ -836,7 +850,7 @@ class PedidoJSONView(LoginRequiredMixin, View):
             'codigo_postal': pedido.codigo_postal or '',
             'notas': pedido.notas or '',
             'total': float(total),
-            'fecha_creacion': pedido.fecha_creacion.strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
+            'fecha_creacion': timezone.localtime(pedido.fecha_creacion).strftime('%d/%m/%Y %H:%M') if pedido.fecha_creacion else '',
             'metodo_pago': pedido.metodo_pago,
             'metodo_pago_display': pedido.get_metodo_pago_display() if hasattr(pedido, 'get_metodo_pago_display') else (pedido.metodo_pago or ''),
             'estado_pago': pedido.estado_pago,

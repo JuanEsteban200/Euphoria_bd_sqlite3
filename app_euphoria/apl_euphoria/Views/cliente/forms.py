@@ -30,14 +30,16 @@ class ClienteForm(forms.ModelForm):
             'numero_documento': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Número de documento (solo números)',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
             'numero_telefono': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Número de teléfono (solo números)',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
         }
 
@@ -133,14 +135,16 @@ class ClienteExtraForm(forms.ModelForm):
             'numero_documento': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Número de documento (solo números)',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
             'numero_telefono': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Número de teléfono (solo números)',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
         }
 

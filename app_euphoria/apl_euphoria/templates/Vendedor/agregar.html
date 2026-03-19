@@ -81,4 +81,27 @@
   });
 </script>
 
+<script>
+  // Numeric UX (Vendedor): permitir borrar SIEMPRE; filtrar solo en "input"
+  document.addEventListener('DOMContentLoaded', () => {
+    const numericSelector = [
+      'input[data-numeric="1"]',                 // preferido (desde forms.py)
+      'input[inputmode="numeric"]',              // fallback
+      'input[name="numero_documento"]',
+      'input[name="telefono"]'
+    ].join(',');
+
+    document.querySelectorAll(numericSelector).forEach((el) => {
+      el.addEventListener('input', () => {
+        // Mantén vacío si el usuario borra todo
+        if (el.value === '') return;
+
+        // Deja solo dígitos (sin bloquear teclas)
+        const onlyDigits = el.value.replace(/\D+/g, '');
+        if (el.value !== onlyDigits) el.value = onlyDigits;
+      });
+    });
+  });
+</script>
+
 {% endblock %}

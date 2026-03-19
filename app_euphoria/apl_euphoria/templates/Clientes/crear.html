@@ -97,4 +97,34 @@
     });
   });
 </script>
+
+<script>
+  // Numeric UX: no bloquear borrado; filtrar no-dígitos al tipear/pegar
+  document.addEventListener('DOMContentLoaded', () => {
+    const isControlKey = (e) => {
+      const k = e.key;
+      return (
+        k === 'Backspace' || k === 'Delete' ||
+        k === 'ArrowLeft' || k === 'ArrowRight' ||
+        k === 'Tab' || k === 'Home' || k === 'End' ||
+        k === 'Enter'
+      );
+    };
+
+    document.querySelectorAll('input[data-numeric="1"]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return;         // copiar/pegar/seleccionar todo
+        if (isControlKey(e)) return;                // siempre permitir borrar/navegar
+        if (/^\d$/.test(e.key)) return;             // permitir dígitos
+        e.preventDefault();                         // bloquear lo demás
+      });
+
+      el.addEventListener('input', () => {
+        const v = el.value;
+        const onlyDigits = v.replace(/\D+/g, '');
+        if (v !== onlyDigits) el.value = onlyDigits;
+      });
+    });
+  });
+</script>
 {% endblock %}

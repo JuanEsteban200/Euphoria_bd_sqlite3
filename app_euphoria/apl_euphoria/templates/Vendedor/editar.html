@@ -68,4 +68,24 @@
   });
 </script>
 
+<script>
+  // Numeric UX (Vendedor): permitir borrar SIEMPRE; filtrar solo en "input"
+  document.addEventListener('DOMContentLoaded', () => {
+    const numericSelector = [
+      'input[data-numeric="1"]',
+      'input[inputmode="numeric"]',
+      'input[name="numero_documento"]',
+      'input[name="telefono"]'
+    ].join(',');
+
+    document.querySelectorAll(numericSelector).forEach((el) => {
+      el.addEventListener('input', () => {
+        if (el.value === '') return;
+        const onlyDigits = el.value.replace(/\D+/g, '');
+        if (el.value !== onlyDigits) el.value = onlyDigits;
+      });
+    });
+  });
+</script>
+
 {% endblock %}

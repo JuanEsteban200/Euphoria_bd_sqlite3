@@ -79,66 +79,33 @@
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Formulario administrador cargado');
+  // Numeric UX: no bloquear borrado; filtrar no-dígitos al tipear/pegar
+  document.addEventListener('DOMContentLoaded', () => {
+    const isControlKey = (e) => {
+      const k = e.key;
+      return (
+        k === 'Backspace' || k === 'Delete' ||
+        k === 'ArrowLeft' || k === 'ArrowRight' ||
+        k === 'Tab' || k === 'Home' || k === 'End' ||
+        k === 'Enter'
+      );
+    };
 
-        // 1. ASEGURAR QUE TODOS LOS BOTONES FUNCIONEN
-        document.querySelectorAll('button, .btn, input[type="submit"]').forEach(btn => {
-            // Remover cualquier atributo que bloquee
-            btn.removeAttribute('disabled');
-            btn.removeAttribute('readonly');
+    document.querySelectorAll('input[data-numeric="1"]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        if (isControlKey(e)) return;
+        if (/^\d$/.test(e.key)) return;
+        e.preventDefault();
+      });
 
-            // Remover clases problemáticas
-            btn.classList.remove('bg-readonly');
-
-            // Forzar estilos
-            btn.style.pointerEvents = 'auto';
-            btn.style.cursor = 'pointer';
-            btn.style.opacity = '1';
-            btn.style.position = 'relative';
-            btn.style.zIndex = '9999';
-
-            // Debug
-            console.log('Botón preparado:', btn.className);
-        });
-
-        // 2. ESPECÍFICO PARA EL BOTÓN DE GUARDAR
-        const btnGuardar = document.getElementById('btn-guardar-admin');
-        if (btnGuardar) {
-            console.log('Botón guardar administrador encontrado');
-
-            // Añadir evento de clic para debug
-            btnGuardar.addEventListener('click', function(e) {
-                console.log('✅ Botón GUARDAR clickeado');
-                console.log('Formulario se enviará...');
-            });
-
-            // Estilos adicionales de seguridad
-            btnGuardar.style.cssText += ';pointer-events:auto !important; cursor:pointer !important; z-index:10000 !important;';
-        }
-
-        // 3. MANEJAR EL ENVÍO DEL FORMULARIO
-        const form = document.getElementById('administradorForm');
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                console.log('📤 Formulario administrador enviándose...');
-                // Dejar que se envíe normalmente
-                return true;
-            });
-        }
-
-        // 4. PREVENIR DOBLE CLIC (opcional)
-        let enviando = false;
-        form.addEventListener('submit', function(e) {
-            if (enviando) {
-                e.preventDefault();
-                return false;
-            }
-            enviando = true;
-
-            return true;
-        });
+      el.addEventListener('input', () => {
+        const v = el.value;
+        const onlyDigits = v.replace(/\D+/g, '');
+        if (v !== onlyDigits) el.value = onlyDigits;
+      });
     });
+  });
 </script>
 
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
