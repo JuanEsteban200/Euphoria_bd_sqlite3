@@ -1055,9 +1055,9 @@ $(document).ready(function() {
         }).then((result) => {
             if (result.isConfirmed) {
                 $('<form>', {
-                    method: 'POST',
-                    action: `/pedido/${id}/toggle-activo/`
-                }).append(
+    method: 'POST',
+    action: `/gestion/pedido/${id}/toggle-activo/`
+}).append(
                     $('<input>', { type: 'hidden', name: 'csrfmiddlewaretoken', value: '{{ csrf_token }}' })
                 ).appendTo('body').submit();
             }
@@ -1198,8 +1198,3 @@ function construirMensajeFiltrosPedidos() {
 });
 </script>
 {% endblock %}
-
-
-
-
-
