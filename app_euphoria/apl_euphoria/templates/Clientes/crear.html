@@ -7,6 +7,17 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
+<style>
+  .pw-toggle{
+    border:0;
+    background:transparent;
+    padding:0 .25rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  .pw-addon{ user-select:none; }
+</style>
+
 <div class="form-container">
   <h2> Crear nuevo cliente</h2>
 
@@ -26,17 +37,28 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
 
-<div class="row">
-  {% for field in form %}
-    <div class="col-md-6 mb-3">
-      <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-      {{ field|add_class:'form-control' }}
-      {% if field.errors %}
-        <div class="text-danger small">{{ field.errors }}</div>
-      {% endif %}
+    <div class="row">
+      {% for field in form %}
+        <div class="col-md-6 mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
+
+          {% if field.field.widget.input_type == "password" %}
+            <div class="input-group">
+              {{ field|add_class:'form-control' }}
+              <span class="input-group-text pw-addon">
+                <button type="button" class="pw-toggle" data-target="#{{ field.id_for_label }}" aria-label="Mostrar u ocultar contraseña">👁</button>
+              </span>
+            </div>
+          {% else %}
+            {{ field|add_class:'form-control' }}
+          {% endif %}
+
+          {% if field.errors %}
+            <div class="text-danger small">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
     </div>
-  {% endfor %}
-</div>
 
 
     <div class="botones-container  mt-3 d-flex gap-2">
@@ -50,3 +72,15 @@
   </form>
 </div>
 {% endblock %}
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.pw-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.querySelector(btn.getAttribute('data-target'));
+        if (!input) return;
+        input.type = (input.type === 'password') ? 'text' : 'password';
+      });
+    });
+  });
+</script>

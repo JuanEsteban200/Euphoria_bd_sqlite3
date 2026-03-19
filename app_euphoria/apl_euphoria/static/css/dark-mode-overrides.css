@@ -1792,6 +1792,13 @@ html.dark-mode body.dark-mode .form-select.auto-submit,
   background-color: #19191a !important;
   color: #ffffff !important;
 }
+/* Mantener el color original del badge-warning en modo oscuro */
+html.dark-mode body.dark-mode .badge.badge-warning,
+.dark-mode .badge.badge-warning {
+  background-color: #ed8936 !important; /* amarillo bootstrap warning */
+  color: #fefeff !important;            /* texto oscuro como bootstrap */
+}
+
 
 /* ================================================================
    FIN 

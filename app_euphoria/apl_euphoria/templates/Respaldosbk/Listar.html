@@ -912,6 +912,11 @@
                         targets: [6, 8, 9, 10, 11] // Tamaño, Tipo, Origen, Usuario, Descripción
                     },
                     {
+                        // NUEVO: ordenar "Versión" como número (columna 3)
+                        type: 'num',
+                        targets: 3
+                    },
+                    {
                         orderable: false,
                         searchable: false,
                         targets: -1 // Columna de acciones no ordenable
@@ -919,7 +924,11 @@
                 ],
                 autoWidth: false,
                 dom: '<"top"lf>rt<"bottom"ip><"clear">',
-                order: [[3, 'desc']], // Ordenar por fecha descendente
+
+                // CAMBIO: mostrar primero los más recientes por "Versión" (desc)
+                // Índices (0-based): 0 control, 1 checkbox, 2 ID, 3 Versión, 4 Nombre, 5 Fecha Creación, ...
+                order: [[3, 'desc']],
+
                 lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
                 language: {
                     url: '{% static "json/es-ES.json" %}',

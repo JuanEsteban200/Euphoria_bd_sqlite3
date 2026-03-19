@@ -73,7 +73,7 @@
             {% if categoria.tiene_productos %}
               <span class="badge badge-info">{{ categoria.producto_set.count }} producto(s)</span>
             {% else %}
-              <span class="badge badge-light">Sin productos</span>
+              <span class="badge badge-warning">Sin productos</span>
             {% endif %}
           </td>
           <td class="text-center dt-actions">
