@@ -191,15 +191,18 @@
       </div>
       <div class="modal-body">
         <div class="mb-3">
-          <label for="modal_product" class="form-label">Producto</label>
-          <select class="form-control" id="modal_product">
-            <option value="">Seleccionar producto...</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label for="modal_cantidad" class="form-label">Cantidad</label>
-          <input type="number" class="form-control" id="modal_cantidad" value="1" min="1">
-          <div class="mt-2">
+  <label for="modal_product" class="form-label">Producto</label>
+  <select class="form-control" id="modal_product">
+    <option value="">Seleccionar producto...</option>
+  </select>
+</div>
+<div class="mb-3">
+  <label for="modal_cantidad" class="form-label">Cantidad</label>
+  <input type="number" class="form-control" id="modal_cantidad" value="1" min="1">
+  <small id="stock_disponible_msg" class="text-muted mt-1" style="display:none;">
+    Stock disponible: <span id="stock_disponible_num" class="fw-bold text-success">0</span> unidades
+  </small>
+  <div class="mt-2">
             <button type="button" class="btn btn-danger btn-sm" id="subtract-quantity">-</button>
             <button type="button" class="btn btn-success btn-sm" id="add-quantity">+</button>
           </div>
@@ -269,18 +272,20 @@ $(document).ready(function() {
     }
 
     function llenarSelectProductos() {
-        const $select = $('#modal_product');
-        $select.empty().append('<option value="">Seleccionar producto...</option>');
-        productos.forEach(p => {
-            if (productosAgregados.indexOf(p.id_producto) === -1) {
-                $select.append($('<option>', {
-                    value: p.id_producto,
-                    text: p.nombre,
-                    'data-precio': p.precio || 0
-                }));
-            }
-        });
-    }
+    const $select = $('#modal_product');
+    $select.empty().append('<option value="">Seleccionar producto...</option>');
+    productos.forEach(p => {
+        const stock = p.cantidades || 0;
+        if (productosAgregados.indexOf(p.id_producto) === -1 && stock > 0) {
+            $select.append($('<option>', {
+                value: p.id_producto,
+                text: p.nombre + ' (Stock: ' + stock + ')',
+                'data-precio': p.precio || 0,
+                'data-stock': stock
+            }));
+        }
+    });
+}
 
     function renderDetalles() {
         $('#detalle-list').empty();
@@ -318,10 +323,41 @@ $(document).ready(function() {
     // Solo activar lógica si es presencial y no está pagada
     if (!esVentaPedido && !ventaPagada) {
         $('#modal_product').on('change', function() {
-            const precio = $(this).find('option:selected').data('precio') || 0;
-            $('#modal_precio').val(precio);
-            actualizarSubtotalModal();
+    const selected = $(this).find('option:selected');
+    const precio = selected.data('precio') || 0;
+    const stock = parseInt(selected.data('stock')) || 0;
+
+    $('#modal_precio').val(precio);
+    $('#modal_cantidad').attr('max', stock).val(stock > 0 ? 1 : 0);
+
+    if (stock > 0) {
+        $('#stock_disponible_num').text(stock).removeClass('text-danger').addClass('text-success');
+        $('#stock_disponible_msg').show();
+        $('#saveProduct').prop('disabled', false);
+    } else if ($(this).val() !== '') {
+        $('#stock_disponible_num').text('0 — Sin stock').removeClass('text-success').addClass('text-danger');
+        $('#stock_disponible_msg').show();
+        $('#saveProduct').prop('disabled', true);
+    } else {
+        $('#stock_disponible_msg').hide();
+        $('#saveProduct').prop('disabled', false);
+    }
+    actualizarSubtotalModal();
+});
+        $('#modal_cantidad').on('input', function() {
+    const max = parseInt($(this).attr('max')) || 0;
+    let val = parseInt($(this).val()) || 0;
+    if (max > 0 && val > max) {
+        $(this).val(max);
+        Swal.fire({
+            toast: true, position: 'top-end', icon: 'warning',
+            title: `Máximo ${max} unidades disponibles`,
+            showConfirmButton: false, timer: 2000
         });
+    }
+    if (val < 1 && $(this).val() !== '') $(this).val(1);
+    actualizarSubtotalModal();
+});
 
         $('#modal_cantidad, #modal_precio').on('input', actualizarSubtotalModal);
 
@@ -336,12 +372,14 @@ $(document).ready(function() {
         });
 
         $('#addProductModal').on('show.bs.modal', function() {
-            $('#modal_product').val('');
-            $('#modal_cantidad').val(1);
-            $('#modal_precio').val('');
-            $('#modal_subtotal').text('$0.00');
-            llenarSelectProductos();
-        });
+    llenarSelectProductos();
+    $('#modal_product').val('');
+    $('#modal_cantidad').val(1).removeAttr('max');
+    $('#modal_precio').val('');
+    $('#modal_subtotal').text('$0.00');
+    $('#stock_disponible_msg').hide();
+    $('#saveProduct').prop('disabled', false);
+});
 
         $('#saveProduct').on('click', function() {
             const productoId = parseInt($('#modal_product').val());
@@ -349,10 +387,22 @@ $(document).ready(function() {
             const cantidad = parseFloat($('#modal_cantidad').val());
             const precio = parseFloat($('#modal_precio').val());
 
-            if (!productoId || cantidad <= 0 || precio <= 0) {
-                Swal.fire('Error', 'Seleccione un producto válido y complete cantidad/precio.', 'error');
-                return;
-            }
+            const stock = parseInt($('#modal_cantidad').attr('max')) || 0;
+if (!productoId) {
+    Swal.fire('Error', 'Selecciona un producto', 'error'); return;
+}
+if (stock === 0) {
+    Swal.fire('Sin stock', 'Este producto no tiene unidades disponibles', 'warning'); return;
+}
+if (cantidad <= 0) {
+    Swal.fire('Error', 'La cantidad debe ser mayor a 0', 'error'); return;
+}
+if (cantidad > stock) {
+    Swal.fire('Error', `Solo hay ${stock} unidades disponibles`, 'warning'); return;
+}
+if (precio <= 0) {
+    Swal.fire('Error', 'El precio debe ser mayor a 0', 'error'); return;
+}
 
             detallesVenta.push({
                 producto: productoId,

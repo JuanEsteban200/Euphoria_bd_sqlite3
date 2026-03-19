@@ -6,8 +6,17 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.validators import EmailValidator
+from django.core.exceptions import ValidationError
 from django_recaptcha.fields import ReCaptchaField
 from django_recaptcha.widgets import ReCaptchaV2Checkbox
+
+from apl_euphoria.models import Cliente
+from apl_euphoria.validators import (
+    validate_telefono,
+    validate_documento,
+    validate_nombre_completo,
+    validate_sin_especiales,
+)
 
 
 class CustomLoginForm(AuthenticationForm):
@@ -88,5 +97,100 @@ class CustomRegistroForm(UserCreationForm):
         if User.objects.filter(username=username).exists():
             raise forms.ValidationError('Este nombre de usuario ya está en uso.')
         return username
+
+
+class PerfilClienteUpdateForm(forms.ModelForm):
+    """Permite al cliente editar su perfil desde customlogin (nombre, doc, teléfono y email)."""
+
+    email = forms.EmailField(
+        label="Correo electrónico",
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Correo electrónico',
+            'autocomplete': 'email'
+        })
+    )
+
+    class Meta:
+        model = Cliente
+        fields = [
+            'nombre_completo',
+            'Tipo_documento',
+            'numero_documento',
+            'numero_telefono',
+        ]
+        widgets = {
+            'nombre_completo': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nombre completo',
+                'onkeypress': r"return /[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/.test(event.key)",
+                'autocomplete': 'name',
+            }),
+            'Tipo_documento': forms.Select(attrs={'class': 'form-control'}),
+            'numero_documento': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Número de documento (solo números)',
+                'oninput': "this.value=this.value.replace(/[^0-9]/g,'')",
+                'inputmode': 'numeric',
+                'autocomplete': 'off',
+            }),
+            'numero_telefono': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Número de teléfono (solo números)',
+                'oninput': "this.value=this.value.replace(/[^0-9]/g,'')",
+                'inputmode': 'numeric',
+                'autocomplete': 'tel',
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and getattr(self.instance, 'user_id', None):
+            self.fields['email'].initial = self.instance.user.email
+
+    def clean_nombre_completo(self):
+        nombre = (self.cleaned_data.get('nombre_completo') or '').strip()
+        if not nombre:
+            raise ValidationError("El nombre completo es obligatorio.")
+        validate_nombre_completo(nombre)
+        return nombre
+
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip()
+        if not email:
+            raise ValidationError("El correo electrónico es obligatorio.")
+
+        cliente_user = getattr(self.instance, 'user', None)
+        if cliente_user and (cliente_user.email or '').lower() == email.lower():
+            return email
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError("Este correo electrónico ya está registrado.")
+        return email
+
+    def clean_numero_documento(self):
+        numero = (self.cleaned_data.get('numero_documento') or '').strip()
+        if not numero:
+            raise ValidationError("El número de documento es obligatorio.")
+        validate_documento(numero)
+        return numero
+
+    def clean_numero_telefono(self):
+        telefono = (self.cleaned_data.get('numero_telefono') or '').strip()
+        if not telefono:
+            raise ValidationError("El número de teléfono es obligatorio.")
+        validate_telefono(telefono)
+        return telefono
+
+    def save(self, commit=True):
+        cliente = super().save(commit=False)
+        if not getattr(cliente, 'user_id', None):
+            raise ValidationError("No se encontró el usuario asociado al cliente.")
+
+        user = cliente.user
+        user.email = self.cleaned_data['email']
+        if commit:
+            user.save()
+            cliente.save()
+        return cliente
 
 

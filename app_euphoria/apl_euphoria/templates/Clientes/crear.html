@@ -7,46 +7,124 @@
 {% block content %}
 <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
+<style>
+  .pw-toggle{
+    border:0;
+    background:transparent;
+    padding:0 .25rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  .pw-addon{ user-select:none; }
+</style>
+
 <div class="form-container">
   <h2> Crear nuevo cliente</h2>
 
   <div class="card mb-9">
-  <div class="card-body">
-   <div class="d-flex gap-3 flex-wrap">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
+    <div class="card-body">
+      <div class="d-flex gap-3 flex-wrap">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
 
-  <form method="post" id="clienteForm" novalidate>
-    {% csrf_token %}
-    {{ form.non_field_errors }}
+        <form method="post" id="clienteForm" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
 
-<div class="row">
-  {% for field in form %}
-    <div class="col-md-6 mb-3">
-      <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-      {{ field|add_class:'form-control' }}
-      {% if field.errors %}
-        <div class="text-danger small">{{ field.errors }}</div>
-      {% endif %}
-    </div>
-  {% endfor %}
-</div>
+          <div class="row">
+            {% for field in form %}
+              <div class="col-md-6 mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
 
+                {% if field.field.widget.input_type == "password" %}
+                  <div class="input-group">
+                    {{ field|add_class:'form-control' }}
+                    <span class="input-group-text pw-addon">
+                      <button
+                        type="button"
+                        class="pw-toggle"
+                        data-target-id="{{ field.id_for_label }}"
+                        aria-label="Mostrar u ocultar contraseña"
+                        aria-pressed="false"
+                      >👁</button>
+                    </span>
+                  </div>
+                {% else %}
+                  {{ field|add_class:'form-control' }}
+                {% endif %}
 
-    <div class="botones-container  mt-3 d-flex gap-2">
-      <button type="submit" class="btn btn-primary btn-agregar">
-        <i class="fas fa-save"></i> Guardar
-      </button>
-      <a href="{% url 'apl_euphoria:cliente_lista' %}" class="btn btn-secondary">
-        <i class="fas fa-times"></i> Cancelar
-      </a>
-    </div>
-  </form>
-</div>
+                {% if field.errors %}
+                  <div class="text-danger small">{{ field.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="botones-container mt-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-agregar">
+              <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{% url 'apl_euphoria:cliente_lista' %}" class="btn btn-secondary">
+              <i class="fas fa-times"></i> Cancelar
+            </a>
+          </div>
+        </form>
+      </div> <!-- /.d-flex -->
+    </div> <!-- /.card-body -->
+  </div> <!-- /.card -->
+</div> <!-- /.form-container -->
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.pw-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-target-id');
+        const input = id ? document.getElementById(id) : null;
+        if (!input) return;
+
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+
+        btn.setAttribute('aria-pressed', String(isPassword));
+        btn.textContent = isPassword ? '👁' : '👁';
+      });
+    });
+  });
+</script>
+
+<script>
+  // Numeric UX: no bloquear borrado; filtrar no-dígitos al tipear/pegar
+  document.addEventListener('DOMContentLoaded', () => {
+    const isControlKey = (e) => {
+      const k = e.key;
+      return (
+        k === 'Backspace' || k === 'Delete' ||
+        k === 'ArrowLeft' || k === 'ArrowRight' ||
+        k === 'Tab' || k === 'Home' || k === 'End' ||
+        k === 'Enter'
+      );
+    };
+
+    document.querySelectorAll('input[data-numeric="1"]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return;         // copiar/pegar/seleccionar todo
+        if (isControlKey(e)) return;                // siempre permitir borrar/navegar
+        if (/^\d$/.test(e.key)) return;             // permitir dígitos
+        e.preventDefault();                         // bloquear lo demás
+      });
+
+      el.addEventListener('input', () => {
+        const v = el.value;
+        const onlyDigits = v.replace(/\D+/g, '');
+        if (v !== onlyDigits) el.value = onlyDigits;
+      });
+    });
+  });
+</script>
 {% endblock %}

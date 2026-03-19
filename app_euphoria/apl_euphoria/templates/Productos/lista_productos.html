@@ -399,6 +399,11 @@ $(document).ready(function () {
                 target: 0
             }
         },
+
+        // NUEVO: mostrar primero los registros más recientes (Id más alto)
+        // Nota: la columna 0 es "control", la columna 1 es "Id"
+        order: [[1, 'desc']],
+
         columnDefs: [
             { className: 'control', orderable: false, targets: 0 },
             { responsivePriority: 1, targets: 2 }, // Nombre (siempre visible)

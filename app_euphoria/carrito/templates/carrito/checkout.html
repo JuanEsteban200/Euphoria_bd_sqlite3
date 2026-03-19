@@ -98,14 +98,14 @@
                             <div class="form-group full-width">
                                 <label class="form-label">Método de Pago <span class="required">*</span></label>
                                 <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <div class="form-check p-3 border rounded bg-light">
-                                            <input class="form-check-input" type="radio" name="metodo_pago" id="pago_co" value="CO" {% if form.initial.metodo_pago != 'TR' %}checked{% endif %}>
-                                            <label class="form-check-label ms-2" for="pago_co">
-                                                💰 Contraentrega (pago al recibir el pedido)
-                                            </label>
-                                        </div>
-                                    </div>
+                                    <div class="col-md-6" style="display:none;">
+    <div class="form-check p-3 border rounded bg-light">
+        <input class="form-check-input" type="radio" name="metodo_pago" id="pago_co" value="CO" {% if form.initial.metodo_pago != 'TR' %}checked{% endif %}>
+        <label class="form-check-label ms-2" for="pago_co">
+            💰 Contraentrega (pago al recibir el pedido)
+        </label>
+    </div>
+</div>
                                     <div class="col-md-6">
                                         <div class="form-check p-3 border rounded bg-light">
                                             <input class="form-check-input" type="radio" name="metodo_pago" id="pago_tr" value="TR" {% if form.initial.metodo_pago == 'TR' %}checked{% endif %}>

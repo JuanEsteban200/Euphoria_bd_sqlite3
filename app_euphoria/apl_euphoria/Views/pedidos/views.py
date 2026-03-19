@@ -554,6 +554,20 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
 
         return context
 
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Si el pedido ya está pagado, hacer el campo estado_pago no requerido
+        # y forzar su valor al valor actual
+        if getattr(self.object, 'estado_pago', None) == 'pagado':
+            if 'estado_pago' in form.fields:
+                form.fields['estado_pago'].required = False
+                form.initial['estado_pago'] = 'pagado'
+                # Si viene en POST sin estado_pago, inyectarlo
+                if self.request.method == 'POST' and 'estado_pago' not in self.request.POST:
+                    form.data = form.data.copy()
+                    form.data['estado_pago'] = 'pagado'
+        return form
+
     def form_valid(self, form):
         try:
             with transaction.atomic():

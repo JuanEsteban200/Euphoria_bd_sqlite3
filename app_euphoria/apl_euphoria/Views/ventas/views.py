@@ -722,7 +722,7 @@ class VentaUpdateView(LoginRequiredMixin, UpdateView):
 
         # Productos disponibles (solo presenciales)
         if not context['es_venta_pedido']:
-            productos = Producto.objects.values('id_producto', 'nombre', 'precio')
+            productos = Producto.objects.values('id_producto', 'nombre', 'precio', 'cantidades')
             context['productos_json'] = json.dumps(list(productos), cls=DecimalEncoder)
 
             # Detalles actuales para precargar en edición
@@ -1105,4 +1105,3 @@ def crear_pago_desde_pedido(pedido, request=None):
             messages.error(request, f'Error al crear registro de pago desde pedido: {e}')
         print(f"Error creando pago desde pedido: {e}")
         return None
-

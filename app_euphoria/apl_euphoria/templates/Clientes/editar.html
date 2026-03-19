@@ -4,6 +4,17 @@
 
 {% block content %}
 
+<style>
+  .pw-toggle{
+    border:0;
+    background:transparent;
+    padding:0 .25rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  .pw-addon{ user-select:none; }
+</style>
+
 <div class="form-container">
   <h2> Editar Cliente </h2>
   {% if messages %}
@@ -20,7 +31,18 @@
     {% for field in form %}
       <div class="col-md-6 mb-3">
         <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
-        {{ field|add_class:'form-control' }}
+
+        {% if field.field.widget.input_type == "password" %}
+          <div class="input-group">
+            {{ field|add_class:'form-control' }}
+            <span class="input-group-text pw-addon">
+              <button type="button" class="pw-toggle" data-target="#{{ field.id_for_label }}" aria-label="Mostrar u ocultar contraseña">👁</button>
+            </span>
+          </div>
+        {% else %}
+          {{ field|add_class:'form-control' }}
+        {% endif %}
+
         {% if field.errors %}
           <div class="text-danger small">{{ field.errors }}</div>
         {% endif %}
@@ -34,70 +56,47 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Formulario cliente cargado');
-
-        // 1. ASEGURAR QUE TODOS LOS BOTONES FUNCIONEN
-        document.querySelectorAll('button, .btn, input[type="submit"]').forEach(btn => {
-            // Remover cualquier atributo que bloquee
-            btn.removeAttribute('disabled');
-            btn.removeAttribute('readonly');
-
-            // Remover clases problemáticas
-            btn.classList.remove('bg-readonly');
-
-            // Forzar estilos
-            btn.style.pointerEvents = 'auto';
-            btn.style.cursor = 'pointer';
-            btn.style.opacity = '1';
-            btn.style.position = 'relative';
-            btn.style.zIndex = '9999';
-
-            // Debug
-            console.log('Botón preparado:', btn.className);
-        });
-
-        // 2. ESPECÍFICO PARA EL BOTÓN DE GUARDAR
-        const btnGuardar = document.getElementById('btn-guardar-cliente');
-        if (btnGuardar) {
-            console.log('Botón guardar cliente encontrado');
-
-            // Añadir evento de clic para debug
-            btnGuardar.addEventListener('click', function(e) {
-                console.log('✅ Botón GUARDAR clickeado');
-                console.log('Formulario se enviará...');
-            });
-
-            // Estilos adicionales de seguridad
-            btnGuardar.style.cssText += ';pointer-events:auto !important; cursor:pointer !important; z-index:10000 !important;';
-        }
-
-        // 3. MANEJAR EL ENVÍO DEL FORMULARIO
-        const form = document.getElementById('clienteForm');
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                console.log('📤 Formulario cliente enviándose...');
-                // Dejar que se envíe normalmente
-                return true;
-            });
-        }
-
-          // 4. PREVENIR DOBLE CLIC (opcional)
-          let enviando = false;
-          form.addEventListener('submit', function(e) {
-              if (enviando) {
-                  e.preventDefault();
-                  return false;
-              }
-              enviando = true;
-
-
-
-            return true;
-        });
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.pw-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.querySelector(btn.getAttribute('data-target'));
+        if (!input) return;
+        input.type = (input.type === 'password') ? 'text' : 'password';
+      });
     });
-    </script>
+  });
+</script>
 
-    {# ⚠️ CARGAR EL CSS DE EDITAR AL FINAL, DESPUÉS DE TODO #}
-    <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
-    {% endblock %}
+<script>
+  // Numeric UX: no bloquear borrado; filtrar no-dígitos al tipear/pegar
+  document.addEventListener('DOMContentLoaded', () => {
+    const isControlKey = (e) => {
+      const k = e.key;
+      return (
+        k === 'Backspace' || k === 'Delete' ||
+        k === 'ArrowLeft' || k === 'ArrowRight' ||
+        k === 'Tab' || k === 'Home' || k === 'End' ||
+        k === 'Enter'
+      );
+    };
+
+    document.querySelectorAll('input[data-numeric="1"]').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        if (isControlKey(e)) return;
+        if (/^\d$/.test(e.key)) return;
+        e.preventDefault();
+      });
+
+      el.addEventListener('input', () => {
+        const v = el.value;
+        const onlyDigits = v.replace(/\D+/g, '');
+        if (v !== onlyDigits) el.value = onlyDigits;
+      });
+    });
+  });
+</script>
+
+{# ⚠️ CARGAR EL CSS DE EDITAR AL FINAL, DESPUÉS DE TODO #}
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
+{% endblock %}

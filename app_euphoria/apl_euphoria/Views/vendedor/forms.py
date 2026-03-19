@@ -31,14 +31,16 @@ class VendedorForm(forms.ModelForm):
             'numero_documento': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Número de documento',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
             'telefono': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Teléfono del vendedor',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
                 'inputmode': 'numeric',
+                'autocomplete': 'off',
+                'data-numeric': '1',
             }),
             'direccion': forms.TextInput(attrs={
                 'class': 'form-control',
