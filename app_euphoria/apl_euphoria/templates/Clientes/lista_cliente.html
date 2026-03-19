@@ -134,8 +134,8 @@
                 <th>Fecha de Registro</th>
                 <th class="text-center">Acciones</th>
             </tr>
-        </thead>
-        <tbody>
+            </thead>
+            <tbody>
             {% for cliente in clientes %}
                 <tr>
                     <td></td>
@@ -159,16 +159,17 @@
                     <td class="text-center">
                         <a href="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"
                            class="btn btn-info btn-xs btn-editar"
-                           data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"    data-bs-toggle="tooltip"
-   data-bs-placement="top"
-   title="Editar Cliente">
+                           data-url="{% url 'apl_euphoria:cliente_actualizar' cliente.id_cliente %}"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="top"
+                           title="Editar Cliente">
                             <i class='fas fa-edit'></i>
                         </a>
                         {% if perms.apl_euphoria.add_cliente %}
                             <a href="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}"
-                               class="btn btn-danger btn-xs btn-eliminar"   data-bs-toggle="tooltip"
-   data-bs-placement="top"
-   title="Eliminar Cliente"
+                               class="btn btn-danger btn-xs btn-eliminar" data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Eliminar Cliente"
                                data-url="{% url 'apl_euphoria:cliente_eliminar' cliente.id_cliente %}">
                                 <i class='far fa-trash-alt'></i>
                             </a>
@@ -196,71 +197,71 @@
                     }
                 },
                 columnDefs: [
-    // Control responsive
-    {
-        targets: 0,
-        className: 'control',
-        orderable: false,
-        searchable: false,
-        responsivePriority: 0
-    },
+                    // Control responsive
+                    {
+                        targets: 0,
+                        className: 'control',
+                        orderable: false,
+                        searchable: false,
+                        responsivePriority: 0
+                    },
 
-    // ID (no tan importante)
-    {
-        targets: 1,
-        responsivePriority: 6
-    },
+                    // ID (no tan importante)
+                    {
+                        targets: 1,
+                        responsivePriority: 6
+                    },
 
-    // ✅ Nombre (SIEMPRE visible)
-    {
-        targets: 2,
-        responsivePriority: 1
-    },
+                    // ✅ Nombre (SIEMPRE visible)
+                    {
+                        targets: 2,
+                        responsivePriority: 1
+                    },
 
-    // Correo
-    {
-        targets: 3,
-        responsivePriority: 7
-    },
+                    // Correo
+                    {
+                        targets: 3,
+                        responsivePriority: 7
+                    },
 
-    // Teléfono
-    {
-        targets: 4,
-        responsivePriority: 4
-    },
+                    // Teléfono
+                    {
+                        targets: 4,
+                        responsivePriority: 4
+                    },
 
-    // Tipo de Documento
-    {
-        targets: 5,
-        responsivePriority: 3
-    },
+                    // Tipo de Documento
+                    {
+                        targets: 5,
+                        responsivePriority: 3
+                    },
 
-    // Usuario
-    {
-        targets: 6,
-        responsivePriority: 8
-    },
+                    // Usuario
+                    {
+                        targets: 6,
+                        responsivePriority: 8
+                    },
 
-    // Número de Documento
-    {
-        targets: 7,
-        responsivePriority: 9
-    },
+                    // Número de Documento
+                    {
+                        targets: 7,
+                        responsivePriority: 9
+                    },
 
-    // Fecha de Registro
-    {
-        targets: 8,
-        responsivePriority: 10
-    },
+                    // Fecha de Registro
+                    {
+                        targets: 8,
+                        responsivePriority: 10
+                    },
 
-    // Acciones (nunca ocultar)
-    {
-        targets: 9,
-        orderable: false,
-        searchable: false,
-        responsivePriority: 1
-    }
-],
+                    // Acciones (nunca ocultar)
+                    {
+                        targets: 9,
+                        orderable: false,
+                        searchable: false,
+                        responsivePriority: 1
+                    }
+                ],
                 autoWidth: false,
                 dom: '<"top"lf>rt<"bottom"ip><"clear">',
                 lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],

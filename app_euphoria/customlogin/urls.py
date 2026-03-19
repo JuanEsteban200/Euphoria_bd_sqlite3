@@ -16,6 +16,7 @@ urlpatterns = [
     # Perfil de cliente
     path('perfil/', views.perfil_cliente, name='perfil_cliente'),
     path('completar-datos/', views.completar_datos_cliente, name='completar_datos'),
+    path('editar-perfil/', views.editar_perfil_cliente, name='editar_perfil_cliente'),
     path('mis-compras/', views.mis_compras, name='mis_compras'),
 ]
 
