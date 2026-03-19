@@ -21,9 +21,6 @@ staticfiles/
 *.sqlite3
 *.json
 
-# Migrations (ignorar todas excepto __init__.py)
-**/migrations/
-!**/migrations/__init__.py
 
 # IDEs y configuraciones
 .vscode/
