@@ -17,7 +17,7 @@ services:
       - media_volume:/app/media
       # Sugerencia: Si usas una carpeta static global, asegúrate que esté en el root del proyecto
     ports:
-      - "8000:8000"
+      - "8032:8032"
     env_file:
       - .env
     depends_on:
