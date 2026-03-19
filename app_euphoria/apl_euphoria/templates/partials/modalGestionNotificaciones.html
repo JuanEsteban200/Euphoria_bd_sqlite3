@@ -163,11 +163,27 @@
       items.forEach(function(n){ listEl.appendChild(buildItem(n)); });
     }
 
+    function buildNotifTargetUrl(baseUrl, n) {
+      if (!baseUrl || baseUrl === "#") return baseUrl;
+      try {
+        var target = new URL(baseUrl, window.location.origin);
+        if (n && n.id) target.searchParams.set("notif_id", n.id);
+        if (n && n.highlight_pk) target.searchParams.set("notif_pk", n.highlight_pk);
+        if (n && n.highlight_model) target.searchParams.set("notif_model", n.highlight_model);
+        target.searchParams.set("from_notif", "1");
+        return target.toString();
+      } catch (e) {
+        return baseUrl;
+      }
+    }
+
     function buildItem(n) {
       var lvl = {info:"level-info",success:"level-success",warning:"level-warning",error:"level-error",danger:"level-error"}[n.level] || "level-primary";
       var el = document.createElement("div");
       el.className = "notif-modal-item" + (n.read ? "" : " unread");
       el.dataset.id = n.id;
+      el.dataset.highlightPk = n.highlight_pk || '';
+      el.dataset.highlightModel = n.highlight_model || '';
       el.innerHTML =
         '<div class="notif-item-icon '+lvl+'"><i class="'+(n.icon||"fas fa-info-circle")+'"></i></div>' +
         '<div class="notif-item-content">' +
@@ -186,7 +202,8 @@
       el.addEventListener("click", async function(e){
         if (e.target.closest("[data-action]")) return;
         if (!n.read) await markOneRead(n.id);
-        if (n.url && n.url !== "#") { closeModal(); window.location.href = n.url; }
+        var targetUrl = buildNotifTargetUrl(n.url, n);
+        if (targetUrl && targetUrl !== "#") { closeModal(); window.location.href = targetUrl; }
       });
       el.querySelectorAll("[data-action]").forEach(function(btn){
         btn.addEventListener("click", async function(e){

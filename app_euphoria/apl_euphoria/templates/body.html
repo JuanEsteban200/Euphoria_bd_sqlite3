@@ -38,6 +38,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
     <link rel="stylesheet" href="{% static 'css/alerts.css' %}">
+    <!-- Notificaciones: Estilos de resaltado -->
+    <link rel="stylesheet" href="{% static 'css/notif_highlight.css' %}">
 
     <!-- Antes de </body> -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -731,5 +733,7 @@
 
 <!-- Include notifications css and highlight js -->
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
-<script src="{% static 'js/notification_highlight.js' %}"></script>
+<link rel="stylesheet" href="{% static 'css/notif_highlight.css' %}">
+<!-- Handler de notificaciones: filtra y resalta elementos en módulos de gestión -->
+<script src="{% static 'js/notif_target_handler.js' %}"></script>
 
