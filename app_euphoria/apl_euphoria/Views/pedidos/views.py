@@ -58,19 +58,55 @@ def verificar_stock_pedido(request, pk):
     """
     Verifica si todos los productos del pedido tienen stock suficiente.
     Devuelve JSON: ok=True si hay stock, o lista de problemas.
+    Acepta GET (usa datos en DB) o POST con JSON {"detalles": [{"producto": id, "cantidad": n}, ...]} para validar contra
+    la lista enviada por el cliente (útil cuando el usuario eliminó productos en la UI pero aún no guardó en servidor).
     """
     pedido = get_object_or_404(PedidoCarrito, pk=pk)
     problemas = []
 
-    for detalle in pedido.detalles.select_related('producto').all():
-        disponible = detalle.producto.cantidades
-        if disponible < detalle.cantidad:
-            problemas.append({
-                'producto': detalle.producto.nombre,
-                'solicitado': detalle.cantidad,
-                'disponible': disponible,
-                'detalle_id': detalle.id,
-            })
+    # Si viene un POST con detalles en JSON, validar contra esos datos en vez de la DB
+    detalles_a_validar = None
+    if request.method == 'POST':
+        try:
+            payload = json.loads(request.body.decode('utf-8') or '{}')
+            detalles_a_validar = payload.get('detalles')
+        except Exception:
+            detalles_a_validar = None
+
+    if detalles_a_validar is None:
+        # Validación tradicional usando los detalles almacenados en DB
+        for detalle in pedido.detalles.select_related('producto').all():
+            disponible = detalle.producto.cantidades
+            if disponible < detalle.cantidad:
+                problemas.append({
+                    'producto': detalle.producto.nombre,
+                    'solicitado': detalle.cantidad,
+                    'disponible': disponible,
+                    'detalle_id': detalle.id,
+                })
+    else:
+        # Validar contra la lista enviada por el cliente
+        for item in detalles_a_validar:
+            try:
+                prod_id = item.get('producto')
+                solicitado = int(item.get('cantidad', 0))
+            except Exception:
+                continue
+            try:
+                producto = Producto.objects.get(id_producto=prod_id)
+                disponible = producto.cantidades
+                nombre = producto.nombre
+            except Producto.DoesNotExist:
+                disponible = 0
+                nombre = f'Producto ({prod_id})'
+
+            if disponible < solicitado:
+                problemas.append({
+                    'producto': nombre,
+                    'solicitado': solicitado,
+                    'disponible': disponible,
+                    'detalle_id': None,
+                })
 
     if problemas:
         return JsonResponse({'ok': False, 'problemas': problemas})
@@ -183,11 +219,23 @@ def eliminar_productos_sin_stock(request, pk):
 # ==================================================================
 def generar_factura_automatica_pedido(pedido, request=None, notify=True):
     try:
+        # Obtener email del pedido
+        cliente = getattr(pedido, 'cliente', None)
+        email_cliente = None
+        if hasattr(pedido, 'email') and pedido.email:
+            email_cliente = pedido.email
+        elif cliente:
+            email_cliente = getattr(cliente, 'email', None) or getattr(getattr(cliente, 'user', None), 'email', None)
+
+        print(f"🧾 generar_factura_automatica_pedido INICIO - pedido={pedido.pk}")
+        print(f"🧾 email_cliente={email_cliente}")
+
+        # Crear o recuperar la venta asociada
         venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
         if not venta_asociada:
             venta_asociada = Venta.objects.create(
                 id_vendedor=None,
-                id_cliente=getattr(pedido, 'cliente', None),
+                id_cliente=cliente,
                 metodo_pago=getattr(pedido, 'metodo_pago', ''),
                 total=getattr(pedido, 'total', Decimal('0.00')),
                 fecha=timezone.now().date(),
@@ -196,28 +244,45 @@ def generar_factura_automatica_pedido(pedido, request=None, notify=True):
             )
             pedido.venta_generada = True
             pedido.save(update_fields=['venta_generada'])
+            print(f"🧾 Venta creada: {venta_asociada.pk}")
+        else:
+            print(f"🧾 Venta existente: {venta_asociada.pk}")
 
+        # Ver si ya existe factura
         factura_existente = Factura.objects.filter(venta=venta_asociada).first()
+
         if factura_existente:
-            # Si ya existe una factura, actualizar total si es necesario, pero no notificar aquí.
-            try:
-                total_pedido = getattr(pedido, 'total', Decimal('0.00'))
-                if getattr(factura_existente, 'total', Decimal('0.00')) != total_pedido:
-                    factura_existente.total = total_pedido
-                    factura_existente.subtotal = total_pedido
-                    factura_existente.save(update_fields=['total', 'subtotal'])
-            except Exception:
-                logger.exception('Error actualizando factura existente')
+            print(f"🧾 Factura existente: {factura_existente.numero_factura} - email={factura_existente.email}")
+
+            # Si no tiene email, asignarlo ahora
+            if not factura_existente.email and email_cliente:
+                factura_existente.email = email_cliente
+                factura_existente.save(update_fields=['email'])
+                print(f"🧾 Email asignado a factura existente: {email_cliente}")
+
+            # Actualizar total si cambió
+            total_pedido = getattr(pedido, 'total', Decimal('0.00'))
+            if factura_existente.total != total_pedido:
+                factura_existente.total = total_pedido
+                factura_existente.subtotal = total_pedido
+                factura_existente.save(update_fields=['total', 'subtotal'])
+
+            # Enviar correo si tiene email
+            if factura_existente.email:
+                print(f"🧾 Enviando correo a {factura_existente.email}...")
+                try:
+                    from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
+                    enviado = enviar_factura_pedido_web_por_email(factura_existente, request=request, es_reenvio=False)
+                    print(f"🧾 Correo enviado: {enviado}")
+                except Exception as e:
+                    logger.exception(f"Error enviando correo factura existente: {e}")
+            else:
+                print(f"🧾 Factura sin email, no se envía correo")
+
             return factura_existente
 
-        cliente = getattr(pedido, 'cliente', None)
+        # Crear nueva factura
         nombre_cliente = cliente.nombre_completo if cliente else getattr(pedido, 'nombre_completo', 'Cliente no registrado')
-        email = None
-        if hasattr(pedido, 'email') and pedido.email:
-            email = pedido.email
-        elif cliente:
-            email = getattr(cliente, 'email', None) or getattr(getattr(cliente, 'user', None), 'email', None)
-
         identificacion = ''
         if cliente:
             identificacion = getattr(cliente, 'identificacion', '') or getattr(cliente, 'numero_documento', '') or ''
@@ -241,23 +306,26 @@ def generar_factura_automatica_pedido(pedido, request=None, notify=True):
             numero_factura=nuevo_numero,
             nombre_cliente=nombre_cliente,
             identificacion=identificacion,
-            email=email,
+            email=email_cliente,
             subtotal=subtotal,
             impuesto=impuesto,
             total=total_pedido,
             fecha_emision=timezone.now(),
             estado='completada'
         )
+        print(f"🧾 Factura creada: {nuevo_numero} - email={email_cliente}")
 
-        def _enviar_factura_post_commit():
+        # Enviar correo directamente (ya estamos en post-commit)
+        if factura.email:
+            print(f"🧾 Enviando correo a {factura.email}...")
             try:
-                if factura.email:
-                    from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
-                    enviar_factura_pedido_web_por_email(factura, request=request, es_reenvio=False)
+                from apl_euphoria.Views.facturas.views import enviar_factura_pedido_web_por_email
+                enviado = enviar_factura_pedido_web_por_email(factura, request=request, es_reenvio=False)
+                print(f"🧾 Correo enviado: {enviado}")
             except Exception as e:
-                logger.exception(f"Error enviando factura por correo tras commit: {e}")
-
-        transaction.on_commit(_enviar_factura_post_commit)
+                logger.exception(f"Error enviando correo factura nueva: {e}")
+        else:
+            print(f"🧾 Factura sin email, no se envía correo")
 
         if notify and request:
             messages.info(request, f'Factura {nuevo_numero} generada automáticamente para pedido #{pedido.id}')

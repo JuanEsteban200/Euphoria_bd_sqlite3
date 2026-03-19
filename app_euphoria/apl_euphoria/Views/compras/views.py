@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.contrib import messages
 from django.views.generic import ListView
-from apl_euphoria.models import Compra, Producto, Proveedor, Administrador
+from apl_euphoria.models import Compra, DetalleCompra, Producto, Proveedor, Administrador
 from dal import autocomplete
 from apl_euphoria.forms import CompraForm
 from django.http import JsonResponse, HttpResponseRedirect
@@ -36,14 +36,15 @@ class CompraListView(PermissionRedirectMixin, ListView):
     paginate_by = 8
 
     def get_queryset(self):
-        queryset = self.model.objects.all()
-        proveedor = self.request.GET.get('proveedor', '').strip()
-        administrador = self.request.GET.get('administrador', '').strip()
+        queryset = Compra.objects.select_related('proveedor', 'administrador').prefetch_related('detalles__producto')
+
+        proveedor    = self.request.GET.get('proveedor', '').strip()
+        administrador= self.request.GET.get('administrador', '').strip()
         fecha_inicio = self.request.GET.get('fecha_inicio', '').strip()
-        fecha_fin = self.request.GET.get('fecha_fin', '').strip()
-        estado = self.request.GET.get('estado', '').strip()
-        metodo_pago = self.request.GET.get('metodo_pago', '').strip()
-        q = self.request.GET.get('q', '').strip()  # ✅ AGREGAR ESTO
+        fecha_fin    = self.request.GET.get('fecha_fin', '').strip()
+        estado       = self.request.GET.get('estado', '').strip()
+        metodo_pago  = self.request.GET.get('metodo_pago', '').strip()
+        q            = self.request.GET.get('q', '').strip()
 
         if proveedor:
             try:
@@ -69,23 +70,20 @@ class CompraListView(PermissionRedirectMixin, ListView):
                 queryset = queryset.filter(fecha_compra__lte=datetime.strptime(fecha_fin, '%Y-%m-%d').date())
             except ValueError:
                 pass
-
-        # ✅ AGREGAR ESTE BLOQUE
         if q:
             queryset = queryset.filter(
                 Q(id_compra__icontains=q) |
                 Q(proveedor__nombre_Empresa__icontains=q) |
                 Q(administrador__nombre__icontains=q) |
-                Q(producto__nombre__icontains=q) |
-                Q(numero_factura__icontains=q)
-            )
+                Q(numero_factura__icontains=q) |
+                Q(detalles__producto__nombre__icontains=q)
+            ).distinct()
 
-        return queryset.order_by('-fecha_compra')
+        return queryset.order_by('-id_compra')
 
     def get_paginate_by(self, queryset):
-        per_page = self.request.GET.get('per_page', '8')
         try:
-            return int(per_page)
+            return int(self.request.GET.get('per_page', '8'))
         except ValueError:
             return 8
 
@@ -95,69 +93,76 @@ class CompraListView(PermissionRedirectMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'COMPRAS'
-        context['proveedores'] = Proveedor.objects.all().order_by('nombre_Empresa')
+        context['titulo']          = 'COMPRAS'
+        context['proveedores']     = Proveedor.objects.all().order_by('nombre_Empresa')
         context['administradores'] = Administrador.objects.all().order_by('nombre')
-        context['estados'] = Compra.ESTADO_CHOICES
-        context['metodos_pago'] = Compra.METODO_PAGO_CHOICES
+        context['estados']         = Compra.ESTADO_CHOICES
+        context['metodos_pago']    = Compra.METODO_PAGO_CHOICES
+        context['per_page']        = self.request.GET.get('per_page', '8')
+        context['filter_q']        = self.request.GET.get('q', '')
         context['filtros_actuales'] = {
-            'proveedor': self.request.GET.get('proveedor', ''),
-            'administrador': self.request.GET.get('administrador', ''),
+            'proveedor':    self.request.GET.get('proveedor', ''),
+            'administrador':self.request.GET.get('administrador', ''),
             'fecha_inicio': self.request.GET.get('fecha_inicio', ''),
-            'fecha_fin': self.request.GET.get('fecha_fin', ''),
-            'estado': self.request.GET.get('estado', ''),
-            'metodo_pago': self.request.GET.get('metodo_pago', ''),
+            'fecha_fin':    self.request.GET.get('fecha_fin', ''),
+            'estado':       self.request.GET.get('estado', ''),
+            'metodo_pago':  self.request.GET.get('metodo_pago', ''),
         }
 
-        # Generar JSON para productos por compra de forma segura
-        compras_dict = {}
+        productos_json = {}
         for compra in context['compra_list']:
-            if compra.id_compra not in compras_dict:
-                compras_dict[compra.id_compra] = []
-
-            # Crear un diccionario seguro para JSON
-            producto_data = {
-                'producto': compra.producto.nombre,
-                'cantidad': compra.cantidad,
-                'precio_unitario': float(compra.precio_unitario),
-                'subtotal': float(compra.total)
-            }
-            compras_dict[compra.id_compra].append(producto_data)
-
-        # Convertir a JSON string para usarlo en el template
-        context['productos_json_por_compra'] = {}
-        for compra_id, productos in compras_dict.items():
-            context['productos_json_por_compra'][compra_id] = json.dumps(productos)
-
-        context['per_page'] = self.request.GET.get('per_page', '8')
-        context['filter_q'] = self.request.GET.get('q', '')
-
+            detalles = list(compra.detalles.select_related('producto').all())
+            productos_json[compra.id_compra] = json.dumps([
+                {
+                    'producto':        d.producto.nombre,
+                    'cantidad':        d.cantidad,
+                    'precio_unitario': float(d.precio_unitario),
+                    'subtotal':        float(d.subtotal),
+                }
+                for d in detalles
+            ])
+        context['productos_json_por_compra'] = productos_json
         return context
 
 
 def _productos_json_context():
-    """Helper: devuelve lista de productos serializados para el modal."""
     try:
-        productos = list(Producto.objects.all().values(
-            'id_producto', 'nombre', 'precio', 'cantidades'
-        ))
-        print(f"✅ _productos_json_context: {len(productos)} productos encontrados")
-        resultado = []
-        for p in productos:
-            resultado.append({
+        productos = list(Producto.objects.filter(estado='A').values('id_producto', 'nombre', 'precio', 'cantidades'))
+        return json.dumps([
+            {
                 'id_producto': p['id_producto'],
                 'nombre':      p['nombre'],
                 'precio':      float(p['precio']) if p['precio'] else 0,
                 'cantidades':  p['cantidades'] if p['cantidades'] else 0,
-            })
-        json_str = json.dumps(resultado)
-        print(f"✅ JSON generado correctamente, longitud: {len(json_str)} chars")
-        return json_str
-    except Exception as e:
-        import traceback
-        print(f"❌ ERROR en _productos_json_context: {e}")
-        traceback.print_exc()
+            }
+            for p in productos
+        ])
+    except Exception:
         return json.dumps([])
+
+
+def productos_por_proveedor(request):
+    proveedor_id = request.GET.get('proveedor_id')
+    if not proveedor_id:
+        return JsonResponse([], safe=False)
+    try:
+        proveedor  = Proveedor.objects.get(pk=proveedor_id)
+        categorias = proveedor.productos_servicios.all()
+        productos  = Producto.objects.filter(categoria__in=categorias, estado='A').values('id_producto', 'nombre', 'precio', 'cantidades')
+        return JsonResponse([
+            {
+                'id_producto': p['id_producto'],
+                'nombre':      p['nombre'],
+                'precio':      float(p['precio']) if p['precio'] else 0,
+                'cantidades':  p['cantidades'] if p['cantidades'] else 0,
+            }
+            for p in productos
+        ], safe=False)
+    except Proveedor.DoesNotExist:
+        return JsonResponse([], safe=False)
+
+# Alias para compatibilidad con imports antiguos en urls.py
+compras_productos_por_proveedor = productos_por_proveedor
 
 
 class CompraCreateView(PermissionRedirectMixin, CreateView):
@@ -176,20 +181,10 @@ class CompraCreateView(PermissionRedirectMixin, CreateView):
         context['titulo']         = 'Crear compra'
         context['fecha_hoy']      = timezone.localdate().isoformat()
         context['productos_json'] = _productos_json_context()
-        try:
-            context['productos_count'] = len(json.loads(context['productos_json']))
-        except Exception:
-            context['productos_count'] = 0
         return context
 
     def post(self, request, *args, **kwargs):
-        """
-        Crea un registro Compra por cada producto en detalles_data.
-        Los campos comunes (proveedor, fecha, estado, metodo_pago, etc.)
-        se aplican a todas las compras del batch.
-        """
         detalles_json = request.POST.get('detalles_data', '[]')
-
         try:
             detalles = json.loads(detalles_json)
         except (json.JSONDecodeError, TypeError):
@@ -197,71 +192,61 @@ class CompraCreateView(PermissionRedirectMixin, CreateView):
 
         if not detalles:
             messages.error(request, 'Debe agregar al menos un producto.')
-            # Mostrar el formulario de nuevo con los datos enviados
-            form = CompraForm(request.POST)
-            return self.render_to_response(self.get_context_data(form=form))
+            return self.render_to_response(self.get_context_data(form=CompraForm(request.POST)))
 
-        # Extraer campos comunes del POST
         proveedor_id     = request.POST.get('proveedor')
         administrador_id = request.POST.get('administrador')
         fecha_compra     = request.POST.get('fecha_compra')
-        estado           = request.POST.get('estado', 'recibida')
-        metodo_pago      = request.POST.get('metodo_pago', 'efectivo')
-        numero_factura   = request.POST.get('numero_factura', '')
-        observaciones    = request.POST.get('observaciones', '')
+        estados_validos  = ['pendiente', 'recibida', 'cancelada']
+        estado           = request.POST.get('estado', '').strip()
+        if estado not in estados_validos:
+            estado = 'pendiente'
+        metodo_pago    = request.POST.get('metodo_pago', 'efectivo').strip() or 'efectivo'
+        numero_factura = request.POST.get('numero_factura', '').strip()
+        observaciones  = request.POST.get('observaciones', '')
 
-        # Validar que existan proveedor y administrador
         try:
             proveedor     = Proveedor.objects.get(pk=proveedor_id)
             administrador = Administrador.objects.get(pk=administrador_id)
         except (Proveedor.DoesNotExist, Administrador.DoesNotExist, ValueError, TypeError) as e:
             messages.error(request, f'Proveedor o administrador inválido: {e}')
-            form = CompraForm(request.POST)
-            return self.render_to_response(self.get_context_data(form=form))
+            return self.render_to_response(self.get_context_data(form=CompraForm(request.POST)))
 
-        # Parsear fecha
         try:
             fecha_obj = datetime.strptime(fecha_compra, '%Y-%m-%d').date()
         except (ValueError, TypeError):
             messages.error(request, 'Fecha de compra inválida.')
-            form = CompraForm(request.POST)
-            return self.render_to_response(self.get_context_data(form=form))
+            return self.render_to_response(self.get_context_data(form=CompraForm(request.POST)))
 
-        # Crear una Compra por cada producto
         try:
             with transaction.atomic():
-                compras_creadas = 0
+                compra = Compra.objects.create(
+                    proveedor     = proveedor,
+                    fecha_compra  = fecha_obj,
+                    administrador = administrador,
+                    estado        = estado,
+                    metodo_pago   = metodo_pago,
+                    numero_factura= numero_factura,
+                    observaciones = observaciones,
+                )
                 for item in detalles:
-                    producto_id = item.get('producto')
-                    cantidad    = item.get('cantidad', 0)
-                    precio      = item.get('precio_unitario', 0)
-
-                    try:
-                        producto = Producto.objects.get(pk=producto_id)
-                    except Producto.DoesNotExist:
-                        raise ValueError(f"Producto con ID {producto_id} no encontrado.")
-
-                    Compra.objects.create(
-                        proveedor      = proveedor,
+                    producto = Producto.objects.get(pk=item['producto'])
+                    DetalleCompra.objects.create(
+                        compra         = compra,
                         producto       = producto,
-                        cantidad       = int(cantidad),
-                        precio_unitario= Decimal(str(precio)),
-                        fecha_compra   = fecha_obj,
-                        administrador  = administrador,
-                        estado         = estado,
-                        metodo_pago    = metodo_pago,
-                        numero_factura = numero_factura,
-                        observaciones  = observaciones,
+                        cantidad       = int(item['cantidad']),
+                        precio_unitario= Decimal(str(item['precio_unitario'])),
                     )
-                    compras_creadas += 1
+                if estado == 'recibida':
+                    for detalle in compra.detalles.select_related('producto').all():
+                        detalle.producto.cantidades += detalle.cantidad
+                        detalle.producto.save()
 
         except Exception as e:
             messages.error(request, f'Error al crear la compra: {e}')
-            form = CompraForm(request.POST)
-            return self.render_to_response(self.get_context_data(form=form))
+            return self.render_to_response(self.get_context_data(form=CompraForm(request.POST)))
 
-        url = reverse('apl_euphoria:compra_lista') + '?action=created'
-        return HttpResponseRedirect(url)
+        return HttpResponseRedirect(reverse('apl_euphoria:compra_lista') + '?action=created')
 
 
 class ProductoAutocomplete(autocomplete.Select2QuerySetView):
@@ -303,41 +288,33 @@ class CompraUpdateView(PermissionRedirectMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['titulo']         = 'Editar compra'
         context['productos_json'] = _productos_json_context()
-        try:
-            context['productos_count'] = len(json.loads(context['productos_json']))
-        except Exception:
-            context['productos_count'] = 0
+        detalles = list(self.object.detalles.select_related('producto').all())
+        context['detalles_compra'] = detalles
+        context['total_compra']    = sum(d.subtotal for d in detalles)
         return context
 
     def post(self, request, *args, **kwargs):
-        """
-        Al editar:
-        - Si detalles_data tiene exactamente 1 producto y es el mismo que la compra actual
-          → actualiza normalmente.
-        - Si hay múltiples productos → actualiza la compra actual con el primer item
-          y crea nuevas Compras para los demás (mismos campos comunes).
-        - Si se eliminó el producto original y hay otros → actualiza con el primero
-          de la lista y crea el resto.
-        """
         compra = self.get_object()
         detalles_json = request.POST.get('detalles_data', '[]')
-
         try:
             detalles = json.loads(detalles_json)
         except (json.JSONDecodeError, TypeError):
             detalles = []
 
         if not detalles:
-            messages.error(request, 'Debe haber al menos un producto en la compra.')
+            messages.error(request, 'Debe haber al menos un producto.')
             return self.render_to_response(self.get_context_data(object=compra))
 
-        # Campos comunes
         proveedor_id     = request.POST.get('proveedor')
         administrador_id = request.POST.get('administrador')
-        estado           = request.POST.get('estado', compra.estado)
-        metodo_pago      = request.POST.get('metodo_pago', compra.metodo_pago)
-        numero_factura   = request.POST.get('numero_factura', compra.numero_factura or '')
-        observaciones    = request.POST.get('observaciones', compra.observaciones or '')
+        estados_validos  = ['pendiente', 'recibida', 'cancelada']
+        estado_nuevo     = request.POST.get('estado', '').strip()
+        if estado_nuevo not in estados_validos:
+            estado_nuevo = compra.estado
+        metodo_pago    = request.POST.get('metodo_pago', compra.metodo_pago).strip() or compra.metodo_pago
+        numero_factura = request.POST.get('numero_factura', compra.numero_factura or '').strip()
+        observaciones  = request.POST.get('observaciones', compra.observaciones or '')
+        estado_viejo   = compra.estado
 
         try:
             proveedor     = Proveedor.objects.get(pk=proveedor_id)
@@ -346,48 +323,47 @@ class CompraUpdateView(PermissionRedirectMixin, UpdateView):
             messages.error(request, f'Proveedor o administrador inválido: {e}')
             return self.render_to_response(self.get_context_data(object=compra))
 
-        fecha_compra = compra.fecha_compra  # En edición la fecha no cambia
-
         try:
             with transaction.atomic():
-                # Primer item → actualiza la compra existente
-                primer_item = detalles[0]
-                producto_principal = Producto.objects.get(pk=primer_item['producto'])
+                # Revertir stock si estaba recibida
+                if estado_viejo == 'recibida':
+                    for detalle in compra.detalles.select_related('producto').all():
+                        detalle.producto.cantidades -= detalle.cantidad
+                        detalle.producto.save()
 
-                # Guardar referencia al estado/cantidad anterior para ajuste de stock
-                # (el método save() del modelo se encarga del ajuste automático)
-                compra.proveedor       = proveedor
-                compra.producto        = producto_principal
-                compra.cantidad        = int(primer_item['cantidad'])
-                compra.precio_unitario = Decimal(str(primer_item['precio_unitario']))
-                compra.estado          = estado
-                compra.metodo_pago     = metodo_pago
-                compra.numero_factura  = numero_factura
-                compra.observaciones   = observaciones
-                compra.save()  # El modelo maneja el ajuste de stock automáticamente
+                # Eliminar detalles viejos
+                compra.detalles.all().delete()
 
-                # Items adicionales → nuevas Compras
-                for item in detalles[1:]:
-                    producto_extra = Producto.objects.get(pk=item['producto'])
-                    Compra.objects.create(
-                        proveedor      = proveedor,
-                        producto       = producto_extra,
+                # Actualizar cabecera
+                compra.proveedor      = proveedor
+                compra.administrador  = administrador
+                compra.estado         = estado_nuevo
+                compra.metodo_pago    = metodo_pago
+                compra.numero_factura = numero_factura
+                compra.observaciones  = observaciones
+                compra.save()
+
+                # Crear nuevos detalles
+                for item in detalles:
+                    producto = Producto.objects.get(pk=item['producto'])
+                    DetalleCompra.objects.create(
+                        compra         = compra,
+                        producto       = producto,
                         cantidad       = int(item['cantidad']),
                         precio_unitario= Decimal(str(item['precio_unitario'])),
-                        fecha_compra   = fecha_compra,
-                        administrador  = administrador,
-                        estado         = estado,
-                        metodo_pago    = metodo_pago,
-                        numero_factura = numero_factura,
-                        observaciones  = observaciones,
                     )
+
+                # Sumar stock si nuevo estado es recibida
+                if estado_nuevo == 'recibida':
+                    for detalle in compra.detalles.select_related('producto').all():
+                        detalle.producto.cantidades += detalle.cantidad
+                        detalle.producto.save()
 
         except Exception as e:
             messages.error(request, f'Error al actualizar la compra: {e}')
             return self.render_to_response(self.get_context_data(object=compra))
 
-        url = reverse('apl_euphoria:compra_lista') + '?action=updated'
-        return HttpResponseRedirect(url)
+        return HttpResponseRedirect(reverse('apl_euphoria:compra_lista') + '?action=updated')
 
 
 class CompraDeleteView(PermissionRedirectMixin, DeleteView):
@@ -398,15 +374,11 @@ class CompraDeleteView(PermissionRedirectMixin, DeleteView):
 
     def form_valid(self, form):
         compra = self.get_object()
-
-        # ✅ Bloquear si ya fue recibida
         if compra.estado == 'recibida':
             messages.error(self.request, 'No se puede eliminar una compra que ya fue recibida.')
             return redirect('apl_euphoria:compra_lista')
-
         compra.delete()
-        url = reverse('apl_euphoria:compra_lista') + '?action=deleted'
-        return HttpResponseRedirect(url)
+        return HttpResponseRedirect(reverse('apl_euphoria:compra_lista') + '?action=deleted')
 
     @method_decorator(csrf_exempt)
     def dispatch(self, request, *args, **kwargs):
@@ -414,5 +386,8 @@ class CompraDeleteView(PermissionRedirectMixin, DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['titulo'] = 'Eliminar compra'
+        context['titulo']          = 'Eliminar compra'
+        detalles = list(self.object.detalles.select_related('producto').all())
+        context['detalles_compra'] = detalles
+        context['total_compra']    = sum(d.subtotal for d in detalles)
         return context

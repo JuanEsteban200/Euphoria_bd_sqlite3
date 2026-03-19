@@ -1,68 +1,278 @@
-/* Botón circular flotante */
-#chatbot-launcher {
+
+/* ═══════════════════════════════════════════════
+   BOTÓN FLOTANTE
+═══════════════════════════════════════════════ */
+#eup-launcher {
     position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    background-color: #007bff;
+    bottom: 35px;
+    right: 10px;
+    width: 58px;
+    height: 58px;
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 30px;
-    color: white;
+    font-size: 26px;
+    color: #fff;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    transition: transform 0.3s ease;
-    z-index: 1000;
+    box-shadow: 0 6px 20px rgba(111,66,193,.45);
+    z-index: 10500;
+    transition: transform .25s, box-shadow .25s;
+    border: none;
+}
+#eup-launcher:hover { transform: scale(1.12); box-shadow: 0 8px 28px rgba(111,66,193,.6); }
+
+/* Badge de mensajes no leídos */
+#eup-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
-#chatbot-launcher:hover { transform: scale(1.1); }
-
-/* Contenedor del Chat */
-#chatbot-container {
+/* ═══════════════════════════════════════════════
+   VENTANA DE CHAT
+═══════════════════════════════════════════════ */
+#eup-window {
     position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 350px;
-    height: 450px;
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    display: flex;
+    bottom: 92px;
+    right: 24px;
+    width: 380px;
+    max-height: 600px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.18);
+    display: none;
     flex-direction: column;
     overflow: hidden;
-    z-index: 1000;
-    transition: all 0.3s ease;
+    z-index: 10500;
+    border: 1px solid rgba(111,66,193,.15);
+    animation: eupSlideUp .22s ease;
+}
+@keyframes eupSlideUp {
+    from { opacity:0; transform: translateY(18px) scale(.97); }
+    to   { opacity:1; transform: translateY(0)   scale(1);    }
 }
 
-.chat-hidden { visibility: hidden; opacity: 0; transform: translateY(20px); }
-
-#chat-header {
-    background: #007bff;
-    color: white;
-    padding: 15px;
+/* ── Cabecera ── */
+#eup-header {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    padding: 13px 16px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+#eup-header .eup-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,.22);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+#eup-header .eup-info { flex:1; }
+#eup-header .eup-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+#eup-header .eup-sub   { font-size: 11px; opacity: .75; }
+.eup-hbtn {
+    background: rgba(255,255,255,.18);
+    border: none; color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.eup-hbtn:hover { background: rgba(255,255,255,.32); }
+.eup-hbtn[title="Limpiar"] { font-size: 13px; }
+
+/* ── Tabs ── */
+#eup-tabs {
+    display: flex;
+    border-bottom: 1px solid #ede9f8;
+    flex-shrink: 0;
+    background: #faf8ff;
+}
+.eup-tab {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7c7c9a;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+}
+.eup-tab.active {
+    color: #6f42c1;
+    border-bottom-color: #6f42c1;
+    background: #fff;
 }
 
-#chat-body {
+/* ── Cuerpo del chat ── */
+#eup-chat-body {
     flex: 1;
-    padding: 15px;
+    padding: 14px 12px;
     overflow-y: auto;
-    background: #f8f9fa;
+    background: #f7f5ff;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    min-height: 240px;
+    max-height: 360px;
+    scroll-behavior: smooth;
+}
+.eup-msg {
+    padding: 9px 13px;
+    border-radius: 13px;
+    max-width: 82%;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.eup-bot {
+    background: #fff;
+    border: 1px solid #e5e0f5;
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.eup-user {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    align-self: flex-end;
+    border-radius: 13px 4px 13px 13px;
+}
+.eup-typing {
+    background: #eee;
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    color: #888;
+    font-style: italic;
+    font-size: 12px;
 }
 
-/* Burbujas de chat */
-.message { padding: 10px 15px; border-radius: 15px; max-width: 80%; font-size: 14px; }
-.bot-msg { background: #e9ecef; align-self: flex-start; }
-.user-msg { background: #007bff; color: white; align-self: flex-end; }
+/* ── Panel de consultas disponibles ── */
+#eup-panel-consultas {
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 400px;
+    padding: 10px 12px;
+    background: #faf8ff;
+    gap: 4px;
+}
+.eup-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #9d87c7;
+    letter-spacing: .6px;
+    margin: 8px 0 3px 2px;
+}
+.eup-chip {
+    background: #fff;
+    border: 1px solid #e0d9f5;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #5b3ea6;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+    text-align: left;
+    display: block;
+    width: 100%;
+}
+.eup-chip:hover {
+    background: #ede9ff;
+    border-color: #7c3aed;
+    color: #4c2d9a;
+}
 
-#chat-footer { padding: 10px; display: flex; border-top: 1px solid #ddd; }
-#chat-input { flex: 1; border: none; padding: 10px; outline: none; }
-#send-btn { background: none; border: none; color: #007bff; font-size: 20px; cursor: pointer; }
+/* ── Footer del chat ── */
+#eup-footer {
+    padding: 10px 12px;
+    border-top: 1px solid #ede9f8;
+    display: flex;
+    gap: 7px;
+    background: #fff;
+    flex-shrink: 0;
+}
+#eup-input {
+    flex: 1;
+    border: 1.5px solid #d8d0f0;
+    padding: 8px 12px;
+    border-radius: 22px;
+    outline: none;
+    font-size: 13px;
+    transition: border-color .15s;
+    background: #faf8ff;
+}
+#eup-input:focus { border-color: #7c3aed; background: #fff; }
+#eup-send {
+    background: linear-gradient(135deg,#7c3aed,#6f42c1);
+    color: #fff;
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s;
+    flex-shrink: 0;
+}
+#eup-send:hover { opacity: .88; }
+#eup-send:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Toast de confirmación de limpieza ── */
+#eup-toast {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+    background: #1e1b2e;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 10600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+#eup-toast.show { opacity: 1; }
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+    /* Mantener márgenes pequeños para pantallas muy angostas */
+    #eup-launcher { bottom: 18px; right: 12px; }
+
+    /* Ventana: ocupar casi todo el ancho sin pegarse a los bordes */
+    #eup-window {
+        width: min(420px, calc(100vw - 24px));
+        right: 12px;
+        bottom: 86px;
+        max-height: min(70vh, 560px);
+    }
+
+    /* Toast alineado al mismo margen */
+    #eup-toast { right: 12px; }
+}
+
+@media (max-width: 360px) {
+    /* Extra compacto para celulares pequeños */
+    #eup-window { width: calc(100vw - 16px); right: 8px; }
+    #eup-launcher { right: 8px; }
+    #eup-toast { right: 8px; }
+}

@@ -81,7 +81,11 @@
                                     required
                             />
                             <span class="placeholder">Contraseña</span>
+                            <button type="button" class="toggle-password" data-target="password" tabindex="-1" aria-label="Mostrar contraseña">
+                                <i class="fas fa-eye"></i>
+                            </button>
                         </div>
+
                         <div id="captcha-container" class="captcha-box p-2">
                             {{ form.captcha }}
                             <p id="captcha-error"
@@ -91,23 +95,25 @@
                                 Por favor, completa el captcha antes de continuar.
                             </p>
                         </div>
+
                         <a href="{% url 'account_reset_password' %}" class="forgot-password">
                             ¿Olvidaste tu contraseña?
                         </a>
-                         <div class="divider"><span>O continúa con</span></div>
-                    <a href="{% provider_login_url 'google' %}" class="google-btn">
-                        <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google"/>
-                        <span>Continuar con Google</span>
-                    </a>
 
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
                         </button>
 
+                        <div class="divider"><span>O continúa con</span></div>
+
+                        <a href="{% provider_login_url 'google' %}" class="google-btn">
+                            <img src="{% static 'img-pagina/icongoogle.png' %}" alt="Google"/>
+                            <span>Continuar con Google</span>
+                        </a>
 
                         <div class="register-link">
                             <p>¿No tienes una cuenta?
-                                <a id="switch-to-register" href="{% provider_login_url 'google' %}"
+                                <a id="switch-to-register" href="#"
                                    class="link-primary">Regístrate aquí</a>
                             </p>
                         </div>
@@ -183,6 +189,9 @@
                                         required
                                 />
                                 <span class="placeholder">Contraseña</span>
+                                <button type="button" class="toggle-password" data-target="password-register" tabindex="-1" aria-label="Mostrar contraseña">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                                 <small class="input-hint">Mínimo 8 caracteres</small>
                             </div>
 
@@ -199,6 +208,9 @@
                                         required
                                 />
                                 <span class="placeholder">Confirma</span>
+                                <button type="button" class="toggle-password" data-target="password-confirm" tabindex="-1" aria-label="Mostrar contraseña">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                             </div>
 
                             <div class="terms-container">
@@ -222,9 +234,8 @@
 
                             <div class="register-link">
                                 <p>¿Ya tienes una cuenta?
-                                    <a id="switch-to-login" href="{% provider_login_url 'google' %}"
-                                       class="link-primary">Inicia
-                                        sesión aquí</a>
+                                    <a id="switch-to-login" href="#"
+                                       class="link-primary">Inicia sesión aquí</a>
                                 </p>
                             </div>
                         </form>
@@ -261,11 +272,11 @@
                 card.classList.remove("flipped");
             });
 
-            // Ajustar altura de la tarjeta según el contenido y la pantalla
+            // Ajustar altura de la tarjeta según el contenido visible
             function adjustCardHeight() {
-                let vh = window.innerHeight;
-                let cardHeight = Math.min(650, vh - 40);
-                card.style.minHeight = cardHeight + "px";
+                // Con el nuevo sistema display:block/none no necesitamos forzar altura
+                // La tarjeta se adapta al contenido automáticamente
+                card.style.minHeight = '';
             }
 
             adjustCardHeight();
@@ -344,9 +355,30 @@
                     }
                 });
             }
-        });
 
-        // Función para mostrar/ocultar contraseña
+            // ── Mostrar / ocultar contraseña ──
+            document.querySelectorAll('.toggle-password').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var targetId = this.getAttribute('data-target');
+                    var input = document.getElementById(targetId);
+                    var icon = this.querySelector('i');
+                    if (!input) return;
+
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                        this.setAttribute('aria-label', 'Ocultar contraseña');
+                    } else {
+                        input.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                        this.setAttribute('aria-label', 'Mostrar contraseña');
+                    }
+                });
+            });
+
+        });
     </script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </body>

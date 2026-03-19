@@ -9,41 +9,55 @@
 .container {
     width: 100%;
     max-width: 900px;
-    perspective: 2000px;
     position: relative;
     z-index: 10;
 }
 
 /* =================== CARD (VOLTEABLE) =================== */
+/* Se usa opacity/visibility en lugar de preserve-3d para que los iframes
+   (reCAPTCHA) sean interactivos en todos los navegadores */
 .card {
     width: 100%;
     position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
     min-height: 500px;
-}
-
-.card.flipped {
-    transform: rotateY(180deg);
+    overflow: visible;
 }
 
 /* =================== CARAS =================== */
 .card-face {
-    position: absolute;
     width: 100%;
     padding: 2rem 1.6rem;
-    backface-visibility: hidden;
     border-radius: 40px;
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.3);
     box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
     color: #f8f8f8;
+    overflow: visible;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    opacity: 1;
+    transform: scale(1);
 }
 
+/* La cara trasera se oculta por defecto */
 .card-back {
-    transform: rotateY(180deg);
+    display: none;
+    opacity: 0;
+    transform: scale(0.97);
 }
+
+/* Cuando la tarjeta está girada: ocultar frente, mostrar reverso */
+.card.flipped .card-face:not(.card-back) {
+    display: none;
+    opacity: 0;
+}
+
+.card.flipped .card-back {
+    display: block;
+    opacity: 1;
+    transform: scale(1);
+}
+
 
 /* =================== FORMULARIO - LAYOUT PRINCIPAL =================== */
 .form-content {
@@ -110,6 +124,15 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: visible;
+}
+
+/* El popup de verificación del recaptcha no debe quedar cortado */
+.g-recaptcha,
+#captcha-container > div,
+#captcha-container > div > div {
+    overflow: visible !important;
 }
 
 .captcha-error-msg {
@@ -145,6 +168,69 @@
     pointer-events: none;
     /* Compensar el padding asimétrico del input (top 1.2rem, bottom 0.7rem → offset 0.25rem hacia arriba) */
     margin-top: -0.25rem;
+}
+
+/* Botón para mostrar/ocultar contraseña */
+.toggle-password {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-top: -0.25rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    width: 2rem;
+    height: 2rem;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.45);
+    z-index: 10;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
+}
+
+/* Cuando el input tiene texto → botón más visible */
+.input-group:has(.input:not(:placeholder-shown)) .toggle-password {
+    background: rgba(102, 126, 234, 0.35);
+    border-color: rgba(102, 126, 234, 0.7);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.25);
+}
+
+/* Cuando el input está enfocado → igual de visible */
+.input-group:has(.input:focus) .toggle-password {
+    background: rgba(102, 126, 234, 0.35);
+    border-color: rgba(102, 126, 234, 0.7);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.25);
+}
+
+.toggle-password:hover,
+.toggle-password:focus {
+    background: rgba(102, 126, 234, 0.55);
+    border-color: #667eea;
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+    outline: none;
+}
+
+.toggle-password i {
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin-top: 0;
+    pointer-events: none;
+    font-size: 0.85rem;
+}
+
+/* Input con botón ojo: añadir padding derecho extra */
+.input-group:has(.toggle-password) .input {
+    padding-right: 3.2rem;
 }
 
 .input {
@@ -185,7 +271,7 @@
     left: 1rem;
     font-size: 0.8rem;
     margin-top: 0; /* sin offset cuando está flotado */
-    z-index: 1000;
+    z-index: 4;
     color: #ffffff;
     font-family: 'Inter', sans-serif;
     background: #667eea;
@@ -208,19 +294,7 @@
     font-weight: 600;
 }
 
-/* =================== TOGGLE PASSWORD =================== */
-.toggle-password {
-    position: absolute;
-    right: 1.2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    margin-top: -0.25rem; /* mismo offset que el icono izquierdo */
-    background: none;
-    border: none;
-    color: rgba(255,255,255,0.7);
-    cursor: pointer;
-    font-size: 1.1rem;
-}
+
 
 /* =================== BOTONES Y ENLACES =================== */
 .forgot-password {
@@ -233,7 +307,6 @@
 .btn {
     width: 100%;
     padding: 1.0rem;
-    border: none;
     border-radius: 60px;
     font-weight: 600;
     display: flex;
@@ -280,14 +353,29 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    padding: 0.5rem;
+    padding: 0.75rem 1rem;
+    width: 100%;
     border-radius: 60px;
-    border: 1px solid rgba(255,255,255,0.2);
-    color: white;
+    border: none;
+    background: #ffffff;
+    color: #3c4043;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    transition: box-shadow 0.2s, transform 0.2s;
+    margin-bottom: 0.5rem;
+}
+
+.google-btn:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    transform: translateY(-1px);
+    color: #3c4043;
     text-decoration: none;
 }
 
-.google-btn img { width: 20px; height: 20px; }
+.google-btn img { width: 20px; height: 20px; flex-shrink: 0; }
 
 .register-link {
     text-align: center;
@@ -384,6 +472,7 @@
     .toggle-password { margin-top: -0.2rem; }
 
     .btn, .google-btn { padding: 0.9rem; font-size: 0.95rem; }
+    .google-btn { color: #3c4043; }
 }
 
 /* Tablets Portrait (576px - 767px) */
@@ -410,6 +499,7 @@
     .toggle-password { margin-top: -0.2rem; }
 
     .btn, .google-btn { padding: 0.85rem; }
+    .google-btn { color: #3c4043; }
     .alert           { padding: 0.7rem 0.9rem; font-size: 0.8rem; }
 }
 
@@ -458,6 +548,7 @@
     .toggle-password { right: 1rem; font-size: 1rem; margin-top: -0.15rem; }
 
     .btn, .google-btn { padding: 0.85rem; font-size: 0.9rem; border-radius: 50px; }
+    .google-btn { color: #3c4043; }
     .btn             { margin: 10px 0 8px 0; }
     .divider         { margin: 0.2rem 0; padding: 8px 0; }
     .divider span    { font-size: 0.75rem; }
@@ -516,6 +607,7 @@
     }
 
     .btn, .google-btn { padding: 0.8rem; font-size: 0.85rem; border-radius: 40px; }
+    .google-btn { color: #3c4043; }
     .btn             { margin: 8px 0 6px 0; }
     .divider         { margin: 0.15rem 0; padding: 6px 0; }
     .divider span    { font-size: 0.7rem; padding: 0 0.6rem; }
@@ -544,6 +636,7 @@
     .toggle-password { margin-top: -0.1rem; }
 
     .btn, .google-btn { padding: 0.7rem; font-size: 0.85rem; }
+    .google-btn { color: #3c4043; }
     .btn             { margin: 6px 0 4px 0; }
     .divider         { padding: 4px 0; margin: 0.1rem 0; }
     .alert           { padding: 0.5rem 0.7rem; font-size: 0.7rem; }
@@ -564,6 +657,7 @@
     .toggle-password { margin-top: -0.25rem; }
 
     .btn, .google-btn { padding: 1.1rem; font-size: 1rem; }
+    .google-btn { color: #3c4043; }
 }
 
 /* Reducción de movimiento */

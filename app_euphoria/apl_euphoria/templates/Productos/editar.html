@@ -18,6 +18,13 @@
         {% endfor %}
     {% endif %}
 
+    {% if es_vendedor %}
+    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+      <i class="fas fa-lock me-1"></i>
+      <div><strong>Modo Vendedor:</strong> Puedes editar los datos del producto, pero <strong>el precio está bloqueado</strong> y solo puede ser modificado por el Administrador.</div>
+    </div>
+    {% endif %}
+
     <form method="post" id="productoForm" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.non_field_errors }}

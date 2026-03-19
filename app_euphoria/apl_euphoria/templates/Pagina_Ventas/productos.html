@@ -2,35 +2,68 @@
 
 <!-- Meta tags -->
 <meta charset="UTF-8" />
-<meta
-  name="viewport"
-  content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Productos Cosméticos</title>
 
-<!-- Estilos en orden correcto -->
-<!-- 1. Bootstrap (si es necesario para el grid) -->
-<!-- 2. Font Awesome (iconos) -->
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+<link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}"/>
+<link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}"/>
+<link rel="stylesheet" href="{% static 'Css-Pagina/responsive.css' %}"/>
+<link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}"/>
 
-<!-- 3. CSS del sistema base (incluye fuentes) -->
-<link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}" />
-<link rel="stylesheet" href="{% static 'Css-Pagina/productos.css' %}" />
-
-<!-- 5. CSS responsive (DEBE IR DESPUÉS de los estilos base) -->
-<link rel="stylesheet" href="{% static 'Css-Pagina/responsive.css' %}" />
-
-<!-- 6. CSS de accesibilidad -->
-<link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}" />
-
-<!-- Scripts de accesibilidad -->
 <script src="{% static 'Js/sienna.js' %}"></script>
 <script src="{% static 'Js/accesibilidad.js' %}"></script>
 
+<style>
+  /* ── Botón limpiar filtros ── */
+  .btn-limpiar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: 2.0px solid rgba(139,92,246,0.35);
+    border-radius: 8px;
+    color: #7c3aed;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .btn-limpiar:hover {
+    background: rgba(139,92,246,0.08);
+    border-color: #7c3aed;
+    transform: translateY(-1px);
+  }
+  .btn-limpiar i { font-size: 0.75rem; }
+
+  /* ── Fila de resultados + limpiar ── */
+  .filters-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── Animación suave al recargar productos ── */
+  #productos-grid {
+    transition: opacity 0.25s ease;
+  }
+  #productos-grid.loading {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .messages-container{
+    top: 95px !important;
+    right: 8px !important;
+  }
+</style>
+
 {% include 'Secciones/headerpag.html' %}
+
 <!-- Sección de Productos -->
 <div id="productos" class="product-section">
   <div class="products-header">
@@ -41,21 +74,13 @@
   <!-- Barra de filtros -->
   <form id="filtrosForm" method="get" class="container mb-3">
     <div class="filters-bar">
+
       <div class="filter-item">
         <label for="marca" class="form-label">Marca</label>
         <select id="marca" name="marca" class="form-select">
           <option value="">Todas las marcas</option>
           {% for m in marcas %}
-          <option
-            value="{{ m.id_marca }}"
-            {%
-            if
-            marca_seleccionada=""
-            ="m.id_marca"
-            %}selected{%
-            endif
-            %}
-          >
+          <option value="{{ m.id_marca }}" {% if marca_seleccionada == m.id_marca %}selected{% endif %}>
             {{ m.nombre }}
           </option>
           {% endfor %}
@@ -67,16 +92,7 @@
         <select id="categoria" name="categoria" class="form-select">
           <option value="">Todas las categorías</option>
           {% for c in categorias %}
-          <option
-            value="{{ c.id_categoria }}"
-            {%
-            if
-            categoria_seleccionada=""
-            ="c.id_categoria"
-            %}selected{%
-            endif
-            %}
-          >
+          <option value="{{ c.id_categoria }}" {% if categoria_seleccionada == c.id_categoria %}selected{% endif %}>
             {{ c.nombre }}
           </option>
           {% endfor %}
@@ -86,87 +102,34 @@
       <div class="filter-item">
         <label for="orden" class="form-label">Ordenar por</label>
         <select id="orden" name="orden" class="form-select">
-          <option
-            value="recientes"
-            {%
-            if
-            orden_seleccionado=""
-            ="recientes"
-            %}selected{%
-            endif
-            %}
-          >
-            Más recientes
-          </option>
-          <option
-            value="precio_asc"
-            {%
-            if
-            orden_seleccionado=""
-            ="precio_asc"
-            %}selected{%
-            endif
-            %}
-          >
-            Precio: menor a mayor
-          </option>
-          <option
-            value="precio_desc"
-            {%
-            if
-            orden_seleccionado=""
-            ="precio_desc"
-            %}selected{%
-            endif
-            %}
-          >
-            Precio: mayor a menor
-          </option>
-          <option
-            value="nombre_asc"
-            {%
-            if
-            orden_seleccionado=""
-            ="nombre_asc"
-            %}selected{%
-            endif
-            %}
-          >
-            Nombre: A-Z
-          </option>
-          <option
-            value="nombre_desc"
-            {%
-            if
-            orden_seleccionado=""
-            ="nombre_desc"
-            %}selected{%
-            endif
-            %}
-          >
-            Nombre: Z-A
-          </option>
+          <option value="recientes"   {% if orden_seleccionado == "recientes"   %}selected{% endif %}>Más recientes</option>
+          <option value="precio_asc"  {% if orden_seleccionado == "precio_asc"  %}selected{% endif %}>Precio: menor a mayor</option>
+          <option value="precio_desc" {% if orden_seleccionado == "precio_desc" %}selected{% endif %}>Precio: mayor a menor</option>
+          <option value="nombre_asc"  {% if orden_seleccionado == "nombre_asc"  %}selected{% endif %}>Nombre: A-Z</option>
+          <option value="nombre_desc" {% if orden_seleccionado == "nombre_desc" %}selected{% endif %}>Nombre: Z-A</option>
         </select>
       </div>
 
       <div class="filter-item filter-action">
         <label class="form-label invisible">Acción</label>
-        <button type="button" class="btn btn-view w-100" id="btnRestablecer">
-          <i class="fas fa-redo-alt"></i> Restablecer
-        </button>
+        <!-- Fila: resultados + limpiar -->
+        <div class="filters-bottom-row">
+          <div class="filters-count">
+            <small>{{ total_resultados }} resultados</small>
+          </div>
+          <button type="button" class="btn-limpiar" id="btnRestablecer">
+            <i class="fas fa-brush fa-rotate-180 me-2"></i> Limpiar filtros
+          </button>
+        </div>
       </div>
 
-      <div class="filters-count">
-        <small>{{ total_resultados }} resultados</small>
-      </div>
     </div>
   </form>
 
-  <!-- Token CSRF para AJAX -->
   {% csrf_token %}
 
   <!-- Indicador de carga -->
-  <div id="loading-overlay" class="loading-overlay" style="display: none">
+  <div id="loading-overlay" class="loading-overlay" style="display:none">
     <div class="loading-spinner">
       <i class="fas fa-spinner fa-spin"></i>
       <p>Cargando productos...</p>
@@ -178,120 +141,81 @@
     {% include 'Pagina_ventas/productos_lista.html' %}
   </div>
 </div>
-<!-- FIN de product-section -->
 
-<!-- Estilos específicos de productos (sin afectar header) -->
-
-<!-- Agregar clase al body solo en esta plantilla -->
 <script>
-  // Aplicar el fondo a toda la página sin afectar otras vistas
   document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.add("productos-page");
   });
 
-  // Filtrado con AJAX
   document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("filtrosForm");
-    const marca = document.getElementById("marca");
-    const categoria = document.getElementById("categoria");
-    const orden = document.getElementById("orden");
+    const form          = document.getElementById("filtrosForm");
+    const marcaSel      = document.getElementById("marca");
+    const categoriaSel  = document.getElementById("categoria");
+    const ordenSel      = document.getElementById("orden");
     const productosGrid = document.getElementById("productos-grid");
-    const loadingOverlay = document.getElementById("loading-overlay");
-    const filtersCount = document.querySelector(".filters-count small");
+    const filtersCount  = document.querySelector(".filters-count small");
 
     function cargarProductosAJAX() {
-      // Mostrar indicador de carga
-      loadingOverlay.style.display = "flex";
-      productosGrid.style.opacity = "0.3";
+      // ✅ NO hacemos scroll — el usuario permanece donde está
+      productosGrid.classList.add("loading");
 
-      // Obtener los valores de los filtros
-      const formData = new FormData(form);
-      const params = new URLSearchParams(formData);
+      const params = new URLSearchParams(new FormData(form));
+      const url    = `{% url 'productos' %}?${params.toString()}`;
 
-      // Construir URL con parámetros
-      const url = `{% url 'productos' %}?${params.toString()}`;
-
-      // Realizar petición AJAX
       fetch(url, {
         method: "GET",
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
+        headers: { "X-Requested-With": "XMLHttpRequest" },
       })
-        .then((response) => response.json())
-        .then((data) => {
+        .then(r => r.json())
+        .then(data => {
           if (data.success) {
-            // Actualizar el contenido de productos
             productosGrid.innerHTML = data.html;
-
-            // Actualizar contador de resultados
             if (filtersCount) {
               filtersCount.textContent = `${data.total_resultados} resultados`;
             }
-
-            // Actualizar URL del navegador sin recargar
+            // Actualiza la URL sin recargar ni mover el scroll
             window.history.pushState({}, "", url);
-
-            // Scroll suave al inicio de productos
-            productosGrid.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
           } else {
             mostrarMensaje("Error al cargar productos", "error");
           }
         })
-        .catch((error) => {
-          console.error("Error:", error);
+        .catch(err => {
+          console.error("Error:", err);
           mostrarMensaje("Error al cargar productos", "error");
         })
         .finally(() => {
-          // Ocultar indicador de carga
-          loadingOverlay.style.display = "none";
-          productosGrid.style.opacity = "1";
+          productosGrid.classList.remove("loading");
         });
     }
 
-    // Aplicar filtros automáticamente al cambiar
-    if (marca) marca.addEventListener("change", cargarProductosAJAX);
-    if (categoria) categoria.addEventListener("change", cargarProductosAJAX);
-    if (orden) orden.addEventListener("change", cargarProductosAJAX);
+    // Escuchar cambios en los selects
+    if (marcaSel)     marcaSel.addEventListener("change",    cargarProductosAJAX);
+    if (categoriaSel) categoriaSel.addEventListener("change", cargarProductosAJAX);
+    if (ordenSel)     ordenSel.addEventListener("change",    cargarProductosAJAX);
 
-    // Prevenir submit tradicional del formulario
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      cargarProductosAJAX();
-    });
+    // Evitar submit tradicional
+    form.addEventListener("submit", e => { e.preventDefault(); cargarProductosAJAX(); });
 
-    // Manejar botón de "Restablecer" con AJAX
-    const btnRestablecer = document.getElementById('btnRestablecer');
+    // ✅ Botón limpiar filtros
+    const btnRestablecer = document.getElementById("btnRestablecer");
     if (btnRestablecer) {
-      btnRestablecer.addEventListener("click", function (e) {
-        e.preventDefault();
-        // Resetear los selects
-        marca.value = "";
-        categoria.value = "";
-        orden.value = "recientes";
-        // Cargar productos sin filtros
+      btnRestablecer.addEventListener("click", function () {
+        marcaSel.value     = "";
+        categoriaSel.value = "";
+        ordenSel.value     = "recientes";
         cargarProductosAJAX();
       });
     }
   });
 </script>
 
-<!-- Scripts (mantener al final) -->
 <script>
   function agregarAlCarrito(productoId, cantidad = 1, btn = null) {
-    const csrftoken = document.querySelector(
-      "[name=csrfmiddlewaretoken]",
-    ).value;
-
-    // Actualización optimista de UI: mostrar "Agregado" inmediatamente para mejor feedback
+    const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]").value;
     let reverted = false;
+
     if (btn) {
-      try {
-        btn.__originalHTML = btn.innerHTML;
-      } catch (e) {}
+      try { btn.__originalHTML = btn.innerHTML; } catch(e) {}
       btn.innerHTML = '<i class="fas fa-check"></i> Agregado';
       btn.classList.add("btn-added");
       btn.disabled = true;
@@ -305,54 +229,34 @@
       },
       body: `cantidad=${cantidad}`,
     })
-      .then((response) => response.json())
-      .then((data) => {
+      .then(r => r.json())
+      .then(data => {
         if (data.success) {
           const cartCount = document.querySelector(".cart-count");
           if (cartCount) cartCount.textContent = data.carrito_count;
-
-          mostrarMensaje(
-            data.message || "¡Producto agregado al carrito!",
-            "success",
-          );
-
-          // Actualizar el carrito del header si existe
-          if (typeof actualizarCarritoModal === "function") {
-            actualizarCarritoModal();
-          }
-
-          // Revertir estado visual después de un breve tiempo
+          mostrarMensaje(data.message || "¡Producto agregado al carrito!", "success");
+          if (typeof actualizarCarritoModal === "function") actualizarCarritoModal();
           setTimeout(() => {
             if (btn && !reverted) {
-              btn.innerHTML =
-                btn.__originalHTML ||
-                '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
+              btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
               btn.classList.remove("btn-added");
               btn.disabled = false;
             }
           }, 1800);
         } else {
-          // Error lógico desde el servidor: revertir la UI y mostrar mensaje
           if (btn) {
-            btn.innerHTML =
-              btn.__originalHTML ||
-              '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
+            btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
             btn.classList.remove("btn-added");
             btn.disabled = false;
             reverted = true;
           }
-          mostrarMensaje(
-            data.message || "Error al agregar al carrito",
-            "error",
-          );
+          mostrarMensaje(data.message || "Error al agregar al carrito", "error");
         }
       })
-      .catch((error) => {
-        console.error("Error:", error);
+      .catch(err => {
+        console.error("Error:", err);
         if (btn) {
-          btn.innerHTML =
-            btn.__originalHTML ||
-            '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
+          btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
           btn.classList.remove("btn-added");
           btn.disabled = false;
           reverted = true;
@@ -363,218 +267,120 @@
 
   function verProducto(productoId) {
     fetch(`/productos/detalle/${productoId}/`)
-      .then((response) => {
-        if (!response.ok) throw new Error("Error al cargar producto");
-        return response.json();
-      })
-      .then((data) => {
-        console.log("Datos del producto:", data);
+      .then(r => { if (!r.ok) throw new Error("Error al cargar producto"); return r.json(); })
+      .then(data => {
+        document.getElementById("modalNombre").textContent      = data.nombre;
+        document.getElementById("modalPrecio").textContent      = `$${parseFloat(data.precio).toLocaleString("es-CO")} COP`;
+        document.getElementById("modalDescripcion").textContent = data.descripcion || "Sin descripción disponible";
+        document.getElementById("modalImagen").src              = data.imagen_url;
 
-        // Actualizar información básica
-        document.getElementById("modalNombre").textContent = data.nombre;
-        document.getElementById("modalPrecio").textContent =
-          `$${parseFloat(data.precio).toLocaleString("es-CO")} COP`;
-        document.getElementById("modalDescripcion").textContent =
-          data.descripcion || "Sin descripción disponible";
-        document.getElementById("modalImagen").src = data.imagen_url;
+        const marcaEl     = document.getElementById("modalMarca");
+        const categoriaEl = document.getElementById("modalCategoria");
+        if (marcaEl)     marcaEl.textContent     = data.marca     || "Sin marca";
+        if (categoriaEl) categoriaEl.textContent = data.categoria || "Sin categoría";
 
-        // Mostrar marca y categoría
-        const marcaElement = document.getElementById("modalMarca");
-        const categoriaElement = document.getElementById("modalCategoria");
-
-        if (marcaElement) {
-          marcaElement.textContent = data.marca || "Sin marca";
-        }
-
-        if (categoriaElement) {
-          categoriaElement.textContent = data.categoria || "Sin categoría";
-        }
-
-        // Obtener stock del producto
-        const stock =
-          data.cantidades !== undefined && data.cantidades !== null
-            ? parseInt(data.cantidades)
-            : 0;
-        console.log("Stock recibido:", stock);
-
-        // Mostrar indicador de cantidades
-        const cantidadesElement = document.getElementById("modalcantidades");
-        if (cantidadesElement) {
-          cantidadesElement.className = "cantidades-info";
+        const stock = data.cantidades !== undefined && data.cantidades !== null ? parseInt(data.cantidades) : 0;
+        const cantEl = document.getElementById("modalcantidades");
+        if (cantEl) {
+          cantEl.className = "cantidades-info";
           if (stock > 5) {
-            cantidadesElement.classList.add("cantidades-disponible");
-            cantidadesElement.textContent = `✓ Disponible (${stock} unidades)`;
+            cantEl.classList.add("cantidades-disponible");
+            cantEl.textContent = `✓ Disponible (${stock} unidades)`;
           } else if (stock > 0) {
-            cantidadesElement.classList.add("cantidades-limitado");
-            cantidadesElement.textContent = `⚠ Pocas unidades (${stock} disponibles)`;
+            cantEl.classList.add("cantidades-limitado");
+            cantEl.textContent = `⚠ Pocas unidades (${stock} disponibles)`;
           } else {
-            cantidadesElement.classList.add("cantidades-agotado");
-            cantidadesElement.textContent = "✕ Agotado";
+            cantEl.classList.add("cantidades-agotado");
+            cantEl.textContent = "✕ Agotado";
           }
         }
 
-        // Beneficios
         const lista = document.getElementById("modalBeneficios");
         lista.innerHTML = "";
         if (data.beneficios && data.beneficios.length > 0) {
-          data.beneficios.forEach((b) => {
-            const li = document.createElement("li");
-            li.textContent = b;
-            lista.appendChild(li);
-          });
+          data.beneficios.forEach(b => { const li = document.createElement("li"); li.textContent = b; lista.appendChild(li); });
         } else {
           lista.innerHTML = "<li>No hay beneficios registrados</li>";
         }
 
-        // Configurar cantidad inicial
-        const cantidadInput = document.getElementById("cantidadInput");
-        cantidadInput.value = stock > 0 ? 1 : 0;
-        cantidadInput.max = stock;
+        const cantInput     = document.getElementById("cantidadInput");
+        const btnDisminuir  = document.getElementById("btnDisminuir");
+        const btnAumentar   = document.getElementById("btnAumentar");
+        const btnAgregarMod = document.getElementById("btnAgregarModal");
+        const modal         = document.getElementById("modalProducto");
 
-        // Obtener botones
-        const btnDisminuir = document.getElementById("btnDisminuir");
-        const btnAumentar = document.getElementById("btnAumentar");
-        const btnAgregarModal = document.getElementById("btnAgregarModal");
-
-        // Guardar datos en el modal
-        const modal = document.getElementById("modalProducto");
+        cantInput.value        = stock > 0 ? 1 : 0;
+        cantInput.max          = stock;
         modal.dataset.productoId = productoId;
         modal.dataset.cantidades = stock;
 
-        // Controlar estado de botones según stock
-        if (stock > 0) {
-          // Habilitar botones si hay stock
-          btnDisminuir.disabled = false;
-          btnAumentar.disabled = false;
-          btnAgregarModal.disabled = false;
-          btnDisminuir.style.opacity = "1";
-          btnAumentar.style.opacity = "1";
-          btnAgregarModal.style.opacity = "1";
-          btnAgregarModal.style.cursor = "pointer";
-        } else {
-          // Deshabilitar botones si no hay stock
-          btnDisminuir.disabled = true;
-          btnAumentar.disabled = true;
-          btnAgregarModal.disabled = true;
-          btnDisminuir.style.opacity = "0.5";
-          btnAumentar.style.opacity = "0.5";
-          btnAgregarModal.style.opacity = "0.5";
-          btnAgregarModal.style.cursor = "not-allowed";
-          cantidadInput.value = 0;
-        }
+        const hasStock = stock > 0;
+        [btnDisminuir, btnAumentar, btnAgregarMod].forEach(b => {
+          b.disabled      = !hasStock;
+          b.style.opacity = hasStock ? "1" : "0.5";
+          b.style.cursor  = hasStock ? "pointer" : "not-allowed";
+        });
+        if (!hasStock) cantInput.value = 0;
 
-        // Mostrar modal
         modal.style.display = "flex";
       })
-      .catch((error) => {
-        console.error("Error:", error);
-        mostrarMensaje("Error al cargar los detalles del producto", "error");
-      });
+      .catch(err => { console.error("Error:", err); mostrarMensaje("Error al cargar los detalles del producto", "error"); });
   }
 
   function cerrarModal() {
     document.getElementById("modalProducto").style.display = "none";
   }
 
-  // Renombrar esta función para evitar conflicto con la del header
   function cambiarCantidadModal(valor) {
-    const input = document.getElementById("cantidadInput");
-    const modal = document.getElementById("modalProducto");
+    const input        = document.getElementById("cantidadInput");
+    const modal        = document.getElementById("modalProducto");
     const btnDisminuir = document.getElementById("btnDisminuir");
-    const btnAumentar = document.getElementById("btnAumentar");
-    const stock = parseInt(modal.dataset.cantidades) || 0;
+    const btnAumentar  = document.getElementById("btnAumentar");
+    const stock        = parseInt(modal.dataset.cantidades) || 0;
 
-    // Si no hay stock, no permitir cambios
-    if (stock <= 0) {
-      mostrarMensaje("Producto sin stock disponible", "error");
-      return;
-    }
+    if (stock <= 0) { mostrarMensaje("Producto sin stock disponible", "error"); return; }
 
     let cantidad = parseInt(input.value) || 1;
     cantidad += valor;
-
-    // Validar límite inferior
-    if (cantidad < 1) {
-      cantidad = 1;
-      mostrarMensaje("La cantidad mínima es 1", "error");
-    }
-
-    // Validar límite superior (stock)
-    if (cantidad > stock) {
-      cantidad = stock;
-      mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error");
-    }
-
-    // Actualizar valor
+    if (cantidad < 1)      { cantidad = 1;     mostrarMensaje("La cantidad mínima es 1", "error"); }
+    if (cantidad > stock)  { cantidad = stock;  mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); }
     input.value = cantidad;
 
-    // Controlar estado de botones según la cantidad actual
-    btnDisminuir.style.opacity = cantidad <= 1 ? "0.5" : "1";
-    btnDisminuir.style.cursor = cantidad <= 1 ? "not-allowed" : "pointer";
-
-    btnAumentar.style.opacity = cantidad >= stock ? "0.5" : "1";
-    btnAumentar.style.cursor = cantidad >= stock ? "not-allowed" : "pointer";
+    btnDisminuir.style.opacity = cantidad <= 1     ? "0.5" : "1";
+    btnDisminuir.style.cursor  = cantidad <= 1     ? "not-allowed" : "pointer";
+    btnAumentar.style.opacity  = cantidad >= stock ? "0.5" : "1";
+    btnAumentar.style.cursor   = cantidad >= stock ? "not-allowed" : "pointer";
   }
 
   function agregarAlCarritoDesdeModal() {
-    const modal = document.getElementById("modalProducto");
+    const modal     = document.getElementById("modalProducto");
     const productoId = modal.dataset.productoId;
-    const stock = parseInt(modal.dataset.cantidades) || 0;
-    const cantidad =
-      parseInt(document.getElementById("cantidadInput").value) || 0;
+    const stock      = parseInt(modal.dataset.cantidades) || 0;
+    const cantidad   = parseInt(document.getElementById("cantidadInput").value) || 0;
 
-    // Validar que hay stock
-    if (stock <= 0) {
-      mostrarMensaje("Este producto no tiene stock disponible", "error");
-      return;
-    }
+    if (stock <= 0)         { mostrarMensaje("Este producto no tiene stock disponible", "error"); return; }
+    if (cantidad <= 0)      { mostrarMensaje("Selecciona una cantidad válida", "error"); return; }
+    if (cantidad > stock)   { mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); document.getElementById("cantidadInput").value = stock; return; }
 
-    // Validar cantidad
-    if (cantidad <= 0) {
-      mostrarMensaje("Selecciona una cantidad válida", "error");
-      return;
-    }
-
-    // Validar que no se exceda el stock
-    if (cantidad > stock) {
-      mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error");
-      document.getElementById("cantidadInput").value = stock;
-      return;
-    }
-
-    if (productoId) {
-      agregarAlCarrito(productoId, cantidad);
-      cerrarModal();
-    }
+    if (productoId) { agregarAlCarrito(productoId, cantidad); cerrarModal(); }
   }
 
   function mostrarMensaje(mensaje, tipo) {
-    const mensajeDiv = document.createElement("div");
-    mensajeDiv.className = `msg ${tipo}`;
-    mensajeDiv.textContent = mensaje;
-
+    const div = document.createElement("div");
+    div.className   = `msg ${tipo}`;
+    div.textContent = mensaje;
     let container = document.querySelector(".messages-container");
     if (!container) {
       container = document.createElement("div");
       container.className = "messages-container";
       document.body.appendChild(container);
     }
-
-    container.appendChild(mensajeDiv);
-    setTimeout(() => mensajeDiv.remove(), 5000);
+    container.appendChild(div);
+    setTimeout(() => div.remove(), 5000);
   }
 
-  window.onclick = function (event) {
-    const modal = document.getElementById("modalProducto");
-    if (event.target === modal) {
-      cerrarModal();
-    }
-  };
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      cerrarModal();
-    }
-  });
+  window.onclick = e => { const m = document.getElementById("modalProducto"); if (e.target === m) cerrarModal(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
 </script>
+
 {% include 'Secciones/footerpag.html' %}

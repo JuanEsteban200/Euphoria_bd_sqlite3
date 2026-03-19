@@ -8,48 +8,25 @@ from apl_euphoria.image_utils import generate_image_token
 register = template.Library()
 
 
-@register.simple_tag(takes_context=True)
-def secure_image_url(context, image_field):
+@register.simple_tag
+def secure_image_url(image_field):
     """
-    Genera una URL para acceder a una imagen de producto.
-    En la página pública usa MEDIA_URL directo.
-    En el área de gestión usa tokens seguros.
-
-    Uso en templates:
-        {% load image_tags %}
-        <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}">
-
-    Args:
-        context: Contexto del template
-        image_field: Campo ImageField del modelo
-
-    Returns:
-        str: URL para acceder a la imagen
-        str: String vacío si no hay imagen
+    Retorna la URL segura de la imagen con token de larga duración.
     """
-    if not image_field:
+    if not image_field or not image_field.name:
         return ''
 
     try:
-        from django.conf import settings
-
-        # Para la página pública, usar MEDIA_URL directo
-        # Para el área de gestión, usar tokens
-        request = context.get('request')
-        if request and not request.path.startswith('/gestion/'):
-            # Página pública: usar MEDIA_URL directo
-            return settings.MEDIA_URL + image_field.name
-
-        # Área de gestión: usar tokens seguros
-        token = generate_image_token(image_field.name)
-        url = reverse('apl_euphoria:secure_image', kwargs={'token': token})
-        return url
-    except Exception as e:
-        # En caso de error, intentar retornar la URL directa
+        from apl_euphoria.image_utils import generate_image_token
+        from django.urls import reverse
+        # Aumentar expiración a 720 horas (30 días) para evitar
+        # que el token expire mientras la página está en uso
+        token = generate_image_token(image_field.name, expiry_hours=720)
+        return reverse('apl_euphoria:secure_image', kwargs={'token': token})
+    except Exception:
         try:
-            from django.conf import settings
-            return settings.MEDIA_URL + image_field.name
-        except:
+            return image_field.url
+        except Exception:
             return ''
 
 

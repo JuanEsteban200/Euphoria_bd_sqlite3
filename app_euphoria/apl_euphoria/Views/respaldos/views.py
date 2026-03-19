@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 from django.views.generic import ListView
 from apl_euphoria.models import Respaldo
-from apl_euphoria.forms import SubirRespaldoForm, RestaurarRespaldoForm
+from .forms import SubirRespaldoForm, RestaurarRespaldoForm
 from apl_euphoria.backup_utils import (
     RespaldoManager,
     RespaldoValidator,
@@ -664,8 +664,86 @@ def limpiar_respaldos_antiguos():
 
 
 @login_required
+@require_POST
+def eliminar_respaldos_masivo(request):
+    """Vista para eliminar múltiples respaldos seleccionados a la vez"""
+
+    # Verificar permisos
+    if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
+        logger.warning(f"Usuario {request.user.username} intentó eliminar respaldos en masa sin permisos")
+        return JsonResponse({
+            'success': False,
+            'message': 'Solo los administradores pueden eliminar respaldos.'
+        }, status=403)
+
+    import json as _json
+    try:
+        body = _json.loads(request.body)
+        ids = body.get('ids', [])
+    except Exception:
+        ids = request.POST.getlist('ids')
+
+    if not ids:
+        return JsonResponse({'success': False, 'message': 'No se seleccionaron respaldos para eliminar.'}, status=400)
+
+    eliminados = 0
+    errores = []
+    archivos_eliminados_total = 0
+
+    for respaldo_id in ids:
+        try:
+            respaldo = Respaldo.objects.get(id_respaldo=respaldo_id)
+            ruta = respaldo.ruta_archivo
+
+            # Eliminar archivo principal
+            if os.path.exists(ruta):
+                os.remove(ruta)
+                archivos_eliminados_total += 1
+                logger.info(f"✅ Archivo eliminado (masivo): {ruta}")
+            else:
+                logger.warning(f"⚠️ Archivo no encontrado (masivo): {ruta}")
+
+            # Eliminar archivos temporales relacionados
+            for archivo_temp in [ruta + '.tmp', ruta + '.temp']:
+                if os.path.exists(archivo_temp):
+                    try:
+                        os.remove(archivo_temp)
+                        archivos_eliminados_total += 1
+                    except Exception:
+                        pass
+
+            respaldo.delete()
+            eliminados += 1
+            logger.info(f"✅ Respaldo {respaldo_id} eliminado (masivo) por {request.user.username}")
+
+        except Respaldo.DoesNotExist:
+            errores.append(f"ID {respaldo_id} no encontrado")
+            logger.warning(f"⚠️ Respaldo {respaldo_id} no encontrado durante eliminación masiva")
+        except Exception as e:
+            errores.append(f"ID {respaldo_id}: {str(e)}")
+            logger.error(f"❌ Error eliminando respaldo {respaldo_id} (masivo): {e}")
+
+    if eliminados == 0:
+        return JsonResponse({
+            'success': False,
+            'message': f'No se pudo eliminar ningún respaldo. Errores: {", ".join(errores)}'
+        }, status=500)
+
+    mensaje = f'Se eliminaron {eliminados} respaldo(s) exitosamente.'
+    if errores:
+        mensaje += f' Con errores en: {", ".join(errores)}'
+
+    logger.info(f"🗑️ Eliminación masiva completada: {eliminados} respaldos, {archivos_eliminados_total} archivos físicos")
+    return JsonResponse({
+        'success': True,
+        'message': mensaje,
+        'eliminados': eliminados,
+        'errores': errores
+    })
+
+
+@login_required
 def limpiar_respaldos_manual(request):
-    """Vista para limpiar manualmente los backups antiguos"""
 
     # Verificar permisos
     if not (request.user.is_superuser or hasattr(request.user, 'administrador')):
@@ -687,7 +765,6 @@ def limpiar_respaldos_manual(request):
 @login_required
 def subir_respaldo(request):
     """Vista para subir un archivo de respaldo existente - REQUIERE CONTRASEÑA PARA DESENCRIPTAR"""
-    from apl_euphoria.forms import SubirRespaldoForm
     from apl_euphoria.encryption_system import RespaldoEncryptionSystem, validate_upload_password
 
     # Verificar permisos
@@ -705,6 +782,12 @@ def subir_respaldo(request):
 
                 # Log información del archivo
                 logger.info(f"Archivo recibido: {archivo.name} (Tamaño: {archivo.size} bytes, Tipo: {archivo.content_type})")
+
+                # Validación extra: archivo vacío
+                if archivo.size == 0:
+                    logger.warning(f"Usuario {request.user.username} intentó subir un archivo vacío: {archivo.name}")
+                    messages.error(request, '⚠️ El archivo seleccionado está vacío (0 bytes). No se puede subir un archivo vacío.')
+                    return redirect('apl_euphoria:respaldo_lista')
 
                 # Validar contraseña
                 if not password:
@@ -893,7 +976,3 @@ def historial_restauraciones(request):
     }
 
     return render(request, 'Respaldosbk/historial_restauraciones.html', context)
-
-
-
-

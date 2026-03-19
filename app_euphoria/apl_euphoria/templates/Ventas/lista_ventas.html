@@ -4,965 +4,1050 @@
 {% block title %}Lista de Ventas - Euphoria{% endblock %}
 
 {% block extra_head %}
-<!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- DataTables: estilos Bootstrap 5 se controlan globalmente; evitamos cargar Bootstrap4 aquí -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}"/>
 
-<style>
-/* MODAL - MÁS COMPACTO SIN SCROLL */
-#detalleVentaModal .modal-dialog {
-    max-width: 95%;
-    width: 700px; /* reducido desde 1400px */
-    margin: 1rem auto;
-}
+    <style>
+        /* MODAL - MÁS COMPACTO SIN SCROLL */
+        #detalleVentaModal .modal-dialog {
+            max-width: 95%;
+            width: 700px; /* reducido desde 1400px */
+            margin: 1rem auto;
+        }
 
-#detalleVentaModal .modal-body {
-    overflow-y: visible;
-    max-height: none;
-    padding: 1rem;
-}
+        #detalleVentaModal .modal-body {
+            overflow-y: visible;
+            max-height: none;
+            padding: 1rem;
+        }
 
-#detalleVentaModal .modal-content {
-    max-height: none;
-    overflow-y: visible;
-}
+        #detalleVentaModal .modal-content {
+            max-height: none;
+            overflow-y: visible;
+        }
 
-/* Hacer las secciones más compactas */
-.detalle-pedido-section {
-    margin-bottom: 10px;
-    padding: 10px;
-    background: #f8f9fa;
-    border-radius: 6px;
-}
+        /* Ordenamiento DataTables (Bootstrap 5) */
+        #tabla-venta thead th.sorting,
+        #tabla-venta thead th.sorting_asc,
+        #tabla-venta thead th.sorting_desc { cursor: pointer; user-select: none; }
 
-.detalle-pedido-section h6 {
-    color: #495057;
-    font-weight: 600;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 2px solid #dee2e6;
-    font-size: 0.95rem;
-}
+        #tabla-venta thead th.no-sort { cursor: default !important; }
 
-/* Hacer las filas de info más compactas */
-.info-row,
-.row.g-2 {
-    padding: 4px 0;
-    font-size: 0.9rem;
-}
+        /* Hacer las secciones más compactas */
+        .detalle-pedido-section {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
 
-/* Reducir espaciado en cards */
-.card.border-0.bg-light.mb-3 {
-    margin-bottom: 10px !important;
-}
+        .detalle-pedido-section h6 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #dee2e6;
+            font-size: 0.95rem;
+        }
 
-/* Para pantallas grandes */
-@media (min-width: 1400px) {
-    #detalleVentaModal .modal-dialog {
-        width: 800px; /* antes 1600px */
-    }
-}
+        /* Hacer las filas de info más compactas */
+        .info-row,
+        .row.g-2 {
+            padding: 4px 0;
+            font-size: 0.9rem;
+        }
 
-/* Para pantallas medianas */
-@media (max-width: 1400px) {
-    #detalleVentaModal .modal-dialog {
-        max-width: 90%;
-        width: auto;
-    }
-}
+        /* Reducir espaciado en cards */
+        .card.border-0.bg-light.mb-3 {
+            margin-bottom: 10px !important;
+        }
 
-/* Para tablets y móviles - AQUÍ SÍ necesitamos scroll */
-@media (max-width: 768px) {
-    #detalleVentaModal .modal-dialog {
-        max-width: 98%;
-        margin: 0.5rem auto;
-    }
+        /* Para pantallas grandes */
+        @media (min-width: 1400px) {
+            #detalleVentaModal .modal-dialog {
+                width: 800px; /* antes 1600px */
+            }
+        }
 
-    #detalleVentaModal .modal-content {
-        max-height: 95vh;
-        overflow-y: auto;
-    }
+        /* Para pantallas medianas */
+        @media (max-width: 1400px) {
+            #detalleVentaModal .modal-dialog {
+                max-width: 90%;
+                width: auto;
+            }
+        }
 
-    #detalleVentaModal .modal-body {
-        padding: 0.75rem;
-    }
-}
+        /* Para tablets y móviles - AQUÍ SÍ necesitamos scroll */
+        @media (max-width: 768px) {
+            #detalleVentaModal .modal-dialog {
+                max-width: 98%;
+                margin: 0.5rem auto;
+            }
 
-    /* CENTRAR PAGINACIÓN */
-nav .pagination {
-  display: flex;
-  justify-content: center;
-  margin: 0 auto;
-}
+            #detalleVentaModal .modal-content {
+                max-height: 95vh;
+                overflow-y: auto;
+            }
 
-.pagination-info {
-  text-align: center;
-  font-size: 0.9rem;
-  color: #6c757d;
-}
-  .btn-gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    color: white;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-  }
-  .btn-gradient-primary:hover {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-    color: white;
-  }
+            #detalleVentaModal .modal-body {
+                padding: 0.75rem;
+            }
+        }
 
-  .stats-container {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
+        /* CENTRAR PAGINACIÓN */
+        nav .pagination {
+            display: flex;
+            justify-content: center;
+            margin: 0 auto;
+        }
 
-  .stats-card {
-    flex: 1;
-    min-width: 120px;
-    padding: 15px;
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    color: white;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  }
+        .pagination-info {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
 
- .stats-card .number { font-size: 1.8rem; display: block; }
+        .btn-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
 
-  .stats-total { background: #667eea; }
-  .stats-presencial { background: #4CAF50; }
-  .stats-pedido { background: #26A69A; }
-  .stats-pagado { background: #28a745; }
-  .stats-pendiente { background: #FFA726; }
-  .stats-parcial { background: #FFC107; }
-  .stats-cancelado { background: #EF5350; }
+        .btn-gradient-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
 
-  .filtros-container {
-    background: #f8f9fa;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-  }
+        .stats-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
 
-  .form-row-filtros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: flex-end;
-  }
+        .stats-card {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
 
-  .form-label.small.text-muted {
-    font-size: 0.85rem;
-    color: #6c757d !important;
-    margin-bottom: 0.25rem;
-    font-weight: 500;
-  }
+        .stats-card .number {
+            font-size: 1.8rem;
+            display: block;
+        }
 
-  .filtro-item {
-    flex: 1;
-    min-width: 160px !important;
-  }
+        .stats-total {
+            background: #667eea;
+        }
 
-  .form-select, .form-control {
-    border-radius: 0.475rem !important;
-    border: 1px solid #ced4da !important;
-    font-size: 0.9rem !important;
-    padding: 0.5rem 0.75rem !important;
-    height: 45px !important;
-    min-width: 160px !important;
-    width: 100% !important;
-  }
+        .stats-presencial {
+            background: #4CAF50;
+        }
 
-  .auto-submit {
-    font-size: 0.9rem !important;
-  }
+        .stats-pedido {
+            background: #26A69A;
+        }
 
-  .btn-limpiar-ventas {
-    height: 42px !important;
-    min-width: 90px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0.5rem 0.75rem !important;
-    background-color: #6c757d !important;
-    border-color: #6c757d !important;
-    color: white !important;
-    font-size: 0.9rem !important;
-    border-radius: 0.375rem !important;
-  }
+        .stats-pagado {
+            background: #28a745;
+        }
 
-  .btn-limpiar-ventas:hover {
-    background-color: #5a6268 !important;
-    border-color: #545b62 !important;
-  }
+        .stats-pendiente {
+            background: #FFA726;
+        }
 
-  .btn-limpiar-ventas i {
-    transform: rotate(180deg);
-    margin-right: 5px;
-  }
+        .stats-parcial {
+            background: #FFC107;
+        }
 
-  .alert-light.alert-dismissible {
-    padding: 8px 12px !important;
-    border: 1px solid #dee2e6 !important;
-    border-radius: 0.375rem !important;
-    margin-bottom: 1rem !important;
-  }
+        .stats-cancelado {
+            background: #EF5350;
+        }
 
-  .alert-light .d-flex {
-    align-items: center !important;
-  }
+        .filtros-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
 
-  .badge.bg-primary,
-  .badge.bg-warning,
-  .badge.bg-info {
-    font-size: 0.70rem;
-    padding: 0.55rem 0.98rem;
-  }
+        .form-row-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
 
-  /* BOTÓN + RESPONSIVE */
-  td.control {
-    text-align: center;
-    cursor: pointer;
-    width: 46px;
-    vertical-align: middle;
-    padding: 6px 0;
-  }
-  td.control > * { display: none !important; }
-  td.control:before {
-    content: '+' !important;
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    line-height: 1;
-    background: #4fb0ff !important;
-    color: #ffffff !important;
-    border-radius: 50% !important;
-    font-weight: 700;
-    font-size: 14px;
-    box-shadow: 0 0 0 3px rgba(255,255,255,0.15), 0 2px 6px rgba(0,0,0,0.12);
-    border: 1px solid rgba(255,255,255,0.85);
-    transition: transform .12s ease, box-shadow .12s ease;
-    margin-left: 4px;
-  }
-  td.control:hover:before { transform: translateY(-2px); }
-  tr.parent td.control:before,
-  tr.shown td.control:before {
-    content: '−' !important;
-    background: #343a40 !important;
-    color: #fff !important;
-  }
+        .form-label.small.text-muted {
+            font-size: 0.85rem;
+            color: #6c757d !important;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
 
-  body.dark-mode #tabla-venta td small.text-muted,
-  body.dark-mode small.text-muted {
-    color: #ffffff !important;
-    opacity: 0.9 !important;
-  }
+        .filtro-item {
+            flex: 1;
+            min-width: 160px !important;
+        }
 
-  /* CONTROLES SUPERIORES - ESTILO PEDIDOS */
-  .top-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-    padding: 8px 0;
-    flex-wrap: wrap;
-    gap: 15px;
-  }
+        .form-select, .form-control {
+            border-radius: 0.475rem !important;
+            border: 1px solid #ced4da !important;
+            font-size: 0.9rem !important;
+            padding: 0.5rem 0.75rem !important;
+            height: 45px !important;
+            min-width: 160px !important;
+            width: 100% !important;
+        }
 
-  .mostrar-registros-container {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
+        .auto-submit {
+            font-size: 0.9rem !important;
+        }
 
-  .mostrar-registros-container label {
-    font-size: 0.95rem !important;
-    color: #495057 !important;
-    margin: 0 !important;
-    font-weight: 500 !important;
-    white-space: nowrap !important;
-  }
+        .btn-limpiar-ventas {
+            height: 42px !important;
+            min-width: 90px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0.5rem 0.75rem !important;
+            background-color: #6c757d !important;
+            border-color: #6c757d !important;
+            color: white !important;
+            font-size: 0.9rem !important;
+            border-radius: 0.375rem !important;
+        }
 
-  .mostrar-registros-container select {
-    height: 43px !important;
-    padding: 0.375rem 1.75rem 0.375rem 0.75rem !important;
-    font-size: 0.9rem !important;
-    border-radius: 0.375rem !important;
-    border: 1px solid #ced4da !important;
-    background-color: white !important;
-    color: #495057 !important;
-    min-width: 80px !important;
-    cursor: pointer;
-  }
+        .btn-limpiar-ventas:hover {
+            background-color: #5a6268 !important;
+            border-color: #545b62 !important;
+        }
 
-  .mostrar-registros-container select:focus {
-    outline: none;
-    border-color: #80bdff;
-    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
-  }
+        .btn-limpiar-ventas i {
+            transform: rotate(180deg);
+            margin-right: 5px;
+        }
 
-  .buscar-container {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
+        .alert-light.alert-dismissible {
+            padding: 8px 12px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 0.375rem !important;
+            margin-bottom: 1rem !important;
+        }
 
-  .buscar-container label {
-    font-size: 0.95rem !important;
-    color: #495057 !important;
-    margin: 0 !important;
-    font-weight: 500 !important;
-    white-space: nowrap !important;
-  }
+        .alert-light .d-flex {
+            align-items: center !important;
+        }
 
-  .buscar-container input {
-    height: 43px !important;
-    padding: 0.375rem 0.75rem !important;
-    font-size: 0.9rem !important;
-    border-radius: 0.375rem !important;
-    border: 1px solid #ced4da !important;
-    width: 280px !important;
-    background-color: white !important;
-    transition: all 0.2s ease;
-  }
+        .badge.bg-primary,
+        .badge.bg-warning,
+        .badge.bg-info {
+            font-size: 0.70rem;
+            padding: 0.55rem 0.98rem;
+        }
 
-  .buscar-container input:focus {
-    outline: none;
-    border-color: #80bdff;
-    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
-  }
+        /* BOTÓN + RESPONSIVE */
+        td.control {
+            text-align: center;
+            cursor: pointer;
+            width: 46px;
+            vertical-align: middle;
+            padding: 6px 0;
+        }
 
-  @media (max-width: 768px) {
-    .top-controls {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 12px;
-    }
-    .mostrar-registros-container,
-    .buscar-container {
-      width: 100%;
-      justify-content: space-between;
-    }
-    .buscar-container input {
-      width: 100% !important;
-    }
-  }
+        td.control > * {
+            display: none !important;
+        }
 
-  /* ESTILOS DEL MODAL */
-  .detalle-pedido-section {
-    margin-bottom: 20px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-  }
+        td.control:before {
+            content: '+' !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            line-height: 1;
+            background: #4fb0ff !important;
+            color: #ffffff !important;
+            border-radius: 50% !important;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 2px 6px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            transition: transform .12s ease, box-shadow .12s ease;
+            margin-left: 4px;
+        }
 
-  .detalle-pedido-section h6 {
-    color: #495057;
-    font-weight: 600;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #dee2e6;
-  }
+        td.control:hover:before {
+            transform: translateY(-2px);
+        }
 
-  .info-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    border-bottom: 1px solid #e9ecef;
-  }
+        tr.parent td.control:before,
+        tr.shown td.control:before {
+            content: '−' !important;
+            background: #343a40 !important;
+            color: #fff !important;
+        }
 
-  .info-row:last-child {
-    border-bottom: none;
-  }
+        body.dark-mode #tabla-venta td small.text-muted,
+        body.dark-mode small.text-muted {
+            color: #ffffff !important;
+            opacity: 0.9 !important;
+        }
 
-  .info-label {
-    font-weight: 600;
-    color: #6c757d;
-  }
+        /* CONTROLES SUPERIORES - ESTILO PEDIDOS */
+        .top-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 8px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
 
-  .info-value {
-    color: #212529;
-    text-align: right;
-  }
+        .mostrar-registros-container {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
 
-  .close-filter-icon {
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-  }
+        .mostrar-registros-container label {
+            font-size: 0.95rem !important;
+            color: #495057 !important;
+            margin: 0 !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+        }
 
-  .close-filter-icon:hover {
-    opacity: 1;
-  }
-</style>
+        .mostrar-registros-container select {
+            height: 43px !important;
+            padding: 0.375rem 1.75rem 0.375rem 0.75rem !important;
+            font-size: 0.9rem !important;
+            border-radius: 0.375rem !important;
+            border: 1px solid #ced4da !important;
+            background-color: white !important;
+            color: #495057 !important;
+            min-width: 80px !important;
+            cursor: pointer;
+        }
+
+        .mostrar-registros-container select:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, .25);
+        }
+
+        .buscar-container {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .buscar-container label {
+            font-size: 0.95rem !important;
+            color: #495057 !important;
+            margin: 0 !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+        }
+
+        .buscar-container input {
+            height: 43px !important;
+            padding: 0.375rem 0.75rem !important;
+            font-size: 0.9rem !important;
+            border-radius: 0.375rem !important;
+            border: 1px solid #ced4da !important;
+            width: 280px !important;
+            background-color: white !important;
+            transition: all 0.2s ease;
+        }
+
+        .buscar-container input:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, .25);
+        }
+
+        @media (max-width: 768px) {
+            .top-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .mostrar-registros-container,
+            .buscar-container {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .buscar-container input {
+                width: 100% !important;
+            }
+        }
+
+        /* ESTILOS DEL MODAL */
+        .detalle-pedido-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .detalle-pedido-section h6 {
+            color: #495057;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .info-value {
+            color: #212529;
+            text-align: right;
+        }
+
+        .close-filter-icon {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .close-filter-icon:hover {
+            opacity: 1;
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
+    <div class="container-fluid">
 
-  <!-- ESTADÍSTICAS -->
-  <div class="stats-container">
-    <div class="stats-card stats-total"><span class="number">{{ estadisticas.total_ventas }}</span>Total</div>
-    <div class="stats-card stats-presencial"><span class="number">{{ estadisticas.presenciales }}</span>Presenciales</div>
-    <div class="stats-card stats-pedido"><span class="number">{{ estadisticas.pedidos_web }}</span>Pedidos Web</div>
-    <div class="stats-card stats-pagado"><span class="number">{{ estadisticas.pagado }}</span>Pagado</div>
-    <div class="stats-card stats-pendiente"><span class="number">{{ estadisticas.pendiente }}</span>Pendiente</div>
-    <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado</div>
-  </div>
-
-   <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h3 class="card-title mb-0">Tabla de Ventas</h3>
-       {% if perms.apl_euphoria.add_venta %}
-    <!-- En la sección de botones de acción -->
-<div class="action-buttons d-flex flex-wrap align-items-center ms-3">
-    <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}"
-       class="btn btn-excel btn-responsive export-btn-ventas me-2"
-       data-format="Excel">
-        <i class="fas fa-file-excel btn-icon"></i>
-        <span class="btn-text">Exportar a Excel</span>
-    </a>
-
-    <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}"
-       class="btn btn-pdf btn-responsive export-btn-ventas me-2"
-       data-format="PDF">
-        <i class="fas fa-file-pdf btn-icon"></i>
-        <span class="btn-text">Exportar a PDF</span>
-    </a>
-    <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus me-1"></i> Agregar Venta
-    </a>
-</div>
-    {% endif %}
-  </div>
-
-    <!-- SECCIÓN DE FILTROS - ESTILO PEDIDOS -->
-    <div class="card-body bg-light py-3">
-      <form method="get" class="form-row-filtros" id="formFiltros">
-        <!-- Tipo de venta -->
-        <div class="filtro-item">
-          <label class="form-label small text-muted mb-1">Tipo de venta</label>
-          <select name="tipo_venta" class="form-select auto-submit filtro-select">
-            <option value="">Todos</option>
-            <option value="presencial" {% if filter_tipo_venta == 'presencial' %}selected{% endif %}>Presencial</option>
-            <option value="pedido_web" {% if filter_tipo_venta == 'pedido_web' %}selected{% endif %}>Por Pedido Web</option>
-          </select>
+        <!-- ESTADÍSTICAS -->
+        <div class="stats-container">
+            <div class="stats-card stats-total"><span class="number">{{ estadisticas.total_ventas }}</span>Total</div>
+            <div class="stats-card stats-presencial"><span class="number">{{ estadisticas.presenciales }}</span>Presenciales
+            </div>
+            <div class="stats-card stats-pedido"><span class="number">{{ estadisticas.pedidos_web }}</span>Pedidos Web
+            </div>
+            <div class="stats-card stats-pagado"><span class="number">{{ estadisticas.pagado }}</span>Pagado</div>
+            <div class="stats-card stats-pendiente"><span class="number">{{ estadisticas.pendiente }}</span>Pendiente
+            </div>
+            <div class="stats-card stats-cancelado"><span class="number">{{ estadisticas.cancelado }}</span>Cancelado
+            </div>
         </div>
 
-        <!-- Estado pago -->
-        <div class="filtro-item">
-          <label class="form-label small text-muted mb-1">Estado pago</label>
-          <select name="estado_pago" class="form-select auto-submit filtro-select">
-            <option value="">Todos</option>
-            <option value="PE" {% if filter_estado_pago == 'PE' %}selected{% endif %}>Pendiente</option>
-            <option value="PA" {% if filter_estado_pago == 'PA' %}selected{% endif %}>Pagado</option>
-            <option value="CA" {% if filter_estado_pago == 'CA' %}selected{% endif %}>Cancelado</option>
-          </select>
-        </div>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">Tabla de Ventas</h3>
+                {% if perms.apl_euphoria.add_venta %}
+                    <!-- En la sección de botones de acción -->
+                    <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
+                        <a href="{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}"
+                           class="btn btn-excel btn-responsive export-btn-ventas me-2"
+                           data-format="Excel">
+                            <i class="fas fa-file-excel btn-icon"></i>
+                            <span class="btn-text">Exportar a Excel</span>
+                        </a>
 
-        <!-- Fecha inicio -->
-        <div class="filtro-item">
-          <label class="form-label small text-muted mb-1">Fecha inicio</label>
-          <input type="date" name="fecha_inicio" class="form-control auto-submit"
-                 value="{{ filter_fecha_inicio }}">
-        </div>
+                        <a href="{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}"
+                           class="btn btn-pdf btn-responsive export-btn-ventas me-2"
+                           data-format="PDF">
+                            <i class="fas fa-file-pdf btn-icon"></i>
+                            <span class="btn-text">Exportar a PDF</span>
+                        </a>
+                        <a href="{% url 'apl_euphoria:venta_crear' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i> Agregar Venta
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
 
-        <!-- Fecha fin -->
-        <div class="filtro-item">
-          <label class="form-label small text-muted mb-1">Fecha fin</label>
-          <input type="date" name="fecha_fin" class="form-control auto-submit"
-                 value="{{ filter_fecha_fin }}">
-        </div>
+            <!-- SECCIÓN DE FILTROS - ESTILO PEDIDOS -->
+            <div class="card-body bg-light py-3">
+                <form method="get" class="form-row-filtros" id="formFiltros">
+                    <!-- Tipo de venta -->
+                    <div class="filtro-item">
+                        <label class="form-label small text-muted mb-1">Tipo de venta</label>
+                        <select name="tipo_venta" class="form-select auto-submit filtro-select">
+                            <option value="">Todos</option>
+                            <option value="presencial" {% if filter_tipo_venta == 'presencial' %}selected{% endif %}>
+                                Presencial
+                            </option>
+                            <option value="pedido_web" {% if filter_tipo_venta == 'pedido_web' %}selected{% endif %}>Por
+                                Pedido Web
+                            </option>
+                        </select>
+                    </div>
 
-        <!-- Botón limpiar -->
-        <div class="filtro-item">
-          <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
-          <a href="{% url 'apl_euphoria:venta_lista' %}" class="btn btn-secondary w-100 btn-limpiar-ventas">
-            <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
-          </a>
-        </div>
-      </form>
-    </div>
+                    <!-- Estado pago -->
+                    <div class="filtro-item">
+                        <label class="form-label small text-muted mb-1">Estado pago</label>
+                        <select name="estado_pago" class="form-select auto-submit filtro-select">
+                            <option value="">Todos</option>
+                            <option value="PE" {% if filter_estado_pago == 'PE' %}selected{% endif %}>Pendiente</option>
+                            <option value="PA" {% if filter_estado_pago == 'PA' %}selected{% endif %}>Pagado</option>
+                            <option value="CA" {% if filter_estado_pago == 'CA' %}selected{% endif %}>Cancelado</option>
+                        </select>
+                    </div>
 
-    <div class="card-body">
-      <!-- Información de filtros aplicados - ESTILO PEDIDOS -->
-      {% if filter_tipo_venta or filter_estado_pago or filter_fecha_inicio or filter_fecha_fin %}
-      <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
-        <div class="d-flex align-items-center justify-content-between">
-          <div class="d-flex align-items-center flex-wrap gap-2">
-            <i class="fas fa-filter text-primary me-1"></i>
-            <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
-            {% if filter_tipo_venta %}
-              <span class="badge bg-primary">
+                    <!-- Fecha inicio -->
+                    <div class="filtro-item">
+                        <label class="form-label small text-muted mb-1">Fecha inicio</label>
+                        <input type="date" name="fecha_inicio" class="form-control auto-submit"
+                               value="{{ filter_fecha_inicio }}">
+                    </div>
+
+                    <!-- Fecha fin -->
+                    <div class="filtro-item">
+                        <label class="form-label small text-muted mb-1">Fecha fin</label>
+                        <input type="date" name="fecha_fin" class="form-control auto-submit"
+                               value="{{ filter_fecha_fin }}">
+                    </div>
+
+                    <!-- Botón limpiar -->
+                    <div class="filtro-item">
+                        <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
+                        <a href="{% url 'apl_euphoria:venta_lista' %}"
+                           class="btn btn-secondary w-100 btn-limpiar-ventas">
+                            <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-body">
+                <!-- Información de filtros aplicados - ESTILO PEDIDOS -->
+                {% if filter_tipo_venta or filter_estado_pago or filter_fecha_inicio or filter_fecha_fin %}
+                    <div class="alert alert-light alert-dismissible fade show py-2 mb-3 border" role="alert">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <i class="fas fa-filter text-primary me-1"></i>
+                                <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
+                                {% if filter_tipo_venta %}
+                                    <span class="badge bg-primary">
                 Tipo: {% if filter_tipo_venta == 'presencial' %}Presencial{% else %}Pedido Web{% endif %}
               </span>
-            {% endif %}
-            {% if filter_estado_pago %}
-              <span class="badge bg-warning text-dark">
+                                {% endif %}
+                                {% if filter_estado_pago %}
+                                    <span class="badge bg-warning text-dark">
                 Estado pago:
-                {% if filter_estado_pago == 'PE' %}Pendiente
-                {% elif filter_estado_pago == 'PA' %}Pagado
-                {% elif filter_estado_pago == 'CA' %}Cancelado
-                {% endif %}
+                                        {% if filter_estado_pago == 'PE' %}Pendiente
+                                        {% elif filter_estado_pago == 'PA' %}Pagado
+                                        {% elif filter_estado_pago == 'CA' %}Cancelado
+                                        {% endif %}
               </span>
-            {% endif %}
-            {% if filter_fecha_inicio or filter_fecha_fin %}
-              <span class="badge bg-info">
+                                {% endif %}
+                                {% if filter_fecha_inicio or filter_fecha_fin %}
+                                    <span class="badge bg-info">
                 Fechas: {{ filter_fecha_inicio|default:"Inicio" }} a {{ filter_fecha_fin|default:"Fin" }}
               </span>
-            {% endif %}
-          </div>
-          <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-             style="right: 1rem; top: 50%; transform: translateY(-50%);"
-             data-bs-dismiss="alert"
-             aria-label="Close"
-             role="button"
-             tabindex="0"></i>
-        </div>
-      </div>
-      {% endif %}
-
-      <!-- CONTROLES SUPERIORES - ESTILO PEDIDOS -->
-      <div class="top-controls">
-        <!-- Mostrar registros - LADO IZQUIERDO -->
-        <div class="mostrar-registros-container">
-          <label>Mostrar</label>
-          <select name="per_page" class="form-select" onchange="location.href='?per_page='+this.value+'{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if filter_tipo_venta %}&tipo_venta={{ filter_tipo_venta }}{% endif %}{% if filter_estado_pago %}&estado_pago={{ filter_estado_pago }}{% endif %}{% if filter_fecha_inicio %}&fecha_inicio={{ filter_fecha_inicio }}{% endif %}{% if filter_fecha_fin %}&fecha_fin={{ filter_fecha_fin }}{% endif %}'">
-            <option value="8" {% if per_page == '8' %}selected{% endif %}>8</option>
-            <option value="16" {% if per_page == '16' %}selected{% endif %}>16</option>
-            <option value="24" {% if per_page == '24' %}selected{% endif %}>24</option>
-            <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
-          </select>
-          <label>registros</label>
-        </div>
-
-        <!-- Buscar - LADO DERECHO -->
-        <div class="buscar-container">
-          <label>Buscar:</label>
-          <input type="text" id="inputBusqueda" class="form-control"
-                 value="{{ filter_q }}"
-                 placeholder="ID, cliente, email...">
-        </div>
-      </div>
-
-      <!-- TABLA -->
-      <div class="table-responsive">
-        <table id="tabla-venta" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-          <thead class="table-dark">
-            <tr>
-              <th></th>
-              <th>ID</th>
-              <th>Vendedor</th>
-              <th>Cliente</th>
-              <th>Método Pago</th>
-              <th>Tipo de Venta</th>
-              <th>Estado Pago</th>
-              <th>Fecha</th>
-              <th>Total</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-    {% for item in ventas %}
- <tr data-productos='{{ item.detalles_json|safe }}'
-     data-tipo-venta='{{ item.tipo_venta }}'
-     data-venta-id='{{ item.venta.id_venta }}'
-     data-vendedor='{{ item.vendedor_display|default:"Sin vendedor" }}'
-     data-cliente='{{ item.cliente_display|default:"Sin cliente" }}'
-     data-cliente-email='{{ item.cliente_email|default:"cliente.ocasional@euphoria.local" }}'
-     data-metodo-pago='{% if item.venta.id_pedido_web %}{{ item.venta.id_pedido_web.get_metodo_pago_display }}{% else %}{{ item.venta.get_metodo_pago_display|default:"Sin método" }}{% endif %}'
-     data-estado-pago='{% if item.venta.estado_pago == "PA" %}Pagado{% elif item.venta.estado_pago == "CA" %}Cancelado{% else %}Pendiente{% endif %}'
-     data-fecha='{{ item.venta.fecha|date:"d/m/Y" }}'
-     data-total='${{ item.venta.total|floatformat:2 }}'>
-
-        <td class="control"></td>
-
-        <td class="text-center fw-bold">{{ item.venta.id_venta }}</td>
-        <td>
-            {% if item.venta.id_pedido_web %}
-                <span class="badge bg-info">Ventas Web</span><br>
-                <small class="text-muted">Pedido Web</small>
-            {% else %}
-                {{ item.vendedor_display }}<br>
-                <small class="text-muted">ID: {{ item.venta.id_vendedor.id_vendedor|default:"—" }}</small>
-            {% endif %}
-        </td>
-        <td>
-            {{ item.cliente_display }}<br>
-            <small class="text-muted">
-                {{ item.cliente_email }}
-            </small>
-        </td>
-        <td class="text-center">
-            {% if item.venta.id_pedido_web %}
-                {{ item.venta.id_pedido_web.get_metodo_pago_display }}
-            {% else %}
-                {{ item.venta.get_metodo_pago_display|default:"—" }}
-            {% endif %}
-        </td>
-        <td class="text-center">
-            {% if item.venta.id_pedido_web %}
-                <span class="badge bg-info fw-bold">Por Pedido Web</span>
-            {% else %}
-                <span class="badge bg-primary fw-bold">Presencial</span>
-            {% endif %}
-        </td>
-        <td class="text-center">
-            {% if item.venta.id_pedido_web %}
-                <span class="badge bg-success">Pagado</span>
-            {% else %}
-                {% if item.venta.estado_pago == 'PA' %}
-                    <span class="badge bg-success">Pagado</span>
-                {% elif item.venta.estado_pago == 'CA' %}
-                    <span class="badge bg-danger">Cancelado</span>
-                {% else %}
-                    <span class="badge bg-secondary">Pendiente</span>
+                                {% endif %}
+                            </div>
+                            <i class="fas fa-times fa-lg close-filter-icon position-absolute"
+                               style="right: 1rem; top: 50%; transform: translateY(-50%);"
+                               data-bs-dismiss="alert"
+                               aria-label="Close"
+                               role="button"
+                               tabindex="0"></i>
+                        </div>
+                    </div>
                 {% endif %}
-            {% endif %}
-        </td>
-        <td class="text-center">
-            <div class="fw-bold">{{ item.venta.fecha|date:"d/m/Y" }}</div>
-            <small class="text-muted">{{ item.venta.fecha|date:"D" }}</small>
-        </td>
-        <td class="text-end text-success fw-bold fs-5">
-            ${{ item.venta.total|floatformat:2 }}
-        </td>
 
-        <td class="text-center">
-            {% if item.venta.id_pedido_web %}
-                <!-- VENTA POR PEDIDO WEB (siempre pagada) -->
-                <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle-pedido me-1"
-                        data-url="{% url 'apl_euphoria:pedido_json' item.venta.id_pedido_web.id %}">
-                    <i class="fas fa-eye"></i>
-                </button>
+                <!-- CONTROLES SUPERIORES - ESTILO PEDIDOS -->
+                <div class="top-controls">
+                    <!-- Mostrar registros - LADO IZQUIERDO -->
+                    <div class="mostrar-registros-container">
+                        <label>Mostrar</label>
+                        <select name="per_page" class="form-select"
+                                onchange="location.href='?per_page='+this.value+'{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if filter_tipo_venta %}&tipo_venta={{ filter_tipo_venta }}{% endif %}{% if filter_estado_pago %}&estado_pago={{ filter_estado_pago }}{% endif %}{% if filter_fecha_inicio %}&fecha_inicio={{ filter_fecha_inicio }}{% endif %}{% if filter_fecha_fin %}&fecha_fin={{ filter_fecha_fin }}{% endif %}'">
+                            <option value="8" {% if per_page == '8' %}selected{% endif %}>8</option>
+                            <option value="16" {% if per_page == '16' %}selected{% endif %}>16</option>
+                            <option value="24" {% if per_page == '24' %}selected{% endif %}>24</option>
+                            <option value="50" {% if per_page == '50' %}selected{% endif %}>50</option>
+                        </select>
+                        <label>registros</label>
+                    </div>
 
-                <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}"
-                   class="btn btn-success btn-xs me-1"
-                   target="_blank">
-                    <i class="fas fa-file-invoice"></i>
-                </a>
+                    <!-- Buscar - LADO DERECHO -->
+                    <div class="buscar-container">
+                        <label>Buscar:</label>
+                        <input type="text" id="inputBusqueda" class="form-control"
+                               value="{{ filter_q }}"
+                               placeholder="ID, cliente, email...">
+                    </div>
+                </div>
 
-                <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
+                <!-- TABLA -->
+                <div class="table-responsive">
+                    <table id="tabla-venta" class="table table-bordered table-striped dt-responsive nowrap"
+                           style="width:100%">
+                        <thead class="table-dark">
+                        <tr>
+                            <th class="no-sort"></th>
+                            <th>ID</th>
+                            <th>Vendedor</th>
+                            <th>Cliente</th>
+                            <th>Método Pago</th>
+                            <th>Tipo de Venta</th>
+                            <th>Estado Pago</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th class="no-sort">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in ventas %}
+                            <tr data-productos='{{ item.detalles_json|safe }}'
+                                data-tipo-venta='{{ item.tipo_venta }}'
+                                data-venta-id='{{ item.venta.id_venta }}'
+                                data-vendedor='{{ item.vendedor_display|default:"Sin vendedor" }}'
+                                data-cliente='{{ item.cliente_display|default:"Sin cliente" }}'
+                                data-cliente-email='{{ item.cliente_email|default:"cliente.ocasional@euphoria.local" }}'
+                                data-metodo-pago='
+                                        {% if item.venta.id_pedido_web %}{{ item.venta.id_pedido_web.get_metodo_pago_display }}{% else %}{{ item.venta.get_metodo_pago_display|default:"Sin método" }}{% endif %}'
+                                data-estado-pago='{% if item.venta.estado_pago == "PA" %}Pagado{% elif item.venta.estado_pago == "CA" %}Cancelado{% else %}Pendiente{% endif %}'
+                                data-fecha='{{ item.venta.fecha|date:"d/m/Y" }}'
+                                data-total='${{ item.venta.total|floatformat:2 }}'>
+
+                                <td class="control"></td>
+
+                                <td class="text-center fw-bold">{{ item.venta.id_venta }}</td>
+                                <td>
+                                    {% if item.venta.id_pedido_web %}
+                                        <span class="badge bg-info">Ventas Web</span><br>
+                                        <small class="text-muted">Pedido Web</small>
+                                    {% else %}
+                                        {{ item.vendedor_display }}<br>
+                                        <small class="text-muted">ID: {{ item.venta.id_vendedor.id_vendedor|default:"—" }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ item.cliente_display }}<br>
+                                    <small class="text-muted">
+                                        {{ item.cliente_email }}
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    {% if item.venta.id_pedido_web %}
+                                        {{ item.venta.id_pedido_web.get_metodo_pago_display }}
+                                    {% else %}
+                                        {{ item.venta.get_metodo_pago_display|default:"—" }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.venta.id_pedido_web %}
+                                        <span class="badge bg-info fw-bold">Por Pedido Web</span>
+                                    {% else %}
+                                        <span class="badge bg-primary fw-bold">Presencial</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.venta.id_pedido_web %}
+                                        <span class="badge bg-success">Pagado</span>
+                                    {% else %}
+                                        {% if item.venta.estado_pago == 'PA' %}
+                                            <span class="badge bg-success">Pagado</span>
+                                        {% elif item.venta.estado_pago == 'CA' %}
+                                            <span class="badge bg-danger">Cancelado</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Pendiente</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="fw-bold">{{ item.venta.fecha|date:"d/m/Y" }}</div>
+                                    <small class="text-muted">{{ item.venta.fecha|date:"D" }}</small>
+                                </td>
+                                <td class="text-end text-success fw-bold fs-5">
+                                    ${{ item.venta.total|floatformat:2 }}
+                                </td>
+
+                                <td class="text-center">
+                                    {% if item.venta.id_pedido_web %}
+                                        <!-- VENTA POR PEDIDO WEB (siempre pagada) -->
+                                        <button type="button"
+                                                class="btn btn-gradient-primary btn-xs btn-ver-detalle-pedido me-1"
+                                                data-url="{% url 'apl_euphoria:pedido_json' item.venta.id_pedido_web.id %}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+
+                                        <a href="{% url 'apl_euphoria:generar_factura_pedido_web_pdf' item.venta.id_venta %}"
+                                           class="btn btn-success btn-xs me-1"
+                                           target="_blank">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </a>
+
+                                        <span class="badge bg-secondary ms-2"
+                                              title="Venta pagada: no se puede editar ni eliminar">
                     <i class="fas fa-lock"></i> Pagada
                 </span>
 
-            {% else %}
-                <!-- VENTA PRESENCIAL -->
-                <button type="button" class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
-                        data-venta-id="{{ item.venta.id_venta }}">
-                    <i class="fas fa-eye"></i>
-                </button>
+                                    {% else %}
+                                        <!-- VENTA PRESENCIAL -->
+                                        <button type="button"
+                                                class="btn btn-gradient-primary btn-xs btn-ver-detalle me-1"
+                                                data-venta-id="{{ item.venta.id_venta }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
 
-                {% if perms.apl_euphoria.view_usuario %}
-                    <!-- Botón de factura (siempre visible) -->
-                    <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
-                       class="btn btn-success btn-xs me-1"
-                       target="_blank"
-                       title="Descargar factura">
-                        <i class="fas fa-file-invoice"></i>
-                    </a>
+                                        {% if perms.apl_euphoria.view_usuario %}
+                                            <!-- Botón de factura (siempre visible) -->
+                                            <a href="{% url 'apl_euphoria:generar_factura_pdf' item.venta.id_venta %}"
+                                               class="btn btn-success btn-xs me-1"
+                                               target="_blank"
+                                               title="Descargar factura">
+                                                <i class="fas fa-file-invoice"></i>
+                                            </a>
 
-                    <!-- ✅ CONDICIÓN: Solo mostrar editar/eliminar si NO está pagada -->
-                    {% if item.venta.estado_pago != 'PA' %}
-                        <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
-                           class="btn btn-warning btn-xs me-1"
-                           title="Editar venta">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
-                           class="btn btn-danger btn-xs"
-                           title="Eliminar venta">
-                            <i class="far fa-trash-alt"></i>
-                        </a>
-                    {% else %}
-                        <!-- ✅ BADGE solo si está pagada -->
-                        <span class="badge bg-secondary ms-2" title="Venta pagada: no se puede editar ni eliminar">
+                                            <!-- ✅ CONDICIÓN: Solo mostrar editar/eliminar si NO está pagada -->
+                                            {% if item.venta.estado_pago != 'PA' %}
+                                                <a href="{% url 'apl_euphoria:venta_editar' item.venta.id_venta %}"
+                                                   class="btn btn-warning btn-xs me-1"
+                                                   title="Editar venta">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'apl_euphoria:venta_eliminar' item.venta.id_venta %}"
+                                                   class="btn btn-danger btn-xs"
+                                                   title="Eliminar venta">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </a>
+                                            {% else %}
+                                                <!-- ✅ BADGE solo si está pagada -->
+                                                <span class="badge bg-secondary ms-2"
+                                                      title="Venta pagada: no se puede editar ni eliminar">
                             <i class="fas fa-lock"></i> Pagada
                         </span>
-                    {% endif %}
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="10" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3"></i>
+                                    <h5>No hay ventas registradas</h5>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- PAGINACIÓN CON INFORMACIÓN - ESTILO PEDIDOS -->
+                {% if is_paginated %}
+                    <nav class="mt-3">
+                        <ul class="pagination pagination-sm justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item"><a class="page-link"
+                                                         href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item"><a class="page-link"
+                                                             href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item"><a class="page-link"
+                                                         href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    <div class="pagination-info mt-2 text-center text-muted">
+                        Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }}
+                        de {{ page_obj.paginator.count }} registros
+                    </div>
                 {% endif %}
-            {% endif %}
-        </td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="10" class="text-center py-5 text-muted">
-            <i class="fas fa-inbox fa-3x mb-3"></i>
-            <h5>No hay ventas registradas</h5>
-        </td>
-    </tr>
-    {% endfor %}
-</tbody>
-        </table>
-      </div>
 
-      <!-- PAGINACIÓN CON INFORMACIÓN - ESTILO PEDIDOS -->
-      {% if is_paginated %}
-      <nav class="mt-3">
-        <ul class="pagination pagination-sm justify-content-center">
-          {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
-          {% else %}
-            <li class="page-item disabled"><span class="page-link">Anterior</span></li>
-          {% endif %}
-
-          {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
-            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-              <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ num }}">{{ num }}</a></li>
-            {% endif %}
-          {% endfor %}
-
-          {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a></li>
-          {% else %}
-            <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
-          {% endif %}
-        </ul>
-      </nav>
-      <div class="pagination-info mt-2 text-center text-muted">
-        Mostrando {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} registros
-      </div>
-      {% endif %}
-
-    </div>
-  </div>
-</div>
-
-<!-- Modal para ventas PRESENCIALES -->
-<div class="modal fade" id="detalleVentaModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">Detalle de Venta Presencial</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body" id="modalContent">
-        <div class="text-center py-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-          </div>
+            </div>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-      </div>
     </div>
-  </div>
-</div>
 
-<!-- Modal para PEDIDOS WEB -->
-<div class="modal fade" id="modalDetallePedido" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title">
-          Detalles del Pedido #
-          <span id="numeroPedido"></span>
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-
-      <div class="modal-body">
-        <div class="row">
-
-          <!-- CLIENTE -->
-          <div class="col-md-6">
-            <div class="detalle-pedido-section">
-              <h6>Información del Cliente</h6>
-              <div class="info-row"><span class="info-label">Nombre:</span><span id="nombreCompleto" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Teléfono:</span><span id="telefono" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Correo:</span><span id="email" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Requiere factura física:</span><span id="requiereFactura" class="info-value fw-bold"></span></div>
+    <!-- Modal para ventas PRESENCIALES -->
+    <div class="modal fade" id="detalleVentaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Detalle de Venta Presencial</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalContent">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
             </div>
-          </div>
-
-          <!-- DIRECCIÓN -->
-<div class="col-md-6">
-    <div class="detalle-pedido-section">
-        <h6>Dirección de Envío</h6>
-        <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion" class="info-value"></span></div>
-        <div class="info-row"><span class="info-label">Secundaria:</span><span id="direccionSecundaria" class="info-value"></span></div>
-        <!-- ⭐⭐ CAMBIA "Ciudad" por "Municipio" -->
-        <div class="info-row"><span class="info-label">Municipio:</span><span id="municipio" class="info-value"></span></div>
-        <div class="info-row"><span class="info-label">Departamento:</span><span id="departamento" class="info-value"></span></div>
-    </div>
-</div>
-
-          <!-- PEDIDO -->
-          <div class="col-md-6">
-            <div class="detalle-pedido-section">
-              <h6>Información del Pedido</h6>
-              <div class="info-row"><span class="info-label">Fecha:</span><span id="fechaPedido" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Método pago:</span><span id="metodoPago" class="info-value"></span></div>
-              <div class="info-row"><span class="info-label">Estado pago:</span><span id="estadoPago" class="info-value"></span></div>
-              <div class="info-row">
-                <span class="info-label">Total:</span>
-                <span id="totalPedido" class="info-value fw-bold text-success"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- NOTAS -->
-          <div class="col-md-6">
-            <div class="detalle-pedido-section">
-              <h6>Notas</h6>
-              <p id="notas" class="mb-0 text-muted">Sin notas</p>
-            </div>
-          </div>
-
-          <!-- PRODUCTOS -->
-          <div class="col-12">
-            <div class="detalle-pedido-section">
-              <h6>Productos</h6>
-              <div class="table-responsive">
-                <table class="table table-sm table-bordered">
-                  <thead class="table-light">
-                    <tr>
-                      <th>Producto</th>
-                      <th class="text-center">Cant.</th>
-                      <th class="text-end">Precio</th>
-                      <th class="text-end">Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody id="listaProductos"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
         </div>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-      </div>
     </div>
-  </div>
-</div>
+
+    <!-- Modal para PEDIDOS WEB -->
+    <div class="modal fade" id="modalDetallePedido" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        Detalles del Pedido #
+                        <span id="numeroPedido"></span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row">
+
+                        <!-- CLIENTE -->
+                        <div class="col-md-6">
+                            <div class="detalle-pedido-section">
+                                <h6>Información del Cliente</h6>
+                                <div class="info-row"><span class="info-label">Nombre:</span><span id="nombreCompleto"
+                                                                                                   class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Teléfono:</span><span id="telefono"
+                                                                                                     class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Correo:</span><span id="email"
+                                                                                                   class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Requiere factura física:</span><span
+                                        id="requiereFactura" class="info-value fw-bold"></span></div>
+                            </div>
+                        </div>
+
+                        <!-- DIRECCIÓN -->
+                        <div class="col-md-6">
+                            <div class="detalle-pedido-section">
+                                <h6>Dirección de Envío</h6>
+                                <div class="info-row"><span class="info-label">Dirección:</span><span id="direccion"
+                                                                                                      class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Secundaria:</span><span
+                                        id="direccionSecundaria" class="info-value"></span></div>
+                                <!-- ⭐⭐ CAMBIA "Ciudad" por "Municipio" -->
+                                <div class="info-row"><span class="info-label">Municipio:</span><span id="municipio"
+                                                                                                      class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Departamento:</span><span
+                                        id="departamento" class="info-value"></span></div>
+                            </div>
+                        </div>
+
+                        <!-- PEDIDO -->
+                        <div class="col-md-6">
+                            <div class="detalle-pedido-section">
+                                <h6>Información del Pedido</h6>
+                                <div class="info-row"><span class="info-label">Fecha:</span><span id="fechaPedido"
+                                                                                                  class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Método pago:</span><span id="metodoPago"
+                                                                                                        class="info-value"></span>
+                                </div>
+                                <div class="info-row"><span class="info-label">Estado pago:</span><span id="estadoPago"
+                                                                                                        class="info-value"></span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Total:</span>
+                                    <span id="totalPedido" class="info-value fw-bold text-success"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NOTAS -->
+                        <div class="col-md-6">
+                            <div class="detalle-pedido-section">
+                                <h6>Notas</h6>
+                                <p id="notas" class="mb-0 text-muted">Sin notas</p>
+                            </div>
+                        </div>
+
+                        <!-- PRODUCTOS -->
+                        <div class="col-12">
+                            <div class="detalle-pedido-section">
+                                <h6>Productos</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered">
+                                        <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th class="text-center">Cant.</th>
+                                            <th class="text-end">Precio</th>
+                                            <th class="text-end">Subtotal</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="listaProductos"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 
 {% block extra_scripts %}
-<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-<!-- SCRIPT PRINCIPAL ACTUALIZADO -->
-<script>
-$(document).ready(function () {
-    var $form = $('#formFiltros');
-    var $searchInput = $('#inputBusqueda');
-    var timer;
-    var typingTimer;
+    <!-- SCRIPT PRINCIPAL ACTUALIZADO -->
+    <script>
+        $(document).ready(function () {
+            var $form = $('#formFiltros');
+            var $searchInput = $('#inputBusqueda');
+            var timer;
+            var typingTimer;
 
-    // DataTable con botón + responsive
-    if ($('#tabla-venta tbody tr').length > 0 && !$('#tabla-venta tbody tr td[colspan]').length) {
-        $('#tabla-venta').DataTable({
-            responsive: { details: { type: 'column' } },
-            columnDefs: [
-                { className: 'control', orderable: false, searchable: false, targets: 0 },
-                { targets: [7], type: 'num' },
-                { targets: [8, 9], orderable: false, searchable: false }
-            ],
-            order: [[1, 'desc']],
-            paging: false,
-            info: false,
-            searching: false,
-            ordering: false,
-            autoWidth: false,
-            language: { url: '{% static "json/es-ES.json" %}' }
-        });
-    }
-
-    // Cerrar alerta de filtros aplicados
-    $(document).on('click', '.close-filter-icon', function() {
-        $(this).closest('.alert').alert('close');
-    });
-
-    // Auto-submit para filtros (selects y fechas)
-    $('.auto-submit').on('change', function() {
-        clearTimeout(timer);
-        timer = setTimeout(() => $form[0].submit(), 300);
-    });
-
-    // Búsqueda en tiempo real con delay
-    $searchInput.on('input', function() {
-        clearTimeout(typingTimer);
-        typingTimer = setTimeout(() => {
-            // Agregar el parámetro de búsqueda al formulario
-            if ($searchInput.val().trim()) {
-                $('<input>').attr({
-                    type: 'hidden',
-                    name: 'q',
-                    value: $searchInput.val().trim()
-                }).appendTo($form);
-            } else {
-                // Eliminar el input q si está vacío
-                $form.find('input[name="q"]').remove();
+            // DataTable con botón + responsive
+            if ($('#tabla-venta tbody tr').length > 0 && !$('#tabla-venta tbody tr td[colspan]').length) {
+                $('#tabla-venta').DataTable({
+                    responsive: {details: {type: 'column'}},
+                    columnDefs: [
+                        {className: 'control', orderable: false, searchable: false, targets: 0},
+                        {targets: [7], type: 'num'},
+                        {targets: [9], orderable: false, searchable: false} // Acciones
+                    ],
+                    order: [[1, 'desc']],
+                    paging: false,
+                    info: false,
+                    searching: false,
+                    ordering: true,
+                    autoWidth: false,
+                    language: {url: '{% static "json/es-ES.json" %}'}
+                });
             }
-            $form[0].submit();
-        }, 800); // 800ms de delay
-    });
 
-    // Enfocar y seleccionar texto en el campo de búsqueda
-    $(document).on('focus', '#inputBusqueda', function() {
-        const len = this.value.length;
-        this.setSelectionRange(len, len);
-    });
+            // Cerrar alerta de filtros aplicados
+            $(document).on('click', '.close-filter-icon', function () {
+                $(this).closest('.alert').alert('close');
+            });
 
-    setTimeout(() => {
-        if ($searchInput.length) {
-            const len = $searchInput.val().length;
-            $searchInput[0].setSelectionRange(len, len);
-            $searchInput.focus();
-        }
-    }, 100);
+            // Auto-submit para filtros (selects y fechas)
+            $('.auto-submit').on('change', function () {
+                clearTimeout(timer);
+                timer = setTimeout(() => $form[0].submit(), 300);
+            });
 
-    // Ver detalles PRESENCIAL
+            // Búsqueda en tiempo real con delay
+            $searchInput.on('input', function () {
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    // Agregar el parámetro de búsqueda al formulario
+                    if ($searchInput.val().trim()) {
+                        $('<input>').attr({
+                            type: 'hidden',
+                            name: 'q',
+                            value: $searchInput.val().trim()
+                        }).appendTo($form);
+                    } else {
+                        // Eliminar el input q si está vacío
+                        $form.find('input[name="q"]').remove();
+                    }
+                    $form[0].submit();
+                }, 800); // 800ms de delay
+            });
 
-$(document).on('click', '.btn-ver-detalle', function(e) {
-    e.preventDefault();
+            // Enfocar y seleccionar texto en el campo de búsqueda
+            $(document).on('focus', '#inputBusqueda', function () {
+                const len = this.value.length;
+                this.setSelectionRange(len, len);
+            });
 
-    const $button = $(this);
-    const $visibleRow = $button.closest('tr');
+            setTimeout(() => {
+                if ($searchInput.length) {
+                    const len = $searchInput.val().length;
+                    $searchInput[0].setSelectionRange(len, len);
+                    $searchInput.focus();
+                }
+            }, 100);
 
-    let $originalRow = $visibleRow;
-    if ($visibleRow.hasClass('child')) {
-        $originalRow = $visibleRow.prev('tr.parent');
-    }
+            // Ver detalles PRESENCIAL
 
-    const ventaId    = $originalRow.data('ventaId')    || 'N/A';
-    const vendedor   = $originalRow.data('vendedor')   || 'Sin vendedor';
-    const cliente    = $originalRow.data('cliente')    || 'Sin cliente';
-    const clienteEmail = $originalRow.data('clienteEmail') || '—';
-    const metodoPago = $originalRow.data('metodoPago') || '—';
-    const estadoPago = $originalRow.data('estadoPago') || 'Pendiente';
-    const fecha      = $originalRow.data('fecha')      || '—';
-    const total      = $originalRow.data('total')      || '$0.00';
+            $(document).on('click', '.btn-ver-detalle', function (e) {
+                e.preventDefault();
 
-    let productos = [];
-    try {
-        const productosData = $originalRow.data('productos');
-        productos = typeof productosData === 'string' ? JSON.parse(productosData) : productosData || [];
-    } catch (e) {
-        productos = [];
-    }
+                const $button = $(this);
+                const $visibleRow = $button.closest('tr');
 
-    const estadoBadge = estadoPago === 'Pagado'    ? 'bg-success' :
-                        estadoPago === 'Cancelado' ? 'bg-danger'  : 'bg-secondary';
+                let $originalRow = $visibleRow;
+                if ($visibleRow.hasClass('child')) {
+                    $originalRow = $visibleRow.prev('tr.parent');
+                }
 
-    let productosRows = '';
-    if (productos.length > 0) {
-        productosRows = productos.map(d => `
+                const ventaId = $originalRow.data('ventaId') || 'N/A';
+                const vendedor = $originalRow.data('vendedor') || 'Sin vendedor';
+                const cliente = $originalRow.data('cliente') || 'Sin cliente';
+                const clienteEmail = $originalRow.data('clienteEmail') || '—';
+                const metodoPago = $originalRow.data('metodoPago') || '—';
+                const estadoPago = $originalRow.data('estadoPago') || 'Pendiente';
+                const fecha = $originalRow.data('fecha') || '—';
+                const total = $originalRow.data('total') || '$0.00';
+
+                let productos = [];
+                try {
+                    const productosData = $originalRow.data('productos');
+                    productos = typeof productosData === 'string' ? JSON.parse(productosData) : productosData || [];
+                } catch (e) {
+                    productos = [];
+                }
+
+                const estadoBadge = estadoPago === 'Pagado' ? 'bg-success' :
+                    estadoPago === 'Cancelado' ? 'bg-danger' : 'bg-secondary';
+
+                let productosRows = '';
+                if (productos.length > 0) {
+                    productosRows = productos.map(d => `
             <tr>
                 <td><strong>${d.producto.nombre}</strong></td>
                 <td class="text-center"><span class="badge bg-secondary">${d.cantidad}</span></td>
@@ -970,16 +1055,16 @@ $(document).on('click', '.btn-ver-detalle', function(e) {
                 <td class="text-end fw-bold text-success">$${parseFloat(d.subtotal).toFixed(2)}</td>
             </tr>
         `).join('');
-        productosRows += `
+                    productosRows += `
             <tr class="border-top">
                 <td colspan="3" class="text-end fw-bold">TOTAL:</td>
                 <td class="text-end fw-bold text-primary">${total}</td>
             </tr>`;
-    } else {
-        productosRows = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
-    }
+                } else {
+                    productosRows = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
+                }
 
-    const modalContent = `
+                const modalContent = `
         <div class="row">
 
             <!-- Info General -->
@@ -1031,48 +1116,48 @@ $(document).on('click', '.btn-ver-detalle', function(e) {
         </div>
     `;
 
-    $('#modalContent').html(modalContent);
-    new bootstrap.Modal('#detalleVentaModal').show();
-});
+                $('#modalContent').html(modalContent);
+                new bootstrap.Modal('#detalleVentaModal').show();
+            });
 
-    // Ver detalles PEDIDO WEB
-    $(document).on('click', '.btn-ver-detalle-pedido', function() {
-        const url = $(this).data('url');
+            // Ver detalles PEDIDO WEB
+            $(document).on('click', '.btn-ver-detalle-pedido', function () {
+                const url = $(this).data('url');
 
-        fetch(url)
-            .then(r => {
-                if (!r.ok) throw new Error('Error en la petición');
-                return r.json();
-            })
-            .then(data => {
-                const p = data.pedido || {};
-                const d = data.detalles || [];
+                fetch(url)
+                    .then(r => {
+                        if (!r.ok) throw new Error('Error en la petición');
+                        return r.json();
+                    })
+                    .then(data => {
+                        const p = data.pedido || {};
+                        const d = data.detalles || [];
 
-                $('#numeroPedido').text(p.id || '—');
-                $('#nombreCompleto').text(p.nombre_completo || '—');
-                $('#telefono').text(p.telefono || '—');
-                $('#email').text(p.email || '—');
-                $('#requiereFactura').html(
-                    p.requiere_factura_fisica
-                        ? '<span class="badge bg-success">SÍ</span>'
-                        : '<span class="badge bg-secondary">No</span>'
-                );
+                        $('#numeroPedido').text(p.id || '—');
+                        $('#nombreCompleto').text(p.nombre_completo || '—');
+                        $('#telefono').text(p.telefono || '—');
+                        $('#email').text(p.email || '—');
+                        $('#requiereFactura').html(
+                            p.requiere_factura_fisica
+                                ? '<span class="badge bg-success">SÍ</span>'
+                                : '<span class="badge bg-secondary">No</span>'
+                        );
 
-                $('#direccion').text(p.direccion || '—');
-                $('#direccionSecundaria').text(p.direccion_secundaria || '—');
-                $('#municipio').text(p.municipio || '—');
-                $('#departamento').text(p.departamento || '—');
-                $('#fechaPedido').text(p.fecha_creacion || '—');
-                $('#metodoPago').text(p.metodo_pago_display || '—');
-                $('#estadoPago').text(p.estado_pago || '—');
-                $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') : '—');
-                $('#notas').text(p.notas || 'Sin notas');
+                        $('#direccion').text(p.direccion || '—');
+                        $('#direccionSecundaria').text(p.direccion_secundaria || '—');
+                        $('#municipio').text(p.municipio || '—');
+                        $('#departamento').text(p.departamento || '—');
+                        $('#fechaPedido').text(p.fecha_creacion || '—');
+                        $('#metodoPago').text(p.metodo_pago_display || '—');
+                        $('#estadoPago').text(p.estado_pago || '—');
+                        $('#totalPedido').text(p.total ? '$' + Number(p.total).toLocaleString('es-CO') : '—');
+                        $('#notas').text(p.notas || 'Sin notas');
 
-                let html = '';
-                if (d && d.length > 0) {
-                    d.forEach(item => {
-                        const producto = item.producto || {};
-                        html += `
+                        let html = '';
+                        if (d && d.length > 0) {
+                            d.forEach(item => {
+                                const producto = item.producto || {};
+                                html += `
                             <tr>
                                 <td><strong>${producto.nombre || '—'}</strong></td>
                                 <td class="text-center">${item.cantidad || 0}</td>
@@ -1080,248 +1165,249 @@ $(document).on('click', '.btn-ver-detalle', function(e) {
                                 <td class="text-end"><strong>${item.subtotal || '—'}</strong></td>
                             </tr>
                         `;
-                    });
-                } else {
-                    html = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
-                }
+                            });
+                        } else {
+                            html = '<tr><td colspan="4" class="text-center text-muted">Sin productos</td></tr>';
+                        }
 
-                $('#listaProductos').html(html);
-                new bootstrap.Modal('#modalDetallePedido').show();
-            })
-            .catch(err => {
-                console.error('Error al cargar detalles:', err);
+                        $('#listaProductos').html(html);
+                        new bootstrap.Modal('#modalDetallePedido').show();
+                    })
+                    .catch(err => {
+                        console.error('Error al cargar detalles:', err);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error al cargar los detalles',
+                            text: 'No se pudieron obtener los datos del pedido: ' + err.message
+                        });
+                    });
+            });
+        });
+    </script>
+
+    <!-- SCRIPT DE EXPORTACIÓN SIMPLE Y FUNCIONAL -->
+    <script>
+        // ====================== CONFIGURACIÓN INICIAL ======================
+        console.log("=== EXPORTACIÓN VENTAS - CONFIGURACIÓN ===");
+        console.log("URL Excel: {% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}");
+        console.log("URL PDF: {% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}");
+
+        // ====================== FUNCIÓN PRINCIPAL DE EXPORTACIÓN ======================
+        $(document).on('click', '.export-btn-ventas', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var url = $(this).attr('href');
+            var format = $(this).data('format');
+
+            console.log("=== INICIANDO EXPORTACIÓN VENTAS ===");
+            console.log("Formato:", format);
+            console.log("URL completa:", url);
+
+            // Construir mensaje de filtros
+            var filtrosHTML = construirMensajeFiltrosVentas();
+
+            // Mostrar SweetAlert de confirmación
+            Swal.fire({
+                title: '📊 Exportar Ventas a ' + format,
+                html: `¿Estás seguro de exportar estas ventas a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '✅ Sí, exportar',
+                cancelButtonText: '❌ Cancelar',
+                confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+                width: '600px',
+                allowOutsideClick: false,
+                showLoaderOnConfirm: true,
+                preConfirm: () => {
+                    return new Promise((resolve, reject) => {
+                        // Usar fetch para verificar que la vista funciona
+                        fetch(url, {
+                            method: 'GET',
+                            headers: {
+                                'Accept': format === 'Excel' ?
+                                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
+                                    'application/pdf'
+                            }
+                        })
+                            .then(response => {
+                                console.log("Respuesta del servidor:", response.status, response.statusText);
+
+                                if (!response.ok) {
+                                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                                }
+                                return response.blob();
+                            })
+                            .then(blob => {
+                                console.log("Tamaño del archivo:", blob.size, "bytes");
+
+                                if (blob.size === 0) {
+                                    throw new Error('El archivo está vacío');
+                                }
+
+                                // Crear enlace de descarga
+                                const blobUrl = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = blobUrl;
+                                a.download = `ventas_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+
+                                // Liberar memoria
+                                setTimeout(() => {
+                                    window.URL.revokeObjectURL(blobUrl);
+                                }, 100);
+
+                                resolve({success: true, message: 'Archivo descargado exitosamente'});
+                            })
+                            .catch(error => {
+                                console.error('Error en exportación:', error);
+
+                                // Método alternativo: crear iframe
+                                try {
+                                    var iframe = document.createElement('iframe');
+                                    iframe.style.display = 'none';
+                                    iframe.src = url;
+                                    document.body.appendChild(iframe);
+
+                                    setTimeout(() => {
+                                        if (iframe.parentNode) {
+                                            document.body.removeChild(iframe);
+                                        }
+                                    }, 5000);
+
+                                    resolve({success: true, message: 'Exportación iniciada (método alternativo)'});
+                                } catch (iframeError) {
+                                    // Último recurso: redirección
+                                    window.open(url, '_blank');
+                                    resolve({success: true, message: 'Exportación abierta en nueva pestaña'});
+                                }
+                            });
+                    });
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (result.value && result.value.success) {
+                        // Éxito
+                        Swal.fire({
+                            title: '✅ Exportación Completada',
+                            text: result.value.message,
+                            icon: 'success',
+                            timer: 3000,
+                            showConfirmButton: false,
+                            timerProgressBar: true
+                        });
+                    }
+                }
+            }).catch((error) => {
+                // Error en el proceso
+                console.error('Error en SweetAlert:', error);
+
+                // Método de emergencia: redirección directa
                 Swal.fire({
-                    icon: 'error',
-                    title: 'Error al cargar los detalles',
-                    text: 'No se pudieron obtener los datos del pedido: ' + err.message
+                    title: '⚠️ Usando método directo',
+                    text: 'Iniciando descarga directa...',
+                    icon: 'info',
+                    timer: 1500,
+                    showConfirmButton: false,
+                    willClose: () => {
+                        window.location.href = url;
+                    }
                 });
             });
-    });
-});
-</script>
 
-<!-- SCRIPT DE EXPORTACIÓN SIMPLE Y FUNCIONAL -->
-<script>
-// ====================== CONFIGURACIÓN INICIAL ======================
-console.log("=== EXPORTACIÓN VENTAS - CONFIGURACIÓN ===");
-console.log("URL Excel: {% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}");
-console.log("URL PDF: {% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}");
+            return false;
+        });
 
-// ====================== FUNCIÓN PRINCIPAL DE EXPORTACIÓN ======================
-$(document).on('click', '.export-btn-ventas', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
+        // ====================== FUNCIÓN PARA CONSTRUIR MENSAJE DE FILTROS ======================
+        function construirMensajeFiltrosVentas() {
+            var mensaje = '';
+            var hayFiltros = false;
 
-    var url = $(this).attr('href');
-    var format = $(this).data('format');
+            // Tipo de venta
+            {% if request.GET.tipo_venta %}
+                hayFiltros = true;
+                var tipoTexto = '{{ request.GET.tipo_venta }}' === 'presencial' ? '🏪 Presencial' : '🛒 Pedido Web';
+                mensaje += `${tipoTexto}<br>`;
+            {% endif %}
 
-    console.log("=== INICIANDO EXPORTACIÓN VENTAS ===");
-    console.log("Formato:", format);
-    console.log("URL completa:", url);
+            // Estado de pago
+            {% if request.GET.estado_pago %}
+                hayFiltros = true;
+                var estadoTexto = {
+                    'PE': '⏳ Pendiente',
+                    'PA': '✅ Pagado',
+                    'PC': '💰 Parcial',
+                    'CA': '❌ Cancelado'
+                }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
+                mensaje += `${estadoTexto}<br>`;
+            {% endif %}
 
-    // Construir mensaje de filtros
-    var filtrosHTML = construirMensajeFiltrosVentas();
+            // Fechas
+            {% if request.GET.fecha_inicio %}
+                hayFiltros = true;
+                mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
+            {% endif %}
 
-    // Mostrar SweetAlert de confirmación
-    Swal.fire({
-        title: '📊 Exportar Ventas a ' + format,
-        html: `¿Estás seguro de exportar estas ventas a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${filtrosHTML}`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: '✅ Sí, exportar',
-        cancelButtonText: '❌ Cancelar',
-        confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
-        width: '600px',
-        allowOutsideClick: false,
-        showLoaderOnConfirm: true,
-        preConfirm: () => {
-            return new Promise((resolve, reject) => {
-                // Usar fetch para verificar que la vista funciona
-                fetch(url, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': format === 'Excel' ?
-                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' :
-                            'application/pdf'
-                    }
-                })
-                .then(response => {
-                    console.log("Respuesta del servidor:", response.status, response.statusText);
+            {% if request.GET.fecha_fin %}
+                hayFiltros = true;
+                mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
+            {% endif %}
 
-                    if (!response.ok) {
-                        throw new Error(`Error ${response.status}: ${response.statusText}`);
-                    }
-                    return response.blob();
-                })
-                .then(blob => {
-                    console.log("Tamaño del archivo:", blob.size, "bytes");
+            // Búsqueda
+            {% if request.GET.q %}
+                hayFiltros = true;
+                mensaje += `🔍 Búsqueda: "{{ request.GET.q }}"<br>`;
+            {% endif %}
 
-                    if (blob.size === 0) {
-                        throw new Error('El archivo está vacío');
-                    }
+            if (!hayFiltros) {
+                mensaje = '🌐 Todos los registros (sin filtros)';
+            }
 
-                    // Crear enlace de descarga
-                    const blobUrl = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = `ventas_euphoria_${new Date().getTime()}.${format === 'Excel' ? 'xlsx' : 'pdf'}`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
+            return mensaje;
+        }
 
-                    // Liberar memoria
-                    setTimeout(() => {
-                        window.URL.revokeObjectURL(blobUrl);
-                    }, 100);
+        // ====================== BOTÓN DE PRUEBA DIRECTA ======================
+        // Agrega esto temporalmente para pruebas
+        function probarExportacionDirectaVentas() {
+            console.log("=== PRUEBA DIRECTA DE EXPORTACIÓN ===");
 
-                    resolve({ success: true, message: 'Archivo descargado exitosamente' });
-                })
-                .catch(error => {
-                    console.error('Error en exportación:', error);
+            // Probar Excel
+            console.log("Probando Excel...");
+            var excelUrl = "{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}";
+            window.open(excelUrl, '_blank');
 
-                    // Método alternativo: crear iframe
-                    try {
-                        var iframe = document.createElement('iframe');
-                        iframe.style.display = 'none';
-                        iframe.src = url;
-                        document.body.appendChild(iframe);
+            // Probar PDF
+            console.log("Probando PDF...");
+            var pdfUrl = "{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}";
+            window.open(pdfUrl, '_blank');
 
-                        setTimeout(() => {
-                            if (iframe.parentNode) {
-                                document.body.removeChild(iframe);
-                            }
-                        }, 5000);
-
-                        resolve({ success: true, message: 'Exportación iniciada (método alternativo)' });
-                    } catch (iframeError) {
-                        // Último recurso: redirección
-                        window.open(url, '_blank');
-                        resolve({ success: true, message: 'Exportación abierta en nueva pestaña' });
-                    }
-                });
+            Swal.fire({
+                title: '🔧 Prueba Iniciada',
+                text: 'Ambas exportaciones se abrieron en nuevas pestañas',
+                icon: 'info',
+                timer: 2000,
+                showConfirmButton: false
             });
         }
-    }).then((result) => {
-        if (result.isConfirmed) {
-            if (result.value && result.value.success) {
-                // Éxito
+    </script>
+
+    <!-- SCRIPT PARA ALERTAS DE MENSAJES DE DJANGO -->
+    <script>
+        {% if messages %}
+            {% for message in messages %}
                 Swal.fire({
-                    title: '✅ Exportación Completada',
-                    text: result.value.message,
-                    icon: 'success',
-                    timer: 3000,
+                    icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}
+                        warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
+                    title: '{{ message|escapejs }}',
                     showConfirmButton: false,
+                    timer: 3000,
                     timerProgressBar: true
                 });
-            }
-        }
-    }).catch((error) => {
-        // Error en el proceso
-        console.error('Error en SweetAlert:', error);
+            {% endfor %}
+        {% endif %}
+    </script>
 
-        // Método de emergencia: redirección directa
-        Swal.fire({
-            title: '⚠️ Usando método directo',
-            text: 'Iniciando descarga directa...',
-            icon: 'info',
-            timer: 1500,
-            showConfirmButton: false,
-            willClose: () => {
-                window.location.href = url;
-            }
-        });
-    });
-
-    return false;
-});
-
-// ====================== FUNCIÓN PARA CONSTRUIR MENSAJE DE FILTROS ======================
-function construirMensajeFiltrosVentas() {
-    var mensaje = '';
-    var hayFiltros = false;
-
-    // Tipo de venta
-    {% if request.GET.tipo_venta %}
-        hayFiltros = true;
-        var tipoTexto = '{{ request.GET.tipo_venta }}' === 'presencial' ? '🏪 Presencial' : '🛒 Pedido Web';
-        mensaje += `${tipoTexto}<br>`;
-    {% endif %}
-
-    // Estado de pago
-    {% if request.GET.estado_pago %}
-        hayFiltros = true;
-        var estadoTexto = {
-            'PE': '⏳ Pendiente',
-            'PA': '✅ Pagado',
-            'PC': '💰 Parcial',
-            'CA': '❌ Cancelado'
-        }['{{ request.GET.estado_pago }}'] || '{{ request.GET.estado_pago }}';
-        mensaje += `${estadoTexto}<br>`;
-    {% endif %}
-
-    // Fechas
-    {% if request.GET.fecha_inicio %}
-        hayFiltros = true;
-        mensaje += `📅 Desde: {{ request.GET.fecha_inicio }}<br>`;
-    {% endif %}
-
-    {% if request.GET.fecha_fin %}
-        hayFiltros = true;
-        mensaje += `📅 Hasta: {{ request.GET.fecha_fin }}<br>`;
-    {% endif %}
-
-    // Búsqueda
-    {% if request.GET.q %}
-        hayFiltros = true;
-        mensaje += `🔍 Búsqueda: "{{ request.GET.q }}"<br>`;
-    {% endif %}
-
-    if (!hayFiltros) {
-        mensaje = '🌐 Todos los registros (sin filtros)';
-    }
-
-    return mensaje;
-}
-
-// ====================== BOTÓN DE PRUEBA DIRECTA ======================
-// Agrega esto temporalmente para pruebas
-function probarExportacionDirectaVentas() {
-    console.log("=== PRUEBA DIRECTA DE EXPORTACIÓN ===");
-
-    // Probar Excel
-    console.log("Probando Excel...");
-    var excelUrl = "{% url 'apl_euphoria:exportar_ventas_excel' %}?{{ request.GET.urlencode }}";
-    window.open(excelUrl, '_blank');
-
-    // Probar PDF
-    console.log("Probando PDF...");
-    var pdfUrl = "{% url 'apl_euphoria:exportar_ventas_pdf' %}?{{ request.GET.urlencode }}";
-    window.open(pdfUrl, '_blank');
-
-    Swal.fire({
-        title: '🔧 Prueba Iniciada',
-        text: 'Ambas exportaciones se abrieron en nuevas pestañas',
-        icon: 'info',
-        timer: 2000,
-        showConfirmButton: false
-    });
-}
-</script>
-
-<!-- SCRIPT PARA ALERTAS DE MENSAJES DE DJANGO -->
-<script>
-    {% if messages %}
-        {% for message in messages %}
-            Swal.fire({
-                icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
-                title: '{{ message|escapejs }}',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
-            });
-        {% endfor %}
-    {% endif %}
-</script>
-
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

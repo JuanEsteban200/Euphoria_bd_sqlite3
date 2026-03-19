@@ -1,5 +1,6 @@
 from django.db.models import Count, Sum
 from apl_euphoria.models import *
+from apl_euphoria.models import Venta
 from carrito.models import PedidoCarrito
 from django.contrib.auth.models import User
 from django.contrib.auth import logout
@@ -18,18 +19,18 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as ReportLabImage
 from reportlab.lib.units import inch
 import os
+import logging
 from django.contrib.auth.forms import PasswordResetForm
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
 import tempfile
-from PIL import Image as PILImage  # <-- CAMBIA AQUÍ TAMBIÉN
+from PIL import Image as PILImage
 from django.conf import settings
 from django.db.models import Q
 
+logger = logging.getLogger(__name__)
+
 def encontrar_logo():
-    """
-    Función auxiliar para encontrar el logo en múltiples ubicaciones
-    """
+    """Función auxiliar para encontrar el logo en múltiples ubicaciones"""
     posibles_logos = [
         os.path.join(settings.BASE_DIR, 'static', 'img-pagina', 'logo index.png'),
         os.path.join(settings.BASE_DIR, 'apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
@@ -42,16 +43,13 @@ def encontrar_logo():
         os.path.join('apl_euphoria', 'static', 'img-pagina', 'logo index.png'),
         os.path.join('static', 'img-pagina', 'logo index.png'),
     ]
-
     for path in posibles_logos:
         if os.path.exists(path):
-            print(f"✅ Logo encontrado en: {path}")  # Para debug
             return path
-
-    print("❌ No se encontró el logo")  # Para debug
     return None
 
 # --- DASHBOARD ---
+@login_required
 def dashboard(request):
     # Inicializar variables legibles; serán calculadas más abajo si existen registros
     estado_pedido_legible = None
@@ -171,6 +169,7 @@ def dashboard(request):
 
 
 # --- GENERAR FACTURA PDF ---
+@login_required
 def generar_factura_pdf(request, venta_id):
     """
     Genera un PDF de factura para una venta específica
@@ -287,9 +286,7 @@ def generar_factura_pdf(request, venta_id):
             elements.append(Spacer(1, 8))
             logo_displayed = True
         except Exception as e:
-            print(f"Error cargando logo {logo_path}: {e}")
-            # Si hay error con el logo, continuar sin él
-            pass
+            logger.warning("Error cargando logo %s: %s", logo_path, e)
 
     if not logo_displayed:
         elements.append(Paragraph("EUPHORIA", style_factura_title))
@@ -312,9 +309,10 @@ def generar_factura_pdf(request, venta_id):
     elements.append(Spacer(1, 15))
 
     # LÍNEA DIVISORIA superior
-    elements.append(Table([['']], colWidths=[500], style=[
-        ('LINEABOVE', (0, 0), (0, 0), 1, color_borde),
-    ]))
+
+    elements.append(Table([['']], colWidths=[85, 130, 65, 95, 95])
+
+    )
     elements.append(Spacer(1, 12))
 
     # DATOS DE LA VENTA
@@ -534,37 +532,23 @@ def index(request):
 
             # Si el usuario es ADMIN o VENDEDOR, NO crear perfil de cliente
             if user_role.role in ['ADMIN', 'VENDEDOR']:
-                print(f"⚠️ [index] Usuario {request.user.username} es {user_role.role} - NO se crea cliente")
-
-                # Preparar productos para admin/vendedor (igual que para clientes)
                 from django.db.models import Sum, FloatField
                 from django.db.models.functions import Coalesce
-
                 productos = Producto.objects.filter(estado='A').order_by('-id_producto')[:8]
-
-                # Productos más vendidos
                 productos_mas_vendidos = (
                     Producto.objects.filter(estado='A')
-                    .annotate(
-                        total_vendido=Coalesce(
-                            Sum('detalles__cantidad'),
-                            0,
-                            output_field=FloatField()
-                        )
-                    )
+                    .annotate(total_vendido=Coalesce(Sum('detalles__cantidad'), 0, output_field=FloatField()))
                     .filter(total_vendido__gt=0)
                     .order_by('-total_vendido')[:8]
                 )
-
                 context.update({
                     'productos': productos,
                     'productos_destacados': productos,
                     'productos_mas_vendidos': productos_mas_vendidos,
                 })
-
                 return render(request, 'Pagina_Ventas/Pagina-Ventas.html', context)
         except UserRole.DoesNotExist:
-            print(f"⚠️ [index] Usuario {request.user.username} sin UserRole - asumiendo CLIENTE")
+            pass
 
         # Buscar cliente vinculado directamente por relación user
         cliente = Cliente.objects.filter(user=request.user).first()
@@ -630,9 +614,6 @@ def productos(request):
 def ubicacion(request):
     return render(request, 'Pagina_ventas/templates/Secciones/ubicacion.html')
 
-
-def comentario_view(request):
-    return render(request, 'Pagina_ventas/templates/Secciones/comentarios.html')
 
 
 def registro(request):
@@ -1003,7 +984,7 @@ Teléfono: {pedido_web.telefono}
     elements.append(Spacer(1, 15))
 
     # PRODUCTOS
-    productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD', 'PRECIO UNITARIO', 'SUBTOTAL']]
+    productos_data = [['PRODUCTO', 'DESCRIPCIÓN', 'CANTIDAD']]
     for d in pedido_web.detalles.all():
         productos_data.append([
             d.producto.nombre,
@@ -1561,14 +1542,28 @@ def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
 
+from django.shortcuts import render
+from django.db.models import Q
+from django.http import JsonResponse
+from .models import Producto, MarcaCosmetico, CategoriaProducto
+
+
 def productos(request):
-    # Solo mostrar productos activos en la tienda con filtrado sencillo por marca y categoría
     qs = Producto.objects.filter(estado='A')
 
     # Parámetros GET
     marca_id = request.GET.get('marca')
     categoria_id = request.GET.get('categoria')
-    orden = request.GET.get('orden')  # nuevo parámetro de ordenación
+    orden = request.GET.get('orden')
+    search = request.GET.get('search', '').strip()
+
+    # Filtro de búsqueda por texto
+    if search:
+        qs = qs.filter(
+            Q(nombre__icontains=search) |
+            Q(categoria__nombre__icontains=search) |
+            Q(marca__nombre__icontains=search)
+        )
 
     # Aplicar filtros si existen (IDs válidos)
     if marca_id:
@@ -1592,7 +1587,6 @@ def productos(request):
     }
     qs = qs.order_by(orden_map.get(orden, '-id_producto'))
 
-    # Listas para selects de filtros
     try:
         marcas = MarcaCosmetico.objects.all().order_by('nombre')
     except Exception:
@@ -1610,6 +1604,7 @@ def productos(request):
         'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
         'orden_seleccionado': orden or 'recientes',
         'total_resultados': qs.count(),
+        'search': search,
     }
     
     # Si es una petición AJAX, devolver solo el HTML de los productos
@@ -1624,13 +1619,60 @@ def productos(request):
     return render(request, 'Pagina_ventas/productos.html', context)
 
 
+def buscar_productos_autocomplete(request):
+    """
+    Endpoint JSON para el autocomplete del buscador del header.
+    """
+    from django.db.models import Q
+    from django.http import JsonResponse
+
+    q = request.GET.get('q', '').strip()
+    resultados = []
+
+    if len(q) >= 2:
+        try:
+            productos_qs = Producto.objects.filter(estado='A').filter(
+                Q(nombre__icontains=q) |
+                Q(categoria__nombre__icontains=q) |
+                Q(marca__nombre__icontains=q)
+            ).select_related('categoria', 'marca')[:8]  # máximo 8 sugerencias
+
+            for p in productos_qs:
+                imagen_url = None
+                if p.imagen and p.imagen.name:
+                    try:
+                        from apl_euphoria.image_utils import generate_image_token
+                        from django.urls import reverse
+                        token = generate_image_token(p.imagen.name)
+                        imagen_url = request.build_absolute_uri(
+                            reverse('apl_euphoria:secure_image', kwargs={'token': token})
+                        )
+                    except Exception:
+                        try:
+                            imagen_url = request.build_absolute_uri(p.imagen.url)
+                        except Exception:
+                            imagen_url = None
+
+                resultados.append({
+                    'id':        p.id_producto,
+                    'nombre':    p.nombre,
+                    'precio':    str(p.precio),
+                    'categoria': p.categoria.nombre if p.categoria else '',
+                    'marca':     p.marca.nombre if p.marca else '',
+                    'imagen':    imagen_url,
+                })
+        except Exception as e:
+            print(f"Error en autocomplete: {e}")
+            return JsonResponse({'resultados': [], 'error': str(e)})
+
+    return JsonResponse({'resultados': resultados})
+
 def ubicacion(request):
     return render(request, 'Pagina_ventas/ubicacion.html')
 
 
 def comentario_view(request):
-    return render(request, 'Pagina_ventas/comentarios.html')
-
+  return render(request, 'Secciones/comentarios.html')
 
 
 
@@ -1778,28 +1820,39 @@ def notifications_list(request):
     data = []
     from urllib.parse import urlparse, parse_qs
     for n in qs:
-        # Extraer parámetros de query si la url los tiene (convención: highlight_pk, highlight_model)
+        # Extraer parámetros de query si la url los tiene
         highlight_pk = None
         highlight_model = None
+        highlight_url = n.url  # URL base sin modificar
+        
         try:
             if n.url:
                 parsed = urlparse(n.url)
                 qs_parsed = parse_qs(parsed.query)
-                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id')
+                
+                # Buscar diferentes posibles nombres de parámetros
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id') or qs_parsed.get('pk')
                 if hp:
                     highlight_pk = hp[0]
+                
                 hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
                 if hm:
                     highlight_model = hm[0]
-        except Exception:
-            highlight_pk = None
-            highlight_model = None
+                    
+                # Construir URL completa con fragmento para resaltar
+                if highlight_pk:
+                    # Añadir fragmento para scroll y resaltado
+                    highlight_url = f"{n.url}#highlight-{highlight_model or 'item'}-{highlight_pk}"
+        except Exception as e:
+            print(f"Error parsing URL: {e}")
+            highlight_url = n.url
 
         data.append({
             'id': n.id,
             'title': n.title,
             'message': n.message,
-            'url': n.url,
+            'url': highlight_url,  # Usar URL con fragmento
+            'original_url': n.url,  # Guardar URL original por si acaso
             'icon': n.icon,
             'level': n.level,
             'read': n.read,
@@ -1807,6 +1860,7 @@ def notifications_list(request):
             'highlight_pk': highlight_pk,
             'highlight_model': highlight_model,
         })
+    
     unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
     return JsonResponse({'notifications': data, 'unread_count': unread_count})
 
@@ -1870,3 +1924,4 @@ def create_notification(title, message='', user=None, url='', level='info', icon
         level=level,
         icon=icon
     )
+    

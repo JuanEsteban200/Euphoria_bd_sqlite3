@@ -7,12 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Euphoria tienda de belleza</title>
 
-    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Estilos del sistema (incluye fuentes) -->
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
-
     <!-- CSS de Sienna Accessibility -->
     <link rel="stylesheet" href="{% static 'css/accesibilidad.css' %}">
 
@@ -26,26 +23,73 @@
 
 <body>
     {% csrf_token %}
-    <!-- Header de la página -->
+
     {% include "Secciones/headerpag.html" %}
-
-    <!-- Carrusel principal -->
     {% include "Secciones/carrusel.html" %}
-
-    <!-- Productos destacados -->
     {% include "Secciones/prodestacados.html" %}
-
-    <!-- Sección de misión -->
     {% include "Secciones/carrucelmarca.html" %}
-
-    <!-- Footer de la página -->
     {% include "Secciones/footerpag.html" %}
 
-    <!-- Scripts necesarios -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- ===== BOTÓN FLOTANTE — fuera de cualquier contenedor relativo ===== -->
+    <button class="btn-manual-flotante"
+            data-bs-toggle="modal"
+            data-bs-target="#manualUsuarioModal"
+            title="Manual de usuario"
+            type="button">
+        <i class="fas fa-question-circle"></i>
+    </button>
 
-    <!-- Mensajes de Django con SweetAlert2 -->
+    <!-- ===== MODAL MANUAL ===== -->
+    <div class="modal fade" id="manualUsuarioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xxl">
+            <div class="modal-content pdf-modal-content">
+
+                <div class="modal-header pdf-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-book me-2"></i>Manual de Usuario
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-0 pdf-body">
+                    <iframe
+                        src="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
+                        class="pdf-frame"
+                        loading="lazy">
+                    </iframe>
+                </div>
+
+                <div class="modal-footer pdf-footer">
+                    <a href="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
+                       target="_blank"
+                       class="btn btn-primary">
+                        <i class="fas fa-expand me-1"></i> Abrir en pantalla completa
+                    </a>
+                    <a href="{% static 'manual/Manual_Euphoria_Usuario-clientes.pdf' %}"
+                       download
+                       class="btn btn-secondary">
+                        <i class="fas fa-download me-1"></i> Descargar PDF
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+   <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btn = document.querySelector('button.btn-manual-flotante');
+        if (btn) {
+            btn.style.cssText +=
+                'z-index:99999!important;display:flex!important;' +
+                'visibility:visible!important;opacity:1!important;';
+        }
+    });
+</script>
 
 </body>
-
 </html>

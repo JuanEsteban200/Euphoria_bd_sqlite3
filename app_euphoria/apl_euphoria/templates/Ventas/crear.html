@@ -123,7 +123,9 @@
         </div>
         <div class="mb-3">
           <label for="modal_precio" class="form-label">Precio Unitario</label>
-          <input type="number" class="form-control" id="modal_precio" step="0.01" min="0">
+          <input type="number" class="form-control bg-light" id="modal_precio" step="0.01" min="0"
+                 readonly style="cursor:not-allowed;"
+                 title="El precio se asigna automáticamente según el producto seleccionado">
         </div>
         <div class="mb-3">
           <label class="form-label">Subtotal</label>
@@ -148,10 +150,8 @@ $(document).ready(function() {
     let detallesVenta = [];
     let productos = [];
 
-    // ── BLOQUEAR letra "e", "E", "+" y "-" en campos numéricos del modal ──
-    // La "e" activa notación científica en inputs type="number" lo cual no tiene
-    // sentido en cantidades ni precios de una venta.
-    $('#modal_cantidad, #modal_precio').on('keydown', function(e) {
+    // ── BLOQUEAR letra "e", "E", "+" y "-" en campo cantidad del modal ──
+    $('#modal_cantidad').on('keydown', function(e) {
         if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
             e.preventDefault();
         }
@@ -199,7 +199,6 @@ $(document).ready(function() {
         productos.forEach(function(p) {
             if (!productosAgregados.includes(p.id_producto)) {
                 const stock = p.cantidades || 0;
-                // Mostrar stock junto al nombre para que el vendedor sepa cuánto hay
                 $select.append($('<option>', {
                     value: p.id_producto,
                     text: p.nombre + ' (Stock: ' + stock + ')',
@@ -281,7 +280,6 @@ $(document).ready(function() {
             $('#stock_disponible_msg').show();
             $('#saveProduct').prop('disabled', false);
         } else if ($(this).val() !== '') {
-            // Producto seleccionado pero sin stock
             $('#stock_disponible_num').text('0 — Sin stock');
             $('#stock_disponible_num').removeClass('text-success').addClass('text-danger');
             $('#stock_disponible_msg').show();
@@ -357,7 +355,7 @@ $(document).ready(function() {
     $('#saveProduct').on('click', function() {
         const id = parseInt($('#modal_product').val());
         const selected = $('#modal_product option:selected');
-        const nombre = selected.text().replace(/\s*\(Stock:.*\)/, ''); // quitar "(Stock: X)" del nombre
+        const nombre = selected.text().replace(/\s*\(Stock:.*\)/, '');
         const cant = parseFloat($('#modal_cantidad').val());
         const precio = parseFloat($('#modal_precio').val());
         const stock = parseInt($('#modal_cantidad').attr('max')) || 0;

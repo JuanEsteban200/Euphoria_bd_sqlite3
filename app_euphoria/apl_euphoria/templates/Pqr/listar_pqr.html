@@ -23,7 +23,7 @@
             <th>Tipo solicitud</th>
           <th>Descripcion</th>
         <th>Estado</th>
-          <th>correo_cliente</th>
+          <th>correo</th>
             {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr %}
           <th>Acciones</th>
             {% endif %}
@@ -31,34 +31,36 @@
       </thead>
       <tbody>
         {% for pqr in pqr_list %}
-        <tr>
-          <td>  </td>
+        <tr id="highlight-pqr-{{ pqr.id_pqr }}" 
+            data-pqr-id="{{ pqr.id_pqr }}"
+            data-id="{{ pqr.id_pqr }}">
+          <td></td>
           <td>{{ pqr.id_pqr }}</td>
           <td>{{ pqr.nombre }}</td>
-            <td class="text-center">
-                <span class="badge
-                    {% if pqr.tipo_solicitud == 'PETICION' %}bg-info
-                    {% elif pqr.tipo_solicitud == 'QUEJA' %}bg-warning text-dark
-                    {% elif pqr.tipo_solicitud == 'RECLAMO' %}bg-danger
-                    {% elif pqr.tipo_solicitud == 'SUGERENCIA' %}bg-success
-                    {% else %}bg-secondary
-                    {% endif %}">
-                    {{ pqr.get_tipo_solicitud_display }}
-                </span>
-            </td>
-          <td>{{ pqr.comentario }}</td>
-        <td class="text-center">
-    <span class="badge
-        {% if pqr.estado == 'PENDIENTE' %}bg-warning text-dark
-        {% elif pqr.estado == 'EN_PROCESO' %}bg-info
-        {% elif pqr.estado == 'RESPONDIDO' %}bg-success
-        {% endif %}">
-        {{ pqr.get_estado_display }}
-    </span>
-</td>
+          <td class="text-center">
+            <span class="badge
+                {% if pqr.tipo_solicitud == 'PETICION' %}bg-info
+                {% elif pqr.tipo_solicitud == 'QUEJA' %}bg-warning text-dark
+                {% elif pqr.tipo_solicitud == 'RECLAMO' %}bg-danger
+                {% elif pqr.tipo_solicitud == 'SUGERENCIA' %}bg-success
+                {% else %}bg-secondary
+                {% endif %}">
+                {{ pqr.get_tipo_solicitud_display }}
+            </span>
+          </td>
+          <td>{{ pqr.comentario|truncatechars:50 }}</td>
+          <td class="text-center">
+            <span class="badge
+                {% if pqr.estado == 'PENDIENTE' %}bg-warning text-dark
+                {% elif pqr.estado == 'EN_PROCESO' %}bg-info
+                {% elif pqr.estado == 'RESPONDIDO' %}bg-success
+                {% endif %}">
+                {{ pqr.get_estado_display }}
+            </span>
+          </td>
           <td>{{ pqr.correo_cliente }}</td>
           <!-- Botones de acción -->
-            {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr%}
+          {% if perms.apl_euphoria.change_pqr or perms.apl_euphoria.delete_pqr %}
           <td class="text-center">
             <a href="{% url 'apl_euphoria:pqr_editar' pqr.id_pqr %}"
                class="btn btn-info btn-xs btn-editar" 
@@ -73,122 +75,136 @@
               <i class='far fa-trash-alt'></i>
             </a>
           </td>
-            {% endif %}
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+
+<style>
+.highlight-notification {
+    animation: highlight-pulse 2s ease-in-out;
+    scroll-margin-top: 100px;
+}
+@keyframes highlight-pulse {
+    0% { background-color: transparent; }
+    30% { background-color: #fff3cd !important; box-shadow: 0 0 15px rgba(255, 193, 7, 0.5); }
+    70% { background-color: #fff3cd !important; box-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
+    100% { background-color: transparent; }
+}
+</style>
 {% endblock %}
 
 {% block extra_scripts %}
-<!-- DataTables: se cargan globalmente (Bootstrap 5) desde body.html -->
-
+<!-- DataTables -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    $(document).ready(function () {
-        // Inicialización de la DataTable
-        $('#tabla-generica').DataTable({
-            responsive: {
-                details: {
-                    type: 'column'
-                }
-            },
-                columnDefs: [
-    // Control responsive
-    {
-        targets: 0,
-        className: 'control',
-        orderable: false,
-        searchable: false,
-        responsivePriority: 0
-    },
+$(document).ready(function () {
+    // Inicialización de la DataTable
+    $('#tabla-generica').DataTable({
+        order: [[1, 'desc']],
+        responsive: {
+            details: {
+                type: 'column'
+            }
+        },
+        columnDefs: [
+            { targets: 0, className: 'control', orderable: false, searchable: false, responsivePriority: 0 },
+            { targets: 1, responsivePriority: 5 },
+            { targets: 2, responsivePriority: 1 },
+            { targets: 3, responsivePriority: 2 },
+            { targets: 4, responsivePriority: 100 },
+            { targets: 5, responsivePriority: 3 },
+            { targets: 6, responsivePriority: 6 },
+            { targets: -1, orderable: false, searchable: false, responsivePriority: 1 }
+        ],
+        autoWidth: false,
+        dom: '<"top"lf>rt<"bottom"ip><"clear">',
+        lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
+        language: {
+            url: '../../static/json/es-ES.json',
+        }
+    });
 
-    // Id pqr (se puede ocultar)
-    {
-        targets: 1,
-        responsivePriority: 5
-    },
-
-    // ✅ Cliente (SIEMPRE visible)
-    {
-        targets: 2,
-        responsivePriority: 1
-    },
-
-    // Tipo solicitud
-    {
-        targets: 3,
-        responsivePriority: 2
-    },
-
-    // 🔽 Descripción (solo en desplegable)
-    {
-        targets: 4,
-        responsivePriority: 100
-    },
-
-    // Estado
-    {
-        targets: 5,
-        responsivePriority: 3
-    },
-
-    // Correo
-    {
-        targets: 6,
-        responsivePriority: 6
-    },
-
-    // Acciones
-    {
-        targets: -1,
-        orderable: false,
-        searchable: false,
-        responsivePriority: 1
-    }
-],
-            autoWidth: false,
-            dom: '<"top"lf>rt<"bottom"ip><"clear">',
-            lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
-            language: {
-                url: '../../static/json/es-ES.json',
+    // Confirmaciones con SweetAlert2
+    $(document).on('click', '.btn-editar', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Editar PQR',
+            text: '¿Deseas editar este PQR?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, editar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
             }
         });
-
-        // Confirmaciones con SweetAlert2 para editar y eliminar
-        $(document).on('click', '.btn-editar', function(e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            Swal.fire({
-                title: 'Editar PQR',
-                text: '¿Deseas editar este PQR?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, editar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
-                }
-            });
-        });
-
-        
-        // Mostrar mensajes
-        {% if messages %}
-        {% for message in messages %}
-        Swal.fire({
-            icon: 'success',
-            title: '{{ message|escapejs }}',
-            showConfirmButton: false,
-            timer: 2000
-        });
-        {% endfor %}
-        {% endif %}
     });
+
+    $(document).on('click', '.btn-eliminar', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        Swal.fire({
+            title: 'Eliminar PQR',
+            text: '¿Estás seguro de eliminar este PQR?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        });
+    });
+    
+    // Script para resaltar elementos desde notificaciones
+    (function() {
+        if (window.location.hash) {
+            var fragment = window.location.hash.substring(1);
+            var targetElement = document.getElementById(fragment);
+            
+            if (targetElement) {
+                setTimeout(function() {
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetElement.classList.add('highlight-notification');
+                    setTimeout(function() {
+                        targetElement.classList.remove('highlight-notification');
+                    }, 3000);
+                }, 300);
+            }
+        }
+        
+        var urlParams = new URLSearchParams(window.location.search);
+        var highlightId = urlParams.get('highlight_pk') || urlParams.get('highlight_id') || urlParams.get('id');
+        var highlightModel = urlParams.get('highlight_model');
+        
+        if (highlightId) {
+            var selector = highlightModel ? 
+                `[data-${highlightModel}-id="${highlightId}"]` : 
+                `[data-id="${highlightId}"], #highlight-${highlightId}`;
+            
+            var element = document.querySelector(selector);
+            if (element) {
+                setTimeout(function() {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    element.classList.add('highlight-notification');
+                    setTimeout(function() {
+                        element.classList.remove('highlight-notification');
+                    }, 3000);
+                }, 300);
+            }
+        }
+    })();
+});
 </script>
 
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">

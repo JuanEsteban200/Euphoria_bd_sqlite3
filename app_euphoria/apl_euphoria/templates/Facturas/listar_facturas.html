@@ -4,7 +4,8 @@
 {% block title %}Lista de Facturas - Euphoria{% endblock %}
 
 {% block extra_head %}
-
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/css/dataTables.bootstrap4.min.css' %}" />
+<link rel="stylesheet" href="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/css/responsive.bootstrap4.min.css' %}" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -334,6 +335,13 @@ nav .pagination {
       justify-content: center;
     }
   }
+
+  /* Ordenamiento DataTables (Bootstrap 5) */
+  #tabla-factura thead th.sorting,
+  #tabla-factura thead th.sorting_asc,
+  #tabla-factura thead th.sorting_desc { cursor: pointer; user-select: none; }
+
+  #tabla-factura thead th.no-sort { cursor: default !important; }
 </style>
 {% endblock %}
 
@@ -454,7 +462,7 @@ nav .pagination {
         <table id="tabla-factura" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
           <thead class="table-dark">
             <tr>
-              <th></th>
+              <th class="no-sort"></th>
               <th>N° Factura</th>
               <th>Cliente</th>
               <th>Email</th>
@@ -463,7 +471,7 @@ nav .pagination {
               <th>Tipo de Venta</th>
               <th>Total</th>
               <th>Venta Asociada</th>
-              <th>Acciones</th>
+              <th class="no-sort">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -589,8 +597,10 @@ nav .pagination {
 {% endblock %}
 
 {% block extra_scripts %}
-
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'lib/datatables-1.10.20/js/jquery.dataTables.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'lib/datatables-1.10.20/plugins/responsive-2.2.3/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'lib/sweetalert2/sweetalert2.all.min.js' %}"></script>
 
 <script>
 $(document).ready(function () {
@@ -611,7 +621,7 @@ $(document).ready(function () {
             paging: false,
             info: false,
             searching: true,
-            ordering: false,
+            ordering: true,
             autoWidth: false,
             language: { url: '{% static "json/es-ES.json" %}' }
         });

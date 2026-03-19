@@ -14,7 +14,7 @@ from apl_euphoria.Views.pagos.views import PagoListView, PagoCreateView, PagoUpd
 from apl_euphoria.Views.proveedores.views import ProveedorListView, ProveedorCreateView, ProveedorUpdateView, \
     ProveedorDeleteView
 from apl_euphoria.Views.compras.views import CompraListView, CompraCreateView, CompraUpdateView, CompraDeleteView, \
-    ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete
+    ProveedorAutocomplete, AdministradorAutocomplete, ProductoAutocomplete, productos_por_proveedor
 from apl_euphoria.Views.facturas.views import FacturaListView, descargar_factura_pdf, reenviar_factura_email
 from apl_euphoria.Views.promociones.views import PromocionListView, PromocionCreateView, PromocionUpdateView, \
     PromocionDeleteView
@@ -86,7 +86,7 @@ from apl_euphoria.Views.pedidos.views import (
     EstadoAutocomplete,
     MetodoPagoAutocomplete,
     verificar_stock_pedido,
-eliminar_productos_sin_stock
+    eliminar_productos_sin_stock
 )
 from apl_euphoria.Views.detalles_pedidos.views import (
     Detalle_PedidoListView,
@@ -118,6 +118,7 @@ from apl_euphoria.Views.compras.views import (
     ProveedorAutocomplete,
     AdministradorAutocomplete,
     ProductoAutocomplete,
+    productos_por_proveedor,
 )
 from apl_euphoria.Views.promociones.views import (
     PromocionListView,
@@ -175,6 +176,7 @@ from apl_euphoria.Views.respaldos.views import (
     limpiar_respaldos_manual,
     subir_respaldo,
     historial_restauraciones,
+    eliminar_respaldos_masivo,
 )
 from apl_euphoria.Views.usuarios.views import (
     UserListView,
@@ -310,6 +312,8 @@ urlpatterns = [
     path('compras/crear/', CompraCreateView.as_view(), name='compra_crear'),
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
     path('compras/eliminar/<int:pk>/', CompraDeleteView.as_view(), name='compra_eliminar'),
+    path('compras/productos-por-proveedor/', productos_por_proveedor, name='compras_productos_por_proveedor'),
+    # ✅ NUEVO
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
     path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),
@@ -360,7 +364,7 @@ urlpatterns = [
     # Public pages
     path('productos_pag/', views.productos, name='productos-pagina'),
     path('producto/<int:producto_id>/', views.obtener_producto_detalle, name='producto-detalle'),
-    path('comentarios_pag/', views.comentario_view, name='comentarios'),
+    #path('comentarios_pag/', views.comentario_view, name='comentarios'),
     path('enviar-pqr/', EnviarPqrView.as_view(), name='enviar_pqr'),
     path('ubicacion/', ubicacion, name='ubicacion'),
 
@@ -387,6 +391,7 @@ urlpatterns = [
     path('respaldos/<int:respaldo_id>/eliminar/', eliminar_respaldo, name='respaldo_eliminar'),
     path('respaldos/<int:respaldo_id>/restaurar/', restaurar_respaldo, name='respaldo_restaurar'),
     path('respaldos/limpiar/', limpiar_respaldos_manual, name='respaldo_limpiar'),
+    path('respaldos/eliminar-masivo/', eliminar_respaldos_masivo, name='respaldo_eliminar_masivo'),
 
     # Historial de Restauraciones (JSON)
     path('respaldos/historial-restauraciones/', historial_restauraciones, name='historial_restauraciones'),
