@@ -10,16 +10,6 @@
         <p class="subtitle">¿Tienes una duda, queja o sugerencia? Estamos para ayudarte.</p>
       </div>
 
-      <!-- Mensajes de Django -->
-      {% if messages %}
-        <div class="messages-container">
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-              {{ message }}
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
 
       <form method="post" id="pqrForm" action="{% url 'apl_euphoria:enviar_pqr' %}">
         {% csrf_token %}
@@ -60,26 +50,27 @@
       </form>
 
       <div class="pqr-footer">
-        <p>designed by Euphoria</p>
+        <p>Diseñado por Euphoria</p>
       </div>
     </div>
   </div>
 </section>
 
 <script>
+  // Auto-cerrar alertas después de 3 segundos
+document.querySelectorAll('.alert-pqr').forEach(function(alerta) {
+  setTimeout(function() {
+    alerta.style.transition = 'opacity 0.5s ease';
+    alerta.style.opacity = '0';
+    setTimeout(function() { alerta.remove(); }, 500);
+  }, 3000);
+});
+
 document.addEventListener('DOMContentLoaded', function() {
   const form = document.getElementById('pqrForm');
   const submitBtn = document.getElementById('submitBtn');
   const btnText = document.getElementById('btnText');
   const btnSpinner = document.getElementById('btnSpinner');
 
-  if (form && submitBtn) {
-    form.addEventListener('submit', function(e) {
-      btnText.style.display = 'none';
-      btnSpinner.style.display = 'inline';
-      submitBtn.disabled = true;
-      console.log('✅ Formulario PQR enviado');
-    });
-  }
 });
 </script>

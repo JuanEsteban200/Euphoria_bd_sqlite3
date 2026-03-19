@@ -20,9 +20,13 @@
     <div class="modal-delete-label mb-3">¿Estás seguro de eliminar este vendedor?</div>
     <div style="margin-bottom: 10px;"><strong>ID del vendedor:</strong> {{ object.id_vendedor }}</div>
     <div style="margin-bottom: 10px;"><strong>Nombre:</strong> {{ object.nombre_completo }}</div>
+    <div style="margin-bottom: 10px;"><strong>Usuario:</strong> {{ object.user.username }}</div>
     <div style="margin-bottom: 10px;"><strong>Correo:</strong> {{ object.user.email }}</div>
+    <div style="margin-bottom: 10px;"><strong>Tipo Doc.:</strong> {{ object.tipo_documento }}</div>
+    <div style="margin-bottom: 10px;"><strong>N° Doc.:</strong> {{ object.numero_documento }}</div>
     <div style="margin-bottom: 10px;"><strong>Teléfono:</strong> {{ object.telefono }}</div>
     <div style="margin-bottom: 10px;"><strong>Dirección:</strong> {{ object.direccion }}</div>
+    
     <div class="modal-delete-footer">
       <form method="post" class="form-eliminar-clean" id="formEliminar">
         {% csrf_token %}

@@ -26,13 +26,13 @@ class ProductoForm(forms.ModelForm):
                 'placeholder': 'Ingrese el precio',
                 'step': '100',
                 'min': '0',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
+                'onkeydown': r"if(['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(event.key)) return true; return !/[eE+\-a-zA-Z]/.test(event.key)",
             }),
             'cantidades': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Ingrese la cantidad',
                 'min': '0',
-                'onkeydown': r'return !/[eE+\-a-zA-Z]/.test(event.key)',
+                'onkeydown': r"if(['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(event.key)) return true; return !/[eE+\-a-zA-Z]/.test(event.key)",
             }),
             'categoria': autocomplete.ModelSelect2(
                 url=reverse_lazy('apl_euphoria:categoria-autocomplete'),
@@ -215,7 +215,7 @@ class AjusteInventarioForm(forms.Form):
             'placeholder': 'Ingrese la cantidad',
             'min': '0',
             'id': 'id_cantidad',
-            'onkeydown': r'return !/[eE+\-]/.test(event.key)',
+            'onkeydown': r"if(['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Home','End'].includes(event.key)) return true; return !/[eE+\-]/.test(event.key)",
         })
     )
 
@@ -269,6 +269,5 @@ class AjusteInventarioForm(forms.Form):
                         f"Stock actual: {self.producto.cantidades} unidades"
                     )
         return cleaned_data
-
 
 

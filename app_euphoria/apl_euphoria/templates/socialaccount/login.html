@@ -1,6 +1,5 @@
-{% load socialaccount %}
-{% load static %}
-<!DOCTYPE html>
+{% load socialaccount %} {% load static %}
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -11,6 +10,10 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
       rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
     <link
       rel="stylesheet"
@@ -38,7 +41,8 @@
               <form method="post">
                 {% csrf_token %}
                 <p class="text-center">
-                  Te dispones a iniciar sesión usando tu cuenta de <b>{{ provider.name }}</b>.
+                  Te dispones a iniciar sesión usando tu cuenta de
+                  <b>{{ provider.name }}</b>.
                 </p>
 
                 <button type="submit" class="btn">Continuar</button>

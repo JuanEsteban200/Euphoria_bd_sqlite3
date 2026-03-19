@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.utils.decorators import method_decorator
-from .forms import UserAdminForm
+from apl_euphoria.forms import UserAdminForm
 from django.db.models import Q
 from django.http import JsonResponse
 
@@ -363,14 +363,14 @@ def usuarios_datatable_json(request):
             </div>
         '''
 
-        data.append([
-            user.id,
-            user.username,
-            user.email,
-            rol_html,
-            estado_html,
-            acciones_html
-        ])
+        data.append({
+    "id": user.id,
+    "usuario": user.username,
+    "correo": user.email,
+    "rol": rol_html,
+    "estado": estado_html,
+    "acciones": acciones_html,
+})
 
     return JsonResponse({
         'draw': draw,

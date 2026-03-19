@@ -392,7 +392,6 @@ def actualizar_cantidad(request, item_id):
 
         return JsonResponse({
             'success': True,
-            'message': 'Cantidad actualizada',
             'item_subtotal': str(item.get_subtotal()),
             'carrito_count': carrito.get_cantidad_items(),
             'carrito_total': str(carrito.get_total())

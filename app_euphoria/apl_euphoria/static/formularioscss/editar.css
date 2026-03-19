@@ -16,6 +16,20 @@
   --verde-check: #10b981;
   --dorado: #f59e0b;
 }
+/* ===== ARREGLOS PARA BOTONES DEL FORMULARIO ===== */
+
+/* CONTENEDOR DE BOTONES - ARREGLADO PARA CENTRAR Y NIVELAR */
+.botones-container {
+  display: flex;
+  justify-content: center; /* CENTRADO HORIZONTAL */
+  align-items: center; /* NIVELADO VERTICAL */
+  gap: 20px; /* ESPACIADO UNIFORME */
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid #e5e7eb;
+  flex-wrap: wrap; /* IMPORTANTE PARA RESPONSIVO */
+  width: 100%;
+}
 
 /* ===== CONTENEDOR PRINCIPAL ELEGANTE ===== */
 .form-container {
@@ -320,6 +334,9 @@
         width: 90%;
         margin: 30px auto;
         padding: 30px;
+    }
+        .form-container h2 {
+        font-size: 2.5rem;
     }
 
     .row {

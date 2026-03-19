@@ -161,6 +161,9 @@ def productos_por_proveedor(request):
     except Proveedor.DoesNotExist:
         return JsonResponse([], safe=False)
 
+# Alias para compatibilidad con imports antiguos en urls.py
+compras_productos_por_proveedor = productos_por_proveedor
+
 
 class CompraCreateView(PermissionRedirectMixin, CreateView):
     model = Compra

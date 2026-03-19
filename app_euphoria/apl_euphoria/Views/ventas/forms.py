@@ -136,4 +136,3 @@ class VentaForm(forms.ModelForm):
 DetalleVentaFormSet = forms.inlineformset_factory(
     Venta, DetalleVenta, form=DetalleVentaForm, extra=1, can_delete=True
 )
-

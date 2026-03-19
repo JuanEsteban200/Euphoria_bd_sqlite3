@@ -13,10 +13,10 @@ from .tools_db import (
     contar_compras, compras_recientes, gasto_compras_mes,
     # Facturas
     contar_facturas, facturas_pendientes, ingresos_facturas_mes,
-    # Vendedores
-    contar_vendedores, listar_vendedores, ranking_vendedores,
     # Administradores
     contar_administradores,
+    # Vendedores
+    contar_vendedores, listar_vendedores, ranking_vendedores,
     # Categorías y Marcas
     contar_categorias, listar_categorias, contar_marcas, listar_marcas,
     # Ajustes de Inventario
@@ -37,7 +37,7 @@ _FUERA_ALCANCE = (
     "• Productos, Inventario, Ajustes de stock\n"
     "• PQR (Peticiones, Quejas, Reclamos, Sugerencias)\n"
     "• Proveedores, Compras\n"
-    "• Facturas, Vendedores, Administradores\n"
+    "• Facturas, Administradores\n"
     "• Categorías, Marcas\n"
     "• Estadísticas y tendencias del negocio"
 )
@@ -53,8 +53,9 @@ _NO_RECONOCIDA = (
     "• 'Tendencia de ventas últimas semanas'\n"
     "• '¿Cuántas facturas pendientes?'\n"
     "• 'Lista de proveedores'\n"
+    "• '¿Cuántos vendedores hay?'\n"
+    "• 'Lista de vendedores activos'\n"
     "• 'Ranking de vendedores'\n"
-
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -91,13 +92,12 @@ _INTENT_MAP = {
     "contar_facturas":                  lambda _: contar_facturas.run({}),
     "facturas_pendientes":              lambda _: facturas_pendientes.run({"limite": 10}),
     "ingresos_facturas_mes":            lambda _: ingresos_facturas_mes.run({}),
-    # Vendedores
-    "contar_vendedores":                lambda _: contar_vendedores.run({}),
-    "listar_vendedores":                lambda _: listar_vendedores.run({}),
-    "ranking_vendedores":               lambda _: ranking_vendedores.run({"limite": 5}),
     # Administradores
     "contar_administradores":           lambda _: contar_administradores.run({}),
-
+    # Vendedores
+    "contar_vendedores":                lambda _: contar_vendedores.run({}),
+    "listar_vendedores":                lambda _: listar_vendedores.run({"limite": 20}),
+    "ranking_vendedores":               lambda _: ranking_vendedores.run({"limite": 10}),
     # Categorías y Marcas
     "contar_categorias":                lambda _: contar_categorias.run({}),
     "listar_categorias":                lambda _: listar_categorias.run({}),
@@ -149,12 +149,14 @@ _INTENTS_BLOQUEADOS_VENDEDOR = {
     "contar_vendedores",
     "listar_vendedores",
     "ranking_vendedores",
+    "resumen_general_sistema",
 }
 
 _MSG_BLOQUEADO_VENDEDOR = (
-    "🔒 Esta opción solo está disponible para el Administrador.\n\n"
-    "La consulta de información sobre vendedores (listado, total, "
-    "ranking y detalles) está restringida exclusivamente al rol de Administrador.\n\n"
+    "🔒 Esta opción solo está disponible para Administrador o Superusuario.\n\n"
+    "Las siguientes consultas están restringidas exclusivamente al rol de Administrador / Superusuario:\n"
+    "• Vendedores (listado, total y ranking)\n"
+    "• Resumen general del sistema\n\n"
     "Si necesitas esta información, contacta a tu administrador del sistema."
 )
 

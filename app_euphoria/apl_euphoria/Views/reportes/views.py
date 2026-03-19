@@ -1074,7 +1074,7 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
     ws[f'A{row}'].font = Font(italic=True, size=9)
     row += 2
 
-    headers = ['Número', 'Fecha', 'Cliente', 'Subtotal', 'Impuesto', 'Total']
+    headers = ['Número', 'Fecha', 'Cliente', 'Subtotal', 'Total']
     if incluir_venta:
         headers.append('ID Venta')
 
@@ -1096,8 +1096,7 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
         ws.cell(row=row, column=col, value=factura.nombre_cliente).border = border; col += 1
         cell = ws.cell(row=row, column=col, value=float(factura.subtotal))
         cell.number_format = '$#,##0.00'; cell.border = border; col += 1
-        cell = ws.cell(row=row, column=col, value=float(factura.impuesto))
-        cell.number_format = '$#,##0.00'; cell.border = border; col += 1
+        
 
         total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
         cell = ws.cell(row=row, column=col, value=float(total))
@@ -1427,54 +1426,136 @@ def exportar_compras_pdf(compras, incluir_producto, incluir_proveedor, filtros):
     return response
 
 
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
 def exportar_facturas_pdf(facturas, incluir_venta, filtros):
-    """Exporta facturas a PDF"""
+    """Exporta facturas a PDF con el mismo estilo que ventas"""
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename=facturas_euphoria_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
+    
+    # Configurar el documento
     doc = SimpleDocTemplate(response, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=40, bottomMargin=30)
 
     elements = []
     styles = getSampleStyleSheet()
+    
+    # Título principal (igual que ventas)
     title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=24,
-                                  textColor=colors.HexColor('#8B4FA3'), alignment=TA_CENTER, fontName='Helvetica-Bold')
+                                  textColor=colors.HexColor('#8B4FA3'), alignment=TA_CENTER,
+                                  spaceAfter=10, fontName='Helvetica-Bold')
     elements.append(Paragraph("REPORTE DE FACTURAS - EUPHORIA", title_style))
-    elements.append(Spacer(1, 0.2*inch))
+
+    # Fecha de generación (igual que ventas)
+    fecha = datetime.now().strftime("%d/%m/%Y %I:%M %p")
+    subtitle_style = ParagraphStyle('Subtitle', fontSize=11, textColor=colors.HexColor('#555555'),
+                                     alignment=TA_CENTER, spaceAfter=20)
+    elements.append(Paragraph(f"Reporte generado el {fecha}", subtitle_style))
+    elements.append(Spacer(1, 0.2 * inch))
+
+    # Filtros aplicados (igual que ventas)
+    if filtros:
+        filtros_texto = ' | '.join([f"{k}: {v}" for k, v in filtros.items()])
+        filtros_style = ParagraphStyle('Filtros', parent=styles['Normal'], fontSize=10,
+                                        textColor=colors.HexColor('#666666'), alignment=TA_CENTER, spaceAfter=15)
+        elements.append(Paragraph(f"<b>Filtros aplicados:</b> {filtros_texto}", filtros_style))
+
+    elements.append(Spacer(1, 0.2 * inch))
 
     if facturas.count() > 0:
-        headers = ['NÚMERO', 'FECHA', 'CLIENTE', 'ESTADO', 'SUBTOTAL', 'TOTAL']
+        # Headers según opciones
+        headers = ['NÚMERO', 'FECHA', 'CLIENTE', 'SUBTOTAL', 'TOTAL']
         if incluir_venta:
             headers.append('ID VENTA')
-        data = [headers]
 
+        data = [headers]
         total_facturado = Decimal('0.00')
 
         for factura in facturas:
-            subtotal = Decimal(str(factura.subtotal)) if factura.subtotal else Decimal('0.00')
-            total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
-            total_facturado += total
-            fila = [
-                factura.numero_factura,
-                factura.fecha_emision.strftime("%d/%m/%Y") if factura.fecha_emision else "—",
-                factura.nombre_cliente[:25] if factura.nombre_cliente else "—",
-                "Completada",
-                f"${subtotal:,.2f}",
-                f"${total:,.2f}",
-            ]
-            if incluir_venta:
-                fila.append(str(factura.venta.id_venta) if factura.venta else "—")  # ← corregido
-            data.append(fila)
+            try:
+                subtotal = Decimal(str(factura.subtotal)) if factura.subtotal else Decimal('0.00')
+                total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
+                total_facturado += total
+                
+                # Fila base
+                fila = [
+                    str(factura.numero_factura),
+                    factura.fecha_emision.strftime("%d/%m/%Y") if factura.fecha_emision else "—",
+                    factura.nombre_cliente[:25] if factura.nombre_cliente else "—",
+                    f"${subtotal:,.2f}",
+                    f"${total:,.2f}",
+                ]
+                
+                # Agregar ID de venta si se requiere
+                if incluir_venta:
+                    id_venta = factura.venta.id_venta if factura.venta else "—"
+                    fila.append(str(id_venta))
+                
+                data.append(fila)
+            except Exception as e:
+                print(f"Error con factura {factura.numero_factura}: {e}")
+                continue
 
-        table = Table(data, repeatRows=1)
-        table.setStyle(TableStyle([
+        # Calcular anchos de columna dinámicamente
+        col_widths = [1.0*inch, 1.2*inch, 2.0*inch, 1.0*inch, 1.0*inch]
+        if incluir_venta:
+            col_widths.append(0.8*inch)  # Ancho para ID Venta
+
+        # Crear lista de estilos base
+        style_commands = [
+            # Encabezado morado
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4FA3")),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+            ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            
+            # Bordes y cuadrícula
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#DDDDDD")),
+            ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4FA3")),
+            
+            # Filas con color alternado
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#FAF0FA'), colors.white]),
+            
+            # Alineación de columnas
+            ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # Número centrado
+            ('ALIGN', (1, 1), (1, -1), 'CENTER'),  # Fecha centrada
+            ('ALIGN', (2, 1), (2, -1), 'LEFT'),    # Cliente alineado izquierda
+            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),   # Subtotal a la derecha
+            ('ALIGN', (4, 1), (4, -1), 'RIGHT'),   # Total a la derecha
+        ]
+        
+        # Agregar alineación para ID Venta si existe
+        if incluir_venta:
+            style_commands.append(('ALIGN', (5, 1), (5, -1), 'CENTER'))
+
+        # Crear la tabla con los estilos
+        table = Table(data, colWidths=col_widths, repeatRows=1)
+        table.setStyle(TableStyle(style_commands))
         elements.append(table)
+        elements.append(Spacer(1, 0.4*inch))
+
+        # Tabla de resumen
+        summary_data = [
+            ['RESUMEN DE FACTURAS'],
+            [f'Total facturas: {facturas.count()}'],
+            [f'Total facturado: ${total_facturado:,.2f}']
+        ]
+        summary_table = Table(summary_data, colWidths=[4.5*inch])
+        summary_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#8B4FA3")),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 1), (0, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 1), (0, -1), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        elements.append(summary_table)
 
     doc.build(elements)
     return response
-
 
 # ==================== HELPER INTERNO ====================
 

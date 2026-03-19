@@ -615,9 +615,6 @@ def ubicacion(request):
     return render(request, 'Pagina_ventas/templates/Secciones/ubicacion.html')
 
 
-def comentario_view(request):
-    return render(request, 'Pagina_ventas/templates/Secciones/comentarios.html')
-
 
 def registro(request):
     if request.method == 'POST':
@@ -1609,6 +1606,16 @@ def productos(request):
         'total_resultados': qs.count(),
         'search': search,
     }
+    
+    # Si es una petición AJAX, devolver solo el HTML de los productos
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        html = render(request, 'Pagina_ventas/productos_lista.html', context).content.decode('utf-8')
+        return JsonResponse({
+            'success': True,
+            'html': html,
+            'total_resultados': context['total_resultados']
+        })
+    
     return render(request, 'Pagina_ventas/productos.html', context)
 
 
@@ -1665,8 +1672,7 @@ def ubicacion(request):
 
 
 def comentario_view(request):
-    return render(request, 'Pagina_ventas/comentarios.html')
-
+  return render(request, 'Secciones/comentarios.html')
 
 
 
@@ -1814,28 +1820,39 @@ def notifications_list(request):
     data = []
     from urllib.parse import urlparse, parse_qs
     for n in qs:
-        # Extraer parámetros de query si la url los tiene (convención: highlight_pk, highlight_model)
+        # Extraer parámetros de query si la url los tiene
         highlight_pk = None
         highlight_model = None
+        highlight_url = n.url  # URL base sin modificar
+        
         try:
             if n.url:
                 parsed = urlparse(n.url)
                 qs_parsed = parse_qs(parsed.query)
-                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id')
+                
+                # Buscar diferentes posibles nombres de parámetros
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id') or qs_parsed.get('pk')
                 if hp:
                     highlight_pk = hp[0]
+                
                 hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
                 if hm:
                     highlight_model = hm[0]
-        except Exception:
-            highlight_pk = None
-            highlight_model = None
+                    
+                # Construir URL completa con fragmento para resaltar
+                if highlight_pk:
+                    # Añadir fragmento para scroll y resaltado
+                    highlight_url = f"{n.url}#highlight-{highlight_model or 'item'}-{highlight_pk}"
+        except Exception as e:
+            print(f"Error parsing URL: {e}")
+            highlight_url = n.url
 
         data.append({
             'id': n.id,
             'title': n.title,
             'message': n.message,
-            'url': n.url,
+            'url': highlight_url,  # Usar URL con fragmento
+            'original_url': n.url,  # Guardar URL original por si acaso
             'icon': n.icon,
             'level': n.level,
             'read': n.read,
@@ -1843,6 +1860,7 @@ def notifications_list(request):
             'highlight_pk': highlight_pk,
             'highlight_model': highlight_model,
         })
+    
     unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
     return JsonResponse({'notifications': data, 'unread_count': unread_count})
 
@@ -1907,5 +1925,3 @@ def create_notification(title, message='', user=None, url='', level='info', icon
         icon=icon
     )
     
-
-    return response

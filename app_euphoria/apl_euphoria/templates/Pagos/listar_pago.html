@@ -305,6 +305,13 @@ nav .pagination {
     transform: translateY(-2px);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   }
+
+  /* Ordenamiento DataTables (Bootstrap 5) */
+  #tabla-pago thead th.sorting,
+  #tabla-pago thead th.sorting_asc,
+  #tabla-pago thead th.sorting_desc { cursor: pointer; user-select: none; }
+
+  #tabla-pago thead th.no-sort { cursor: default !important; }
 </style>
 {% endblock %}
 
@@ -470,16 +477,16 @@ nav .pagination {
         <table id="tabla-pago" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
           <thead class="table-dark">
             <tr>
-              <th></th>
+              <th class="no-sort"></th>
               <th>ID Pago</th>
               <th>Referencia</th>
               <th>Cliente</th>
               <th>Venta Asociada</th>
               <th>Tipo de Venta</th>
               <th>Método de Pago</th>
-              <th>Total</th> <!-- CAMBIADO: Solo Total -->
+              <th>Total</th>
               <th>Fecha Pago</th>
-              <th>Acciones</th>
+              <th class="no-sort">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -625,7 +632,7 @@ $(document).ready(function () {
             paging: false,
             info: false,
             searching: true, // interno sigue activo pero sin el input por defecto (usamos el custom)
-            ordering: false,
+            ordering: true, // <-- BEFORE: false
             autoWidth: false,
             language: { url: '{% static "json/es-ES.json" %}' }
         });

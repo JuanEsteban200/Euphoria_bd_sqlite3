@@ -1,9 +1,10 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, get_object_or_404
 from apl_euphoria.models import Venta, Vendedor, DetalleVenta, Producto, Pedido, Cliente, Factura
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
-from apl_euphoria.forms import VentaForm, DetalleVentaForm
+from .forms import VentaForm, DetalleVentaForm, DetalleVentaFormSet
 from django.contrib import messages
 from django.forms import inlineformset_factory
 from django.core.serializers.json import DjangoJSONEncoder
@@ -115,37 +116,26 @@ def generar_factura_automatica(venta, request=None):
         # Refrescar desde BD
         venta.refresh_from_db()
         total_venta = venta.total
-        print(f"💰 Total en BD: {total_venta}")
 
-        # 🔥 CORRECCIÓN: Si el total es 0, calcular desde detalles
+        # Si el total es 0, calcular desde detalles
         if total_venta <= 0:
-            print(f"⚠️ Total es 0, calculando desde detalles...")
             from apl_euphoria.models import DetalleVenta
             detalles = DetalleVenta.objects.filter(venta=venta)
             total_calculado = Decimal('0.00')
             for d in detalles:
                 total_calculado += d.subtotal
-                print(f"  - Producto: {d.producto.nombre}, Subtotal: {d.subtotal}")
-
             if total_calculado > 0:
                 total_venta = total_calculado
-                print(f"✅ Total calculado desde detalles: {total_venta}")
-                # Actualizar la venta
                 venta.total = total_venta
                 venta.save()
-                print(f"✅ Venta actualizada con total: {venta.total}")
 
         # Evitar duplicados
         factura_existente = Factura.objects.filter(venta=venta).first()
         if factura_existente:
-            print(f"⚠️ Factura ya existe: {factura_existente.numero_factura} con total {factura_existente.total}")
-            # 🔥 CORRECCIÓN: Si la factura existente tiene total 0 pero la venta tiene total > 0, corregirla
             if factura_existente.total == 0 and total_venta > 0:
-                print(f"⚠️ Corrigiendo factura existente de 0 a {total_venta}")
                 factura_existente.total = total_venta
                 factura_existente.subtotal = total_venta
                 factura_existente.save()
-                print(f"✅ Factura corregida: {factura_existente.numero_factura} - Total: {factura_existente.total}")
             return factura_existente
 
         # Obtener datos del cliente
@@ -168,8 +158,6 @@ def generar_factura_automatica(venta, request=None):
         else:
             numero = "FACT-0001"
 
-        print(f"📄 Creando factura {numero} con total: {total_venta}")
-
         # Crear factura
         factura = Factura.objects.create(
             venta=venta,
@@ -184,21 +172,17 @@ def generar_factura_automatica(venta, request=None):
             estado='completada'
         )
 
-        print(f"✅ FACTURA {numero} CREADA - Total: {factura.total}")
-
         if request:
             messages.info(request, f'Factura {numero} generada con total ${total_venta}')
 
         return factura
 
     except Exception as e:
-        print(f"❌ ERROR EN generar_factura_automatica: {e}")
-        import traceback
-        traceback.print_exc()
+        logger.exception("Error en generar_factura_automatica: %s", e)
         return None
 
 
-class VentaListView(ListView):
+class VentaListView(LoginRequiredMixin, ListView):
     model = Venta
     template_name = "Ventas/lista_ventas.html"
     context_object_name = 'ventas'
@@ -361,7 +345,7 @@ class VentaListView(ListView):
         return context
 
 
-class VentaCreateView(CreateView):
+class VentaCreateView(LoginRequiredMixin, CreateView):
     model = Venta
     form_class = VentaForm
     template_name = "Ventas/crear.html"
@@ -680,7 +664,7 @@ class VentaCreateView(CreateView):
             return self.form_invalid(form)
 
 
-class VentaUpdateView(UpdateView):
+class VentaUpdateView(LoginRequiredMixin, UpdateView):
     model = Venta
     form_class = VentaForm
     template_name = "Ventas/editar.html"
@@ -738,7 +722,7 @@ class VentaUpdateView(UpdateView):
 
         # Productos disponibles (solo presenciales)
         if not context['es_venta_pedido']:
-            productos = Producto.objects.values('id_producto', 'nombre', 'precio')
+            productos = Producto.objects.values('id_producto', 'nombre', 'precio', 'cantidades')
             context['productos_json'] = json.dumps(list(productos), cls=DecimalEncoder)
 
             # Detalles actuales para precargar en edición
@@ -883,7 +867,7 @@ class VentaUpdateView(UpdateView):
         return super().form_invalid(form)
 
 
-class VentaDeleteView(DeleteView):
+class VentaDeleteView(LoginRequiredMixin, DeleteView):
     model = Venta
     template_name = "Ventas/eliminar.html"
     success_url = reverse_lazy('apl_euphoria:venta_lista')
@@ -930,6 +914,7 @@ class VentaDeleteView(DeleteView):
 # ============================================================================
 # FUNCIÓN PARA DEVOLVER DATOS DEL PEDIDO WEB EN JSON (PARA EL MODAL)
 # ============================================================================
+@login_required
 def pedido_json(request, pedido_id):
     """
     Vista que devuelve los datos de un pedido web (PedidoCarrito) en formato JSON
@@ -1054,26 +1039,16 @@ def crear_pago_desde_venta(venta, request=None):
 def crear_pago_desde_pedido(pedido, request=None):
     """
     Crea (o devuelve) un PagoNuevo cuando un pedido se marca como pagado.
-    NO crea la venta — eso lo hace generar_factura_automatica_pedido.
-    Espera a que la venta ya exista antes de crear el pago.
     """
-    import time as _time
     try:
+        # Si el pedido ya tiene cliente directo, usarlo; si no, crear venta asociada y usar helper
         cliente_pedido = getattr(pedido, 'cliente', None)
-        monto = getattr(pedido, 'total', None) or Decimal('0.00')
+        monto = getattr(pedido, 'total', None) or getattr(pedido, 'total_pedido', None) or Decimal('0.00')
         monto = Decimal(monto or 0)
 
-        # Esperar hasta 3 segundos a que la venta sea creada por generar_factura_automatica_pedido
-        venta_asociada = None
-        for intento in range(6):
-            venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
-            if venta_asociada:
-                break
-            print(f"⏳ crear_pago_desde_pedido: esperando venta para pedido {pedido.pk} (intento {intento+1})")
-            _time.sleep(0.5)
-
+        # Buscar/crear venta asociada como antes
+        venta_asociada = Venta.objects.filter(id_pedido_web=pedido).first()
         if not venta_asociada:
-            print(f"⚠️ crear_pago_desde_pedido: no se encontró venta para pedido {pedido.pk}, creando...")
             venta_asociada = Venta.objects.create(
                 id_vendedor=None,
                 id_cliente=cliente_pedido,
@@ -1108,29 +1083,26 @@ def crear_pago_desde_pedido(pedido, request=None):
         if not created:
             updated = False
             if pago.monto_total != monto:
-                pago.monto_total = monto
+                pago.monto_total = monto;
                 updated = True
             if pago.monto_pagado != monto:
-                pago.monto_pagado = monto
+                pago.monto_pagado = monto;
                 updated = True
             if pago.estado != 'CO':
-                pago.estado = 'CO'
-                updated = True
-            if pago.confirmacion_pago != 'pagado':
-                pago.confirmacion_pago = 'pagado'
+                pago.estado = 'CO';
                 updated = True
             if updated:
                 pago.fecha_completado = timezone.now()
                 pago.save()
 
-        print(f"✅ crear_pago_desde_pedido: pago {'creado' if created else 'actualizado'} para pedido {pedido.pk}")
         if request:
-            messages.info(request, f"Pago registrado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+            messages.info(request, f"Pago editado automáticamente (ID: {getattr(pago, 'id_pago', pago.pk)})")
+
         return pago
 
     except Exception as e:
-        print(f"❌ Error creando pago desde pedido {getattr(pedido, 'pk', '?')}: {e}")
         if request:
             messages.error(request, f'Error al crear registro de pago desde pedido: {e}')
+        print(f"Error creando pago desde pedido: {e}")
         return None
 

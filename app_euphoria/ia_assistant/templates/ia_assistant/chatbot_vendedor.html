@@ -135,19 +135,6 @@
             </button>
           </div>
 
-          <!-- VENDEDORES — BLOQUEADO -->
-          <p class="text-muted small text-uppercase fw-bold mb-1 ps-1 mt-2">🚫 Vendedores</p>
-          <div class="d-grid gap-1 mb-2">
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Contar vendedores
-            </button>
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Listar vendedores
-            </button>
-            <button class="btn btn-sm btn-outline-danger text-start acceso-bloqueado" data-bloqueado="vendedores">
-              🔒 Ranking de vendedores
-            </button>
-          </div>
 
         </div>
       </div>
@@ -280,22 +267,6 @@
     border-color: var(--color-vendedor) !important;
   }
 
-  /* ── Botones bloqueados (solo administrador) ── */
-  .acceso-bloqueado {
-    font-size: 12.5px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0.75;
-    cursor: not-allowed;
-    transition: opacity .15s;
-  }
-  .acceso-bloqueado:hover {
-    opacity: 1;
-    background: #fff0f0 !important;
-  }
 
   /* ── Scroll chat ── */
   #chat-body { scroll-behavior: smooth; }
@@ -339,8 +310,9 @@
     if (guardar) guardarMensaje(tipo, texto);
   }
 
-  // Palabras clave de vendedores que están bloqueadas para este rol
+  // Palabras clave bloqueadas para el rol vendedor
   const _PALABRAS_BLOQUEADAS_VENDEDOR = [
+    // Vendedores
     'ranking vendedor', 'ranking de vendedor',
     'lista vendedor', 'listar vendedor', 'lista de vendedor',
     'ver vendedor', 'mostrar vendedor',
@@ -348,6 +320,10 @@
     'numero de vendedores', 'los vendedores', 'mis vendedores',
     'vendedores registrados', 'vendedores del sistema', 'vendedores activos',
     'contar vendedores', 'cuántos vendedores',
+    // Resumen general del sistema
+    'resumen general del sistema', 'resumen del sistema', 'dame un resumen',
+    'estado del sistema', 'panorama general', 'informe general',
+    'reporte general', 'como va el negocio', 'como esta el negocio',
   ];
 
   function _esBloqueadoVendedor(texto) {
@@ -356,9 +332,10 @@
   }
 
   const _MSG_BLOQUEADO_HTML =
-    '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
-    'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
-    'está restringida exclusivamente al rol de Administrador.<br><br>' +
+    '🔒 <strong>Esta opción solo está disponible para Administrador o Superusuario.</strong><br><br>' +
+    'Las siguientes consultas están restringidas al rol de Administrador / Superusuario:<br>' +
+    '• Vendedores (listado, total y ranking)<br>' +
+    '• Resumen general del sistema<br><br>' +
     'Si necesitas esta información, contacta a tu administrador del sistema.';
 
   function enviarPregunta(textoPredefinido) {
@@ -430,18 +407,6 @@
       });
     });
 
-    // Botones bloqueados — muestran mensaje de restricción directamente en el chat
-    document.querySelectorAll('.acceso-bloqueado').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        const msgBloqueado =
-          '🔒 <strong>Esta opción solo está disponible para el Administrador.</strong><br><br>' +
-          'La consulta de información sobre vendedores (listado, total, ranking y detalles) ' +
-          'está restringida exclusivamente al rol de Administrador.<br><br>' +
-          'Si necesitas esta información, contacta a tu administrador del sistema.';
-        agregarBurbuja('bot', msgBloqueado);
-      });
-    });
 
     document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') enviarPregunta();
@@ -449,4 +414,3 @@
   });
 </script>
 {% endblock %}
-
