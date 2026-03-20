@@ -2,6 +2,9 @@ from .base import *
 
 DEBUG = False
 
+# WhiteNoise: no fallar si faltan .map u otros archivos referenciados
+WHITENOISE_MANIFEST_STRICT = False
+
 # Seguridad: nada de '*'
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
 
