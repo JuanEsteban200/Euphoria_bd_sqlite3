@@ -124,6 +124,24 @@
         .msg.ocultar {
             animation: slideOutRight 0.3s ease-out forwards;
         }
+
+        /* ── Descripción: evitar desbordes y mejorar saltos de línea ── */
+        .descripcion-producto p.desc-limit {
+            white-space: pre-line;          /* respeta \n y hace wrapping normal */
+            overflow-wrap: anywhere;        /* corta strings largas (URLs, etc.) */
+            word-break: break-word;         /* fallback */
+            hyphens: auto;                  /* guionado si el idioma lo soporta */
+            max-width: 100%;
+            margin-bottom: 0;
+        }
+
+        /* Limitar a N líneas para que no rompa el layout */
+        .descripcion-producto p.desc-limit.--clamp {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 5;          /* ajusta el número de líneas */
+            overflow: hidden;
+        }
     </style>
 </head>
 <body>
@@ -196,7 +214,7 @@
             {% if producto.descripcion_breve %}
                 <div class="descripcion-producto">
                     <h5><i class="bi bi-info-circle"></i> Descripción</h5>
-                    <p>{{ producto.descripcion_breve }}</p>
+                    <p class="desc-limit --clamp">{{ producto.descripcion_breve }}</p>
                 </div>
             {% endif %}
 
@@ -502,3 +520,4 @@
 {% include 'Secciones/footerpag.html' %}
 </body>
 </html>
+

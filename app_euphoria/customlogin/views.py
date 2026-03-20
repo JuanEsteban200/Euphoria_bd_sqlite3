@@ -17,6 +17,7 @@ from apl_euphoria.models import Cliente
 from customlogin.signals import ensure_user_role, ensure_cliente_profile
 from .models import UserRole
 from customlogin.forms import CustomLoginForm
+from customlogin.forms import PerfilClienteUpdateForm
 
 # Configurar logger para debug
 logger = logging.getLogger(__name__)
@@ -314,9 +315,15 @@ def perfil_cliente(request):
     """
     user = request.user
 
-    # Asegurar que tenga rol y perfil
-    ensure_user_role(user, 'CLIENTE')
-    cliente = ensure_cliente_profile(user)
+    # Obtener el perfil de cliente (NO forzar creación para ADMIN/VENDEDOR)
+    cliente = Cliente.objects.filter(user=user).first()
+
+    if not cliente:
+        messages.warning(
+            request,
+            "Tu usuario no tiene un perfil de cliente asociado. Si eres administrador/vendedor, este módulo no aplica."
+        )
+        return redirect('apl_euphoria:dashboard')
 
     # Verificar si el perfil está completo
     perfil_completo = _is_profile_complete(cliente)
@@ -361,7 +368,11 @@ def completar_datos_cliente(request):
     """
     Vista para completar o actualizar datos del cliente.
     """
-    cliente = ensure_cliente_profile(request.user)
+    cliente = Cliente.objects.filter(user=request.user).first()
+
+    if not cliente:
+        messages.warning(request, "Tu usuario no tiene un perfil de cliente asociado.")
+        return redirect('apl_euphoria:dashboard')
 
     if request.method == 'POST':
         form = ClienteExtraForm(request.POST, instance=cliente)
@@ -377,6 +388,42 @@ def completar_datos_cliente(request):
     return render(request, 'Pagina_Ventas/completar_datos.html', {
         'form': form,
         'cliente': cliente
+    })
+
+
+# ============================================
+# VISTA PARA EDITAR PERFIL (COMPLETO) DESDE PERFIL_CLIENTE
+# ============================================
+
+@login_required
+def editar_perfil_cliente(request):
+    """Editar datos del cliente desde el área de perfil (template en customlogin)."""
+    cliente = Cliente.objects.filter(user=request.user).first()
+
+    if not cliente:
+        messages.warning(request, "Tu usuario no tiene un perfil de cliente asociado.")
+        return redirect('apl_euphoria:dashboard')
+
+    if request.method == 'POST':
+        form = PerfilClienteUpdateForm(request.POST, instance=cliente)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    form.save()
+                messages.success(request, "Perfil actualizado correctamente.")
+                return redirect('customlogin:perfil_cliente')
+            except Exception as e:
+                debug_log(f"Error guardando editar_perfil_cliente: {e}", 'ERROR')
+                messages.error(request, "Ocurrió un error al guardar. Intenta nuevamente.")
+        else:
+            messages.error(request, "Por favor corrige los errores del formulario.")
+    else:
+        form = PerfilClienteUpdateForm(instance=cliente)
+
+    return render(request, 'customlogin/editar_perfil_cliente.html', {
+        'form': form,
+        'cliente': cliente,
+        'user': request.user,
     })
 
 

@@ -306,7 +306,7 @@ def descargar_respaldo(request, respaldo_id):
 
         threading.Thread(target=cleanup, daemon=True).start()
 
-        messages.success(request, f'⚠️ IMPORTANTE: El archivo está ENCRIPTADO. Contraseña: {INTERNAL_DOWNLOAD_PASSWORD}')
+
 
         return response
 

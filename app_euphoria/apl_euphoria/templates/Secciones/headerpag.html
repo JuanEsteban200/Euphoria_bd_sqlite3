@@ -893,6 +893,25 @@ document.addEventListener('DOMContentLoaded', function () {
     actualizarCarritoModal();
 
 }); // fin DOMContentLoaded
+
+//Alertas inicio de sesion
+    function removeAlertAfterDelay() {
+    const alertas = document.querySelectorAll('.msg:not([data-alert-timer]), .alert:not([data-alert-timer])');
+
+    alertas.forEach(alerta => {
+        alerta.setAttribute('data-alert-timer', 'true');
+        const duracion = parseInt(alerta.dataset.duracion) || 5000;
+
+        setTimeout(() => {
+            alerta.style.opacity = '0';
+            alerta.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => alerta.remove(), 300);
+        }, duracion);
+    });
+}
+
+// Ejecutar cada 500ms (detecta alertas nuevas)
+setInterval(removeAlertAfterDelay, 300);
 </script>
 
 {% endblock header %}

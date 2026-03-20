@@ -66,7 +66,7 @@
 <td>{{ vendedor.numero_documento }}</td>
 <td>{{ vendedor.user.username }}</td>
 <td>{{ vendedor.direccion }}</td>
-                        <td class="text-center">
+                       <td class="text-center">
                             <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}"
                                class="btn btn-info btn-xs">
                                 <i class="fas fa-edit"></i>
@@ -205,6 +205,6 @@
         {% endif %}
     });
     </script>
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
+<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 {% endblock %}
