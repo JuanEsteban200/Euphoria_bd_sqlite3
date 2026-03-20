@@ -1,7 +1,11 @@
 #!/bin/sh
 
+# Defaults para evitar fallos si faltan variables en env
+DB_HOST="${DB_HOST:-db}"
+DB_PORT="${DB_PORT:-3306}"
+
 echo "==> Esperando a MySQL..."
-while ! nc -z $DB_HOST $DB_PORT; do
+while ! nc -z "$DB_HOST" "$DB_PORT"; do
   sleep 1
 done
 echo "==> MySQL disponible!"
