@@ -29780,7 +29780,7 @@ js:
     pro:
       - family: classic
         style: brands
-  label: Js
+  label: js
   search:
     terms: []
   unicode: f3b8
@@ -35196,7 +35196,7 @@ node-js:
     pro:
       - family: classic
         style: brands
-  label: Node Js
+  label: Node js
   search:
     terms: []
   unicode: f3d3
@@ -46543,7 +46543,7 @@ square-js:
     pro:
       - family: classic
         style: brands
-  label: Square Js
+  label: Square js
   search:
     terms: []
   unicode: f3b9

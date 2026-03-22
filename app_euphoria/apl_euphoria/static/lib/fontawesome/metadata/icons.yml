@@ -24541,7 +24541,7 @@ joomla:
 js:
   changes:
     - 5.0.0
-  label: Js
+  label: js
   search:
     terms: []
   styles:
@@ -29010,7 +29010,7 @@ node-js:
   changes:
     - 5.0.0
     - 5.0.3
-  label: Node Js
+  label: Node js
   search:
     terms: []
   styles:
@@ -38348,7 +38348,7 @@ square-js:
     - 5.0.3
     - 6.1.2
     - 6.5.0
-  label: Square Js
+  label: Square js
   search:
     terms: []
   styles:
