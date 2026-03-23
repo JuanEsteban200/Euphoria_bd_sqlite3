@@ -43,8 +43,6 @@ urlpatterns = [
     path("ia/", include("ia_assistant.urls")),
 ]
 
-if settings.DEBUG:
+if not settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-
-# Servir archivos MEDIA siempre (incluso con DEBUG=False)
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
