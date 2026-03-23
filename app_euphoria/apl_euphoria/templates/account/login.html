@@ -345,16 +345,6 @@
                 showCaptchaError();
             {% endif %}
 
-            // Al enviar: si no marcó el captcha → mostrar error y bloquear envío
-            var loginForm = document.getElementById('loginForm');
-            if (loginForm) {
-                loginForm.addEventListener('submit', function (e) {
-                    if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse().length === 0) {
-                        e.preventDefault();
-                        showCaptchaError();
-                    }
-                });
-            }
 
             // ── Mostrar / ocultar contraseña ──
             document.querySelectorAll('.toggle-password').forEach(function (btn) {

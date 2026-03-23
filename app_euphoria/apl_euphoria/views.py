@@ -1615,8 +1615,8 @@ def productos(request):
             'html': html,
             'total_resultados': context['total_resultados']
         })
-    
-    return render(request, 'Pagina_ventas/productos.html', context)
+
+    return render(request, 'Pagina_Ventas/productos.html', context)
 
 
 def buscar_productos_autocomplete(request):
