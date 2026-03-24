@@ -29,6 +29,7 @@ from django.db.models import Q
 
 logger = logging.getLogger(__name__)
 
+
 def encontrar_logo():
     """Función auxiliar para encontrar el logo en múltiples ubicaciones"""
     posibles_logos = [
@@ -48,6 +49,7 @@ def encontrar_logo():
             return path
     return None
 
+
 # --- DASHBOARD ---
 @login_required
 def dashboard(request):
@@ -66,7 +68,8 @@ def dashboard(request):
     # Si existen, derive estados legibles
     if ultimo_pedido:
         try:
-            estado_pedido_legible = dict(PedidoCarrito.ESTADO_ENVIO_CHOICES).get(ultimo_pedido.estado_envio, 'No disponible')
+            estado_pedido_legible = dict(PedidoCarrito.ESTADO_ENVIO_CHOICES).get(ultimo_pedido.estado_envio,
+                                                                                 'No disponible')
         except Exception:
             estado_pedido_legible = 'No disponible'
 
@@ -312,7 +315,7 @@ def generar_factura_pdf(request, venta_id):
 
     elements.append(Table([['']], colWidths=[85, 130, 65, 95, 95])
 
-    )
+                    )
     elements.append(Spacer(1, 12))
 
     # DATOS DE LA VENTA
@@ -615,7 +618,6 @@ def ubicacion(request):
     return render(request, 'Pagina_ventas/templates/Secciones/ubicacion.html')
 
 
-
 def registro(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -860,32 +862,6 @@ def debug_reset_email(request):
     return HttpResponse(f"raw={raw!r} masked={masked!r}")
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def generar_factura_pedido_web_pdf(request, venta_id):
     """
     Factura PDF para pedidos web → 100% igual al diseño original pero con datos de PEDIDO
@@ -1040,16 +1016,6 @@ Teléfono: {pedido_web.telefono}
     return response
 
 
-
-
-
-
-
-
-
-
-
-
 # ========= FACTURA PDF PARA PEDIDOS (igual que ventas pero para PedidoCarrito) =========
 def generar_factura_pedido_pdf(request, pedido_id):
     from apl_euphoria.models import PedidoCarrito as Pedido  # Cambia si tu modelo tiene otro nombre
@@ -1125,19 +1091,6 @@ def generar_factura_pedido_pdf(request, pedido_id):
     response = HttpResponse(buffer, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="factura_pedido_{pedido.id_pedido}.pdf"'
     return response
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 # En tu archivo principal de views (apl_euphoria/views/__init__.py)
@@ -1306,7 +1259,8 @@ Teléfono: {pedido_web.telefono}
 
     # ✅ DEBUG: Mostrar todos los detalles
     for d in detalles:
-        print(f"   - Detalle ID: {d.id}, Producto: {d.producto.nombre if d.producto else 'SIN PRODUCTO'}, Cantidad: {d.cantidad}")
+        print(
+            f"   - Detalle ID: {d.id}, Producto: {d.producto.nombre if d.producto else 'SIN PRODUCTO'}, Cantidad: {d.cantidad}")
 
     if not detalles.exists():
         print(f"⚠️ NO HAY DETALLES para pedido {pedido_web.numero_pedido}")
@@ -1486,7 +1440,6 @@ def index(request):
                     )
                     print(f"✅ [index] Cliente creado para {request.user.username} (sin rol)")
 
-
         if cliente:
             # Actualizar nombre completo si cambió en el User
             nuevo_nombre = request.user.get_full_name() or request.user.username
@@ -1606,7 +1559,7 @@ def productos(request):
         'total_resultados': qs.count(),
         'search': search,
     }
-    
+
     # Si es una petición AJAX, devolver solo el HTML de los productos
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         html = render(request, 'Pagina_ventas/productos_lista.html', context).content.decode('utf-8')
@@ -1654,12 +1607,12 @@ def buscar_productos_autocomplete(request):
                             imagen_url = None
 
                 resultados.append({
-                    'id':        p.id_producto,
-                    'nombre':    p.nombre,
-                    'precio':    str(p.precio),
+                    'id': p.id_producto,
+                    'nombre': p.nombre,
+                    'precio': str(p.precio),
                     'categoria': p.categoria.nombre if p.categoria else '',
-                    'marca':     p.marca.nombre if p.marca else '',
-                    'imagen':    imagen_url,
+                    'marca': p.marca.nombre if p.marca else '',
+                    'imagen': imagen_url,
                 })
         except Exception as e:
             print(f"Error en autocomplete: {e}")
@@ -1667,14 +1620,13 @@ def buscar_productos_autocomplete(request):
 
     return JsonResponse({'resultados': resultados})
 
+
 def ubicacion(request):
     return render(request, 'Pagina_ventas/ubicacion.html')
 
 
 def comentario_view(request):
-  return render(request, 'Secciones/comentarios.html')
-
-
+    return render(request, 'Secciones/comentarios.html')
 
 
 # Vista auxiliar para debugging
@@ -1763,6 +1715,7 @@ def _mask_email_simple(email):
     except Exception:
         return email
 
+
 @require_POST
 def save_password_reset_email(request):
     """Guarda en la sesión el email (o username) enviado desde el formulario de restablecimiento.
@@ -1775,6 +1728,7 @@ def save_password_reset_email(request):
     request.session['password_reset_email'] = email
     request.session['password_reset_email_masked'] = _mask_email_simple(email)
     return JsonResponse({'status': 'ok'})
+
 
 @require_POST
 def check_reset_email(request):
@@ -1806,11 +1760,13 @@ def check_reset_email(request):
 
     return JsonResponse({'found': found, 'masked_email': masked})
 
+
 def clear_password_reset_email(request):
     """Limpia las claves de email de restablecimiento en la sesión."""
     request.session.pop('password_reset_email', None)
     request.session.pop('password_reset_email_masked', None)
     return JsonResponse({'status': 'ok'})
+
 
 # Notificaciones: endpoints JSON usados por el header
 @login_required
@@ -1824,21 +1780,22 @@ def notifications_list(request):
         highlight_pk = None
         highlight_model = None
         highlight_url = n.url  # URL base sin modificar
-        
+
         try:
             if n.url:
                 parsed = urlparse(n.url)
                 qs_parsed = parse_qs(parsed.query)
-                
+
                 # Buscar diferentes posibles nombres de parámetros
-                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get('id') or qs_parsed.get('pk')
+                hp = qs_parsed.get('highlight_pk') or qs_parsed.get('highlight_id') or qs_parsed.get(
+                    'id') or qs_parsed.get('pk')
                 if hp:
                     highlight_pk = hp[0]
-                
+
                 hm = qs_parsed.get('highlight_model') or qs_parsed.get('model')
                 if hm:
                     highlight_model = hm[0]
-                    
+
                 # Construir URL completa con fragmento para resaltar
                 if highlight_pk:
                     # Añadir fragmento para scroll y resaltado
@@ -1860,15 +1817,17 @@ def notifications_list(request):
             'highlight_pk': highlight_pk,
             'highlight_model': highlight_model,
         })
-    
+
     unread_count = Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).count()
     return JsonResponse({'notifications': data, 'unread_count': unread_count})
+
 
 @require_POST
 @login_required
 def notifications_mark_read(request):
     Notification.objects.filter(Q(user=request.user) | Q(user__isnull=True), read=False).update(read=True)
     return JsonResponse({'ok': True})
+
 
 @require_POST
 @login_required
@@ -1924,4 +1883,4 @@ def create_notification(title, message='', user=None, url='', level='info', icon
         level=level,
         icon=icon
     )
-    
+
