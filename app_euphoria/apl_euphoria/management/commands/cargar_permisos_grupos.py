@@ -25,8 +25,15 @@ class Command(BaseCommand):
             default='grupospermisos.json',
             help='Nombre del archivo JSON en fixtures (por defecto: grupospermisos.json)'
         )
+        parser.add_argument(
+            '--strict',
+            action='store_true',
+            help='Falla el comando si falta algun ContentType o permiso'
+        )
 
     def handle(self, *args, **options):
+        strict = options.get('strict', False)
+
         # Construir la ruta al archivo
         base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         archivo_path = os.path.join(base_dir, 'fixtures', options['archivo'])
@@ -48,6 +55,7 @@ class Command(BaseCommand):
         grupos_creados = 0
         grupos_actualizados = 0
         permisos_asignados = 0
+        advertencias = []
 
         with transaction.atomic():
             for item in data:
@@ -92,12 +100,18 @@ class Command(BaseCommand):
                             permisos_asignados += 1
 
                         except ContentType.DoesNotExist:
+                            advertencias.append(
+                                f'ContentType no encontrado: {app_label}.{model_name}'
+                            )
                             self.stdout.write(
                                 self.style.WARNING(
                                     f'⚠️  ContentType no encontrado: {app_label}.{model_name}'
                                 )
                             )
                         except Permission.DoesNotExist:
+                            advertencias.append(
+                                f'Permiso no encontrado: {codename} para {app_label}.{model_name}'
+                            )
                             self.stdout.write(
                                 self.style.WARNING(
                                     f'⚠️  Permiso no encontrado: {codename} para {app_label}.{model_name}'
@@ -116,7 +130,14 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f'   • Grupos creados: {grupos_creados}'))
         self.stdout.write(self.style.SUCCESS(f'   • Grupos actualizados: {grupos_actualizados}'))
         self.stdout.write(self.style.SUCCESS(f'   • Total de permisos asignados: {permisos_asignados}'))
+        self.stdout.write(self.style.SUCCESS(f'   • Advertencias: {len(advertencias)}'))
         self.stdout.write('='*60 + '\n')
+
+        if strict and advertencias:
+            raise CommandError(
+                f'Se detectaron {len(advertencias)} advertencias en modo estricto. '
+                'Revisa content types/permisos y vuelve a ejecutar.'
+            )
 
         self.stdout.write(
             self.style.SUCCESS('🎉 Grupos y permisos cargados exitosamente')

@@ -17,8 +17,15 @@ services:
     environment:
       - DJANGO_SETTINGS_MODULE=app_euphoria.settings.prod
       - DEBUG=0
+      - RUN_COLLECTSTATIC=1
+      - DB_MAX_WAIT_SECONDS=120
+      - MIGRATE_RETRIES=8
+      - PERMISSIONS_RETRIES=5
+      - COLLECTSTATIC_RETRIES=3
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: unless-stopped
     volumes:
       - media_volume:/app/media
       - static_volume:/app/staticfiles
@@ -34,6 +41,12 @@ services:
       MYSQL_ROOT_PASSWORD: root_prod_super_segura
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 25s
 
 volumes:
   mysql_data:

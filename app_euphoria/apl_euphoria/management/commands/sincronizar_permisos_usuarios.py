@@ -8,8 +8,7 @@ Uso:
     python manage.py sincronizar_permisos_usuarios
     python manage.py sincronizar_permisos_usuarios --verbose
 """
-from django.core.management.base import BaseCommand
-from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand, CommandError
 from customlogin.models import UserRole
 from apl_euphoria.permissions_utils import sincronizar_permisos_usuario, verificar_permisos_usuario
 
@@ -23,9 +22,15 @@ class Command(BaseCommand):
             action='store_true',
             help='Muestra información detallada de cada usuario'
         )
+        parser.add_argument(
+            '--strict',
+            action='store_true',
+            help='Falla el comando si algun usuario no se pudo sincronizar'
+        )
 
     def handle(self, *args, **options):
         verbose = options.get('verbose', False)
+        strict = options.get('strict', False)
 
         self.stdout.write('='*60)
         self.stdout.write(self.style.SUCCESS('🔐 SINCRONIZACIÓN DE PERMISOS POR ROL'))
@@ -99,3 +104,9 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('⚠️  Sincronización completada con errores'))
         else:
             self.stdout.write(self.style.SUCCESS('✅ Sincronización completada'))
+
+        if strict and fallidos > 0:
+            raise CommandError(
+                f'Sincronización con errores: {fallidos} usuario(s) no se pudieron procesar.'
+            )
+
