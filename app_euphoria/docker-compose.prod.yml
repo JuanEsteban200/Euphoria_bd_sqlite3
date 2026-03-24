@@ -19,9 +19,6 @@ services:
       - DEBUG=0
       - RUN_COLLECTSTATIC=1
       - DB_MAX_WAIT_SECONDS=120
-      - MIGRATE_RETRIES=8
-      - PERMISSIONS_RETRIES=5
-      - COLLECTSTATIC_RETRIES=3
     depends_on:
       db:
         condition: service_healthy
@@ -42,7 +39,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} -D $${MYSQL_DATABASE} -e 'SELECT 1' >/dev/null 2>&1"]
       interval: 5s
       timeout: 5s
       retries: 20

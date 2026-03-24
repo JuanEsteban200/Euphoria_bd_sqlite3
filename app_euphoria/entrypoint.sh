@@ -27,6 +27,12 @@ while ! nc -z "$DB_HOST" "$DB_PORT"; do
 done
 echo "==> Puerto MySQL disponible"
 
+echo "==> Validando autenticacion a MySQL con Django..."
+if ! python manage.py shell -c "from django.db import connection; c=connection.cursor(); c.execute('SELECT 1')"; then
+  echo "==> ERROR: No fue posible autenticar con MySQL. Revisa DB_NAME/DB_USER/DB_PASSWORD y los permisos del usuario en MySQL."
+  exit 1
+fi
+
 echo "==> Ejecutando migraciones..."
 python manage.py migrate --noinput
 
