@@ -46,7 +46,7 @@
     {% endif %}
     
     <div class="content">
-        <p>Hola <strong>{{ pedido.nombre_completo|title }}</strong>,</p>
+        <p>Hola <strong>{{ pedido.cliente.nombre_completo|default:"Cliente"|title }}</strong>,</p>
         
         {% if es_reenvio %}
             <p>Te reenviamos la factura de tu pedido <strong>#{{ pedido.numero_pedido|default:pedido.id }}</strong> por si no la recibiste anteriormente.</p>

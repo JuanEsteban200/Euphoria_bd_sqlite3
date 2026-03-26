@@ -139,140 +139,82 @@ class FacturaListView(ListView):
 # ============================================================================
 
 def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False):
-    """
-    Envía la factura por email al cliente - SOLO PARA PEDIDOS WEB
-    Si es_reenvio=True, crea un NUEVO EMAIL INDEPENDIENTE con asunto único
-    """
     try:
-        # Verificar que sea un pedido web
         if not factura.venta.id_pedido_web:
-            if request:
-                messages.error(request, 'Esta factura no es de un pedido web')
+            if request: messages.error(request, 'Esta factura no es de un pedido web')
             return False
 
-        if not factura.email:
-            if request:
-                messages.error(request, 'La factura no tiene email asociado.')
-            return False
-
-        # Generar el PDF usando tu función existente
-        pdf_content = None
-        try:
-            from apl_euphoria.views import generar_factura_pedido_web_pdf_bytes
-
-            pdf_content = generar_factura_pedido_web_pdf_bytes(factura.venta.id_venta)
-
-            if not pdf_content:
-                if request:
-                    messages.error(request, 'No se pudo generar el PDF de la factura.')
-                return False
-
-        except ImportError as e:
-            logger.error(f"Error importando funciones de PDF: {str(e)}")
-            if request:
-                messages.error(request, f'Error de configuración: {str(e)}')
-            return False
-        except Exception as e:
-            logger.error(f"Error generando PDF: {str(e)}")
-            if request:
-                messages.error(request, f'Error generando el PDF: {str(e)}')
-            return False
-
-        # Preparar el email
+        # El objeto pedido real que viene de la venta
         pedido = factura.venta.id_pedido_web
-        cliente_nombre = factura.nombre_cliente or pedido.cliente.nombre_completo if pedido.cliente else "Cliente"
 
-        # CRÍTICO: Asunto ÚNICO para reenvíos (evita agrupación en Gmail)
-        from django.utils import timezone
-        from datetime import datetime
-
-        if es_reenvio:
-            # Para reenvíos: agregamos timestamp para hacerlo único
-            timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-            asunto = f"Factura {pedido.numero_pedido} - Reenvío {timestamp} - EUPHORIA"
-            # O también puedes usar un UUID
-            import uuid
-            unique_id = str(uuid.uuid4())[:8]
-            asunto = f"Factura #{pedido.numero_pedido} - Reenvío {unique_id} - EUPHORIA"
+        # --- CORRECCIÓN DE DETALLES (Basado en tu models.py) ---
+        # Intentamos obtener los detalles según los related_name de tus modelos
+        if hasattr(pedido, 'detalles'):
+            detalles_list = pedido.detalles.all()
+        elif hasattr(pedido, 'detalles_pedido'):
+            detalles_list = pedido.detalles_pedido.all()
+        elif hasattr(pedido, 'items'):  # Por si viene de PedidoCarrito
+            detalles_list = pedido.items.all()
         else:
-            asunto = f"Factura de tu pedido #{pedido.numero_pedido} - EUPHORIA"
+            detalles_list = []
 
-        # Contexto para el template de email
+        # Contexto corregido para el template
         context = {
             'pedido': pedido,
-            'detalles': pedido.detalles.all() if hasattr(pedido, 'detalles') else [],
+            'detalles': detalles_list,
+            'factura': factura,
             'es_envio_guia': True,
-            'es_reenvio': es_reenvio,  # Nueva variable para saber si es reenvío
+            'es_reenvio': es_reenvio,
             'now': timezone.now(),
         }
 
-        # Renderizar template HTML
-        html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', context)
+        # Renderizar template
+        try:
+            html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', context)
+        except Exception as e:
+            logger.error(f"Error renderizando template de correo: {str(e)}")
+            if request: messages.error(request, f"Error en el diseño del correo: {str(e)}")
+            return False
+
         texto_plano = strip_tags(html_correo)
 
-        # IMPORTANTE: Crear SIEMPRE un NUEVO objeto EmailMultiAlternatives
-        # Con headers personalizados para evitar agrupación
+        # Asunto único para evitar agrupamiento en Gmail
+        import uuid
+        unique_id = str(uuid.uuid4())[:8]
+        # Usamos id_pedido que es tu Primary Key real
+        num_pedido = getattr(pedido, 'id_pedido', 'N/A')
+        asunto = f"Factura #{num_pedido} - {'Reenvío ' + unique_id if es_reenvio else 'EUPHORIA'}"
+
         email = EmailMultiAlternatives(
             subject=asunto,
             body=texto_plano,
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[factura.email],
-            reply_to=[settings.DEFAULT_FROM_EMAIL],
         )
 
-        # CRÍTICO: Headers para evitar que Gmail agrupe los correos
         if es_reenvio:
-            email.extra_headers = {
-                'X-Entity-Ref-ID': str(uuid.uuid4()),  # ID único para cada email
-                'Message-ID': f"<{str(uuid.uuid4())}@euphoria.com>",
-                'References': '',  # Vacío para no referenciar emails anteriores
-                'In-Reply-To': '',  # Vacío para no responder a ningún email
-            }
+            email.extra_headers = {'X-Entity-Ref-ID': str(uuid.uuid4()),
+                                   'Message-ID': f"<{str(uuid.uuid4())}@euphoria.com>"}
 
-        # Adjuntar HTML
         email.attach_alternative(html_correo, "text/html")
 
-        # Adjuntar PDF - SIEMPRE un nuevo archivo
-        nombre_pdf = f"Factura_{factura.numero_factura}_{pedido.numero_pedido}.pdf"
-        if es_reenvio:
-            # Nombre único para reenvíos
-            nombre_pdf = f"Factura_Reenvio_{pedido.numero_pedido}_{datetime.now().strftime('%Y%m%d')}.pdf"
+        # Generar y adjuntar PDF
+        from apl_euphoria.views import generar_factura_pedido_web_pdf_bytes
+        pdf_content = generar_factura_pedido_web_pdf_bytes(factura.venta.id_venta)
 
-        email.attach(nombre_pdf, pdf_content, 'application/pdf')
-
-        # Enviar email
-        try:
+        if pdf_content:
+            email.attach(f"Factura_{factura.numero_factura}.pdf", pdf_content, 'application/pdf')
             email.send(fail_silently=False)
 
-            # SOLO actualizar estado si NO es reenvío
             if not es_reenvio:
                 factura.estado = 'completada'
                 factura.fecha_envio = timezone.now()
                 factura.save()
-
-            logger.info(
-                f"Factura {factura.numero_factura} {'REENVIADA como nuevo correo' if es_reenvio else 'enviada'} a {factura.email}")
-
-            if request:
-                if es_reenvio:
-                    messages.success(request,
-                                     f'✅ Factura {factura.numero_factura} REENVIADA como correo nuevo a {factura.email}')
-                else:
-                    messages.success(request,
-                                     f'✅ Factura {factura.numero_factura} enviada exitosamente a {factura.email}')
-
             return True
-
-        except Exception as e:
-            logger.error(f"Error enviando email: {str(e)}")
-            if request:
-                messages.error(request, f'❌ Error enviando el email: {str(e)}')
-            return False
+        return False
 
     except Exception as e:
-        logger.error(f"Error al enviar factura {factura.numero_factura}: {str(e)}")
-        if request:
-            messages.error(request, f'❌ Error al enviar la factura: {str(e)}')
+        logger.error(f"Error crítico enviando factura: {str(e)}")
         return False
 
 
