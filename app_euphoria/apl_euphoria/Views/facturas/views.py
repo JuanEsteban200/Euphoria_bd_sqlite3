@@ -170,7 +170,7 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
 
         # Renderizar template
         try:
-            html_correo = render_to_string('pedidos/correo_enviado_con_factura.html', context)
+            html_correo = render_to_string('Pedidos/correo_enviado_con_factura.html', context)
         except Exception as e:
             logger.error(f"Error renderizando template de correo: {str(e)}")
             if request: messages.error(request, f"Error en el diseño del correo: {str(e)}")

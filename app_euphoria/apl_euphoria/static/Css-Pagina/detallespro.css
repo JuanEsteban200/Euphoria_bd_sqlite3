@@ -1,6 +1,13 @@
 /* =============================================
    Paleta: Morado principal (#a66dd4)
 ============================================= */
+/* ===== RESET BODY PARA PÁGINA DE DETALLE ===== */
+body {
+    display: block !important;
+    align-items: unset !important;
+    background-image: none !important;
+    background: #f8f9fa !important;
+}
 
 :root {
   --primary: #a66dd4;
@@ -1563,4 +1570,232 @@ body {
     width: 32px;
     height: 32px;
   }
+}
+/* ===== RESPONSIVE GENERAL FALTANTE ===== */
+
+/* Tablets (768px - 1024px) */
+@media (max-width: 1024px) {
+    .contenido-detalle {
+        gap: 25px;
+        padding: 30px;
+    }
+
+    .carousel-container {
+        height: 500px;
+    }
+
+    .titulo-producto {
+        font-size: 2rem;
+    }
+
+    .precio-producto {
+        font-size: 2rem;
+    }
+}
+
+/* Móviles (hasta 768px) */
+@media (max-width: 768px) {
+    .contenido-detalle {
+        grid-template-columns: 1fr;
+        padding: 15px;
+        gap: 20px;
+    }
+
+    .carousel-container {
+        height: 320px;
+    }
+
+    .titulo-producto {
+        font-size: 1.6rem;
+        margin-bottom: 12px;
+    }
+
+    .precio-producto {
+        font-size: 1.8rem;
+        margin: 12px 0;
+    }
+
+    .info-item {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+
+    .controles-compra {
+        padding: 18px;
+    }
+
+    .descripcion-producto {
+        padding: 15px;
+        font-size: 0.9rem;
+    }
+
+    .header-detalle {
+        padding: 15px;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .header-detalle h1 {
+        font-size: 1.2rem;
+    }
+
+    .btn-volver {
+        width: 100%;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+}
+
+/* Móviles pequeños (hasta 480px) */
+@media (max-width: 480px) {
+    .detalle-container {
+        margin: 0 5px;
+        border-radius: 10px;
+    }
+
+    .contenido-detalle {
+        padding: 10px;
+        gap: 15px;
+    }
+
+    .carousel-container {
+        height: 260px;
+        border-radius: 8px;
+    }
+
+    .carousel-nav {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .carousel-nav.prev { left: 8px; }
+    .carousel-nav.next { right: 8px; }
+
+    .titulo-producto {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+
+    .badge-categoria {
+        font-size: 0.78rem;
+        padding: 5px 12px;
+    }
+
+    .info-item {
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+    }
+
+    .info-item i {
+        font-size: 1.1rem;
+        margin-right: 6px;
+    }
+
+    .precio-producto {
+        font-size: 1.5rem;
+        margin: 10px 0;
+    }
+
+    .descripcion-producto {
+        padding: 12px;
+        margin-top: 12px;
+    }
+
+    .descripcion-producto h5 {
+        font-size: 0.95rem;
+    }
+
+    .controles-compra {
+        padding: 14px;
+        border-radius: 10px;
+    }
+
+    .btn-cantidad {
+        width: 38px;
+        height: 38px;
+        font-size: 1.1rem;
+    }
+
+    #cantidadProducto {
+        width: 55px !important;
+        font-size: 0.95rem !important;
+        padding: 7px !important;
+    }
+
+    .btn-agregar-carrito {
+        padding: 12px 18px;
+        font-size: 0.95rem;
+    }
+
+    .carousel-indicators {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 10px;
+    }
+
+    .indicator {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+/* Móviles muy pequeños (hasta 360px) */
+@media (max-width: 360px) {
+    .carousel-container {
+        height: 220px;
+    }
+
+    .titulo-producto {
+        font-size: 1.1rem;
+    }
+
+    .precio-producto {
+        font-size: 1.3rem;
+    }
+
+    .btn-agregar-carrito {
+        font-size: 0.88rem;
+        padding: 10px 14px;
+    }
+
+    .btn-cantidad {
+        width: 34px;
+        height: 34px;
+    }
+
+    #cantidadProducto {
+        width: 48px !important;
+    }
+
+    .header-detalle h1 {
+        font-size: 1rem;
+    }
+}
+
+/* ===== OVERRIDE RESPONSIVO FINAL ===== */
+@media (max-width: 768px) {
+    .contenido-detalle {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        padding: 15px !important;
+        gap: 20px !important;
+    }
+    .carousel-container {
+        height: 320px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .contenido-detalle {
+        padding: 10px !important;
+        gap: 15px !important;
+    }
+    .carousel-container {
+        height: 260px !important;
+    }
 }

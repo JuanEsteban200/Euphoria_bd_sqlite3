@@ -1,4 +1,5 @@
-{% load static %} {% load image_tags %}
+{% load static %}
+{% load image_tags %}
 
 <!-- Meta tags -->
 <meta charset="UTF-8" />
@@ -15,7 +16,6 @@
 <script src="{% static 'js/accesibilidad.js' %}"></script>
 
 <style>
-  /* ── Botón limpiar filtros ── */
   .btn-limpiar {
     display: inline-flex;
     align-items: center;
@@ -38,7 +38,6 @@
   }
   .btn-limpiar i { font-size: 0.75rem; }
 
-  /* ── Fila de resultados + limpiar ── */
   .filters-bottom-row {
     display: flex;
     align-items: center;
@@ -47,7 +46,6 @@
     flex-wrap: wrap;
   }
 
-  /* ── Animación suave al recargar productos ── */
   #productos-grid {
     transition: opacity 0.25s ease;
   }
@@ -56,9 +54,63 @@
     pointer-events: none;
   }
 
-  .messages-container{
+  .messages-container {
     top: 95px !important;
     right: 8px !important;
+  }
+
+  .pagination-nav {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0 1rem;
+  clear: both;
+}
+
+  .pagination-list {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.6rem;
+    border: 1.5px solid rgba(139, 92, 246, 0.25);
+    border-radius: 8px;
+    background: transparent;
+    color: #7c3aed;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .page-btn:hover {
+    background: rgba(139, 92, 246, 0.08);
+    border-color: #7c3aed;
+    transform: translateY(-1px);
+  }
+
+  .page-btn.active {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #fff;
+    cursor: default;
+  }
+
+  .page-ellipsis {
+    color: var(--bs-secondary, #6c757d);
+    padding: 0 0.25rem;
+    font-size: 0.9rem;
   }
 </style>
 
@@ -112,7 +164,6 @@
 
       <div class="filter-item filter-action">
         <label class="form-label invisible">Acción</label>
-        <!-- Fila: resultados + limpiar -->
         <div class="filters-bottom-row">
           <div class="filters-count">
             <small>{{ total_resultados }} resultados</small>
@@ -142,6 +193,9 @@
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SCRIPT PRINCIPAL — filtros + paginación AJAX          -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.add("productos-page");
@@ -155,12 +209,12 @@
     const productosGrid = document.getElementById("productos-grid");
     const filtersCount  = document.querySelector(".filters-count small");
 
-    function cargarProductosAJAX() {
-      // ✅ NO hacemos scroll — el usuario permanece donde está
+    function cargarProductosAJAX(page = 1) {
       productosGrid.classList.add("loading");
 
       const params = new URLSearchParams(new FormData(form));
-      const url    = `{% url 'productos' %}?${params.toString()}`;
+      params.set('page', page);
+      const url = `{% url 'productos' %}?${params.toString()}`;
 
       fetch(url, {
         method: "GET",
@@ -170,10 +224,7 @@
         .then(data => {
           if (data.success) {
             productosGrid.innerHTML = data.html;
-            if (filtersCount) {
-              filtersCount.textContent = `${data.total_resultados} resultados`;
-            }
-            // Actualiza la URL sin recargar ni mover el scroll
+            if (filtersCount) filtersCount.textContent = `${data.total_resultados} resultados`;
             window.history.pushState({}, "", url);
           } else {
             mostrarMensaje("Error al cargar productos", "error");
@@ -183,32 +234,41 @@
           console.error("Error:", err);
           mostrarMensaje("Error al cargar productos", "error");
         })
-        .finally(() => {
-          productosGrid.classList.remove("loading");
-        });
+        .finally(() => productosGrid.classList.remove("loading"));
     }
 
-    // Escuchar cambios en los selects
-    if (marcaSel)     marcaSel.addEventListener("change",    cargarProductosAJAX);
-    if (categoriaSel) categoriaSel.addEventListener("change", cargarProductosAJAX);
-    if (ordenSel)     ordenSel.addEventListener("change",    cargarProductosAJAX);
+    // Filtros → siempre vuelve a página 1
+    if (marcaSel)     marcaSel.addEventListener("change",    () => cargarProductosAJAX(1));
+    if (categoriaSel) categoriaSel.addEventListener("change", () => cargarProductosAJAX(1));
+    if (ordenSel)     ordenSel.addEventListener("change",    () => cargarProductosAJAX(1));
+    form.addEventListener("submit", e => { e.preventDefault(); cargarProductosAJAX(1); });
 
-    // Evitar submit tradicional
-    form.addEventListener("submit", e => { e.preventDefault(); cargarProductosAJAX(); });
-
-    // ✅ Botón limpiar filtros
+    // Botón limpiar filtros
     const btnRestablecer = document.getElementById("btnRestablecer");
     if (btnRestablecer) {
       btnRestablecer.addEventListener("click", function () {
         marcaSel.value     = "";
         categoriaSel.value = "";
         ordenSel.value     = "recientes";
-        cargarProductosAJAX();
+        cargarProductosAJAX(1);
       });
     }
+
+    // ✅ Paginación — delegación de eventos
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.page-btn');
+      if (!btn || btn.classList.contains('active')) return;
+
+      const page = btn.dataset.page;
+      cargarProductosAJAX(page);
+      document.getElementById('productos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
 </script>
 
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SCRIPT CARRITO + MODAL                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
 <script>
   function agregarAlCarrito(productoId, cantidad = 1, btn = null) {
     const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]").value;
@@ -309,8 +369,8 @@
         const btnAgregarMod = document.getElementById("btnAgregarModal");
         const modal         = document.getElementById("modalProducto");
 
-        cantInput.value        = stock > 0 ? 1 : 0;
-        cantInput.max          = stock;
+        cantInput.value          = stock > 0 ? 1 : 0;
+        cantInput.max            = stock;
         modal.dataset.productoId = productoId;
         modal.dataset.cantidades = stock;
 
@@ -342,8 +402,8 @@
 
     let cantidad = parseInt(input.value) || 1;
     cantidad += valor;
-    if (cantidad < 1)      { cantidad = 1;     mostrarMensaje("La cantidad mínima es 1", "error"); }
-    if (cantidad > stock)  { cantidad = stock;  mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); }
+    if (cantidad < 1)     { cantidad = 1;    mostrarMensaje("La cantidad mínima es 1", "error"); }
+    if (cantidad > stock) { cantidad = stock; mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); }
     input.value = cantidad;
 
     btnDisminuir.style.opacity = cantidad <= 1     ? "0.5" : "1";
@@ -353,14 +413,14 @@
   }
 
   function agregarAlCarritoDesdeModal() {
-    const modal     = document.getElementById("modalProducto");
+    const modal      = document.getElementById("modalProducto");
     const productoId = modal.dataset.productoId;
     const stock      = parseInt(modal.dataset.cantidades) || 0;
     const cantidad   = parseInt(document.getElementById("cantidadInput").value) || 0;
 
-    if (stock <= 0)         { mostrarMensaje("Este producto no tiene stock disponible", "error"); return; }
-    if (cantidad <= 0)      { mostrarMensaje("Selecciona una cantidad válida", "error"); return; }
-    if (cantidad > stock)   { mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); document.getElementById("cantidadInput").value = stock; return; }
+    if (stock <= 0)       { mostrarMensaje("Este producto no tiene stock disponible", "error"); return; }
+    if (cantidad <= 0)    { mostrarMensaje("Selecciona una cantidad válida", "error"); return; }
+    if (cantidad > stock) { mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); document.getElementById("cantidadInput").value = stock; return; }
 
     if (productoId) { agregarAlCarrito(productoId, cantidad); cerrarModal(); }
   }

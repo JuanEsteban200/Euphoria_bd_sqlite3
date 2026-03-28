@@ -1,0 +1,41 @@
+{% if page_obj.has_other_pages %}
+<div style="width: 100%; grid-column: 1 / -1;">
+  <nav class="pagination-nav" aria-label="Paginación de productos">
+    <ul class="pagination-list">
+
+      {% if page_obj.has_previous %}
+      <li>
+        <button class="page-btn" data-page="{{ page_obj.previous_page_number }}">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+          <li><button class="page-btn active" data-page="{{ num }}">{{ num }}</button></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <li><button class="page-btn" data-page="{{ num }}">{{ num }}</button></li>
+        {% elif num == 1 or num == page_obj.paginator.num_pages %}
+          {% if num == 1 and page_obj.number > 4 %}
+            <li><button class="page-btn" data-page="1">1</button></li>
+            <li><span class="page-ellipsis">…</span></li>
+          {% elif num == page_obj.paginator.num_pages and page_obj.number < page_obj.paginator.num_pages|add:'-3' %}
+            <li><span class="page-ellipsis">…</span></li>
+            <li><button class="page-btn" data-page="{{ num }}">{{ num }}</button></li>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <li>
+        <button class="page-btn" data-page="{{ page_obj.next_page_number }}">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </li>
+      {% endif %}
+
+    </ul>
+  </nav>
+</div>
+{% endif %}

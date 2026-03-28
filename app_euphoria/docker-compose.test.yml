@@ -1,0 +1,15 @@
+version: "3.9"
+
+services:
+  web:
+    env_file:
+      - .env.test
+    ports:
+      - "8000:8000"
+
+  db:
+    environment:
+      MYSQL_DATABASE: test_db
+      MYSQL_USER: test_user
+      MYSQL_PASSWORD: test_pass
+      MYSQL_ROOT_PASSWORD: root_test

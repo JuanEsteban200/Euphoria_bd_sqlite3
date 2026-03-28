@@ -609,9 +609,6 @@ def gestion(request):
     return render(request, 'pagina_ventas/home.html')
 
 
-def productos(request):
-    productos = Producto.objects.all()
-    return render(request, 'Pagina_ventas/productos.html', {'productos': productos})
 
 
 def ubicacion(request):
@@ -1501,24 +1498,23 @@ from django.http import JsonResponse
 from .models import Producto, MarcaCosmetico, CategoriaProducto
 
 
+from django.core.paginator import Paginator
+from django.template.loader import render_to_string
+
 def productos(request):
     qs = Producto.objects.filter(estado='A')
 
-    # Parámetros GET
-    marca_id = request.GET.get('marca')
+    marca_id     = request.GET.get('marca')
     categoria_id = request.GET.get('categoria')
-    orden = request.GET.get('orden')
-    search = request.GET.get('search', '').strip()
+    orden        = request.GET.get('orden')
+    search       = request.GET.get('search', '').strip()
 
-    # Filtro de búsqueda por texto
     if search:
         qs = qs.filter(
             Q(nombre__icontains=search) |
             Q(categoria__nombre__icontains=search) |
             Q(marca__nombre__icontains=search)
         )
-
-    # Aplicar filtros si existen (IDs válidos)
     if marca_id:
         try:
             qs = qs.filter(marca_id=int(marca_id))
@@ -1530,47 +1526,52 @@ def productos(request):
         except (ValueError, TypeError):
             pass
 
-    # Ordenar - por defecto recientes (id descendente)
     orden_map = {
-        'recientes': '-id_producto',
-        'precio_asc': 'precio',
+        'recientes':   '-id_producto',
+        'precio_asc':  'precio',
         'precio_desc': '-precio',
-        'nombre_asc': 'nombre',
+        'nombre_asc':  'nombre',
         'nombre_desc': '-nombre',
     }
     qs = qs.order_by(orden_map.get(orden, '-id_producto'))
 
+    # ── Paginación ──
+    paginator   = Paginator(qs, 10)
+    page_number = request.GET.get('page', 1)
+    page_obj    = paginator.get_page(page_number)
+
     try:
-        marcas = MarcaCosmetico.objects.all().order_by('nombre')
-    except Exception:
-        marcas = []
-    try:
+        marcas     = MarcaCosmetico.objects.all().order_by('nombre')
         categorias = CategoriaProducto.objects.all().order_by('nombre')
     except Exception:
+        marcas = []
         categorias = []
 
     context = {
-        'productos': qs,
-        'marcas': marcas,
-        'categorias': categorias,
-        'marca_seleccionada': int(marca_id) if (marca_id and marca_id.isdigit()) else None,
+        'productos':              page_obj,
+        'page_obj':               page_obj,
+        'marcas':                 marcas,
+        'categorias':             categorias,
+        'marca_seleccionada':     int(marca_id) if (marca_id and marca_id.isdigit()) else None,
         'categoria_seleccionada': int(categoria_id) if (categoria_id and categoria_id.isdigit()) else None,
-        'orden_seleccionado': orden or 'recientes',
-        'total_resultados': qs.count(),
-        'search': search,
+        'orden_seleccionado':     orden or 'recientes',
+        'total_resultados':       paginator.count,
+        'search':                 search,
     }
 
-    # Si es una petición AJAX, devolver solo el HTML de los productos
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        html = render(request, 'Pagina_ventas/productos_lista.html', context).content.decode('utf-8')
+        html = render_to_string(
+            'Pagina_Ventas/productos_lista.html',
+            context,
+            request=request
+        )
         return JsonResponse({
-            'success': True,
-            'html': html,
-            'total_resultados': context['total_resultados']
+            'success':          True,
+            'html':             html,
+            'total_resultados': paginator.count,
         })
 
     return render(request, 'Pagina_Ventas/productos.html', context)
-
 
 def buscar_productos_autocomplete(request):
     """

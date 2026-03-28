@@ -13,6 +13,7 @@ media/
 staticfiles/
 .env
 .env.prod
+.env.test
 
 # Archivos de bases de datos
 *.sql
