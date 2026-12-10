@@ -3,7 +3,6 @@ from django.core.validators import RegexValidator
 from .models import PedidoCarrito
 
 
-
 class CheckoutForm(forms.ModelForm):
     METODOS_PAGO = [
         ('CO', 'Contraentrega (pago al recibir)'),
@@ -67,7 +66,7 @@ class CheckoutForm(forms.ModelForm):
             'class': 'form-control',
             'placeholder': 'correo@ejemplo.com',
             'required': True,
-            'pattern': '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}',
+            'pattern': r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}',
             'title': 'Formato: usuario@dominio.com'
         }),
         label="Correo Electrónico *",
@@ -569,10 +568,7 @@ class CheckoutForm(forms.ModelForm):
     def ciudad(self):
         return self.cleaned_data.get('municipio', '')
 
-
-# ============================================================
-# ADMIN FORM — ACTUALIZADO CON LA OPCIÓN CANCELADO
-# ============================================================
+# ===== ADMIN FORM — ACTUALIZADO CON LA OPCION CANCELADO ===== #
 class PedidoCarritoAdminForm(forms.ModelForm):
     class Meta:
         model = PedidoCarrito

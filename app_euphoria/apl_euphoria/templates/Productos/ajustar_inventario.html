@@ -4,26 +4,13 @@
 
 {% block content %}
 <style>
+    /* ... (todo tu CSS se mantiene exactamente igual) ... */
+    
     /* Colores del sistema */
-    .gradient-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-
-    .gradient-success {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-    }
-
-    .gradient-danger {
-        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
-    }
-
-    .gradient-info {
-        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-    }
-
-    .gradient-secondary {
-        background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-    }
+    .gradient-primary { background: linear-gradient(135deg, #551975 0%, #764ba2 100%); }
+    .gradient-success { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); }
+    .gradient-danger { background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%); }
+    .gradient-secondary { background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); }
 
     .card-modern {
         border: none;
@@ -79,14 +66,8 @@
     }
 
     @keyframes slideIn {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .form-control-modern {
@@ -136,6 +117,7 @@
         transform: scale(1.03);
     }
 
+    /* info-badge conservada para modo oscuro */
     .info-badge {
         background: white;
         border-radius: 8px;
@@ -144,66 +126,34 @@
         height: 100%;
     }
 
+    html.dark-mode body.dark-mode .btn-light.btn-modern {
+        border: 1px solid #ffffff !important;
+    }
+
+
     /* Responsividad */
     @media (max-width: 768px) {
-        .producto-info-card {
-            padding: 15px;
-        }
-
-        .icon-circle {
-            width: 40px;
-            height: 40px;
-            font-size: 1.2rem;
-        }
-
-        .stock-badge {
-            font-size: 1.2rem;
-            padding: 6px 12px;
-        }
-
-        .btn-modern {
-            padding: 6px 15px;
-            font-size: 0.9rem;
-        }
-
-        .tipo-ajuste-card {
-            margin-bottom: 15px;
-        }
-
-        .form-control-modern {
-            font-size: 0.95rem;
-        }
+        .producto-info-card { padding: 15px; }
+        .icon-circle { width: 40px; height: 40px; font-size: 1.2rem; }
+        .stock-badge { font-size: 1.2rem; padding: 6px 12px; }
+        .btn-modern { padding: 6px 15px; font-size: 0.9rem; }
+        .tipo-ajuste-card { margin-bottom: 15px; }
+        .form-control-modern { font-size: 0.95rem; }
     }
 
     @media (max-width: 576px) {
-        .card-modern {
-            border-radius: 10px;
-        }
-
-        .producto-info-card {
-            padding: 10px;
-        }
-
-        .info-badge {
-            padding: 8px;
-            margin-bottom: 10px;
-        }
-
-        .stock-badge {
-            font-size: 1rem;
-        }
-
-        .btn-modern {
-            width: 100%;
-            margin-bottom: 10px;
-        }
+        .card-modern { border-radius: 10px; }
+        .producto-info-card { padding: 10px; }
+        .info-badge { padding: 8px; margin-bottom: 10px; }
+        .stock-badge { font-size: 1rem; }
+        .btn-modern { width: 100%; margin-bottom: 10px; }
     }
 </style>
 
 <div class="container-fluid mt-4 mb-5">
     <div class="row">
         <div class="col-12">
-            <!-- Encabezado Mejorado -->
+            <!-- ✅ AÑADIDA LA CLASE card-modern AL CONTENEDOR PRINCIPAL -->
             <div class="card card-modern mb-4">
                 <div class="card-header gradient-primary text-white d-flex justify-content-between align-items-center py-4">
                     <h3 class="mb-0 fw-bold">
@@ -219,7 +169,7 @@
                         <div class="row align-items-center">
                             <div class="col-md-3 text-center mb-3 mb-md-0">
                                 {% if producto.imagen %}
-                                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}"
+                                    <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}"
                                          class="img-fluid producto-imagen" style="max-height: 250px;">
                                 {% else %}
                                     <div class="bg-light rounded-3 d-flex align-items-center justify-content-center producto-imagen"
@@ -231,6 +181,7 @@
                             <div class="col-md-9">
                                 <h2 class="fw-bold mb-4">{{ producto.nombre }}</h2>
                                 <div class="row g-3">
+                                    <!-- ✅ info-badge conservada en cada tarjeta -->
                                     <div class="col-md-3 col-6">
                                         <div class="info-badge text-center">
                                             <div class="icon-circle bg-primary text-white mx-auto">
@@ -242,7 +193,7 @@
                                     </div>
                                     <div class="col-md-3 col-6">
                                         <div class="info-badge text-center">
-                                            <div class="icon-circle bg-info text-white mx-auto">
+                                            <div class="icon-circle bg-danger text-white mx-auto">
                                                 <i class="fas fa-copyright"></i>
                                             </div>
                                             <small class="text-muted d-block">Marca</small>
@@ -293,7 +244,7 @@
                                     <div class="icon-circle gradient-primary text-white">
                                         <i class="fas fa-sliders-h"></i>
                                     </div>
-                                    <h5 class="fw-bold text-primary mb-2">Establecer Cantidad</h5>
+                                    <h5 class="fw-bold mb-2" style="color: #551975;">Establecer Cantidad</h5>
                                     <p class="text-muted mb-1 small">Define un valor exacto de Cantidad</p>
                                     <small class="text-muted">
                                         <i class="fas fa-info-circle"></i> Útil para inventarios físicos
@@ -414,7 +365,7 @@
                             </a>
                             <div class="d-flex gap-2 flex-wrap">
                                 <a href="{% url 'apl_euphoria:producto_historial_inventario' producto.pk %}"
-                                   class="btn btn-info btn-sm mb-2 mb-md-0" style="padding: 6px 16px;">
+                                   class="btn btn-info btn-sm mb-2 mb-md-0" style="padding: 6px 16px; background-color: #551975; color: white; border-color: #551975;">
                                     <i class="fas fa-history me-2"></i> Ver Historial
                                 </a>
                                 <button type="submit" class="btn btn-success btn-sm text-white mb-2 mb-md-0" id="btnGuardar" style="padding: 6px 16px;">
@@ -434,7 +385,7 @@
                             <div class="icon-circle gradient-primary text-white mb-2">
                                 <i class="fas fa-sliders-h"></i>
                             </div>
-                            <h5 class="fw-bold text-primary mb-2">Establecer Cantidad</h5>
+                            <h5 class="fw-bold mb-2" style="color: #551975;">Establecer Cantidad</h5>
                             <p class="text-muted small mb-2">Define un valor exacto de stock sin importar la cantidad actual.</p>
                             <div class="alert alert-light mt-2 mb-0">
                                 <small>
@@ -603,4 +554,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 {% endblock %}
-

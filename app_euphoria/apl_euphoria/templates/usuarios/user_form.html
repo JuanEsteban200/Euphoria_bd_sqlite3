@@ -1,10 +1,413 @@
 {% extends 'body.html' %}
 {% load static %}
 
+{% block extra_head %}
+<style>
+  /* ==========================================
+     CONTENEDOR PRINCIPAL
+     ========================================== */
+  .edit-user-container {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .edit-user-card {
+    width: 100%;
+    max-width: 700px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: userFormSlideIn 0.3s ease-out;
+  }
+
+  /* ==========================================
+     HEADER
+     ========================================== */
+  .edit-user-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    padding: 2rem;
+    color: #fff;
+  }
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+
+  .edit-user-header h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .edit-user-header h2 i {
+    font-size: 2rem;
+  }
+
+  .edit-user-header .username {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.3rem 1rem;
+    border-radius: 30px;
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  .profile-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.45rem 1rem;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .badge-icon { font-size: 1.2rem; }
+  .badge-text { font-weight: 600; text-transform: capitalize; }
+
+  /* ==========================================
+     ALERTA DE CONTRASEÑA TEMPORAL
+     ========================================== */
+  .alert-temp-password {
+    margin: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    animation: userFormSlideDown 0.3s ease-out;
+  }
+
+  .alert-icon { font-size: 1.5rem; }
+  .alert-content { flex: 1; }
+
+  .temp-password {
+    background: #fff;
+    padding: 0.3rem 1rem;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 1rem;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    margin-left: 0.5rem;
+  }
+
+  .alert-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #92400e;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    padding: 0 0.5rem;
+  }
+  .alert-close:hover { opacity: 1; }
+
+  /* ==========================================
+     FORMULARIO
+     ========================================== */
+  .edit-user-form { padding: 2rem; }
+
+  .form-group {
+    margin-bottom: 1.8rem;
+    animation: userFormFadeIn 0.5s ease-out forwards;
+    opacity: 0;
+  }
+  .form-group:nth-child(1) { animation-delay: 0.1s; }
+  .form-group:nth-child(2) { animation-delay: 0.2s; }
+  .form-group:nth-child(3) { animation-delay: 0.3s; }
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .form-label i { color: #4f46e5; font-size: 1rem; }
+
+  .field-optional {
+    color: #9ca3af;
+    font-weight: normal;
+    font-size: 0.85rem;
+    margin-left: 0.3rem;
+  }
+
+  .input-wrapper { position: relative; }
+
+  .input-wrapper input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    background: #f9fafb;
+  }
+  .input-wrapper input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  }
+  .input-wrapper input.error {
+    border-color: #ef4444;
+    background: #fef2f2;
+  }
+
+  /* ==========================================
+     CAMPO CONTRASEÑA (OJITO)
+     ========================================== */
+  .password-field { position: relative; }
+
+  .password-toggle {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 0.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+  }
+  .password-toggle:hover { color: #4f46e5; }
+  .password-toggle i { font-size: 1.2rem; }
+
+  .field-hint {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #6b7280;
+    line-height: 1.4;
+    padding-left: 0.5rem;
+  }
+
+  /* ==========================================
+     CHECKBOX PERSONALIZADO
+     ========================================== */
+  .form-check-group {
+    background: #f9fafb;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+  }
+
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  .checkmark {
+    position: relative;
+    height: 22px;
+    width: 22px;
+    background: #fff;
+    border: 2px solid #d1d5db;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .checkbox-container:hover input ~ .checkmark { border-color: #4f46e5; }
+  .checkbox-container input:checked ~ .checkmark {
+    background: #4f46e5;
+    border-color: #4f46e5;
+  }
+
+  .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 7px;
+    top: 3px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .checkbox-container input:checked ~ .checkmark:after { display: block; }
+  .checkbox-label { font-weight: 500; color: #374151; }
+
+  /* ==========================================
+     ERRORES
+     ========================================== */
+  .form-errors {
+    background: #fee2e2;
+    border: 1px solid #ef4444;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .error-item { color: #b91c1c; font-size: 0.9rem; }
+
+  .field-errors { margin-top: 0.3rem; }
+  .error-text {
+    color: #ef4444;
+    font-size: 0.8rem;
+    display: block;
+  }
+
+  /* ==========================================
+     BOTONES
+     ========================================== */
+  .form-actions {
+    display: block;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #e5e7eb;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  .edit-user-form .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0.58rem 0.95rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.86rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+    min-width: 160px;
+    white-space: nowrap;
+  }
+
+  .edit-user-form .btn i { font-size: 1rem; }
+
+  .edit-user-form .btn-primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+  }
+  .edit-user-form .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
+  }
+
+  .edit-user-form .btn-secondary {
+    background: #6b7280;
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(107, 114, 128, 0.3);
+  }
+  .edit-user-form .btn-secondary:hover {
+    background: #4b5563;
+    transform: translateY(-2px);
+  }
+
+  .edit-user-form .btn-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
+  }
+  .edit-user-form .btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4);
+  }
+
+  /* ==========================================
+     RESPONSIVE
+     ========================================== */
+  @media (max-width: 768px) {
+    .edit-user-container { padding: 1rem; }
+    
+    .header-content {
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+    
+    .edit-user-header h2 { font-size: 1.5rem; }
+    
+    .action-row {
+      justify-content: flex-start;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 0.2rem;
+    }
+    
+    .edit-user-form .btn {
+      min-width: 150px;
+      flex: 0 0 auto;
+    }
+    
+    .alert-temp-password {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .alert-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+    }
+  }
+
+  /* ==========================================
+     ANIMACIONES
+     ========================================== */
+  @keyframes userFormSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes userFormSlideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes userFormFadeIn {
+    to { opacity: 1; }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="edit-user-container edit-user-scope">
+<div class="edit-user-container">
   <div class="edit-user-card">
-    <!-- Header con gradiente -->
+    <!-- Header -->
     <div class="edit-user-header">
       <div class="header-content">
         <h2>
@@ -26,7 +429,7 @@
           <strong>Contraseña temporal generada:</strong>
           <code class="temp-password">{{ last_reset_password }}</code>
         </div>
-        <button type="button" class="alert-close" onclick="this.parentElement.remove()">×</button>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Cerrar alerta">×</button>
       </div>
     {% endif %}
 
@@ -44,7 +447,7 @@
 
       <!-- Campo Email -->
       <div class="form-group">
-        <label class="form-label">
+        <label class="form-label" for="{{ form.email.id_for_label }}">
           <i class="fas fa-envelope"></i>
           Correo electrónico
         </label>
@@ -78,13 +481,13 @@
 
       <!-- Campo Contraseña -->
       <div class="form-group">
-        <label class="form-label">
+        <label class="form-label" for="{{ form.password.id_for_label }}">
           <i class="fas fa-lock"></i>
           Contraseña nueva <span class="field-optional">(opcional)</span>
         </label>
         <div class="input-wrapper password-field">
           {{ form.password }}
-          <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)">
+          <button type="button" class="password-toggle" onclick="togglePasswordVisibility(this)" aria-label="Mostrar/ocultar contraseña">
             <i class="fas fa-eye"></i>
           </button>
         </div>
@@ -102,506 +505,36 @@
       <div class="form-actions">
         <div class="action-row">
           <button type="submit" class="btn btn-primary">
-            <i class="fas fa-save"></i>
-            Guardar cambios
+            <i class="fas fa-save"></i> Guardar cambios
           </button>
 
           <a href="{% url 'apl_euphoria:usuarios_lista' %}" class="btn btn-secondary">
-            <i class="fas fa-times"></i>
-            Cancelar
+            <i class="fas fa-times"></i> Cancelar
           </a>
 
           <a href="{% url 'apl_euphoria:usuario_reset_password' user_obj.pk %}" class="btn btn-warning">
-            <i class="fas fa-key"></i>
-            Generar contraseña temporal
+            <i class="fas fa-key"></i> Generar contraseña temporal
           </a>
         </div>
       </div>
     </form>
   </div>
 </div>
+{% endblock %}
 
+{% block extra_scripts %}
 <script>
-function togglePasswordVisibility(button) {
-  const input = button.previousElementSibling;
-  const icon = button.querySelector('i');
+  function togglePasswordVisibility(button) {
+    const input = button.previousElementSibling;
+    const icon = button.querySelector('i');
 
-  if (input.type === 'password') {
-    input.type = 'text';
-    icon.classList.remove('fa-eye');
-    icon.classList.add('fa-eye-slash');
-  } else {
-    input.type = 'password';
-    icon.classList.remove('fa-eye-slash');
-    icon.classList.add('fa-eye');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
   }
-}
 </script>
-
-<style>
-  /* Estilos generales */
-.edit-user-scope.edit-user-container {
-  min-height: calc(100vh - 60px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 2rem 1rem;
-}
-
-.edit-user-scope .edit-user-card {
-  width: 100%;
-  max-width: 700px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  animation: userFormSlideIn 0.3s ease-out;
-}
-
-@keyframes userFormSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Header */
-.edit-user-scope .edit-user-header {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  padding: 2rem;
-  color: white;
-}
-
-.edit-user-scope .header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 1rem;
-}
-
-.edit-user-scope .edit-user-header h2 {
-  margin: 0;
-  font-size: 1.8rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.edit-user-scope .edit-user-header h2 i {
-  font-size: 2rem;
-}
-
-.edit-user-scope .edit-user-header .username {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 0.3rem 1rem;
-  border-radius: 30px;
-  font-size: 1.2rem;
-  font-weight: 500;
-}
-
-.edit-user-scope .profile-badge {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 0.45rem 1rem;
-  border-radius: 30px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.edit-user-scope .badge-icon {
-  font-size: 1.2rem;
-}
-
-.edit-user-scope .badge-text {
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-/* Alerta de contraseña temporal */
-.edit-user-scope .alert-temp-password {
-  margin: 1.5rem;
-  padding: 1rem 1.5rem;
-  background: #fef3c7;
-  border: 1px solid #f59e0b;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  position: relative;
-  animation: userFormSlideDown 0.3s ease-out;
-}
-
-@keyframes userFormSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.edit-user-scope .alert-icon {
-  font-size: 1.5rem;
-}
-
-.edit-user-scope .alert-content {
-  flex: 1;
-}
-
-.edit-user-scope .temp-password {
-  background: white;
-  padding: 0.3rem 1rem;
-  border-radius: 6px;
-  font-family: monospace;
-  font-size: 1rem;
-  color: #92400e;
-  border: 1px solid #f59e0b;
-  margin-left: 0.5rem;
-}
-
-.edit-user-scope .alert-close {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #92400e;
-  opacity: 0.7;
-  transition: opacity 0.2s;
-  padding: 0 0.5rem;
-}
-
-.edit-user-scope .alert-close:hover {
-  opacity: 1;
-}
-
-/* Formulario */
-.edit-user-scope .edit-user-form {
-  padding: 2rem;
-}
-
-.edit-user-scope .form-group {
-  margin-bottom: 1.8rem;
-}
-
-.edit-user-scope .form-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
-}
-
-.edit-user-scope .form-label i {
-  color: #4f46e5;
-  font-size: 1rem;
-}
-
-.edit-user-scope .field-optional {
-  color: #9ca3af;
-  font-weight: normal;
-  font-size: 0.85rem;
-  margin-left: 0.3rem;
-}
-
-.edit-user-scope .input-wrapper {
-  position: relative;
-}
-
-.edit-user-scope .input-wrapper input {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 1rem;
-  transition: all 0.2s;
-  background: #f9fafb;
-}
-
-.edit-user-scope .input-wrapper input:focus {
-  outline: none;
-  border-color: #4f46e5;
-  background: white;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
-}
-
-.edit-user-scope .input-wrapper input.error {
-  border-color: #ef4444;
-  background: #fef2f2;
-}
-
-/* Campo de contraseña */
-.edit-user-scope .password-field {
-  position: relative;
-}
-
-.edit-user-scope .password-toggle {
-  position: absolute;
-  right: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: #9ca3af;
-  cursor: pointer;
-  padding: 0.3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s;
-}
-
-.edit-user-scope .password-toggle:hover {
-  color: #4f46e5;
-}
-
-.edit-user-scope .password-toggle i {
-  font-size: 1.2rem;
-}
-
-.edit-user-scope .field-hint {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  color: #6b7280;
-  line-height: 1.4;
-  padding-left: 0.5rem;
-}
-
-/* Checkbox personalizado */
-.edit-user-scope .form-check-group {
-  background: #f9fafb;
-  padding: 1rem;
-  border-radius: 12px;
-  border: 2px solid #e5e7eb;
-}
-
-.edit-user-scope .checkbox-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.edit-user-scope .checkbox-container input {
-  position: absolute;
-  opacity: 0;
-  cursor: pointer;
-  height: 0;
-  width: 0;
-}
-
-.edit-user-scope .checkmark {
-  position: relative;
-  height: 22px;
-  width: 22px;
-  background: white;
-  border: 2px solid #d1d5db;
-  border-radius: 6px;
-  transition: all 0.2s;
-}
-
-.edit-user-scope .checkbox-container:hover input ~ .checkmark {
-  border-color: #4f46e5;
-}
-
-.edit-user-scope .checkbox-container input:checked ~ .checkmark {
-  background: #4f46e5;
-  border-color: #4f46e5;
-}
-
-.edit-user-scope .checkmark:after {
-  content: "";
-  position: absolute;
-  display: none;
-  left: 7px;
-  top: 3px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.edit-user-scope .checkbox-container input:checked ~ .checkmark:after {
-  display: block;
-}
-
-.edit-user-scope .checkbox-label {
-  font-weight: 500;
-  color: #374151;
-}
-
-/* Errores */
-.edit-user-scope .form-errors {
-  background: #fee2e2;
-  border: 1px solid #ef4444;
-  border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.edit-user-scope .error-item {
-  color: #b91c1c;
-  font-size: 0.9rem;
-}
-
-.edit-user-scope .field-errors {
-  margin-top: 0.3rem;
-}
-
-.edit-user-scope .error-text {
-  color: #ef4444;
-  font-size: 0.8rem;
-  display: block;
-}
-
-/* Botones de acción */
-.edit-user-scope .form-actions {
-  display: block;
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 2px solid #e5e7eb;
-}
-
-.edit-user-scope .action-row {
-  display: flex;
-  gap: 0.6rem;
-  flex-wrap: nowrap;
-  justify-content: center;
-}
-
-.edit-user-scope .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0.58rem 0.95rem;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.86rem;
-  text-decoration: none;
-  transition: all 0.2s;
-  cursor: pointer;
-  border: none;
-  min-width: 160px;
-  white-space: nowrap;
-}
-
-.edit-user-scope .btn i {
-  font-size: 1rem;
-}
-
-.edit-user-scope .btn-primary {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  color: white;
-  box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
-}
-
-.edit-user-scope .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
-}
-
-.edit-user-scope .btn-secondary {
-  background: #6b7280;
-  color: white;
-  box-shadow: 0 4px 6px rgba(107, 114, 128, 0.3);
-}
-
-.edit-user-scope .btn-secondary:hover {
-  background: #4b5563;
-  transform: translateY(-2px);
-}
-
-.edit-user-scope .btn-warning {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
-}
-
-.edit-user-scope .btn-warning:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4);
-}
-
-.edit-user-scope .btn-danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  color: white;
-  box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
-}
-
-.edit-user-scope .btn-danger:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4);
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .edit-user-scope.edit-user-container {
-    padding: 1rem;
-  }
-
-  .edit-user-scope .header-content {
-    flex-wrap: wrap;
-    gap: 0.7rem;
-  }
-
-  .edit-user-scope .edit-user-header h2 {
-    font-size: 1.5rem;
-  }
-
-  .edit-user-scope .action-row {
-    justify-content: flex-start;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 0.2rem;
-  }
-
-  .edit-user-scope .btn {
-    min-width: 150px;
-    flex: 0 0 auto;
-  }
-
-  .edit-user-scope .alert-temp-password {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .edit-user-scope .alert-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-  }
-}
-
-/* Animaciones para los campos */
-.edit-user-scope .form-group {
-  animation: userFormFadeIn 0.5s ease-out forwards;
-  opacity: 0;
-}
-
-.edit-user-scope .form-group:nth-child(1) { animation-delay: 0.1s; }
-.edit-user-scope .form-group:nth-child(2) { animation-delay: 0.2s; }
-.edit-user-scope .form-group:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes userFormFadeIn {
-  to {
-    opacity: 1;
-  }
-}
-</style>
 {% endblock %}

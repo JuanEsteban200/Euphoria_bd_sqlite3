@@ -25,7 +25,7 @@
 
       body {
         font-family: "Inter", sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #a66dd4 0%, #7c3aed 100%);
         min-height: 100vh;
         padding: 2rem;
       }
@@ -59,11 +59,21 @@
         width: 44px;
         height: 44px;
         border-radius: 10px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #a66dd4 0%, #7c3aed 100%);
         color: white;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+      }
+
+      .title h1 {
+        font-size: 1.35rem;
+        margin: 0;
+      }
+
+      .title .subtitle {
+        color: #666;
+        font-size: 0.95rem;
       }
 
       .btn {
@@ -72,7 +82,7 @@
         border-radius: 8px;
         font-weight: 600;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
@@ -80,14 +90,14 @@
       }
 
       .btn-primary {
-        background: #667eea;
+        background: #a66dd4;
         color: white;
       }
 
       .btn-primary:hover {
-        background: #5568d3;
+        background: #7c3aed;
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 5px 15px rgba(166, 109, 212, 0.4);
       }
 
       .btn-secondary {
@@ -117,6 +127,11 @@
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
+        transition: opacity 0.3s ease;
+      }
+
+      .alert i {
+        margin-top: 2px;
       }
 
       .alert-success {
@@ -149,15 +164,14 @@
         gap: 0.35rem;
       }
 
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
       label {
         font-weight: 600;
         color: #333;
         font-size: 0.92rem;
-      }
-
-      .help {
-        font-size: 0.85rem;
-        color: #666;
       }
 
       .errors {
@@ -177,7 +191,6 @@
         flex-wrap: wrap;
       }
 
-      /* Por si el proyecto no incluye bootstrap en esta vista */
       input.form-control,
       select.form-control {
         width: 100%;
@@ -190,8 +203,8 @@
 
       input.form-control:focus,
       select.form-control:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+        border-color: #a66dd4;
+        box-shadow: 0 0 0 4px rgba(166, 109, 212, 0.12);
       }
 
       .note {
@@ -199,7 +212,7 @@
         padding: 0.9rem 1rem;
         border-radius: 12px;
         background: #f7f7ff;
-        border: 1px solid rgba(102, 126, 234, 0.25);
+        border: 1px solid rgba(166, 109, 212, 0.25);
         color: #333;
         font-size: 0.92rem;
       }
@@ -210,17 +223,15 @@
     <div class="container">
       <div class="header">
         <div class="title">
-          <i class="fas fa-user-pen"></i>
+          <i class="fas fa-user-pen" aria-hidden="true"></i>
           <div>
-            <h1 style="font-size: 1.35rem; margin: 0">Editar perfil</h1>
-            <div style="color: #666; font-size: 0.95rem">
-              Actualiza tu información personal
-            </div>
+            <h1>Editar perfil</h1>
+            <div class="subtitle">Actualiza tu información personal</div>
           </div>
         </div>
 
         <a class="btn btn-secondary" href="{% url 'customlogin:perfil_cliente' %}">
-          <i class="fas fa-arrow-left"></i> Volver
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> Volver
         </a>
       </div>
 
@@ -228,7 +239,7 @@
         <div class="messages-container">
           {% for message in messages %}
             <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %}">
-              <i class="fas fa-circle-info" style="margin-top: 2px"></i>
+              <i class="fas fa-circle-info" aria-hidden="true"></i>
               <div>{{ message }}</div>
             </div>
           {% endfor %}
@@ -241,13 +252,13 @@
 
           {% if form.non_field_errors %}
             <div class="alert alert-error" style="margin-bottom: 1rem">
-              <i class="fas fa-triangle-exclamation" style="margin-top: 2px"></i>
+              <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
               <div>{{ form.non_field_errors }}</div>
             </div>
           {% endif %}
 
           <div class="form-grid">
-            <div class="field" style="grid-column: 1 / -1">
+            <div class="field field-full">
               <label for="{{ form.nombre_completo.id_for_label }}">Nombre completo</label>
               {{ form.nombre_completo }}
               {% if form.nombre_completo.errors %}
@@ -255,7 +266,7 @@
               {% endif %}
             </div>
 
-            <div class="field" style="grid-column: 1 / -1">
+            <div class="field field-full">
               <label for="{{ form.email.id_for_label }}">Correo</label>
               {{ form.email }}
               {% if form.email.errors %}
@@ -294,7 +305,7 @@
 
           <div class="actions">
             <button type="submit" class="btn btn-primary">
-              <i class="fas fa-floppy-disk"></i> Guardar cambios
+              <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
             </button>
             <a class="btn btn-secondary" href="{% url 'customlogin:perfil_cliente' %}">
               Cancelar
@@ -305,16 +316,15 @@
     </div>
 
     <script>
-      // Auto-hide messages después de 5 segundos
-      setTimeout(() => {
-        const messages = document.querySelectorAll(".alert");
-        messages.forEach((message) => {
-          message.style.opacity = "0";
-          setTimeout(() => message.remove(), 300);
+      document.addEventListener("DOMContentLoaded", function () {
+        var messages = document.querySelectorAll(".alert");
+        messages.forEach(function (message) {
+          setTimeout(function () {
+            message.style.opacity = "0";
+            setTimeout(function () { message.remove(); }, 300);
+          }, 5000);
         });
-      }, 5000);
+      });
     </script>
   </body>
 </html>
-
-

@@ -107,7 +107,6 @@ class ProveedorCreateView(PermissionRedirectMixin, CreateView):
        context = super().get_context_data(**kwargs)
        context["titulo"] = 'Crear nuevo proveedor'
        context["mensaje"] = 'Ingrese los datos del proveedor'
-    # ✅ Agregar esto
        context["categorias_disponibles"] = CategoriaProducto.objects.all().order_by('nombre')
        return context
 
@@ -146,7 +145,6 @@ class ProveedorUpdateView(PermissionRedirectMixin, UpdateView):
        context = super().get_context_data(**kwargs)
        context['titulo'] = 'Editar Proveedor'
        context['mensaje'] = 'Actualiza la información del Proveedor'
-    # ✅ Agregar esto
        context["categorias_disponibles"] = CategoriaProducto.objects.all().order_by('nombre')
        return context
 

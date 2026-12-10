@@ -1,4 +1,4 @@
-// Función para filtrar productos según la categoría seleccionada
+// Funcion para filtrar productos segun la categoria seleccionada
 function filterProducts(category) {
     const products = document.querySelectorAll('.producto'); // Selecciona todos los productos
     products.forEach(product => {

@@ -6,7 +6,7 @@ DEBUG = False
 # WhiteNoise (modo NO estricto para evitar 500)
 STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
-# ========== CONFIGURACIÓN DE ARCHIVOS MEDIA Y STATIC ==========
+# ========== CONFIGURACION DE ARCHIVOS MEDIA Y STATIC ==========
 # Archivos multimedia (imágenes subidas por usuarios)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = '/app/media'

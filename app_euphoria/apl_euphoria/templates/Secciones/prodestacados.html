@@ -1,4 +1,5 @@
 {% load static %}
+{% load image_tags %}
 
 <!-- Sección de Productos Destacados -->
 <section class="product-section">
@@ -23,9 +24,11 @@
                 <div class="product-image">
                     <a href="{% url 'producto_detalle_page' producto.id_producto %}">
                     {% if producto.imagen %}
-                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                        {% secure_image_url producto.imagen as imagen_url %}
+                        <img src="{{ imagen_url }}" alt="{{ producto.nombre }}"
+                             onerror="this.onerror=null; this.src='{% static 'img-pagina/default-product.svg' %}'">
                     {% else %}
-                        <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
+                        <img src="{% static 'img-pagina/default-product.svg' %}" alt="{{ producto.nombre }}">
                     {% endif %}
                     {% if producto.cantidades <= 0 %}
                         <span class="badge-agotado">Agotado</span>
@@ -91,9 +94,11 @@
                 <div class="product-image">
                     <a href="{% url 'producto_detalle_page' producto.id_producto %}">
                     {% if producto.imagen %}
-                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                    {% secure_image_url producto.imagen as imagen_url %}
+                    <img src="{{ imagen_url }}" alt="{{ producto.nombre }}"
+                         onerror="this.onerror=null; this.src='{% static 'img-pagina/default-product.svg' %}'">
                     {% else %}
-                        <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ producto.nombre }}">
+                        <img src="{% static 'img-pagina/default-product.svg' %}" alt="{{ producto.nombre }}">
                     {% endif %}
                     <span class="badge-vendido">
                         <i class="fas fa-fire"></i> {{ producto.total_vendido|floatformat:0 }} vendidos

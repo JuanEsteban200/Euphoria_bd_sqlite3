@@ -24,9 +24,9 @@ class Administrador(models.Model):
     id_administrador = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
     tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
-    numero_documento = models.CharField(max_length=20, unique=True)
-    direccion = models.CharField(max_length=255)
-    telefono = models.CharField(max_length=20)
+    numero_documento = models.CharField(max_length=10, unique=True)
+    direccion = models.CharField(max_length=100)
+    telefono = models.CharField(max_length=10)
 
     def delete(self, *args, **kwargs):
         # Primero eliminamos el usuario
@@ -169,8 +169,8 @@ class Cliente(models.Model):
     id_cliente = models.AutoField(primary_key=True)
     nombre_completo = models.CharField(max_length=200, blank=True, null=True)  # <--- asegúrate de esto
     Tipo_documento = models.CharField(max_length=3, choices=TIPO_DOCUMENTO_CHOICES)
-    numero_documento = models.CharField(max_length=50, unique=True, null=True, blank=True)
-    numero_telefono = models.CharField(max_length=20)
+    numero_documento = models.CharField(max_length=10, unique=True, null=True, blank=True)
+    numero_telefono = models.CharField(max_length=10)
     fecha_registro = models.DateField(auto_now_add=True)
 
     def delete(self, *args, **kwargs):
@@ -198,9 +198,9 @@ class Vendedor(models.Model):
         max_length=3,
         choices=TIPO_DOCUMENTO_CHOICES,
     )
-    numero_documento = models.CharField(max_length=20, unique=True)
-    telefono = models.CharField(max_length=20)
-    direccion = models.CharField(max_length=255)
+    numero_documento = models.CharField(max_length=10, unique=True)
+    telefono = models.CharField(max_length=10)
+    direccion = models.CharField(max_length=100)
     estado = models.CharField(max_length=1, choices=ESTADOV_CHOICES, default='A')
 
     def delete(self, *args, **kwargs):

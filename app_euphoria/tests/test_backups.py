@@ -60,7 +60,7 @@ def test_archivos_clave():
     files = {
         'Views': os.path.join(BASE_DIR, '../apl_euphoria', 'Views', 'respaldos', 'views.py'),
         'Template Listar': os.path.join(BASE_DIR, '../apl_euphoria', 'templates', 'Respaldosbk', 'Listar.html'),
-        'Script automático': os.path.join(BASE_DIR, '../backup_automatico.py'),
+        'Script automático': os.path.join(BASE_DIR, '../scripts/maintenance/backup_automatico.py'),
         'Configurador PS': os.path.join(BASE_DIR, 'configurar_backup_automatico.ps1'),
     }
 

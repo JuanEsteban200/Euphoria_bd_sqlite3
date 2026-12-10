@@ -1,6 +1,4 @@
-/* ========================================
-   SweetAlert Estilo Premium - Cosmética
-   ======================================== */
+/* Alertas */
 
 /* Popup principal */
 .alert-popup {
@@ -36,7 +34,7 @@
     }
 }
 
-/* Título */
+/* Titulo */
 .alert-title {
     font-size: 1.15rem;
     font-weight: 600;
@@ -57,7 +55,7 @@
     height: 3px;
 }
 
-/* Botón principal (estilo cosmético) */
+/* Boton principal (estilo cosmetico) */
 .alert-confirm-btn {
     background: linear-gradient(135deg, #ff7aa2, #ff9bb8) !important;
     border: none !important;
@@ -74,7 +72,7 @@
     box-shadow: 0 6px 16px rgba(255, 122, 162, 0.45) !important;
 }
 
-/* Botón cancelar */
+/* Boton cancelar */
 .alert-cancel-btn {
     background: #f1f1f1 !important;
     color: #555 !important;
@@ -88,7 +86,7 @@
     background: #e7e7e7 !important;
 }
 
-/* Iconos más suaves */
+/* Iconos suaves */
 .alert-icon {
     transform: scale(0.9);
 }
@@ -99,11 +97,11 @@
     background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
 }
-/* Quitar fondo oscuro en toast */
+
+/* Fondo solido en toasts para evitar transparencia */
 .swal2-toast.swal2-top-end,
 .swal2-toast.swal2-top,
 .swal2-toast.swal2-top-start {
-  background: none;
+    background: #ffffff !important;
     backdrop-filter: none !important;
 }
-

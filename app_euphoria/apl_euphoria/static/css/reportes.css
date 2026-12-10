@@ -1,0 +1,130 @@
+/* BOTÓN VOLVER */
+.btn-volver-respaldo {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+.btn-volver-respaldo:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+    color: white;
+}
+
+/* SECCIÓN DE EXPORTACIÓN */
+.export-options {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 20px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+.export-options h5 { font-size: 1.2rem; }
+.export-options h6 { font-size: 1.1rem; text-align: center; }
+
+/* CHECKBOXES */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    padding: 14px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+.checkbox-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+.checkbox-item label {
+    font-size: 1.05rem;
+    cursor: pointer;
+    margin-bottom: 0;
+}
+.checkbox-item label strong { font-size: 1.1rem; }
+.checkbox-item label small { font-size: 0.95rem; }
+
+/* BOTONES DE EXPORTACIÓN */
+.btn-exportar {
+    padding: 15px 35px;
+    font-size: 1.05rem;
+    border-radius: 6px;
+    font-weight: 600;
+    width: 100%;
+}
+.btn-exportar i { font-size: 1.15rem; }
+
+.export-buttons-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    width: 100%;
+}
+.export-buttons-col .d-grid {
+    width: 100%;
+    max-width: 350px;
+}
+
+/* BADGES DE FILTROS */
+.filtro-badge {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background: #e7e3f5;
+    color: #6B4FA3;
+    border-radius: 20px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+.total-registros {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #6B4FA3;
+}
+
+/* FILTROS Y FORMULARIOS */
+.filtros-container {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+.preview-table { margin-top: 20px; }
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .export-buttons-col { margin-top: 25px; }
+    .export-buttons-col .d-grid { max-width: 100%; }
+}
+
+@media (max-width: 768px) {
+    .export-options { padding: 20px; }
+    .export-options h5 { font-size: 1rem; }
+    .export-options h6 { font-size: 1rem; margin-top: 20px; }
+    .export-buttons-col { margin-top: 20px; }
+    .btn-exportar { padding: 12px 20px; font-size: 0.95rem; }
+    .checkbox-group { gap: 8px; }
+    .checkbox-item { padding: 10px; }
+    .checkbox-item label { font-size: 0.95rem; }
+    .checkbox-item label strong { font-size: 0.95rem; }
+    .checkbox-item label small { font-size: 0.85rem; }
+}
+
+/* COLORES ESPECÍFICOS BOTONES */
+.btn-success.btn-exportar { background-color: #28a745; border-color: #28a745; }
+.btn-success.btn-exportar:hover { background-color: #218838; border-color: #1e7e34; }
+
+.btn-danger.btn-exportar { background-color: #dc3545; border-color: #dc3545; }
+.btn-danger.btn-exportar:hover { background-color: #c82333; border-color: #bd2130; }

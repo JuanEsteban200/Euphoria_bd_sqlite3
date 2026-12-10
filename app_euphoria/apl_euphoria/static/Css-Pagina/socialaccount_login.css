@@ -1,11 +1,11 @@
-/* =================== RESET Y FUENTE =================== */
+/* RESET Y FUENTE */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* =================== BODY Y FONDO =================== */
+/* BODY Y FONDO */
 body {
   font-family:
     "Inter",
@@ -21,7 +21,7 @@ body {
   padding: 1rem;
 }
 
-/* =================== CONTENEDOR PRINCIPAL =================== */
+/* CONTENEDOR PRINCIPAL */
 .container {
   width: 100%;
   max-width: 500px;
@@ -29,33 +29,33 @@ body {
   z-index: 10;
 }
 
-/* =================== CARD =================== */
+/* CARD */
 .card {
   width: 100%;
-  position: relative;
   min-height: 400px;
 }
 
-/* =================== CARA DE LA CARD =================== */
+/* CARA DE LA CARD */
 .card-face {
   width: 100%;
   padding: 2.5rem 2rem;
   border-radius: 40px;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   color: #f8f8f8;
 }
 
-/* =================== CONTENIDO DEL FORMULARIO =================== */
+/* CONTENIDO DEL FORMULARIO */
 .form-content {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-/* =================== LOGO =================== */
+/* LOGO */
 .logo {
   display: flex;
   flex-direction: column;
@@ -67,20 +67,20 @@ body {
 
 .logo img {
   width: 80px;
-  height: auto;
 }
 
-/* =================== TÍTULOS =================== */
+/* TITULOS */
 .titulo-login {
   font-size: 1.6rem;
   font-weight: 700;
   background: linear-gradient(135deg, #fff, #f0e7ff);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   margin: 0;
 }
 
-/* =================== TEXTO CENTRAL =================== */
+/* TEXTO CENTRAL */
 .text-center {
   text-align: center;
   color: rgba(255, 255, 255, 0.95);
@@ -94,14 +94,14 @@ body {
   font-weight: 600;
 }
 
-/* =================== FORMULARIO =================== */
+/* FORMULARIO */
 form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-/* =================== BOTÓN PRINCIPAL =================== */
+/* BOTON PRINCIPAL */
 .btn {
   width: 100%;
   padding: 1rem 1.5rem;
@@ -116,7 +116,7 @@ form {
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   text-decoration: none;
   margin-top: 0.5rem;
 }
@@ -130,7 +130,7 @@ form {
   transform: translateY(0);
 }
 
-/* =================== ENLACES =================== */
+/* ENLACES */
 .links {
   text-align: center;
   margin-top: 1rem;
@@ -149,7 +149,7 @@ form {
   text-decoration: underline;
 }
 
-/* =================== RESPONSIVE =================== */
+/* RESPONSIVE */
 
 /* Tablets Landscape (768px - 991px) */
 @media (min-width: 768px) and (max-width: 991px) {
@@ -217,7 +217,6 @@ form {
 /* Mobile (400px - 575px) */
 @media (min-width: 400px) and (max-width: 575px) {
   .container {
-    max-width: 100%;
     padding: 0.5rem;
   }
 
@@ -274,7 +273,6 @@ form {
 /* Small Mobile (< 400px) */
 @media (max-width: 399px) {
   .container {
-    max-width: 100%;
     padding: 0.3rem;
   }
 

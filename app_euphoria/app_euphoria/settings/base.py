@@ -13,7 +13,6 @@ load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-default")
 
-# OJO: en base NO lo fijamos, solo lo leemos por defecto
 DEBUG = os.getenv("DEBUG", "0") == "1"
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "192.168.137.228,127.0.0.1,localhost").split(",")
@@ -22,7 +21,6 @@ ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "192.168.137.228,127.0.0.1,localhost"
 # ============================================================
 # APPS
 # ============================================================
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -75,7 +73,6 @@ SECURE_CONTENT_TYPE_NOSNIFF = True   # Evita MIME sniffing
 # ============================================================
 # MIDDLEWARE
 # ============================================================
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -96,7 +93,6 @@ ROOT_URLCONF = 'app_euphoria.urls'
 # ============================================================
 # TEMPLATES
 # ============================================================
-
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -121,7 +117,6 @@ WSGI_APPLICATION = 'app_euphoria.wsgi.application'
 # ============================================================
 # DATABASE (MySQL)
 # ============================================================
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -139,7 +134,6 @@ DATABASES = {
 # ============================================================
 # PASSWORD VALIDATORS
 # ============================================================
-
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {
@@ -153,7 +147,6 @@ AUTH_PASSWORD_VALIDATORS = [
 # ============================================================
 # I18N
 # ============================================================
-
 LANGUAGE_CODE = 'es'
 TIME_ZONE = 'America/Bogota'
 USE_I18N = True
@@ -162,7 +155,6 @@ USE_TZ = True
 # ============================================================
 # STATIC / MEDIA
 # ============================================================
-
 STATIC_URL = '/static/'
 STATICFILES_DIRS = []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -194,7 +186,6 @@ ADMINS = [
 # ============================================================
 # ALLAUTH
 # ============================================================
-
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 SOCIALACCOUNT_QUERY_EMAIL = True
@@ -210,7 +201,6 @@ SOCIALACCOUNT_PROVIDERS = {
 # ============================================================
 # MENSAJES BOOTSTRAP
 # ============================================================
-
 MESSAGE_TAGS = {
     messages.DEBUG: 'debug',
     messages.INFO: 'info',
@@ -222,13 +212,11 @@ MESSAGE_TAGS = {
 # ============================================================
 # CUSTOM FLAGS
 # ============================================================
-
 CREATE_USERROLE_ON_USER_SAVE = os.getenv("CREATE_USERROLE_ON_USER_SAVE", "1") == "1"
 
 # ============================================================
 # LOGGING
 # ============================================================
-
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

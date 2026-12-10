@@ -1,5 +1,6 @@
-{%load static%}
+{% load static %}
 <link rel="stylesheet" href="{% static 'css/notificaciones.css' %}">
+
 <div
   class="dropdown notification-container"
   id="headerNotifications"
@@ -56,7 +57,7 @@
       </div>
     </div>
 
-    <!-- ✅ Pie del panel con clase notification-footer para modo oscuro -->
+    <!-- Pie del panel -->
     <div class="notification-footer nh-panel-footer">
       <a href="#" id="abrirModalNotif" class="notification-footer-link">
         <i class="fas fa-expand-alt"></i>
@@ -76,24 +77,25 @@
   (function () {
     "use strict";
 
+    // ── 1. REFERENCIAS DEL DOM ──
     var header = document.getElementById("headerNotifications");
     if (!header) return;
 
-    var endpoint = header.dataset.url;
-    var urlMarkRead = header.dataset.urlMarkRead;
+    var endpoint      = header.dataset.url;
+    var urlMarkRead   = header.dataset.urlMarkRead;
     var urlMarkOneTpl = header.dataset.urlMarkOne;
-    var urlDeleteTpl = header.dataset.urlDelete;
-    var urlDeleteRead = header.dataset.urlDeleteRead;
-
-    var badge = document.getElementById("notificationBadge");
-    var list = document.getElementById("notificationList");
-    var markAllBtn = document.getElementById("markAllRead");
-    var subtitle = document.getElementById("nhSubtitle");
-    var btn = document.getElementById("notificationBtn");
-    var dropdown = document.getElementById("notificationDropdown");
+    var urlDeleteTpl  = header.dataset.urlDelete;
+    
+    var badge       = document.getElementById("notificationBadge");
+    var list        = document.getElementById("notificationList");
+    var markAllBtn  = document.getElementById("markAllRead");
+    var subtitle    = document.getElementById("nhSubtitle");
+    var btn         = document.getElementById("notificationBtn");
+    var dropdown    = document.getElementById("notificationDropdown");
 
     var allNotifs = [];
 
+    // ── 2. UTILIDADES ──
     function csrf() {
       var c = document.cookie.split(";").find(function (x) {
         return x.trim().startsWith("csrftoken=");
@@ -110,17 +112,6 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       });
-    }
-
-    function updateBadge() {
-      var unread = allNotifs.filter(function (n) { return !n.read; }).length;
-      if (badge) {
-        badge.textContent = unread > 99 ? "99+" : unread;
-        badge.style.display = unread > 0 ? "flex" : "none";
-      }
-      if (subtitle) {
-        subtitle.textContent = unread > 0 ? unread + " sin leer" : "Todo al día";
-      }
     }
 
     function escHtml(s) {
@@ -140,13 +131,22 @@
 
     function levelClass(level) {
       var map = {
-        info: "level-info",
-        success: "level-success",
-        warning: "level-warning",
-        error: "level-error",
-        danger: "level-danger",
+        info: "level-info", success: "level-success", warning: "level-warning", 
+        error: "level-error", danger: "level-danger"
       };
       return map[level] || "level-primary";
+    }
+
+    // ── 3. LÓGICA DE INTERFAZ ──
+    function updateBadge() {
+      var unread = allNotifs.filter(function (n) { return !n.read; }).length;
+      if (badge) {
+        badge.textContent = unread > 99 ? "99+" : unread;
+        badge.style.display = unread > 0 ? "flex" : "none";
+      }
+      if (subtitle) {
+        subtitle.textContent = unread > 0 ? unread + " sin leer" : "Todo al día";
+      }
     }
 
     function flashFeedback(itemEl, type, msg) {
@@ -184,6 +184,7 @@
       if (readBtn) readBtn.remove();
       var dot = itemEl.querySelector(".nh-unread-dot");
       if (dot) dot.remove();
+      
       var n = allNotifs.find(function (x) { return x.id === id; });
       if (n) n.read = true;
       updateBadge();
@@ -203,6 +204,7 @@
       }
     }
 
+    // ── 4. CONSTRUCCIÓN DE ELEMENTOS ──
     function buildItem(n) {
       var el = document.createElement("a");
       el.className = "nh-item" + (n.read ? "" : " unread");
@@ -221,16 +223,14 @@
         "</div>" +
         (!n.read ? '<div class="nh-unread-dot"></div>' : "") +
         '<div class="nh-item-actions">' +
-          (!n.read
-            ? '<button class="nh-action-btn read-btn" data-action="read" data-id="' + n.id + '" title="Marcar leída"><i class="fas fa-check"></i></button>'
-            : "") +
+          (!n.read ? '<button class="nh-action-btn read-btn" data-action="read" data-id="' + n.id + '" title="Marcar leída"><i class="fas fa-check"></i></button>' : "") +
           '<button class="nh-action-btn del-btn" data-action="delete" data-id="' + n.id + '" title="Eliminar"><i class="fas fa-trash"></i></button>' +
         "</div>" +
         '<div class="nh-item-feedback"></div>';
 
+      // Click en el item (navegación)
       el.addEventListener("click", function (e) {
         if (e.target.closest("[data-action]")) return;
-
         e.preventDefault();
 
         var id = parseInt(el.dataset.id, 10);
@@ -238,25 +238,19 @@
         var targetUrl = buildNotifTargetUrl(el.href, notification);
 
         function navigateToTarget() {
-          if (targetUrl && targetUrl !== "#") {
-            window.location.href = targetUrl;
-          }
+          if (targetUrl && targetUrl !== "#") window.location.href = targetUrl;
         }
 
         if (!notification || !notification.read) {
           if (urlMarkOneTpl) {
             var url = urlMarkOneTpl.replace(/\/0\/?$/, "/" + id + "/");
             postJSON(url)
-              .then(function (data) {
+              .then(function () {
                 if (notification) notification.read = true;
                 markItemRead(el, id);
               })
-              .catch(function (error) {
-                console.error("Error marcando como leída:", error);
-              })
-              .finally(function () {
-                navigateToTarget();
-              });
+              .catch(function (error) { console.error("Error:", error); })
+              .finally(navigateToTarget);
           } else {
             navigateToTarget();
           }
@@ -265,11 +259,12 @@
         }
       });
 
-      // Resto del código para botones de acción...
+      // Botones de acción (Leer / Eliminar)
       el.querySelectorAll("[data-action]").forEach(function (actionBtn) {
         actionBtn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
+          
           var action = actionBtn.dataset.action;
           var id = parseInt(actionBtn.dataset.id, 10);
           actionBtn.disabled = true;
@@ -309,22 +304,25 @@
       return el;
     }
 
+    // ── 5. CARGA Y RENDERIZADO ──
     function renderNotifications(items, unread_count) {
       allNotifs = items || [];
+      
+      // Actualizar badge y subtítulo usando la función centralizada
       if (badge) {
-        var uc = unread_count || 0;
-        badge.textContent = uc > 99 ? "99+" : uc;
-        badge.style.display = uc > 0 ? "flex" : "none";
+        badge.textContent = unread_count > 99 ? "99+" : (unread_count || 0);
+        badge.style.display = unread_count > 0 ? "flex" : "none";
       }
       if (subtitle) {
-        var uc2 = unread_count || 0;
-        subtitle.textContent = uc2 > 0 ? uc2 + " sin leer" : "Todo al día";
+        subtitle.textContent = unread_count > 0 ? unread_count + " sin leer" : "Todo al día";
       }
+
       if (!list) return;
       if (!items || items.length === 0) {
         list.innerHTML = '<div class="nh-state"><i class="fas fa-bell-slash"></i><span>Sin notificaciones</span></div>';
         return;
       }
+      
       list.innerHTML = "";
       items.forEach(function (n) { list.appendChild(buildItem(n)); });
     }
@@ -345,11 +343,13 @@
         });
     }
 
+    // ── 6. EVENTOS GLOBALES ──
     if (markAllBtn) {
       markAllBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         if (!urlMarkRead) return;
+        
         markAllBtn.disabled = true;
         postJSON(urlMarkRead)
           .then(function () {
@@ -366,6 +366,7 @@
       });
     }
 
+    // Manejo del dropdown (Bootstrap o fallback manual)
     if (btn && dropdown) {
       btn.addEventListener("click", function () {
         if (typeof bootstrap !== "undefined" && bootstrap.Dropdown) return;
@@ -374,12 +375,10 @@
       document.addEventListener("click", function (e) {
         if (!header.contains(e.target)) dropdown.classList.remove("show");
       });
+      btn.addEventListener("click", fetchNotifications);
     }
 
-    if (btn) {
-      btn.addEventListener("click", function () { fetchNotifications(); });
-    }
-
+    // ── 7. INICIALIZACIÓN ──
     fetchNotifications();
     setInterval(fetchNotifications, 60000);
   })();
@@ -390,7 +389,8 @@
     var modalUrl = "{% url 'apl_euphoria:notifications_modal' %}";
 
     function loadAndOpenModal() {
-      if (document.getElementById("miModalnotifi")) {
+      var existingModal = document.getElementById("miModalnotifi");
+      if (existingModal) {
         if (typeof window.openNotifModal === "function") window.openNotifModal();
         return;
       }
@@ -410,6 +410,8 @@
         .then(function (r) { return r.text(); })
         .then(function (html) {
           contenedor.innerHTML = html;
+          
+          // Re-ejecutar scripts del modal inyectado
           Array.from(contenedor.querySelectorAll("script")).forEach(function (old) {
             var s = document.createElement("script");
             if (old.src) { s.src = old.src; }
@@ -417,6 +419,7 @@
             document.body.appendChild(s);
             old.remove();
           });
+
           setTimeout(function () {
             if (typeof window.openNotifModal === "function") window.openNotifModal();
           }, 60);

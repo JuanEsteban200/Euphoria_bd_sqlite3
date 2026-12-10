@@ -12,7 +12,7 @@ from apl_euphoria.validators import (
 )
 
 class ProveedorForm(forms.ModelForm):
-    # ✅ Campo múltiple para categorías
+    # Campo multiple para categorias
     productos_servicios = forms.ModelMultipleChoiceField(
         queryset=CategoriaProducto.objects.all().order_by('nombre'),
         widget=autocomplete.ModelSelect2Multiple(
@@ -96,7 +96,6 @@ class ProveedorForm(forms.ModelForm):
         direccion = self.cleaned_data.get('direccion', '').strip()
         if not direccion:
             raise forms.ValidationError("El campo Dirección es obligatorio.")
-        validate_sin_especiales(direccion)
         return direccion
 
     def clean_telefono(self):

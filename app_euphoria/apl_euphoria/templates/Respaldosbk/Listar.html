@@ -32,7 +32,7 @@
         <div class="card-body bg-light py-3">
             <form method="get" class="row g-3 align-items-center" id="filtro-form">
                 <!-- Filtro por Estado -->
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small text-muted mb-1">Estado</label>
                     <select name="estado" class="form-select auto-submit">
                         <option value="">Todos los estados</option>
@@ -76,11 +76,11 @@
                 </div>
 
                 <!-- Botón Limpiar -->
-                <div class="col-md-1">
+                <div class="col-md-2">
                     <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
                     <a href="{% url 'apl_euphoria:respaldo_lista' %}" class="btn btn-secondary w-100"
                        style="background-color: #6c757d; border-color: #6c757d;">
-                        <i class="fas fa-brush fa-rotate-180 me-1"></i>Limpiar
+                        <i class="fas fa-brush fa-rotate-180 me-2"></i>Limpiar
                     </a>
                 </div>
             </form>
@@ -179,7 +179,7 @@
 
             <!-- Tabla de respaldos -->
             <div class="table-responsive">
-                <table id="tabla-respaldos" class="table table-bordered table-striped dt-responsive nowrap"
+                <table id="tabla-respaldos" class="table table-border table-striped dt-responsive nowrap"
                        style="width:100%">
                     <thead>
                     <tr>

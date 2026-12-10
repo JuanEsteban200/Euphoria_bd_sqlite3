@@ -106,13 +106,14 @@ def verify_image_token(token):
         return None
 
 
-def get_secure_image_url(image_field, request=None):
+def get_secure_image_url(image_field, request=None, expiry_hours=24):
     """
     Obtiene una URL segura para acceder a una imagen.
 
     Args:
         image_field: Campo ImageField del modelo
         request: Objeto request (opcional, para construir URL absoluta)
+        expiry_hours: Tiempo de validez del token de imagen en horas
 
     Returns:
         str: URL segura para acceder a la imagen
@@ -122,11 +123,11 @@ def get_secure_image_url(image_field, request=None):
         return None
 
     # Generar token para la imagen
-    token = generate_image_token(image_field.name)
+    token = generate_image_token(image_field.name, expiry_hours=expiry_hours)
 
     # Construir la URL
     from django.urls import reverse
-    url = reverse('apl_euphoria:secure_image', kwargs={'token': token})
+    url = reverse('secure_image', kwargs={'token': token})
 
     # Si se proporciona request, construir URL absoluta
     if request:

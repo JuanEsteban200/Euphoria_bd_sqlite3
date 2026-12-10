@@ -1,11 +1,7 @@
-/* ========================================
-   SISTEMA DE ALERTAS CON SWEETALERT2
-   Sistema reutilizable para todo el proyecto
-   ======================================== */
+/* SISTEMA DE ALERTAS CON SWEETALERT2
+   Sistema reutilizable para todo el proyecto */
 
-/**
- * Configuración base para todas las alertas
- */
+/* Configuración base compartida */
 const baseConfig = {
     background: '#fff',
     color: '#333',
@@ -22,46 +18,64 @@ const baseConfig = {
     buttonsStyling: false
 };
 
-/**
- * Alerta simple con auto-cierre
- * @param {string} message - Mensaje a mostrar
- * @param {string} tag - Tipo: 'success', 'error', 'warning', 'info'
- * @param {number} timer - Tiempo en ms (default: 3000)
- */
-function showAlert(message, tag = 'success', timer = 3000) {
-    const iconType = {
-        'error': 'error',
-        'warning': 'warning',
-        'info': 'info',
-        'success': 'success'
-    }[tag] || 'success';
+/* Helper para crear alertas con botones (Confirmar/Cancelar) */
+const alertaConBotones = (title, text, icon = 'question', confirmText = 'Aceptar', confirmClass = '') => {
+    return Swal.fire({
+        ...baseConfig,
+        title,
+        text,
+        icon,
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        customClass: {
+            ...baseConfig.customClass,
+            confirmButton: `alert-confirm-btn ${confirmClass}`.trim()
+        }
+    });
+};
 
+/* Helper para alertas con inputs */
+const alertaConInput = (title, inputType, placeholder = '', options = '') => {
+    return Swal.fire({
+        ...baseConfig,
+        title,
+        input: inputType,
+        inputValue: options,
+        inputPlaceholder: placeholder,
+        inputOptions: options,
+        showCancelButton: true,
+        confirmButtonText: 'Aceptar',
+        cancelButtonText: 'Cancelar',
+        inputValidator: (value) => !value && 'Este campo es obligatorio'
+    });
+};
+
+/* ================= FUNCIONES PRINCIPALES ================= */
+
+/** Alerta simple con auto-cierre (tag: success, error, warning, info) */
+function showAlert(message, tag = 'success', timer = 3000) {
+    const iconType = ['error', 'warning', 'info', 'success'].includes(tag) ? tag : 'success';
+    
     Swal.fire({
         ...baseConfig,
         icon: iconType,
         title: message,
         showConfirmButton: false,
-        timer: timer,
+        timer,
         timerProgressBar: true,
-        customClass: {
-            ...baseConfig.customClass,
-            popup: `alert-popup alert-${tag}`
-        }
+        customClass: { ...baseConfig.customClass, popup: `alert-popup alert-${tag}` }
     });
 }
 
-/**
- * Toast notification (esquina superior derecha)
- * @param {string} message - Mensaje a mostrar
- * @param {string} type - Tipo: 'success', 'error', 'warning', 'info'
- * @param {number} timer - Tiempo en ms (default: 3000)
- */
+/** Toast notification (esquina superior derecha) */
 function showToast(message, type = 'success', timer = 3000) {
     const Toast = Swal.mixin({
         toast: true,
         position: 'top-end',
         showConfirmButton: false,
-        timer: timer,
+        timer,
         timerProgressBar: true,
         didOpen: (toast) => {
             toast.addEventListener('mouseenter', Swal.stopTimer);
@@ -69,175 +83,64 @@ function showToast(message, type = 'success', timer = 3000) {
         }
     });
 
-    Toast.fire({
-        icon: type,
-        title: message
-    });
+    Toast.fire({ icon: type, title: message });
 }
 
-/**
- * Alerta de confirmación con botones SI/NO
- * @param {string} title - Título de la alerta
- * @param {string} text - Texto descriptivo
- * @param {string} confirmText - Texto del botón confirmar (default: 'Sí, continuar')
- * @param {string} cancelText - Texto del botón cancelar (default: 'Cancelar')
- * @returns {Promise<boolean>} - true si confirma, false si cancela
- */
-async function showConfirm(title, text, confirmText = 'Sí, continuar', cancelText = 'Cancelar') {
-    const result = await Swal.fire({
-        ...baseConfig,
-        title: title,
-        text: text,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: confirmText,
-        cancelButtonText: cancelText,
-        reverseButtons: true
-    });
-
+/** Alerta de confirmación (retorna true/false) */
+async function showConfirm(title, text, confirmText = 'Sí, continuar') {
+    const result = await alertaConBotones(title, text, 'question', confirmText);
     return result.isConfirmed;
 }
 
-/**
- * Alerta de confirmación para acciones destructivas (eliminar, etc.)
- * @param {string} title - Título (default: '¿Estás seguro?')
- * @param {string} text - Texto descriptivo
- * @param {string} confirmText - Texto del botón (default: 'Sí, eliminar')
- * @returns {Promise<boolean>}
- */
+/** Alerta para acciones destructivas (retorna true/false) */
 async function showDeleteConfirm(title = '¿Estás seguro?', text = 'Esta acción no se puede deshacer', confirmText = 'Sí, eliminar') {
-    const result = await Swal.fire({
-        ...baseConfig,
-        title: title,
-        text: text,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: confirmText,
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        customClass: {
-            ...baseConfig.customClass,
-            confirmButton: 'alert-confirm-btn btn-danger'
-        }
-    });
-
+    const result = await alertaConBotones(title, text, 'warning', confirmText, 'btn-danger');
     return result.isConfirmed;
 }
 
-/**
- * Alerta con input de texto
- * @param {string} title - Título de la alerta
- * @param {string} placeholder - Placeholder del input
- * @param {string} inputValue - Valor inicial del input
- * @returns {Promise<string|null>} - Valor ingresado o null si cancela
- */
+/** Alerta con Input de Texto */
 async function showInputAlert(title, placeholder = '', inputValue = '') {
-    const result = await Swal.fire({
-        ...baseConfig,
-        title: title,
-        input: 'text',
-        inputValue: inputValue,
-        inputPlaceholder: placeholder,
-        showCancelButton: true,
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
-        inputValidator: (value) => {
-            if (!value) {
-                return 'Este campo es obligatorio';
-            }
-        }
-    });
-
+    const result = await alertaConInput(title, 'text', placeholder, inputValue);
     return result.isConfirmed ? result.value : null;
 }
 
-/**
- * Alerta con textarea
- * @param {string} title - Título de la alerta
- * @param {string} placeholder - Placeholder del textarea
- * @returns {Promise<string|null>}
- */
+/** Alerta con Textarea */
 async function showTextareaAlert(title, placeholder = '') {
-    const result = await Swal.fire({
-        ...baseConfig,
-        title: title,
-        input: 'textarea',
-        inputPlaceholder: placeholder,
-        showCancelButton: true,
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
-        inputValidator: (value) => {
-            if (!value) {
-                return 'Este campo es obligatorio';
-            }
-        }
-    });
-
+    const result = await alertaConInput(title, 'textarea', placeholder);
     return result.isConfirmed ? result.value : null;
 }
 
-/**
- * Alerta con select/dropdown
- * @param {string} title - Título de la alerta
- * @param {Object} options - Objeto con opciones {value: 'label'}
- * @returns {Promise<string|null>}
- */
+/** Alerta con Select/Dropdown */
 async function showSelectAlert(title, options) {
-    const result = await Swal.fire({
-        ...baseConfig,
-        title: title,
-        input: 'select',
-        inputOptions: options,
-        showCancelButton: true,
-        confirmButtonText: 'Aceptar',
-        cancelButtonText: 'Cancelar',
-        inputValidator: (value) => {
-            if (!value) {
-                return 'Debes seleccionar una opción';
-            }
-        }
-    });
-
+    const result = await alertaConInput(title, 'select', '', options);
     return result.isConfirmed ? result.value : null;
 }
 
-/**
- * Alerta de carga/loading
- * @param {string} title - Título (default: 'Procesando...')
- * @param {string} text - Texto descriptivo
- */
+/** Alerta de carga/loading */
 function showLoading(title = 'Procesando...', text = 'Por favor espera') {
     Swal.fire({
         ...baseConfig,
-        title: title,
-        text: text,
+        title,
+        text,
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
-        didOpen: () => {
-            Swal.showLoading();
-        }
+        didOpen: () => Swal.showLoading()
     });
 }
 
-/**
- * Cerrar la alerta de loading
- */
+/** Cerrar la alerta de loading */
 function closeLoading() {
     Swal.close();
 }
 
-/**
- * Alerta de éxito con animación
- * @param {string} title - Título
- * @param {string} text - Texto descriptivo
- */
+/** Alerta de éxito con animación (auto-cierre en 5s) */
 function showSuccess(title, text = '') {
     Swal.fire({
         ...baseConfig,
         icon: 'success',
-        title: title,
-        text: text,
+        title,
+        text,
         showConfirmButton: true,
         confirmButtonText: 'Aceptar',
         timer: 5000,
@@ -245,83 +148,53 @@ function showSuccess(title, text = '') {
     });
 }
 
-/**
- * Alerta de error
- * @param {string} title - Título
- * @param {string} text - Texto descriptivo del error
- */
+/** Alerta de error */
 function showError(title, text = '') {
     Swal.fire({
         ...baseConfig,
         icon: 'error',
-        title: title,
-        text: text,
+        title,
+        text,
         showConfirmButton: true,
         confirmButtonText: 'Entendido'
     });
 }
 
-/**
- * Alerta personalizada con HTML
- * @param {string} title - Título
- * @param {string} html - Contenido HTML
- * @param {string} icon - Tipo de icono (opcional)
- */
+/** Alerta personalizada con HTML */
 function showCustomAlert(title, html, icon = null) {
-    const config = {
+    Swal.fire({
         ...baseConfig,
-        title: title,
-        html: html,
+        title,
+        html,
+        icon,
         showConfirmButton: true,
         confirmButtonText: 'Aceptar'
-    };
-
-    if (icon) {
-        config.icon = icon;
-    }
-
-    Swal.fire(config);
+    });
 }
 
-/**
- * Procesar mensajes de Django (para integración con messages framework)
- */
+/** Procesar mensajes de Django (messages framework) */
 function processDjangoMessages() {
-    const messageContainer = document.querySelector('.django-messages');
-    if (!messageContainer) return;
+    const container = document.querySelector('.django-messages');
+    if (!container) return;
 
-    const messages = messageContainer.querySelectorAll('.message');
-    messages.forEach(msg => {
+    container.querySelectorAll('.message').forEach(msg => {
         const tag = msg.getAttribute('data-tag') || 'info';
         const text = msg.textContent.trim();
-
-        if (text) {
-            showAlert(text, tag);
-        }
+        if (text) showAlert(text, tag);
     });
 
-    // Ocultar el contenedor de mensajes
-    messageContainer.style.display = 'none';
+    container.style.display = 'none';
 }
 
 // Auto-procesar mensajes de Django al cargar la página
 document.addEventListener('DOMContentLoaded', processDjangoMessages);
 
-// Exportar funciones si se usa módulos ES6
+// Exportar funciones (si se usa como módulo ES6)
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-        showAlert,
-        showToast,
-        showConfirm,
-        showDeleteConfirm,
-        showInputAlert,
-        showTextareaAlert,
-        showSelectAlert,
-        showLoading,
-        closeLoading,
-        showSuccess,
-        showError,
-        showCustomAlert,
-        processDjangoMessages
+        showAlert, showToast, showConfirm, showDeleteConfirm,
+        showInputAlert, showTextareaAlert, showSelectAlert,
+        showLoading, closeLoading, showSuccess, showError,
+        showCustomAlert, processDjangoMessages
     };
 }

@@ -176,24 +176,6 @@ $(document).ready(function () {
         }
     });
 
-    // Confirmaciones con SweetAlert2 para editar
-    $(document).on('click', '.btn-editar', function(e) {
-      e.preventDefault();
-      var url = $(this).data('url');
-      Swal.fire({
-        title: 'Editar categoria',
-        text: '¿Deseas editar esta categoria?',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, editar',
-        cancelButtonText: 'Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = url;
-        }
-      });
-    });
-
     // Confirmación para cambiar estado (activar/desactivar)
     $(document).on('click', '.btn-toggle-estado', function(e) {
       e.preventDefault();

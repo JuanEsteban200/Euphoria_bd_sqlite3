@@ -319,7 +319,6 @@ def detalle_pago(request, pago_id):
         'titulo': f'Detalle del Pago #{pago.id_pago}'
     })
 
-
 # Vista para mostrar historial de pagos de una venta
 @login_required
 def lista_pagos(request, venta_id=None):

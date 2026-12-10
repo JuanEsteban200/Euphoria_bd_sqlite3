@@ -1,7 +1,5 @@
-"""
-Sistema de Historial de Restauraciones en JSON
-NO usa la base de datos para evitar conflictos con el proceso de restauración
-"""
+"""Sistema de Historial de Restauraciones en JSON
+NO usa la base de datos para evitar conflictos con el proceso de restauracion"""
 import json
 import os
 from datetime import datetime

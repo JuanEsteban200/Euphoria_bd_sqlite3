@@ -8,9 +8,9 @@
   <div class="card-header d-flex justify-content-between align-items-center">
     <h3 class="card-title mb-0">Lista - PETICION QUEJA O RECLAMO</h3>
       {% if perms.apl_euphoria.add_pqr %}
-    <a href="{% url 'apl_euphoria:pqr_crear' %}" class="btn btn-primary btn-sm">
+    <!--<a href="{% url 'apl_euphoria:pqr_crear' %}" class="btn btn-primary btn-sm">
       <i class="fas fa-plus me-1"></i> Agregar peticion queja o reclamo
-    </a>
+    </a>-->
       {% endif %}
   </div>
   <div class="card-body">
@@ -127,43 +127,6 @@ $(document).ready(function () {
         language: {
             url: '../../static/json/es-ES.json',
         }
-    });
-
-    // Confirmaciones con SweetAlert2
-    $(document).on('click', '.btn-editar', function(e) {
-        e.preventDefault();
-        var url = $(this).data('url');
-        Swal.fire({
-            title: 'Editar PQR',
-            text: '¿Deseas editar este PQR?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, editar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = url;
-            }
-        });
-    });
-
-    $(document).on('click', '.btn-eliminar', function(e) {
-        e.preventDefault();
-        var url = $(this).data('url');
-        Swal.fire({
-            title: 'Eliminar PQR',
-            text: '¿Estás seguro de eliminar este PQR?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = url;
-            }
-        });
     });
     
     // Script para resaltar elementos desde notificaciones

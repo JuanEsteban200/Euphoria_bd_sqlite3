@@ -79,12 +79,6 @@ class VendedorForm(forms.ModelForm):
             validate_telefono(telefono)
         return telefono
 
-    def clean_direccion(self):
-        direccion = self.cleaned_data.get('direccion')
-        if direccion:
-            validate_sin_especiales(direccion)
-        return direccion
-
     def clean_username(self):
         username = self.cleaned_data.get('username')
         vendedor = getattr(self.instance, 'user', None)

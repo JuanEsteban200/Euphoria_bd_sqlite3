@@ -26,10 +26,9 @@ from .tools_db import (
     top_clientes_por_compras, productos_mas_vendidos, pedidos_presencial_vs_web,
 )
 
-# ─────────────────────────────────────────────────────────────────────────────
+# ───────────────────────────────────────────────────────────
 # MENSAJES LOCALES — sin ninguna API externa
-# ─────────────────────────────────────────────────────────────────────────────
-
+# ───────────────────────────────────────────────────────────
 _FUERA_ALCANCE = (
     "🚫 Esa pregunta no corresponde al sistema Euphoria.\n\n"
     "Solo puedo responder sobre datos internos del negocio:\n"
@@ -141,10 +140,9 @@ def obtener_respuesta_ia(pregunta: str) -> str:
     return _NO_RECONOCIDA
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# ──────────────────────────────────────────────────
 # INTENTS BLOQUEADOS PARA EL ROL VENDEDOR
-# ─────────────────────────────────────────────────────────────────────────────
-
+# ──────────────────────────────────────────────────
 _INTENTS_BLOQUEADOS_VENDEDOR = {
     "contar_vendedores",
     "listar_vendedores",
@@ -175,7 +173,7 @@ def obtener_respuesta_ia_vendedor(pregunta: str) -> str:
 
     # Consulta interna reconocida
     if decision.route == "db":
-        # ── Bloqueo de intents de vendedores ──────────────────────────────
+        # ───────── Bloqueo de intents de vendedores ───────────
         if decision.intent in _INTENTS_BLOQUEADOS_VENDEDOR:
             return _MSG_BLOQUEADO_VENDEDOR
 
@@ -189,4 +187,3 @@ def obtener_respuesta_ia_vendedor(pregunta: str) -> str:
         return _NO_RECONOCIDA
 
     return _NO_RECONOCIDA
-

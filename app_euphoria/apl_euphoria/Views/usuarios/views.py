@@ -42,7 +42,7 @@ class UserListView(ListView):
     def get_queryset(self):
         queryset = User.objects.select_related('userrole').all()
 
-        # --- FILTRO DE BÚSQUEDA GENERAL ---
+        # --- FILTRO DE BUSQUEDA GENERAL ---
         q = self.request.GET.get('q', '').strip()
         if q:
             queryset = queryset.filter(

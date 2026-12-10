@@ -6,30 +6,58 @@
     <link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
     <style>
-      /* Ojo (modo encerrado con input-group) */
-      .pw-toggle{
-        border:0;
-        background:transparent;
-        padding:0 .25rem;
-        cursor:pointer;
-        line-height:1;
+      /* Contenedor relativo para posicionar el ojo dentro del input */
+      .password-wrapper {
+        position: relative;
+        width: 100%;
       }
-      .pw-addon{ user-select:none; }
+
+      /* El input ocupara todo el ancho y le daremos espaciopara que el texto no choque con el ojo */
+      .password-wrapper input.form-control {
+        padding-right: 45px; /* Espacio para el icono */
+      }
+
+      /* Estilo del boton del ojo */
+      .pw-toggle {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        color: #6c757d;
+        font-size: 1.2rem;
+        z-index: 10;
+        transition: color 0.2s;
+      }
+
+      .pw-toggle:hover {
+        color: #4c0a75;
+      }
+
+      .pw-toggle:focus {
+        outline: none;
+      }
     </style>
 
     <div class="form-container">
-        <h2> Crear nuevo Administrador</h2>
+  <h2> Crear nuevo Administrador</h2>
 
-
+  <div class="card mb-9">
+    <div class="card-body">
+      <div class="d-flex gap-3 flex-wrap">
         {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-                </div>
-            {% endfor %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+          {% endfor %}
         {% endif %}
-        <form method="post"  class="row" id="clienteForm" novalidate>
+
+        <form method="post" class="row" id="clienteForm" novalidate>
             {% csrf_token %}
             {{ form.non_field_errors }}
             {% for field in form %}
@@ -37,11 +65,12 @@
                 <label for="{{ field.id_for_label }}" class="form-label"><strong>{{ field.label }}</strong></label>
 
                 {% if field.field.widget.input_type == "password" %}
-                  <div class="input-group">
+                  <!-- CONTENEDOR RELATIVO PARA EL INPUT Y EL OJO -->
+                  <div class="password-wrapper">
                     {{ field|add_class:'form-control' }}
-                    <span class="input-group-text pw-addon">
-                      <button type="button" class="pw-toggle" data-target="#{{ field.id_for_label }}" aria-label="Mostrar u ocultar contraseña">👁</button>
-                    </span>
+                    <button type="button" class="pw-toggle" data-target="#{{ field.id_for_label }}" aria-label="Mostrar u ocultar contraseña">
+                      <i class="fas fa-eye"></i>
+                    </button>
                   </div>
                 {% else %}
                   {{ field|add_class:'form-control' }}
@@ -55,7 +84,7 @@
             <div class="botones-container mt-3 d-flex gap-2">
                 <button type="submit" class="btn btn-primary btn-agregar"><i class="fas fa-save"></i> Guardar</button>
                 <a href="{% url 'apl_euphoria:lista_administrador' %}" class="btn btn-secondary"><i
-                        class="fas fa-times"></i> Cancelar</a>
+                class="fas fa-times"></i> Cancelar</a>
             </div>
         </form>
     </div>
@@ -67,7 +96,18 @@
             const sel = btn.getAttribute('data-target');
             const input = sel ? document.querySelector(sel) : null;
             if (!input) return;
-            input.type = (input.type === 'password') ? 'text' : 'password';
+
+            // Lógica para cambiar el tipo de input y el icono
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+              input.type = 'text';
+              icon.classList.remove('fa-eye');
+              icon.classList.add('fa-eye-slash');
+            } else {
+              input.type = 'password';
+              icon.classList.remove('fa-eye-slash');
+              icon.classList.add('fa-eye');
+            }
           });
         });
       });
@@ -102,5 +142,4 @@
         });
       });
     </script>
-
 {% endblock %}

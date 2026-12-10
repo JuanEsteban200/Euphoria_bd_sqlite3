@@ -1,6 +1,6 @@
-/* ===================== SIDEBAR (responsive, mobile-first safe) ===================== */
+/* SIDEBAR */
 
-/* Variables por defec                            to (pueden ser sobrescritas en otros CSS) */
+/* Variables por defecto*/
 :root {
 	--navbar-height: 60px;
 	--sidebar-width: 280px;
@@ -8,12 +8,8 @@
 	--sidebar-bg: #ffffff;
 }
 
-/* Nota: evitamos aplicar reglas base globales aquí para no sobreescribir
-   estilos de `customs.css` que controlan la apariencia en escritorio.
-   Solo definimos reglas móviles dentro del @media más abajo. */
 
-/* Mobile: asegurar que el sidebar se coloque desde el TOP y cubra la pantalla
-   cuando se abre. No usamos overlay/backdrop — el sidebar aparece por encima. */
+/* Mobile: asegurar que el sidebar se coloque desde el TOP y cubra la pantalla*/
 @media (max-width: 767px) {
 	.sidebar {
 		transform: translateX(-100%);
@@ -82,5 +78,4 @@
 	border-right-color: #2a2a4e;
 }
 
-/* Fin de sidebar.css */
 

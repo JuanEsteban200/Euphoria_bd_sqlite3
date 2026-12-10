@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-krr1%%)cu2a$gfkcds4y8)qo0_j9%lkvfxqzc6uf)4!=p8+!f^'
 
 
-DEBUG = True  # ✅ Modo seguro - protege rutas
+DEBUG = True  #  protege rutas
 
 ALLOWED_HOSTS = ['tu_dominio.com', '127.0.0.1', 'localhost', '*']
 

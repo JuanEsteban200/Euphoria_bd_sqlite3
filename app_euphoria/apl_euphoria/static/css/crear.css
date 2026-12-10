@@ -1,7 +1,6 @@
 .form-container {
   max-width: 500px;
   margin: 40px auto;
- 
   padding: 30px;
   border-radius: 12px;
   box-shadow: 0 0 15px rgba(0,0,0,0.1);
@@ -30,8 +29,8 @@
 }
 
 .btn-primary, .btn-secondary {
-text-decoration: none;
-  margin-top: 0 !important; /* eliminamos margin-top */
+  text-decoration: none;
+  margin-top: 0 !important;
   padding: 10px 15px;
   border: none;
   border-radius: 6px;
@@ -48,11 +47,10 @@ text-decoration: none;
 
 .btn-primary i,
 .btn-secondary i {
-  margin-right: 6px; /* espacio entre icono y texto */
+  margin-right: 6px;
 }
 
-
-/* Botón Agregar (manteniendo tus estilos) */
+/* Boton Agregar */
 .btn-primary {
   background-color: #007bff;
   color: white;
@@ -62,41 +60,35 @@ text-decoration: none;
   background-color: #0056b3;
 }
 
-/* Estilo mejorado para botón Cancelar */
+/* Boton Cancela */
 .btn-secondary {
   background-color: #6c757d;
   color: white;
-  
 }
 
 .btn-secondary:hover {
-  background-color: #5a6268; /* Efecto hover consistente */
+  background-color: #5a6268;
 }
 
-/* Nuevo contenedor para agrupar botones */
-.botones-accion {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 10px;
-  margin-top: 30px;
-  flex-wrap: wrap; /* Para responsive */
-}
-.btn-secondary:hover {
-  background-color: #b52621;
-}
-
-/* Contenedor para alinear botones */
+/* Contenedores de botones */
+.botones-accion,
 .botones-container {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  gap: 16px;
   margin-top: 30px;
   flex-wrap: wrap;
 }
 
-/* Modal de éxito (tus estilos existentes) */
+.botones-accion {
+  gap: 10px;
+}
+
+.botones-container {
+  gap: 16px;
+}
+
+/* Modal de exito */
 .modal {
   display: none;
   position: fixed;

@@ -1,42 +1,33 @@
 # apl_euphoria/views_export.py
+from datetime import datetime, timedelta
+from decimal import Decimal
+import io
 
-import logging
 from django.http import HttpResponse
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side  # FALTANTE
-from openpyxl.utils import get_column_letter  # FALTANTE
+from django.utils import timezone
+from django.db.models import Q, Sum, Count, F
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
 
-# ReportLab imports
-from reportlab.pdfgen import canvas
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment
+from openpyxl.utils import get_column_letter
+
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT  
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak  # FALTANTE
+from reportlab.lib.enums import TA_CENTER
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 
-# Django imports
-from django.utils import timezone
-from django.db.models import Q, Sum, Count, F, DecimalField  
-from django.db.models.functions import TruncDate  
-
-# Modelos
 from apl_euphoria.models import (
-    Producto, CategoriaProducto, MarcaCosmetico, Promocion, Compra, 
-    Proveedor, Cliente, Administrador, Vendedor, Venta, Pedido, PagoNuevo,User,Factura,
-    MetodoPago, ConfirmacionPago, EstadoPago, EstadoVentaPago  
+    Producto, CategoriaProducto, MarcaCosmetico, Promocion, Compra,
+    Proveedor, Cliente, Administrador, Vendedor, Venta, Pedido,
+    PagoNuevo, User, Factura
 )
 
-# Otros imports
-from datetime import datetime
-import locale
-from decimal import Decimal
-import uuid
-import json
-import io 
-# User viene de Django, no de apl_euphoria.models
-
-# ====================== FUNCIÓN AUXILIAR PARA FECHAS EN ESPAÑOL ======================
+# ====================== FUNCION AUXILIAR PARA FECHAS EN ESPAÑOL ======================
 def obtener_fecha_spanish_colombia():
     """Obtiene fecha actual en español con zona horaria de Colombia"""
     from django.utils import timezone
@@ -1127,8 +1118,6 @@ def exportar_ventas_excel(request):
 
 
 # ====================== EXCEL PEDIDOS ======================
-from datetime import datetime, timedelta
-from decimal import Decimal
 
 def exportar_pedidos_excel(request):
     wb = Workbook()
@@ -3258,18 +3247,7 @@ def exportar_usuarios_pdf(request):
 
 # ====================== PDF VENTAS ======================
 # En tu archivo views_export.py
-from django.http import HttpResponse
-from django.template.loader import render_to_string
-from reportlab.pdfgen import canvas
-from io import BytesIO
-from django.contrib.auth.decorators import login_required
-from apl_euphoria.models import Venta
-from django.db.models import Q
-from datetime import datetime
-from django.utils import timezone
-import logging
 
-logger = logging.getLogger(__name__)
 
 # ========== VENTAS PDF - MISMOS ESTILOS QUE PAGOS ==========
 @login_required
@@ -4090,25 +4068,11 @@ def exportar_pedidos_pdf(request):
     return response
 
 # ====================== PDF PAGOS ======================
-import io
 import traceback
-from datetime import datetime
-from decimal import Decimal
-from django.http import HttpResponse
-from django.db.models import Q
-from django.shortcuts import render, get_object_or_404
-from django.views.decorators.csrf import csrf_exempt
 
 # ReportLab
-from reportlab.lib.pagesizes import landscape, A4
-from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib.enums import TA_CENTER
 
 # Importar modelo
-from apl_euphoria.models import PagoNuevo
 
 # ========== VISTA DETALLE PAGO ==========
 def detalle_pago(request, pago_id):

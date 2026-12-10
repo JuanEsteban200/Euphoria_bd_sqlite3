@@ -86,7 +86,6 @@ username
 
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
 <script>
 $(document).ready(function () {
@@ -185,25 +184,6 @@ $(document).ready(function () {
         }
     });
 
-    // Confirmaciones con SweetAlert2 para editar
-$(document).on('click', '.btn-editar', function(e) {
-  e.preventDefault();
-  const url = $(this).data('url');
-  Swal.fire({
-    title: 'Editar Administrador',
-    text: '¿Deseas editar este Administrador?',
-    icon: 'question',
-    showCancelButton: true,
-    confirmButtonText: 'Sí, editar',
-    cancelButtonText: 'Cancelar'
-  }).then((result) => {
-    if (result.isConfirmed) {
-      window.location.href = url;
-    }
-  });
-});
-
-
     // Mostrar mensajes
     {% if messages %}
       {% for message in messages %}
@@ -219,6 +199,4 @@ $(document).on('click', '.btn-editar', function(e) {
 
 </script>
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
-
-
 {% endblock %}

@@ -1,9 +1,7 @@
-"""
-Utilidades para la gestión de permisos y grupos según roles de usuario.
+"""Utilidades para la gestion de permisos y grupos segun roles de usuario.
 
-Este módulo proporciona funciones para asignar automáticamente grupos de permisos
-a los usuarios según su rol (ADMIN, VENDEDOR, CLIENTE, PROVEEDOR).
-"""
+Este modulo proporciona funciones para asignar automáticamente grupos de permisos
+a los usuarios según su rol (ADMIN, VENDEDOR, CLIENTE, PROVEEDOR)."""
 from django.contrib.auth.models import Group, User
 from typing import Optional
 import logging

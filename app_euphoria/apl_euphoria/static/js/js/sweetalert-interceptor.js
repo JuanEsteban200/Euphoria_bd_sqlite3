@@ -1,17 +1,10 @@
-/* ========================================
-   INTERCEPTOR GLOBAL DE SWEETALERT2
+/* INTERCEPTOR GLOBAL DE SWEETALERT2
    Aplica automáticamente estilos personalizados
-   a TODAS las alertas Swal.fire()
-   ======================================== */
+   a TODAS las alertas Swal.fire() */
 
 // Guardar la función original de Swal.fire
 const SwalOriginal = Swal.fire;
 
-/**
- * Wrapper que intercepta TODOS los Swal.fire()
- * y aplica automáticamente los estilos personalizados
- * si no tienen customClass definido
- */
 Swal.fire = function(...args) {
     let config = args[0];
 

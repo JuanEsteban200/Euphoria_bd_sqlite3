@@ -1,0 +1,77 @@
+{% load static %}
+
+<button class="btn-manual-flotante"
+        type="button"
+        title="Manual de usuario"
+        aria-label="Abrir manual de usuario"
+        aria-controls="manualUsuarioModal"
+        aria-expanded="false"
+        data-manual-open>
+    <i class="fas fa-question-circle" aria-hidden="true"></i>
+</button>
+
+<div class="manual-cliente-modal" id="manualUsuarioModal" hidden>
+    <section class="manual-cliente-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="manualUsuarioLabel">
+        <header class="manual-cliente-header">
+            <h2 id="manualUsuarioLabel">
+                <i class="fas fa-book" aria-hidden="true"></i>
+                Manual de Usuario
+            </h2>
+            <button type="button" class="manual-cliente-close" data-manual-close
+                    aria-label="Cerrar manual">&times;</button>
+        </header>
+
+        <div class="manual-cliente-body">
+            <iframe src="{% static 'manual/Manual_Euphoria_Usuario.pdf' %}"
+                    title="Manual de usuario del cliente"
+                    loading="lazy"></iframe>
+        </div>
+
+        <footer class="manual-cliente-footer">
+            <a href="{% static 'manual/Manual_Euphoria_Usuario.pdf' %}"
+               target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-expand" aria-hidden="true"></i>
+                Abrir en pantalla completa
+            </a>
+            <a href="{% static 'manual/Manual_Euphoria_Usuario.pdf' %}" download>
+                <i class="fas fa-download" aria-hidden="true"></i>
+                Descargar PDF
+            </a>
+        </footer>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('manualUsuarioModal');
+        const openButton = document.querySelector('[data-manual-open]');
+        if (!modal || !openButton) return;
+
+        const closeButton = modal.querySelector('[data-manual-close]');
+        let previousFocus = null;
+
+        function closeManual() {
+            modal.hidden = true;
+            document.body.classList.remove('manual-cliente-open');
+            openButton.setAttribute('aria-expanded', 'false');
+            if (previousFocus) previousFocus.focus();
+        }
+
+        openButton.addEventListener('click', function () {
+            previousFocus = document.activeElement;
+            modal.hidden = false;
+            document.body.classList.add('manual-cliente-open');
+            openButton.setAttribute('aria-expanded', 'true');
+            closeButton.focus();
+        });
+
+        closeButton.addEventListener('click', closeManual);
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) closeManual();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !modal.hidden) closeManual();
+        });
+    });
+</script>

@@ -4,12 +4,10 @@ from django.http import HttpRequest
 
 
 class PermissionRedirectMixin(LoginRequiredMixin, PermissionRequiredMixin):
-    """
-    Mixin que combina LoginRequiredMixin + PermissionRequiredMixin.
+    """Mixin que combina LoginRequiredMixin + PermissionRequiredMixin.
     - Usuarios anónimos → redirigidos al login.
-    - Usuarios autenticados sin permiso → redirigidos a la página anterior.
-    """
-    request: HttpRequest  # Anotación para que el IDE reconozca self.request
+    - Usuarios autenticados sin permiso → redirigidos a la página anterior. """
+    request: HttpRequest  # Anotacion para que el IDE reconozca self.request
 
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:

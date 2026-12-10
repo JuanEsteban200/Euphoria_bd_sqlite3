@@ -24,9 +24,10 @@ urlpatterns = [
     path('productos/tienda/', views.productos, name='productos_tienda'),
     path('productos/detalle/<int:id_producto>/', producto_detalle_json, name='producto_detalle_json'),
     path('productos/ver/<int:id_producto>/', producto_detalle_page, name='producto_detalle_page'),
-
     path('imagen-segura/<str:token>/', secure_image_view, name='secure_image'),
     path('nosotros/', pagina_nosotros, name='pagina_nosotros'),
+    path('contacto/',views.contacto_view, name='pagina_contacto'),
+    
 
     # Autenticación (allauth)
     path('accounts/', include('allauth.urls')),

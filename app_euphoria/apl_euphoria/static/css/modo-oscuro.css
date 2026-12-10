@@ -1,0 +1,1801 @@
+/*1. MODALES VISIBLES Y CON BUEN CONTRASTE*/
+
+/* Contenedor principal del modal */
+html.dark-mode body.dark-mode .modal-content,
+.dark-mode .modal-content {
+    background-color: #161719 !important;
+    background-image: none !important;
+    color: #e6e9f2 !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.7) !important;
+}
+
+/* Header del modal */
+html.dark-mode body.dark-mode .modal-header,
+.dark-mode .modal-header {
+    background-color: #161719 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+/* Titulo del modal */
+html.dark-mode body.dark-mode .modal-title,
+.dark-mode .modal-title,
+html.dark-mode body.dark-mode .modal-header h1,
+html.dark-mode body.dark-mode .modal-header h2,
+html.dark-mode body.dark-mode .modal-header h3,
+html.dark-mode body.dark-mode .modal-header h4,
+html.dark-mode body.dark-mode .modal-header h5,
+html.dark-mode body.dark-mode .modal-header h6 {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+/* Cuerpo del modal */
+html.dark-mode body.dark-mode .modal-body,
+.dark-mode .modal-body {
+    background-color: #161719 !important;
+    background-image: none !important;
+    color: #e6e9f2 !important;
+}
+
+/* Footer del modal */
+html.dark-mode body.dark-mode .modal-footer,
+.dark-mode .modal-footer {
+    background-color: #161719 !important;
+    background-image: none !important;
+    border-top: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+/* Boton de cerrar (X) */
+html.dark-mode body.dark-mode .modal-header .btn-close,
+html.dark-mode body.dark-mode .modal-header .close,
+.dark-mode .modal-header .btn-close,
+.dark-mode .modal-header .close {
+    color: #ffffff !important; /* for SVGs using currentColor */
+    opacity: 1 !important;
+    filter: none !important;
+    background: transparent !important;
+}
+
+html.dark-mode body.dark-mode .modal-header .btn-close:hover,
+html.dark-mode body.dark-mode .modal-header .btn-close:focus,
+.dark-mode .modal-header .btn-close:hover,
+.dark-mode .modal-header .btn-close:focus {
+    box-shadow: none !important;
+}
+
+/* Icono de x de ultimos registros */
+html.dark-mode body.dark-mode .modal-header .btn-close,
+.dark-mode .modal-header .btn-close {
+    width: 1.6rem !important;
+    height: 1.6rem !important;
+    padding: 0 !important;
+    border: none !important;
+    position: relative !important;
+}
+
+/* Mostrar una X basada en texto (mejor compatibilidad) */
+html.dark-mode body.dark-mode .modal-header .btn-close::after,
+.dark-mode .modal-header .btn-close::after {
+    content: '\00D7' !important; /* carácter × */
+    color: #ffffff !important;
+    font-size: 2.4rem !important;
+    line-height: 1 !important;
+    position: absolute !important;
+    top: 30% !important;
+    left: 50% !important;
+    transform: translate(-50%,-50%) !important;
+    pointer-events: none !important; /* evitar interferir con el click */
+}
+
+
+/*2. CONTENIDO DEL MODAL - TEXTOS Y LABELS VISIBLES*/
+
+/* Todos los textos dentro del modal */
+html.dark-mode body.dark-mode .modal-body *,
+.dark-mode .modal-body * {
+    color: #e6e9f2 !important;
+}
+
+/* Labels especificos */
+html.dark-mode body.dark-mode .modal-body label,
+.dark-mode .modal-body label {
+    color: #ffffff !important;
+    font-weight: 500 !important;
+    background: transparent !important;
+}
+
+
+/* Parrafos y divs */
+html.dark-mode body.dark-mode .modal-body p,
+html.dark-mode body.dark-mode .modal-body div,
+html.dark-mode body.dark-mode .modal-body span {
+    background: #161719  !important;
+}
+
+/* Titulos internos */
+html.dark-mode body.dark-mode .modal-body h1,
+html.dark-mode body.dark-mode .modal-body h2,
+html.dark-mode body.dark-mode .modal-body h3,
+html.dark-mode body.dark-mode .modal-body h4,
+html.dark-mode body.dark-mode .modal-body h5,
+html.dark-mode body.dark-mode .modal-body h6 {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+/* === 3. SELECTS - LABELS Y OPCIONES EN BLANCO === */
+
+/* Labels de los selects (Categoría, Marca, etc.) */
+html.dark-mode body.dark-mode label[for],
+html.dark-mode body.dark-mode .form-label,
+.dark-mode label[for],
+.dark-mode .form-label {
+    color: #ffffff !important;
+    background: transparent !important;
+    font-weight: 500 !important;
+}
+
+/* Select element - texto visible en blanco */
+html.dark-mode body.dark-mode select,
+html.dark-mode body.dark-mode .form-select,
+.dark-mode select,
+.dark-mode .form-select {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'><path fill='%23FFFFFF' d='M5 7l5 5 5-5z'/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 14px 14px !important;
+    padding-right: 2.5rem !important;
+}
+
+/* Opciones del select - texto en blanco */
+html.dark-mode body.dark-mode select option,
+html.dark-mode body.dark-mode .form-select option,
+.dark-mode select option,
+.dark-mode .form-select option {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* === 4. INPUTS Y TEXTAREAS === */
+html.dark-mode body.dark-mode .modal-body input,
+html.dark-mode body.dark-mode .modal-body textarea,
+html.dark-mode body.dark-mode .modal-body .form-control,
+.dark-mode .modal-body input,
+.dark-mode .modal-body textarea,
+.dark-mode .modal-body .form-control {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+/* Focus en inputs */
+html.dark-mode body.dark-mode .modal-body input:focus,
+html.dark-mode body.dark-mode .modal-body textarea:focus,
+html.dark-mode body.dark-mode .modal-body .form-control:focus,
+html.dark-mode body.dark-mode .modal-body select:focus,
+.dark-mode .modal-body input:focus,
+.dark-mode .modal-body textarea:focus,
+.dark-mode .modal-body .form-control:focus,
+.dark-mode .modal-body select:focus {
+    background-color: #161719 !important;
+    border-color: #161719 !important;
+    box-shadow: 0 0 0 0.25rem rgba(24, 24, 27, 0.25) !important;
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+/* Placeholder */
+html.dark-mode body.dark-mode .modal-body input::placeholder,
+html.dark-mode body.dark-mode .modal-body textarea::placeholder,
+.dark-mode .modal-body input::placeholder,
+.dark-mode .modal-body textarea::placeholder {
+    color: rgba(255,255,255,0.5) !important;
+}
+
+/* === 5. BOTONES DENTRO DE MODALES === */
+html.dark-mode body.dark-mode .modal-footer .btn,
+html.dark-mode body.dark-mode .modal-body .btn,
+.dark-mode .modal-footer .btn,
+.dark-mode .modal-body .btn {
+    color: #ffffff !important;
+}
+
+/* Boton Primary */
+html.dark-mode body.dark-mode .modal .btn-primary,
+.dark-mode .modal .btn-primary {
+    background: linear-gradient(135deg, #6c63ff, #5a52d5) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(108,99,255,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .btn-primary:hover,
+.dark-mode .modal .btn-primary:hover {
+    background: linear-gradient(135deg, #7a70ff, #6c63ff) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(108,99,255,0.4) !important;
+}
+/* Boton secondary*/
+html.dark-mode body.dark-mode .btn-secondary,
+.dark-mode .btn-secondary {
+    background-color: #161719 !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton Historial de pagos ventas*/
+html.dark-mode body.dark-mode .btn-warning.btn-xs.btn-historial-pagos,
+.dark-mode .btn-warning.btn-xs.btn-historial-pagos {
+    background-color: #161719 !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles Ventas*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-detalle,
+.dark-mode .btn-info.btn-xs.btn-ver-detalle {
+    background-color: #161719 !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+/* Boton ver detalles pedidos*/
+html.dark-mode body.dark-mode .btn-info.btn-xs.btn-ver-productos,
+.dark-mode .btn-info.btn-xs.btn-ver-productos {
+     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Boton ver foto de un producto*/
+html.dark-mode body.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen,
+.dark-mode .btn-outline-info.btn-xs.btn-ver-imagen {
+     border: 1px solid #ffffff !important;
+}
+
+/* Boton eliminar productos bloqueados*/
+html.dark-mode body.dark-mode .btn-secondary.btn-eliminar-bloqueado,
+.dark-mode .btn-secondary.btn-eliminar-bloqueado {
+    background-color: #6c757d !important; /* Pie del panel */
+    border: none !important;
+}
+
+/* Boton activar y desactivar productos*/
+html.dark-mode body.dark-mode .btn.btn-danger.btn-xs.btn-cambiar-estado,
+.dark-mode .btn.btn-danger.btn-xs.btn-cambiar-estado{
+    background-color: #D3222A !important;
+}
+
+/* Boton activar y desactivar productos*/
+html.dark-mode body.dark-mode .btn-xs.btn-cambiar-estado,
+.dark-mode .btn-xs.btn-cambiar-estado {
+    background-color: #1F8A3A !important; 
+}
+
+/* Boton exportar a exel*/
+html.dark-mode body.dark-mode .btn-excel.btn-responsive,
+.dark-mode .btn-excel.btn-responsive {
+    background-color: #1F8A3A !important; 
+}
+
+/* Boton exportar a pdf*/
+html.dark-mode body.dark-mode .btn-pdf.btn-responsive,
+.dark-mode .btn-pdf.btn-responsive {
+    background-color: #D3222A !important; 
+}
+
+/* Boton crearbackup*/
+html.dark-mode body.dark-mode .btn-crear-respaldo.btn.btn-crear-respaldo.btn-responsive,
+.dark-mode .btn-crear-respaldo.btn.btn-crear-respaldo.btn-responsive{
+     background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
+}
+
+/* Boton limpiar antiguos*/
+html.dark-mode body.dark-mode .btn.btn-limpiar-antiguos.btn-responsive,
+.dark-mode .btn.btn-limpiar-antiguos.btn-sm{
+    background-image: linear-gradient(135deg, #ff6b6b 0%, #ffa62b 100%) !important;
+}
+
+/*Badges de cantidades de productos*/
+html.dark-mode body.dark-mode .badge.bg-success,
+.dark-mode .badge.bg-success {
+    background-color: #198754 !important; 
+
+}
+/*Badges de estado categorias-marcas*/
+html.dark-mode body.dark-mode .badge.badge-success,
+.dark-mode .badge.badge-success {
+    background-color: #198754 !important; 
+}
+
+/*Badges de productos categorias-marcas*/
+html.dark-mode body.dark-mode .badge.badge-info,
+.dark-mode .badge.badge.badge-info {
+    background-color: #286eb0 !important; 
+}
+
+html.dark-mode body.dark-mode .badge.bg-danger,
+.dark-mode .badge.bg-danger {
+    background-color: #DC3545 !important; 
+}
+
+/* Badge de estado de producto inactivo*/
+html.dark-mode body.dark-mode .badge.bg-secondary,
+.dark-mode .badge.bg-secondary {
+    background-color: #6C757D !important; 
+}
+
+/*Badge rojo y verde de expirada y activa de estado de promociones*/
+html.dark-mode body.dark-mode .estado.expirada,
+.dark-mode .estado.expirada{
+background-color: #ad4128 !important;}
+
+html.dark-mode body.dark-mode .estado.activa,
+.dark-mode .estado.activa{
+background-color: #337641 !important;
+
+}
+
+html.dark-mode body.dark-mode .estado.inactiva,
+.dark-mode .estado.inactiva{
+background-color: rgb(218, 168, 32) !important;
+}
+
+/* Badge de productos mas vendidos*/
+.dark-mode .badge-vendido{
+border:solid 2px #fff !important;
+}
+
+/* Chat bot*/
+html.dark-mode body.dark-mode .eup-msg.eup-bot,
+.dark-mode .eup-msg.eup-bot{
+border:solid 1px #7c3aed !important;
+}
+
+/* Bordes mensage chat bot*/
+html.dark-mode body.dark-mode .eup-chip,
+.dark-mode .eup-chip{
+border:solid 2px #6f42c1 !important;
+}
+
+/* Badge numero notificaciones*/
+ html.dark-mode body.dark-mode #notificationBadge.nh-badge,
+.dark-mode #notificationBadge.nh-badge{
+    background-color: #e61212 !important; /* Encabezado oscuro */
+    border: 1px solid #fff !important;
+}
+
+/* Header chat bot*/
+html.dark-mode body.dark-mode .chip,
+.dark-mode .chip{
+border:solid 1px #fff !important;
+}
+
+/* Header chat bot*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-ver-productos,
+.dark-mode .btn.btn-sm.btn-ver-productos{
+background: linear-gradient(135deg, #a855f7, #7c3aed) !important;
+}
+
+/* ===== MODAL PRODUCTOS - MODO OSCURO ===== */
+
+/* Botón confirmar morado en modo oscuro */
+.dark-mode #btn-confirmar-modal {
+    background: linear-gradient(135deg, #a855f7, #7c3aed) !important;
+    color: white !important;
+    border: none !important;
+}
+
+.dark-mode .producto-tag {
+    border: 2px solid #ffffff !important;
+}
+
+/* Bordes opciones de exportar y recuadros de conteo reportes*/
+html.dark-mode body.dark-mode .export-options,
+body.dark-mode .export-options,
+html.dark-mode body.dark-mode .checkbox-item,
+body.dark-mode .checkbox-item {
+    border: 1px solid #ffffff !important;
+}
+
+/* Bordes contenedor de recuadros de reportes y reportes*/
+html.dark-mode body.dark-mode .stats-overview,
+body.dark-mode .stats-overview,
+html.dark-mode body.dark-mode .stat-item,
+body.dark-mode .stat-item {
+    border: 2px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .badge.bg-primary,
+body.dark-mode .badge.bg-primary {
+    background-color :#0d6ef0 !important;
+}
+
+html.dark-mode body.dark-mode .badge.bg-info,
+body.dark-mode .badge.bg-info {
+    background-color : #398291 !important;
+}
+
+html.dark-mode body.dark-mode .detalle-pedido-section,
+body.dark-mode .detalle-pedido-section,
+html.dark-mode body.dark-mode .detalle-compra-section,
+body.dark-mode .detalle-compra-section,
+html.dark-mode body.dark-mode .producto-item,
+body.dark-mode .producto-item {
+    border: 2px solid #ffffff !important;
+}
+
+/* Boton editar pedidos*/
+html.dark-mode body.dark-mode .btn.btn-warning.btn-xs,
+.dark-mode .btn.btn-warning.btn-xs {
+background-color: #ffc107 !important; 
+}
+
+/* Boton restablecer contraseña usuarios*/
+html.dark-mode body.dark-mode .badge.badge-entregado,
+.dark-mode .badge.badge-entregado{
+background-color: #4caf50 !important; 
+}
+
+/* Badge estado pendiente pedidos*/
+html.dark-mode body.dark-mode .badge.badge-pendiente,
+.dark-mode .badge.badge-pendiente{
+background-color: #ffa726 !important; 
+}
+
+/* Badge estado en transito pedidos*/
+html.dark-mode body.dark-mode .badge.badge-en-transito,
+.dark-mode .badge.badge-en-transito{
+background-color: #26a69a !important; 
+}
+
+/* Badge estado devuelto pedidos*/
+html.dark-mode body.dark-mode .badge.badge-devuelto,
+.dark-mode .badge.badge-devuelto{
+background-color: #6c757d !important; 
+}
+
+/* Badge estado cancelado pedidos*/
+html.dark-mode body.dark-mode .badge.badge-cancelado,
+.dark-mode .badge.badge-cancelado{
+background-color: #ef5350 !important;
+}
+
+/* Boton restablecer contraseña usuarios*/
+html.dark-mode body.dark-mode .btn.btn-warning,
+.dark-mode .btn.btn-warning{
+background-color: #ffc107 !important; 
+}
+
+/* Boton ver detalles pedidos*/
+html.dark-mode body.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle,
+.dark-mode .btn.btn-gradient-primary.btn-xs.btn-ver-detalle {
+     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+/* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-primary,
+.dark-mode .btn.btn-sm.btn-primary {
+    background-image: linear-gradient(135deg, #3ab5b0 0%, #3d99be 31%, #56317a 100%) !important;
+}
+
+  /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-ver-detalles.btn-xs,
+.dark-mode .btn.btn-ver-detalles.btn-xs {
+ border: 1px solid #ffffff !important;
+ }
+
+  /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-primary.btn-xs,
+.dark-mode .btn.btn-primary.btn-xs {
+ background-color: #4b8eb5 !important; 
+ }
+
+ /* Boton editar usuario*/
+html.dark-mode body.dark-mode .btn.btn-info.btn-xs,
+.dark-mode .btn.btn-info.btn-xs {
+ background-color: #4a57b5 !important;
+ }
+
+/* Boton llave usuario*/
+html.dark-mode body.dark-mode .btn.btn-sm.btn-info,
+.dark-mode .btn.btn-sm.btn-info {
+    background-color: #0dcaf0 !important;
+}
+
+/* Botón Success */
+html.dark-mode body.dark-mode .modal .btn-success,
+.dark-mode .modal .btn-success {
+    background: linear-gradient(135deg, #28a745, #1f8a3a) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(40,167,69,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .btn-success:hover,
+.dark-mode .modal .btn-success:hover {
+    background: linear-gradient(135deg, #34ce57, #28a745) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Botón Danger */
+html.dark-mode body.dark-mode .modal .btn-danger,
+.dark-mode .modal .btn-danger {
+    background: linear-gradient(135deg, #e04b4b, #c93939) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(224,75,75,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .btn-danger:hover,
+.dark-mode .modal .btn-danger:hover {
+    background: linear-gradient(135deg, #ff5757, #e04b4b) !important;
+    transform: translateY(-2px) !important;
+}
+
+html.dark-mode body.dark-mode .select2-search__field,
+    html.dark-mode .select2-search__field {
+     background-color: #161719 !important;
+     color: #ffffff !important;
+    }
+
+/* Botón Secondary */
+html.dark-mode body.dark-mode .modal .btn-secondary,
+.dark-mode .modal .btn-secondary {
+    background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+
+/* === 6. TABLAS DENTRO DE MODALES === */
+html.dark-mode body.dark-mode .modal .table,
+.dark-mode .modal .table {
+    background-color: transparent !important;
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .modal .table thead th,
+.dark-mode .modal .table thead th {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .modal .table td,
+html.dark-mode body.dark-mode .modal .table th,
+.dark-mode .modal .table td,
+.dark-mode .modal .table th {
+    background-color: transparent !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(255,255,255,0.08) !important;
+}
+
+html.dark-mode body.dark-mode .modal .table tbody tr:hover,
+.dark-mode .modal .table tbody tr:hover {
+    background-color: rgba(255,255,255,0.03) !important;
+}
+
+/* === 7. CARDS Y SECCIONES INFORMATIVAS === */
+html.dark-mode body.dark-mode .modal .card,
+.dark-mode .modal .card {
+    background-color: #161719 !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .modal .card-header,
+.dark-mode .modal .card-header {
+    background-color: #161719!important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+html.dark-mode body.dark-mode .modal .card-body,
+.dark-mode .modal .card-body {
+    border: 1px solid #ecedef !important;
+    color: #e6e9f2 !important;
+}
+
+
+/* === 8. BADGES Y ESTADOS === */
+html.dark-mode body.dark-mode .modal .badge,
+.dark-mode .modal .badge {
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .modal .badge.bg-success,
+.dark-mode .modal .badge.bg-success {
+    background-color: #28a745 !important;
+}
+
+html.dark-mode body.dark-mode .badge.bg-warning,
+.dark-mode .badge.bg-warning {
+    background-color: #d2a51d !important;
+
+}
+
+html.dark-mode body.dark-mode .info-badge,
+.dark-mode .modal .info-badge {
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .form-container,
+.dark-mode .modal .form-container {
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .text-muted.d-block,
+.dark-mode .modal .text-muted.d-block,
+html.dark-mode body.dark-mode .text-muted.mt-2,
+.dark-mode .modal .text-muted.mt-2 {
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .small,
+.dark-mode .modal .small{
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0,
+.dark-mode .btn.btn-info.btn-sm.mb-2.mb-md-0{
+  background-color: #551975 !important;
+}
+
+html.dark-mode body.dark-mode .modal .badge.bg-primary,
+.dark-mode .modal .badge.bg-primary {
+    background-color: #6c63ff !important;
+}
+
+/* === 9. LISTAS === */
+html.dark-mode body.dark-mode .modal .list-group-item,
+.dark-mode .modal .list-group-item {
+    background-color: #161719 !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(255,255,255,0.08) !important;
+}
+
+html.dark-mode body.dark-mode .modal .list-group-item:hover,
+.dark-mode .modal .list-group-item:hover {
+    background-color: rgba(255,255,255,0.03) !important;
+}
+
+/* === 10. ICONOS === */
+html.dark-mode body.dark-mode .modal i,
+html.dark-mode body.dark-mode .modal .fas,
+html.dark-mode body.dark-mode .modal .far,
+html.dark-mode body.dark-mode .modal .fab,
+.dark-mode .modal i,
+.dark-mode .modal .fas,
+.dark-mode .modal .far,
+.dark-mode .modal .fab {
+    color: #b0b0ff !important;
+}
+
+/* Iconos en botones */
+html.dark-mode body.dark-mode .modal .btn i,
+.dark-mode .modal .btn i {
+    color: #ffffff !important;
+}
+
+/* === 11. OVERLAY/BACKDROP DEL MODAL === */
+html.dark-mode body.dark-mode .modal-backdrop,
+.dark-mode .modal-backdrop {
+    background-color: transparent !important;
+}
+
+/* SweetAlert2: evitar que la capa de fondo oscurezca en modo oscuro */
+html.dark-mode .swal2-container,
+.dark-mode .swal2-container {
+  background-color: rgba(34, 35, 34, 0.15) !important;
+}
+
+/* === 12. ALERTAS DENTRO DE MODALES === */
+html.dark-mode body.dark-mode .modal .alert,
+.dark-mode .modal .alert {
+    border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+html.dark-mode body.dark-mode .modal .alert-success,
+.dark-mode .modal .alert-success {
+    background-color: rgba(40,167,69,0.15) !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(40,167,69,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .alert-danger,
+.dark-mode .modal .alert-danger {
+    background-color: rgba(224,75,75,0.15) !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(224,75,75,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .alert-warning,
+.dark-mode .modal .alert-warning {
+    background-color: rgba(255,193,7,0.15) !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(255,193,7,0.3) !important;
+}
+
+html.dark-mode body.dark-mode .modal .alert-info,
+.dark-mode .modal .alert-info {
+    background-color: rgba(23,162,184,0.15) !important;
+    color: #e6e9f2 !important;
+    border-color: rgba(23,162,184,0.3) !important;
+}
+
+/* === 13. DIVIDERS === */
+html.dark-mode body.dark-mode .modal hr,
+.dark-mode .modal hr {
+    border-color: rgba(255,255,255,0.1) !important;
+    opacity: 1 !important;
+}
+
+/* === 14. STRONG Y ENFASIS === */
+html.dark-mode body.dark-mode .modal strong,
+html.dark-mode body.dark-mode .modal b,
+.dark-mode .modal strong,
+.dark-mode .modal b {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+/* === 15. SECCIONES DE INFORMACIÓN === */
+html.dark-mode body.dark-mode .modal .info-section,
+html.dark-mode body.dark-mode .modal .detail-section,
+.dark-mode .modal .info-section,
+.dark-mode .modal .detail-section {
+    background-color: transparent !important;
+    padding: 1rem !important;
+    border-radius: 8px !important;
+}
+
+html.dark-mode body.dark-mode .modal .info-label,
+html.dark-mode body.dark-mode .modal .detail-label,
+.dark-mode .modal .info-label,
+.dark-mode .modal .detail-label {
+    color: #e4e4eb !important;
+    font-weight: 600 !important;
+}
+
+/* labels textos*/
+html.dark-mode body.dark-mode .modal .info-value,
+html.dark-mode body.dark-mode .modal .detail-value,
+.dark-mode .modal .info-value,
+.dark-mode .modal .detail-value {
+    color: #ffffff !important;
+}
+
+/* === 17. ACCESIBILIDAD === */
+html.dark-mode body.dark-mode .modal *:focus,
+.dark-mode .modal *:focus {
+    outline: 2px solid rgba(33, 33, 38, 0.5) !important;
+    outline-offset: 2px !important;
+}
+
+/* === 18. SELECT2 === */
+html.dark-mode body.dark-mode .select2-container--default .select2-selection--single,
+.dark-mode .select2-container--default .select2-selection--single {
+    background-color: #161719 !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .select2-container--default .select2-selection--single .select2-selection__rendered,
+.dark-mode .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .select2-dropdown,
+.dark-mode .select2-dropdown {
+    background-color: #161719 !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+html.dark-mode body.dark-mode .select2-results__option,
+.dark-mode .select2-results__option {
+   background-color: rgb(61, 61, 62) !important;
+    color: #e6e9f2 !important;
+}
+
+html.dark-mode body.dark-mode .select2-results__option--highlighted,
+.dark-mode .select2-results__option--highlighted {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* === 19. TOOLTIPS === */
+html.dark-mode body.dark-mode .tooltip-inner,
+.dark-mode .tooltip-inner {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* === 20. OVERRIDE FINAL - MAXIMA ESPECIFICIDAD === */
+/* Forzar que los contenedores principales NO sean transparentes */
+html.dark-mode body.dark-mode .modal-dialog .modal-content,
+html.dark-mode body.dark-mode .modal-dialog .modal-header,
+html.dark-mode body.dark-mode .modal-dialog .modal-body,
+html.dark-mode body.dark-mode .modal-dialog .modal-footer {
+    background-color: #161719 !important;
+}
+
+/* permitir detectar clicks fuera del panel de accesibilidad*/
+html.dark-mode body.dark-mode .asw-overlay,
+.dark-mode .asw-overlay {
+    background-color: transparent !important;
+    z-index: 998 !important; /* debajo del panel .asw-menu */
+}
+
+/* Panel de accesibilidad: por encima del overlay + estilos en modo oscuro */
+html.dark-mode body.dark-mode .asw-menu,
+.dark-mode .asw-menu {
+    z-index: 1000 !important;
+    background-color: #161719 !important; /* Fondo oscuro del panel */
+    color: #e6e9f2 !important; /* Texto claro */
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark-mode body.dark-mode .asw-menu-header,
+.dark-mode .asw-menu-header {
+    background-color: #0f0f0f!important; 
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .asw-menu-close,
+.dark-mode .asw-menu-close{
+    background-color: #0f0f0f !important; 
+}
+
+html.dark-mode body.dark-mode .material-icons,
+.dark-mode .span-material-icons{
+      background-color: #0f0f0f !important;
+
+}
+
+
+/* Botones del panel accesibilidad */
+html.dark-mode body.dark-mode .asw-btn,
+.dark-mode .asw-btn {
+    background-color: #0f0f0f !important;
+    color: #e6e9f2 !important;
+    border: 2px solid #333 !important;
+}
+
+html.dark-mode body.dark-mode .asw-btn:hover,
+.dark-mode .asw-btn:hover {
+    border-color: #7c3aed !important;
+}
+
+html.dark-mode body.dark-mode .asw-btn.asw-selected,
+.dark-mode .asw-btn.asw-selected {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+    border-color: #7c3aed !important;
+}
+
+html.dark-mode body.dark-mode .asw-adjust-font,
+.dark-mode .asw-adjust-font {
+    background-color: #0f0f0f !important; /* Fondo del ajuste de fuente */
+}
+
+html.dark-mode body.dark-mode .asw-adjust-font div[role=button],
+.dark-mode .asw-adjust-font div[role=button] {
+    background-color: #0f0f0f !important; /* Botones + y - */
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .asw-reset-btn,
+.dark-mode .asw-reset-btn{
+    background-color: #161719 !important; /* Pie del panel */
+    border: 1px solid #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .asw-footer,
+.dark-mode .asw-footer {
+    background-color: #161719 !important; /* Pie del panel */
+    color: #ffffff !important;
+}
+
+html.dark-mode body.dark-mode .asw-footer a,
+.dark-mode .asw-footer a {
+    color: #b0b0ff !important; /* Enlace en el pie */
+}
+
+/* Texto "Último registro" en modo oscuro */
+html.dark-mode body.dark-mode .card-header.bg-light.fw-bold,
+.dark-mode .card-header.bg-light.fw-bold {
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* === GRÁFICAS - TEXTO BLANCO EN MODO OSCURO === */
+html.dark-mode body.dark-mode .chartjs-tooltip,
+.dark-mode .chartjs-tooltip {
+    background: rgba(0,0,0,0.8) !important;
+    color: #ffffff !important;
+}
+
+.dark-mode .chartjs-render-monitor {
+    color: #ffffff !important;
+}
+
+/* borde blanco en botones de eliminarb*/
+
+/* Botones de eliminar: añadir borde blanco y mantener fondo/contraste */
+.dark-mode .btn-danger,
+.dark-mode a.btn-danger,
+.dark-mode .btn-eliminar {
+    border: 1px solid #ffffff !important;
+    color: #ffffff !important;
+}
+
+/* Moviles DROPDOWN */
+
+@media (max-width: 767px) {
+    .dropdown-menu.mobile-dropdown-open {
+        position: fixed !important;
+        top: calc(var(--navbar-height, 60px) + 8px) !important;
+        left: 50% !important;
+        transform: translateX(-55%) !important;
+        width: 340px !important;
+        max-width: calc(100% - 32px) !important;
+        background-color: #ffffff !important; /* light mode */
+        color: #222222 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 30px #ffffff !important;
+        border: 1px solid #ffffff !important;
+        z-index: 3000 !important;
+        padding: 0 !important;
+    }
+
+    .dropdown-menu.mobile-dropdown-open .dropdown-item,
+    .dropdown-menu.mobile-dropdown-open .dropdown-header,
+    .dropdown-menu.mobile-dropdown-open .notification-item {
+        background: #ffffff !important;
+
+    }
+
+    .dropdown-menu.mobile-dropdown-open .dropdown-item:hover,
+    .dropdown-menu.mobile-dropdown-open .notification-item:hover {
+        color: inherit !important;
+    }
+
+    /* Dark mode variant */
+    .dark-mode .dropdown-menu.mobile-dropdown-open {
+        color: #ffffff !important;
+        box-shadow: 0 12px 36px #ffffff !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item:hover,
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-item:hover {
+        background-color: #ededf1 !important;
+        color: #ffffff !important;
+    }
+
+    /* Keep the toggle/button above the dropdown */
+    .btn-notification,
+    .btn-user-profile,
+    .header .dropdown-toggle {
+        z-index: 3100 !important;
+    }
+}
+
+    /* ===== SweetAlert2 en modo oscuro ===== */
+
+    /* Popup general borde y fondo coherente con resto de modales */
+    html.dark-mode .swal2-popup {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        background-color: #161616 !important;
+        color: #ffffff !important;
+        box-shadow: 0 10px 30px rgba(10, 10, 10, 0.6) !important;
+    }
+
+    /* Si la version de SweetAlert2 :forzar el chulito lineas a blanco */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-tip,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-line-long {
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+    }
+
+    /* Anillo de exito con un tono verde tenue (como en modo claro) */
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-ring,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-left,
+    html.dark-mode .swal2-icon.swal2-success .swal2-success-circular-line-right {
+        border-color: rgba(108,202,123,0.18) !important; /* anillo verde suave */
+        background: transparent !important;
+    }
+
+    /* Si la version usa SVG: forzamos stroke/fill para que el trazo sea blanco */
+    html.dark-mode .swal2-icon.swal2-success svg path,
+    html.dark-mode .swal2-icon.swal2-success svg circle,
+    html.dark-mode .swal2-icon.swal2-success svg {
+        stroke: #ffffff !important;
+        fill: none !important;
+        opacity: 1 !important;
+    }
+
+    html.dark-mode .swal2-icon.swal2-success {
+        display: inline-block !important;
+        background-color: #161616!important;
+        box-shadow: none !important;
+    }
+
+    /* Mantener color de texto y accesibilidad en elementos swal */
+    html.dark-mode [class*="swal2-"] { color: #ffffff !important; }
+
+    /* ===== Bordes alrededor del CONTENEDOR de eliminación (no en cada botón) =====
+       - El usuario quería el borde alrededor del contenido/modal de eliminar (como en modo claro).
+       - Aplicamos la regla solo a los contenedores con la clase `.modal-delete-content` para
+         no tocar otros botones o componentes que usan .btn-danger.
+    */
+
+    html.dark-mode .modal-delete-content {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        background-color: #161623 !important;
+        color: #ffffff !important;
+        box-shadow: 0 12px 36px rgba(0,0,0,0.6) !important;
+    }
+
+    /* Asegurar contraste del body del modal y mantener header rojo intacto */
+    html.dark-mode .modal-delete-body,
+    html.dark-mode .modal-delete-container {
+        color: #e6e9f2 !important;
+    }
+
+    html.dark-mode .modal-delete-container {
+        background-color: transparent !important;
+    }
+
+    /* Si la plantilla no usa .modal-delete-content (algunos templates usan header/body sueltos),
+       simulamos un contenedor con borde continuo aplicando bordes complementarios a header/body */
+
+    html.dark-mode .modal-delete-header {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        border-bottom: none !important;
+        border-radius: 8px 8px 0 0 !important;
+        /* Mantener el encabezado rojo como en modo claro */
+        background: #d32f2f !important;
+        color: #ffffff !important;
+    }
+
+    html.dark-mode .modal-delete-body {
+        border: 1px solid rgba(255,255,255,0.95) !important;
+        border-top: none !important;
+        border-radius: 0 0 8px 8px !important;
+        background: #161623 !important;
+        padding: 28px 32px 24px 32px !important;
+    }
+
+    /* Línea separadora fina entre título y contenido (como en modo claro) */
+    html.dark-mode .modal-delete-header + .modal-delete-body {
+        border-top: 1px solid rgba(255,255,255,0.12) !important;
+        padding-top: 20px !important; /* asegurar separación visual */
+    }
+
+    /* Bordes para los botones 'Sí, eliminar' y 'Cancelar' dentro del modal de eliminar */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm,
+    html.dark-mode .modal-delete-footer .btn-delete-cancel {
+        border: 1px solid rgba(255,255,255,0.12) !important;
+        color: #ffffff !important;
+        background-clip: padding-box !important;
+        box-shadow: none !important;
+        padding: 10px 20px !important;
+    }
+
+    /* Mantener el fondo rojo/gris de los botones */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm {
+        background: #d32f2f !important;
+    }
+
+    html.dark-mode .modal-delete-footer .btn-delete-cancel {
+        background: #757575 !important;
+    }
+
+    /* Iconos dentro de los botones deben permanecer en blanco */
+    html.dark-mode .modal-delete-footer .btn-delete-confirm i,
+    html.dark-mode .modal-delete-footer .btn-delete-cancel i {
+        color: #ffffff !important;
+    }
+
+/* ===== MODO OSCURO ESPECÍFICO PARA MOSTRAR REGISTROS Y BUSCAR ===== */
+/* Solo aplicar estos estilos cuando body tenga dark-mode */
+body.dark-mode .mostrar-registros-container label,
+body.dark-mode .buscar-container label {
+    color: #dee2e6 !important;
+}
+
+body.dark-mode .mostrar-registros-container select {
+    background-color: #000000 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+/* ESTO ES LO IMPORTANTE: EL INPUT DE BUSCAR NEGRO */
+body.dark-mode .buscar-container input,
+body.dark-mode .buscar-container input[type="text"] {
+    background-color: #131212 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+    background-image: none !important;
+}
+
+/* Placeholder gris claro */
+body.dark-mode .buscar-container input::placeholder {
+    color: #cccccc !important;
+    opacity: 1 !important;
+}
+
+/* Focus - cuando le das click */
+body.dark-mode .buscar-container input:focus {
+    border-color: #313d56 !important;
+    box-shadow: 0 0 0 0.2rem rgba(111, 112, 112, 0.25) !important;
+    background-color: #161719 !important;
+    color: #ffffff !important;
+}
+
+/* Iconos dentro de botones blancos para que sean legibles */
+    html.dark-mode .btn-delete-confirm i,
+    html.dark-mode .btn-delete-cancel i,
+    html.dark-mode .btn-eliminar i,
+    html.dark-mode .btn-danger i,
+    html.dark-mode a.btn-danger i {
+        color: #ffffff !important;
+
+    }
+
+/* Bordes claros en headers de cards */
+html.dark-mode body.dark-mode .card-header,
+.dark-mode .card-header {
+    border-color: rgba(255,255,255,0.12) !important;
+}
+
+/* Alertas - Últimos registros (todas las variantes) */
+html.dark-mode body.dark-mode .alert,
+.dark-mode .alert {
+    border: 1px solid rgba(255,255,255,0.12) !important;
+}
+
+html.dark-mode body.dark-mode .swal2-icon.swal2-question.swal2-icon-show,
+.dark-mode .swal2-icon.swal2-question.swal2-icon-show{
+    border-color: #ffffff !important;
+    border-radius: 28px !important;
+}
+
+html.dark-mode body.dark-mode .detalle-item.mb-2.p-3.border.rounded,
+.dark-mode .detalle-item.mb-2.p-3.border.rounded{
+    border: 1px solid #ffffff !important;
+
+}
+
+/* ============ ESTILOS SIDEBAR MOVIL ============ */
+@media (max-width: 768px) {
+    /* Forzar fondo oscuro en móvil cuando dark-mode está activo */
+    body.dark-mode .sidebar,
+    .dark-mode .sidebar {
+        background: #161616 !important;
+    }
+
+    /* Mantener los colores de iconos en móvil */
+    body.dark-mode .nav-item:nth-child(1) .nav-link i,
+    .dark-mode .nav-item:nth-child(1) .nav-link i {
+        color: #ef4444 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(2) .nav-link i,
+    .dark-mode .nav-item:nth-child(2) .nav-link i {
+        color: #f59e0b !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(3) .nav-link i,
+    .dark-mode .nav-item:nth-child(3) .nav-link i {
+        color: #10b981 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(4) .nav-link i,
+    .dark-mode .nav-item:nth-child(4) .nav-link i {
+        color: #3b82f6 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(5) .nav-link i,
+    .dark-mode .nav-item:nth-child(5) .nav-link i {
+        color: #8b5cf6 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(6) .nav-link i,
+    .dark-mode .nav-item:nth-child(6) .nav-link i {
+        color: #ec4899 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(7) .nav-link i,
+    .dark-mode .nav-item:nth-child(7) .nav-link i {
+        color: #03d9b6 !important;
+    }
+
+    body.dark-mode .nav-item:nth-child(8) .nav-link i,
+    .dark-mode .nav-item:nth-child(8) .nav-link i {
+        color: #6366f1 !important;
+    }
+
+    /* Forzar input de búsqueda en modo oscuro */
+    body.dark-mode .sidebar .sidebar-search-input,
+    .dark-mode .sidebar .sidebar-search-input {
+        background-color: #2d2d2d !important;
+        color: #ffffff !important;
+        border-color: #444444 !important;
+    }
+
+    body.dark-mode .sidebar .search-container i,
+    .dark-mode .sidebar .search-container i {
+        color: #9b6cc7 !important;
+    }
+}
+
+/* Eliminar cualquier posible fondo azul */
+.sidebar[class*="bg-"] {
+    background-color: #161616 !important;
+}
+
+
+/* ── 1. BOTÓN FLOTANTE — gradiente propio, sin filtros ni bordes ── */
+html.dark-mode body.dark-mode #eup-launcher,
+html.dark-mode #eup-launcher,
+body.dark-mode #eup-launcher {
+    background: linear-gradient(135deg, #7c3aed, #6f42c1) !important;
+    filter: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(111,66,193,.55) !important;
+}
+html.dark-mode body.dark-mode #evd-launcher,
+html.dark-mode #evd-launcher,
+body.dark-mode #evd-launcher {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    filter: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 15px rgba(224,123,0,.55) !important;
+}
+
+/* ── 2. LOGOS del botón flotante y de los headers — blanco puro, SIN fondo, sin bordes ni sombras ── */
+html.dark-mode body.dark-mode #eup-launcher i,
+html.dark-mode body.dark-mode #eup-launcher .fas,
+html.dark-mode #eup-launcher i,
+html.dark-mode #eup-launcher .fas,
+body.dark-mode #eup-launcher i,
+body.dark-mode #eup-launcher .fas,
+html.dark-mode body.dark-mode #evd-launcher i,
+html.dark-mode body.dark-mode #evd-launcher .fas,
+html.dark-mode #evd-launcher i,
+html.dark-mode #evd-launcher .fas,
+body.dark-mode #evd-launcher i,
+body.dark-mode #evd-launcher .fas,
+html.dark-mode body.dark-mode #eup-header i,
+html.dark-mode body.dark-mode #eup-header .fas,
+html.dark-mode #eup-header i, html.dark-mode #eup-header .fas,
+body.dark-mode #eup-header i, body.dark-mode #eup-header .fas,
+html.dark-mode body.dark-mode #evd-header i,
+html.dark-mode body.dark-mode #evd-header .fas,
+html.dark-mode #evd-header i, html.dark-mode #evd-header .fas,
+body.dark-mode #evd-header i, body.dark-mode #evd-header .fas {
+    color: #ffffff !important;
+    background: transparent !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* ── 3. HEADER — gradiente propio ── */
+html.dark-mode body.dark-mode #eup-header,
+html.dark-mode #eup-header,
+body.dark-mode #eup-header {
+    background: linear-gradient(135deg, #7c3aed, #6f42c1) !important;
+    color: #ffffff !important;
+}
+html.dark-mode body.dark-mode #evd-header,
+html.dark-mode #evd-header,
+body.dark-mode #evd-header {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    color: #ffffff !important;
+}
+
+/* ── 4. TÍTULO Y SUBTÍTULO — blanco puro sin resaltado ni borde ── */
+html.dark-mode body.dark-mode #eup-header .eup-info,
+html.dark-mode #eup-header .eup-info,
+body.dark-mode  #eup-header .eup-info,
+html.dark-mode body.dark-mode #evd-header .evd-info,
+html.dark-mode #evd-header .evd-info,
+body.dark-mode  #evd-header .evd-info {
+    background: transparent !important;
+}
+html.dark-mode body.dark-mode #eup-header .eup-title,
+html.dark-mode body.dark-mode #eup-header .eup-sub,
+html.dark-mode #eup-header .eup-title, html.dark-mode #eup-header .eup-sub,
+body.dark-mode  #eup-header .eup-title, body.dark-mode  #eup-header .eup-sub,
+html.dark-mode body.dark-mode #evd-header .evd-title,
+html.dark-mode body.dark-mode #evd-header .evd-sub,
+html.dark-mode #evd-header .evd-title, html.dark-mode #evd-header .evd-sub,
+body.dark-mode  #evd-header .evd-title, body.dark-mode  #evd-header .evd-sub {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+    filter: none !important;
+}
+
+/* ── 5. AVATAR — sin bordeado ni sombra ── */
+html.dark-mode body.dark-mode #eup-header .eup-avatar,
+html.dark-mode #eup-header .eup-avatar,
+body.dark-mode #eup-header .eup-avatar {
+    background: rgba(255,255,255,.22) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode body.dark-mode #evd-header .evd-avatar,
+html.dark-mode #evd-header .evd-avatar,
+body.dark-mode #evd-header .evd-avatar {
+    background: rgba(255,255,255,.20) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+
+/* ── 6. BOTONES DEL HEADER (📋 🗑️ ✕) — sin bordeado ── */
+html.dark-mode body.dark-mode .eup-hbtn,
+html.dark-mode .eup-hbtn, body.dark-mode .eup-hbtn,
+html.dark-mode body.dark-mode .evd-hbtn,
+html.dark-mode .evd-hbtn, body.dark-mode .evd-hbtn {
+    background: rgba(255,255,255,.18) !important;
+    color: #ffffff !important;
+    filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+html.dark-mode .eup-hbtn:hover, body.dark-mode .eup-hbtn:hover,
+html.dark-mode .evd-hbtn:hover, body.dark-mode .evd-hbtn:hover {
+    background: rgba(255,255,255,.32) !important;
+}
+
+/* ── Flecha blanca en selects dark mode ── */
+html.dark-mode body.dark-mode .form-select.auto-submit,
+.dark-mode .form-select.auto-submit {
+  background-color: #19191a !important;
+  color: #ffffff !important;
+
+  /* Flecha SVG blanca reemplaza la nativa */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M2 5l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 16px 12px !important;
+
+  /* Quitar flecha nativa del navegador */
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+
+  /* Espacio para que el texto no tape la flecha */
+  padding-right: 2.5rem !important;
+}
+
+/* ===== INPUTS DE FECHA EN MODO OSCURO ===== */
+html.dark-mode body.dark-mode input[type="date"],
+.dark-mode input[type="date"] {
+    background-color: #19191a !important;
+    color: #ffffff !important;
+    color-scheme: dark; 
+
+    /* Ajustamos el padding para que el texto no se encime con el icono */
+    padding-right: 0.8rem !important; 
+    position: relative !important;
+}
+
+/* Opciones del dropdown también en oscuro */
+.dark-mode .form-select.auto-submit option {
+  background-color: #19191a !important;
+  color: #ffffff !important;
+}
+/* Mantener el color original del badge-warning en modo oscuro */
+html.dark-mode body.dark-mode .badge.badge-warning,
+.dark-mode .badge.badge-warning {
+  background-color: #ed8936 !important; 
+  color: #fefeff !important;            
+}
+
+/* BORDES PARA DASHBOARD Y TABLAS */
+
+/* --- Bordes para las tarjetas de gráficas y contenedores de títulos --- */
+html.dark-mode body.dark-mode .chart-card-blue,
+html.dark-mode body.dark-mode .chart-card-bar,
+html.dark-mode body.dark-mode .productos-mas-vendidos-card-responsive,
+html.dark-mode body.dark-mode .chart-container,
+html.dark-mode body.dark-mode .grafica-container {
+    border: 2px solid #ffffff !important;
+    border-radius: 12px !important;
+    background-color: #161719 !important;
+}
+
+/* --- Bordes para los contenedores de las tablas (card) --- */
+html.dark-mode body.dark-mode .card {
+    border: 2px solid #ffffff !important;
+    border-radius: 12px !important;
+}
+
+/* --- Bordes para las tarjetas de estadisticas (Total Pagos, Presencial, Pendientes, En transito, etc.) --- */
+html.dark-mode body.dark-mode .stats-card {
+    border: 2px solid #ffffff !important;
+    border-radius: 12px !important;
+}
+
+/* --- Bordes para las tarjetas clicables del dashboard (Último cliente, etc.) --- */
+html.dark-mode body.dark-mode .clickable-card {
+    border: 2px solid #ffffff !important;
+    border-radius: 12px !important;
+}
+
+/* --- Borde para el contenedor de la tabla dentro del card --- */
+html.dark-mode body.dark-mode .card-body .table-responsive {
+    border: 2px solid #ffffff !important;
+    border-radius: 8px !important;
+    padding: 10px !important;
+}
+
+/* Evita el selector universal problematico */
+html.dark-mode,
+body.dark-mode,
+.dark-mode {
+    background-color: #161719 !important;
+    color: #e0e0e0 !important;
+}
+
+/* MEJORAS RESPONSIVAS PARA DROPDOWNS */
+@media (max-width: 767px) {
+
+    .dropdown-menu {
+        position: absolute !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        width: auto !important;
+        max-height: calc(100vh - var(--navbar-height, 60px) - 16px) !important;
+        margin: 8px !important;
+        transform: none !important;
+        border-radius: 8px !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
+        z-index: 2050 !important;
+        background: #161719 !important;
+        border: #161719 !important;
+    }
+
+    .dropdown-menu .dropdown-item {
+        background: transparent !important;
+        padding: 12px 16px !important;
+        color: inherit !important;
+    }
+
+    .dropdown-menu .dropdown-header {
+        padding: 12px 16px !important;
+        font-weight: 600 !important;
+        background: transparent !important;
+        border-bottom: none !important;
+    }
+
+    /*Este bloque de codigo de CSS sirve para aplicar estilos solo cuando un menu desplegable
+    tiene la clase adicional mobile-dropdown-open*/
+    .dropdown-menu.mobile-dropdown-open {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 36px #161719 !important;
+    }
+
+    .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dropdown-menu.mobile-dropdown-open .notification-footer {
+        background-color: #ffffff !important;
+        color: #222222 !important;
+        border-bottom: 1px solid #161719 !important;
+    }
+
+    /* Variantes del modo oscuro para los mismos elementos */
+    .dark-mode .dropdown-menu.mobile-dropdown-open {
+        background-color: #161719 !important;
+        color: #e0e0e0 !important;
+        border: 1px solid #161719 !important;
+        box-shadow: 0 12px 36px #161719 !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
+    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
+        background-color: #161719 !important;
+        color: #e0e0e0 !important;
+        border-bottom: 1px solid #161719 !important;
+    }
+
+    /* Cerrar Sesion*/
+    .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #dc3545 !important;
+    }
+
+    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
+        color: #ff6b6b !important;
+    }
+}
+
+/* HEADER (Navbar) */
+.dark-mode .navbar,
+.dark-mode .navbar-custom,
+.dark-mode .header,
+.dark-mode .page-title,
+.dark-mode .header-actions,
+.dark-mode .container-fluid .row,
+.dark-mode .sticky-top {
+    background-color: #141414 !important;
+    color: #ffffff !important;
+}
+
+/* TABLAS - FORZAR CADA FILA */
+.dark-mode table,
+.dark-mode .table,
+.dark-mode thead,
+.dark-mode tbody,
+.dark-mode tr,
+.dark-mode th,
+.dark-mode td {
+    background-color: #161719 !important;
+    color: #e0e0e0 !important;
+    border-color: #161719 !important;
+}
+
+.dark-mode .table thead th {
+    background-color: #18191bff !important;
+    color: #161719 !important;
+    font-weight: 600 !important;
+}
+
+.dark-mode .table tbody tr:hover {
+    background-color: #161719 !important;
+}
+
+/* FOOTER - FORZAR POR CLASE O ETIQUETA */
+.dark-mode footer,
+.dark-mode .footer,
+.dark-mode .page-footer,
+.dark-mode .text-center small {
+    background-color: #161616 !important;
+    color: #ffffff !important;
+    border-top: 1px solid #ffffff !important;
+}
+
+/* CONTENEDORES */
+.dark-mode .container,
+.dark-mode .container-fluid,
+.dark-mode .content,
+.dark-mode .main-content,
+.dark-mode .card,
+.dark-mode .card-body {
+    background-color: #0f0f0f !important;
+}
+
+/* INPUTS Y BOTONES */
+.dark-mode .form-control,
+.dark-mode .form-select,
+.dark-mode input,
+.dark-mode select {
+    background-color: #1a1a20ff !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #444 !important;
+}
+
+.dark-mode .form-control:focus {
+    background-color: #27272eff !important;
+    border-color: #161719 !important;
+    box-shadow: 0 0 0 0.2rem rgba(20, 20, 24, 0.25) !important;
+}
+
+/* BOTONES */
+.dark-mode .btn {
+    filter: brightness(0.9) !important;
+}
+
+.dark-mode .btn-primary {
+    background-color: #161719 !important;
+}
+
+.dark-mode .btn-success {
+    background-color: #28a745 !important;
+}
+
+.dark-mode .btn-danger {
+    background-color: #dc3545 !important;
+}
+
+/* PAGINACION */
+.dark-mode .pagination .page-link {
+    background-color: #202025ff !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+    background-color: #161719 !important;
+    color: #fff !important;
+}
+
+/* ICONOS */
+.dark-mode i,
+.dark-mode .fas,
+.dark-mode .fa {
+    color: #b0b0ff !important;
+}
+
+/* TRANSICIONES */
+* {
+    transition: all 0.3s ease !important;
+}
+
+/* ICONO LUNA → SOL */
+#accessDarkToggle i::before {
+    content: "\f186" !important;
+}
+
+.dark-mode #accessDarkToggle i::before {
+    content: "\f185" !important;
+}
+
+/* Menu de usuario en modo oscuro */
+.dark-mode .user-dropdown {
+    background-color: #161719 !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #161719 !important;
+}
+
+.dark-mode .user-dropdown .dropdown-header {
+    background-color: #1d1f22ff !important;
+    color: #e0e0e0 !important;
+}
+
+.dark-mode .user-dropdown .dropdown-item {
+    color: #e0e0e0 !important;
+}
+
+.dark-mode .user-dropdown .dropdown-item:hover {
+    background-color: #1e1e23ff !important;
+    color: #ffffff !important;
+}
+
+.dark-mode .user-dropdown .dropdown-divider {
+    border-color: #212128ff !important;
+}
+
+.dark-mode .user-dropdown .text-danger {
+    color: #ff6b6b !important;
+}
+
+/* Dropdown de notificaciones en modo oscuro - unificado para escritorio y movil */
+.dark-mode .notification-dropdown {
+    background-color: #1f2125ff !important;
+    /* azul-oscuro del tema */
+    color: #e6e8ff !important;
+    border: 1px solid rgba(8, 10, 28, 0.6) !important;
+    box-shadow: 0 10px 30px rgba(8, 10, 28, 0.6) !important;
+}
+
+.dark-mode .notification-header {
+    background-color: #1b1d21ff !important;
+    color: #e6e8ff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark-mode .notification-header h6 {
+    color: #ffffff !important;
+}
+
+.dark-mode .btn-mark-read {
+    color: #161719 !important;
+    /* acento primario */
+}
+
+.dark-mode .btn-mark-read:hover {
+    color: #161719 !important;
+}
+
+.dark-mode .notification-list {
+    background-color: #161719 !important;
+    /* superficie de items */
+}
+
+.dark-mode .notification-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02) !important;
+    background-color: transparent !important;
+}
+
+.dark-mode .notification-item:hover {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.dark-mode .notification-item.unread {
+    background: linear-gradient(90deg, #161719 0%, #161719 100%) !important;
+}
+
+.dark-mode .notification-title {
+    color: #bcd2ff !important;
+}
+
+.dark-mode .notification-time {
+    color: #98a0c8 !important;
+}
+
+.dark-mode .notification-content {
+    background-color: #161719 !important;
+}
+
+.dark-mode .notification-footer {
+    background-color: #212329ff !important;
+}
+
+.dark-mode .notification-footer a {
+    color: #b0b8ff !important;
+}
+
+.dark-mode .notification-footer a:hover {
+    color: #d0d6ff !important;
+}
+
+.notification-icon i {
+    color: #161719 !important;
+}
+
+.notification-time {
+    color: #161719 !important;
+}
+
+/* MODAL PDF – CONSISTENTE EN DARK/LIGHT */
+
+/* Backdrop (fondo detras del modal) */
+.modal-backdrop.show {
+    opacity: 0.5 !important;
+    /* transparencia igual en ambos modos */
+    background-color: #000 !important;
+}
+
+/* Evitar que modo oscuro pinte el fondo negro solido */
+.dark-mode .modal-backdrop.show {
+    opacity: 0.5 !important;
+    background-color: #000 !important;
+}
+
+/* Contenedor del modal */
+.modal {
+    background: transparent !important;
+}
+
+/* Evitar fondo negro heredado en dark-mode */
+.dark-mode .modal {
+    background: transparent !important;
+}
+
+/* Contenido del modal */
+.modal-content {
+    background-color: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Modo oscuro mantiene diseño pero NO tapa el fondo */
+.dark-mode .modal-content {
+    background-color: #0f1115;
+    /* tu tono oscuro del modal */
+}
+
+/* Asegura que el body detras siga visible */
+body.modal-open {
+    background: inherit !important;
+}

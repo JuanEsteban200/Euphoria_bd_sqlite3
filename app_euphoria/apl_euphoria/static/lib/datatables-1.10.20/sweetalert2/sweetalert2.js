@@ -1,7 +1,5 @@
-/*!
-* sweetalert2 v9.10.0
-* Released under the MIT License.
-*/
+/* sweetalert2 v9.10.0
+Released under the MIT License.*/
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
   typeof define === 'function' && define.amd ? define(factory) :

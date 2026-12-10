@@ -2,10 +2,8 @@
 from django.utils.crypto import get_random_string
 from apl_euphoria.models import Administrador
 from django.contrib.auth.models import User
-from apl_euphoria.validators import (
-    validate_telefono, validate_documento,
-    validate_nombre_completo, validate_sin_especiales,
-)
+from apl_euphoria.validators import (validate_telefono, validate_documento,
+validate_nombre_completo, validate_sin_especiales,)
 
 
 class AdministradorForm(forms.ModelForm):
@@ -72,12 +70,6 @@ class AdministradorForm(forms.ModelForm):
         if telefono:
             validate_telefono(telefono)
         return telefono
-
-    def clean_direccion(self):
-        direccion = self.cleaned_data.get('direccion')
-        if direccion:
-            validate_sin_especiales(direccion)
-        return direccion
 
     def clean_username(self):
         username = self.cleaned_data.get('username')

@@ -1,24 +1,22 @@
-from django.views.decorators.csrf import csrf_exempt
+import logging
+import os
+
+from dal import autocomplete
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.views.decorators.cache import never_cache
-from django.shortcuts import redirect,render, get_object_or_404
-from apl_euphoria.models import Producto, CategoriaProducto, MarcaCosmetico, Factura, AjusteInventario
-from dal import autocomplete
-from apl_euphoria.forms import ProductoForm, AjusteInventarioForm, ProductoVendedorForm
-from django.contrib import messages
-from django.http import JsonResponse, FileResponse, Http404
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView
-from django.utils.decorators import method_decorator
-from django.urls import reverse_lazy
-from django.db.models import Exists, OuterRef, Q
-from django.db.models.deletion import ProtectedError
-from datetime import datetime
 from django.core.exceptions import ValidationError
-from apl_euphoria.image_utils import verify_image_token, generate_image_token, get_secure_image_url
-import os
-import logging
-from django.conf import settings
+from django.db.models import Exists, OuterRef
+from django.db.models.deletion import ProtectedError
+from django.http import FileResponse, Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+
+from apl_euphoria.forms import AjusteInventarioForm, ProductoForm, ProductoVendedorForm
+from apl_euphoria.image_utils import get_secure_image_url, verify_image_token
+from apl_euphoria.models import AjusteInventario, CategoriaProducto, MarcaCosmetico, Producto
 
 logger = logging.getLogger(__name__)
 
@@ -102,8 +100,6 @@ class ProductoListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         }
         return context
 
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
 
 def pagina_ventas(request):
@@ -162,8 +158,6 @@ class ProductoCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView
             )
         return super().form_invalid(form)
 
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -235,8 +229,6 @@ class ProductoUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView
             )
         return super().form_invalid(form)
 
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -314,18 +306,7 @@ def producto_detalle_json(request, id_producto):
 
         imagen_url = ''
         if producto.imagen and producto.imagen.name:
-            try:
-                token = generate_image_token(producto.imagen.name)
-                from django.urls import reverse
-                imagen_url = request.build_absolute_uri(
-                    reverse('apl_euphoria:secure_image', kwargs={'token': token})
-                )
-            except Exception as e:
-                logger.warning("Error generando URL de imagen: %s", e)
-                try:
-                    imagen_url = request.build_absolute_uri(producto.imagen.url)
-                except Exception:
-                    imagen_url = ''
+            imagen_url = get_secure_image_url(producto.imagen, request)
 
         data = {
             'success':     True,

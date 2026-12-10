@@ -1,38 +1,66 @@
-# Byte-compiled / optimized files
+# ==========================================
+# 1. PYTHON Y ENTORNOS
+# ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Virtual environments
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
 .venv/
 venv/
+env/
 
-# Django
-*.log
-media/
-staticfiles/
+# ==========================================
+# 2. DJANGO 
+# ==========================================
+# Variables de entorno (¡NUNCA SUBIR!)
 .env
-.env.prod
-.env.test
+.env.*
+*.env
 
-# Archivos de bases de datos
-*.sql
-*.mysql
-*.db
+# Base de datos local
 *.sqlite3
-*.json
+*.db
+*.mysql
 
+# Archivos generados por Django
+*.log
+local_settings.py
 
-# IDEs y configuraciones
+# Archivos subidos por usuarios (imágenes, comprobantes)
+/media/
+/staticfiles/
+
+# Respaldos de base de datos
+/backups/
+*.sql
+*.sql.enc
+
+# ==========================================
+# 3. NODE (Frontend)
+# ==========================================
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ==========================================
+# 4. SISTEMA OPERATIVO Y EDITORES
+# ==========================================
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
+*.swp
+*.swo
 
-# Ignorar archivos que no quieres subir al repo
-*.md
-*.bat
-*.txt
-.env
-.env.prod
-tests/
-rag/vector_store/
 
+# ==========================================
+# 5. DOCKER
+# ==========================================
+# .env.prod
+# .env.test
+/rag/vector_store/

@@ -12,6 +12,8 @@
 <div class="form-container">
   <h2>Crear nueva compra</h2>
 
+<div class="card mb-9">
+    <div class="card-body">
   {% if messages %}
     {% for message in messages %}
       <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -33,7 +35,7 @@
         {% if field.name != 'producto' and field.name != 'cantidad' and field.name != 'precio_unitario' %}
 
           {% if field.name == 'observaciones' %}
-            <!-- ✅ Campo observaciones ocupa toda la fila -->
+            <!-- Campo observaciones ocupa toda la fila -->
             <div class="col-12 mb-4 campo-formulario">
               <label for="{{ field.id_for_label }}" class="form-label">
                 <strong>{{ field.label }}</strong>
@@ -83,8 +85,9 @@
               id="btn_agregar_producto">
         Agregar Producto
       </button>
-    </div>
-  </form>
+     </div>
+   </form>
+ </div>
 </div>
 
 <!-- Modal Agregar Producto -->
@@ -102,7 +105,7 @@
           <select class="form-control" id="modal_product" data-autocomplete-light-disabled="true" autocomplete="off">
             <option value="">Seleccionar producto...</option>
           </select>
-          <!-- ✅ NUEVO: mensaje cuando no hay productos del proveedor -->
+          <!-- NUEVO: mensaje cuando no hay productos del proveedor -->
           <small id="msg_sin_productos" class="text-warning mt-1" style="display:none;">
             ⚠️ Este proveedor no tiene productos asociados a sus categorías, o aún no has seleccionado un proveedor.
           </small>
@@ -167,10 +170,10 @@ $(document).ready(function() {
     }
   })();
 
-  // ✅ CAMBIO: productos empieza vacío, se carga según proveedor seleccionado
+  //  CAMBIO: productos empieza vacío, se carga segun proveedor seleccionado
   let productos = [];
 
-  // ✅ NUEVO: Escuchar cambio de proveedor y cargar sus productos via AJAX
+  // NUEVO: Escuchar cambio de proveedor y cargar sus productos via AJAX
   $(document).on('change', 'select[name="proveedor"]', function() {
     const proveedorId = $(this).val();
     productos = [];

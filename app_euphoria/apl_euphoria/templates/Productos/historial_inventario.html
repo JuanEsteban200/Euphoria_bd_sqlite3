@@ -4,512 +4,636 @@
 
 {% block content %}
 <style>
-    /* Colores del sistema */
-    .gradient-info {
-        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    /* PALETA DE COLORES PREMIUM Y VARIABLES */
+    :root {
+        --primary: #6d28d9;
+        --primary-light: #8b5cf6;
+        --primary-gradient: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
+        --success: #059669;
+        --success-bg: #d1fae5;
+        --danger: #dc2626;
+        --danger-bg: #fee2e2;
+        --info: #0284c7;
+        --info-bg: #e0f2fe;
+        --bg-body: #f3f4f6;
+        --bg-card: #ffffff;
+        --text-main: #111827;
+        --text-muted: #6b7280;
+        --border-color: #e5e7eb;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
     }
 
-    .gradient-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    body {
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    .gradient-success {
-        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    /* Forzamos el borde blanco en modo oscuro para el contenedor principal */
+    html.dark-mode body.dark-mode .card-premium {
+        border: 1px solid #ffffff !important;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.1) !important;
     }
 
-    .gradient-danger {
-        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+    html.dark-mode body.dark-mode .product-showcase {
+        border: 1px solid #ffffff !important;
     }
 
-    .card-modern {
+    html.dark-mode body.dark-mode .product-image-container {
+        border: 1px dashed #ffffff !important;
+    }
+
+    html.dark-mode body.dark-mode .empty-premium {
+        border: 1px solid #ffffff !important;
+    }
+
+    html.dark-mode body.dark-mode .btn-premium-primary {
+        border: 1px solid #ffffff !important;
+    }
+
+    html.dark-mode body.dark-mode .btn-premium {
+        border: 1px solid #ffffff !important;
+    }
+
+
+    /* Aseguramos que las tarjetas internas también tomen el borde */
+    html.dark-mode body.dark-mode .info-badge {
+        border: 1px solid #ffffff !important;
+    }
+
+    .card-premium {
+        background: var(--bg-card);
         border: none;
-        border-radius: 15px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-        transition: all 0.3s ease;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
     }
 
-    .card-modern:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    }
-
-    .producto-header {
-        background: #f8f9fa;
-        border-radius: 12px;
-        padding: 20px;
-    }
-
-    .stat-card {
-        text-align: center;
-        padding: 15px;
-        border-radius: 12px;
+    /* HEADER PREMIUM */
+    .page-header {
+        background: var(--primary-gradient);
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         color: white;
-        transition: transform 0.3s ease;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        position: relative;
+        overflow: hidden;
     }
 
-    .stat-card:hover {
-        transform: scale(1.03);
-    }
-
-    .stat-number {
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: 1;
-    }
-
-    .stat-label {
-        font-size: 0.85rem;
-        opacity: 0.9;
-        margin-top: 8px;
-    }
-
-    .table-modern {
-        border-collapse: separate;
-        border-spacing: 0 8px;
-    }
-
-    .table-modern thead {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-    }
-
-    .table-modern tbody tr {
-        background: white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        transition: all 0.3s ease;
-    }
-
-    .table-modern tbody tr:hover {
-        transform: scale(1.01);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-
-    .table-modern tbody td {
-        padding: 12px;
-        vertical-align: middle;
-        border: none;
-    }
-
-    .table-modern tbody tr td:first-child {
-        border-radius: 8px 0 0 8px;
-    }
-
-    .table-modern tbody tr td:last-child {
-        border-radius: 0 8px 8px 0;
-    }
-
-    .badge-modern {
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 0.8rem;
-    }
-
-    .diferencia-badge {
-        font-size: 1rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 15px;
-    }
-
-    .timeline-icon {
-        width: 35px;
-        height: 35px;
+    .page-header::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
         border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .page-header h3 {
+        font-weight: 800;
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        z-index: 1;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 0.75rem;
+        z-index: 1;
+    }
+
+    /* TARJETA DE INFORMACION DEL PRODUCTO */
+    .product-showcase {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .product-image-container {
+        flex-shrink: 0;
+        width: 220px;
+        height: 220px;
+        background: #f8fafc;
+        border-radius: var(--radius-lg);
+        border: 2px dashed #cbd5e1;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1rem;
-        margin: 0 auto;
+        overflow: hidden;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    .product-image-container:hover {
+        border-color: var(--primary-light);
+        background: #f5f3ff;
     }
 
-    .producto-imagen {
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    .product-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 10px;
+        transition: transform 0.3s ease;
+    }
+
+    .product-image-container:hover img {
+        transform: scale(1.05);
+    }
+
+    .product-details {
+        flex-grow: 1;
+    }
+
+    .product-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1rem;
     }
 
     .info-badge {
-        background: white;
-        border-radius: 8px;
-        padding: 8px 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        background: #f9fafb;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        transition: all 0.2s;
+        height: 100%;
     }
 
-    .empty-state {
+    .info-badge:hover {
+        border-color: var(--primary-light);
+        background: #ffffff;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    /* TABLA PREMIUM */
+    .table-container {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .table-premium {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .table-premium thead {
+        background: #f8fafc;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .table-premium thead th {
+        padding: 1.25rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        border: none;
+    }
+
+    .table-premium tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background 0.2s;
+    }
+
+    .table-premium tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .table-premium tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-premium tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        color: var(--text-main);
+        font-size: 0.9rem;
+        border: none;
+    }
+
+    .badge-type {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .type-establecer { background: #ede9fe; color: #6d28d9; }
+    .type-incrementar { background: #d1fae5; color: #059669; }
+    .type-decrementar { background: #fee2e2; color: #dc2626; }
+
+    .qty-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.9rem;
+        background: #f3f4f6;
+        color: var(--text-main);
+    }
+
+    .qty-circle.primary { background: #ede9fe; color: #6d28d9; }
+
+    .diff-pill {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+    .diff-pos { background: #d1fae5; color: #059669; }
+    .diff-neg { background: #fee2e2; color: #dc2626; }
+    .diff-zero { background: #f3f4f6; color: #6b7280; }
+
+    /* TARJETAS DE ESTADISTICAS */
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-light);
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.purple { background: #ede9fe; color: #6d28d9; }
+    .stat-icon.green { background: #d1fae5; color: #059669; }
+    .stat-icon.red { background: #fee2e2; color: #dc2626; }
+    .stat-icon.blue { background: #e0f2fe; color: #0284c7; }
+
+    .stat-content h4 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1;
+    }
+
+    .stat-content p {
+        margin: 0.25rem 0 0 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    /* BOTONES ELEGANTES */
+    .btn-premium {
+        border-radius: 10px;
+        padding: 0.65rem 1.25rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-premium:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    .btn-premium-primary {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 4px 12px rgba(109, 40, 217, 0.3);
+    }
+    .btn-premium-primary:hover {
+        box-shadow: 0 6px 16px rgba(109, 40, 217, 0.4);
+        color: white;
+    }
+
+    .btn-premium-light {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .btn-premium-light:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+    }
+
+    /* EMPTY STATE */
+    .empty-premium {
         text-align: center;
-        padding: 50px 20px;
+        padding: 4rem 2rem;
+        background: #f8fafc;
+        border-radius: var(--radius-lg);
+        border: 2px dashed #cbd5e1;
+    }
+    .empty-premium i { font-size: 4rem; color: #cbd5e1; margin-bottom: 1.5rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+        .product-showcase { flex-direction: column; text-align: center; }
+        .product-image-container { width: 100%; max-width: 300px; height: 250px; }
+        .info-grid { justify-content: center; }
     }
 
-    .empty-state-icon {
-        font-size: 4rem;
-        color: #cbd5e0;
-        margin-bottom: 15px;
-    }
-
-    /* Responsividad */
     @media (max-width: 768px) {
-        .producto-header {
-            padding: 15px;
-        }
-
-        .stat-card {
-            margin-bottom: 10px;
-        }
-
-        .stat-number {
-            font-size: 1.5rem;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-        }
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-
-        .badge-modern {
-            font-size: 0.7rem;
-            padding: 4px 8px;
-        }
-
-        .timeline-icon {
-            width: 30px;
-            height: 30px;
-            font-size: 0.9rem;
-        }
-
-        .card-header h3 {
-            font-size: 1.2rem;
-        }
-
-        .card-header .btn {
-            font-size: 0.85rem;
-            padding: 6px 12px;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .card-modern {
-            border-radius: 10px;
-        }
-
-        .producto-header {
-            padding: 10px;
-        }
-
-        .info-badge {
-            padding: 6px 10px;
-            margin-bottom: 8px;
-        }
-
-        .table-modern tbody td {
-            padding: 8px;
-            font-size: 0.85rem;
-        }
-
-        .empty-state {
-            padding: 30px 15px;
-        }
-
-        .empty-state-icon {
-            font-size: 3rem;
-        }
-
-        .card-header {
+        .page-header {
             flex-direction: column;
-            align-items: flex-start !important;
-            gap: 15px;
+            gap: 1.5rem;
+            padding: 1.25rem;
+            align-items: center;
+            text-align: center;
         }
-
-        .card-header h3 {
-            width: 100%;
-        }
-
-        .card-header > div {
-            width: 100%;
-        }
-
-        .card-header .btn {
-            width: 48%;
-            font-size: 0.8rem;
-            padding: 8px 10px;
-        }
+        .table-premium thead { display: none; }
+        .table-premium tbody tr { display: block; margin-bottom: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        .table-premium tbody td { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding: 0.75rem 1rem; }
+        .table-premium tbody td::before { content: attr(data-label); font-weight: 700; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; }
+        .table-premium tbody td:last-child { border-bottom: none; }
     }
+
 </style>
 
-<div class="container-fluid mt-4 mb-5">
-    <div class="row">
-        <div class="col-12">
-            <!-- Encabezado Mejorado -->
-            <div class="card card-modern mb-4">
-                <div class="card-header gradient-info text-white d-flex justify-content-between align-items-center py-3">
-                    <h3 class="mb-0 fw-bold">
-                        <i class="fas fa-history me-2"></i> {{ titulo }}
-                    </h3>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.pk %}"
-                           class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border: none;">
-                            <i class="fas fa-boxes me-1"></i> Ajustar Inventario
-                        </a>
-                        <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-light" style="font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
-                            <i class="fas fa-arrow-left me-1"></i> Volver
-                        </a>
-                    </div>
-                </div>
-                <div class="card-body p-3 p-md-4">
-                    <!-- Información del Producto Mejorada -->
-                    <div class="producto-header mb-3 mb-md-4">
-                        <div class="row align-items-center">
-                            <div class="col-md-2 col-12 text-center mb-3 mb-md-0">
-                                {% if producto.imagen %}
-                                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}"
-                                         class="img-fluid producto-imagen" style="max-height: 120px;">
-                                {% else %}
-                                    <div class="bg-light rounded d-flex align-items-center justify-content-center producto-imagen mx-auto"
-                                         style="height: 100px; width: 100px;">
-                                        <i class="fas fa-image fa-3x text-muted"></i>
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-10 col-12">
-                                <h3 class="fw-bold mb-2 mb-md-3 text-center text-md-start">{{ producto.nombre }}</h3>
-                                <div class="row g-2 g-md-3">
-                                    <div class="col-md-3 col-6">
-                                        <div class="info-badge">
-                                            <small class="text-muted d-block">
-                                                <i class="fas fa-tag me-1"></i> Categoría
-                                            </small>
-                                            <strong class="small">{{ producto.categoria.nombre }}</strong>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 col-6">
-                                        <div class="info-badge">
-                                            <small class="text-muted d-block">
-                                                <i class="fas fa-copyright me-1"></i> Marca
-                                            </small>
-                                            <strong class="small">{{ producto.marca.nombre }}</strong>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 col-6">
-                                        <div class="info-badge">
-                                            <small class="text-muted d-block">
-                                                <i class="fas fa-dollar-sign me-1"></i> Precio
-                                            </small>
-                                            <strong class="text-success small">${{ producto.precio|floatformat:2 }}</strong>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 col-6">
-                                        <div class="info-badge">
-                                            <small class="text-muted d-block">
-                                                <i class="fas fa-warehouse me-1"></i> Cantidad Actual
-                                            </small>
-                                            <strong class="fs-5 text-primary">{{ producto.cantidades }}</strong>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<div class="container-fluid py-4">
+    <div class="card-premium">
+        
+        <!-- Header Premium -->
+        <div class="page-header">
+            <h3><i class="fas fa-box-open"></i> {{ titulo }}</h3>
+            <div class="header-actions">
+                <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.pk %}" class="btn-premium btn-premium-light">
+                    <i class="fas fa-sliders-h"></i> Ajustar
+                </a>
+                <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn-premium btn-premium-light">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
 
-                    <!-- Tabla de Historial Mejorada -->
-                    {% if ajustes %}
-                        <div class="mb-4">
-                            <h4 class="fw-bold mb-4">
-                                <i class="fas fa-clock-rotate-left me-2"></i> Historial de Ajustes
-                            </h4>
-                            <div class="table-responsive">
-                                <table class="table table-modern">
-                                    <thead>
-                                        <tr class="gradient-primary text-white">
-                                            <th class="text-center" style="border-radius: 10px 0 0 10px;">
-                                                <i class="fas fa-hashtag me-1"></i> ID
-                                            </th>
-                                            <th class="text-center">
-                                                <i class="fas fa-calendar me-1"></i> Fecha
-                                            </th>
-                                            <th class="text-center">
-                                                <i class="fas fa-sliders-h me-1"></i> Tipo
-                                            </th>
-                                            <th class="text-center">Anterior</th>
-                                            <th class="text-center">Cambio</th>
-                                            <th class="text-center">Nueva</th>
-                                            <th><i class="fas fa-comment me-1"></i> Motivo</th>
-                                            <th style="border-radius: 0 10px 10px 0;">
-                                                <i class="fas fa-user me-1"></i> Usuario
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for ajuste in ajustes %}
-                                        <tr>
-                                            <td class="text-center">
-                                                <strong class="text-primary">#{{ ajuste.id_ajuste }}</strong>
-                                            </td>
-                                            <td class="text-center">
-                                                <div>
-                                                    <strong>{{ ajuste.fecha_ajuste|date:"d/m/Y" }}</strong>
-                                                </div>
-                                                <small class="text-muted">{{ ajuste.fecha_ajuste|time:"H:i" }}</small>
-                                            </td>
-                                            <td class="text-center">
-                                                {% if ajuste.tipo_ajuste == 'establecer' %}
-                                                    <span class="badge-modern" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-                                                        <i class="fas fa-sliders-h me-1"></i> Establecer
-                                                    </span>
-                                                {% elif ajuste.tipo_ajuste == 'incrementar' %}
-                                                    <span class="badge-modern" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
-                                                        <i class="fas fa-arrow-up me-1"></i> Incrementar
-                                                    </span>
-                                                {% elif ajuste.tipo_ajuste == 'decrementar' %}
-                                                    <span class="badge-modern" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%); color: white;">
-                                                        <i class="fas fa-arrow-down me-1"></i> Decrementar
-                                                    </span>
-                                                {% endif %}
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="timeline-icon" style="background: #e2e8f0; color: #4a5568;">
-                                                    {{ ajuste.cantidad_anterior }}
-                                                </div>
-                                            </td>
-                                            <td class="text-center">
-                                                {% if ajuste.diferencia > 0 %}
-                                                    <span class="diferencia-badge" style="background: #d4edda; color: #155724;">
-                                                        <i class="fas fa-plus me-1"></i>{{ ajuste.diferencia }}
-                                                    </span>
-                                                {% elif ajuste.diferencia < 0 %}
-                                                    <span class="diferencia-badge" style="background: #f8d7da; color: #721c24;">
-                                                        {{ ajuste.diferencia }}
-                                                    </span>
-                                                {% else %}
-                                                    <span class="diferencia-badge" style="background: #e2e8f0; color: #4a5568;">
-                                                        0
-                                                    </span>
-                                                {% endif %}
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="timeline-icon gradient-primary text-white">
-                                                    <strong>{{ ajuste.cantidad_nueva }}</strong>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="text-truncate" style="max-width: 250px;" title="{{ ajuste.motivo }}">
-                                                    <small>{{ ajuste.motivo|truncatewords:8 }}</small>
-                                                </div>
-                                                {% if ajuste.motivo|wordcount > 8 %}
-                                                    <button class="btn btn-sm btn-link p-0 text-decoration-none"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#modalMotivo{{ ajuste.id_ajuste }}">
-                                                        <small><i class="fas fa-eye me-1"></i>Ver más</small>
-                                                    </button>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="timeline-icon me-2" style="background: #e2e8f0; width: 35px; height: 35px; font-size: 1rem;">
-                                                        <i class="fas fa-user"></i>
-                                                    </div>
-                                                    <div>
-                                                        <strong style="font-size: 0.9rem;">{{ ajuste.usuario.username|default:"Sistema" }}</strong>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                        </tr>
-
-                                        <!-- Modal para motivo completo -->
-                                        <div class="modal fade" id="modalMotivo{{ ajuste.id_ajuste }}" tabindex="-1">
-                                            <div class="modal-dialog modal-dialog-centered">
-                                                <div class="modal-content" style="border-radius: 15px; border: none;">
-                                                    <div class="modal-header gradient-primary text-white" style="border-radius: 15px 15px 0 0;">
-                                                        <h5 class="modal-title">
-                                                            <i class="fas fa-comment-alt me-2"></i>Motivo del Ajuste
-                                                        </h5>
-                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body p-4">
-                                                        <div class="mb-3">
-                                                            <strong class="text-muted d-block mb-1">
-                                                                <i class="fas fa-calendar me-2"></i>Fecha:
-                                                            </strong>
-                                                            {{ ajuste.fecha_ajuste|date:"d/m/Y H:i" }}
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <strong class="text-muted d-block mb-1">
-                                                                <i class="fas fa-user me-2"></i>Usuario:
-                                                            </strong>
-                                                            {{ ajuste.usuario.username|default:"Sistema" }}
-                                                        </div>
-                                                        <hr>
-                                                        <div>
-                                                            <strong class="text-muted d-block mb-2">
-                                                                <i class="fas fa-comment-dots me-2"></i>Descripción:
-                                                            </strong>
-                                                            <p class="mb-0">{{ ajuste.motivo }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Resumen Estadístico Mejorado -->
-                        <div class="row g-3">
-                            <div class="col-md-3 col-sm-6 col-12">
-                                <div class="stat-card gradient-primary">
-                                    <i class="fas fa-list-ul fa-2x mb-2"></i>
-                                    <div class="stat-number">{{ total_ajustes }}</div>
-                                    <div class="stat-label">Total de Ajustes</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 col-sm-6 col-12">
-                                <div class="stat-card gradient-success">
-                                    <i class="fas fa-arrow-up fa-2x mb-2"></i>
-                                    <div class="stat-number">{{ total_incrementos }}</div>
-                                    <div class="stat-label">Incrementos</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 col-sm-6 col-12">
-                                <div class="stat-card gradient-danger">
-                                    <i class="fas fa-arrow-down fa-2x mb-2"></i>
-                                    <div class="stat-number">{{ total_decrementos }}</div>
-                                    <div class="stat-label">Decrementos</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3 col-sm-6 col-12">
-                                <div class="stat-card gradient-info">
-                                    <i class="fas fa-warehouse fa-2x mb-2"></i>
-                                    <div class="stat-number">{{ producto.cantidades }}</div>
-                                    <div class="stat-label">Stock Actual</div>
-                                </div>
-                            </div>
-                        </div>
-
+        <div class="p-3 p-md-4">
+            
+            <!-- Showcase del Producto -->
+            <div class="product-showcase">
+                <div class="product-image-container">
+                    {% if producto.imagen %}
+                        <img src="{% secure_image_url producto.imagen %}" alt="{{ producto.nombre }}">
                     {% else %}
-                        <div class="empty-state">
-                            <div class="empty-state-icon">
-                                <i class="fas fa-clipboard-list"></i>
-                            </div>
-                            <h4 class="fw-bold mb-3">No hay historial de ajustes</h4>
-                            <p class="text-muted mb-4">
-                                Este producto aún no tiene ajustes de inventario registrados.<br>
-                                Comienza realizando el primer ajuste de inventario.
-                            </p>
-                            <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.pk %}"
-                               class="btn btn-primary" style="border-radius: 8px; padding: 12px 30px;">
-                                <i class="fas fa-boxes me-2"></i> Realizar Primer Ajuste
-                            </a>
-                        </div>
+                        <i class="fas fa-image fa-4x text-muted opacity-50"></i>
                     {% endif %}
                 </div>
+                
+                <div class="product-details">
+                    <h2 class="product-title">{{ producto.nombre }}</h2>
+                    <div class="info-grid">
+                        <div class="info-badge">
+                            <div class="info-label"><i class="fas fa-tag"></i> Categoría</div>
+                            <div class="info-value">{{ producto.categoria.nombre }}</div>
+                        </div>
+                        <div class="info-badge">
+                            <div class="info-label"><i class="fas fa-copyright"></i> Marca</div>
+                            <div class="info-value">{{ producto.marca.nombre }}</div>
+                        </div>
+                        <div class="info-badge">
+                            <div class="info-label"><i class="fas fa-dollar-sign"></i> Precio</div>
+                            <div class="info-value text-success">${{ producto.precio|floatformat:2 }}</div>
+                        </div>
+                        <div class="info-badge">
+                            <div class="info-label"><i class="fas fa-warehouse"></i> Stock Actual</div>
+                            <div class="info-value text-primary fs-4">{{ producto.cantidades }}</div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <!-- Historial -->
+            {% if ajustes %}
+                <div class="table-container">
+                    <table class="table-premium">
+                        <thead>
+                            <tr>
+                                <th class="text-center">ID</th>
+                                <th class="text-center">Fecha</th>
+                                <th class="text-center">Tipo</th>
+                                <th class="text-center">Anterior</th>
+                                <th class="text-center">Cambio</th>
+                                <th class="text-center">Nueva</th>
+                                <th>Motivo</th>
+                                <th>Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ajuste in ajustes %}
+                            <tr>
+                                <td data-label="ID" class="text-center"><strong class="text-primary">#{{ ajuste.id_ajuste }}</strong></td>
+                                <td data-label="Fecha" class="text-center">
+                                    <div class="fw-bold">{{ ajuste.fecha_ajuste|date:"d/m/Y" }}</div>
+                                    <small class="text-muted">{{ ajuste.fecha_ajuste|time:"H:i" }}</small>
+                                </td>
+                                <td data-label="Tipo" class="text-center">
+                                    {% if ajuste.tipo_ajuste == 'establecer' %}
+                                        <span class="badge-type type-establecer"><i class="fas fa-sliders-h"></i> Establecer</span>
+                                    {% elif ajuste.tipo_ajuste == 'incrementar' %}
+                                        <span class="badge-type type-incrementar"><i class="fas fa-arrow-up"></i> Incrementar</span>
+                                    {% elif ajuste.tipo_ajuste == 'decrementar' %}
+                                        <span class="badge-type type-decrementar"><i class="fas fa-arrow-down"></i> Decrementar</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Anterior" class="text-center">
+                                    <div class="qty-circle">{{ ajuste.cantidad_anterior }}</div>
+                                </td>
+                                <td data-label="Cambio" class="text-center">
+                                    {% if ajuste.diferencia > 0 %}
+                                        <span class="diff-pill diff-pos">+{{ ajuste.diferencia }}</span>
+                                    {% elif ajuste.diferencia < 0 %}
+                                        <span class="diff-pill diff-neg">{{ ajuste.diferencia }}</span>
+                                    {% else %}
+                                        <span class="diff-pill diff-zero">0</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Nueva" class="text-center">
+                                    <div class="qty-circle primary">{{ ajuste.cantidad_nueva }}</div>
+                                </td>
+                                <td data-label="Motivo">
+                                    <div class="text-truncate" style="max-width: 200px;" title="{{ ajuste.motivo }}">
+                                        <small>{{ ajuste.motivo|truncatewords:6 }}</small>
+                                    </div>
+                                    {% if ajuste.motivo|wordcount > 6 %}
+                                        <button class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" data-bs-toggle="modal" data-bs-target="#modalMotivo{{ ajuste.id_ajuste }}">
+                                            Ver más
+                                        </button>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Usuario">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="qty-circle" style="width: 32px; height: 32px; font-size: 0.8rem; background: #e5e7eb;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <strong>{{ ajuste.usuario.username|default:"Sistema" }}</strong>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Modal Motivo -->
+                            <div class="modal fade" id="modalMotivo{{ ajuste.id_ajuste }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                                        <div class="modal-header border-0" style="background: var(--primary-gradient); color: white;">
+                                            <h5 class="modal-title fw-bold"><i class="fas fa-comment-alt me-2"></i> Detalle del Ajuste</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-6">
+                                                    <small class="text-muted fw-bold text-uppercase d-block mb-1">Fecha</small>
+                                                    <p class="mb-0 fw-semibold">{{ ajuste.fecha_ajuste|date:"d/m/Y H:i" }}</p>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted fw-bold text-uppercase d-block mb-1">Usuario</small>
+                                                    <p class="mb-0 fw-semibold">{{ ajuste.usuario.username|default:"Sistema" }}</p>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <small class="text-muted fw-bold text-uppercase d-block mb-2">Motivo</small>
+                                            <div class="p-3 bg-light rounded-3 border">
+                                                <p class="mb-0">{{ ajuste.motivo }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Stats Cards Premium -->
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon purple"><i class="fas fa-list-ul"></i></div>
+                            <div class="stat-content">
+                                <h4>{{ total_ajustes }}</h4>
+                                <p>Total Ajustes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="fas fa-arrow-up"></i></div>
+                            <div class="stat-content">
+                                <h4>{{ total_incrementos }}</h4>
+                                <p>Incrementos</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="fas fa-arrow-down"></i></div>
+                            <div class="stat-content">
+                                <h4>{{ total_decrementos }}</h4>
+                                <p>Decrementos</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fas fa-warehouse"></i></div>
+                            <div class="stat-content">
+                                <h4>{{ producto.cantidades }}</h4>
+                                <p>Stock Actual</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- Empty State Premium -->
+                <div class="empty-premium">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4 class="fw-bold mb-3">No hay historial de ajustes</h4>
+                    <p class="text-muted mb-4">Este producto aún no tiene movimientos de inventario registrados.</p>
+                    <a href="{% url 'apl_euphoria:producto_ajustar_inventario' producto.pk %}" class="btn-premium btn-premium-primary">
+                        <i class="fas fa-sliders-h"></i> Realizar Primer Ajuste
+                    </a>
+                </div>
+            {% endif %}
+
         </div>
     </div>
 </div>
-
 {% endblock %}
-

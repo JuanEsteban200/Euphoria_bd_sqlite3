@@ -1,370 +1,15 @@
 {% load static %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
-      crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"crossorigin="anonymous">
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
-<!-- inline CSS reducido y movido al archivo notifications.css -->
+<link rel="stylesheet" href="{% static 'css/header.css' %}">
+<link rel="stylesheet" href="{% static 'css/modo-oscuro.css' %}">
 
 <header>
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container-fluid">
             <div class="header">
-<style>
-
-/* === MODO OSCURO GLOBAL (no forzar a TODOS los elementos) === */
-/* Evitamos usar el selector universal '.dark-mode *' porque rompe
-   componentes que gestionan su propio fondo (dropdowns, modals, etc.)
-   Especialmente en móvil ese selector provoca mezclas de fondos.
-   Aquí aplicamos la paleta dark a contenedores principales sólo. */
-
-/* Evita el selector universal problemático */
-html.dark-mode,
-body.dark-mode,
-.dark-mode {
-    background-color: #161719 !important;
-    color: #e0e0e0 !important;
-}
-
-/* NOTA: no aplicamos '.dark-mode *' global. Si algún componente necesita
-   fondo/colores específicos (dropdowns, tooltips, modals), lo controlan
-   por separado con reglas más concretas para evitar 'parches' visuales. */
-
-/* === MEJORAS RESPONSIVAS PARA DROPDOWNS === */
-@media (max-width: 767px) {
-     /* Base mobile dropdown: neutral (transparent) so class-based rules
-       control the full-card appearance. Keep sizing and overflow only. */
-    .dropdown-menu {
-        position: absolute !important;
-        top: auto !important;
-        left: auto !important;
-        right: auto !important;
-        width: auto !important;
-        max-height: calc(100vh - var(--navbar-height, 60px) - 16px) !important;
-        margin: 8px !important;
-        transform: none !important;
-        border-radius: 8px !important;
-        box-shadow: 0 6px 18px rgba(0,0,0,0.06) !important;
-        z-index: 2050 !important;
-        background: #161719 !important;
-        border: #161719 !important;
-    }
-
-    .dropdown-menu .dropdown-item {
-        background: transparent !important;
-        padding: 12px 16px !important;
-        color: inherit !important;
-    }
-
-    .dropdown-menu .dropdown-header {
-        padding: 12px 16px !important;
-        font-weight: 600 !important;
-        background: transparent !important;
-        border-bottom: none !important;
-    }
-
-    /*Este bloque de código de CSS sirve para aplicar estilos solo cuando un menú desplegable
-    tiene la clase adicional mobile-dropdown-open*/
-    .dropdown-menu.mobile-dropdown-open {
-        background-color: #ffffff !important;
-        color: #222222 !important;
-        border-radius: 12px !important;
-        box-shadow: 0 12px 36px #161719 !important;
-    }
-
-    .dropdown-menu.mobile-dropdown-open .notification-header,
-    .dropdown-menu.mobile-dropdown-open .notification-footer {
-        background-color: #ffffff !important;
-        color: #222222 !important;
-        border-bottom: 1px solid #161719!important;
-    }
-
-    /* Variantes del modo oscuro para los mismos elementos */
-    .dark-mode .dropdown-menu.mobile-dropdown-open {
-        background-color: #161719  !important;
-        color: #e0e0e0 !important;
-        border: 1px solid #161719 !important;
-        box-shadow: 0 12px 36px #161719  !important;
-    }
-
-    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-header,
-    .dark-mode .dropdown-menu.mobile-dropdown-open .notification-footer {
-        background-color: #161719 !important;
-        color: #e0e0e0 !important;
-        border-bottom: 1px solid #161719 !important;
-    }
-
-    /* Make the 'Cerrar Sesión' item red on mobile (class-based) */
-    .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
-        color: #dc3545 !important;
-    }
-    .dark-mode .dropdown-menu.mobile-dropdown-open .dropdown-item.text-danger {
-        color: #ff6b6b !important;
-    }
-}
-
-/* HEADER (Navbar) */
-.dark-mode .navbar,
-.dark-mode .navbar-custom,
-.dark-mode .header,
-.dark-mode .page-title,
-.dark-mode .header-actions,
-.dark-mode .container-fluid .row,
-.dark-mode .sticky-top {
-    background-color: #141414 !important;
-    color: #ffffff !important;
-}
-
-/* TABLAS - FORZAR CADA FILA */
-.dark-mode table,
-.dark-mode .table,
-.dark-mode thead,
-.dark-mode tbody,
-.dark-mode tr,
-.dark-mode th,
-.dark-mode td {
-    background-color: #161719 !important;
-    color: #e0e0e0 !important;
-    border-color: #161719 !important;
-}
-
-.dark-mode .table thead th {
-    background-color: #18191bff !important;
-    color: #161719 !important;
-    font-weight: 600 !important;
-}
-
-.dark-mode .table tbody tr:hover {
-    background-color: #161719!important;
-}
-
-/* FOOTER - FORZAR POR CLASE O ETIQUETA */
-.dark-mode footer,
-.dark-mode .footer,
-.dark-mode .page-footer,
-.dark-mode .text-center small {
-    background-color: #161616 !important;
-    color: #ffffff !important;
-    border-top: 1px solid #ffffff !important;
-}
-
-/* CONTENEDORES */
-.dark-mode .container,
-.dark-mode .container-fluid,
-.dark-mode .content,
-.dark-mode .main-content,
-.dark-mode .card,
-.dark-mode .card-body {
-     background-color: #0f0f0f !important;
-}
-
-/* INPUTS Y BOTONES */
-.dark-mode .form-control,
-.dark-mode .form-select,
-.dark-mode input,
-.dark-mode select {
-    background-color: #1a1a20ff !important;
-    color: #e0e0e0 !important;
-    border: 1px solid #444 !important;
-}
-
-.dark-mode .form-control:focus {
-    background-color: #27272eff !important;
-    border-color: #161719 !important;
-    box-shadow: 0 0 0 0.2rem rgba(20, 20, 24, 0.25) !important;
-}
-
-/* BOTONES */
-.dark-mode .btn {
-    filter: brightness(0.9) !important;
-}
-
-.dark-mode .btn-primary { background-color: #161719 !important; }
-.dark-mode .btn-success { background-color: #28a745 !important; }
-.dark-mode .btn-danger  { background-color: #dc3545 !important; }
-
-/* PAGINACIÓN */
-.dark-mode .pagination .page-link {
-    background-color: #202025ff !important;
-    color: #e0e0e0 !important;
-    border-color: #444 !important;
-}
-
-.dark-mode .pagination .page-item.active .page-link {
-    background-color: #161719 !important;
-    color: #fff !important;
-}
-
-/* ICONOS */
-.dark-mode i,
-.dark-mode .fas,
-.dark-mode .fa {
-    color: #b0b0ff !important;
-}
-
-/* TRANSICIONES */
-* { transition: all 0.3s ease !important; }
-
-/* ICONO LUNA → SOL */
-#accessDarkToggle i::before { content: "\f186" !important; }
-.dark-mode #accessDarkToggle i::before { content: "\f185" !important; }
-
-/* Menú de usuario en modo oscuro */
-.dark-mode .user-dropdown {
-    background-color: #161719 !important;
-    color: #e0e0e0 !important;
-    border: 1px solid #161719 !important;
-}
-
-.dark-mode .user-dropdown .dropdown-header {
-    background-color: #1d1f22ff !important;
-    color: #e0e0e0 !important;
-}
-
-.dark-mode .user-dropdown .dropdown-item {
-    color: #e0e0e0 !important;
-}
-
-.dark-mode .user-dropdown .dropdown-item:hover {
-    background-color: #1e1e23ff !important;
-    color: #ffffff !important;
-}
-
-.dark-mode .user-dropdown .dropdown-divider {
-    border-color: #212128ff !important;
-}
-
-.dark-mode .user-dropdown .text-danger {
-    color: #ff6b6b !important;
-}
-
-/* Dropdown de notificaciones en modo oscuro - unificado para escritorio y móvil */
-.dark-mode .notification-dropdown {
-    background-color: #1f2125ff !important; /* azul-oscuro del tema */
-    color: #e6e8ff !important;
-    border: 1px solid rgba(8,10,28,0.6) !important;
-    box-shadow: 0 10px 30px rgba(8,10,28,0.6) !important;
-}
-
-.dark-mode .notification-header {
-    background-color: #1b1d21ff !important;
-    color: #e6e8ff !important;
-    border-bottom: 1px solid rgba(255,255,255,0.03) !important;
-}
-
-.dark-mode .notification-header h6 {
-    color: #ffffff !important;
-}
-
-.dark-mode .btn-mark-read {
-    color: #161719 !important; /* acento primario */
-}
-
-.dark-mode .btn-mark-read:hover {
-    color: #161719 !important;
-}
-
-.dark-mode .notification-list {
-    background-color: #161719 !important; /* superficie de items */
-}
-
-.dark-mode .notification-item {
-    border-bottom: 1px solid rgba(255,255,255,0.02) !important;
-    background-color: transparent !important;
-}
-
-.dark-mode .notification-item:hover {
-    background-color: rgba(255,255,255,0.02) !important;
-}
-
-.dark-mode .notification-item.unread {
-    background: linear-gradient(90deg, #161719 0%, #161719 100%) !important;
-}
-
-.dark-mode .notification-title {
-    color: #bcd2ff !important; /* título con matiz azulado */
-}
-
-.dark-mode .notification-time {
-    color: #98a0c8 !important; /* tiempo en tono tenue */
-}
-
-.dark-mode .notification-content{
-    background-color: #161719!important;
-}
-.dark-mode .notification-footer {
-   background-color: #212329ff !important;
-}
-
-.dark-mode .notification-footer a {
-    color: #b0b8ff !important;
-}
-
-.dark-mode .notification-footer a:hover {
-    color: #d0d6ff !important;
-}
-
-.notification-icon i{
-    color: #161719 !important;
-}
-
-.notification-time{
-    color: #161719 !important;
-}
-
-/* ===============================
-MODAL PDF – CONSISTENTE EN DARK/LIGHT
-=============================== */
-
-/* Backdrop (fondo detrás del modal) */
-.modal-backdrop.show {
-    opacity: 0.5 !important; /* transparencia igual en ambos modos */
-    background-color: #000 !important;
-}
-
-/* Evitar que dark-mode pinte el fondo negro sólido */
-.dark-mode .modal-backdrop.show {
-    opacity: 0.5 !important;
-    background-color: #000 !important;
-}
-
-/* Contenedor del modal */
-.modal {
-    background: transparent !important;
-}
-
-/* Evitar fondo negro heredado en dark-mode */
-.dark-mode .modal {
-    background: transparent !important;
-}
-
-/* Contenido del modal */
-.modal-content {
-    background-color: #ffffff;
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-/* Modo oscuro mantiene diseño pero NO tapa el fondo */
-.dark-mode .modal-content {
-    background-color: #0f1115; /* tu tono oscuro del modal */
-}
-
-/* Asegura que el body detrás siga visible */
-body.modal-open {
-    background: inherit !important;
-}
-
-/* HEADER MORADO GLOBAL PARA EL MODAL DEL MANUAL */
-.pdf-modal .modal-header {
-    background-color: #8153d7 !important; /* morado */
-    border-bottom: none;
-}
-
-.pdf-modal .btn-close {
-    filter: invert(1); /* hace la X blanca */
-}
-
-</style>
-                <!-- Sección izquierda: Toggle y título de página -->
+                
+                <!-- Seccion izquierda: Toggle y titulo de pagina -->
                 <div class="page-title">
                     <button class="btn btn-menu-toggle" title="Menu" id="sidebarToggle" aria-label="Menú">
                         <i class="fas fa-bars"></i>
@@ -375,91 +20,90 @@ body.modal-open {
                     </div>
                 </div>
 
-                <!-- Sección derecha: Notificaciones y usuario -->
+                <!-- Seccion derecha: Modo oscuro, Notificaciones, Manual de usuario  y usuario -->
                 <div class="header-actions">
 
-                    <!-- Botón de Modo Oscuro -->
-                    <button id="accessDarkToggle" class="btn btn-accessibility" title="Alternar modo oscuro" type="button" aria-pressed="false">
+                    <!-- Boton de Modo Oscuro -->
+                    <button id="accessDarkToggle" class="btn btn-accessibility" title="Alternar modo oscuro"
+                        type="button" aria-pressed="false">
                         <i class="fas fa-moon"></i>
                     </button>
 
                     <!-- Notificaciones -->
                     {% include 'partials/notifications_js.html' %}
 
-                    <!-- Botón Manual de Usuario -->
-                <button class="btn btn-accessibility"
-                  title="Manual de usuario"
-                 data-bs-toggle="modal"
-                 data-bs-target="#manualUsuarioModal">
-                <i class="fas fa-question-circle"></i>
-                </button>
+                    <!-- Boton Manual de Usuario -->
+                    <button class="btn btn-accessibility" title="Manual de usuario" data-bs-toggle="modal"
+                        data-bs-target="#manualUsuarioModal">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
 
-                    
+
                     <!-- Usuario -->
                     {% if user.is_authenticated %}
-                        <div class="user-profile dropdown">
-                            <button class="btn btn-user-profile" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="user-avatar" role="img" aria-hidden="true">
-                <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-            </span>
-                                <span class="user-info">
-    <span class="user-name">{{ user.username }}</span>
-    <span class="user-role">
-        {% if user.is_superuser %}
-            Superusuario
-        {% elif user.userrole %}
-            {{ user.userrole.get_role_display }}
-        {% else %}
-            Sin rol asignado
-        {% endif %}
-    </span>
-</span>
-                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
-                                <li class="dropdown-header">
-                                    <div class="user-avatar-large">
-                                        <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
-                                    </div>
-                                    <div class="user-details">
-                                        <strong>{{ user.get_full_name|default:user.username }}</strong>
-                                        <small>{{ user.email }}</small>
-                                    </div>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <!-- Nueva opción añadida: ir a la página pública -->
-                                <li>
-                                    <a class="dropdown-item" href="/">
-                                        <i class="fas fa-external-link-alt me-2"></i>Ir a la página
-                                    </a>
-                                <li>
-                                    <a class="dropdown-item" href="/admin/">
-                                        <i class="fas fa-shield-alt me-2"></i>Panel Admin
-                                    </a>
-                                </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
-                                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                    <div class="user-profile dropdown">
+                        <button class="btn btn-user-profile" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar" role="img" aria-hidden="true">
+                                <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+                            </span>
+                            <span class="user-info">
+                                <span class="user-name">{{ user.username }}</span>
+                                <span class="user-role">
+                                    {% if user.is_superuser %}
+                                    Superusuario
+                                    {% elif user.userrole %}
+                                    {{ user.userrole.get_role_display }}
+                                    {% else %}
+                                    Sin rol asignado
+                                    {% endif %}
+                                </span>
+                            </span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                            <li class="dropdown-header">
+                                <div class="user-avatar-large">
+                                    <span class="user-initials">{{ user.username|slice:":2"|upper }}</span>
+                                </div>
+                                <div class="user-details">
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                    <small>{{ user.email }}</small>
+                                </div>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <!-- Nueva opción añadida: ir a la página pública -->
+                            <li>
+                                <a class="dropdown-item" href="/">
+                                    <i class="fas fa-external-link-alt me-2"></i>Ir a la página
+                                </a>
+                            <li>
+                                <a class="dropdown-item" href="/admin/">
+                                    <i class="fas fa-shield-alt me-2"></i>Panel Admin
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{% url 'customlogin:logout' %}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                     {% else %}
-                        <a class="btn btn-login" href="/login/">
-                            <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
-                        </a>
+                    <a class="btn btn-login" href="/login/">
+                        <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                    </a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
     <script>
-        // Reemplaza el bloque de búsqueda de título en `app_euphoria/apl_euphoria/templates/header.html`
+        // Reemplaza el bloque de busqueda de titulo en `app_euphoria/apl_euphoria/templates/header.html`
         document.addEventListener('DOMContentLoaded', function () {
             const pageNameElement = document.getElementById('pageName');
             const rawPath = window.location.pathname || '/';
@@ -550,160 +194,151 @@ body.modal-open {
             // Ordenar por longitud de la ruta (las más específicas primero)
             const entries = Object.entries(routeTitles).sort((a, b) => b[0].length - a[0].length);
 
-    let pageTitle = 'Panel de Control';
-    for (const [route, title] of entries) {
-        const normalizedRoute = route.endsWith('/') ? route : route + '/';
-        if (normalizedRoute === '/' && path === '/') {
-            pageTitle = title;
-            break;
-        }
-        if (path === normalizedRoute || (normalizedRoute !== '/' && path.startsWith(normalizedRoute))) {
-            pageTitle = title;
-            break;
-        }
-    }
-
-    if (pageNameElement) pageNameElement.textContent = pageTitle;
-});
-
-// Sistema de Modo Oscuro
-document.addEventListener('DOMContentLoaded', function () {
-    const darkModeToggle = document.getElementById('accessDarkToggle');
-    const html = document.documentElement;
-    const body = document.body;
-    const icon = darkModeToggle.querySelector('i');
-
-    function applyDarkTheme() {
-        document.documentElement.style.setProperty('--color-fondo', '#1a1a2e');
-        document.documentElement.style.setProperty('--sidebar-bg', '#16213e');
-        document.documentElement.style.setProperty('--text-primary', '#e0e0e0');
-        document.documentElement.style.setProperty('--border-color', '#2a2a4e');
-    }
-
-    function applyLightTheme() {
-        document.documentElement.style.removeProperty('--color-fondo');
-        document.documentElement.style.removeProperty('--color-texto');
-        document.documentElement.style.removeProperty('--sidebar-bg');
-        document.documentElement.style.removeProperty('--sidebar-hover');
-        document.documentElement.style.removeProperty('--text-primary');
-        document.documentElement.style.removeProperty('--text-secondary');
-        document.documentElement.style.removeProperty('--border-color');
-    }
-
-    function enableDarkMode() {
-        html.classList.add('dark-mode');
-        body.classList.add('dark-mode');
-        applyDarkTheme();
-        localStorage.setItem('darkMode', 'enabled');
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-        darkModeToggle.setAttribute('aria-pressed', 'true');
-    }
-
-    function disableDarkMode() {
-        html.classList.remove('dark-mode');
-        body.classList.remove('dark-mode');
-        applyLightTheme();
-        localStorage.setItem('darkMode', 'disabled');
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-        darkModeToggle.setAttribute('aria-pressed', 'false');
-    }
-
-    if (localStorage.getItem('darkMode') === 'enabled') {
-        enableDarkMode();
-    } else {
-        disableDarkMode();
-    }
-
-    darkModeToggle.addEventListener('click', function () {
-        if (html.classList.contains('dark-mode')) {
-            disableDarkMode();
-        } else {
-            enableDarkMode();
-        }
-    });
-
-    if (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        enableDarkMode();
-    }
-});
-
-// Funcionalidad para marcar notificaciones como leídas
-document.addEventListener('DOMContentLoaded', function() {
-    const markReadBtn = document.querySelector('.btn-mark-read');
-    const notificationBadge = document.querySelector('.notification-badge');
-
-    if (markReadBtn) {
-        markReadBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const unreadItems = document.querySelectorAll('.notification-item.unread');
-            unreadItems.forEach(item => item.classList.remove('unread'));
-            if (notificationBadge) {
-                notificationBadge.style.display = 'none';
+            let pageTitle = 'Panel de Control';
+            for (const [route, title] of entries) {
+                const normalizedRoute = route.endsWith('/') ? route : route + '/';
+                if (normalizedRoute === '/' && path === '/') {
+                    pageTitle = title;
+                    break;
+                }
+                if (path === normalizedRoute || (normalizedRoute !== '/' && path.startsWith(normalizedRoute))) {
+                    pageTitle = title;
+                    break;
+                }
             }
+
+            if (pageNameElement) pageNameElement.textContent = pageTitle;
         });
-    }
-});
 
-// Inicializar dropdowns usando el API de Bootstrap directamente
-document.addEventListener('DOMContentLoaded', function() {
-    const btns = document.querySelectorAll('.btn-notification, .btn-user-profile');
-    btns.forEach(function(btn) {
-        try {
-            // Crear un dropdown de Bootstrap programáticamente
-            const bsDropdown = new bootstrap.Dropdown(btn, {
-                autoClose: true,      // cerrar al hacer click fuera
-                display: 'static'     // evitar que el menú se posicione automáticamente
-            });
+        // Sistema de Modo Oscuro
+        document.addEventListener('DOMContentLoaded', function () {
+            const darkModeToggle = document.getElementById('accessDarkToggle');
+            const html = document.documentElement;
+            const body = document.body;
+            const icon = darkModeToggle.querySelector('i');
 
-            // Al abrir, posicionar el menú bajo el navbar en móvil
-            // Cuando se muestra el dropdown, en móvil añadimos una clase
-            // y dejamos que el CSS (máxima prioridad en dark-mode-overrides.css)
-            // se encargue de la posición y el aspecto. Evitamos usar estilos
-            // inline que rompen la cascada y dificultan mantener paridad con
-            // la vista de escritorio.
-            btn.addEventListener('shown.bs.dropdown', function() {
-                const isMobile = window.matchMedia('(max-width: 767px)').matches;
-                if (!isMobile) return;
+            function applyDarkTheme() {
+                document.documentElement.style.setProperty('--color-fondo', '#1a1a2e');
+                document.documentElement.style.setProperty('--sidebar-bg', '#16213e');
+                document.documentElement.style.setProperty('--text-primary', '#e0e0e0');
+                document.documentElement.style.setProperty('--border-color', '#2a2a4e');
+            }
 
-                const menu = btn.nextElementSibling;
-                if (!menu || !menu.classList.contains('dropdown-menu')) return;
+            function applyLightTheme() {
+                document.documentElement.style.removeProperty('--color-fondo');
+                document.documentElement.style.removeProperty('--color-texto');
+                document.documentElement.style.removeProperty('--sidebar-bg');
+                document.documentElement.style.removeProperty('--sidebar-hover');
+                document.documentElement.style.removeProperty('--text-primary');
+                document.documentElement.style.removeProperty('--text-secondary');
+                document.documentElement.style.removeProperty('--border-color');
+            }
 
-                // Añadir clase que activa las reglas de CSS para dropdown móvil
-                menu.classList.add('mobile-dropdown-open');
-                // Limpieza defensiva: eliminar estilos inline que puedan venir de
-                // otros scripts o reglas y que interfieran con la clase CSS.
-                // Sólo tocamos propiedades relacionadas con fondo/posición.
-                try {
-                    ['background', 'backgroundColor', 'backgroundImage', 'position', 'top', 'left', 'right', 'width', 'maxHeight', 'overflowY', 'transform', 'zIndex', 'border'].forEach(function(prop) {
-                        menu.style[prop] = '';
-                    });
-                    // Si el menú tiene atributo style vacío, lo removemos para limpieza
-                    if (menu.getAttribute('style') && menu.getAttribute('style').trim() === '') {
-                        menu.removeAttribute('style');
-                    }
-                } catch (e) {
-                    // No queremos romper si algún navegador no soporta algo
-                    console.warn('Mobile dropdown cleanup failed:', e);
+            function enableDarkMode() {
+                html.classList.add('dark-mode');
+                body.classList.add('dark-mode');
+                applyDarkTheme();
+                localStorage.setItem('darkMode', 'enabled');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                darkModeToggle.setAttribute('aria-pressed', 'true');
+            }
+
+            function disableDarkMode() {
+                html.classList.remove('dark-mode');
+                body.classList.remove('dark-mode');
+                applyLightTheme();
+                localStorage.setItem('darkMode', 'disabled');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                darkModeToggle.setAttribute('aria-pressed', 'false');
+            }
+
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                enableDarkMode();
+            } else {
+                disableDarkMode();
+            }
+
+            darkModeToggle.addEventListener('click', function () {
+                if (html.classList.contains('dark-mode')) {
+                    disableDarkMode();
+                } else {
+                    enableDarkMode();
                 }
             });
 
-            // Al cerrar, limpiar estilos inline
-            btn.addEventListener('hidden.bs.dropdown', function() {
-                const menu = btn.nextElementSibling;
-                if (!menu) return;
+            if (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                enableDarkMode();
+            }
+        });
 
-                // Eliminar la clase móvil para que el CSS vuelva al estado original
-                menu.classList.remove('mobile-dropdown-open');
-            });
+        // Funcionalidad para marcar notificaciones como leidas
+        document.addEventListener('DOMContentLoaded', function () {
+            const markReadBtn = document.querySelector('.btn-mark-read');
+            const notificationBadge = document.querySelector('.notification-badge');
 
-            // En móvil, cerrar al hacer click en un item del menú
-            const menu = btn.nextElementSibling;
-            if (menu) {
-                menu.addEventListener('click', function(e) {
-                    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-                    if (!isMobile) return;
+            if (markReadBtn) {
+                markReadBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const unreadItems = document.querySelectorAll('.notification-item.unread');
+                    unreadItems.forEach(item => item.classList.remove('unread'));
+                    if (notificationBadge) {
+                        notificationBadge.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Inicializar dropdowns usando el API de Bootstrap directamente
+        document.addEventListener('DOMContentLoaded', function () {
+            const btns = document.querySelectorAll('.btn-notification, .btn-user-profile');
+            btns.forEach(function (btn) {
+                try {
+                    // Crear un dropdown de Bootstrap programáticamente
+                    const bsDropdown = new bootstrap.Dropdown(btn, {
+                        autoClose: true,      // cerrar al hacer click fuera
+                        display: 'static'     // evitar que el menu se posicione automáticamente
+                    });
+
+                    btn.addEventListener('shown.bs.dropdown', function () {
+                        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+                        if (!isMobile) return;
+
+                        const menu = btn.nextElementSibling;
+                        if (!menu || !menu.classList.contains('dropdown-menu')) return;
+
+                        // Añadir clase que activa las reglas de CSS para dropdown móvil
+                        menu.classList.add('mobile-dropdown-open');
+                
+                        try {
+                            ['background', 'backgroundColor', 'backgroundImage', 'position', 'top', 'left', 'right', 'width', 'maxHeight', 'overflowY', 'transform', 'zIndex', 'border'].forEach(function (prop) {
+                                menu.style[prop] = '';
+                            });
+                            // Si el menu tiene atributo style vacio, lo removemos para limpieza
+                            if (menu.getAttribute('style') && menu.getAttribute('style').trim() === '') {
+                                menu.removeAttribute('style');
+                            }
+                        } catch (e) {
+                            console.warn('Mobile dropdown cleanup failed:', e);
+                        }
+                    });
+
+                    // Al cerrar, limpiar estilos inline
+                    btn.addEventListener('hidden.bs.dropdown', function () {
+                        const menu = btn.nextElementSibling;
+                        if (!menu) return;
+
+                        // Eliminar la clase movil para que el CSS vuelva al estado original
+                        menu.classList.remove('mobile-dropdown-open');
+                    });
+
+                    // En movil, cerrar al hacer click en un item del menu
+                    const menu = btn.nextElementSibling;
+                    if (menu) {
+                        menu.addEventListener('click', function (e) {
+                            const isMobile = window.matchMedia('(max-width: 767px)').matches;
+                            if (!isMobile) return;
 
                             // Si es un enlace o botón dentro del menú, cerrar después de un momento
                             const clickedItem = e.target.closest('a, button');
@@ -740,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.querySelectorAll('.notification-icon i').forEach(function (el) {
                     el.textContent = '🔔'; // fallback simple
                     el.className = '';
-                   
+
                     el.style.fontSize = '16px';
                     el.style.lineHeight = '1';
                 });

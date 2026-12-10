@@ -31,8 +31,10 @@ services:
     container_name: euphoria_db_dev
     restart: always
     environment:
-      MYSQL_DATABASE: euphoria_db
+      MYSQL_DATABASE: test_db  
       MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: test_user 
+      MYSQL_PASSWORD: test_pass 
     ports:
       - "3308:3306"
     volumes:

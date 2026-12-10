@@ -1,14 +1,20 @@
 {% extends "body.html" %}
 {% load widget_tweaks %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}Editar Producto - Euphoria{% endblock %}
 
 {% block content %}
+{% secure_image_url form.instance.imagen as imagen_url %}
+{% secure_image_url form.instance.imagen_2 as imagen_2_url %}
+{% secure_image_url form.instance.imagen_3 as imagen_3_url %}
 
 <div class="form-container">
     <h2><i class="fas fa-edit me-2"></i> Editar Producto</h2>
 
+<div class="card mb-9">
+    <div class="card-body">
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
@@ -41,7 +47,7 @@
                     <div style="margin-top:10px;">
                         <img
                             id="preview-imagen"
-                            src="{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}"
+                            src="{{ imagen_url }}"
                             alt="Vista previa"
                             style="max-width:200px; {% if form.instance.imagen %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
                     </div>
@@ -49,7 +55,7 @@
                     <div style="margin-top:10px;">
                         <img
                             id="preview-imagen-2"
-                            src="{% if form.instance.imagen_2 %}{{ form.instance.imagen_2.url }}{% endif %}"
+                            src="{{ imagen_2_url }}"
                             alt="Vista previa imagen 2"
                             style="max-width:200px; {% if form.instance.imagen_2 %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
                     </div>
@@ -57,7 +63,7 @@
                     <div style="margin-top:10px;">
                         <img
                             id="preview-imagen-3"
-                            src="{% if form.instance.imagen_3 %}{{ form.instance.imagen_3.url }}{% endif %}"
+                            src="{{ imagen_3_url }}"
                             alt="Vista previa imagen 3"
                             style="max-width:200px; {% if form.instance.imagen_3 %}display:block;{% else %}display:none;{% endif %} border:1px solid #ccc; padding:3px; border-radius: 5px;">
                     </div>
@@ -72,8 +78,9 @@
             <a href="{% url 'apl_euphoria:producto_lista' %}" class="btn btn-secondary">
                 <i class="fas fa-times me-2"></i> Cancelar
             </a>
-        </div>
-    </form>
+         </div>
+     </form>
+ </div>
 </div>
 
 <script>
@@ -139,8 +146,7 @@
     });
 </script>
 
-{# ⚠️ CARGAR EL CSS DE EDITAR AL FINAL, DESPUÉS DE TODO #}
-<link rel="stylesheet" href="{% static 'formularioscss/editar.css' %}">
+<link rel="stylesheet" href="{% static 'formularioscss/crear.css' %}">
 
 {% endblock %}
 
@@ -337,19 +343,19 @@
                 'id_imagen',
                 'preview-imagen',
                 {% if form.instance.imagen %}true{% else %}false{% endif %},
-                "{% if form.instance.imagen %}{{ form.instance.imagen.url }}{% endif %}"
+                "{{ imagen_url|escapejs }}"
             );
             setupImagePreview(
                 'id_imagen_2',
                 'preview-imagen-2',
                 {% if form.instance.imagen_2 %}true{% else %}false{% endif %},
-                "{% if form.instance.imagen_2 %}{{ form.instance.imagen_2.url }}{% endif %}"
+                "{{ imagen_2_url|escapejs }}"
             );
             setupImagePreview(
                 'id_imagen_3',
                 'preview-imagen-3',
                 {% if form.instance.imagen_3 %}true{% else %}false{% endif %},
-                "{% if form.instance.imagen_3 %}{{ form.instance.imagen_3.url }}{% endif %}"
+                "{{ imagen_3_url|escapejs }}"
             );
         });
     </script>

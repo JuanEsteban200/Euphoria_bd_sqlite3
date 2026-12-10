@@ -7,11 +7,11 @@
 <div class="container-fluid mt-4">
   <div class="row g-4">
     <!-- Clientes -->
-    <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="col-lg-3 col-md-6 col-6">
       <div class="card text-white bg-primary h-100 shadow">
         <div class="card-body d-flex align-items-center">
           <div class="me-3">
-            <i class="fas fa-users fa-2x"></i>
+            <i class="fas fa-users fa-2x" aria-hidden="true"></i>
           </div>
           <div>
             <h5 class="card-title mb-0 text-white">Clientes</h5>
@@ -21,11 +21,11 @@
       </div>
     </div>
     <!-- Productos -->
-    <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="col-lg-3 col-md-6 col-6">
       <div class="card text-white bg-success h-100 shadow">
         <div class="card-body d-flex align-items-center">
           <div class="me-3">
-            <i class="fas fa-boxes fa-2x"></i>
+            <i class="fas fa-boxes fa-2x" aria-hidden="true"></i>
           </div>
           <div>
             <h5 class="card-title mb-0 text-white">Productos</h5>
@@ -35,11 +35,11 @@
       </div>
     </div>
     <!-- Ventas -->
-    <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="col-lg-3 col-md-6 col-6">
       <div class="card text-white bg-warning h-100 shadow">
         <div class="card-body d-flex align-items-center">
           <div class="me-3">
-            <i class="fas fa-shopping-cart fa-2x"></i>
+            <i class="fas fa-shopping-cart fa-2x" aria-hidden="true"></i>
           </div>
           <div>
             <h5 class="card-title mb-0 text-white">Ventas</h5>
@@ -49,11 +49,11 @@
       </div>
     </div>
     <!-- Pedidos -->
-    <div class="col-lg-3 col-md-6 col-sm-6">
+    <div class="col-lg-3 col-md-6 col-6">
       <div class="card text-white bg-danger h-100 shadow">
         <div class="card-body d-flex align-items-center">
           <div class="me-3">
-            <i class="fas fa-file-invoice fa-2x"></i>
+            <i class="fas fa-file-invoice fa-2x" aria-hidden="true"></i>
           </div>
           <div>
             <h5 class="card-title mb-0 text-white">Pedidos</h5>
@@ -72,50 +72,57 @@
         <div class="card-body">
           <div class="row g-3">
             {% if ultimo_cliente %}
-            <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="col-lg-3 col-md-6 col-6">
               <div class="alert alert-primary mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalCliente">
-                <div class="click-indicator"></div>
-                <i class="fas fa-user me-2"></i>
-                Último cliente: <strong>{{ ultimo_cliente.user }}</strong><br>
-                <small>Documento: {{ ultimo_cliente.numero_documento }}</small>
-                <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                  <span class="click-text">Has clic para ver detalles</span></center>
+                <i class="fas fa-user me-2" aria-hidden="true"></i>
+                Último cliente: <strong>ID {{ ultimo_cliente.id_cliente }}</strong><br>
+                <small> Nombre: {{ ultimo_cliente.user }}</small><br>
+                <small>Fecha registro: {{ ultimo_cliente.fecha_registro }}</small>
+                <div class="text-center">
+                  <i class="fas fa-mouse-pointer" aria-hidden="true"></i>
+                  <span class="click-text">Has clic para ver detalles</span>
+                </div>
               </div>
             </div>
             {% endif %}
             {% if ultimo_producto %}
-            <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="col-lg-3 col-md-6 col-6">
               <div class="alert alert-success mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalProducto">
-                <div class="click-indicator"></div>
-                <i class="fas fa-box me-2"></i>
-                Último producto: <strong>{{ ultimo_producto.nombre }}</strong><br>
+                <i class="fas fa-box me-2" aria-hidden="true"></i>
+                Último producto: <strong>ID {{ ultimo_producto.id_producto }}</strong><br>
+                <small>Producto: {{ ultimo_producto.nombre}}</small><br>
                 <small>Precio: ${{ ultimo_producto.precio }}</small>
-                <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                  <span class="click-text">Has clic para ver detalles</span></center>
+                <div class="text-center">
+                  <i class="fas fa-mouse-pointer" aria-hidden="true"></i>
+                  <span class="click-text">Has clic para ver detalles</span>
+                </div>
               </div>
             </div>
             {% endif %}
             {% if ultima_venta %}
-            <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="col-lg-3 col-md-6 col-6">
               <div class="alert alert-warning mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalVenta">
-                <div class="click-indicator"></div>
-                <i class="fas fa-shopping-cart me-2"></i>
+                <i class="fas fa-shopping-cart me-2" aria-hidden="true"></i>
                 Última venta: <strong>ID {{ ultima_venta.id_venta }}</strong><br>
-                <small>Fecha: {{ ultima_venta.fecha }}</small>
-                <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                  <span class="click-text">Has clic para ver detalles</span></center>
+                <small>Fecha: {{ ultima_venta.fecha }}</small><br>
+                <small>Total: ${{ ultima_venta.total}}</small>
+                <div class="text-center">
+                  <i class="fas fa-mouse-pointer" aria-hidden="true"></i>
+                  <span class="click-text">Has clic para ver detalles</span>
+                </div>
               </div>
             </div>
             {% endif %}
             {% if ultimo_pedido %}
-            <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="col-lg-3 col-md-6 col-6">
               <div class="alert alert-danger mb-0 pointer clickable-card" data-bs-toggle="modal" data-bs-target="#modalPedido">
-                <div class="click-indicator"></div>
-                <i class="fas fa-file-invoice me-2"></i>
+                <i class="fas fa-file-invoice me-2" aria-hidden="true"></i>
                 Último pedido: <strong>ID {{ ultimo_pedido.numero_pedido }}</strong><br>
                 <small>Fecha: {{ ultimo_pedido.fecha_creacion }}</small>
-                <center><i class="fas fa-mouse-pointer fa-beat"></i>
-                  <span class="click-text">Has clic para ver detalles</span></center>
+                <div class="text-center">
+                  <i class="fas fa-mouse-pointer" aria-hidden="true"></i>
+                  <span class="click-text">Has clic para ver detalles</span>
+                </div>
               </div>
             </div>
             {% endif %}
@@ -130,7 +137,7 @@
     <!-- Ventas por mes -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-blue ventas-bg-gradient h-100">
-        <div class="chart-title-blue chart-title-full">Ventas por mes (últimos 6 meses)</div>
+        <div class="chart-title chart-title-full">Ventas por mes (últimos 6 meses)</div>
         <div class="card-body p-3 ventas-bg-gradient d-flex align-items-center justify-content-center">
           <div class="chart-responsive-wrapper">
             <canvas id="ventasMesChart"></canvas>
@@ -141,7 +148,7 @@
     <!-- Productos por categoría -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-blue productos-bg-gradient h-100">
-        <div class="chart-title-blue chart-title-full">Productos por categoría</div>
+        <div class="chart-title chart-title-full">Productos por categoría</div>
         <div class="card-body p-3 productos-bg-gradient d-flex align-items-center justify-content-center">
           <div class="chart-canvas-wrapper">
             <canvas id="productosCatChart"></canvas>
@@ -152,7 +159,7 @@
     <!-- Pagos de ventas -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow chart-card-bar h-100">
-        <div class="chart-title-bar chart-title-full">Pagos de ventas</div>
+        <div class="chart-title chart-title-bar">Pagos de ventas</div>
         <div class="card-body p-3 d-flex align-items-center justify-content-center">
           <div class="chart-responsive-wrapper">
             <canvas id="pagosVentasChart"></canvas>
@@ -161,22 +168,24 @@
       </div>
     </div>
 
-    <!-- ✅ Productos más vendidos - CORREGIDO -->
+    <!-- Productos más vendidos -->
     <div class="col-xl-6 col-lg-12 mb-4">
       <div class="card shadow productos-mas-vendidos-card-responsive h-100">
-        <div class="chart-title-blue chart-title-full">Productos mas vendidos</div>
-        {% if productos_mas_vendidos %}
-        <div class="tabla-mas-vendidos-responsive-wrapper">
-          {% for prod in productos_mas_vendidos|slice:":5" %}
-          <div class="fila-producto">
-            <span class="td-producto-nombre">{{ prod.producto__nombre }}</span>
-            <span class="badge-vendido">{{ prod.cantidad }} unidades</span>
+        <div class="chart-title chart-title-full">Productos más vendidos</div>
+        <div class="card-body">
+          {% if productos_mas_vendidos %}
+          <div class="tabla-mas-vendidos-responsive-wrapper">
+            {% for prod in productos_mas_vendidos|slice:":5" %}
+            <div class="fila-producto">
+              <span class="td-producto-nombre">{{ prod.producto__nombre }}</span>
+              <span class="badge-vendido">{{ prod.cantidad }} unidades</span>
+            </div>
+            {% endfor %}
           </div>
-          {% endfor %}
+          {% else %}
+          <div class="sin-productos">No hay productos vendidos.</div>
+          {% endif %}
         </div>
-        {% else %}
-        <div class="sin-productos">No hay productos vendidos.</div>
-        {% endif %}
       </div>
     </div>
   </div>
@@ -195,7 +204,7 @@
         <ul class="list-group">
           <li class="list-group-item"><strong>ID cliente:</strong> {{ ultimo_cliente.id_cliente }}</li>
           <li class="list-group-item"><strong>Nombre:</strong> {{ ultimo_cliente.user }}</li>
-          <li class="list-group-item"><strong>Fecha de registro:</strong> {{ ultimo_cliente.fecha_registro }}</li>
+          <li class="list-group-item"><strong>Numero de documento:</strong> {{ ultimo_cliente.numero_documento }}</li>
           <li class="list-group-item"><strong>Teléfono:</strong> {{ ultimo_cliente.numero_telefono }}</li>
         </ul>
       </div>
@@ -278,30 +287,36 @@
 
 {% block extra_scripts %}
 {{ block.super }}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script>
-  let ventasChart, pagosChart, productosCatChart;
+document.addEventListener("DOMContentLoaded", function () {
+  var ventasChart, pagosChart, productosCatChart;
 
   function isMobile() { return window.innerWidth < 768; }
   function getFontSize() {
     return window.innerWidth < 576 ? 10 : window.innerWidth < 768 ? 12 : window.innerWidth < 992 ? 14 : 16;
   }
-  function isDarkMode() { return document.body.classList.contains('dark-mode'); }
+  function isDarkMode() {
+    // ← CORREGIDO: ahora lee html.dark-mode (no body)
+    return document.documentElement.classList.contains('dark-mode')
+        || document.body.classList.contains('dark-mode');
+  }
   function getTextColor() { return isDarkMode() ? '#ffffff' : '#333333'; }
 
   function renderAllCharts() {
+    if (typeof Chart === 'undefined') return;
     renderVentasChart();
     renderPagosChart();
     renderProductosCatChart();
   }
 
   function renderVentasChart() {
-    const ctx = document.getElementById('ventasMesChart');
+    var ctx = document.getElementById('ventasMesChart');
     if (!ctx) return;
     if (ventasChart) ventasChart.destroy();
-    const ctxContext = ctx.getContext('2d');
-    const ventasGradient = ctxContext.createLinearGradient(0, 0, 0, 220);
-    ventasGradient.addColorStop(1, '#14f5a3ff');
+    var ctxContext = ctx.getContext('2d');
+    var ventasGradient = ctxContext.createLinearGradient(0, 0, 0, 220);
+    ventasGradient.addColorStop(1, '#14f5a3');
     ventasChart = new Chart(ctx, {
       type: 'line',
       data: {
@@ -328,19 +343,19 @@
           tooltip: {
             enabled: true,
             callbacks: {
-              label: function(context) {
-                const label = context.dataset.label || '';
-                const value = context.parsed.y;
-                const monthIndex = context.dataIndex;
-                const ganancias = {{ ganancias_mes|safe }};
+              label: function (context) {
+                var label = context.dataset.label || '';
+                var value = context.parsed.y;
+                var monthIndex = context.dataIndex;
+                var ganancias = {{ ganancias_mes|safe }};
                 if (ganancias && ganancias[monthIndex] !== undefined) {
-                  const ganancia = ganancias[monthIndex];
+                  var ganancia = ganancias[monthIndex];
                   return [
-                    `${label}: ${value}`,
-                    `Ganancias: $${ganancia.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    label + ': ' + value,
+                    'Ganancias: $' + ganancia.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
                   ];
                 }
-                return `${label}: ${value} ventas`;
+                return label + ': ' + value + ' ventas';
               }
             }
           }
@@ -353,7 +368,7 @@
           },
           y: {
             grid: { color: isDarkMode() ? 'rgba(255,255,255,0.15)' : 'rgba(32,29,29,0.25)', lineWidth: 1.5, borderDash: [4, 4] },
-            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, padding: 10, stepSize: 1, callback: value => Number.isInteger(value) ? value : null },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, padding: 10, stepSize: 1, callback: function (v) { return Number.isInteger(v) ? v : null; } },
             beginAtZero: true,
             precision: 0
           }
@@ -363,7 +378,7 @@
   }
 
   function renderPagosChart() {
-    const ctx = document.getElementById('pagosVentasChart');
+    var ctx = document.getElementById('pagosVentasChart');
     if (!ctx) return;
     if (pagosChart) pagosChart.destroy();
     pagosChart = new Chart(ctx, {
@@ -373,8 +388,8 @@
         datasets: [{
           label: 'Ventas',
           data: {{ ventas_por_metodo|safe }},
-          backgroundColor: ['#f1b56cff', '#b3ffd9', '#ffe0b3', '#e0b3ff', '#ffb3c6', '#b3ffe6', '#ffd6b3', '#b3e0ff'],
-          borderColor: '#050c1eff',
+          backgroundColor: ['#f1b56c', '#b3ffd9', '#ffe0b3', '#e0b3ff', '#ffb3c6', '#b3ffe6', '#ffd6b3', '#b3e0ff'],
+          borderColor: '#050c1e',
           borderWidth: 2
         }]
       },
@@ -390,7 +405,7 @@
           },
           y: {
             grid: { color: 'rgba(255,255,255,0.15)', borderDash: [4, 4] },
-            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, stepSize: 1, callback: value => Number.isInteger(value) ? value : null },
+            ticks: { color: getTextColor(), font: { weight: 'bold', size: getFontSize() }, stepSize: 1, callback: function (v) { return Number.isInteger(v) ? v : null; } },
             beginAtZero: true,
             precision: 0
           }
@@ -400,8 +415,8 @@
   }
 
   function renderProductosCatChart() {
-    const wrapper = document.querySelector('.chart-canvas-wrapper');
-    const canvas = document.getElementById('productosCatChart');
+    var wrapper = document.querySelector('.chart-canvas-wrapper');
+    var canvas = document.getElementById('productosCatChart');
     if (!wrapper || !canvas) return;
     if (productosCatChart) productosCatChart.destroy();
     canvas.width = wrapper.offsetWidth;
@@ -413,7 +428,7 @@
         datasets: [{
           label: 'Productos',
           data: {{ productos_cat|safe }},
-          backgroundColor: ['#76ace5ff', '#22a03fff', '#e0b533ff', '#dc3545', '#6f42c1', '#72cddbff', '#fd7e14', '#20c997'],
+          backgroundColor: ['#76ace5', '#22a03f', '#e0b533', '#dc3545', '#6f42c1', '#72cddb', '#fd7e14', '#20c997'],
           borderWidth: 1
         }]
       },
@@ -438,44 +453,71 @@
 
   renderAllCharts();
 
-  let resizeTimeout;
-  window.addEventListener('resize', () => {
+  var resizeTimeout;
+  window.addEventListener('resize', function () {
     clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => { renderAllCharts(); }, 250);
+    resizeTimeout = setTimeout(renderAllCharts, 250);
   });
 
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.attributeName === 'class') { renderAllCharts(); }
+  // Re-render en cambios de dark mode (solo si cambia la clase de html o body)
+  var observer = new MutationObserver(function (mutations) {
+    var shouldRender = false;
+    mutations.forEach(function (mutation) {
+      if (mutation.attributeName === 'class' &&
+          (mutation.target === document.documentElement || mutation.target === document.body)) {
+        shouldRender = true;
+      }
     });
+    if (shouldRender) renderAllCharts();
   });
+  observer.observe(document.documentElement, { attributes: true });
   observer.observe(document.body, { attributes: true });
 
-  document.addEventListener('darkModeToggle', () => { renderAllCharts(); });
+  // Evento custom si algún día lo disparas
+  document.addEventListener('darkModeToggle', renderAllCharts);
+});
 </script>
 
 <style>
-  .card-title.mb-0 { color: #fff !important; }
+  .card-title.mb-0 { color: #fff; }
   .pointer { cursor: pointer; transition: box-shadow 0.2s; }
-  .pointer:hover { box-shadow: 0 0 0 2px #6f42c1; opacity: 0.95; }
-  .card { border: 2px solid rgba(255,255,255,0.12); border-radius: 10px; }
-  .card-header { color: #1e1717ff !important; border-bottom: none; border: 1px solid #c1bebeff; border-radius: 8px !important; }
+  .pointer:hover { box-shadow: 0 0 0 2px #a66dd4; opacity: 0.95; }
+  .card { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; }
+  .card-header {
+    color: #1e1717;
+    border-bottom: none;
+    border: 1px solid #c1bebe;
+    border-radius: 8px;
+  }
 
-  .chart-card-blue { background: #0d42d2ff !important; border-radius: 12px; color: #1a191aff !important; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
-  .chart-card-bar { background: #b3c6ff !important; border-radius: 12px; color: #49494b; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid rgba(255,255,255,0.12); }
+  .click-text { font-size: 0.85rem; }
 
-  .chart-title-blue,
-  .chart-title-full,
-  .chart-title-bar {
+  .chart-card-blue {
+    background: #0d42d2;
+    border-radius: 12px;
+    color: #1a191a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .chart-card-bar {
     background: #b3c6ff;
-    color: #504949ff;
+    border-radius: 12px;
+    color: #49494b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* Título unificado (antes .chart-title-blue, .chart-title-full, .chart-title-bar) */
+  .chart-title {
+    background: #b3c6ff;
+    color: #504949;
     border: 2.5px solid #fff;
     border-radius: 12px 12px 0 0;
     font-weight: bold;
     font-size: 1.18rem;
     padding: 12px 20px 10px 20px;
     margin: 0;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     letter-spacing: 0.5px;
     width: 100%;
     text-align: left;
@@ -483,8 +525,8 @@
     box-sizing: border-box;
   }
 
-  .ventas-bg-gradient { background: linear-gradient(180deg, #6b82c6ff 0%, #b3c6ff 100%) !important; }
-  .productos-bg-gradient { background: linear-gradient(180deg, #1e7384ff 0%, #b3c6ff 100%) !important; }
+  .ventas-bg-gradient { background: linear-gradient(180deg, #6b82c6 0%, #b3c6ff 100%); }
+  .productos-bg-gradient { background: linear-gradient(180deg, #1e7384 0%, #b3c6ff 100%); }
 
   .chart-responsive-wrapper {
     position: relative;
@@ -509,12 +551,12 @@
     border-radius: 12px;
   }
 
-  /* ✅ TABLA PRODUCTOS MÁS VENDIDOS - DEFINITIVO */
+  /* Tabla de productos más vendidos */
   .productos-mas-vendidos-card-responsive {
-    background: #b3c6ff !important;
+    background: #b3c6ff;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(60,60,120,0.08);
-    border: 1px solid rgba(255,255,255,0.12) !important;
+    box-shadow: 0 2px 10px rgba(60, 60, 120, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     flex-direction: column;
   }
@@ -526,14 +568,8 @@
     box-sizing: border-box;
   }
 
-  .tabla-productos-vendidos {
-    width: 100%;
-    background: transparent;
-    border-collapse: collapse;
-  }
-
   .fila-producto {
-    border-bottom: 1px solid #c5caf5;
+    border-bottom: 2px solid #d3d7f8;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -545,43 +581,8 @@
     color: #222;
     font-weight: 500;
     flex: 1;
-    padding-right: 12px;
-  }
-
-  .td-producto-cantidad {
-    flex-shrink: 0;
-  }
-
-  .badge-vendido {
-    background: #24b353;
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 700;
-    border-radius: 18px;
-    padding: 8px 16px;
-    display: inline-block;
-    white-space: nowrap;
-  }
-
-  .fila-producto {
-    border-bottom: 2px solid #d3d7f8;
-  }
-
-  .td-producto-nombre {
-    font-size: 1.15rem;
-    color: #222;
-    font-weight: 500;
     padding: 12px 10px 13px 4px;
-    vertical-align: middle;
     word-break: break-word;
-  }
-
-  .td-producto-cantidad {
-    vertical-align: middle;
-    text-align: right;
-    padding: 12px 8px 13px 4px;
-    white-space: nowrap;
-    width: 45%;
   }
 
   .badge-vendido {
@@ -603,12 +604,7 @@
     padding: 16px;
   }
 
-  /* Alertas y modales */
-  .alert { border-radius: 8px; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.12) !important; }
-  .alert-primary { border-color: rgba(255,255,255,0.12) !important; }
-  .alert-success { border-color: rgba(255,255,255,0.12) !important; }
-  .alert-warning { border-color: rgba(255,255,255,0.12) !important; }
-  .alert-danger { border-color: rgba(255,255,255,0.12) !important; }
+  .alert { border-radius: 8px; font-size: 0.9rem; border: 1px solid rgba(255, 255, 255, 0.12); }
   .modal-header { background: #6f42c1; color: #fff; }
   .modal-content { border-radius: 12px; }
 
@@ -617,7 +613,7 @@
     .chart-responsive-wrapper { height: 280px; }
     .chart-canvas-wrapper { height: 280px; max-width: 500px; }
     #productosCatChart { max-height: 280px; }
-    .chart-title-blue, .chart-title-full, .chart-title-bar { font-size: 1.25rem; padding: 14px 20px 12px 20px; }
+    .chart-title { font-size: 1.25rem; padding: 14px 20px 12px 20px; }
     .row.mt-4 > div { display: flex; }
     .row.mt-4 > div > .card { flex: 1; }
   }
@@ -626,7 +622,7 @@
   @media (max-width: 991.98px) {
     .chart-responsive-wrapper { height: 220px; }
     .chart-canvas-wrapper { height: 220px; }
-    .chart-title-blue, .chart-title-bar { font-size: 1rem; padding: 10px 12px; }
+    .chart-title { font-size: 1rem; padding: 10px 12px; }
     .td-producto-nombre { font-size: 1rem; padding: 12px 8px 12px 4px; }
     .badge-vendido { font-size: 0.85rem; padding: 6px 14px; }
   }
@@ -635,7 +631,7 @@
   @media (max-width: 767.98px) {
     .chart-responsive-wrapper { height: 200px; }
     .chart-canvas-wrapper { height: 200px; }
-    .chart-title-blue, .chart-title-bar { font-size: 0.95rem; padding: 8px 10px; }
+    .chart-title { font-size: 0.95rem; padding: 8px 10px; }
     .td-producto-nombre { font-size: 0.9rem; padding: 10px 6px 10px 2px; }
     .badge-vendido { font-size: 0.82rem; padding: 6px 12px; }
     .tabla-mas-vendidos-responsive-wrapper { padding: 8px 10px 12px 10px; }

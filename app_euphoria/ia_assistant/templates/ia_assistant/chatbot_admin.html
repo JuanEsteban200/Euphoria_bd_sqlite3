@@ -1,9 +1,9 @@
 {% extends 'body.html' %}
 {% load static %}
-
 {% block title %}Asistente IA — Panel Administrador{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'admin.css' %}">
 <div class="container-fluid py-3">
 
   <!-- ENCABEZADO -->
@@ -27,9 +27,7 @@
 
   <div class="row g-3">
 
-    <!-- ══════════════════════════════════════════════════════════
-         PANEL IZQUIERDO — ACCESOS RÁPIDOS
-    ══════════════════════════════════════════════════════════ -->
+    <!-- PANEL IZQUIERDO — ACCESOS RAPIDOS -->
     <div class="col-lg-3" id="panel-accesos">
       <div class="card shadow-sm h-100">
         <div class="card-header bg-purple text-white py-2">
@@ -191,11 +189,9 @@
 
         </div>
       </div>
-    </div><!-- /col-lg-3 -->
+    </div>
 
-    <!-- ══════════════════════════════════════════════════════════
-         PANEL CENTRAL — CHAT
-    ══════════════════════════════════════════════════════════ -->
+    <!-- PANEL CENTRAL — CHAT -->
     <div class="col-lg-9" id="panel-chat">
       <div class="card shadow-sm d-flex flex-column" style="height: 80vh;">
 
@@ -240,103 +236,16 @@
         </div>
 
       </div>
-    </div><!-- /col-lg-9 -->
+    </div>
 
-  </div><!-- /row -->
-</div><!-- /container-fluid -->
+  </div>
+</div>
 
-
-<!-- ══════════════════════════════════════════════════════════
-     ESTILOS
-══════════════════════════════════════════════════════════ -->
-<style>
-  :root {
-    --color-purple: #6f42c1;
-    --color-purple-light: #f0ebff;
-  }
-
-  .bg-purple    { background-color: var(--color-purple) !important; }
-  .text-purple  { color: var(--color-purple) !important; }
-  .btn-purple   {
-    background-color: var(--color-purple);
-    color: white;
-    border: none;
-  }
-  .btn-purple:hover { background-color: #5935a8; color: white; }
-  .btn-outline-purple {
-    color: var(--color-purple);
-    border-color: var(--color-purple);
-  }
-  .btn-outline-purple:hover {
-    background-color: var(--color-purple);
-    color: white;
-  }
-  .badge.text-purple { color: var(--color-purple) !important; }
-
-  /* ── Burbuja del chat ── */
-  .msg {
-    padding: 10px 14px;
-    border-radius: 12px;
-    max-width: 85%;
-    font-size: 14px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .bot-msg {
-    background: #ffffff;
-    border: 1px solid #dee2e6;
-    align-self: flex-start;
-    border-radius: 0 12px 12px 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.07);
-  }
-  .user-msg {
-    background: var(--color-purple);
-    color: white;
-    align-self: flex-end;
-    border-radius: 12px 0 12px 12px;
-  }
-  .bot-loading {
-    background: #e9ecef;
-    align-self: flex-start;
-    border-radius: 0 12px 12px 12px;
-    font-style: italic;
-    color: #888;
-  }
-
-  /* ── Botones acceso rápido ── */
-  .acceso-rapido {
-    font-size: 12.5px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-    transition: background .15s;
-  }
-  .acceso-rapido:hover {
-    background: var(--color-purple-light) !important;
-    color: var(--color-purple) !important;
-    border-color: var(--color-purple) !important;
-  }
-
-  /* ── Scroll chat ── */
-  #chat-body { scroll-behavior: smooth; }
-
-  /* ── Responsive: ocultar panel en móvil por defecto ── */
-  @media (max-width: 991px) {
-    #panel-accesos { display: none; }
-    #panel-accesos.show { display: block; }
-  }
-</style>
-
-<!-- ══════════════════════════════════════════════════════════
-     JAVASCRIPT
-══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
 <script>
   const STORAGE_KEY = 'euphoria_admin_chat_history';
 
-  // ── Cargar historial desde sessionStorage ──────────────────
+  // ──── Cargar historial desde sessionStorage ─────
   function cargarHistorial() {
     try {
       const historial = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
@@ -354,7 +263,7 @@
     } catch (e) { /* ignorar */ }
   }
 
-  // ── Agregar burbuja al DOM ──────────────────────────────────
+  // ───── Agregar burbuja al DOM ──────
   function agregarBurbuja(tipo, texto, guardar = true) {
     const body = document.getElementById('chat-body');
     const div = document.createElement('div');
@@ -365,7 +274,7 @@
     if (guardar) guardarMensaje(tipo, texto);
   }
 
-  // ── Enviar pregunta ────────────────────────────────────────
+  // ───── Enviar pregunta ─────
   function enviarPregunta(textoPredefinido) {
     const input = document.getElementById('chat-input');
     const texto = textoPredefinido || input.value.trim();
@@ -407,7 +316,7 @@
       });
   }
 
-  // ── Limpiar chat ──────────────────────────────────────────
+  // ──────── Limpiar chat ─────────
   function limpiarChat() {
     const body = document.getElementById('chat-body');
     body.innerHTML = `
@@ -417,13 +326,13 @@
     sessionStorage.removeItem(STORAGE_KEY);
   }
 
-  // ── Toggle panel de accesos rápidos (móvil) ───────────────
+  // ──────── Toggle panel de accesos rápidos (móvil) ──────────
   function togglePanel() {
     const panel = document.getElementById('panel-accesos');
     panel.classList.toggle('show');
   }
 
-  // ── Accesos rápidos (botones y links) ─────────────────────
+  // ───── Accesos rapidos (botones y links) ──────
   document.addEventListener('DOMContentLoaded', () => {
     // Cargar historial previo
     cargarHistorial();

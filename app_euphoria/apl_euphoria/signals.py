@@ -236,5 +236,4 @@ def promocion_post_save(sender, instance, created, **kwargs):
                                  level='success', icon='fa-sharp fa-solid fa-tag',
                                  url=f"{promocion_list}?highlight_pk={instance.id_promocion}&highlight_model=Promocion")
     else:
-        # si tiene fechas, avisar cuando esté activa (no programado aquí)
         pass

@@ -16,6 +16,7 @@
 <script src="{% static 'js/accesibilidad.js' %}"></script>
 
 <style>
+  /* ── Botón limpiar ── */
   .btn-limpiar {
     display: inline-flex;
     align-items: center;
@@ -59,13 +60,14 @@
     right: 8px !important;
   }
 
+  /* ── Paginación ── */
   .pagination-nav {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin: 2rem 0 1rem;
-  clear: both;
-}
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0 1rem;
+    clear: both;
+  }
 
   .pagination-list {
     display: flex;
@@ -126,7 +128,6 @@
   <!-- Barra de filtros -->
   <form id="filtrosForm" method="get" class="container mb-3">
     <div class="filters-bar">
-
       <div class="filter-item">
         <label for="marca" class="form-label">Marca</label>
         <select id="marca" name="marca" class="form-select">
@@ -173,7 +174,6 @@
           </button>
         </div>
       </div>
-
     </div>
   </form>
 
@@ -194,88 +194,65 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════ -->
-<!--  SCRIPT PRINCIPAL — filtros + paginación AJAX          -->
+<!--  SCRIPT UNIFICADO                                      -->
 <!-- ═══════════════════════════════════════════════════════ -->
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    document.body.classList.add("productos-page");
-  });
+document.addEventListener("DOMContentLoaded", function () {
+  document.body.classList.add("productos-page");
 
-  document.addEventListener("DOMContentLoaded", function () {
-    const form          = document.getElementById("filtrosForm");
-    const marcaSel      = document.getElementById("marca");
-    const categoriaSel  = document.getElementById("categoria");
-    const ordenSel      = document.getElementById("orden");
-    const productosGrid = document.getElementById("productos-grid");
-    const filtersCount  = document.querySelector(".filters-count small");
+  // ── Referencias del DOM ──
+  const form          = document.getElementById("filtrosForm");
+  const marcaSel      = document.getElementById("marca");
+  const categoriaSel  = document.getElementById("categoria");
+  const ordenSel      = document.getElementById("orden");
+  const productosGrid = document.getElementById("productos-grid");
+  const filtersCount  = document.querySelector(".filters-count small");
+  const btnRestablecer = document.getElementById("btnRestablecer");
 
-    function cargarProductosAJAX(page = 1) {
-      productosGrid.classList.add("loading");
+  // ── FUNCIÓN 1: Cargar productos vía AJAX ──
+  function cargarProductosAJAX(page = 1) {
+    if (productosGrid) productosGrid.classList.add("loading");
 
-      const params = new URLSearchParams(new FormData(form));
-      params.set('page', page);
-      const url = `{% url 'productos' %}?${params.toString()}`;
+    const params = new URLSearchParams(new FormData(form));
+    params.set('page', page);
+    const url = `{% url 'productos' %}?${params.toString()}`;
 
-      fetch(url, {
-        method: "GET",
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-      })
-        .then(r => r.json())
-        .then(data => {
-          if (data.success) {
-            productosGrid.innerHTML = data.html;
-            if (filtersCount) filtersCount.textContent = `${data.total_resultados} resultados`;
-            window.history.pushState({}, "", url);
-          } else {
-            mostrarMensaje("Error al cargar productos", "error");
-          }
-        })
-        .catch(err => {
-          console.error("Error:", err);
+    fetch(url, {
+      method: "GET",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          productosGrid.innerHTML = data.html;
+          if (filtersCount) filtersCount.textContent = `${data.total_resultados} resultados`;
+          window.history.pushState({}, "", url);
+        } else {
           mostrarMensaje("Error al cargar productos", "error");
-        })
-        .finally(() => productosGrid.classList.remove("loading"));
-    }
-
-    // Filtros → siempre vuelve a página 1
-    if (marcaSel)     marcaSel.addEventListener("change",    () => cargarProductosAJAX(1));
-    if (categoriaSel) categoriaSel.addEventListener("change", () => cargarProductosAJAX(1));
-    if (ordenSel)     ordenSel.addEventListener("change",    () => cargarProductosAJAX(1));
-    form.addEventListener("submit", e => { e.preventDefault(); cargarProductosAJAX(1); });
-
-    // Botón limpiar filtros
-    const btnRestablecer = document.getElementById("btnRestablecer");
-    if (btnRestablecer) {
-      btnRestablecer.addEventListener("click", function () {
-        marcaSel.value     = "";
-        categoriaSel.value = "";
-        ordenSel.value     = "recientes";
-        cargarProductosAJAX(1);
+        }
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        mostrarMensaje("Error al cargar productos", "error");
+      })
+      .finally(() => {
+        if (productosGrid) productosGrid.classList.remove("loading");
       });
+  }
+
+  // ── FUNCIÓN 2: Agregar al carrito ──
+  window.agregarAlCarrito = function(productoId, cantidad = 1, btn = null) {
+    const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
+    const originalHTML = btn ? btn.innerHTML : null;
+
+    function restaurarBoton() {
+      if (!btn) return;
+      btn.innerHTML = originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
+      btn.classList.remove("btn-added");
+      btn.disabled = false;
     }
-
-    // ✅ Paginación — delegación de eventos
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('.page-btn');
-      if (!btn || btn.classList.contains('active')) return;
-
-      const page = btn.dataset.page;
-      cargarProductosAJAX(page);
-      document.getElementById('productos').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-</script>
-
-<!-- ═══════════════════════════════════════════════════════ -->
-<!--  SCRIPT CARRITO + MODAL                                -->
-<!-- ═══════════════════════════════════════════════════════ -->
-<script>
-  function agregarAlCarrito(productoId, cantidad = 1, btn = null) {
-    const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]").value;
-    let reverted = false;
 
     if (btn) {
-      try { btn.__originalHTML = btn.innerHTML; } catch(e) {}
       btn.innerHTML = '<i class="fas fa-check"></i> Agregado';
       btn.classList.add("btn-added");
       btn.disabled = true;
@@ -296,36 +273,21 @@
           if (cartCount) cartCount.textContent = data.carrito_count;
           mostrarMensaje(data.message || "¡Producto agregado al carrito!", "success");
           if (typeof actualizarCarritoModal === "function") actualizarCarritoModal();
-          setTimeout(() => {
-            if (btn && !reverted) {
-              btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
-              btn.classList.remove("btn-added");
-              btn.disabled = false;
-            }
-          }, 1800);
+          setTimeout(() => { if (btn) restaurarBoton(); }, 1800);
         } else {
-          if (btn) {
-            btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
-            btn.classList.remove("btn-added");
-            btn.disabled = false;
-            reverted = true;
-          }
+          restaurarBoton();
           mostrarMensaje(data.message || "Error al agregar al carrito", "error");
         }
       })
       .catch(err => {
         console.error("Error:", err);
-        if (btn) {
-          btn.innerHTML = btn.__originalHTML || '<i class="fas fa-shopping-cart"></i> Agregar <span>al Carrito</span>';
-          btn.classList.remove("btn-added");
-          btn.disabled = false;
-          reverted = true;
-        }
+        restaurarBoton();
         mostrarMensaje("Error al agregar al carrito", "error");
       });
-  }
+  };
 
-  function verProducto(productoId) {
+  // ── FUNCIÓN 3: Ver detalle del producto (Modal) ──
+  window.verProducto = function(productoId) {
     fetch(`/productos/detalle/${productoId}/`)
       .then(r => { if (!r.ok) throw new Error("Error al cargar producto"); return r.json(); })
       .then(data => {
@@ -358,7 +320,11 @@
         const lista = document.getElementById("modalBeneficios");
         lista.innerHTML = "";
         if (data.beneficios && data.beneficios.length > 0) {
-          data.beneficios.forEach(b => { const li = document.createElement("li"); li.textContent = b; lista.appendChild(li); });
+          data.beneficios.forEach(b => {
+            const li = document.createElement("li");
+            li.textContent = b;
+            lista.appendChild(li);
+          });
         } else {
           lista.innerHTML = "<li>No hay beneficios registrados</li>";
         }
@@ -384,14 +350,19 @@
 
         modal.style.display = "flex";
       })
-      .catch(err => { console.error("Error:", err); mostrarMensaje("Error al cargar los detalles del producto", "error"); });
-  }
+      .catch(err => {
+        console.error("Error:", err);
+        mostrarMensaje("Error al cargar los detalles del producto", "error");
+      });
+  };
 
-  function cerrarModal() {
+  // ── FUNCIÓN 4: Cerrar modal ──
+  window.cerrarModal = function() {
     document.getElementById("modalProducto").style.display = "none";
-  }
+  };
 
-  function cambiarCantidadModal(valor) {
+  // ── FUNCIÓN 5: Cambiar cantidad en el modal ──
+  window.cambiarCantidadModal = function(valor) {
     const input        = document.getElementById("cantidadInput");
     const modal        = document.getElementById("modalProducto");
     const btnDisminuir = document.getElementById("btnDisminuir");
@@ -410,9 +381,10 @@
     btnDisminuir.style.cursor  = cantidad <= 1     ? "not-allowed" : "pointer";
     btnAumentar.style.opacity  = cantidad >= stock ? "0.5" : "1";
     btnAumentar.style.cursor   = cantidad >= stock ? "not-allowed" : "pointer";
-  }
+  };
 
-  function agregarAlCarritoDesdeModal() {
+  // ── FUNCIÓN 6: Agregar al carrito desde el modal ──
+  window.agregarAlCarritoDesdeModal = function() {
     const modal      = document.getElementById("modalProducto");
     const productoId = modal.dataset.productoId;
     const stock      = parseInt(modal.dataset.cantidades) || 0;
@@ -423,9 +395,10 @@
     if (cantidad > stock) { mostrarMensaje(`Solo hay ${stock} unidades disponibles`, "error"); document.getElementById("cantidadInput").value = stock; return; }
 
     if (productoId) { agregarAlCarrito(productoId, cantidad); cerrarModal(); }
-  }
+  };
 
-  function mostrarMensaje(mensaje, tipo) {
+  // ── FUNCIÓN 7: Mostrar mensajes flotantes ──
+  window.mostrarMensaje = function(mensaje, tipo) {
     const div = document.createElement("div");
     div.className   = `msg ${tipo}`;
     div.textContent = mensaje;
@@ -437,10 +410,43 @@
     }
     container.appendChild(div);
     setTimeout(() => div.remove(), 5000);
+  };
+
+  // ── EVENTOS DE FILTROS Y PAGINACIÓN ──
+  if (marcaSel)     marcaSel.addEventListener("change",    () => cargarProductosAJAX(1));
+  if (categoriaSel) categoriaSel.addEventListener("change", () => cargarProductosAJAX(1));
+  if (ordenSel)     ordenSel.addEventListener("change",    () => cargarProductosAJAX(1));
+  if (form)         form.addEventListener("submit", e => { e.preventDefault(); cargarProductosAJAX(1); });
+
+  if (btnRestablecer) {
+    btnRestablecer.addEventListener("click", function () {
+      marcaSel.value     = "";
+      categoriaSel.value = "";
+      ordenSel.value     = "recientes";
+      cargarProductosAJAX(1);
+    });
   }
 
-  window.onclick = e => { const m = document.getElementById("modalProducto"); if (e.target === m) cerrarModal(); };
-  document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+  // Delegación de eventos para paginación
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.page-btn');
+    if (!btn || btn.classList.contains('active')) return;
+
+    const page = btn.dataset.page;
+    cargarProductosAJAX(page);
+    document.getElementById('productos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Cerrar modal al hacer clic fuera o presionar Escape
+  document.addEventListener("click", function(e) {
+    const modal = document.getElementById("modalProducto");
+    if (modal && e.target === modal) cerrarModal();
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") cerrarModal();
+  });
+});
 </script>
 
 {% include 'Secciones/footerpag.html' %}

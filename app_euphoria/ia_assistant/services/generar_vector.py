@@ -15,10 +15,10 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 def generar_vector():
     print("🔄 Generando vector store...")
 
-    # ✅ crear carpeta vector si no existe
+    # crear carpeta vector si no existe
     VECTOR_PATH.mkdir(parents=True, exist_ok=True)
 
-    # ✅ si no existe el manual → vector vacío
+    # si no existe el manual → vector vacio
     if not MANUAL_PATH.exists():
         print("⚠️ Manual no encontrado. Creando vector vacío...")
 
@@ -33,7 +33,7 @@ def generar_vector():
         print("✅ Vector vacío creado correctamente.")
         return
 
-    # ✅ si el manual existe → procesar
+    # si el manual existe → procesar
     print("📄 Manual encontrado, procesando...")
 
     loader = PyPDFLoader(str(MANUAL_PATH))

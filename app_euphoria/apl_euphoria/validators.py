@@ -4,9 +4,7 @@ from django.core.files.images import get_image_dimensions
 import os
 
 
-# ─────────────────────────────────────────────
-# Validadores para campos numéricos
-# ─────────────────────────────────────────────
+# Validadores para campos numericos
 
 def validate_solo_digitos(value):
     """Solo dígitos (0-9), sin letras, sin 'e', sin caracteres especiales."""
@@ -73,11 +71,7 @@ def validate_cantidad_entera(value):
     if int(val) < 0:
         raise ValidationError("La cantidad no puede ser negativa.")
 
-
-# ─────────────────────────────────────────────
 # Validadores para campos de texto / nombres
-# ─────────────────────────────────────────────
-
 def validate_solo_letras(value):
     """
     Solo letras (incluyendo tildes y ñ) y espacios.
@@ -160,7 +154,6 @@ def validate_image_size(file):
             f'El tamaño de la imagen es demasiado grande ({actual_size_mb:.2f} MB). '
             f'El tamaño máximo permitido es {max_size_mb:.0f} MB.'
         )
-
 
 def validate_image_dimensions(file):
     """

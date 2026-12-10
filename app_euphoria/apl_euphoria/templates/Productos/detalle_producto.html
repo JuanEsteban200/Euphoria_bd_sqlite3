@@ -1,168 +1,39 @@
+<!DOCTYPE html>
 {% load static %}
+{% load image_tags %}
 <html lang="es">
 <head>
-   <<meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ producto.nombre }} - Detalle</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{% static 'Css-Pagina/Pagina-Ventas.css' %}">
     <link rel="stylesheet" href="{% static 'Css-Pagina/detallespro.css' %}">
-    <style>
-        /* ── Ocultar flechas nativas del input number ── */
-        input[type=number]::-webkit-outer-spin-button,
-        input[type=number]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* ── Botón agregar carrito tarjetas relacionadas ── */
-        .btn-agregar-rel {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            background: #a66dd4ff;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
-        }
-        .btn-agregar-rel:hover {
-            background: rgb(136, 83, 180);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
-            color: white;
-        }
-        .btn-agregar-rel:active { transform: translateY(0); }
-        .btn-agregar-rel.btn-added {
-            background: #16a34a !important;
-            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
-            transform: none;
-            color: white !important;
-        }
-        .btn-agotado-rel {
-            background: #e5e7eb !important;
-            color: #9ca3af !important;
-            cursor: not-allowed !important;
-            box-shadow: none !important;
-            transform: none !important;
-        }
-
-        /* ══════════════════════════════════════
-           ALERTAS - Diseño píldora verde menta
-           ══════════════════════════════════════ */
-        .messages-container {
-            position: fixed;
-            top: 95px !important;
-            right: 8px !important;
-            z-index: 999999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            pointer-events: none;
-            max-width: 380px;
-        }
-
-        .msg {
-            background: #c8f5d8;
-            color: #1a5e35;
-            padding: 14px 20px;
-            border-radius: 50px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
-            pointer-events: auto;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            animation: slideInRight 0.3s ease-out;
-            border: none;
-        }
-
-        .msg-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            min-width: 28px;
-            background: #22c55e;
-            border-radius: 50%;
-            color: white;
-            font-size: 0.85rem;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .msg.error {
-            background: #fde8e8;
-            color: #7f1d1d;
-        }
-        .msg.error .msg-icon {
-            background: #ef4444;
-        }
-
-        @keyframes slideInRight {
-            from { transform: translateX(110%); opacity: 0; }
-            to   { transform: translateX(0);    opacity: 1; }
-        }
-        @keyframes slideOutRight {
-            from { transform: translateX(0);    opacity: 1; }
-            to   { transform: translateX(110%); opacity: 0; }
-        }
-        .msg.ocultar {
-            animation: slideOutRight 0.3s ease-out forwards;
-        }
-
-        /* ── Descripción: evitar desbordes y mejorar saltos de línea ── */
-        .descripcion-producto p.desc-limit {
-            white-space: pre-line;          /* respeta \n y hace wrapping normal */
-            overflow-wrap: anywhere;        /* corta strings largas (URLs, etc.) */
-            word-break: break-word;         /* fallback */
-            hyphens: auto;                  /* guionado si el idioma lo soporta */
-            max-width: 100%;
-            margin-bottom: 0;
-        }
-
-        /* Limitar a N líneas para que no rompa el layout */
-        .descripcion-producto p.desc-limit.--clamp {
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 5;          /* ajusta el número de líneas */
-            overflow: hidden;
-        }
-    </style>
 </head>
-<body>
+<body class="pagina-detalle">
 {% include 'Secciones/headerpag.html' %}
 
 {% csrf_token %}
-<div class="detalle-container">
+<main class="detalle-container">
+    <!-- HEADER -->
     <div class="header-detalle">
         <h1><i class="bi bi-box-seam"></i> Detalle del Producto</h1>
-        <a href="javascript:history.back()" class="btn-volver">
+        <a href="{% url 'productos' %}" class="btn-volver">
             <i class="bi bi-arrow-left"></i> Volver
         </a>
     </div>
 
     <div class="contenido-detalle">
-        <!-- Carrusel de imágenes -->
+        <!-- CARRUSEL -->
         <div class="carousel-container">
             {% if imagenes %}
                 {% for imagen in imagenes %}
+                    {% secure_image_url imagen as imagen_url %}
                     <div class="carousel-slide {% if forloop.first %}active{% endif %}">
-                        <img src="{{ imagen.url }}"
-                             alt="{{ producto.nombre }} - Imagen {{ forloop.counter }}">
+                        <img src="{{ imagen_url }}"
+                             alt="{{ producto.nombre }} - Imagen {{ forloop.counter }}"
+                             onerror="this.onerror=null; this.src='{% static 'img-pagina/default-product.svg' %}'">
                     </div>
                 {% endfor %}
 
@@ -182,12 +53,12 @@
                 {% endif %}
             {% else %}
                 <div class="carousel-slide active">
-                    <img src="{% static 'images/no-image.png' %}" alt="Sin imagen">
+                    <img src="{% static 'img-pagina/default-product.svg' %}" alt="Sin imagen">
                 </div>
             {% endif %}
         </div>
 
-        <!-- Información del producto -->
+        <!-- INFO DEL PRODUCTO -->
         <div class="info-producto">
             <h2 class="titulo-producto">{{ producto.nombre }}</h2>
 
@@ -213,32 +84,33 @@
             {% if producto.descripcion_breve %}
                 <div class="descripcion-producto">
                     <h5><i class="bi bi-info-circle"></i> Descripción</h5>
-                    <p class="desc-limit --clamp">{{ producto.descripcion_breve }}</p>
+                    <p class="desc-limit is-clamped">{{ producto.descripcion_breve }}</p>
                 </div>
             {% endif %}
 
-            <!-- Controles de cantidad y agregar al carrito -->
-            <div class="controles-compra" style="margin-top: 30px;">
+            <!-- CONTROLES DE COMPRA -->
+            <div class="controles-compra">
                 <div class="cantidad-selector">
-                    <label for="cantidadProducto" style="font-weight: bold; margin-bottom: 10px; display: block;">
+                    <label for="cantidadProducto">
                         <i class="bi bi-cart-plus"></i> Cantidad:
                     </label>
-                    <div style="display: flex; align-items: center; gap: 15px;">
-                        <button class="btn-cantidad" onclick="cambiarCantidad(-1)" id="btnDisminuir"
+                    <div>
+                        <button type="button" class="btn-cantidad" onclick="cambiarCantidad(-1)" id="btnDisminuir"
+                                aria-label="Disminuir cantidad"
                                 {% if producto.cantidades == 0 %}disabled{% endif %}>
                             <i class="bi bi-dash-lg"></i>
                         </button>
                         <input type="number" id="cantidadProducto" value="1" min="1" max="{{ producto.cantidades }}"
-                               readonly style="width: 80px; text-align: center; font-size: 1.2rem; font-weight: bold;
-                                   border: 2px solid #667eea; border-radius: 10px; padding: 10px;">
-                        <button class="btn-cantidad" onclick="cambiarCantidad(1)" id="btnAumentar"
+                               readonly>
+                        <button type="button" class="btn-cantidad" onclick="cambiarCantidad(1)" id="btnAumentar"
+                                aria-label="Aumentar cantidad"
                                 {% if producto.cantidades == 0 %}disabled{% endif %}>
                             <i class="bi bi-plus-lg"></i>
                         </button>
                     </div>
                 </div>
 
-                <button class="btn-agregar-carrito" onclick="agregarAlCarritoDetalle()" id="btnAgregarCarrito"
+                <button type="button" class="btn-agregar-carrito" onclick="agregarAlCarritoDetalle()" id="btnAgregarCarrito"
                         {% if producto.cantidades == 0 %}disabled{% endif %}>
                     <i class="bi bi-cart-check-fill"></i> Agregar al Carrito
                 </button>
@@ -246,24 +118,27 @@
         </div>
     </div>
 
-    <!-- Productos Relacionados -->
+    <!-- PRODUCTOS RELACIONADOS -->
     {% if productos_relacionados %}
         <div class="productos-relacionados-section">
             <h2 class="relacionados-title">
                 <i class="bi bi-award"></i> Más productos de {{ producto.marca.nombre }}
             </h2>
             <div class="relacionados-container">
-                <button class="scroll-btn scroll-btn-left" onclick="scrollRelacionados(-1)">
+                <button type="button" class="scroll-btn" onclick="scrollRelacionados(-1)" aria-label="Ver productos anteriores">
                     <i class="bi bi-chevron-left"></i>
                 </button>
+
                 <div class="relacionados-wrapper" id="relacionadosWrapper">
                     {% for prod in productos_relacionados %}
                         <div class="product-card-relacionado" data-href="{% url 'producto_detalle_page' prod.id_producto %}" style="cursor:pointer;">
                             <div class="product-image-relacionado">
                                 {% if prod.imagen %}
-                                    <img src="{{ prod.imagen.url }}" alt="{{ prod.nombre }}">
+                                    {% secure_image_url prod.imagen as imagen_relacionada_url %}
+                                    <img src="{{ imagen_relacionada_url }}" alt="{{ prod.nombre }}"
+                                         onerror="this.onerror=null; this.src='{% static 'img-pagina/default-product.svg' %}'">
                                 {% else %}
-                                    <img src="{% static 'img-pagina/default-product.png' %}" alt="{{ prod.nombre }}">
+                                    <img src="{% static 'img-pagina/default-product.svg' %}" alt="{{ prod.nombre }}">
                                 {% endif %}
                                 {% if prod.cantidades <= 0 %}
                                     <span class="badge-agotado-rel">Agotado</span>
@@ -286,12 +161,12 @@
                             </div>
                             <div class="product-actions-relacionado">
                                 {% if prod.cantidades > 0 %}
-                                    <button class="btn-agregar-rel"
+                                    <button type="button" class="btn-agregar-rel"
                                             onclick="event.stopPropagation(); agregarAlCarritoDirecto({{ prod.id_producto }}, this)">
-                                        <i class="bi bi-cart-check-fill"></i> Agregar al Carrito
+                                        <i class="bi bi-cart-check-fill"></i> Agregar
                                     </button>
                                 {% else %}
-                                    <button class="btn-agregar-rel btn-agotado-rel" disabled>
+                                    <button type="button" class="btn-agregar-rel btn-agotado-rel" disabled>
                                         <i class="bi bi-x-circle"></i> Agotado
                                     </button>
                                 {% endif %}
@@ -299,14 +174,15 @@
                         </div>
                     {% endfor %}
                 </div>
-                <button class="scroll-btn scroll-btn-right" onclick="scrollRelacionados(1)">
+                <button type="button" class="scroll-btn" onclick="scrollRelacionados(1)" aria-label="Ver más productos">
                     <i class="bi bi-chevron-right"></i>
                 </button>
             </div>
         </div>
     {% endif %}
-</div>
+</main>
 
+<!-- SCRIPTS (Mismo JS que ya tenías) -->
 <script>
     const productoId = {{ producto.id_producto }};
     const stockDisponible = {{ producto.cantidades }};
@@ -384,35 +260,23 @@
         .catch(() => mostrarMensaje('Error al conectar con el servidor', 'error'));
     }
 
-    // ══════════════════════════════════════════════
-    // FUNCIÓN MOSTRAR MENSAJE - Diseño píldora verde
-    // ══════════════════════════════════════════════
     function mostrarMensaje(mensaje, tipo) {
         const mensajeDiv = document.createElement('div');
         mensajeDiv.className = `msg${tipo === 'error' ? ' error' : ''}`;
-
-        // Ícono circular
         const icono = document.createElement('span');
         icono.className = 'msg-icon';
         icono.innerHTML = tipo === 'error' ? '✕' : '✓';
-
-        // Texto
         const texto = document.createElement('span');
         texto.textContent = mensaje;
-
         mensajeDiv.appendChild(icono);
         mensajeDiv.appendChild(texto);
-
         let container = document.querySelector('.messages-container');
         if (!container) {
             container = document.createElement('div');
             container.className = 'messages-container';
             document.body.appendChild(container);
         }
-
         container.appendChild(mensajeDiv);
-
-        // Auto-eliminar con animación después de 3 segundos
         setTimeout(() => {
             if (mensajeDiv.parentNode) {
                 mensajeDiv.classList.add('ocultar');
@@ -435,7 +299,7 @@
     function scrollRelacionados(direction) {
         const wrapper = document.getElementById('relacionadosWrapper');
         const start = wrapper.scrollLeft;
-        const target = start + 320 * direction;
+        const target = start + 300 * direction;
         const startTime = performance.now();
         function animate(now) {
             const p = Math.min((now - startTime) / 500, 1);
@@ -467,7 +331,7 @@
                 if (typeof actualizarCarritoModal === 'function') actualizarCarritoModal();
                 setTimeout(() => {
                     if (btn) {
-                        btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                        btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar';
                         btn.classList.remove('btn-added');
                         btn.disabled = false;
                     }
@@ -475,7 +339,7 @@
             } else {
                 mostrarMensaje(data.message || 'Error al agregar al carrito', 'error');
                 if (btn) {
-                    btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                    btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar';
                     btn.classList.remove('btn-added');
                     btn.disabled = false;
                 }
@@ -484,14 +348,13 @@
         .catch(() => {
             mostrarMensaje('Error al conectar con el servidor', 'error');
             if (btn) {
-                btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar al Carrito';
+                btn.innerHTML = btn.__orig || '<i class="bi bi-cart-check-fill"></i> Agregar';
                 btn.classList.remove('btn-added');
                 btn.disabled = false;
             }
         });
     }
 
-    // Tarjetas relacionadas clickeables
     document.querySelectorAll('.product-card-relacionado[data-href]').forEach(function(card) {
         card.addEventListener('click', function(e) {
             if (!e.target.closest('button')) {
@@ -519,4 +382,3 @@
 {% include 'Secciones/footerpag.html' %}
 </body>
 </html>
-

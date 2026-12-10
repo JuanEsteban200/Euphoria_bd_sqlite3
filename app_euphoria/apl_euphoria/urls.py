@@ -314,7 +314,7 @@ urlpatterns = [
     path('compras/editar/<int:pk>/', CompraUpdateView.as_view(), name='compra_editar'),
     path('compras/eliminar/<int:pk>/', CompraDeleteView.as_view(), name='compra_eliminar'),
     path('compras/productos-por-proveedor/', productos_por_proveedor, name='compras_productos_por_proveedor'),
-    # ✅ NUEVO
+    #NUEVO
     path('producto-autocomplete/', ProductoAutocomplete.as_view(), name='producto-autocomplete'),
     path('proveedor-autocomplete/', ProveedorAutocomplete.as_view(), name='proveedor-autocomplete'),
     path('administrador-autocomplete/', AdministradorAutocomplete.as_view(), name='administrador-autocomplete'),

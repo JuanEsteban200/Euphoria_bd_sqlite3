@@ -1,4 +1,4 @@
-/* =================== RESET Y FUENTE =================== */
+/* RESET Y FUENTE */
 * {
   margin: 0;
   padding: 0;
@@ -6,7 +6,7 @@
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* =================== BODY =================== */
+/* BODY */
 body {
   display: flex;
   justify-content: center;
@@ -21,7 +21,7 @@ body {
   overflow: hidden;
 }
 
-/* =================== CONTENEDOR =================== */
+/* CONTENEDOR */
 .container {
   width: 100vw;
   max-width: 420px;
@@ -32,7 +32,7 @@ body {
   perspective: 1000px;
 }
 
-/* =================== CARD =================== */
+/* CARD */
 .card {
   width: 100%;
   max-width: 420px;
@@ -57,7 +57,7 @@ body {
   justify-content: center;
 }
 
-/* =================== FORMULARIO =================== */
+/* FORMULARIO */
 .form-content {
   flex: 1;
   display: flex;
@@ -67,7 +67,7 @@ body {
   text-align: center;
 }
 
-/* =================== LOGO =================== */
+/* LOGO */
 .logo {
   text-align: center;
 }
@@ -78,7 +78,7 @@ body {
   object-fit: contain;
 }
 
-/* =================== TITULO =================== */
+/* TITULO */
 .titulo-login {
   font-size: 1.2rem;
   color: #6a11cb;
@@ -86,14 +86,14 @@ body {
   margin-bottom: 10px;
 }
 
-/* =================== TEXTO =================== */
+/* TEXTO */
 .text-center {
   text-align: center;
   font-size: 14px;
   margin: 20px 0;
 }
 
-/* =================== BOTÓN =================== */
+/* BOTON */
 .btn {
   width: 80%;
   margin: 0 auto;
@@ -114,7 +114,7 @@ body {
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
-/* =================== LINKS =================== */
+/* LINKS */
 .links {
   text-align: center;
   margin-top: 10px;

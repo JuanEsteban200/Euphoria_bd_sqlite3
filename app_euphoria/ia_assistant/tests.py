@@ -1,6 +1,5 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
-
 from apl_euphoria.models import CategoriaProducto, Cliente, MarcaCosmetico, Producto
 from ia_assistant.services.agente_ia import obtener_respuesta_ia
 

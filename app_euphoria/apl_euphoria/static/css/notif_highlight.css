@@ -1,42 +1,33 @@
-/**
- * notif_highlight.css
- * Estilos para resaltado de elementos desde notificaciones
- */
+/* Estilos para resaltado de elementos desde notificaciones */
 
 @keyframes notifPulse {
-  0%   { background-color: rgba(59, 130, 246, 0.28); }
-  70%  { background-color: rgba(59, 130, 246, 0.10); }
-  100% { background-color: transparent; }
+    0%   { background-color: rgba(59, 130, 246, 0.28); }
+    70%  { background-color: rgba(59, 130, 246, 0.10); }
+    100% { background-color: transparent; }
 }
 
-/* Variante para tablas - apunta al tr Y a sus td/th */
+/* Tablas: apunta al tr Y a sus td/th */
 tr.notif-highlight-row > td,
 tr.notif-highlight-row > th {
-  background-color: rgba(59, 130, 246, 0.12) !important;
-  animation: notifPulse 3.5s ease-out forwards;
-  transition: background-color 0.3s ease;
+    background-color: rgba(59, 130, 246, 0.12) !important;
+    animation: notifPulse 3.5s ease-out forwards;
 }
 
 /* Borde izquierdo en la primera celda (simula border-left en el tr) */
 tr.notif-highlight-row > td:first-child,
 tr.notif-highlight-row > th:first-child {
-  border-left: 4px solid #3b82f6 !important;
+    border-left: 4px solid #3b82f6 !important;
 }
 
-/* Variante para cards */
+/* Cards */
 .card.notif-highlight-row {
-  border: 2px solid #3b82f6;
-  background-color: rgba(59, 130, 246, 0.06);
+    border: 2px solid #3b82f6;
+    background-color: rgba(59, 130, 246, 0.06) !important;
 }
 
-/* Para elementos inline o divs */
+/* Divs / elementos inline */
 div.notif-highlight-row {
-  border: 2px solid #3b82f6;
-  border-radius: 8px;
-  padding: 4px;
-}
-/* Anula el striping de DataTables durante el highlight */
-table.dataTable tbody tr.notif-highlight-row:nth-child(odd) > td,
-table.dataTable tbody tr.notif-highlight-row:nth-child(even) > td {
-  background-color: rgba(59, 130, 246, 0.12) !important;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+    padding: 4px;
 }

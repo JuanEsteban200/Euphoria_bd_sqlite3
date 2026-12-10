@@ -3,9 +3,8 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from dal import autocomplete
 from apl_euphoria.models import Compra
-from apl_euphoria.validators import (
-    validate_numero_positivo, validate_cantidad_entera, validate_sin_especiales,
-)
+from apl_euphoria.validators import (validate_numero_positivo, validate_cantidad_entera, 
+validate_sin_especiales,)
 
 
 class CompraForm(forms.ModelForm):

@@ -88,7 +88,8 @@
                     <div class="item-row">
                         <div class="item-image">
                             {% if detalle.producto.imagen %}
-                                <img src="{{ detalle.producto.imagen.url }}" alt="{{ detalle.producto.nombre }}">
+                                {% secure_image_url detalle.producto.imagen as imagen_confirmacion_url %}
+                                <img src="{{ imagen_confirmacion_url }}" alt="{{ detalle.producto.nombre }}">
                             {% else %}
                                 <i class="fas fa-image"></i>
                             {% endif %}

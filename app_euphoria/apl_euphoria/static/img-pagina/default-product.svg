@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Imagen de producto no disponible">
+  <rect width="240" height="240" rx="16" fill="#f5f1ed"/>
+  <path d="M75 91h90l8 102H67l8-102Z" fill="#e5d9d2"/>
+  <path d="M91 91V68a29 29 0 0 1 58 0v23" fill="none" stroke="#b89f92" stroke-width="9"/>
+  <path d="M101 132h38" stroke="#b89f92" stroke-linecap="round" stroke-width="8"/>
+</svg>

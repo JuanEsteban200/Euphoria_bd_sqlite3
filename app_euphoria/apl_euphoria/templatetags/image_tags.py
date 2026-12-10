@@ -2,8 +2,7 @@
 Template tags para el manejo seguro de imágenes de productos
 """
 from django import template
-from django.urls import reverse
-from apl_euphoria.image_utils import generate_image_token
+from apl_euphoria.image_utils import get_secure_image_url
 
 register = template.Library()
 
@@ -16,18 +15,7 @@ def secure_image_url(image_field):
     if not image_field or not image_field.name:
         return ''
 
-    try:
-        from apl_euphoria.image_utils import generate_image_token
-        from django.urls import reverse
-        # Aumentar expiración a 720 horas (30 días) para evitar
-        # que el token expire mientras la página está en uso
-        token = generate_image_token(image_field.name, expiry_hours=720)
-        return reverse('apl_euphoria:secure_image', kwargs={'token': token})
-    except Exception:
-        try:
-            return image_field.url
-        except Exception:
-            return ''
+    return get_secure_image_url(image_field, expiry_hours=720)
 
 
 @register.filter

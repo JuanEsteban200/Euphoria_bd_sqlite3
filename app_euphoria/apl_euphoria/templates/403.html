@@ -6,6 +6,7 @@
     <title>403 - Acceso denegado</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
+        /* --- RESET Y BASE --- */
         * {
             margin: 0;
             padding: 0;
@@ -30,15 +31,46 @@
             animation: fadeIn 0.8s ease-in-out;
         }
 
+        /* --- ANIMACIONES --- */
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.5; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        /* --- ICONO Y CÍRCULO PULSANTE --- */
+        .lock-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .lock-container::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 2s infinite;
         }
 
         .error-icon {
@@ -47,18 +79,7 @@
             animation: shake 1s infinite;
         }
 
-        @keyframes shake {
-            0%, 100% {
-                transform: rotate(0deg);
-            }
-            25% {
-                transform: rotate(-10deg);
-            }
-            75% {
-                transform: rotate(10deg);
-            }
-        }
-
+        /* --- TIPOGRAFÍA --- */
         h1 {
             font-size: 8rem;
             font-weight: 900;
@@ -80,6 +101,7 @@
             line-height: 1.6;
         }
 
+        /* --- BOTÓN --- */
         .btn-home {
             display: inline-flex;
             align-items: center;
@@ -104,35 +126,7 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
         }
 
-        .lock-container {
-            position: relative;
-            display: inline-block;
-        }
-
-        .lock-container::before {
-            content: '';
-            position: absolute;
-            width: 150px;
-            height: 150px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: translate(-50%, -50%) scale(1.2);
-                opacity: 0.5;
-            }
-        }
-
+        /* --- FIGURAS FLOTANTES --- */
         .floating-shapes {
             position: absolute;
             width: 100%;
@@ -176,41 +170,24 @@
             animation-delay: 6s;
         }
 
-        @keyframes float {
-            0%, 100% {
-                transform: translate(0, 0) rotate(0deg);
-            }
-            33% {
-                transform: translate(30px, -30px) rotate(120deg);
-            }
-            66% {
-                transform: translate(-30px, 30px) rotate(240deg);
-            }
-        }
-
+        /* --- RESPONSIVE --- */
         @media (max-width: 768px) {
-            h1 {
-                font-size: 5rem;
-            }
-            h2 {
-                font-size: 1.5rem;
-            }
-            p {
-                font-size: 1rem;
-            }
-            .error-icon {
-                font-size: 80px;
-            }
+            h1 { font-size: 5rem; }
+            h2 { font-size: 1.5rem; }
+            p { font-size: 1rem; }
+            .error-icon { font-size: 80px; }
         }
     </style>
 </head>
 <body>
+    <!-- Figuras flotantes de fondo -->
     <div class="floating-shapes">
         <div class="shape"></div>
         <div class="shape"></div>
         <div class="shape"></div>
     </div>
 
+    <!-- Contenido del error -->
     <div class="error-container">
         <div class="lock-container">
             <div class="error-icon">

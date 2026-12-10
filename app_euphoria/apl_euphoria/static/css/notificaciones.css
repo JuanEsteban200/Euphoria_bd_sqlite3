@@ -223,7 +223,7 @@
     transition: opacity 0.18s;
     flex-shrink: 0;
   }
-  /* ✅ Botones de acción siempre visibles en modo oscuro */
+  /* Botones de accion siempre visibles en modo oscuro */
 .dark-mode .nh-item-actions {
     opacity: 1 !important;
 }
@@ -366,9 +366,7 @@
     .notification-footer { background: linear-gradient(135deg, #6b3fa0, #9b6cc7 60%, #a57ac8) !important; }
   }
 
-  /* ============================================================
-   DROPDOWN NOTIFICACIONES - MODO OSCURO
-   ============================================================ */
+  /* DROPDOWN NOTIFICACIONES - MODO OSCURO */
 
 .dark-mode .notification-dropdown {
     background-color: rgb(16, 16, 16) !important;
@@ -424,7 +422,7 @@
     background-color: #161719 !important;
 }
 
-/* ✅ Footer con mismo gradiente del header */
+/* Footer con mismo gradiente del header */
 .dark-mode .notification-footer {
     background: linear-gradient(135deg, #6b3fa0, #9b6cc7 60%, #a57ac8) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -455,7 +453,7 @@
     border: 1px solid rgba(155, 108, 199, 0.3) !important;
 }
 
-/* ✅ Fondo negro items notificaciones modo oscuro */
+/* Fondo negro items notificaciones modo oscuro */
 .dark-mode .nh-item,
 .dark-mode #notificationList .nh-item,
 .dark-mode .nh-list .nh-item {
@@ -522,7 +520,7 @@
     color: #fff !important;
 }
 
-/* Botón campana */
+/* Boton campana */
 .dark-mode .nh-btn {
     background: #1f2125 !important;
     border-color: rgba(142, 134, 147, 0.3) !important;
@@ -535,7 +533,7 @@
     border-color: transparent !important;
 }
 
-/* ✅ Footer panel nh */
+/* Footer panel */
 .dark-mode .nh-panel-footer,
 .dark-mode #notificationDropdown .notification-footer {
     background-color: #161719 !important;
@@ -547,11 +545,9 @@
     color: #ffffff !important;
 }
 
-/* ============================================================
-   RESPONSIVIDAD TOTAL - MODO OSCURO Y CLARO
-   ============================================================ */
+/* RESPONSIVIDAD TOTAL - MODO OSCURO Y CLARO*/
 
-/* Móviles muy pequeños */
+/* Moviles muy pequeños */
 @media (max-width: 399px) {
     .nh-panel {
         width: calc(100vw - 0.5rem) !important;
@@ -576,7 +572,7 @@
     .notification-footer-link { font-size: 0.72rem !important; }
 }
 
-/* Móviles medianos */
+/* Moviles medianos */
 @media (min-width: 400px) and (max-width: 575px) {
     .nh-panel {
         width: calc(100vw - 1rem) !important;
@@ -623,7 +619,7 @@
     .nh-item { padding: 0.55rem 1rem !important; }
 }
 
-/* ✅ Forzar fondo oscuro en todos los tamaños para modo oscuro */
+/* Forzar fondo oscuro en todos los tamaños para modo oscuro */
 @media (max-width: 9999px) {
     .dark-mode .nh-panel { background-color: #1f2125 !important; }
     .dark-mode .nh-list { background-color: #1f2125 !important; }

@@ -2,10 +2,8 @@
 from django.core.exceptions import ValidationError
 from apl_euphoria.models import Cliente
 from django.contrib.auth.models import User
-from apl_euphoria.validators import (
-    validate_telefono, validate_documento,
-    validate_nombre_completo, validate_sin_especiales,
-)
+from apl_euphoria.validators import (validate_telefono, validate_documento,
+validate_nombre_completo, validate_sin_especiales,)
 
 
 class ClienteForm(forms.ModelForm):

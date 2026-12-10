@@ -26,62 +26,64 @@
         {% endif %}
     </div>
 
-        <!-- IMPORTANTE: contenedor responsive -->
-  <div class="card-body">
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
-      <thead>
-                    <tr>
-                        <th></th>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Correo</th>
-                        <th>Tipo Doc.</th>
-                        <th>Teléfono</th>
-                        <th>N° Doc.</th>
-                        <th>Usuario</th>
-                        <th>Dirección</th>
-                        <th class="text-center">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
+    <!-- IMPORTANTE: contenedor responsive -->
+    <div class="card-body">
+        <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Tipo Doc.</th>
+                    <th>Teléfono</th>
+                    <th>N° Doc.</th>
+                    <th>Usuario</th>
+                    <th>Dirección</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
                 {% for vendedor in vendedores %}
-                    <tr>
-                        <td></td>
-                        <td>{{ vendedor.id_vendedor }}</td>
-                        <td>{{ vendedor.nombre_completo }}</td>
-                        <td>{{ vendedor.user.email }}</td>
+                <tr>
+                    <td></td>
+                    <td>{{ vendedor.id_vendedor }}</td>
+                    <td>{{ vendedor.nombre_completo }}</td>
+                    <td>{{ vendedor.user.email }}</td>
 
-<td class="text-center">
-  <span class="badge
+                    <td class="text-center">
+                        <span class="badge
     {% if vendedor.tipo_documento == 'CC' %}bg-primary
     {% elif vendedor.tipo_documento == 'CE' %}bg-info
     {% elif vendedor.tipo_documento == 'NIT' %}bg-success
     {% elif vendedor.tipo_documento == 'PA' %}bg-warning text-dark
     {% endif %}">
-    {{ vendedor.tipo_documento }}
-  </span>
-</td>
+                            {{ vendedor.tipo_documento }}
+                        </span>
+                    </td>
 
-<td>{{ vendedor.telefono }}</td>
-<td>{{ vendedor.numero_documento }}</td>
-<td>{{ vendedor.user.username }}</td>
-<td>{{ vendedor.direccion }}</td>
-                       <td class="text-center">
-                            <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}"
-                               class="btn btn-info btn-xs">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}"
-                               class="btn btn-danger btn-xs">
-                                <i class="far fa-trash-alt"></i>
-                            </a>
-                        </td>
-                    </tr>
+                    <td>{{ vendedor.telefono }}</td>
+                    <td>{{ vendedor.numero_documento }}</td>
+                    <td>{{ vendedor.user.username }}</td>
+                    <td>{{ vendedor.direccion }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}" data-bs-toggle="tooltip"
+                            data-bs-placement="top" title="Editar vendedor" class="btn btn-info btn-xs btn-editar"
+                            title="Editar" data-url="{% url 'apl_euphoria:vendedor_editar' vendedor.id_vendedor %}"
+                            title="Editar">
+                            <i class='fas fa-edit'></i>
+                        </a>
+                        <a href="{% url 'apl_euphoria:vendedor_eliminar' vendedor.id_vendedor %}"
+                            class="btn btn-danger btn-xs">
+                            <i class="far fa-trash-alt"></i>
+                        </a>
+                    </td>
+                </tr>
                 {% endfor %}
-                </tbody>
-            </table>
-        </div>
+            </tbody>
+        </table>
     </div>
+</div>
 {% endblock %}
 
 
@@ -91,120 +93,101 @@
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link rel="stylesheet" href="{% static 'css/crear.css' %}">
-    <script>
+<script>
     $(document).ready(function () {
         // Inicialización general de DataTable
         $('#tabla-generica').DataTable({
-        responsive: {
-            details: {
-                type: 'column',
-                target: 0
-            }
-        },
-        columnDefs: [
-    // Control responsive
-    {
-        targets: 0,
-        className: 'control',
-        orderable: false,
-        searchable: false,
-        responsivePriority: 0
-    },
-
-    // ID
-    {
-        targets: 1,
-        responsivePriority: 6
-    },
-
-    // ✅ Nombre (siempre visible)
-    {
-        targets: 2,
-        responsivePriority: 1
-    },
-
-    // Correo
-    {
-        targets: 3,
-        responsivePriority: 7
-    },
-
-    // Tipo documento
-    {
-        targets: 4,
-        responsivePriority: 3
-    },
-
-    // Teléfono
-    {
-        targets: 5,
-        responsivePriority: 4
-    },
-
-    // Número documento
-    {
-        targets: 6,
-        responsivePriority: 8
-    },
-
-    // Usuario
-    {
-        targets: 7,
-        responsivePriority: 5
-    },
-
-    // Dirección (la más prescindible)
-    {
-        targets: 8,
-        responsivePriority: 9
-    },
-
-    // Acciones (nunca ocultar)
-    {
-        targets: 9,
-        orderable: false,
-        searchable: false,
-        responsivePriority: 1
-    }
-],
-        autoWidth: false,
-        dom: '<"top"lf>rt<"bottom"ip><"clear">',
-        lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
-        language: { url: '../../static/json/es-ES.json' }
-    });
-
-        // Confirmaciones con SweetAlert2 para editar
-        $(document).on('click', '.btn-editar', function (e) {
-            e.preventDefault();
-            var url = $(this).data('url');
-            Swal.fire({
-                title: 'Editar Vendedor',
-                text: '¿Deseas editar este Vendedor?',
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, editar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = url;
+            responsive: {
+                details: {
+                    type: 'column',
+                    target: 0
                 }
-            });
-        });
+            },
+            columnDefs: [
+                // Control responsive
+                {
+                    targets: 0,
+                    className: 'control',
+                    orderable: false,
+                    searchable: false,
+                    responsivePriority: 0
+                },
 
+                // ID
+                {
+                    targets: 1,
+                    responsivePriority: 6
+                },
+
+                // Nombre
+                {
+                    targets: 2,
+                    responsivePriority: 1
+                },
+
+                // Correo
+                {
+                    targets: 3,
+                    responsivePriority: 7
+                },
+
+                // Tipo documento
+                {
+                    targets: 4,
+                    responsivePriority: 3
+                },
+
+                // Teléfono
+                {
+                    targets: 5,
+                    responsivePriority: 4
+                },
+
+                // Número documento
+                {
+                    targets: 6,
+                    responsivePriority: 8
+                },
+
+                // Usuario
+                {
+                    targets: 7,
+                    responsivePriority: 5
+                },
+
+                // Dirección (la más prescindible)
+                {
+                    targets: 8,
+                    responsivePriority: 9
+                },
+
+                // Acciones (nunca ocultar)
+                {
+                    targets: 9,
+                    orderable: false,
+                    searchable: false,
+                    responsivePriority: 1
+                }
+            ],
+            autoWidth: false,
+            dom: '<"top"lf>rt<"bottom"ip><"clear">',
+            lengthMenu: [[8, 16, 24, 50, -1], [8, 16, 24, 50, "Todos"]],
+            language: { url: '../../static/json/es-ES.json' }
+        });
 
         // Mostrar mensajes
         {% if messages %}
-            {% for message in messages %}
-                Swal.fire({
-                    icon: 'success',
-                    title: '{{ message|escapejs }}',
-                    showConfirmButton: false,
-                    timer: 2000
-                });
-            {% endfor %}
+        {% for message in messages %}
+        Swal.fire({
+            icon: 'success',
+            title: '{{ message|escapejs }}',
+            showConfirmButton: false,
+            timer: 2000
+        });
+        {% endfor %}
         {% endif %}
     });
-    </script>
+</script>
 <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 
 {% endblock %}

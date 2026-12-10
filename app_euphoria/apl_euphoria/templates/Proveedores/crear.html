@@ -7,6 +7,9 @@
 <div class="form-container">
   <h2>Crear Proveedor</h2>
 
+
+<div class="card mb-9">
+    <div class="card-body">
   <form method="post" id="ProveedorForm">
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -14,7 +17,6 @@
       {% if field.name == 'productos_servicios' %}
         <div class="mb-3">
           <label class="form-label"><strong>{{ field.label }}</strong></label>
-          <!-- ✅ Inputs hidden aquí se inyectan dinámicamente -->
           <div id="inputs-hidden-productos"></div>
           <div id="chips-container" class="chips-wrapper">
             <span class="text-muted">Ningún producto seleccionado</span>
@@ -40,8 +42,9 @@
       <button type="button" class="btn btn-success" id="btn-abrir-modal-productos">
         <i class="fas fa-plus me-1"></i> Seleccionar Productos
       </button>
-    </div>
-  </form>
+     </div>
+   </form>
+ </div>
 </div>
 
 <!-- MODAL -->

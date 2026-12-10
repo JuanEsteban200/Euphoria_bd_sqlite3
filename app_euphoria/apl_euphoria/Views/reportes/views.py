@@ -6,14 +6,12 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse
 from django.shortcuts import render
-from django.db.models import Sum, F, Q, Exists, OuterRef
 from decimal import Decimal
 import openpyxl
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
-from datetime import datetime, timedelta
+from datetime import datetime
 from django.utils import timezone
-import logging
 
 # IMPORTS PARA PDF
 from reportlab.lib.pagesizes import landscape, A4
@@ -28,8 +26,6 @@ from apl_euphoria.models import (
     Vendedor, Cliente, Proveedor, CategoriaProducto, MarcaCosmetico,
     EstadoPago, metodoPago, ReportePersonalizado
 )
-
-logger = logging.getLogger(__name__)
 
 
 # ==================== FUNCIÓN AUXILIAR ====================
@@ -1096,7 +1092,7 @@ def exportar_facturas_excel(facturas, incluir_venta, filtros):
         ws.cell(row=row, column=col, value=factura.nombre_cliente).border = border; col += 1
         cell = ws.cell(row=row, column=col, value=float(factura.subtotal))
         cell.number_format = '$#,##0.00'; cell.border = border; col += 1
-        
+
 
         total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
         cell = ws.cell(row=row, column=col, value=float(total))
@@ -1425,20 +1421,17 @@ def exportar_compras_pdf(compras, incluir_producto, incluir_proveedor, filtros):
     doc.build(elements)
     return response
 
-
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-
 def exportar_facturas_pdf(facturas, incluir_venta, filtros):
     """Exporta facturas a PDF con el mismo estilo que ventas"""
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename=facturas_euphoria_{datetime.now().strftime("%Y%m%d_%H%M%S")}.pdf'
-    
+
     # Configurar el documento
     doc = SimpleDocTemplate(response, pagesize=landscape(A4), rightMargin=30, leftMargin=30, topMargin=40, bottomMargin=30)
 
     elements = []
     styles = getSampleStyleSheet()
-    
+
     # Título principal (igual que ventas)
     title_style = ParagraphStyle('Title', parent=styles['Heading1'], fontSize=24,
                                   textColor=colors.HexColor('#8B4FA3'), alignment=TA_CENTER,
@@ -1475,7 +1468,7 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
                 subtotal = Decimal(str(factura.subtotal)) if factura.subtotal else Decimal('0.00')
                 total = Decimal(str(factura.total)) if factura.total else Decimal('0.00')
                 total_facturado += total
-                
+
                 # Fila base
                 fila = [
                     str(factura.numero_factura),
@@ -1484,12 +1477,12 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
                     f"${subtotal:,.2f}",
                     f"${total:,.2f}",
                 ]
-                
+
                 # Agregar ID de venta si se requiere
                 if incluir_venta:
                     id_venta = factura.venta.id_venta if factura.venta else "—"
                     fila.append(str(id_venta))
-                
+
                 data.append(fila)
             except Exception as e:
                 print(f"Error con factura {factura.numero_factura}: {e}")
@@ -1508,14 +1501,14 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
             ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, 0), 9),
-            
+
             # Bordes y cuadrícula
             ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#DDDDDD")),
             ('BOX', (0, 0), (-1, -1), 1.5, colors.HexColor("#8B4FA3")),
-            
+
             # Filas con color alternado
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.HexColor('#FAF0FA'), colors.white]),
-            
+
             # Alineación de columnas
             ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # Número centrado
             ('ALIGN', (1, 1), (1, -1), 'CENTER'),  # Fecha centrada
@@ -1523,7 +1516,7 @@ def exportar_facturas_pdf(facturas, incluir_venta, filtros):
             ('ALIGN', (3, 1), (3, -1), 'RIGHT'),   # Subtotal a la derecha
             ('ALIGN', (4, 1), (4, -1), 'RIGHT'),   # Total a la derecha
         ]
-        
+
         # Agregar alineación para ID Venta si existe
         if incluir_venta:
             style_commands.append(('ALIGN', (5, 1), (5, -1), 'CENTER'))

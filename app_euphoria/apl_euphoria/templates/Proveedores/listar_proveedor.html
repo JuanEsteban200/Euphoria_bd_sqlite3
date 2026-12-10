@@ -3,6 +3,54 @@
 
 {% block title %}Lista de Proveedores - Euphoria{% endblock %}
 
+{% block extra_head %}
+<style>
+  /* ===== ESTILOS GENERALES ===== */
+  .auto-submit { font-size: 0.9rem; padding: 0.5rem 0.75rem; }
+  .form-label { margin-bottom: 0.25rem; font-weight: 500; }
+  .bg-light { background-color: #f8f9fa !important; }
+  .card-body.bg-light { padding: 1rem 1.25rem; }
+  .form-select { border-radius: 0.375rem; border: 1px solid #ced4da; }
+  .btn-secondary { height: 42px; display: flex; align-items: center; justify-content: center; padding: 0.5rem 0.75rem; }
+  .close-filter-icon { padding: 0.5rem; cursor: pointer; opacity: 0.5; font-size: 1.25rem; color: #000; z-index: 10; }
+  .close-filter-icon:hover { opacity: 0.75; }
+  td.text-center { vertical-align: middle; }
+  .alert-light { display: flex; align-items: center; }
+  
+  .producto-tag {
+      background: linear-gradient(135deg,#a855f7,#7c3aed);
+      color: white;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(124,58,237,0.3);
+      display: inline-block;
+  }
+
+  /* ===== SOLUCIÓN AL CORTE Y DISEÑO DE LA TABLA ===== */
+  #tabla-generica th, 
+  #tabla-generica td {
+      white-space: nowrap; /* No bajar texto para que DataTables calcule bien */
+  }
+  
+  /* Forzar a que los botones de la columna de Acciones estén horizontales */
+  .acciones-celda {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+  }
+  
+  /* Botones más pequeños para que quepan bien */
+  .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      border-radius: 4px;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
@@ -10,12 +58,10 @@
     {% if perms.apl_euphoria.add_proveedor %}
     <div class="action-buttons d-flex flex-wrap align-items-center ms-3">
          <a href="{% url 'apl_euphoria:exportar_proveedor_excel' %}?{{ request.GET.urlencode }}" class="btn btn-excel btn-responsive export-btn" data-format="Excel">
-          <i class="fas fa-file-excel btn-icon"></i>
-          <span class="btn-text">Exportar a Excel</span>
+          <i class="fas fa-file-excel btn-icon"></i> <span class="btn-text">Exportar a Excel</span>
         </a>
         <a href="{% url 'apl_euphoria:exportar_proveedores_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-pdf btn-responsive export-btn" data-format="PDF">
-          <i class="fas fa-file-pdf btn-icon"></i>
-          <span class="btn-text">Exportar a PDF</span>
+          <i class="fas fa-file-pdf btn-icon"></i> <span class="btn-text">Exportar a PDF</span>
         </a>
         <a href="{% url 'apl_euphoria:proveedor_crear' %}" class="btn btn-primary btn-sm">
           <i class="fas fa-plus me-1"></i> Agregar Proveedor
@@ -24,7 +70,7 @@
     {% endif %}
   </div>
 
-  <!-- SECCIÓN DE FILTROS -->
+  <!-- FILTROS -->
   <div class="card-body bg-light py-3">
     <form method="get" class="row g-3 align-items-center" id="filtro-form">
       <div class="col-md-3">
@@ -32,9 +78,7 @@
         <select name="ciudad" class="form-select auto-submit">
           <option value="">Todas las ciudades</option>
           {% for ciudad in ciudades %}
-            <option value="{{ ciudad }}" {% if request.GET.ciudad == ciudad %}selected{% endif %}>
-              {{ ciudad }}
-            </option>
+            <option value="{{ ciudad }}" {% if request.GET.ciudad == ciudad %}selected{% endif %}>{{ ciudad }}</option>
           {% endfor %}
         </select>
       </div>
@@ -43,17 +87,13 @@
         <select name="categoria" class="form-select auto-submit">
           <option value="">Todas las categorías</option>
           {% for categoria in categorias %}
-            <option value="{{ categoria.id_categoria }}" {% if request.GET.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>
-              {{ categoria.nombre }}
-            </option>
+            <option value="{{ categoria.id_categoria }}" {% if request.GET.categoria == categoria.id_categoria|stringformat:"s" %}selected{% endif %}>{{ categoria.nombre }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="col-md-4">
         <label class="form-label small text-muted mb-1">Buscar</label>
-        <input type="text" name="buscar" class="form-control"
-               value="{{ request.GET.buscar }}"
-               placeholder="Empresa, NIT, Representante o Telefono...">
+        <input type="text" name="buscar" id="inputBuscar" class="form-control" value="{{ request.GET.buscar }}" placeholder="Empresa, NIT, Representante...">
       </div>
       <div class="col-md-2">
         <label class="form-label small text-muted mb-1" style="visibility: hidden;">Acción</label>
@@ -71,29 +111,19 @@
         <div class="d-flex align-items-center flex-wrap gap-2">
           <i class="fas fa-filter text-primary me-1"></i>
           <small class="text-muted me-2"><strong>Filtros aplicados:</strong></small>
-          {% if request.GET.ciudad %}
-            <span class="badge bg-primary">CIUDAD: {{ request.GET.ciudad }}</span>
-          {% endif %}
+          {% if request.GET.ciudad %}<span class="badge bg-primary">CIUDAD: {{ request.GET.ciudad }}</span>{% endif %}
           {% if request.GET.categoria %}
-            <span class="badge bg-primary">
-              CATEGORÍA: {% for cat in categorias %}{% if cat.id_categoria|stringformat:"s" == request.GET.categoria %}{{ cat.nombre }}{% endif %}{% endfor %}
-            </span>
+            <span class="badge bg-primary">CATEGORÍA: {% for cat in categorias %}{% if cat.id_categoria|stringformat:"s" == request.GET.categoria %}{{ cat.nombre }}{% endif %}{% endfor %}</span>
           {% endif %}
-          {% if request.GET.buscar %}
-            <span class="badge bg-primary">BÚSQUEDA: {{ request.GET.buscar }}</span>
-          {% endif %}
+          {% if request.GET.buscar %}<span class="badge bg-primary">BÚSQUEDA: {{ request.GET.buscar }}</span>{% endif %}
         </div>
-        <i class="fas fa-times fa-lg close-filter-icon position-absolute"
-           style="right: 1rem; top: 50%; transform: translateY(-50%);"
-           data-bs-dismiss="alert"
-           aria-label="Close"
-           role="button"
-           tabindex="0"></i>
+        <i class="fas fa-times fa-lg close-filter-icon position-absolute" style="right: 1rem; top: 50%; transform: translateY(-50%);" data-bs-dismiss="alert" role="button"></i>
       </div>
     </div>
     {% endif %}
 
-    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive nowrap" style="width:100%">
+    <!-- TABLA CON DATATABLES -->
+    <table id="tabla-generica" class="table table-bordered table-striped dt-responsive" style="width:100%">
       <thead>
         <tr>
           <th></th>
@@ -120,30 +150,18 @@
           <td>{{ proveedor.telefono }}</td>
           <td>{{ proveedor.correo }}</td>
           <td class="text-center">
-            <button type="button"
-                    class="btn btn-sm btn-ver-productos"
-                    style="background: linear-gradient(135deg, #a855f7, #7c3aed); color:white; border:none; border-radius: 20px; padding: 4px 12px;"
-                    data-id="{{ proveedor.id_proveedor }}"
-                    data-nombre="{{ proveedor.nombre_Empresa|escapejs }}"
-                    data-productos="{{ proveedor.productos_servicios.all|join:'|' }}">
+            <button type="button" class="btn btn-sm btn-ver-productos" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color:white; border:none; border-radius: 20px; padding: 4px 12px;" data-nombre="{{ proveedor.nombre_Empresa|escapejs }}" data-productos="{{ proveedor.productos_servicios.all|join:'|' }}">
                 <i class="fas fa-eye me-1"></i> Ver productos
             </button>
           </td>
           <td>{{ proveedor.ciudad }}</td>
           <td>{{ proveedor.direccion }}</td>
-          <td class="text-center">
-            <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}"
-               data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}"
-               class="btn btn-info btn-xs btn-editar"
-               title="Editar">
-              <i class='fas fa-edit'></i>
-            </a>
-            <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
-               data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}"
-               class="btn btn-danger btn-xs btn-eliminar"
-               title="Eliminar">
-              <i class='far fa-trash-alt'></i>
-            </a>
+          <td>
+            <!-- AQUÍ ESTÁ LA MAGIA PARA QUE LOS BOTONES SEAN HORIZONTALES -->
+            <div class="acciones-celda">
+                <a href="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_editar' proveedor.id_proveedor %}" class="btn btn-info btn-xs btn-editar" title="Editar"><i class='fas fa-edit'></i></a>
+                <a href="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" data-url="{% url 'apl_euphoria:proveedor_eliminar' proveedor.id_proveedor %}" class="btn btn-danger btn-xs btn-eliminar" title="Eliminar"><i class='far fa-trash-alt'></i></a>
+            </div>
           </td>
         </tr>
         {% endfor %}
@@ -152,14 +170,12 @@
   </div>
 </div>
 
-<!-- ✅ MODAL FUERA DEL CARD, DENTRO DE CONTENT -->
+<!-- MODAL VER PRODUCTOS -->
 <div class="modal fade" id="modalVerProductos" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="border: none;">
       <div class="modal-header" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color:white; border:none;">
-        <h5 class="modal-title">
-          <i class="fas fa-tags me-2"></i>Productos de <span id="modal-nombre-empresa"></span>
-        </h5>
+        <h5 class="modal-title"><i class="fas fa-tags me-2"></i>Productos de <span id="modal-nombre-empresa"></span></h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body" id="modal-lista-productos"></div>
@@ -169,12 +185,10 @@
     </div>
   </div>
 </div>
-
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
 $(document).ready(function () {
     const urlParams = new URLSearchParams(window.location.search);
@@ -191,23 +205,35 @@ $(document).ready(function () {
         window.history.replaceState({}, document.title, window.location.pathname);
     }
 
+    // ==========================================
+    // INICIALIZACIÓN DE DATATABLES CON TUS BOTONES
+    // ==========================================
     $('#tabla-generica').DataTable({
         responsive: { details: { type: 'column', target: 0 } },
+        autoWidth: false, 
         columnDefs: [
             { className: 'control', orderable: false, searchable: false, targets: 0 },
-            { responsivePriority: 1, targets: 1 }
+            
+            // ID: Ancho fijo pequeño para que no ocupe espacio
+            { targets: 1, width: '40px' },
+            
+            // Nombre Empresa: Prioridad alta
+            { targets: 2, responsivePriority: 1 },
+            
+            // Ciudad y Acciones: Protegidas para que no se oculten
+            { targets: 8, responsivePriority: 2 },
+            { targets: 10, responsivePriority: 2, orderable: false, width: '90px' } // El ancho de 90px asegura que los botones quepan horizontales
         ],
-        autoWidth: false,
         dom: '<"top"lf>rt<"bottom"ip><"clear">',
         lengthMenu: [[8, 15, 25, 50, -1], [8, 15, 25, 50, "Todos"]],
-        language: { url: '../../static/json/es-ES.json' }
+        language: { url: '{% static "json/es-ES.json" %}' }
     });
-
+    
+    // Filtros
     $('.auto-submit').on('change', function () { $('#filtro-form').submit(); });
 
     let searchTimeout;
-    let buscarInput = $('input[name="buscar"]');
-    buscarInput.on('input', function() {
+    $('input[name="buscar"]').on('input', function() {
         let valorBuscar = $(this).val();
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(function() {
@@ -217,136 +243,51 @@ $(document).ready(function () {
             if (ciudad) params.append('ciudad', ciudad);
             if (categoria) params.append('categoria', categoria);
             if (valorBuscar) params.append('buscar', valorBuscar);
-            let newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
-            window.history.pushState({}, '', newUrl);
-            window.location.reload();
+            window.location.href = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
         }, 1000);
     });
 
-    let urlParams2 = new URLSearchParams(window.location.search);
-    if (urlParams2.has('buscar')) {
-        buscarInput.focus();
-        let valorActual = buscarInput.val();
-        buscarInput.val('').val(valorActual);
-    }
-
+    // Botones Editar
     $(document).on('click', '.btn-editar', function(e) {
         e.preventDefault();
         var url = $(this).data('url');
         Swal.fire({
-            title: 'Editar Proveedor',
-            text: '¿Deseas editar este Proveedor?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, editar',
-            cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#0d6efd',
-            cancelButtonColor: '#6c757d'
-        }).then((result) => {
-            if (result.isConfirmed) window.location.href = url;
-        });
+            title: 'Editar Proveedor', text: '¿Deseas editar este Proveedor?', icon: 'question',
+            showCancelButton: true, confirmButtonText: 'Sí, editar', cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#0d6efd', cancelButtonColor: '#6c757d'
+        }).then((result) => { if (result.isConfirmed) window.location.href = url; });
     });
 
+    // Exportar
     $(document).on('click', '.export-btn', function(e) {
         e.preventDefault();
         var url = $(this).attr('href');
         var format = $(this).data('format');
-        var mensajeFiltros = construirMensajeFiltros();
         Swal.fire({
-            title: '📊 Confirmar Exportación',
-            html: `¿Estás seguro de exportar estos proveedores a <strong>${format}</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>${mensajeFiltros}`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: '✅ Sí, exportar',
-            cancelButtonText: '❌ Cancelar',
-            confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
-        }).then(result => {
-            if (result.isConfirmed) window.location.href = url;
-        });
+            title: 'Confirmar Exportación', html: `¿Exportar a <strong>${format}</strong>?`, icon: 'question',
+            showCancelButton: true, confirmButtonText: 'Sí, exportar', confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545'
+        }).then(result => { if (result.isConfirmed) window.location.href = url; });
     });
 
-    function construirMensajeFiltros() {
-        var mensaje = '';
-        if (filtrosActuales.ciudad) mensaje += `Ciudad: ${filtrosActuales.ciudad}<br>`;
-        if (filtrosActuales.categoria) {
-            var cat = categorias.find(c => c.id == filtrosActuales.categoria);
-            mensaje += `Categoría: ${cat ? cat.nombre : filtrosActuales.categoria}<br>`;
-        }
-        if (filtrosActuales.buscar) mensaje += `Búsqueda: ${filtrosActuales.buscar}<br>`;
-        if (!mensaje) mensaje = '🌐 <em>Ninguno (todos los proveedores)</em>';
-        return mensaje;
-    }
-
-    // ✅ Modal ver productos
+    // Modal Ver Productos
     $(document).on('click', '.btn-ver-productos', function () {
         var nombre = $(this).data('nombre');
         var productosRaw = $(this).data('productos');
         var productos = productosRaw ? String(productosRaw).split('|') : [];
-
         $('#modal-nombre-empresa').text(nombre);
-        var $lista = $('#modal-lista-productos');
-        $lista.empty();
-
+        var $lista = $('#modal-lista-productos').empty();
+        
         if (productos.length === 0 || productosRaw === '') {
             $lista.append('<p class="text-muted text-center mt-2">Sin productos registrados</p>');
         } else {
             var $div = $('<div class="d-flex flex-wrap gap-2 p-2"></div>');
             productos.forEach(function (p) {
-                $div.append(
-  '<div>' +
-    '<span class="producto-tag">' +
-    p.trim() +
-    '</span>' +
-  '</div>'
-);
+                $div.append('<div><span class="producto-tag">' + p.trim() + '</span></div>');
             });
             $lista.append($div);
         }
-
         $('#modalVerProductos').modal('show');
     });
 });
 </script>
-
-<script>
-    var filtrosActuales = {
-        ciudad: '{{ request.GET.ciudad }}',
-        categoria: '{{ request.GET.categoria }}',
-        buscar: '{{ request.GET.buscar }}'
-    };
-    var categorias = [
-        {% for cat in categorias %}
-            {id: '{{ cat.id_categoria }}', nombre: '{{ cat.nombre }}'},
-        {% endfor %}
-    ];
-</script>
-
-<style>
-.auto-submit { font-size: 0.9rem; padding: 0.5rem 0.75rem; }
-.form-label { margin-bottom: 0.25rem; font-weight: 500; }
-.bg-light { background-color: #f8f9fa !important; }
-.card-body.bg-light { padding: 1rem 1.25rem; }
-.form-select { border-radius: 0.375rem; border: 1px solid #ced4da; }
-.btn-secondary { height: 42px; display: flex; align-items: center; justify-content: center; padding: 0.5rem 0.75rem; }
-.close-filter-icon { padding: 0.5rem; cursor: pointer; opacity: 0.5; font-size: 1.25rem; color: #000; z-index: 10; }
-.close-filter-icon:hover { opacity: 0.75; }
-td.text-center { vertical-align: middle; }
-.alert-light { display: flex; align-items: center; }
-.btn-editar, .btn-eliminar { transition: all 0.3s ease; }
-.btn-editar:hover, .btn-eliminar:hover { transform: scale(1.1); }
-
-/* badge productos*/
-.producto-tag {
-    background: linear-gradient(135deg,#a855f7,#7c3aed);
-    color: white;
-    border-radius: 20px;
-    padding: 6px 16px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    box-shadow: 0 2px 6px rgba(124,58,237,0.3);
-    display: inline-block;
-}
-</style>
-
-<link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

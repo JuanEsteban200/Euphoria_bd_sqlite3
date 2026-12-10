@@ -54,8 +54,7 @@
     text-align: center !important;
   }
 
-  /* Si el footer usa un gradiente aplicado desde otra hoja, garantizar que
-     el fondo se extienda por todo el ancho del viewport en móviles. */
+  /* el fondo se extienda por todo el ancho del viewport en móviles. */
   footer.footer-custom {
     background-size: cover !important;
     background-position: center !important;

@@ -1,0 +1,440 @@
+/* WIDGET VENDEDOR — paleta naranja/ambar
+   Variables CSS para modo claro y oscuro */
+:root {
+  --ev-accent:        #e07b00;
+  --ev-accent-dark:   #b86200;
+  --ev-accent-light:  #fff3e0;
+  --ev-accent-border: #f5a623;
+  --ev-window-bg:     #ffffff;
+  --ev-chat-bg:       #fff8f0;
+  --ev-tabs-bg:       #fffaf4;
+  --ev-tabs-border:   #fde8c4;
+  --ev-bot-bg:        #ffffff;
+  --ev-bot-border:    #fde8c4;
+  --ev-tab-inactive:  #9a8068;
+  --ev-chip-bg:       #ffffff;
+  --ev-chip-color:    #9a5000;
+  --ev-chip-border:   #fde8c4;
+  --ev-chip-hover-bg: #fff3e0;
+  --ev-footer-bg:     #ffffff;
+  --ev-footer-border: #fde8c4;
+  --ev-input-bg:      #fffaf4;
+  --ev-input-border:  #f5c982;
+  --ev-label-color:   #c07020;
+  --ev-window-border: rgba(224,123,0,.18);
+  --ev-shadow:        0 16px 48px rgba(0,0,0,.14);
+  --ev-toast-bg:      #1e1b0e;
+  --ev-typing-bg:     #f0e8d8;
+  --ev-typing-color:  #7a5c30;
+  --ev-section-color: #bf6e00;
+}
+
+/* Modo oscuro: clase .dark-mode en body o html */
+body.dark-mode, html.dark-mode {
+  --ev-window-bg:     #1e1c17;
+  --ev-chat-bg:       #17150f;
+  --ev-tabs-bg:       #252018;
+  --ev-tabs-border:   #3d3020;
+  --ev-bot-bg:        #2a2418;
+  --ev-bot-border:    #3d3020;
+  --ev-tab-inactive:  #a08060;
+  --ev-chip-bg:       #2a2418;
+  --ev-chip-color:    #f5c070;
+  --ev-chip-border:   #4a3820;
+  --ev-chip-hover-bg: #3a2e18;
+  --ev-footer-bg:     #1e1c17;
+  --ev-footer-border: #3d3020;
+  --ev-input-bg:      #252018;
+  --ev-input-border:  #5a4020;
+  --ev-label-color:   #e09040;
+  --ev-window-border: rgba(224,123,0,.22);
+  --ev-shadow:        0 16px 48px rgba(0,0,0,.5);
+  --ev-toast-bg:      #0e0c07;
+  --ev-typing-bg:     #2a2418;
+  --ev-typing-color:  #b08040;
+  --ev-section-color: #e09040;
+}
+
+/* ── Botón flotante ── */
+#evd-launcher {
+    position: fixed !important;
+    bottom: 65px !important;
+    right: 5px !important;
+    top: auto !important;
+    left: auto !important;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--ev-accent), var(--ev-accent-dark));
+    border-radius: 50%;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(224,123,0,.5);
+    z-index: 10500;
+    transition: transform .2s ease, box-shadow .2s ease;
+    border: none;
+    outline: none;
+    outline-offset: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+#evd-launcher:hover  { transform: scale(1.13); box-shadow: 0 10px 32px rgba(224,123,0,.7); }
+#evd-launcher:active { transform: scale(.95); }
+#evd-launcher:focus,
+#evd-launcher:focus-visible { outline: none !important; box-shadow: 0 4px 15px rgba(224,123,0,.5); }
+
+/* ── Ícono: sin fondo, sin bordes, sin sombras ── */
+#evd-brain-icon {
+    font-size: 22px;
+    color: #fff;
+    filter: none;
+    text-shadow: none;
+    box-shadow: none;
+    border: none;
+    outline: none;
+    background: transparent !important;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
+    animation: evdPulse 2.4s ease-in-out infinite;
+}
+@keyframes evdPulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.08); opacity: .88; }
+}
+
+/* Badge */
+#evd-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* ── Ventana del chat ── */
+#evd-window {
+    position: fixed;
+    bottom: 92px;
+    right: 24px;
+    width: 380px;
+    max-height: 600px;
+    background: var(--ev-window-bg);
+    border-radius: 18px;
+    box-shadow: var(--ev-shadow);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 10500;
+    border: 1px solid var(--ev-window-border);
+    animation: evdSlideUp .22s ease;
+    transition: background .3s, border-color .3s;
+}
+@keyframes evdSlideUp {
+    from { opacity:0; transform: translateY(18px) scale(.97); }
+    to   { opacity:1; transform: translateY(0)   scale(1);    }
+}
+
+/* ── Cabecera ── */
+#evd-header {
+    background: linear-gradient(135deg, var(--ev-accent), var(--ev-accent-dark));
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+#evd-header .evd-avatar {
+    width: 34px; height: 34px;
+    background: rgba(255,255,255,.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+#evd-header .evd-info { flex: 1; background: transparent !important; }
+#evd-header .evd-title { font-weight: 700; font-size: 14px; line-height: 1.2; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
+#evd-header .evd-sub   { font-size: 11px; opacity: .78; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; }
+.evd-hbtn {
+    background: rgba(255,255,255,.18);
+    border: none; color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.evd-hbtn:hover { background: rgba(255,255,255,.34); }
+
+/* ── Tabs ── */
+#evd-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--ev-tabs-border);
+    flex-shrink: 0;
+    background: var(--ev-tabs-bg);
+    transition: background .3s, border-color .3s;
+}
+.evd-tab {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ev-tab-inactive);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+}
+.evd-tab.active {
+    color: var(--ev-accent);
+    border-bottom-color: var(--ev-accent);
+    background: var(--ev-window-bg);
+}
+
+/* ── Cuerpo del chat ── */
+#evd-chat-body {
+    flex: 1;
+    padding: 14px 12px;
+    overflow-y: auto;
+    background: var(--ev-chat-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 240px;
+    max-height: 360px;
+    scroll-behavior: smooth;
+    transition: background .3s;
+}
+.evd-msg {
+    padding: 9px 13px;
+    border-radius: 13px;
+    max-width: 82%;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.evd-bot {
+    background: var(--ev-bot-bg);
+    border: 1px solid var(--ev-bot-border);
+    color: var(--ev-chip-color);
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    transition: background .3s, border-color .3s, color .3s;
+}
+.evd-user {
+    background: linear-gradient(135deg, var(--ev-accent), var(--ev-accent-dark));
+    color: #fff;
+    align-self: flex-end;
+    border-radius: 13px 4px 13px 13px;
+}
+.evd-typing {
+    background: var(--ev-typing-bg);
+    color: var(--ev-typing-color);
+    align-self: flex-start;
+    border-radius: 4px 13px 13px 13px;
+    font-style: italic;
+    font-size: 12px;
+    transition: background .3s, color .3s;
+}
+
+/* ── Panel consultas ── */
+#evd-panel-consultas {
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 400px;
+    padding: 10px 12px;
+    background: var(--ev-tabs-bg);
+    gap: 4px;
+    transition: background .3s;
+}
+.evd-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ev-section-color);
+    letter-spacing: .6px;
+    margin: 8px 0 3px 2px;
+}
+.evd-chip {
+    background: var(--ev-chip-bg);
+    border: 1px solid var(--ev-chip-border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--ev-chip-color);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    text-align: left;
+    display: block;
+    width: 100%;
+}
+.evd-chip:hover {
+    background: var(--ev-chip-hover-bg);
+    border-color: var(--ev-accent);
+    color: var(--ev-accent-dark);
+}
+
+/* ── Footer ── */
+#evd-footer {
+    padding: 10px 12px;
+    border-top: 1px solid var(--ev-footer-border);
+    display: flex;
+    gap: 7px;
+    background: var(--ev-footer-bg);
+    flex-shrink: 0;
+    transition: background .3s, border-color .3s;
+}
+#evd-input {
+    flex: 1;
+    border: 1.5px solid var(--ev-input-border);
+    padding: 8px 12px;
+    border-radius: 22px;
+    outline: none;
+    font-size: 13px;
+    transition: border-color .15s, background .3s, color .3s;
+    background: var(--ev-input-bg);
+    color: inherit;
+}
+#evd-input:focus { border-color: var(--ev-accent); background: var(--ev-window-bg); }
+#evd-input::placeholder { color: var(--ev-tab-inactive); opacity: 1; }
+#evd-send {
+    background: linear-gradient(135deg, var(--ev-accent), var(--ev-accent-dark));
+    color: #fff;
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s;
+    flex-shrink: 0;
+}
+#evd-send:hover { opacity: .88; }
+#evd-send:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ── Toast ── */
+#evd-toast {
+    position: fixed;
+    bottom: 100px;
+    right: 24px;
+    background: var(--ev-toast-bg);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 10600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+}
+#evd-toast.show { opacity: 1; }
+
+/* ── Responsive — igual que el manual de usuario ── */
+@media (max-width: 768px) {
+    #evd-launcher {
+        bottom: 115px !important;
+        right: 8px !important;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+    #evd-brain-icon { font-size: 20px; }
+    #evd-window {
+        width: calc(100vw - 24px);
+        right: 12px;
+        bottom: 146px;
+        max-height: min(68vh, 540px);
+    }
+    #evd-toast { right: 12px; bottom: 150px; }
+}
+@media (max-width: 400px) {
+    #evd-launcher {
+        bottom: 115px !important;
+        right: 8px !important;
+    }
+    #evd-window { right: 8px; width: calc(100vw - 16px); bottom: 146px; }
+    #evd-toast  { right: 8px; bottom: 150px; }
+}
+
+/* 
+   CORRECCIONES MODO OSCURO — VENDEDOR */
+/* Botón flotante: restaurar gradiente naranja y quitar filtros globales */
+body.dark-mode #evd-launcher,
+html.dark-mode #evd-launcher {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    filter: none !important;
+}
+/* Ícono del botón flotante: blanco puro */
+body.dark-mode #evd-launcher i,
+body.dark-mode #evd-launcher .fas,
+html.dark-mode #evd-launcher i,
+html.dark-mode #evd-launcher .fas {
+    color: #fff !important;
+    filter: none !important;
+}
+/* Header: restaurar gradiente naranja y forzar texto blanco */
+body.dark-mode #evd-header,
+html.dark-mode #evd-header {
+    background: linear-gradient(135deg, #e07b00, #b86200) !important;
+    color: #fff !important;
+}
+body.dark-mode #evd-header .evd-title,
+body.dark-mode #evd-header .evd-sub,
+html.dark-mode #evd-header .evd-title,
+html.dark-mode #evd-header .evd-sub {
+    color: #fff !important;
+    background: transparent !important;
+    -webkit-text-fill-color: #fff !important;
+    filter: none !important;
+}
+body.dark-mode #evd-header .evd-avatar,
+html.dark-mode #evd-header .evd-avatar {
+    background: rgba(255,255,255,.2) !important;
+    color: #fff !important;
+}
+body.dark-mode #evd-header i,
+body.dark-mode #evd-header .fas,
+html.dark-mode #evd-header i,
+html.dark-mode #evd-header .fas {
+    color: #fff !important;
+    filter: none !important;
+}
+body.dark-mode .evd-hbtn,
+html.dark-mode .evd-hbtn {
+    background: rgba(255,255,255,.18) !important;
+    color: #fff !important;
+    filter: none !important;
+}
+/* Bordes visibles en burbujas — solo dark-mode */
+body.dark-mode .evd-bot,
+html.dark-mode .evd-bot {
+    border: 1.5px solid #5a3c10 !important;
+    box-shadow: 0 0 0 1px rgba(245,200,112,.07) !important;
+}
+body.dark-mode .evd-user,
+html.dark-mode .evd-user {
+    border: 1.5px solid rgba(224,123,0,.55) !important;
+    box-shadow: 0 0 0 1px rgba(224,123,0,.18) !important;
+}
+body.dark-mode .evd-chip,
+html.dark-mode .evd-chip {
+    border: 1px solid #5a3c10 !important;
+}
+body.dark-mode #evd-input,
+html.dark-mode #evd-input {
+    color: #fde8c4 !important;
+}

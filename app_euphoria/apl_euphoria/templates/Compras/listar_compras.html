@@ -4,62 +4,42 @@
 {% block title %}Lista de Compras - Euphoria{% endblock %}
 
 {% block extra_head %}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-
+    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
     <style>
+        /* ===== MODAL DETALLE COMPRA ===== */
         #detalleCompraModal .modal-dialog {
             max-width: 95%;
             width: 700px;
             margin: 1rem auto;
         }
-
         #detalleCompraModal .modal-body {
             overflow-y: visible;
             max-height: none;
             padding: 1rem;
         }
-
         #detalleCompraModal .modal-content {
             max-height: none;
             overflow-y: visible;
         }
-
         @media (min-width: 1400px) {
-            #detalleCompraModal .modal-dialog {
-                width: 800px;
-            }
+            #detalleCompraModal .modal-dialog { width: 800px; }
         }
-
         @media (max-width: 1400px) {
-            #detalleCompraModal .modal-dialog {
-                max-width: 90%;
-                width: auto;
-            }
+            #detalleCompraModal .modal-dialog { max-width: 90%; width: auto; }
         }
-
         @media (max-width: 768px) {
-            #detalleCompraModal .modal-dialog {
-                max-width: 98%;
-                margin: .5rem auto;
-            }
-
-            #detalleCompraModal .modal-content {
-                max-height: 95vh;
-                overflow-y: auto;
-            }
-
-            #detalleCompraModal .modal-body {
-                padding: .75rem;
-            }
+            #detalleCompraModal .modal-dialog { max-width: 98%; margin: .5rem auto; }
+            #detalleCompraModal .modal-content { max-height: 95vh; overflow-y: auto; }
+            #detalleCompraModal .modal-body { padding: .75rem; }
         }
 
+        /* ===== DETALLE ===== */
         .detalle-compra-section {
             margin-bottom: 10px;
             padding: 10px;
             background: #f8f9fa;
             border-radius: 6px;
         }
-
         .detalle-compra-section h6 {
             color: #495057;
             font-weight: 600;
@@ -68,7 +48,6 @@
             border-bottom: 2px solid #dee2e6;
             font-size: .95rem;
         }
-
         .info-row {
             display: flex;
             justify-content: space-between;
@@ -76,33 +55,15 @@
             border-bottom: 1px solid #e9ecef;
             font-size: .9rem;
         }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { font-weight: 600; color: #6c757d; }
+        .info-value { color: #212529; text-align: right; }
 
-        .info-row:last-child {
-            border-bottom: none;
-        }
+        /* ===== PAGINACIÓN ===== */
+        nav .pagination { display: flex; justify-content: center; margin: 0 auto; }
+        .pagination-info { text-align: center; font-size: .9rem; color: #6c757d; }
 
-        .info-label {
-            font-weight: 600;
-            color: #6c757d;
-        }
-
-        .info-value {
-            color: #212529;
-            text-align: right;
-        }
-
-        nav .pagination {
-            display: flex;
-            justify-content: center;
-            margin: 0 auto;
-        }
-
-        .pagination-info {
-            text-align: center;
-            font-size: .9rem;
-            color: #6c757d;
-        }
-
+        /* ===== BOTÓN GRADIENTE ===== */
         .btn-gradient-primary {
             background: linear-gradient(135deg, #667eea, #764ba2);
             border: none;
@@ -111,7 +72,6 @@
             transition: all .3s;
             box-shadow: 0 4px 15px rgba(102, 126, 234, .4);
         }
-
         .btn-gradient-primary:hover {
             background: linear-gradient(135deg, #764ba2, #667eea);
             transform: translateY(-2px);
@@ -119,52 +79,49 @@
             color: #fff;
         }
 
+        /* ===== FILTROS ===== */
         .form-row-filtros {
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
             align-items: flex-end;
         }
+        .filtro-item { flex: 1; min-width: 150px; }
 
-        .filtro-item {
-            flex: 1;
+        .form-row-filtros .form-select,
+        .form-row-filtros .form-control {
+            border-radius: .475rem;
+            border: 1px solid #ced4da;
+            font-size: .9rem;
+            padding: .5rem .75rem;
+            height: 45px;
             min-width: 150px;
-        }
-
-        .form-select, .form-control {
-            border-radius: .475rem !important;
-            border: 1px solid #ced4da !important;
-            font-size: .9rem !important;
-            padding: .5rem .75rem !important;
-            height: 45px !important;
-            min-width: 150px !important;
-            width: 100% !important;
+            width: 100%;
         }
 
         .btn-limpiar {
-            height: 42px !important;
-            min-width: 90px !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            padding: .5rem .75rem !important;
-            background-color: #6c757d !important;
-            border-color: #6c757d !important;
-            color: #fff !important;
-            font-size: .9rem !important;
-            border-radius: .375rem !important;
+            height: 42px;
+            min-width: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: .5rem .75rem;
+            background-color: #6c757d;
+            border-color: #6c757d;
+            color: #fff;
+            font-size: .9rem;
+            border-radius: .375rem;
             white-space: nowrap;
         }
+        .btn-limpiar:hover { background-color: #5a6268; }
 
-        .btn-limpiar:hover {
-            background-color: #5a6268 !important;
-        }
-
+        /* ===== BADGES ===== */
         .badge.bg-primary, .badge.bg-warning, .badge.bg-info {
             font-size: .70rem;
             padding: .55rem .98rem;
         }
 
+        /* ===== CONTROL EXPANDIR ===== */
         td.control {
             text-align: center;
             cursor: pointer;
@@ -172,21 +129,17 @@
             vertical-align: middle;
             padding: 6px 0;
         }
-
-        td.control > * {
-            display: none !important;
-        }
-
+        td.control > * { display: none; }
         td.control:before {
-            content: '+' !important;
-            display: inline-flex !important;
+            content: '+';
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             width: 22px;
             height: 22px;
-            background: #4fb0ff !important;
-            color: #fff !important;
-            border-radius: 50% !important;
+            background: #4fb0ff;
+            color: #fff;
+            border-radius: 50%;
             font-weight: 700;
             font-size: 14px;
             box-shadow: 0 0 0 3px rgba(255, 255, 255, .15), 0 2px 6px rgba(0, 0, 0, .12);
@@ -194,16 +147,14 @@
             transition: transform .12s ease;
             margin-left: 4px;
         }
-
-        td.control:hover:before {
-            transform: translateY(-2px);
+        td.control:hover:before { transform: translateY(-2px); }
+        tr.parent td.control:before,
+        tr.shown td.control:before {
+            content: '-';
+            background: #343a40;
         }
 
-        tr.parent td.control:before, tr.shown td.control:before {
-            content: '-' !important;
-            background: #343a40 !important;
-        }
-
+        /* ===== TOP CONTROLS ===== */
         .top-controls {
             display: flex;
             justify-content: space-between;
@@ -213,149 +164,93 @@
             flex-wrap: wrap;
             gap: 15px;
         }
-
-        .mostrar-registros-container {
-            display: flex !important;
-            align-items: center !important;
-            gap: 8px !important;
+        .mostrar-registros-container,
+        .buscar-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-
-        .mostrar-registros-container label {
-            font-size: .95rem !important;
-            color: #495057 !important;
-            margin: 0 !important;
-            font-weight: 500 !important;
-            white-space: nowrap !important;
+        .mostrar-registros-container label,
+        .buscar-container label {
+            font-size: .95rem;
+            color: #495057;
+            margin: 0;
+            font-weight: 500;
+            white-space: nowrap;
         }
-
         .mostrar-registros-container select {
-            height: 43px !important;
-            padding: .375rem 1.75rem .375rem .75rem !important;
-            font-size: .9rem !important;
-            border-radius: .375rem !important;
-            border: 1px solid #ced4da !important;
-            background-color: #fff !important;
-            color: #495057 !important;
-            min-width: 80px !important;
+            height: 43px;
+            padding: .375rem 1.75rem .375rem .75rem;
+            font-size: .9rem;
+            border-radius: .375rem;
+            border: 1px solid #ced4da;
+            background-color: #fff;
+            color: #495057;
+            min-width: 80px;
             cursor: pointer;
         }
-
-        .buscar-container {
-            display: flex !important;
-            align-items: center !important;
-            gap: 8px !important;
-        }
-
-        .buscar-container label {
-            font-size: .95rem !important;
-            color: #495057 !important;
-            margin: 0 !important;
-            font-weight: 500 !important;
-            white-space: nowrap !important;
-        }
-
         .buscar-container input {
-            height: 43px !important;
-            padding: .375rem .75rem !important;
-            font-size: .9rem !important;
-            border-radius: .375rem !important;
-            border: 1px solid #ced4da !important;
-            width: 280px !important;
-            background-color: #fff !important;
+            height: 43px;
+            padding: .375rem .75rem;
+            font-size: .9rem;
+            border-radius: .375rem;
+            border: 1px solid #ced4da;
+            width: 280px;
+            background-color: #fff;
             transition: all .2s;
         }
-
         .buscar-container input:focus {
             outline: none;
             border-color: #80bdff;
             box-shadow: 0 0 0 .2rem rgba(0, 123, 255, .25);
         }
-
         @media (max-width: 768px) {
-            .top-controls {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 12px;
-            }
-
-            .mostrar-registros-container, .buscar-container {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .buscar-container input {
-                width: 100% !important;
-            }
+            .top-controls { flex-direction: column; align-items: stretch; gap: 12px; }
+            .mostrar-registros-container,
+            .buscar-container { width: 100%; justify-content: space-between; }
+            .buscar-container input { width: 100%; }
         }
 
-        .table-responsive {
-            overflow-x: auto !important;
-            border-radius: .25rem;
-        }
-
-        .table {
-            width: 100% !important;
-            table-layout: auto !important;
-        }
-
+        /* ===== TABLA ===== */
+        .table-responsive { overflow-x: auto; border-radius: .25rem; }
+        .table { width: 100%; table-layout: auto; }
         .table th, .table td {
-            white-space: normal !important;
+            white-space: normal;
             word-wrap: break-word;
             vertical-align: middle;
         }
+        .table th:nth-child(1),
+        .table td:nth-child(1) { width: 40px; white-space: nowrap; }
+        .table th:nth-child(2),
+        .table td:nth-child(2) { width: 55px; white-space: nowrap; }
+        .table th:last-child,
+        .table td:last-child { white-space: nowrap; }
 
-        .table th:nth-child(1), .table td:nth-child(1) {
-            width: 40px;
-            white-space: nowrap !important;
-        }
-
-        .table th:nth-child(2), .table td:nth-child(2) {
-            width: 55px;
-            white-space: nowrap !important;
-        }
-
-        .table th:last-child, .table td:last-child {
-            white-space: nowrap !important;
-        }
-
+        /* ===== BOTONES PEQUEÑOS ===== */
         .btn-xs {
             padding: .25rem .4rem;
             font-size: .75rem;
             line-height: 1.2;
             border-radius: .2rem;
         }
-
-        .close-filter-icon {
-            cursor: pointer;
-            opacity: .7;
-            transition: opacity .2s;
-        }
-
-        .close-filter-icon:hover {
-            opacity: 1;
-        }
+        .close-filter-icon { cursor: pointer; opacity: .7; transition: opacity .2s; }
+        .close-filter-icon:hover { opacity: 1; }
 
         .alert-light.alert-dismissible {
-            padding: 8px 12px !important;
-            border: 1px solid #dee2e6 !important;
-            border-radius: .375rem !important;
-            margin-bottom: 1rem !important;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: .375rem;
+            margin-bottom: 1rem;
         }
 
-        /* Ordenamiento DataTables (Bootstrap 5) */
+        /* ===== DATATABLES ===== */
         #tabla-compras thead th.sorting,
         #tabla-compras thead th.sorting_asc,
         #tabla-compras thead th.sorting_desc {
             cursor: pointer;
             user-select: none;
         }
-
-        /* No “parece” clicable donde no se ordena */
-        #tabla-compras thead th.no-sort {
-            cursor: default !important;
-        }
-
-        /* Ajuste sutil para que los iconos de sort no se vean gigantes */
+        #tabla-compras thead th.no-sort { cursor: default; }
         table.dataTable thead > tr > th.sorting:before,
         table.dataTable thead > tr > th.sorting:after,
         table.dataTable thead > tr > th.sorting_asc:before,
@@ -364,20 +259,16 @@
         table.dataTable thead > tr > th.sorting_desc:after {
             opacity: .6;
         }
-
-        /* Flechas de orden en header oscuro: blancas + transición */
         #tabla-compras thead.table-dark th.sorting:before,
         #tabla-compras thead.table-dark th.sorting:after,
         #tabla-compras thead.table-dark th.sorting_asc:before,
         #tabla-compras thead.table-dark th.sorting_asc:after,
         #tabla-compras thead.table-dark th.sorting_desc:before,
         #tabla-compras thead.table-dark th.sorting_desc:after {
-            color: #fff !important;
+            color: #fff;
             opacity: .55;
             transition: opacity .18s ease, transform .18s ease;
         }
-
-        /* “Pintar” más cuando está activo */
         #tabla-compras thead.table-dark th.sorting_asc:before,
         #tabla-compras thead.table-dark th.sorting_desc:after {
             opacity: .95;
@@ -385,7 +276,6 @@
         }
     </style>
 {% endblock %}
-
 
 {% block content %}
     <div class="container-fluid">
@@ -488,7 +378,7 @@
                             </div>
                             <i class="fas fa-times fa-lg close-filter-icon position-absolute"
                                style="right:1rem;top:50%;transform:translateY(-50%);" data-bs-dismiss="alert"
-                               role="button" tabindex="0"></i>
+                               role="button" tabindex="0" aria-label="Cerrar filtros"></i>
                         </div>
                     </div>
                 {% endif %}
@@ -560,17 +450,11 @@
                                                 data-compra-id="{{ pc.id_compra }}">
                                             <i class="fas fa-eye"></i>
                                         </button>
-
-                                        {# ✅ Solo mostrar editar si NO está recibida #}
                                         {% if pc.estado != 'recibida' %}
                                             <a href="{% url 'apl_euphoria:compra_editar' pc.id_compra %}"
                                                class="btn btn-warning btn-xs me-1" title="Editar">
                                                 <i class="fas fa-edit"></i>
                                             </a>
-                                        {% endif %}
-
-                                        {# ✅ Solo mostrar eliminar si NO está recibida #}
-                                        {% if pc.estado != 'recibida' %}
                                             <a href="{% url 'apl_euphoria:compra_eliminar' pc.id_compra %}"
                                                class="btn btn-danger btn-xs" title="Eliminar">
                                                 <i class="far fa-trash-alt"></i>
@@ -581,8 +465,9 @@
                             {% endwith %}
                         {% empty %}
                             <tr>
-                                <td colspan="9" class="text-center py-5 text-muted"><i
-                                        class="fas fa-inbox fa-3x mb-3 d-block"></i><h5>No hay compras registradas</h5>
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                                    <h5>No hay compras registradas</h5>
                                 </td>
                             </tr>
                         {% endfor %}
@@ -650,23 +535,18 @@
 
 
 {% block extra_scripts %}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 
     <script>
-        $(document).ready(function () {
+        document.addEventListener("DOMContentLoaded", function () {
+            // Si usas jQuery en body.html, puedes dejar $(document).ready; si no, usa vanilla
+            // Asumo jQuery cargado globalmente (por body.html).
 
             var $form = $('#formFiltros');
             var $searchInput = $('#inputBusqueda');
             var filterTimer, searchTimer;
 
-            /*
-             * CLAVE: el view genera productos_json_por_compra como:
-             *   { id_compra (int): json_string }
-             * Donde json_string = '[{"producto":"Nombre","cantidad":N,"precio_unitario":F,"subtotal":F}]'
-             *
-             * Aqui iteramos ese dict con Django template y parseamos cada string en JS.
-             */
+            // ===== Productos por compra =====
             var productosData = {};
             {% for compra_id, json_str in productos_json_por_compra.items %}
                 try {
@@ -676,35 +556,28 @@
                 }
             {% endfor %}
 
-            console.log('[Compras] productosData IDs:', Object.keys(productosData));
-
-            /* 1. DataTable */
+            // ===== 1. DataTable =====
             var $tbody = $('#tabla-compras tbody tr');
             var hayFilas = $tbody.length > 0 && !$tbody.first().find('td[colspan]').length;
             if (hayFilas) {
                 $('#tabla-compras').DataTable({
-                    responsive: {details: {type: 'column', target: 0}},
+                    responsive: { details: { type: 'column', target: 0 } },
                     columnDefs: [
-                        {className: 'control', orderable: false, searchable: false, targets: 0},
-                        {orderable: false, searchable: false, targets: 8}, // Acciones
-                        {responsivePriority: 99, targets: [7, 8]}
+                        { className: 'control', orderable: false, searchable: false, targets: 0 },
+                        { orderable: false, searchable: false, targets: 8 },
+                        { responsivePriority: 99, targets: [7, 8] }
                     ],
                     order: [[1, 'desc']],
                     paging: false,
                     info: false,
                     searching: false,
-                    ordering: true, // <-- activar ordering
+                    ordering: true,
                     autoWidth: false,
-                    language: {url: '{% static "json/es-ES.json" %}'}
+                    language: { url: '{% static "json/es-ES.json" %}' }
                 });
             }
 
-            /* 2. Cerrar alerta filtros */
-            $(document).on('click', '.close-filter-icon', function () {
-                $(this).closest('.alert').alert('close');
-            });
-
-            /* 3. Auto-submit */
+            // ===== 2. Auto-submit filtros =====
             $form.on('change', '.auto-submit', function () {
                 clearTimeout(filterTimer);
                 filterTimer = setTimeout(function () {
@@ -712,7 +585,7 @@
                 }, 300);
             });
 
-            /* 4. Búsqueda en tiempo real */
+            // ===== 3. Búsqueda en tiempo real =====
             $searchInput.on('input', function () {
                 clearTimeout(searchTimer);
                 var val = $(this).val().trim();
@@ -727,7 +600,7 @@
                 }, 700);
             });
 
-            /* 5. Per-page */
+            // ===== 4. Per-page =====
             $('#selectPerPage').on('change', function () {
                 var params = new URLSearchParams($form.serialize());
                 params.delete('page');
@@ -735,7 +608,7 @@
                 window.location.href = window.location.pathname + '?' + params.toString();
             });
 
-            /* 6. Foco buscador */
+            // ===== 5. Foco buscador =====
             setTimeout(function () {
                 if ($searchInput.length) {
                     var len = $searchInput.val().length;
@@ -744,7 +617,7 @@
                 }
             }, 150);
 
-            /* 7. MODAL detalle compra */
+            // ===== 6. Modal detalle compra =====
             $(document).on('click', '.btn-ver-detalle-compra', function (e) {
                 e.preventDefault();
 
@@ -765,7 +638,6 @@
                 var observaciones = $row.attr('data-observaciones') || 'Sin observaciones';
 
                 var productos = productosData[compraId] || [];
-                console.log('[Modal] compraId=' + compraId + ' | productos:', productos);
 
                 var badgeClass = estado === 'Recibida' ? 'bg-success' :
                     estado === 'Pendiente' ? 'bg-warning text-dark' : 'bg-danger';
@@ -773,7 +645,6 @@
                 var rowsHtml = '';
                 if (productos && productos.length > 0) {
                     productos.forEach(function (d) {
-                        /* view genera: producto(string), cantidad, precio_unitario, subtotal */
                         rowsHtml +=
                             '<tr>' +
                             '<td><strong>' + (d.producto || '—') + '</strong></td>' +
@@ -819,10 +690,10 @@
 
                 $('#compraIdModal').text(compraId);
                 $('#modalCompraContent').html(html);
-                new bootstrap.Modal(document.getElementById('detalleCompraModal')).show();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('detalleCompraModal')).show();
             });
 
-            /* 8. SweetAlert por URL action */
+            // ===== 7. SweetAlert por URL action =====
             var action = new URLSearchParams(window.location.search).get('action');
             var msgs = {
                 created: '¡Compra creada con éxito!',
@@ -830,101 +701,98 @@
                 deleted: '¡Compra eliminada con éxito!'
             };
             if (msgs[action]) {
-                Swal.fire({icon: 'success', title: msgs[action], showConfirmButton: false, timer: 2200});
+                Swal.fire({ icon: 'success', title: msgs[action], showConfirmButton: false, timer: 2200 });
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
 
-        });
+            // ===== 8. Exportación =====
+            $(document).on('click', '.export-btn-compras', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
 
-        /* 9. EXPORTACIÓN con SweetAlert (igual estilo que ventas) */
-        $(document).on('click', '.export-btn-compras', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
+                var url = $(this).attr('href');
+                var format = $(this).data('format');
 
-            var url = $(this).attr('href');
-            var format = $(this).data('format');
+                var filtros = '';
+                {% if filtros_actuales.proveedor %}filtros += '🏭 Proveedor filtrado<br>';{% endif %}
+                {% if filtros_actuales.estado %}filtros += '📋 Estado: {{ filtros_actuales.estado }}<br>';{% endif %}
+                {% if filtros_actuales.metodo_pago %}filtros += '💳 Método: {{ filtros_actuales.metodo_pago }}<br>';{% endif %}
+                {% if filtros_actuales.fecha_inicio %}filtros += '📅 Desde: {{ filtros_actuales.fecha_inicio }}<br>';{% endif %}
+                {% if filtros_actuales.fecha_fin %}filtros += '📅 Hasta: {{ filtros_actuales.fecha_fin }}<br>';{% endif %}
+                if (!filtros) filtros = '🌐 Todos los registros (sin filtros)';
 
-            var filtros = '';
-            {% if filtros_actuales.proveedor %}filtros += '🏭 Proveedor filtrado<br>';{% endif %}
-            {% if filtros_actuales.estado %}filtros += '📋 Estado: {{ filtros_actuales.estado }}<br>';{% endif %}
-            {% if filtros_actuales.metodo_pago %}filtros += '💳 Método: {{ filtros_actuales.metodo_pago }}<br>'
-                ;{% endif %}
-            {% if filtros_actuales.fecha_inicio %}filtros += '📅 Desde: {{ filtros_actuales.fecha_inicio }}<br>'
-                ;{% endif %}
-            {% if filtros_actuales.fecha_fin %}filtros += '📅 Hasta: {{ filtros_actuales.fecha_fin }}<br>';{% endif %}
-            if (!filtros) filtros = '🌐 Todos los registros (sin filtros)';
-
-            Swal.fire({
-                title: '📊 Exportar Compras a ' + format,
-                html: '¿Exportar las compras a <strong>' + format + '</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>' + filtros,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: '✅ Sí, exportar',
-                cancelButtonText: '❌ Cancelar',
-                confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
-                width: '500px',
-                allowOutsideClick: false,
-                showLoaderOnConfirm: true,
-                preConfirm: function () {
-                    return new Promise(function (resolve) {
-                        fetch(url, {
-                            method: 'GET',
-                            headers: {
-                                'Accept': format === 'Excel'
-                                    ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                                    : 'application/pdf'
-                            }
-                        })
-                            .then(function (r) {
-                                if (!r.ok) throw new Error('Error ' + r.status);
-                                return r.blob();
+                Swal.fire({
+                    title: '📊 Exportar Compras a ' + format,
+                    html: '¿Exportar las compras a <strong>' + format + '</strong>?<br><br><strong>🔍 Filtros aplicados:</strong><br>' + filtros,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: '✅ Sí, exportar',
+                    cancelButtonText: '❌ Cancelar',
+                    confirmButtonColor: format === 'Excel' ? '#28a745' : '#dc3545',
+                    width: '500px',
+                    allowOutsideClick: false,
+                    showLoaderOnConfirm: true,
+                    preConfirm: function () {
+                        return new Promise(function (resolve) {
+                            fetch(url, {
+                                method: 'GET',
+                                headers: {
+                                    'Accept': format === 'Excel'
+                                        ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                                        : 'application/pdf'
+                                }
                             })
-                            .then(function (blob) {
-                                if (blob.size === 0) throw new Error('Archivo vacío');
-                                var bUrl = window.URL.createObjectURL(blob);
-                                var a = document.createElement('a');
-                                a.href = bUrl;
-                                a.download = 'compras_euphoria_' + Date.now() + '.' + (format === 'Excel' ? 'xlsx' : 'pdf');
-                                document.body.appendChild(a);
-                                a.click();
-                                document.body.removeChild(a);
-                                setTimeout(function () {
-                                    window.URL.revokeObjectURL(bUrl);
-                                }, 100);
-                                resolve({success: true});
-                            })
-                            .catch(function (err) {
-                                console.warn('Fallback a nueva pestaña:', err);
-                                window.open(url, '_blank');
-                                resolve({success: true, fallback: true});
-                            });
-                    });
-                }
-            }).then(function (result) {
-                if (result.isConfirmed && result.value && result.value.success) {
-                    Swal.fire({
-                        title: '✅ Exportación completada',
-                        text: result.value.fallback ? 'Abierto en nueva pestaña' : 'Archivo descargado correctamente',
-                        icon: 'success', timer: 2500, showConfirmButton: false, timerProgressBar: true
-                    });
-                }
+                                .then(function (r) {
+                                    if (!r.ok) throw new Error('Error ' + r.status);
+                                    return r.blob();
+                                })
+                                .then(function (blob) {
+                                    if (blob.size === 0) throw new Error('Archivo vacío');
+                                    var bUrl = window.URL.createObjectURL(blob);
+                                    var a = document.createElement('a');
+                                    a.href = bUrl;
+                                    a.download = 'compras_euphoria_' + Date.now() + '.' + (format === 'Excel' ? 'xlsx' : 'pdf');
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    document.body.removeChild(a);
+                                    setTimeout(function () {
+                                        window.URL.revokeObjectURL(bUrl);
+                                    }, 100);
+                                    resolve({ success: true });
+                                })
+                                .catch(function (err) {
+                                    console.warn('Fallback a nueva pestaña:', err);
+                                    window.open(url, '_blank');
+                                    resolve({ success: true, fallback: true });
+                                });
+                        });
+                    }
+                }).then(function (result) {
+                    if (result.isConfirmed && result.value && result.value.success) {
+                        Swal.fire({
+                            title: '✅ Exportación completada',
+                            text: result.value.fallback ? 'Abierto en nueva pestaña' : 'Archivo descargado correctamente',
+                            icon: 'success', timer: 2500, showConfirmButton: false, timerProgressBar: true
+                        });
+                    }
+                });
+                return false;
             });
-            return false;
+
         });
     </script>
 
     {% if messages %}
         <script>
-            {% for message in messages %}
-                Swal.fire({
-                    icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}
-                        warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
-                    title: '{{ message|escapejs }}',
-                    showConfirmButton: false, timer: 3000, timerProgressBar: true
-                });
-            {% endfor %}
+            document.addEventListener("DOMContentLoaded", function () {
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: '{% if message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% elif message.tags == "info" %}info{% else %}success{% endif %}',
+                        title: '{{ message|escapejs }}',
+                        showConfirmButton: false, timer: 3000, timerProgressBar: true
+                    });
+                {% endfor %}
+            });
         </script>
     {% endif %}
-
-    <link rel="stylesheet" href="{% static 'css/tabla.css' %}">
 {% endblock %}

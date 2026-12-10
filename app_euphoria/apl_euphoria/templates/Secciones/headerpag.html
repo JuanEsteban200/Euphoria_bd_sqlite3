@@ -3,175 +3,8 @@
 {% load role_tags %}
 
 <link rel="stylesheet" href="{% static 'Css-Pagina/Headerpag.css' %}">
+<link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-<style>
-/* ── Autocomplete dropdown ── */
-.autocomplete-wrapper {
-    position: relative;
-}
-
-.autocomplete-results {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    right: 0;
-    min-width: 420px;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 16px 48px rgba(60,0,80,0.20), 0 4px 12px rgba(0,0,0,0.10);
-    border: 1px solid rgba(118,75,162,0.15);
-    z-index: 9999;
-    display: none;
-    overflow: hidden;
-}
-
-.autocomplete-results.visible {
-    display: block;
-    animation: acDropIn 0.18s cubic-bezier(0.4,0,0.2,1);
-}
-
-@keyframes acDropIn {
-    from { opacity: 0; transform: translateY(-8px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-.autocomplete-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 18px;
-    text-decoration: none;
-    color: #222;
-    border-bottom: 1px solid #f0ecff;
-    transition: background 0.15s, transform 0.1s;
-    cursor: pointer;
-}
-
-.autocomplete-item:hover {
-    background: #f5f0ff;
-    transform: translateX(3px);
-}
-
-.autocomplete-item:last-child {
-    border-bottom: none;
-}
-
-.autocomplete-item-img {
-    width: 58px;
-    height: 58px;
-    object-fit: cover;
-    border-radius: 10px;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(118,75,162,0.15);
-}
-
-.autocomplete-item-img-placeholder {
-    width: 58px;
-    height: 58px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #f3f0ff, #e9e3ff);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: #c4b5fd;
-    font-size: 22px;
-}
-
-.autocomplete-item-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.autocomplete-item-name {
-    font-size: 15px;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #1a1a2e;
-    line-height: 1.3;
-}
-
-.autocomplete-item-name strong {
-    color: #764ba2;
-    font-weight: 700;
-}
-
-.autocomplete-item-sub {
-    font-size: 12px;
-    color: #9b8ab5;
-    margin-top: 4px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-}
-
-.autocomplete-item-price {
-    font-size: 15px;
-    font-weight: 800;
-    color: #764ba2;
-    white-space: nowrap;
-    flex-shrink: 0;
-    background: #f3f0ff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    letter-spacing: -0.02em;
-}
-
-.autocomplete-footer {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 18px;
-    color: #764ba2;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    background: linear-gradient(135deg, #faf8ff, #f3f0ff);
-    border-top: 2px solid #ede8ff;
-    transition: background 0.15s;
-}
-
-.autocomplete-footer:hover {
-    background: linear-gradient(135deg, #f0ebff, #e8e0ff);
-}
-
-.autocomplete-footer i {
-    background: #764ba2;
-    color: white;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    flex-shrink: 0;
-}
-
-.autocomplete-empty {
-    padding: 24px 18px;
-    text-align: center;
-    color: #aaa;
-    font-size: 14px;
-}
-
-/* Desktop: el dropdown sale hacia abajo desde el wrapper */
-.search-desktop.autocomplete-wrapper .autocomplete-results {
-    left: auto;
-    right: 0;
-    min-width: 420px;
-}
-
-/* Móvil: ancho completo */
-.nav-search-mobile .autocomplete-results {
-    left: 0;
-    right: 0;
-    min-width: unset;
-
-}
-</style>
 
 <header class="header">
     <!-- Overlay para cerrar menús -->
@@ -197,8 +30,6 @@
         <div class="nav-header-mobile">
         </div>
 
-
-
         <ul class="nav-links">
             <li>
                 <a href="{% url 'index' %}"
@@ -221,21 +52,14 @@
                     <span>Nosotros</span>
                 </a>
             </li>
-
-            <!-- Búsqueda móvil -->
-            <li class="nav-search-mobile autocomplete-wrapper" id="mobileSearchWrapper">
-                <form class="search-form-mobile" id="searchFormMobile" onsubmit="return false;">
-                    <div class="search-input-wrapper">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="searchInputMobile"
-                               placeholder="¿Qué estás buscando?" autocomplete="off"/>
-                    </div>
-                </form>
-                <!-- Dropdown móvil anclado aquí -->
-                <div class="autocomplete-results" id="autocompleteDropdownMobile"></div>
+            <li>
+                <a href="#contacto" id="btnContacto" class="nav-link">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Contacto</span>
+                </a>
             </li>
 
-
+            <!-- (El buscador móvil ya no está aquí: ahora vive en su propia fila del header) -->
 
             <!-- Usuario móvil -->
             {% if user.is_authenticated %}
@@ -295,7 +119,7 @@
     </nav>
 
     <!-- Búsqueda Desktop — el wrapper tiene position:relative para anclar el dropdown -->
-    <div class="search-container search-desktop autocomplete-wrapper" id="searchDesktopWrapper">
+    <div class="search-container search-desktop autocomplete-wrapper tw-relative" id="searchDesktopWrapper">
         <input type="text" id="searchInputDesktop"
                placeholder="¿Qué estás buscando?" autocomplete="off"/>
         <button type="button" id="searchBtnDesktop">
@@ -403,7 +227,25 @@
             </div>
         </div>
     </div>
+
+    <!-- ============================================================
+         Búsqueda MÓVIL — fila propia del header (solo se ve en móvil)
+         Conserva los mismos ids que usa el JS de autocomplete.
+         ============================================================ -->
+    <div class="search-mobile-header autocomplete-wrapper" id="mobileSearchWrapper">
+        <form class="search-form-mobile" id="searchFormMobile" onsubmit="return false;">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInputMobile"
+                       placeholder="¿Qué estás buscando?" autocomplete="off"/>
+            </div>
+        </form>
+        <div class="autocomplete-results tw-absolute tw-top-[calc(100%_+_8px)] tw-left-0 tw-right-0 tw-bg-white tw-rounded-2xl tw-shadow-[0_16px_48px_rgba(60,0,80,0.20),0_4px_12px_rgba(0,0,0,0.10)] tw-border tw-border-solid tw-border-[rgba(118,75,162,0.15)] tw-z-[9999] tw-hidden tw-overflow-hidden"
+             id="autocompleteDropdownMobile"></div>
+    </div>
 </header>
+
+{% include 'Secciones/manual_usuario_cliente.html' %}
 
 {% if messages %}
 <div class="messages-container">
@@ -581,7 +423,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const safe = escapeHtml(text);
         const safeQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         return safe.replace(new RegExp('(' + safeQ + ')', 'gi'),
-            '<strong style="color:#764ba2">$1</strong>');
+            '<strong class="tw-text-[#764ba2] tw-font-bold">$1</strong>');
     }
 
     function formatPrice(p) {
@@ -589,11 +431,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showDropdown(dropdown) {
-        dropdown.classList.add('visible');
+        dropdown.classList.remove('tw-hidden');
+        dropdown.classList.add('tw-animate-autocomplete-drop-in');
+        if (dropdown.id === 'autocompleteDropdownDesktop') {
+            dropdown.style.display = 'block';
+        }
     }
 
     function hideDropdown(dropdown) {
-        if (dropdown) dropdown.classList.remove('visible');
+        if (!dropdown) return;
+        dropdown.classList.add('tw-hidden');
+        dropdown.classList.remove('tw-animate-autocomplete-drop-in');
+        if (dropdown.id === 'autocompleteDropdownDesktop') {
+            dropdown.style.display = 'none';
+        }
     }
 
     function renderDropdown(dropdown, resultados, query) {
@@ -601,8 +452,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!resultados || resultados.length === 0) {
             dropdown.innerHTML =
-                '<div class="autocomplete-empty">' +
-                '<i class="fas fa-search" style="margin-right:6px;opacity:.35;"></i>' +
+                '<div class="autocomplete-empty tw-py-6 tw-px-[18px] tw-text-center tw-text-[#aaa] tw-text-[14px]">' +
+                '<i class="fas fa-search tw-mr-[6px] tw-opacity-[0.35]"></i>' +
                 'Sin resultados para "<em>' + escapeHtml(query) + '</em>"' +
                 '</div>';
             showDropdown(dropdown);
@@ -614,25 +465,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
         resultados.forEach(function (p) {
             const img = p.imagen
-                ? '<img class="autocomplete-item-img" src="' + escapeHtml(p.imagen) + '" alt="" onerror="this.parentNode.innerHTML=\'<div class=autocomplete-item-img-placeholder><i class=fas fa-box></i></div>\'">'
-                : '<div class="autocomplete-item-img-placeholder"><i class="fas fa-box"></i></div>';
+                ? '<img class="autocomplete-item-img tw-w-[58px] tw-h-[58px] tw-object-cover tw-rounded-[10px] tw-flex-shrink-0 tw-shadow-[0_2px_8px_rgba(118,75,162,0.15)]" src="' + escapeHtml(p.imagen) + '" alt="" onerror="this.parentNode.innerHTML=\'<div class=&quot;autocomplete-item-img-placeholder tw-w-[58px] tw-h-[58px] tw-rounded-[10px] tw-bg-[linear-gradient(135deg,#f3f0ff,#e9e3ff)] tw-flex tw-items-center tw-justify-center tw-flex-shrink-0 tw-text-[#c4b5fd] tw-text-[22px]&quot;><i class=&quot;fas fa-box&quot;></i></div>\'">'
+                : '<div class="autocomplete-item-img-placeholder tw-w-[58px] tw-h-[58px] tw-rounded-[10px] tw-bg-[linear-gradient(135deg,#f3f0ff,#e9e3ff)] tw-flex tw-items-center tw-justify-center tw-flex-shrink-0 tw-text-[#c4b5fd] tw-text-[22px]"><i class="fas fa-box"></i></div>';
 
             const sub = [p.marca, p.categoria].filter(Boolean).join(' · ');
+            const descripcion = p.descripcion
+                ? '<div class="autocomplete-item-description">' + escapeHtml(p.descripcion) + '</div>'
+                : '';
 
             html +=
-                '<a href="/productos/?search=' + encodeURIComponent(p.nombre) + '" class="autocomplete-item">' +
+                '<a href="/productos/?search=' + encodeURIComponent(p.nombre) + '" class="autocomplete-item tw-flex tw-items-center tw-gap-[14px] tw-py-[13px] tw-px-[18px] tw-text-[#222] tw-no-underline tw-border-b tw-border-solid tw-border-[#f0ecff] tw-transition-[background_0.15s,transform_0.1s] tw-cursor-pointer hover:tw-bg-[#f5f0ff] hover:tw-translate-x-[3px] last:tw-border-b-0">' +
                     img +
-                    '<div class="autocomplete-item-info">' +
-                        '<div class="autocomplete-item-name">' + highlightMatch(p.nombre, query) + '</div>' +
-                        (sub ? '<div class="autocomplete-item-sub">' + escapeHtml(sub) + '</div>' : '') +
+                    '<div class="autocomplete-item-info tw-flex-1 tw-min-w-0">' +
+                        '<div class="autocomplete-item-name tw-text-[15px] tw-font-semibold tw-whitespace-nowrap tw-overflow-hidden tw-text-ellipsis tw-text-[#1a1a2e] tw-leading-[1.3]">' + highlightMatch(p.nombre, query) + '</div>' +
+                        descripcion +
+                        (sub ? '<div class="autocomplete-item-sub tw-text-[12px] tw-text-[#9b8ab5] tw-mt-1 tw-font-medium tw-tracking-[0.02em]">' + escapeHtml(sub) + '</div>' : '') +
                     '</div>' +
-                    '<div class="autocomplete-item-price">' + formatPrice(p.precio) + '</div>' +
+                    '<div class="autocomplete-item-price tw-text-[15px] tw-font-extrabold tw-text-[#764ba2] tw-whitespace-nowrap tw-flex-shrink-0 tw-bg-[#f3f0ff] tw-py-1 tw-px-[10px] tw-rounded-full tw-tracking-[-0.02em]">' + formatPrice(p.precio) + '</div>' +
                 '</a>';
         });
 
         html +=
-            '<a href="' + searchUrl + '" class="autocomplete-footer">' +
-                '<i class="fas fa-search"></i>' +
+            '<a href="' + searchUrl + '" class="autocomplete-footer tw-flex tw-items-center tw-gap-[10px] tw-py-[14px] tw-px-[18px] tw-text-[#764ba2] tw-text-[13px] tw-font-semibold tw-no-underline tw-bg-[linear-gradient(135deg,#faf8ff,#f3f0ff)] tw-border-t-2 tw-border-solid tw-border-[#ede8ff] tw-transition-[background_0.15s] hover:tw-bg-[linear-gradient(135deg,#f0ebff,#e8e0ff)]">' +
+                '<i class="fas fa-search tw-bg-[#764ba2] tw-text-white tw-w-[22px] tw-h-[22px] tw-rounded-full tw-flex tw-items-center tw-justify-center tw-text-[10px] tw-flex-shrink-0"></i>' +
                 'Ver todos los resultados para "<em>' + escapeHtml(query) + '</em>"' +
             '</a>';
 
@@ -678,10 +533,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Cerrar al hacer clic fuera (ya gestionado globalmente para desktop,
-        // aquí lo ponemos para móvil)
+        // Cerrar al hacer clic fuera (móvil)
         document.addEventListener('click', function (e) {
-            if (!input.closest('li, div').contains(e.target)) {
+            const wrapper = input.closest('.autocomplete-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
                 hideDropdown(dropdown);
             }
         });
@@ -694,7 +549,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!dropdownDesktop && searchContainer) {
         dropdownDesktop = document.createElement('div');
         dropdownDesktop.id = 'autocompleteDropdownDesktop';
-        dropdownDesktop.className = 'autocomplete-results';
+        dropdownDesktop.className = 'autocomplete-results tw-fixed tw-z-[9999] tw-min-w-[420px] tw-bg-white tw-rounded-2xl tw-shadow-[0_16px_48px_rgba(60,0,80,0.20),0_4px_12px_rgba(0,0,0,0.10)] tw-border tw-border-solid tw-border-[rgba(118,75,162,0.15)] tw-overflow-hidden tw-hidden';
 
         // Posicionar relativo al search-container calculando su offset
         dropdownDesktop.style.cssText =
@@ -702,7 +557,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Lo añadimos al body para salir del overflow del header
         document.body.appendChild(dropdownDesktop);
-        dropdownDesktop.classList.remove('visible'); // aseguramos oculto
+        dropdownDesktop.classList.add('tw-hidden');
 
         // Override show/hide para el desktop (usa fixed + recalcula posición)
         function positionDesktopDropdown() {
@@ -792,7 +647,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         cartItems.innerHTML = data.items.map(item =>
                             '<div class="cart-item" data-item-id="' + item.id + '">' +
                                 '<div class="item-image">' +
-                                    (item.imagen ? '<img src="' + item.imagen + '" alt="' + item.nombre + '">' : '<i class="fas fa-image"></i>') +
+                                    (item.imagen ? '<img src="' + item.imagen + '" alt="' + item.nombre + '" onerror="this.replaceWith(Object.assign(document.createElement(\'i\'), {className: \'fas fa-image\'}))">' : '<i class="fas fa-image"></i>') +
                                 '</div>' +
                                 '<div class="item-details">' +
                                     '<h4>' + item.nombre + '</h4>' +
@@ -874,28 +729,28 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     window.eliminarItemCarrito = function (itemId) {
-    const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
-    fetch('/carrito/eliminar/' + itemId + '/', {
-        method: 'POST',
-        headers: { 'X-CSRFToken': csrf }
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            actualizarCarritoModal();
-        } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error al eliminar', timer: 2000, showConfirmButton: false });
-        }
-    })
-    .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Error al eliminar', timer: 2000, showConfirmButton: false }));
-};
+        const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        fetch('/carrito/eliminar/' + itemId + '/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                actualizarCarritoModal();
+            } else {
+                Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error al eliminar', timer: 2000, showConfirmButton: false });
+            }
+        })
+        .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Error al eliminar', timer: 2000, showConfirmButton: false }));
+    };
 
     actualizarCarritoModal();
 
 }); // fin DOMContentLoaded
 
 //Alertas inicio de sesion
-    function removeAlertAfterDelay() {
+function removeAlertAfterDelay() {
     const alertas = document.querySelectorAll('.msg:not([data-alert-timer]), .alert:not([data-alert-timer])');
 
     alertas.forEach(alerta => {
@@ -910,8 +765,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 }
 
-// Ejecutar cada 500ms (detecta alertas nuevas)
+// Ejecutar cada 300ms (detecta alertas nuevas)
 setInterval(removeAlertAfterDelay, 300);
+
+document.addEventListener('DOMContentLoaded', function() {
+    const btnContacto = document.getElementById('btnContacto');
+    const menu = document.getElementById('navLinks');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+
+    if (btnContacto && menu && hamburgerBtn) {
+        btnContacto.addEventListener('click', function() {
+            if (menu.classList.contains('active')) {
+                hamburgerBtn.click();
+            }
+        });
+    }
+});
 </script>
 
 {% endblock header %}

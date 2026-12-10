@@ -1,9 +1,8 @@
-# views/facturas/views.py - VERSIÓN CORREGIDA
-
+# views/facturas/views.py
 from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import ListView
 from django.contrib import messages
-from django.http import HttpResponse  # <-- agregado
+from django.http import HttpResponse
 from django.db.models import Q, Sum
 from datetime import datetime
 from django.utils import timezone
@@ -18,11 +17,7 @@ from django.shortcuts import render
 
 logger = logging.getLogger(__name__)
 
-
-# ============================================================================
 # VISTA DE FACTURA LISTVIEW
-# ============================================================================
-
 class FacturaListView(ListView):
     model = Factura
     template_name = "Facturas/listar_facturas.html"
@@ -134,10 +129,7 @@ class FacturaListView(ListView):
         return context
 
 
-# ============================================================================
-# FUNCIÓN PARA ENVIAR FACTURA POR EMAIL (PARA PEDIDOS WEB) - VERSIÓN CORREGIDA
-# ============================================================================
-
+# FUNCION PARA ENVIAR FACTURA POR EMAIL (PARA PEDIDOS WEB)
 def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False):
     try:
         if not factura.venta.id_pedido_web:
@@ -218,10 +210,7 @@ def enviar_factura_pedido_web_por_email(factura, request=None, es_reenvio=False)
         return False
 
 
-# ============================================================================
 # VISTAS PARA REENVIAR - MODIFICADA
-# ============================================================================
-
 def reenviar_factura_email(request, id_factura):
     """
     Reenviar factura por email al cliente como CORREO NUEVO INDEPENDENTE
@@ -248,10 +237,7 @@ def reenviar_factura_email(request, id_factura):
     return redirect('apl_euphoria:factura_lista')
 
 
-# ============================================================================
 # VISTAS PARA DESCARGAR Y REENVIAR
-# ============================================================================
-
 def descargar_factura_pdf(request, id_factura):
     """
     Descargar factura en PDF - Redirige a la función correspondiente

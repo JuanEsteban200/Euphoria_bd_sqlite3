@@ -37,7 +37,12 @@
                             <div class="producto-mini">
                                 <div class="producto-image-mini">
                                     {% if detalle.producto.imagen %}
-                                        <img src="{{ detalle.producto.imagen.url }}" alt="{{ detalle.producto.nombre }}">
+                                        {% secure_image_url detalle.producto.imagen as imagen_pedido_url %}
+                                        <img src="{{ imagen_pedido_url }}"
+                                             alt="{{ detalle.producto.nombre }}"
+                                             data-fallback-src="{{ detalle.producto.imagen.url }}"
+                                             data-placeholder-src="{% static 'img-pagina/default-product.svg' %}"
+                                             onerror="if (this.dataset.fallbackSrc) { const fallback = this.dataset.fallbackSrc; this.dataset.fallbackSrc = ''; this.src = fallback; } else { this.onerror = null; this.src = this.dataset.placeholderSrc; }">
                                     {% else %}
                                         <i class="fas fa-image"></i>
                                     {% endif %}

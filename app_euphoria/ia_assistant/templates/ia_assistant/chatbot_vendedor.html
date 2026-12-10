@@ -1,9 +1,9 @@
 {% extends 'body.html' %}
 {% load static %}
-
 {% block title %}Asistente IA — Panel Vendedor{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'vendedor.css' %}">
 <div class="container-fluid py-3">
 
   <!-- ENCABEZADO -->
@@ -27,9 +27,7 @@
 
   <div class="row g-3">
 
-    <!-- ══════════════════════════════════════════════════════════
-         PANEL IZQUIERDO — ACCESOS RÁPIDOS (solo módulos del vendedor)
-    ══════════════════════════════════════════════════════════ -->
+    <!--  PANEL IZQUIERDO — ACCESOS RAPIDOS (solo modulos del vendedor) -->
     <div class="col-lg-3" id="panel-accesos">
       <div class="card shadow-sm h-100">
         <div class="card-header bg-vendedor text-white py-2">
@@ -124,7 +122,7 @@
             </button>
           </div>
 
-          <!-- CATÁLOGO -->
+          <!-- CATALOGO -->
           <p class="text-muted small text-uppercase fw-bold mb-1 ps-1">🏷️ Catálogo</p>
           <div class="d-grid gap-1 mb-2">
             <button class="btn btn-sm btn-light text-start acceso-rapido" data-q="¿Cuántas categorías de productos hay?">
@@ -138,11 +136,9 @@
 
         </div>
       </div>
-    </div><!-- /col-lg-3 -->
+    </div>
 
-    <!-- ══════════════════════════════════════════════════════════
-         PANEL CENTRAL — CHAT
-    ══════════════════════════════════════════════════════════ -->
+    <!-- PANEL CENTRAL — CHAT -->
     <div class="col-lg-9" id="panel-chat">
       <div class="card shadow-sm d-flex flex-column" style="height: 80vh;">
 
@@ -187,100 +183,12 @@
         </div>
 
       </div>
-    </div><!-- /col-lg-9 -->
+    </div>
 
-  </div><!-- /row -->
-</div><!-- /container-fluid -->
+  </div>
+</div>
 
-
-<!-- ══════════════════════════════════════════════════════════
-     ESTILOS
-══════════════════════════════════════════════════════════ -->
-<style>
-  :root {
-    --color-vendedor: #198754;
-    --color-vendedor-light: #e8f5e9;
-  }
-
-  .bg-vendedor    { background-color: var(--color-vendedor) !important; }
-  .text-vendedor  { color: var(--color-vendedor) !important; }
-  .btn-vendedor   {
-    background-color: var(--color-vendedor);
-    color: white;
-    border: none;
-  }
-  .btn-vendedor:hover { background-color: #157347; color: white; }
-  .btn-outline-vendedor {
-    color: var(--color-vendedor);
-    border-color: var(--color-vendedor);
-  }
-  .btn-outline-vendedor:hover {
-    background-color: var(--color-vendedor);
-    color: white;
-  }
-  .badge.text-vendedor { color: var(--color-vendedor) !important; }
-
-  /* ── Burbuja del chat ── */
-  .msg {
-    padding: 10px 14px;
-    border-radius: 12px;
-    max-width: 85%;
-    font-size: 14px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .bot-msg {
-    background: #ffffff;
-    border: 1px solid #dee2e6;
-    align-self: flex-start;
-    border-radius: 0 12px 12px 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.07);
-  }
-  .user-msg {
-    background: var(--color-vendedor);
-    color: white;
-    align-self: flex-end;
-    border-radius: 12px 0 12px 12px;
-  }
-  .bot-loading {
-    background: #e9ecef;
-    align-self: flex-start;
-    border-radius: 0 12px 12px 12px;
-    font-style: italic;
-    color: #888;
-  }
-
-  /* ── Botones acceso rápido ── */
-  .acceso-rapido {
-    font-size: 12.5px;
-    padding: 5px 8px;
-    border-radius: 8px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-    transition: background .15s;
-  }
-  .acceso-rapido:hover {
-    background: var(--color-vendedor-light) !important;
-    color: var(--color-vendedor) !important;
-    border-color: var(--color-vendedor) !important;
-  }
-
-
-  /* ── Scroll chat ── */
-  #chat-body { scroll-behavior: smooth; }
-
-  /* ── Responsive: ocultar panel en móvil por defecto ── */
-  @media (max-width: 991px) {
-    #panel-accesos { display: none; }
-    #panel-accesos.show { display: block; }
-  }
-</style>
-
-<!-- ══════════════════════════════════════════════════════════
-     JAVASCRIPT
-══════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
 <script>
   const STORAGE_KEY = 'euphoria_vendedor_chat_{{ request.user.id }}';
 

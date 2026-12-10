@@ -20,12 +20,8 @@ from django.urls import reverse
 from apl_euphoria.models import Venta, DetalleVenta, Factura
 from django.template.loader import render_to_string
 from io import BytesIO
-from django.core.mail import EmailMultiAlternatives
-from django.utils.html import strip_tags
-from django.conf import settings
 from xhtml2pdf import pisa
 import time
-import os
 from apl_euphoria.Views.ventas.views import crear_pago_desde_pedido
 
 from apl_euphoria.models import Cliente, Vendedor, MetodoPago, Estado, Producto
@@ -51,9 +47,7 @@ class DecimalEncoder(DjangoJSONEncoder):
         return super().default(obj)
 
 
-# ==================================================================
 # VERIFICAR STOCK — endpoint AJAX
-# ==================================================================
 def verificar_stock_pedido(request, pk):
     """
     Verifica si todos los productos del pedido tienen stock suficiente.
@@ -113,9 +107,8 @@ def verificar_stock_pedido(request, pk):
     return JsonResponse({'ok': True})
 
 
-# ==================================================================
-# ⭐ NUEVO: ELIMINAR PRODUCTOS SIN STOCK Y APROBAR — Opción B
-# ==================================================================
+
+# ELIMINAR PRODUCTOS SIN STOCK Y APROBAR 
 def eliminar_productos_sin_stock(request, pk):
     """
     Opción B: elimina los detalles del pedido cuyos productos no tienen
@@ -213,10 +206,7 @@ def eliminar_productos_sin_stock(request, pk):
         logger.exception(f"Error en eliminar_productos_sin_stock para pedido {pk}: {e}")
         return JsonResponse({'ok': False, 'error': str(e)}, status=500)
 
-
-# ==================================================================
-# GENERAR FACTURA AUTOMÁTICA PARA PEDIDOS
-# ==================================================================
+# GENERAR FACTURA AUTOMATICA PARA PEDIDOS
 def generar_factura_automatica_pedido(pedido, request=None, notify=True):
     try:
         # Obtener email del pedido
@@ -338,10 +328,7 @@ def generar_factura_automatica_pedido(pedido, request=None, notify=True):
             messages.error(request, f'Error al generar factura automática para pedido: {str(e)}')
         return None
 
-
-# ==================================================================
 # LISTADO
-# ==================================================================
 class PedidoListView(LoginRequiredMixin, ListView):
     model = PedidoCarrito
     template_name = "Pedidos/listar_pedidos.html"
@@ -485,9 +472,7 @@ class PedidoListView(LoginRequiredMixin, ListView):
         return context
 
 
-# ==================================================================
 # DETALLE
-# ==================================================================
 class PedidoDetailView(LoginRequiredMixin, DetailView):
     model = PedidoCarrito
     template_name = "Pedidos/detalle_pedido.html"
@@ -502,9 +487,7 @@ class PedidoDetailView(LoginRequiredMixin, DetailView):
         return context
 
 
-# ==================================================================
 # EDITAR PEDIDO
-# ==================================================================
 class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
     model = PedidoCarrito
     form_class = PedidoCarritoAdminForm
@@ -701,10 +684,7 @@ class PedidoCarritoUpdateView(LoginRequiredMixin, UpdateView):
     def get_success_url(self):
         return f"{reverse_lazy('apl_euphoria:pedido_lista')}?t={int(time.time())}"
 
-
-# ==================================================================
 # CREAR VENTA DESDE PEDIDO
-# ==================================================================
 def crear_venta_desde_pedido(pedido_carrito):
     if pedido_carrito.venta_generada:
         return
@@ -735,9 +715,7 @@ def crear_venta_desde_pedido(pedido_carrito):
         pedido_carrito.save(update_fields=['venta_generada', 'numero_factura', 'fecha_facturacion', 'guia_enviada'])
 
 
-# ==================================================================
 # ACTIVAR / DESACTIVAR
-# ==================================================================
 class PedidoToggleActivoView(LoginRequiredMixin, View):
     def post(self, request, pk):
         pedido = get_object_or_404(PedidoCarrito, pk=pk)
@@ -748,9 +726,7 @@ class PedidoToggleActivoView(LoginRequiredMixin, View):
         return redirect('apl_euphoria:pedido_lista')
 
 
-# ==================================================================
 # ELIMINAR
-# ==================================================================
 class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
     model = PedidoCarrito
     template_name = "Pedidos/eliminar.html"
@@ -780,9 +756,7 @@ class PedidoCarritoDeleteView(LoginRequiredMixin, DeleteView):
         return context
 
 
-# ==================================================================
 # AUTOCOMPLETES
-# ==================================================================
 class ClienteAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Cliente.objects.all().order_by('nombre_completo')
@@ -814,10 +788,7 @@ class MetodoPagoAutocomplete(Select2QuerySetView):
             qs = qs.filter(nombre__icontains=self.q)
         return qs
 
-
-# ==================================================================
 # JSON VIEW PARA PEDIDOS
-# ==================================================================
 class PedidoJSONView(LoginRequiredMixin, View):
     def get(self, request, pk, *args, **kwargs):
         pedido = get_object_or_404(
